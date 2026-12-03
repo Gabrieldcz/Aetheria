@@ -166,7 +166,8 @@ public final class FantasyRenderers {
                         if(com.aetheria.quests.QuestRules.stepOpen(q,data,i)&&data.progress(q.id(),i)<o.count()&&((o.type()==com.aetheria.quests.QuestObjectiveType.TALK_NPC&&o.target().equals(npc.identity()))||(o.type()==com.aetheria.quests.QuestObjectiveType.DELIVER_ITEM&&o.npc().equals(npc.identity())&&MinecraftClient.getInstance().player!=null&&MinecraftClient.getInstance().player.getInventory().count(net.minecraft.registry.Registries.ITEM.get(Identifier.of(o.target())))>=o.count())))turnIn=true;
                     }
                     if(turnIn){indicator=" ?";break;}
-                    if(state==com.aetheria.quests.QuestRules.State.AVAILABLE)indicator=" !";
+                    // "!" when they have something to tell: a quest of theirs under way that they have not explained yet, or one waiting to be asked about.
+                    if(state==com.aetheria.quests.QuestRules.State.AVAILABLE||state==com.aetheria.quests.QuestRules.State.ACTIVE&&!data.briefed(q.id())&&com.aetheria.quests.StoryNpcs.giver(q).equals(npc.identity()))indicator=" !";
                 }
                 return net.minecraft.text.Text.literal(npc.getName().getString()+indicator);
             }

@@ -121,16 +121,25 @@ public final class ModNetworking {
                 if (player.isRemoved()) {
                     return;
                 }
-                if (payload.claim()) {
-                    QuestRules.ClaimResult result = QuestService.claim(player, payload.questId());
-                    if (result != QuestRules.ClaimResult.OK) {
-                        player.sendMessage(describeClaim(result), true);
+                switch (payload.action()) {
+                    case QuestActionPayload.CLAIM -> {
+                        QuestRules.ClaimResult result = QuestService.claim(player, payload.questId());
+                        if (result != QuestRules.ClaimResult.OK) {
+                            player.sendMessage(describeClaim(result, payload.questId()), true);
+                        }
                     }
-                } else {
-                    QuestRules.StartResult result = QuestService.start(player, payload.questId());
-                    if (result != QuestRules.StartResult.OK) {
-                        player.sendMessage(describeStart(result), true);
+                    case QuestActionPayload.ABANDON -> {
+                        if (QuestService.abandon(player, payload.questId()) != QuestRules.AbandonResult.OK) {
+                            player.sendMessage(Text.translatable("message.aetheria.quest.not_active"), true);
+                        }
                     }
+                    case QuestActionPayload.RESUME -> {
+                        QuestRules.StartResult result = QuestService.resume(player, payload.questId());
+                        if (result != QuestRules.StartResult.OK) {
+                            player.sendMessage(describeStart(result), true);
+                        }
+                    }
+                    default -> { }
                 }
             });
         });
@@ -145,16 +154,18 @@ public final class ModNetworking {
             case ALREADY_CLAIMED -> Text.translatable("message.aetheria.quest.already_claimed");
             case ALREADY_ACTIVE -> Text.translatable("message.aetheria.quest.already_active");
             case NOT_AVAILABLE -> Text.translatable("message.aetheria.quest.not_available");
+            case TOO_MANY -> Text.translatable("message.aetheria.quest.too_many", com.aetheria.quests.QuestTriggers.CONTEXT_LIMIT);
         };
     }
 
-    private static Text describeClaim(QuestRules.ClaimResult result) {
+    private static Text describeClaim(QuestRules.ClaimResult result, String questId) {
         return switch (result) {
             case OK -> Text.literal("");
             case UNKNOWN -> Text.translatable("message.aetheria.quest.unknown");
             case NOT_ACTIVE -> Text.translatable("message.aetheria.quest.not_active");
             case ALREADY_CLAIMED -> Text.translatable("message.aetheria.quest.reward_claimed");
             case NOT_COMPLETED -> Text.translatable("message.aetheria.quest.not_completed");
+            case RECIPIENT_FAR -> QuestService.recipientFar(questId);
         };
     }
 

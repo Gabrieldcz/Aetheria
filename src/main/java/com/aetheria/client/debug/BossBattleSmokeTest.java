@@ -1767,7 +1767,7 @@ public final class BossBattleSmokeTest {
         if(a==105){command(c,"kill @e[type=aetheria:traveler]");command(c,"summon minecraft:villager 0.5 -60 3 {NoAI:1b,Rotation:[180f,0f],VillagerData:{type:\"minecraft:plains\",profession:\"minecraft:farmer\",level:2}}");}
         if(a==125){var v=rpgNearest(c,net.minecraft.entity.passive.VillagerEntity.class);if(v!=null)c.interactionManager.interactEntity(c.player,v,net.minecraft.util.Hand.MAIN_HAND);}
         if(a==185){rpgCheck(screen!=null&&!screen.dialogue().choices().isEmpty(),"right click on a villager opens a conversation with answers "+(screen==null?"":screen.dialogue().choices()));capture(c,"rpg-dialogue-villager.png");if(screen!=null)screen.action("errand");}
-        if(a==240){rpgCheck(screen!=null&&screen.dialogue().tags().stream().anyMatch(t->t.startsWith("quest_start")||t.equals("root")),"errand page answers");capture(c,"rpg-dialogue-errand.png");if(screen!=null)screen.action("accept");}
+        if(a==240){rpgCheck(screen!=null&&screen.dialogue().tags().stream().anyMatch(t->t.startsWith("quest_start")||t.startsWith("quest_brief")||t.equals("root")),"errand page answers");capture(c,"rpg-dialogue-errand.png");if(screen!=null)screen.action("accept");}
         if(a==290){rpgCheck(ClientQuests.get().active().stream().anyMatch(q->q.startsWith("err_")),"accepting started a village errand "+ClientQuests.get().active());capture(c,"rpg-dialogue-accepted.png");c.setScreen(null);}
         if(a==300)c.options.sneakKey.setPressed(true);
         if(a==306){var v=rpgNearest(c,net.minecraft.entity.passive.VillagerEntity.class);if(v!=null)c.interactionManager.interactEntity(c.player,v,net.minecraft.util.Hand.MAIN_HAND);}

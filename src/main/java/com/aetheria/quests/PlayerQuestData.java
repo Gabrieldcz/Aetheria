@@ -59,6 +59,36 @@ public record PlayerQuestData(
     public int craftBaseline(String questId, int objectiveIndex) { return progress("__craft_" + questId, objectiveIndex); }
     public PlayerQuestData withCraftBaseline(String questId, int objectiveIndex, int stored) { return withProgress("__craft_" + questId, objectiveIndex, stored); }
 
+    /**
+     * Marks of the quests that begin on their own (QuestTriggers), kept beside the progress like the ones above: a
+     * save from before them simply reads as "no mark".
+     */
+    public boolean abandoned(String questId) { return progress("__abandoned_" + questId, 0) > 0; }
+    public PlayerQuestData withAbandoned(String questId, boolean value) { return withMark("__abandoned_" + questId, value); }
+    /** The giver has already told the player what this quest is about. */
+    public boolean briefed(String questId) { return progress("__briefed_" + questId, 0) > 0; }
+    public PlayerQuestData withBriefed(String questId) { return withMark("__briefed_" + questId, true); }
+    /** One errand per visit: set when a villager's (or traveller's) errand is handed in, lifted when the player leaves. */
+    public boolean resting(String giver) { return progress("__rest_" + giver, 0) > 0; }
+    public PlayerQuestData withResting(String giver, boolean value) { return withMark("__rest_" + giver, value); }
+    /** Which version of the automatic start this save has been walked through (0 = never). */
+    public int autostart() { return progress("__autostart", 0); }
+    public PlayerQuestData withAutostart(int version) { return withProgress("__autostart", 0, version); }
+    private PlayerQuestData withMark(String name, boolean value) {
+        if (value == (progress(name, 0) > 0)) return this;
+        Map<String, Integer> updated = new LinkedHashMap<>(this.progress);
+        if (value) updated.put(key(name, 0), 1); else updated.remove(key(name, 0));
+        return new PlayerQuestData(this.active, this.claimed, updated);
+    }
+    /** Gives a quest up: off the list, its counters gone, and quiet until a new trigger (QuestTriggers). */
+    public PlayerQuestData abandon(String questId) {
+        if (!isActive(questId)) return this;
+        var counters = new LinkedHashMap<>(progress);
+        counters.keySet().removeIf(key -> key.startsWith(questId + "#") || key.startsWith("__craft_" + questId + "#"));
+        counters.put(key("__abandoned_" + questId, 0), 1);
+        return new PlayerQuestData(active.stream().filter(q -> !q.equals(questId)).toList(), claimed, counters);
+    }
+
     public boolean isActive(String questId) {
         return this.active.contains(questId);
     }
@@ -102,7 +132,8 @@ public record PlayerQuestData(
 
     public PlayerQuestData resetQuest(String id) {
         var counters = new LinkedHashMap<>(progress);
-        counters.keySet().removeIf(key -> key.startsWith(id + "#") || key.startsWith("__craft_" + id + "#") || key.equals(key("__material_" + id, 0)));
+        counters.keySet().removeIf(key -> key.startsWith(id + "#") || key.startsWith("__craft_" + id + "#") || key.equals(key("__material_" + id, 0))
+                || key.equals(key("__abandoned_" + id, 0)) || key.equals(key("__briefed_" + id, 0)));
         return new PlayerQuestData(active.stream().filter(q -> !q.equals(id)).toList(),
                 claimed.stream().filter(q -> !q.equals(id)).toList(), counters);
     }

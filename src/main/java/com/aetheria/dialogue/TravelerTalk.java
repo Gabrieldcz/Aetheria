@@ -53,8 +53,15 @@ public final class TravelerTalk {
                 break;
             }
         }
+        // As with the villagers: an errand begins when the traveller is met; one that has not begins by being asked about.
+        String errand=null;
+        for(String e:ERRANDS)if(data.isActive(e))errand=e;
+        if(errand==null){int start=Math.floorMod(t.getUuid().hashCode(),ERRANDS.size());
+            for(int i=0;i<ERRANDS.size()&&errand==null;i++){var e=ERRANDS.get((start+i)%ERRANDS.size());var q=Quests.byId(e).orElse(null);if(q!=null&&QuestRules.state(q,data)==QuestRules.State.AVAILABLE)errand=e;}}
+        var q=errand==null?null:Quests.byId(errand).orElse(null);
+        var state=q==null?null:QuestRules.state(q,data);
         root.add(new Choice(lines[2],"special"));
-        root.add(new Choice("Precisa de alguma coisa?","errand"));
+        root.add(new Choice("Precisa de alguma coisa?","errand",state==QuestRules.State.AVAILABLE?"quest_start:"+q.id():""));
         root.add(new Choice("Quem é você?","about"));
         root.add(new Choice("Boa viagem!","bye"));
         String special=lines[3];
@@ -75,20 +82,16 @@ public final class TravelerTalk {
             case "hermit"->nodes.put("special",Node.say(secret(p),back));
             default->nodes.put("special",Node.say(special,back));
         }
-        String errand=null;
-        for(String e:ERRANDS)if(data.isActive(e))errand=e;
-        if(errand==null){int start=Math.floorMod(t.getUuid().hashCode(),ERRANDS.size());
-            for(int i=0;i<ERRANDS.size()&&errand==null;i++){var e=ERRANDS.get((start+i)%ERRANDS.size());var q=Quests.byId(e).orElse(null);if(q!=null&&QuestRules.state(q,data)==QuestRules.State.AVAILABLE)errand=e;}}
-        var q=errand==null?null:Quests.byId(errand).orElse(null);
         if(q==null)nodes.put("errand",Node.say("Por ora, nada. Você já fez muito pelos viajantes.",back));
-        else if(QuestRules.state(q,data)==QuestRules.State.ACTIVE)nodes.put("errand",Node.say(q.dialogue().get(1)+" (Qualquer viajante recebe.)",back));
-        else nodes.put("errand",Node.say(q.dialogue().get(0),new Choice("Eu cuido disso.","errand_ok","quest_start:"+q.id()),new Choice("Fica para outra vez.","root")));
-        nodes.putIfAbsent("fail",Node.say("Uma tarefa de cada vez, amigo. Termine a que já tem."));
+        else if(state==QuestRules.State.ACTIVE&&data.briefed(q.id()))nodes.put("errand",Node.say(q.dialogue().get(1)+" (Qualquer viajante recebe.)",back));
+        else if(state==QuestRules.State.ACTIVE)nodes.put("errand",Node.say(q.dialogue().get(0),new Choice("Eu cuido disso.","errand_ok","quest_brief:"+q.id()),new Choice("Depois eu vejo isso.","root")));
+        else nodes.put("errand",Node.say(q.dialogue().get(0),new Choice("Entendi.","root")));
+        nodes.putIfAbsent("fail",Node.say("Você já carrega tarefas demais, amigo. Termine alguma e me procure de novo."));
         nodes.put("errand_ok",Node.say("Ótimo! Se não me achar, conte a qualquer viajante. Nós conversamos muito entre nós."));
         nodes.put("about",Node.say("Sou "+name(t.getUuid(),k)+". "+lines[1],back));
         nodes.put("bye",Node.say(FAREWELL[k]));
         nodes.put("root",new Node(lines[0],root));
-        return new DialogueService.Tree(name(t.getUuid(),k),.85F+k*.07F,nodes,q==null?"":q.id(),q==null?"DEFAULT":QuestRules.state(q,data).name());
+        return new DialogueService.Tree(name(t.getUuid(),k),.85F+k*.07F,nodes,q==null?"":q.id(),q==null?"DEFAULT":state.name());
     }
 
     /** O eremita conhece a mata: o baú mais próximo que ninguém abriu ainda, a poucos chunks. */

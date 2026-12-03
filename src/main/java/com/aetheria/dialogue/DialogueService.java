@@ -84,13 +84,20 @@ public final class DialogueService {
     private enum Result{OK,CHANGED,FAIL,CLOSED}
 
     /**
-     * quest_start:id, quest_claim:id, choice:id:value (uma resposta guardada), give:item:count (só alcançado após um claim ou choice bem-sucedido na mesma resposta),
+     * quest_start:id (asks for a quest that has not begun), quest_brief:id (its giver has explained it), quest_claim:id, choice:id:value (a kept answer), give:item:count (only reached after a successful claim or choice in the same answer),
      * song:name, trade (abre a tela do mercador e fecha a conversa).
      */
     private static Result run(ServerPlayerEntity p,Entity speaker,String action){
         String[] a=action.split(":",2);
         switch(a[0]){
-            case "quest_start"->{return QuestService.start(p,a[1])==QuestRules.StartResult.OK?Result.CHANGED:Result.FAIL;}
+            // Asking about a quest that has not begun (the limit was reached, or it was given up) is a trigger of its own.
+            case "quest_start"->{return QuestService.resume(p,a[1])==QuestRules.StartResult.OK?Result.CHANGED:Result.FAIL;}
+            // The giver has told what the quest is about: from now on the conversation only reminds.
+            case "quest_brief"->{
+                var data=com.aetheria.quests.QuestDataAttachment.get(p);
+                if(data.isActive(a[1])&&!data.briefed(a[1])){com.aetheria.quests.QuestDataAttachment.set(p,data.withBriefed(a[1]));QuestService.syncToClient(p);}
+                return Result.OK;
+            }
             case "quest_claim"->{return QuestService.claim(p,a[1])==QuestRules.ClaimResult.OK?Result.CHANGED:Result.FAIL;}
             case "give"->{
                 int cut=a[1].lastIndexOf(':');

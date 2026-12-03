@@ -69,10 +69,8 @@ public final class CityCatacombs {
             if(!w.isChunkLoaded(cx,cz))continue;
             for(var be:w.getChunk(cx,cz).getBlockEntities().values()){
                 if(be instanceof net.minecraft.block.entity.ChestBlockEntity chest&&box.contains(chest.getPos())){
-                    var map=com.aetheria.exploration.ExplorationMaps.randomTreasureMap(w,chest.getPos(),seed);
-                    if(!map.isEmpty()){
-                        for(int slot=0;slot<chest.size();slot++)if(chest.getStack(slot).isEmpty()){chest.setStack(slot,map);chest.markDirty();return;}
-                    }
+                    // The map arrives when its target has been found (a little per tick, never holding the server).
+                    com.aetheria.exploration.ExplorationMaps.treasureMapInto(w,chest.getPos(),seed);
                     return;
                 }
             }

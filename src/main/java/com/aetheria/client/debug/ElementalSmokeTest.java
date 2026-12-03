@@ -191,6 +191,84 @@ public final class ElementalSmokeTest {
             for(int i=1;i<=40;i++){int n=i;at(170+i*150,()->shot(String.format("attack-run-%02d.png",n)));}
             end=200000;steps.sort(java.util.Comparator.comparingInt(Step::tick));return;
         }
+        // Quests that begin on their own (AETHERIA_QA_ONLY=autostart): nothing is ever "accepted" here. The first chapter
+        // must begin by itself, the next one on the claim, a side story beside who gives it, one errand on walking into a
+        // village; never more than three side stories and errands; giving up, coming back, and the reward by hand.
+        if("autostart".equals(System.getenv("AETHERIA_QA_ONLY"))){
+            final String h1="hist_01_despertar",h2="hist_02_mapa_partido",s1="side_01_pao_vigilia";
+            java.util.function.Supplier<com.aetheria.quests.PlayerQuestData> q=()->{var p=com.aetheria.client.ClientQuests.get();return new com.aetheria.quests.PlayerQuestData(p.active(),p.claimed(),p.progress());};
+            java.util.function.Supplier<List<String>> errands=()->q.get().active().stream().filter(id->id.startsWith("err_")).toList();
+            java.util.function.IntSupplier load=()->com.aetheria.quests.QuestTriggers.contextLoad(q.get().active());
+            java.util.function.Consumer<String> talk=id->{c.setScreen(null);screenUntil=tick+230;
+                var npc=c.world.getEntitiesByClass(com.aetheria.entity.StoryNpcEntity.class,c.player.getBoundingBox().expand(8),n->n.identity().equals(id)).stream().findFirst().orElse(null);
+                if(npc==null){seen("npc-"+id+"-present",false);return;}
+                c.player.lookAt(net.minecraft.command.argument.EntityAnchorArgumentType.EntityAnchor.EYES,npc.getEyePos());c.interactionManager.interactEntity(c.player,npc,net.minecraft.util.Hand.MAIN_HAND);};
+            java.util.function.Supplier<List<String>> tags=()->c.currentScreen instanceof com.aetheria.client.DialogueScreen d?d.dialogue().tags():List.of();
+            java.util.function.BiConsumer<String,Integer> act=(id,action)->ClientPlayNetworking.send(new com.aetheria.network.QuestActionPayload(id,action));
+            final String[] kept=new String[2];
+            at(40,()->{cmd("gamemode creative");cmd("gamerule doDaylightCycle false");cmd("gamerule doMobSpawning false");cmd("gamerule doWeatherCycle false");cmd("gamerule sendCommandFeedback false");cmd("time set 6000");cmd("weather clear");
+                cmd("forceload add -32 -32 32 32");cmd("forceload add -32 268 32 332");cmd("tp @s 0.5 -60 0.5 0 0");c.options.setPerspective(net.minecraft.client.option.Perspective.FIRST_PERSON);});
+            at(70,()->cmd("classqa paladin"));
+            // ---- a new player, far from everybody: the first chapter comes by itself, and nothing else does
+            at(330,()->{seen("first-chapter-begins-alone",q.get().isActive(h1));seen("nothing-else-begins-in-an-empty-field",q.get().active().size()==1);
+                Aetheria.LOGGER.info("[ElementalQA] AUTOSTART first active={} tick={}",q.get().active(),tick);cmd("aetheria quest reset");});
+            // The same again, watched: the line over the hotbar and the tracker.
+            at(366,()->{seen("first-chapter-begins-again-after-a-reset",q.get().isActive(h1));shot("autostart-01-new-quest.png");});
+            // ---- Iara tells it; listening is not accepting
+            at(380,()->cmd("execute positioned 0.5 -60 4.5 run aetheria npc spawn iara"));
+            at(420,()->talk.accept("iara"));
+            at(480,()->{shot("autostart-02-iara.png");seen("no-answer-accepts-a-quest",tags.get().stream().noneMatch(t->t.startsWith("quest_start")));say("q0");});
+            at(560,()->{shot("autostart-03-iara-tells.png");seen("the-telling-is-on-offer",tags.get().stream().anyMatch(t->t.startsWith("quest_brief")));seen("not-told-yet",!q.get().briefed(h1));say("quest_brief");});
+            at(630,()->{shot("autostart-04-iara-told.png");seen("told-once",q.get().briefed(h1));c.setScreen(null);cmd("give @s aetheria:fragmento_de_cristal 1");});
+            at(670,()->talk.accept("iara"));
+            at(700,()->{seen("chapter-done-and-not-claimed-by-itself",com.aetheria.quests.QuestRules.isComplete(com.aetheria.quests.Quests.byId(h1).orElseThrow(),q.get())&&!q.get().isClaimed(h1));say("q0");});
+            at(770,()->{shot("autostart-05-hand-in.png");say("claim");});
+            at(790,()->{c.setScreen(null);seen("reward-claimed-by-hand",q.get().isClaimed(h1));seen("next-chapter-begins-on-the-claim",q.get().isActive(h2));
+                seen("side-story-begins-beside-its-giver",q.get().isActive(s1));seen("far-givers-wait",!q.get().isActive("side_03_guarda_limiar")&&!q.get().isActive("def_01_cerco_noturno"));
+                Aetheria.LOGGER.info("[ElementalQA] AUTOSTART after claim active={}",q.get().active());});
+            at(800,()->shot("autostart-06-after-claim.png"));
+            // ---- the journey: a milestone, and its reward is fetched by hand too
+            at(820,()->{cmd("clear @s");cmd("give @s minecraft:crafting_table 1");});
+            at(880,()->{var d=q.get();seen("journey-begins-on-its-milestone",d.isActive("despertar"));seen("journey-reward-waits-for-the-player",!d.isClaimed("despertar"));act.accept("despertar",com.aetheria.network.QuestActionPayload.CLAIM);});
+            at(900,()->{seen("journey-claimed-from-the-journal",q.get().isClaimed("despertar"));seen("the-rest-of-the-journey-waits",q.get().active().stream().noneMatch(id->com.aetheria.quests.QuestGroups.of(id)==com.aetheria.quests.QuestGroups.Group.JOURNEY));});
+            // ---- a village: one errand, not ten
+            at(910,()->cmd("tp @s 0.5 -60 300.5 0 0"));
+            at(940,()->{seen("no-errand-before-the-village",errands.get().isEmpty());for(int i=0;i<4;i++)cmd("summon minecraft:villager "+(-2.5+2*i)+" -60 306.5 {NoAI:1b,Silent:1b,Rotation:[180f,0f],VillagerData:{profession:\"minecraft:farmer\",level:2,type:\"minecraft:plains\"}}");});
+            at(1000,()->{seen("village-begins-one-errand",errands.get().size()==1);kept[0]=errands.get().isEmpty()?"":errands.get().getFirst();Aetheria.LOGGER.info("[ElementalQA] AUTOSTART village errand={} active={}",kept[0],q.get().active());shot("autostart-07-village.png");});
+            at(1060,()->seen("still-one-errand-while-standing-there",errands.get().size()==1&&errands.get().getFirst().equals(kept[0])));
+            // ---- the journal: under way can be given up (two clicks); given up stays quiet until the player comes back
+            at(1070,()->{var s=new com.aetheria.client.QuestScreen();open(s,40);s.selectQuest(kept[0]);});
+            at(1090,()->shot("autostart-08-journal-under-way.png"));
+            at(1100,()->{c.setScreen(null);act.accept(kept[0],com.aetheria.network.QuestActionPayload.ABANDON);});
+            at(1120,()->{var d=q.get();seen("given-up-leaves-the-list",!d.isActive(kept[0])&&d.abandoned(kept[0]));var s=new com.aetheria.client.QuestScreen();open(s,40);s.selectQuest(kept[0]);});
+            at(1140,()->shot("autostart-09-journal-given-up.png"));
+            at(1190,()->{c.setScreen(null);seen("given-up-stays-quiet-beside-the-village",errands.get().isEmpty());cmd("tp @s 0.5 -60 520.5 0 0");});
+            at(1250,()->{seen("the-mark-lifts-far-away",!q.get().abandoned(kept[0]));cmd("tp @s 0.5 -60 300.5 0 0");});
+            at(1310,()->{seen("coming-back-is-a-new-trigger",errands.get().size()==1);Aetheria.LOGGER.info("[ElementalQA] AUTOSTART back in the village errands={}",errands.get());});
+            // ---- the limit: three side stories and errands; the fourth waits, and the journal cannot push it in
+            at(1320,()->{cmd("execute positioned 3.5 -60 296.5 run aetheria npc spawn vespera");});
+            at(1380,()->{var d=q.get();boolean guard=d.isActive("side_03_guarda_limiar"),siege=d.isActive("def_01_cerco_noturno");
+                seen("limit-of-three",load.getAsInt()==com.aetheria.quests.QuestTriggers.CONTEXT_LIMIT);seen("the-fourth-waits",guard!=siege);
+                kept[1]=guard?"def_01_cerco_noturno":"side_03_guarda_limiar";Aetheria.LOGGER.info("[ElementalQA] AUTOSTART limit active={} waiting={}",d.active(),kept[1]);
+                act.accept(kept[1],com.aetheria.network.QuestActionPayload.RESUME);});
+            at(1396,()->{seen("the-journal-does-not-pass-the-limit",!q.get().isActive(kept[1])&&load.getAsInt()==com.aetheria.quests.QuestTriggers.CONTEXT_LIMIT);shot("autostart-10-limit.png");
+                var s=new com.aetheria.client.QuestScreen();open(s,40);s.selectQuest(kept[1]);});
+            at(1416,()->shot("autostart-11-journal-waiting.png"));
+            // ---- the reward is handed over by who asked: far from Iara the message says so, beside her it is paid
+            at(1426,()->{c.setScreen(null);cmd("aetheria quest debug "+s1+" 0 12");cmd("aetheria quest debug "+s1+" 1 1");});
+            at(1450,()->act.accept(s1,com.aetheria.network.QuestActionPayload.CLAIM));
+            at(1462,()->{seen("no-reward-far-from-who-asked",!q.get().isClaimed(s1));shot("autostart-12-claim-far.png");cmd("tp @s 0.5 -60 0.5 0 0");});
+            at(1500,()->act.accept(s1,com.aetheria.network.QuestActionPayload.CLAIM));
+            at(1520,()->{seen("reward-beside-who-asked",q.get().isClaimed(s1));seen("a-freed-place-is-taken-only-by-what-is-near",load.getAsInt()<=com.aetheria.quests.QuestTriggers.CONTEXT_LIMIT);});
+            // ---- an old save: the chapters it was entitled to, once, with a word of why
+            at(1530,()->{cmd("tp @s -200.5 -60 0.5 0 0");cmd("clear @s");cmd("aetheria quest qa veteran");});
+            at(1580,()->{var d=q.get();seen("old-save-gets-its-chapter",d.isActive("hist_05_selo_mare"));seen("old-save-gets-no-flood",load.getAsInt()==0&&d.active().stream().noneMatch(id->com.aetheria.quests.QuestGroups.of(id)==com.aetheria.quests.QuestGroups.Group.JOURNEY));
+                seen("old-save-is-marked",d.autostart()==com.aetheria.quests.QuestTriggers.VERSION);Aetheria.LOGGER.info("[ElementalQA] AUTOSTART veteran active={}",d.active());
+                ScreenshotRecorder.saveScreenshot(c.runDirectory,"autostart-13-old-save.png",c.getFramebuffer(),m->Aetheria.LOGGER.info("[ElementalQA] {}",m.getString()));});
+            at(1600,()->cmd("elementalqa finish"));
+            at(1630,()->{Aetheria.LOGGER.info("[ElementalQA] clientScenarioFinished ticks={}",tick);stopping=true;cmd("stop");});
+            end=1670;steps.sort(java.util.Comparator.comparingInt(Step::tick));return;
+        }
         // The aim measurement alone (AETHERIA_QA_ONLY=aim, modes in AETHERIA_QA_AIM): the server runs every shot and stops itself.
         if("aim".equals(System.getenv("AETHERIA_QA_ONLY"))){
             String modes=System.getenv("AETHERIA_QA_AIM")==null?"free":System.getenv("AETHERIA_QA_AIM");

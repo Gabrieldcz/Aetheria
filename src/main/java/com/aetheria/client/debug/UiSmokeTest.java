@@ -166,6 +166,8 @@ public final class UiSmokeTest {
             boolean expected=data.claimed().containsAll(q.prerequisites());
             require((com.aetheria.quests.QuestRules.state(q,data)!=com.aetheria.quests.QuestRules.State.LOCKED)==expected,"GATE "+q.id()+" expected="+expected+" chapter="+storyIndex);
         }
+        // Quests begin on their own: never more than three side stories and errands under way.
+        require(com.aetheria.quests.QuestTriggers.contextLoad(data.active())<=com.aetheria.quests.QuestTriggers.CONTEXT_LIMIT,"LIMIT of side stories and errands, active="+data.active());
     }
     private void storyTick(MinecraftClient c){
         if(c.runDirectory.getName().contains("preview")){
@@ -223,12 +225,23 @@ public final class UiSmokeTest {
             if(storyStage!=0&&System.nanoTime()-storyStart>480_000_000_000L)throw new IllegalStateException("Chapter exceeded 8 min inside item limit");
             switch(storyStage){
                 case 11 -> {c.setScreen(null);if(storyStep==1){require(questData().progress().getOrDefault("__campaign_complete#0",0)==1,"Final victory marker synchronized");capture(c,"final-epilogue-line-"+storyVerifyWait+".png");Aetheria.LOGGER.info("[FinalQA] postfight displays={} musicPlaying={} gain={}",com.aetheria.client.CombatEffects.activeDisplays(),com.aetheria.client.BossMusic.playing(),com.aetheria.client.BossMusic.gain());if(++storyVerifyWait<8){storyWait=80;return;}storyStage=6;storyWait=40;}}
-                case 0 -> {if(!com.aetheria.client.ClientQuests.locations().containsKey("npc:"+q.npc()))return;storyStart=System.nanoTime();storyGates();storyNpc(c,q.npc());storyStage=1;storyPage=0;
+                case 0 -> {if(!com.aetheria.client.ClientQuests.locations().containsKey("npc:"+q.npc()))return;
+                    // The first chapter begins by itself within a minute of the player's arrival; every other one on the claim before it.
+                    if(storyIndex==0&&!questData().active().contains(q.id())&&c.player.age<1200){storyWait=10;return;}
+                    storyStart=System.nanoTime();storyGates();
+                    require(questData().active().contains(q.id()),q.id()+" began on its own (nothing was accepted)");Aetheria.LOGGER.info("[StoryQA] BEGAN_ALONE chapter={} playerAgeTicks={} active={}",q.id(),c.player.age,questData().active());
+                    storyNpc(c,q.npc());storyStage=1;storyPage=0;
                     if(q.id().equals("hist_08_herobrine")){questCommand(c,"item replace entity @s hotbar.1 with minecraft:golden_apple 16");questCommand(c,"aetheria final build");Aetheria.LOGGER.info("[FinalQA] final loadout: ordinary golden apples, original sharpness V sword/full protection IV netherite/shield; no boss edits");}
                 }
                 case 1 -> {if(c.world.getEntitiesByClass(com.aetheria.entity.StoryNpcEntity.class,c.player.getBoundingBox().expand(50),n->n.identity().equals(q.npc())).isEmpty())return;npcTalk(c,q.npc());storyStage=2;}
-                case 2 -> {var screen=sideScreen(c);if(screen==null)throw new IllegalStateException("NPC dialogue absent");if(!screen.dialogue().quest().equals(q.id())){if(++storyPage>30)throw new IllegalStateException("Chapter absent from NPC");screen.action("next");return;}require(screen.dialogue().state().equals("AVAILABLE"),q.id()+" available at proper milestone");screen.action("accept");storyStage=3;}
-                case 3 -> {require(questData().active().contains(q.id()),q.id()+" accepted by real NPC dialogue");storyStep=0;storyStage=4;}
+                case 2 -> {var screen=sideScreen(c);if(screen==null)throw new IllegalStateException("NPC dialogue absent");if(!screen.dialogue().quest().equals(q.id())){if(++storyPage>30)throw new IllegalStateException("Chapter absent from NPC");screen.action("next");return;}require(screen.dialogue().state().equals("ACTIVE"),q.id()+" under way before its giver says a word");require(screen.dialogue().tags().stream().noneMatch(t->t.startsWith("quest_start")),q.id()+" offers nothing to accept");
+                    if(screen.dialogue().tags().stream().noneMatch(t->t.startsWith("quest_brief"))){
+                        // The telling is one page down: the giver's topic ("Você queria falar comigo?") leads to it.
+                        var topic=screen.dialogue().tags().stream().filter(t->t.matches("q[0-9]+")).findFirst().orElse(null);
+                        require(topic!=null&&storyPage++<40,q.id()+" is told by its giver");capture(c,q.id()+"-giver.png");screen.action(topic);return;
+                    }
+                    capture(c,q.id()+"-told.png");screen.action("quest_brief");storyStage=3;}
+                case 3 -> {require(questData().active().contains(q.id()),q.id()+" still under way after the telling");require(questData().progress().getOrDefault(com.aetheria.quests.PlayerQuestData.key("__briefed_"+q.id(),0),0)==1,q.id()+" told once");storyStep=0;storyStage=4;}
                 case 4 -> {
                     if(storyStep>=q.objectives().size()){storyNpc(c,com.aetheria.quests.StoryNpcs.recipient(q));storyStage=7;return;}
                     var o=q.objectives().get(storyStep);if(storyProgress(q.id(),storyStep)>=o.count()){storyStep++;return;}c.setScreen(null);storyVerifyWait=0;
@@ -246,7 +259,13 @@ public final class UiSmokeTest {
                 case 7 -> {String id=com.aetheria.quests.StoryNpcs.recipient(q);if(c.world.getEntitiesByClass(com.aetheria.entity.StoryNpcEntity.class,c.player.getBoundingBox().expand(50),n->n.identity().equals(id)).isEmpty())return;npcTalk(c,id);storyPage=0;storyStage=8;}
                 case 8 -> {var screen=sideScreen(c);if(screen==null)throw new IllegalStateException("Recipient dialogue absent");if(!screen.dialogue().quest().equals(q.id())){if(++storyPage>30)throw new IllegalStateException("Chapter turn-in absent");screen.action("next");return;}require(screen.dialogue().state().equals("COMPLETED"),q.id()+" complete before claim");storyGates();capture(c,q.id()+"-completed.png");screen.action("claim");storyStage=9;}
                 case 9 -> {require(questData().claimed().contains(q.id()),q.id()+" claimed normally");storyGates();storyResults.put(q.id(),"PASS");Aetheria.LOGGER.info("[StoryQA] CHAPTER {} PASS",q.id());storyWrite(c,"story-results.json",storyResults);c.setScreen(null);storyStage=10;storyWait=12;}
-                case 10 -> {capture(c,q.id()+"-milestone.png");storyIndex++;storyStage=0;}
+                case 10 -> {capture(c,q.id()+"-milestone.png");storyIndex++;storyStage=0;
+                    var until=java.util.regex.Pattern.compile("story-until([0-9])-").matcher(c.runDirectory.getName());
+                    if(until.find()&&storyIndex>=Integer.parseInt(until.group(1))){
+                        // The next chapter is already under way: it began on the claim, with nobody asked.
+                        require(storyIndex>=storyQuests.size()||questData().active().contains(storyQuests.get(storyIndex).id()),"next chapter under way after the last claim");
+                        storyGates();storyWrite(c,"story-results.json",storyResults);storyWrite(c,"story-until-pass.txt",questData());Aetheria.LOGGER.info("[StoryQA] UNTIL_PASS chapters={} active={}",storyIndex,questData().active());c.scheduleStop();}
+                }
             }
         }catch(Exception e){String id=storyIndex<storyQuests.size()?storyQuests.get(storyIndex).id():"persistence";storyResults.put(id,"FAIL: "+e.getMessage());Aetheria.LOGGER.error("[StoryQA] {} FAIL",id,e);capture(c,id+"-fail.png");storyWrite(c,"story-results.json",storyResults);c.scheduleStop();}
     }

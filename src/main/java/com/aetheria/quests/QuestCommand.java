@@ -63,6 +63,7 @@ public final class QuestCommand {
                         .then(literal("qa")
                                 .requires(source -> com.aetheria.util.DevelopmentChecks.enabled("aetheria.isolatedQa"))
                                 .then(literal("setup").executes(QuestCommand::qaSetup))
+                                .then(literal("veteran").executes(QuestCommand::qaVeteran))
                                 .then(literal("defend").executes(QuestCommand::qaDefend))
                                 .then(literal("observe").executes(QuestCommand::qaObserve))
                                 .then(literal("craft").executes(QuestCommand::qaCraft))
@@ -100,6 +101,7 @@ public final class QuestCommand {
             case ALREADY_CLAIMED -> Text.translatable("command.aetheria.quest.already_claimed", questId);
             case ALREADY_ACTIVE -> Text.translatable("command.aetheria.quest.already_active", questId);
             case NOT_AVAILABLE -> Text.translatable("command.aetheria.quest.not_available", questId);
+            case TOO_MANY -> Text.translatable("message.aetheria.quest.too_many", QuestTriggers.CONTEXT_LIMIT);
         };
         context.getSource().sendFeedback(() -> feedback, false);
         return result == QuestRules.StartResult.OK ? 1 : 0;
@@ -116,6 +118,7 @@ public final class QuestCommand {
             case NOT_ACTIVE -> Text.translatable("command.aetheria.quest.not_active", questId);
             case ALREADY_CLAIMED -> Text.translatable("command.aetheria.quest.already_redeemed", questId);
             case NOT_COMPLETED -> Text.translatable("command.aetheria.quest.not_completed", questId);
+            case RECIPIENT_FAR -> QuestService.recipientFar(questId);
         };
         context.getSource().sendFeedback(() -> feedback, false);
         return result == QuestRules.ClaimResult.OK ? 1 : 0;
@@ -242,6 +245,19 @@ public final class QuestCommand {
         // A linha de base de criação é tomada pela próxima verificação periódica; toma agora para que "qa craft" conte de imediato.
         QuestService.checkPeriodic(p);
         Aetheria.LOGGER.info("[QuestQA] setup at {} for {}", here(p, 6), p.getName().getString());
+        return 1;
+    }
+    /**
+     * A save from before quests began on their own: four chapters claimed, nothing under way, no mark of the new
+     * rule. The next check must walk it through once (the chapters it is entitled to, and a word of why).
+     */
+    private static int qaVeteran(CommandContext<ServerCommandSource> context) throws CommandSyntaxException {
+        var p = player(context);
+        var data = PlayerQuestData.empty();
+        for (String id : List.of("hist_01_despertar", "hist_02_mapa_partido", "hist_03_selo_memoria", "hist_04_selo_cinza")) data = data.withClaimed(id).withMaterialDelivered(id);
+        QuestDataAttachment.set(p, data);
+        QuestService.syncToClient(p);
+        Aetheria.LOGGER.info("[QuestQA] veteran save installed for {}", p.getName().getString());
         return 1;
     }
     private static int qaDefend(CommandContext<ServerCommandSource> context) throws CommandSyntaxException {

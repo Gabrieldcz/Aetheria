@@ -28,7 +28,15 @@ public final class QuestRules {
         UNKNOWN,
         ALREADY_CLAIMED,
         ALREADY_ACTIVE,
-        NOT_AVAILABLE
+        NOT_AVAILABLE,
+        /** Too many side stories and errands under way (QuestTriggers.CONTEXT_LIMIT). */
+        TOO_MANY
+    }
+
+    public enum AbandonResult {
+        OK,
+        UNKNOWN,
+        NOT_ACTIVE
     }
 
     public enum ClaimResult {
@@ -36,7 +44,9 @@ public final class QuestRules {
         UNKNOWN,
         NOT_ACTIVE,
         ALREADY_CLAIMED,
-        NOT_COMPLETED
+        NOT_COMPLETED,
+        /** Everything is done, but who receives it is not at hand. */
+        RECIPIENT_FAR
     }
 
     public static boolean prerequisitesMet(QuestDefinition definition, Set<String> claimed) {

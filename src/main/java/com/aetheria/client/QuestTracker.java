@@ -110,7 +110,7 @@ public final class QuestTracker {
         v.progress=progress;v.count=step.count();
         v.textHeight=(v.titleLines.size()+v.objectiveLines.size())*10;
         var data = new PlayerQuestData(p.active(), p.claimed(), p.progress());
-        String status=(QuestRules.isComplete(q,data) ? Text.translatable("ui.aetheria.quest.claim_in_journal").getString() : progress+" / "+step.count())+" ["+key+"]"
+        String status=(QuestRules.isComplete(q,data) ? QuestScreen.claimWhere(q).getString() : progress+" / "+step.count())+" ["+key+"]"
             +(q.objectives().size()>1?"  ·  "+Text.translatable("ui.aetheria.quest.step",i+1,q.objectives().size()).getString():"");
         v.done=QuestRules.isComplete(q,data);
         v.statusLines=mc.textRenderer.wrapLines(Text.literal(status),WIDTH-18);

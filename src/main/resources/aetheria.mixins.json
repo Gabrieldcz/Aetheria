@@ -20,6 +20,7 @@
   ],
   "client": [
     "OverlayMessageMixin",
+    "ChatHudAccessor",
     "BossBarHudAccessor",
     "BossBarHudMixin",
     "ModelPartAccessor",

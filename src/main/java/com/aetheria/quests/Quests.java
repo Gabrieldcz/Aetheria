@@ -79,10 +79,19 @@ public final class Quests {
         return Optional.ofNullable(BY_ID.containsKey(id) ? BY_ID.get(id) : data.get(id));
     }
 
+    private static Map<String, QuestDefinition> allFor;
+    private static List<QuestDefinition> everything = List.of();
+
+    /** The journey and then the quest files, in catalogue order (the same list until the files are reloaded). */
     public static Collection<QuestDefinition> all() {
-        var result = new java.util.ArrayList<>(ALL);
-        result.addAll(data.values());
-        return List.copyOf(result);
+        var current = data;
+        if (current != allFor) {
+            var result = new java.util.ArrayList<>(ALL);
+            result.addAll(current.values());
+            everything = List.copyOf(result);
+            allFor = current;
+        }
+        return everything;
     }
 
     public static int maxTier() {

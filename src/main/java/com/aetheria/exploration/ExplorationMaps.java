@@ -9,6 +9,8 @@ import com.aetheria.city.RegionalShops;
 import com.mojang.brigadier.arguments.StringArgumentType;
 import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
+import net.minecraft.block.entity.ChestBlockEntity;
 import net.minecraft.command.CommandSource;
 import net.minecraft.component.DataComponentTypes;
 import net.minecraft.component.type.LoreComponent;
@@ -20,14 +22,15 @@ import net.minecraft.item.map.MapState;
 import net.minecraft.registry.RegistryKey;
 import net.minecraft.registry.RegistryKeys;
 import net.minecraft.registry.entry.RegistryEntry;
-import net.minecraft.registry.entry.RegistryEntryList;
+import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.command.CommandManager;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.text.Text;
 import net.minecraft.util.Formatting;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.math.BlockPos;
-import net.minecraft.world.gen.structure.Structure;
+import net.minecraft.util.math.ChunkSectionPos;
+import net.minecraft.world.World;
 
 import java.util.*;
 import java.util.concurrent.ConcurrentHashMap;
@@ -36,6 +39,10 @@ import java.util.concurrent.ConcurrentHashMap;
  * Mapas de Exploração e Tesouro: cria mapas de explorador preenchidos de verdade do Minecraft apontando para cidades de Aetheria,
  * Covis de Feras, Criptas Esquecidas, santuários regionais, naufrágios e torres de vigia.
  * Os resultados ficam em cache por semente do mundo, para que abrir a lista de trocas do mercador continue instantâneo e sem travadas.
+ *
+ * <p>Structures are looked for a little per tick ({@link StructureSeeker}), never in one go: a map whose target is
+ * not known yet is simply not there yet. Every target starts being looked for when the world opens, so merchants
+ * have their maps long before a player reaches them, and a catacomb chest receives its map when the search ends.
  */
 public final class ExplorationMaps {
     public record TargetSpec(String id, String targetType, String targetId, String nameKey, String loreKey, int tint) {
@@ -83,14 +90,30 @@ public final class ExplorationMaps {
     );
 
     private static final Map<String, Optional<BlockPos>> POS_CACHE = new ConcurrentHashMap<>();
+    /** Searches under way, oldest first (server thread only). */
+    private static final Map<String, StructureSeeker> SEEKING = new LinkedHashMap<>();
+    /** Chests waiting for their map (server thread only; a server that stops in the meantime leaves them without). */
+    private static final List<Delivery> DELIVERIES = new ArrayList<>();
+    /** What all the searches together may take from one tick. */
+    private static final long BUDGET_NANOS = 1_500_000L;
+
+    private record Delivery(RegistryKey<World> dimension, BlockPos chest, int start) {
+    }
 
     public static void clearCache() {
         POS_CACHE.clear();
+        SEEKING.clear();
+        DELIVERIES.clear();
     }
 
     public static void init() {
         RegionalShops.setMapSupplier(ExplorationMaps::mapsForShop);
         ServerLifecycleEvents.SERVER_STOPPED.register(s -> clearCache());
+        ServerLifecycleEvents.SERVER_STARTED.register(server -> {
+            ServerWorld overworld = server.getOverworld();
+            for (TargetSpec spec : CATALOG.values()) if ("structure".equals(spec.targetType())) resolveTarget(overworld, spec, overworld.getSpawnPos());
+        });
+        ServerTickEvents.END_SERVER_TICK.register(ExplorationMaps::tick);
         CommandRegistrationCallback.EVENT.register((dispatcher, registry, env) ->
                 dispatcher.register(CommandManager.literal("aetheria")
                         .requires(src -> src.hasPermissionLevel(2))
@@ -102,7 +125,8 @@ public final class ExplorationMaps {
                                             String id = StringArgumentType.getString(c, "target");
                                             ItemStack stack = createMap(p.getServerWorld(), id, p.getBlockPos());
                                             if (stack.isEmpty()) {
-                                                p.sendMessage(Text.translatable("message.aetheria.map.not_found", id).formatted(Formatting.RED), false);
+                                                boolean seeking = SEEKING.containsKey(p.getServerWorld().getSeed() + "|" + id);
+                                                p.sendMessage(Text.translatable(seeking ? "message.aetheria.map.searching" : "message.aetheria.map.not_found", id).formatted(seeking ? Formatting.YELLOW : Formatting.RED), false);
                                                 return 0;
                                             }
                                             if (!p.giveItemStack(stack)) p.dropItem(stack, false);
@@ -126,19 +150,61 @@ public final class ExplorationMaps {
         return out;
     }
 
-    /** Cria um mapa de exploração aleatório para baús de catacumba / tesouro. */
-    public static ItemStack randomTreasureMap(ServerWorld world, BlockPos origin, long seed) {
-        if (world == null) return ItemStack.EMPTY;
-        int start = Math.floorMod(Long.hashCode(seed), CATACOMB_POOL.size());
-        for (int i = 0; i < CATACOMB_POOL.size(); i++) {
-            String id = CATACOMB_POOL.get((start + i) % CATACOMB_POOL.size());
-            ItemStack stack = createMap(world, id, origin);
-            if (!stack.isEmpty()) return stack;
-        }
-        return ItemStack.EMPTY;
+    /** Leaves one treasure map in that chest as soon as its target is known: the search never holds a tick. */
+    public static void treasureMapInto(ServerWorld world, BlockPos chest, long seed) {
+        if (world == null) return;
+        DELIVERIES.add(new Delivery(world.getRegistryKey(), chest.toImmutable(), Math.floorMod(Long.hashCode(seed), CATACOMB_POOL.size())));
     }
 
-    /** Monta um mapa de explorador preenchido do Minecraft apontando para {@code catalogId}, ou {@link ItemStack#EMPTY} se não for localizável. */
+    private static void tick(MinecraftServer server) {
+        if (!SEEKING.isEmpty()) {
+            long deadline = System.nanoTime() + BUDGET_NANOS;
+            var searches = SEEKING.entrySet().iterator();
+            while (searches.hasNext()) {
+                var search = searches.next();
+                if (!search.getValue().work(deadline)) break;      // out of time: the rest waits for the next tick
+                BlockPos found = search.getValue().found();
+                POS_CACHE.put(search.getKey(), Optional.ofNullable(found));
+                Aetheria.LOGGER.info("[Maps] search over target={} found={} candidates={}", search.getKey().substring(search.getKey().indexOf('|') + 1), found == null ? "none" : found.getX() + "," + found.getZ(), search.getValue().looked());
+                searches.remove();
+                if (System.nanoTime() >= deadline) break;
+            }
+        }
+        if (!DELIVERIES.isEmpty() && server.getTicks() % 20 == 0) DELIVERIES.removeIf(delivery -> deliver(server, delivery));
+    }
+
+    /** True when there is nothing left to wait for. */
+    private static boolean deliver(MinecraftServer server, Delivery delivery) {
+        ServerWorld world = server.getWorld(delivery.dimension());
+        if (world == null) return true;
+        BlockPos at = delivery.chest();
+        for (int i = 0; i < CATACOMB_POOL.size(); i++) {
+            String id = CATACOMB_POOL.get((delivery.start() + i) % CATACOMB_POOL.size());
+            Optional<BlockPos> known = POS_CACHE.get(world.getSeed() + "|" + id);
+            if (known == null) {
+                resolveTarget(world, CATALOG.get(id), at);
+                if (!POS_CACHE.containsKey(world.getSeed() + "|" + id)) return false;      // being looked for
+                known = POS_CACHE.get(world.getSeed() + "|" + id);
+            }
+            if (known.isEmpty()) continue;
+            if (!world.isChunkLoaded(ChunkSectionPos.getSectionCoord(at.getX()), ChunkSectionPos.getSectionCoord(at.getZ()))) return false;
+            if (!(world.getBlockEntity(at) instanceof ChestBlockEntity chest)) return true;
+            ItemStack map = createMap(world, id, at);
+            if (map.isEmpty()) continue;
+            for (int slot = 0; slot < chest.size(); slot++) {
+                if (!chest.getStack(slot).isEmpty()) continue;
+                chest.setStack(slot, map);
+                chest.markDirty();
+                Aetheria.LOGGER.info("[Maps] treasure map {} left in the chest at {}", id, at.toShortString());
+                break;
+            }
+            return true;
+        }
+        return true;
+    }
+
+    /** Builds a filled Minecraft explorer map targeting {@code catalogId}, or {@link ItemStack#EMPTY} if unlocatable
+     *  or still being looked for. */
     public static ItemStack createMap(ServerWorld world, String catalogId, BlockPos searchOrigin) {
         TargetSpec spec = CATALOG.get(catalogId);
         if (world == null || spec == null) return ItemStack.EMPTY;
@@ -161,6 +227,7 @@ public final class ExplorationMaps {
         return map;
     }
 
+    /** Where the target is, once known. A structure nobody asked about before starts being looked for and answers null. */
     private static BlockPos resolveTarget(ServerWorld world, TargetSpec spec, BlockPos origin) {
         String cacheKey = world.getSeed() + "|" + spec.id();
         Optional<BlockPos> cached = POS_CACHE.get(cacheKey);
@@ -172,9 +239,8 @@ public final class ExplorationMaps {
             if (region != null) {
                 found = new BlockPos(region.x(), region.y(), region.z());
             } else {
-                // Recorre às coordenadas planejadas e determinísticas de CitySites quando a cidade ainda não foi gerada.
-                var planned = CitySites.plannedPos(world, spec.targetId());
-                if (planned != null) found = planned;
+                // Fall back to the planned coordinates while the city is not built; not remembered, the real site may differ.
+                return CitySites.plannedPos(world, spec.targetId());
             }
         } else if ("structure".equals(spec.targetType())) {
             Identifier sid = Identifier.tryParse(spec.targetId());
@@ -182,9 +248,8 @@ public final class ExplorationMaps {
                 var reg = world.getRegistryManager().get(RegistryKeys.STRUCTURE);
                 var entry = reg.getEntry(RegistryKey.of(RegistryKeys.STRUCTURE, sid));
                 if (entry.isPresent()) {
-                    var pair = world.getChunkManager().getChunkGenerator().locateStructure(
-                            world, RegistryEntryList.of(entry.get()), origin, 100, false);
-                    if (pair != null) found = pair.getFirst();
+                    SEEKING.computeIfAbsent(cacheKey, key -> new StructureSeeker(world, entry.get(), origin));
+                    return null;
                 }
             }
         }

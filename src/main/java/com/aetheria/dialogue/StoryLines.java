@@ -87,12 +87,24 @@ public final class StoryLines {
             var lines = q.dialogue();
             String line = lines.get(Math.min(switch (state) { case AVAILABLE -> 0; case ACTIVE -> 1; case COMPLETED -> 2; default -> 3; }, lines.size() - 1));
             Choice choice;
+            // Quests begin on their own, so nothing here is "accepted". A quest under way that its giver has not yet
+            // explained gets the telling (and nothing is promised by listening); one that has not begun (the player
+            // carries too many, or gave it up) begins by being asked about.
+            boolean telling = state == QuestRules.State.ACTIVE && !data.briefed(q.id()) && StoryNpcs.giver(q).equals(id);
             switch (state) {
                 case AVAILABLE -> {
-                    choice = new Choice(tasks.isEmpty() ? "Posso ajudar em algo?" : "Mais alguma coisa? (" + q.title() + ")", "q" + i);
-                    nodes.put("q" + i, Node.say(line, new Choice("Pode contar comigo.", "accepted", "quest_start:" + q.id()), new Choice("Agora não posso.", "declined")));
+                    choice = new Choice(tasks.isEmpty() ? "Posso ajudar em algo?" : "Mais alguma coisa? (" + q.title() + ")", "q" + i, "quest_start:" + q.id());
+                    nodes.put("q" + i, Node.say(line, new Choice("Entendi.", "root")));
                 }
                 case ACTIVE -> {
+                    if (telling) {
+                        choice = new Choice(tasks.isEmpty() ? "Você queria falar comigo?" : "E quanto a \"" + q.title() + "\"?", "q" + i);
+                        nodes.put("q" + i, Node.say(lines.get(0), new Choice("Pode deixar comigo.", "accepted", "quest_brief:" + q.id()),
+                                new Choice("O que eu preciso fazer?", "hint" + i, "quest_brief:" + q.id()), new Choice("Depois eu vejo isso.", "declined")));
+                        nodes.put("hint" + i, Node.say(q.description(), new Choice("Entendi.", "root")));
+                        tasks.add(new Task(urgency(state) * 1000 + i, choice));
+                        continue;
+                    }
                     choice = new Choice("Sobre \"" + q.title() + "\"…", "q" + i);
                     nodes.put("q" + i, Node.say(line, new Choice("O que eu precisava fazer mesmo?", "hint" + i), new Choice("Já volto com isso.", "end")));
                     nodes.put("hint" + i, Node.say(q.description(), new Choice("Entendi.", "root")));
@@ -192,7 +204,7 @@ public final class StoryLines {
         nodes.put("rumor2", Node.say(pick(lore, "rumors", day + rumor + 1), new Choice("Obrigado.", "talk")));
         nodes.put("accepted", Node.say(lore.get("accept").getAsString()));
         nodes.put("declined", Node.say(lore.get("decline").getAsString()));
-        nodes.put("fail", Node.say("Ainda não é a hora para isso. Talvez outra tarefa precise vir antes."));
+        nodes.put("fail", Node.say("Você já carrega tarefas demais para mais esta. Termine alguma, ou largue uma no diário, e volte a falar comigo."));
         nodes.put("bye", Node.say(pick(lore, "farewell", day)));
         var main = quests.isEmpty() ? null : quests.get(Math.floorMod(focus, quests.size()));
         return new DialogueService.Tree(StoryNpcs.NAMES.get(id), lore.get("voice").getAsFloat(), nodes, main == null ? "" : main.id(), main == null ? "DEFAULT" : QuestRules.state(main, data).name());

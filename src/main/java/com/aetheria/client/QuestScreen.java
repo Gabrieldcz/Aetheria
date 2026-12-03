@@ -41,6 +41,35 @@ public final class QuestScreen extends AetheriaScreen {
     private float listShown;
     private QuestDefinition scrolledQuest;
     private boolean showDialogue,scrolledDialogue,dragList,dragDetail;
+    /** Giving a quest up takes two clicks: the quest the first click named, and until when the second counts. */
+    private String abandonArmed="";
+    private long abandonUntil;
+    private static final long ABANDON_WINDOW_MS=4000;
+    /**
+     * What the button under a quest does. Nobody starts a quest here any more: one under way can be given up, a
+     * finished one handed in, and one that was given up picked up again.
+     */
+    private enum Act{NONE,CLAIM,ABANDON,RESUME}
+    private static Act act(QuestDefinition q,PlayerQuestData p){
+        return switch(QuestRules.state(q,p)){case COMPLETED->Act.CLAIM;case ACTIVE->Act.ABANDON;case AVAILABLE->p.abandoned(q.id())?Act.RESUME:Act.NONE;default->Act.NONE;};
+    }
+    /** Where a finished quest pays: in the journal, or with whoever asked for it (the reward is always fetched by hand). */
+    static Text claimWhere(QuestDefinition q){
+        String who=q.npc().isEmpty()?"":com.aetheria.quests.StoryNpcs.recipient(q);
+        if(who.isEmpty())return Text.translatable("ui.aetheria.quest.claim_in_journal");
+        if(who.equals("minecraft:villager"))return Text.translatable("ui.aetheria.quest.claim_with.villager");
+        if(who.equals("aetheria:traveler"))return Text.translatable("ui.aetheria.quest.claim_with.traveler");
+        return Text.translatable("ui.aetheria.quest.claim_with",com.aetheria.quests.StoryNpcs.NAMES.getOrDefault(who,who));
+    }
+    /** How a quest that has not begun will begin, in a line (the journal only says where to look, never what to do). */
+    static Text beginning(QuestDefinition q,PlayerQuestData p){
+        if(com.aetheria.quests.QuestTriggers.kind(q)==com.aetheria.quests.QuestTriggers.Kind.CONTEXT&&com.aetheria.quests.QuestTriggers.contextLoad(p.active())>=com.aetheria.quests.QuestTriggers.CONTEXT_LIMIT)
+            return Text.translatable("ui.aetheria.quest.begins.limit",com.aetheria.quests.QuestTriggers.CONTEXT_LIMIT);
+        if(q.npc().equals("minecraft:villager"))return Text.translatable("ui.aetheria.quest.begins.villager");
+        if(q.npc().equals("aetheria:traveler"))return Text.translatable("ui.aetheria.quest.begins.traveler");
+        if(!q.npc().isEmpty())return Text.translatable("ui.aetheria.quest.begins.npc",com.aetheria.quests.StoryNpcs.NAMES.getOrDefault(q.npc(),q.npc()));
+        return Text.translatable("ui.aetheria.quest.begins.discovery");
+    }
     /** Uma linha da lista: um título de grupo (quest == null) ou uma quest. */
     private record Row(QuestDefinition quest,QuestGroups.Group group,int y,int done,int total){}
     private final List<Row> rows=new ArrayList<>();
@@ -160,7 +189,7 @@ public final class QuestScreen extends AetheriaScreen {
             UiKit.card(c,LX,y,LW,ROW_H,r.group().color);if(selected==q)c.drawGuiTexture(UiKit.CARD_SELECTED,LX,y,LW,ROW_H);else if(hover)c.fill(LX+4,y+2,LX+LW-2,y+ROW_H-2,0x185CDECE);
             c.drawItem(icon(q.rewardItem()),LX+7,y+3);
             fitted(c,questTitle(q).getString(),LX+29,y+7,206,color(state));
-            String label=Text.translatable("ui.aetheria.quest."+state.name().toLowerCase(java.util.Locale.ROOT)).getString();
+            String label=Text.translatable(state==QuestRules.State.AVAILABLE&&p.abandoned(q.id())?"ui.aetheria.quest.abandoned":"ui.aetheria.quest."+state.name().toLowerCase(java.util.Locale.ROOT)).getString();
             fitted(c,label,LX+254,y+7,q.id().equals(pinned)?78:90,color(state));
             if(q.id().equals(pinned))UiKit.diamond(c,LX+LW-9,y+11,4,UiKit.TEXT_GOLD);
         }
@@ -240,12 +269,18 @@ public final class QuestScreen extends AetheriaScreen {
             bar(c,DBAR,DY,DH,detailMax,detailScroll,dragDetail||UiKit.inside(mx,my,DBAR-3,DY,9,DH));
         }
         var state=QuestRules.state(selected,p);
-        boolean enabled=state==QuestRules.State.AVAILABLE||state==QuestRules.State.COMPLETED;
-        UiKit.button(c,398,283,124,23,Text.translatable(state==QuestRules.State.COMPLETED?"ui.aetheria.claim":state==QuestRules.State.CLAIMED?"ui.aetheria.claimed":state==QuestRules.State.ACTIVE?"ui.aetheria.quest.active":"ui.aetheria.start"),UiKit.inside(mx,my,398,283,124,23),enabled);
+        var act=act(selected,p);
+        boolean armed=act==Act.ABANDON&&selected.id().equals(abandonArmed)&&System.currentTimeMillis()<abandonUntil,overAct=UiKit.inside(mx,my,398,283,124,23);
+        UiKit.button(c,398,283,124,23,Text.translatable(switch(act){case CLAIM->"ui.aetheria.claim";case ABANDON->armed?"ui.aetheria.quest.abandon_confirm":"ui.aetheria.quest.abandon";case RESUME->"ui.aetheria.quest.resume";
+            default->state==QuestRules.State.CLAIMED?"ui.aetheria.claimed":state==QuestRules.State.LOCKED?"ui.aetheria.quest.locked":"ui.aetheria.quest.not_begun";}),overAct,act!=Act.NONE);
         // Fixar: o rastreador segue esta quest enquanto ela estiver em andamento.
         boolean isPinned=selected.id().equals(QuestTracker.pinned()),canPin=p.isActive(selected.id());
         UiKit.button(c,526,283,44,23,Text.translatable(isPinned?"ui.aetheria.quest.unpin":"ui.aetheria.quest.pin"),isPinned||UiKit.inside(mx,my,526,283,44,23),canPin||isPinned);
         if(!hovered.isEmpty())c.drawItemTooltip(textRenderer,hovered,mx,my);
+        // The button explains itself: what giving up costs, and how a quest that has not begun will begin.
+        else if(overAct&&act==Act.ABANDON)c.drawOrderedTooltip(textRenderer,textRenderer.wrapLines(Text.translatable("ui.aetheria.quest.abandon_hint"),170),mx,my);
+        else if(overAct&&act==Act.RESUME)c.drawOrderedTooltip(textRenderer,textRenderer.wrapLines(Text.translatable("ui.aetheria.quest.resume_hint"),170),mx,my);
+        else if(overAct&&state==QuestRules.State.AVAILABLE)c.drawOrderedTooltip(textRenderer,textRenderer.wrapLines(beginning(selected,p),170),mx,my);
         else if(UiKit.inside(mx,my,526,283,44,23))c.drawOrderedTooltip(textRenderer,textRenderer.wrapLines(Text.translatable(canPin||isPinned?"ui.aetheria.quest.pin_hint":"ui.aetheria.quest.pin_locked"),150),mx,my);
     }
     private void dragTo(double y,boolean listBar){
@@ -265,9 +300,18 @@ public final class QuestScreen extends AetheriaScreen {
     @Override public boolean mouseReleased(double x,double y,int button){dragList=dragDetail=false;return super.mouseReleased(x,y,button);}
     private void act() {
         if(selected==null)return;
-        var s = QuestRules.state(selected, data());
-        if (s == QuestRules.State.AVAILABLE || s == QuestRules.State.COMPLETED)
-            ClientPlayNetworking.send(new QuestActionPayload(selected.id(), s == QuestRules.State.COMPLETED));
+        switch (act(selected, data())) {
+            case CLAIM -> ClientPlayNetworking.send(new QuestActionPayload(selected.id(), QuestActionPayload.CLAIM));
+            case RESUME -> ClientPlayNetworking.send(new QuestActionPayload(selected.id(), QuestActionPayload.RESUME));
+            case ABANDON -> {
+                // The first click only asks; the second, within a few seconds and on the same quest, gives it up.
+                if (selected.id().equals(abandonArmed) && System.currentTimeMillis() < abandonUntil) {
+                    ClientPlayNetworking.send(new QuestActionPayload(selected.id(), QuestActionPayload.ABANDON));
+                    abandonArmed = "";
+                } else { abandonArmed = selected.id(); abandonUntil = System.currentTimeMillis() + ABANDON_WINDOW_MS; }
+            }
+            default -> { }
+        }
     }
     @Override
     protected boolean clickPage(double x, double y, int button) {

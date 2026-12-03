@@ -22,6 +22,9 @@ import java.util.Optional;
 /**
  * Motor de missoes: inicio, progresso, resgate e sincronizacao.
  *
+ * <p>Ninguem "aceita" uma missao: ela comeca sozinha quando o gatilho natural acontece ({@link QuestTriggers},
+ * avaliado em {@link #autoStart}). So o resgate da recompensa continua manual, junto de quem a recebe.</p>
+ *
  * <p>Objetivos de acumulo (matar) reagem a evento; objetivos de estado (nivel, item)
  * sao recalculados a cada segundo. Separar assim evita contar duas vezes o mesmo item.</p>
  */
@@ -33,21 +36,142 @@ public final class QuestService {
     /** Intervalo de verificacao dos objetivos de estado. */
     public static final int PERIODIC_INTERVAL_TICKS = 20;
 
+    /** Ticks a player has to be in the world before quests begin on their own (the join screen is gone by then). */
+    public static final int SETTLE_TICKS = 200;
+
+    /**
+     * Puts a quest under way wherever the player is, past the limit of side stories if need be: the operator's
+     * command and the automated clients. The player's own paths are {@link #autoStart} and {@link #resume}.
+     */
     public static QuestRules.StartResult start(ServerPlayerEntity player, String questId) {
         Optional<QuestDefinition> maybe = Quests.byId(questId);
         if (maybe.isEmpty()) {
             return QuestRules.StartResult.UNKNOWN;
         }
         QuestDefinition definition = maybe.get();
-        if(!definition.npc().isEmpty()&&!StoryNpcs.nearby(player,definition.npc()))return QuestRules.StartResult.NOT_AVAILABLE;
         PlayerQuestData data = QuestDataAttachment.get(player);
         QuestRules.StartResult result = QuestRules.checkStart(definition, data);
         if (result != QuestRules.StartResult.OK) {
             return result;
         }
-        QuestDataAttachment.set(player, data.withActive(definition.id()));
+        QuestDataAttachment.set(player, data.withAbandoned(definition.id(), false).withActive(definition.id()));
+        begun(player, definition);
         syncToClient(player);
-        notice(player, net.minecraft.text.Text.translatable("message.aetheria.quest.accepted", title(definition)));
+        announce(player, List.of(definition));
+        return QuestRules.StartResult.OK;
+    }
+
+    /** The player asks for a quest: by asking who gives it, or by picking it up again in the journal. */
+    public static QuestRules.StartResult resume(ServerPlayerEntity player, String questId) {
+        var definition = Quests.byId(questId).orElse(null);
+        if (definition == null) return QuestRules.StartResult.UNKNOWN;
+        var result = QuestTriggers.checkResume(definition, QuestDataAttachment.get(player));
+        return result == QuestRules.StartResult.OK ? start(player, questId) : result;
+    }
+
+    /** Gives a quest up: it leaves the list with what was done on it, and waits for a new trigger. */
+    public static QuestRules.AbandonResult abandon(ServerPlayerEntity player, String questId) {
+        var definition = Quests.byId(questId).orElse(null);
+        if (definition == null) return QuestRules.AbandonResult.UNKNOWN;
+        var data = QuestDataAttachment.get(player);
+        if (!data.isActive(questId)) return QuestRules.AbandonResult.NOT_ACTIVE;
+        // A rite or a defence under way belongs to an active quest: it goes with it.
+        if (QuestEncounters.busy(player.getUuid())) QuestEncounters.forget(player.getServer(), player.getUuid());
+        QuestDataAttachment.set(player, QuestTriggers.abandon(definition, data));
+        syncToClient(player);
+        player.sendMessage(net.minecraft.text.Text.translatable("message.aetheria.quest.abandoned", titleText(definition)), true);
+        Aetheria.LOGGER.info("[Quest] abandoned player={} quest={}", player.getUuid(), questId);
+        return QuestRules.AbandonResult.OK;
+    }
+
+    /**
+     * Begins every quest whose moment has come (QuestTriggers) and tells the player once, quietly.
+     *
+     * @param slain the creature the player has just killed (its kill then counts for the hunt it begins), or null
+     */
+    static void autoStart(ServerPlayerEntity player, String slain) {
+        if (player.isSpectator() || !player.isAlive()) return;
+        var before = QuestDataAttachment.get(player);
+        var decision = QuestTriggers.evaluate(Quests.all(), before, new Moment(player, slain), VILLAGER_ERRANDS);
+        var data = decision.data();
+        var begun = new java.util.ArrayList<QuestDefinition>();
+        for (String id : decision.begin()) {
+            var definition = Quests.byId(id).orElse(null);
+            if (definition == null) continue;
+            data = data.withActive(id);
+            begun.add(definition);
+        }
+        // Old saves are walked through the new rule once: the chapters they were entitled to begin, with a word of why.
+        boolean veteran = before.autostart() < QuestTriggers.VERSION && (!before.claimed().isEmpty() || !before.active().isEmpty());
+        if (before.autostart() < QuestTriggers.VERSION) data = data.withAutostart(QuestTriggers.VERSION);
+        if (data.equals(before)) return;
+        QuestDataAttachment.set(player, data);
+        if (veteran) {
+            player.sendMessage(net.minecraft.text.Text.translatable("message.aetheria.quest.autostart_notice").formatted(net.minecraft.util.Formatting.GOLD), false);
+            Aetheria.LOGGER.info("[Quest] autostart migration player={} begun={}", player.getUuid(), decision.begin());
+        }
+        // The marks travel with the progress: the journal shows "given up" until the player has really gone away.
+        if (begun.isEmpty()) { syncToClient(player); return; }
+        for (var definition : begun) begun(player, definition);
+        syncToClient(player);
+        announce(player, begun);
+        Aetheria.LOGGER.info("[Quest] begun player={} quests={}", player.getUuid(), decision.begin());
+    }
+
+    /** How far past its own favourite a villager looks for an errand the player has not done yet. */
+    private static final int VILLAGER_ERRANDS = 3;
+
+    /** What the server knows about a player at one moment; each look is taken once, and only if a rule asks. */
+    private static final class Moment implements QuestTriggers.Facts {
+        private final ServerPlayerEntity player;
+        private final String slain;
+        /** The nearest giver of each kind within LEAVE blocks (story characters by name, the rest by entity type). */
+        private Map<String, net.minecraft.entity.Entity> givers;
+        private net.minecraft.registry.entry.RegistryEntry<net.minecraft.world.biome.Biome> biome;
+
+        Moment(ServerPlayerEntity player, String slain) { this.player = player; this.slain = slain; }
+
+        private Map<String, net.minecraft.entity.Entity> givers() {
+            if (givers != null) return givers;
+            givers = new java.util.HashMap<>();
+            double reach = QuestTriggers.LEAVE * QuestTriggers.LEAVE;
+            // Loaded entities only: a box query never loads or generates a chunk.
+            for (var entity : player.getServerWorld().getOtherEntities(player, player.getBoundingBox().expand(QuestTriggers.LEAVE),
+                    e -> e.isAlive() && (e instanceof net.minecraft.entity.passive.VillagerEntity || e instanceof com.aetheria.entity.TravelerEntity))) {
+                if (entity.squaredDistanceTo(player) > reach) continue;
+                String identity = entity instanceof com.aetheria.entity.StoryNpcEntity npc ? npc.identity() : Registries.ENTITY_TYPE.getId(entity.getType()).toString();
+                givers.merge(identity, entity, (old, found) -> found.squaredDistanceTo(player) < old.squaredDistanceTo(player) ? found : old);
+            }
+            return givers;
+        }
+        @Override public boolean near(String giver) {
+            var entity = givers().get(giver);
+            return entity != null && entity.squaredDistanceTo(player) <= QuestTriggers.ENTER * QuestTriggers.ENTER;
+        }
+        @Override public boolean away(String giver) { return !givers().containsKey(giver); }
+        @Override public int taste(String giver) {
+            var entity = givers().get(giver);
+            // The same taste the conversation uses, so the errand that begins is the one the nearest of them asks for.
+            return entity == null ? 0 : giver.equals("minecraft:villager") ? entity.getUuid().hashCode() >>> 4 : entity.getUuid().hashCode();
+        }
+        @Override public boolean holds(String item) { return countItem(player, item) > 0; }
+        @Override public boolean inBiome(String id) {
+            if (biome == null) biome = player.getWorld().getBiome(player.getBlockPos());
+            return id.startsWith("#") ? biome.isIn(net.minecraft.registry.tag.TagKey.of(net.minecraft.registry.RegistryKeys.BIOME, Identifier.of(id.substring(1))))
+                    : biome.matchesKey(net.minecraft.registry.RegistryKey.of(net.minecraft.registry.RegistryKeys.BIOME, Identifier.of(id)));
+        }
+        @Override public boolean inStructure(String id) { return QuestService.inStructure(player, id); }
+        @Override public boolean met(String creature) {
+            if (creature.equals(slain)) return true;
+            if (!creature.startsWith("aetheria:")) return false;
+            if (com.aetheria.wildlife.FieldJournal.get(player).discovered().contains(creature.substring(creature.indexOf(':') + 1))) return true;
+            var id = Identifier.tryParse(creature);
+            return id != null && Registries.ENTITY_TYPE.containsId(id) && player.getStatHandler().getStat(net.minecraft.stat.Stats.KILLED.getOrCreateStat(Registries.ENTITY_TYPE.get(id))) > 0;
+        }
+    }
+
+    /** What a quest hands over the moment it begins, however it began. */
+    private static void begun(ServerPlayerEntity player, QuestDefinition definition) {
         // O recado de Mael para a cidade submersa vem com a única coisa que a encontra: a bússola de agulha de pérola.
         if (definition.id().equals(ATLANTIS_QUEST)) {
             var compass = com.aetheria.atlantis.AtlantisSite.compass(player.getServerWorld());
@@ -60,7 +184,27 @@ public final class QuestService {
             if (!player.giveItemStack(vial)) player.dropItem(vial, false);
             player.sendMessage(net.minecraft.text.Text.translatable("message.aetheria.quest.convergence_vial_given").formatted(net.minecraft.util.Formatting.AQUA), false);
         }
-        return QuestRules.StartResult.OK;
+    }
+
+    /** One quiet line over the hotbar for everything that began in this pass, and a soft chime. Nothing in the chat. */
+    private static void announce(ServerPlayerEntity player, List<QuestDefinition> begun) {
+        if (begun.isEmpty()) return;
+        var message = switch (begun.size()) {
+            case 1 -> net.minecraft.text.Text.translatable("message.aetheria.quest.begun", titleText(begun.get(0)));
+            case 2 -> net.minecraft.text.Text.translatable("message.aetheria.quest.begun_two", titleText(begun.get(0)), titleText(begun.get(1)));
+            default -> net.minecraft.text.Text.translatable("message.aetheria.quest.begun_many", titleText(begun.get(0)), titleText(begun.get(1)), begun.size() - 2);
+        };
+        player.sendMessage(message, true);
+        player.playSoundToPlayer(net.minecraft.sound.SoundEvents.BLOCK_AMETHYST_BLOCK_CHIME, net.minecraft.sound.SoundCategory.PLAYERS, .55F, 1.25F);
+    }
+
+    /** The line for "everything is done, but who receives it is not here". */
+    public static net.minecraft.text.Text recipientFar(String questId) {
+        var definition = Quests.byId(questId).orElse(null);
+        String recipient = definition == null ? "" : StoryNpcs.recipient(definition);
+        if (recipient.equals("minecraft:villager")) return net.minecraft.text.Text.translatable("message.aetheria.quest.recipient_far.villager");
+        if (recipient.equals("aetheria:traveler")) return net.minecraft.text.Text.translatable("message.aetheria.quest.recipient_far.traveler");
+        return net.minecraft.text.Text.translatable("message.aetheria.quest.recipient_far", StoryNpcs.NAMES.getOrDefault(recipient, recipient));
     }
 
     public static QuestRules.ClaimResult claim(ServerPlayerEntity player, String questId) {
@@ -74,7 +218,6 @@ public final class QuestService {
     public static QuestRules.ClaimResult claim(ServerPlayerEntity player, String questId, boolean refresh) {
         var maybe = Quests.byId(questId);
         if (maybe.isEmpty()) return QuestRules.ClaimResult.UNKNOWN;
-        if (refresh && !maybe.get().npc().isEmpty()&&!StoryNpcs.nearby(player,StoryNpcs.recipient(maybe.get())))return QuestRules.ClaimResult.NOT_COMPLETED;
         if (refresh) checkPeriodic(player);
         QuestDefinition definition = maybe.get();
         PlayerQuestData data = QuestDataAttachment.get(player);
@@ -82,9 +225,13 @@ public final class QuestService {
         if (result != QuestRules.ClaimResult.OK) {
             return result;
         }
+        // Done, but handed in by hand to who asked: say that, not "objectives incomplete".
+        if (refresh && !definition.npc().isEmpty() && !StoryNpcs.nearby(player, StoryNpcs.recipient(definition))) return QuestRules.ClaimResult.RECIPIENT_FAR;
 
-        QuestDataAttachment.set(player, data.withoutActive(definition.id()).withClaimed(definition.id()).withMaterialDelivered(definition.id()));
+        QuestDataAttachment.set(player, QuestTriggers.handedIn(definition, data.withoutActive(definition.id()).withClaimed(definition.id()).withMaterialDelivered(definition.id())));
         grantRewards(player, definition);
+        // What this opens begins at once: the next chapter does not wait for the next second.
+        autoStart(player, null);
         syncToClient(player);
         if (definition.id().matches("hist_0[3-7]_.*")) {
             String seal=switch(definition.id()){case "hist_03_selo_memoria"->"memory";case "hist_04_selo_cinza"->"ash";case "hist_05_selo_mare"->"tide";case "hist_06_selo_raiz"->"root";default->"void";};
@@ -103,6 +250,8 @@ public final class QuestService {
         onKill(player,entityTypeId,"");
     }
     private static void onKill(ServerPlayerEntity player, String entityTypeId,String arena) {
+        // A hunt of the journey begins on its first kill, and that kill counts.
+        autoStart(player, entityTypeId);
         var before = QuestDataAttachment.get(player);
         PlayerQuestData data = QuestDataAttachment.get(player);
         if (java.util.Set.of("aetheria:herobrine", "aetheria:astral_sentinel", "aetheria:cinder_archon", "aetheria:tide_warden", "aetheria:root_herald", "aetheria:void_echo", "aetheria:abyssal_leviathan", "aetheria:root_warden").contains(entityTypeId) || entityTypeId.startsWith("aetheria:") && com.aetheria.util.UnderworldRules.health(entityTypeId.substring(9)) > 200) {
@@ -277,6 +426,7 @@ public final class QuestService {
 
     /** Recalcula objetivos de estado: nivel e itens no inventario. */
     public static void checkPeriodic(ServerPlayerEntity player) {
+        if (player.age >= SETTLE_TICKS) autoStart(player, null);
         var before = QuestDataAttachment.get(player);
         PlayerQuestData data = QuestDataAttachment.get(player);
         // Repõe uma vez as recompensas físicas de quests antigas concluídas; nunca concede o XP delas duas vezes.
@@ -407,7 +557,7 @@ public final class QuestService {
             StatsService.set(player, stats.withPoints(stats.statPoints() + definition.rewardPoints(), stats.skillPoints()));
         }
         grantMaterial(player, definition);
-        notice(player, net.minecraft.text.Text.translatable("message.aetheria.quest.done", title(definition)));
+        notice(player, net.minecraft.text.Text.translatable("message.aetheria.quest.done", titleText(definition)));
         player.sendMessage(net.minecraft.text.Text.translatable("message.aetheria.quest.completed", definition.rewardXp()), false);
         com.aetheria.registry.ModSounds.song(player, "quest");
     }
@@ -417,7 +567,7 @@ public final class QuestService {
         return id.startsWith("#") ? biome.isIn(net.minecraft.registry.tag.TagKey.of(net.minecraft.registry.RegistryKeys.BIOME, Identifier.of(id.substring(1))))
                 : biome.matchesKey(net.minecraft.registry.RegistryKey.of(net.minecraft.registry.RegistryKeys.BIOME, Identifier.of(id)));
     }
-    private static boolean inStructure(ServerPlayerEntity p, String id) {
+    static boolean inStructure(ServerPlayerEntity p, String id) {
         return p.getServerWorld().getStructureAccessor().getStructureContaining(p.getBlockPos(),
                 net.minecraft.registry.tag.TagKey.of(net.minecraft.registry.RegistryKeys.STRUCTURE, Identifier.of(id))).hasChildren();
     }
@@ -430,8 +580,9 @@ public final class QuestService {
         }
     }
 
-    private static String title(QuestDefinition q) {
-        return q.title().isEmpty() ? net.minecraft.text.Text.translatable(q.titleKey()).getString() : q.title();
+    /** A quest's name for a message: the journey's are translated by whoever reads them (never by the server). */
+    private static net.minecraft.text.Text titleText(QuestDefinition q) {
+        return q.title().isEmpty() ? net.minecraft.text.Text.translatable(q.titleKey()) : net.minecraft.text.Text.literal(q.title());
     }
     private static void notice(ServerPlayerEntity p, net.minecraft.text.Text message) {
         p.sendMessage(message, true);
@@ -443,7 +594,7 @@ public final class QuestService {
             if (q == null) continue;
             boolean changed = false;
             for (int i = 0; i < q.objectives().size(); i++) if (before.progress(id, i) != after.progress(id, i)) changed = true;
-            if (changed) notice(p, net.minecraft.text.Text.translatable(QuestRules.isComplete(q, after) ? "message.aetheria.quest.objectives_done" : "message.aetheria.quest.updated", title(q)));
+            if (changed) notice(p, net.minecraft.text.Text.translatable(QuestRules.isComplete(q, after) ? "message.aetheria.quest.objectives_done" : "message.aetheria.quest.updated", titleText(q)));
         }
     }
     private static boolean atLocation(ServerPlayerEntity p, String target) {

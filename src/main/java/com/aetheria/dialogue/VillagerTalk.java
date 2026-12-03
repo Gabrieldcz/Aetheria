@@ -95,27 +95,32 @@ public final class VillagerTalk {
                 break;
             }
         }
+        // Errands begin on their own when the player walks in; one that has not (the player carries too many, or gave
+        // it up, or has just handed another in) begins by being asked about.
+        String errand=errand(p,id);
+        var q=errand==null?null:Quests.byId(errand).orElse(null);
+        var state=q==null?null:QuestRules.state(q,data);
         if(trades)root.add(new Choice("Vamos negociar.","end","trade"));
-        root.add(new Choice("Precisa de ajuda?","errand"));
+        root.add(new Choice("Precisa de ajuda?","errand",state==QuestRules.State.AVAILABLE?"quest_start:"+q.id():""));
         root.add(new Choice("Conte-me sobre você.","about"));
         root.add(new Choice("Alguma novidade?","rumor"));
         root.add(new Choice("Tchau!","bye"));
-        String errand=errand(p,id);
-        var q=errand==null?null:Quests.byId(errand).orElse(null);
         if(q==null)nodes.put("errand",Node.say(byMood(mood,"Ajuda? Eu me viro sozinho, obrigado.","Ah, não precisa... estou bem, de verdade.","Hoje não, obrigado! Mas pergunte na casa ao lado, sempre tem alguém precisando."),new Choice("Tudo bem.","root")));
-        else if(QuestRules.state(q,data)==QuestRules.State.ACTIVE)nodes.put("errand",Node.say(q.dialogue().get(1),new Choice("O que era mesmo?","errand_hint"),new Choice("Estou cuidando disso.","root")));
-        else nodes.put("errand",Node.say(q.dialogue().get(0),new Choice("Pode deixar comigo!","errand_ok","quest_start:"+q.id()),new Choice("Agora não posso.","errand_no")));
+        else if(state==QuestRules.State.ACTIVE&&data.briefed(q.id()))nodes.put("errand",Node.say(q.dialogue().get(1),new Choice("O que era mesmo?","errand_hint"),new Choice("Estou cuidando disso.","root")));
+        // Under way and not yet told: the villager tells it; listening promises nothing.
+        else if(state==QuestRules.State.ACTIVE)nodes.put("errand",Node.say(q.dialogue().get(0),new Choice("Pode deixar comigo!","errand_ok","quest_brief:"+q.id()),new Choice("O que você precisa, exatamente?","errand_hint","quest_brief:"+q.id()),new Choice("Depois eu vejo isso.","errand_no")));
+        else nodes.put("errand",Node.say(q.dialogue().get(0),new Choice("Entendi.","root")));
         if(q!=null)nodes.put("errand_hint",Node.say(q.objectives().getFirst().label()+". Qualquer morador recebe.",new Choice("Certo.","root")));
         nodes.put("errand_ok",Node.say(byMood(mood,"Hum. Veremos. Mas obrigado.","Sério? Obrigado... muito obrigado.","Obrigado! Qualquer um aqui da vila recebe, se eu não estiver por perto.")));
         nodes.put("errand_no",Node.say("Sem problema. Se mudar de ideia, sabe onde me achar."));
         nodes.put("about",Node.say("Meu nome é "+name(id)+". "+TRADES.getOrDefault(profession,TRADES.get("none"))+" "+HOMES.getOrDefault(home,HOMES.get("plains")),new Choice("Prazer em conhecer.","root")));
         nodes.put("rumor",Node.say(RUMORS.get((int)Math.floorMod(day*7+id.hashCode(),RUMORS.size())),new Choice("Interessante.","root"),new Choice("Sabe de mais alguma?","rumor2")));
         nodes.put("rumor2",Node.say(RUMORS.get((int)Math.floorMod(day*7+id.hashCode()+5,RUMORS.size())),new Choice("Obrigado!","root")));
-        nodes.put("fail",Node.say("Hum, parece que você já está ocupado com isso. Uma coisa de cada vez!"));
+        nodes.put("fail",Node.say("Você já está com as mãos cheias de tarefas. Termine alguma e volte, que o pedido espera."));
         nodes.put("bye",Node.say(mood.equals("dreamy")?"Que as nuvens te acompanhem.":mood.equals("gossip")?"Tchau! E não conte a ninguém o que eu disse!":byMood(mood,"Até. Feche a porteira.","T-tchau... volte quando quiser.","Até mais! Cuide-se lá fora!")));
         var greet=GREETINGS.get(mood);
         nodes.put("root",new Node(greet.get((int)Math.floorMod(day,greet.size())),root));
-        return new DialogueService.Tree(name(id),voice(id),nodes,q==null?"":q.id(),q==null?"DEFAULT":QuestRules.state(q,data).name());
+        return new DialogueService.Tree(name(id),voice(id),nodes,q==null?"":q.id(),q==null?"DEFAULT":state.name());
     }
 
     /** A tarefa deste aldeão: a escolha dele se ainda estiver aberta para o jogador; senão, nenhuma (uma tarefa ativa por vez). */

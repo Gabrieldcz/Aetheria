@@ -62,6 +62,22 @@ class StoryLinesTest {
         assertTrue(StoryLines.classLine("nilo", "aeromancer").contains("Olimpo"));
     }
 
+    /** The conversation's own lines (answers, prompts) go out as keys: each must exist in both languages, with room for its arguments. */
+    private static final java.util.Map<String, com.google.gson.JsonObject> LANGS = new java.util.HashMap<>();
+    private static void translated(String npc, String line) {
+        if (!line.startsWith("dialogue.aetheria.")) return;
+        String[] parts = line.split(String.valueOf(DialogueService.ARG), -1);
+        for (String lang : List.of("pt_br", "en_us")) {
+            var file = LANGS.computeIfAbsent(lang, l -> {
+                try { return com.google.gson.JsonParser.parseString(java.nio.file.Files.readString(java.nio.file.Path.of("src/main/resources/assets/aetheria/lang/" + l + ".json"))).getAsJsonObject(); }
+                catch (java.io.IOException e) { throw new IllegalStateException(e); }
+            });
+            assertTrue(file.has(parts[0]), npc + ": " + parts[0] + " is missing from " + lang);
+            String text = file.get(parts[0]).getAsString();
+            assertEquals(parts.length - 1, text.split("%s", -1).length - 1, npc + ": " + parts[0] + " in " + lang + " takes a different number of arguments");
+        }
+    }
+
     @Test void noPageEverOffersMoreAnswersThanThePacketCarries() throws Exception {
         var all = catalog(); Quests.replaceData(all);
         // Um veterano: tudo resgatado exceto algumas missões deixadas em cada estado, para todo personagem ter uma lista longa.
@@ -77,7 +93,9 @@ class StoryLinesTest {
             for (var page : tree.nodes().entrySet()) {
                 assertTrue(page.getValue().choices().size() <= DialogueService.MAX_CHOICES, npc + " page " + page.getKey() + " has " + page.getValue().choices().size() + " answers");
                 assertTrue(page.getValue().text().length() <= 600, npc + " page " + page.getKey() + " is too long for one page");
+                translated(npc, page.getValue().text());
                 for (var choice : page.getValue().choices()) {
+                    translated(npc, choice.text());
                     assertTrue(choice.text().length() <= 120, npc + ": " + choice.text());
                     assertTrue(choice.next().equals("end") || tree.nodes().containsKey(choice.next()), npc + " page " + page.getKey() + " leads to a missing page " + choice.next());
                 }

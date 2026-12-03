@@ -4,7 +4,6 @@ import com.aetheria.Aetheria;
 import com.aetheria.client.ClientStats;
 import com.aetheria.client.ClientTree;
 import com.aetheria.client.QuestScreen;
-import com.aetheria.client.SkillTreeScreen;
 import com.aetheria.client.StatsScreen;
 import com.aetheria.network.StatsSyncPayload;
 import com.aetheria.network.CastSkillPayload;
@@ -57,10 +56,12 @@ public final class UiSmokeTest {
                 client.setScreen(new StatsScreen());
             }
             case 130 -> capture(client, "02-atributos-confirmados.png");
-            case 140 -> client.setScreen(new SkillTreeScreen());
+            // the old free tree has no screen of its own any more: the class tree is the skills tab, and the legacy
+            // node is unlocked through the same packet the old screen sent (the server still takes it from a classless player)
+            case 140 -> client.setScreen(new com.aetheria.client.ClassTreeScreen());
             case 160 -> capture(client, "03-habilidades.png");
             case 170 -> {
-                if (!hadNode && client.currentScreen instanceof SkillTreeScreen screen) screen.keyPressed(GLFW.GLFW_KEY_ENTER, 0, 0);
+                if (!hadNode) ClientPlayNetworking.send(new UnlockNodePayload("iron_edge"));
             }
             case 195 -> {
                 require(ClientTree.get().unlocked().contains("iron_edge"), "Desbloqueio validado pelo servidor");
@@ -71,7 +72,7 @@ public final class UiSmokeTest {
             case 235 -> {
                 client.options.getGuiScale().setValue(3);
                 client.onResolutionChanged();
-                client.setScreen(new SkillTreeScreen());
+                client.setScreen(new com.aetheria.client.ClassTreeScreen());
             }
             case 255 -> capture(client, "06-habilidades-escala-3.png");
             case 258 -> client.setScreen(null);

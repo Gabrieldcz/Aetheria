@@ -66,7 +66,73 @@ public final class ElementalSmokeTest {
     private void say(String tag){if(c.currentScreen instanceof com.aetheria.client.DialogueScreen d)d.action(tag);}
     /** Algo que o próprio cliente observou, registrado no servidor junto com o resto da execução. */
     private void seen(String label,boolean ok){Aetheria.LOGGER.info("[ElementalQA] client {} {}",ok?"PASS":"FAIL",label);cmd("elementalqa client "+label+" "+ok);}
+    /** Every screen of the mod (front F7, AETHERIA_QA_ONLY=screens) at GUI scales 2 and 3 of a 1920x1080 window. A screen
+     *  the game opens from a talk, an item or a command is opened that way; travel and clan, which the server opens with
+     *  data this run has no cheap way to make (a built city, other players), get a payload built here. With
+     *  AETHERIA_QA_EN=1 the run ends with the same screens in English at scale 3. Pictures: scr-<tag>-<lang>-s<scale>-<screen>.png,
+     *  the tag from AETHERIA_QA_SCREENS. */
+    private void screens(){
+        String tag=System.getenv("AETHERIA_QA_SCREENS")==null?"now":System.getenv("AETHERIA_QA_SCREENS");
+        boolean english="1".equals(System.getenv("AETHERIA_QA_EN"));
+        ui=0;// the scenario keeps every screen it opens
+        java.util.function.Consumer<Class<? extends net.minecraft.entity.Entity>> talk=type->{c.setScreen(null);
+            var e=c.world.getEntitiesByClass(type,c.player.getBoundingBox().expand(10),x->x.isAlive()&&x.getClass()==type).stream().min(java.util.Comparator.comparingDouble(x->x.squaredDistanceTo(c.player))).orElse(null);
+            if(e==null){Aetheria.LOGGER.info("[ElementalQA] SCREEN nobody to talk to: {}",type.getSimpleName());return;}
+            c.player.lookAt(net.minecraft.command.argument.EntityAnchorArgumentType.EntityAnchor.EYES,e.getEyePos());c.interactionManager.interactEntity(c.player,e,net.minecraft.util.Hand.MAIN_HAND);};
+        record S(String name,int delay,Runnable open){}
+        var list=new ArrayList<S>();
+        list.add(new S("01-criacao-classe",12,()->{var s=new CharacterScreen();s.preview("voidblade","titanborn");c.setScreen(s);}));
+        list.add(new S("02-criacao-linhagem",12,()->{var s=new CharacterScreen();s.preview("voidblade","titanborn");s.show(true,0);c.setScreen(s);}));
+        list.add(new S("03-arvore",12,()->{var s=new ClassTreeScreen();s.selectNode("geomancer_b2_4");c.setScreen(s);}));
+        list.add(new S("03-caminhos-comuns",12,()->{var s=new ClassTreeScreen();s.selectNode("general_vit_3");c.setScreen(s);}));
+        list.add(new S("04-habilidade",12,()->{var tree=new ClassTreeScreen();tree.selectNode("geomancer_b2_4");c.setScreen(new com.aetheria.client.AbilityDetailsScreen(tree,CharacterCatalog.ability("geomancer_initiate")));}));
+        list.add(new S("05-atributos",12,()->c.setScreen(new com.aetheria.client.StatsScreen())));
+        list.add(new S("06-missoes",12,()->c.setScreen(new com.aetheria.client.QuestScreen())));
+        list.add(new S("07-contratos",20,()->c.setScreen(new com.aetheria.client.GuildContractScreen("village"))));
+        list.add(new S("08-bestiario",12,()->{var b=new com.aetheria.client.BestiaryScreen();b.select(com.aetheria.client.BestiaryScreen.indexOf("basalt_colossus"));c.setScreen(b);}));
+        list.add(new S("09-diario",12,()->c.setScreen(new com.aetheria.client.journey.TravelerDiaryScreen(com.aetheria.journey.DiaryRules.Section.DAYS))));
+        list.add(new S("10-arsenal",12,()->c.setScreen(new com.aetheria.client.ArsenalGuideScreen())));
+        list.add(new S("11-encantamentos",12,()->c.setScreen(new com.aetheria.client.EnchantmentGuideScreen(new com.aetheria.client.ArsenalGuideScreen()))));
+        list.add(new S("12-interface",12,()->c.setScreen(new com.aetheria.client.HudSettingsScreen())));
+        list.add(new S("13-viagem",12,()->{var E=new Object(){com.aetheria.network.TravelSyncPayload.Entry e(String id,int d,int cost,int rank,boolean here){return new com.aetheria.network.TravelSyncPayload.Entry(id,d,cost,rank,here);}};
+            c.setScreen(new com.aetheria.client.TravelScreen(new com.aetheria.network.TravelSyncPayload("limiar",List.of(E.e("limiar",0,0,3,true),E.e("vidral",612,8,1,false),E.e("forjaluto",1240,16,0,false),E.e("valcoroa",1890,24,2,false)))));}));
+        list.add(new S("14-cla",12,()->{var M=new Object(){com.aetheria.network.ClanSyncPayload.Member m(java.util.UUID id,String name,String v,int level,boolean online,boolean leader){return new com.aetheria.network.ClanSyncPayload.Member(id,name,v,level,"minecraft:overworld",online,leader);}};
+            c.setScreen(new com.aetheria.client.ClanScreen(new com.aetheria.network.ClanSyncPayload("Guardiões do Limiar","Pelo Reino de Aetheria",0x4A90E2,true,"","",
+                List.of(M.m(c.player.getUuid(),c.player.getName().getString(),"geomancer",30,true,true),M.m(java.util.UUID.randomUUID(),"Marina","hydromancer",24,true,false),M.m(java.util.UUID.randomUUID(),"Tito","berserker",17,false,false)),List.of("Bento"))));}));
+        list.add(new S("15-conversa-aldeao",40,()->talk.accept(net.minecraft.entity.passive.VillagerEntity.class)));
+        list.add(new S("16-conversa-iara",40,()->talk.accept(com.aetheria.entity.StoryNpcEntity.class)));
+        list.add(new S("17-guia",40,()->talk.accept(com.aetheria.entity.EchoGuideEntity.class)));
+        list.add(new S("18-acessorios",30,()->{c.setScreen(null);cmd("behaviourqa wearscreen");}));
+        list.add(new S("19-mochila",30,()->{c.setScreen(null);c.player.getInventory().selectedSlot=7;c.interactionManager.interactItem(c.player,net.minecraft.util.Hand.MAIN_HAND);}));
+        at(30,()->org.lwjgl.glfw.GLFW.glfwSetWindowSize(c.getWindow().getHandle(),1920,1080));
+        at(40,()->{cmd("gamerule sendCommandFeedback false");cmd("gamemode creative");cmd("gamerule doDaylightCycle false");cmd("gamerule doMobSpawning false");cmd("gamerule doWeatherCycle false");cmd("time set 6000");cmd("weather clear");
+            cmd("forceload add -32 -32 32 32");cmd("tp @s 0.5 -60 0.5 0 0");c.options.setPerspective(net.minecraft.client.option.Perspective.FIRST_PERSON);});
+        at(60,()->cmd("classqa geomancer"));
+        // the people to talk to stand in front of the player; the bag goes in the hotbar after the class set-up empties it
+        at(90,()->{cmd("summon aetheria:echo_guide 0.5 -60 3.5 {NoAI:1b,Rotation:[180f,0f]}");cmd("summon minecraft:villager 3.5 -60 3.5 {NoAI:1b,Rotation:[180f,0f],VillagerData:{profession:\"minecraft:farmer\",level:2,type:\"minecraft:plains\"}}");
+            cmd("execute positioned -2.5 -60 3.5 run aetheria npc spawn iara");});
+        at(100,()->{cmd("item replace entity @s hotbar.0 with minecraft:iron_sword");cmd("item replace entity @s hotbar.7 with aetheria:leather_backpack");});
+        int t=140;
+        java.util.List<String[]> passes=new ArrayList<>();passes.add(new String[]{"pt","2"});passes.add(new String[]{"pt","3"});if(english)passes.add(new String[]{"en","3"});
+        for(String[] pass:passes){
+            String lang=pass[0];int scale=Integer.parseInt(pass[1]);
+            if(lang.equals("en")){at(t,()->{c.setScreen(null);c.getLanguageManager().setLanguage("en_us");c.options.language="en_us";reloading=true;c.reloadResources();});t+=30;}
+            at(t,()->{c.setScreen(null);c.options.getGuiScale().setValue(scale);c.onResolutionChanged();cmd("tp @s 0.5 -60 0.5 0 0");});t+=10;
+            for(S s:list){
+                int open=t;String file="scr-"+tag+"-"+lang+"-s"+scale+"-"+s.name()+".png";
+                at(open,s.open());
+                at(open+s.delay(),()->{var screen=c.currentScreen;Aetheria.LOGGER.info("[ElementalQA] SCREEN {} {} s{} {} {}x{}",s.name(),lang,scale,screen==null?"none":screen.getClass().getSimpleName(),c.getWindow().getScaledWidth(),c.getWindow().getScaledHeight());
+                    seen("screen-"+lang+"-s"+scale+"-"+s.name(),screen!=null);shot(file);});
+                at(open+s.delay()+2,()->{if(c.currentScreen!=null)c.currentScreen.close();});
+                t=open+s.delay()+6;
+            }
+        }
+        at(t,()->{c.setScreen(null);cmd("elementalqa finish");});
+        at(t+30,()->{Aetheria.LOGGER.info("[ElementalQA] clientScenarioFinished ticks={}",tick);stopping=true;cmd("stop");});
+        end=t+70;steps.sort(java.util.Comparator.comparingInt(Step::tick));
+    }
     private void build(){
+        if("screens".equals(System.getenv("AETHERIA_QA_ONLY"))){screens();return;}
         // Uma execução curta de uma parte só (defina AETHERIA_QA_ONLY no ambiente do launcher): o tanque de natação à noite, observado o tempo todo.
         if("swim".equals(System.getenv("AETHERIA_QA_ONLY"))){
             at(40,()->{cmd("gamemode creative");cmd("gamerule doDaylightCycle false");cmd("gamerule doMobSpawning false");cmd("gamerule sendCommandFeedback false");cmd("time set midnight");cmd("weather clear");cmd("forceload add -32 -32 32 48");});
@@ -295,7 +361,7 @@ public final class ElementalSmokeTest {
             // Every line of chat that reaches the player during the run (command feedback is off): the diary must add none.
             net.fabricmc.fabric.api.client.message.v1.ClientReceiveMessageEvents.GAME.register((message,overlay)->{if(!overlay){chat[0]++;Aetheria.LOGGER.info("[ElementalQA] DIARY chat line: {}",message.getString());}});
             java.util.function.BiConsumer<Class<? extends net.minecraft.entity.Entity>,String> talkTo=(type,label)->{c.setScreen(null);screenUntil=tick+120;
-                var e=c.world.getEntitiesByClass(type,c.player.getBoundingBox().expand(10),x->x.isAlive()).stream().min(java.util.Comparator.comparingDouble(x->x.squaredDistanceTo(c.player))).orElse(null);
+                var e=c.world.getEntitiesByClass(type,c.player.getBoundingBox().expand(10),x->x.isAlive()&&x.getClass()==type).stream().min(java.util.Comparator.comparingDouble(x->x.squaredDistanceTo(c.player))).orElse(null);
                 if(e==null){seen(label+"-present",false);return;}
                 c.player.lookAt(net.minecraft.command.argument.EntityAnchorArgumentType.EntityAnchor.EYES,e.getEyePos());c.interactionManager.interactEntity(c.player,e,net.minecraft.util.Hand.MAIN_HAND);};
             at(20,()->{prefs.hints="subtle";com.aetheria.client.config.ClientPreferences.save();});

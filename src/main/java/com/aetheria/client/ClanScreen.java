@@ -1,6 +1,7 @@
 package com.aetheria.client;
 
 import com.aetheria.character.CharacterCatalog;
+import com.aetheria.client.ui.Controls;
 import com.aetheria.client.ui.UiKit;
 import com.aetheria.network.ClanActionPayload;
 import com.aetheria.network.ClanSyncPayload;
@@ -11,7 +12,6 @@ import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.screen.Screen;
-import net.minecraft.client.gui.widget.ButtonWidget;
 import net.minecraft.client.gui.widget.TextFieldWidget;
 import net.minecraft.text.Text;
 
@@ -51,36 +51,28 @@ public final class ClanScreen extends Screen {
         if (data.clanName().isEmpty()) {
             // Ainda sem clã: mostra aceitar/recusar convite se houver um pendente + caixa de criação de clã.
             if (!data.pendingClan().isEmpty()) {
-                addDrawableChild(ButtonWidget.builder(Text.translatable("ui.aetheria.clan.accept"),
-                        b -> ClientPlayNetworking.send(new ClanActionPayload("accept", "")))
-                        .dimensions(x + w - 166, y + 54, 72, 20).build());
-                addDrawableChild(ButtonWidget.builder(Text.translatable("ui.aetheria.clan.decline"),
-                        b -> ClientPlayNetworking.send(new ClanActionPayload("decline", "")))
-                        .dimensions(x + w - 88, y + 54, 72, 20).build());
+                addDrawableChild(new Controls.Button(x + w - 166, y + 62, 72, 20, Text.translatable("ui.aetheria.clan.accept"), b -> ClientPlayNetworking.send(new ClanActionPayload("accept", ""))));
+                addDrawableChild(new Controls.Button(x + w - 88, y + 62, 72, 20, Text.translatable("ui.aetheria.clan.decline"), b -> ClientPlayNetworking.send(new ClanActionPayload("decline", ""))));
             }
-            int formY = data.pendingClan().isEmpty() ? y + 76 : y + 114;
-            inputField = new TextFieldWidget(textRenderer, x + 22, formY, w - 146, 20, Text.translatable("ui.aetheria.clan.name_hint"));
+            int formY = data.pendingClan().isEmpty() ? y + 84 : y + 122;
+            inputField = Controls.field(textRenderer, x + 22, formY, w - 146, 20, Text.translatable("ui.aetheria.clan.name_hint"));
             inputField.setMaxLength(16);
-            inputField.setPlaceholder(Text.translatable("ui.aetheria.clan.name_hint"));
             addDrawableChild(inputField);
-            addDrawableChild(ButtonWidget.builder(Text.translatable("ui.aetheria.clan.create"), b -> {
+            addDrawableChild(new Controls.Button(x + w - 118, formY, 96, 20, Text.translatable("ui.aetheria.clan.create"), b -> {
                 String name = inputField.getText().trim();
                 if (!name.isEmpty()) ClientPlayNetworking.send(new ClanActionPayload("create", name));
-            }).dimensions(x + w - 118, formY, 96, 20).build());
+            }));
         } else {
             // Clã ativo: controles do líder (lema + cor), lista de membros, barra de convite, botão de sair.
             if (data.leader()) {
-                inputField = new TextFieldWidget(textRenderer, x + 16, y + 72, w - 196, 18, Text.translatable("ui.aetheria.clan.motto_hint"));
+                inputField = Controls.field(textRenderer, x + 16, y + 80, w - 196, 18, Text.translatable("ui.aetheria.clan.motto_hint"));
                 inputField.setMaxLength(Clans.MAX_MOTTO_LEN);
                 inputField.setText(data.motto());
-                inputField.setPlaceholder(Text.translatable("ui.aetheria.clan.motto_hint"));
                 addDrawableChild(inputField);
-                addDrawableChild(ButtonWidget.builder(Text.translatable("ui.aetheria.clan.save_motto"), b ->
-                        ClientPlayNetworking.send(new ClanActionPayload("motto", inputField.getText())))
-                        .dimensions(x + w - 174, y + 71, 76, 20).build());
-                addDrawableChild(ButtonWidget.builder(Text.translatable("ui.aetheria.clan.color_btn"), b ->
-                        ClientPlayNetworking.send(new ClanActionPayload("color", "")))
-                        .dimensions(x + w - 92, y + 71, 76, 20).build());
+                addDrawableChild(new Controls.Button(x + w - 174, y + 79, 76, 20, Text.translatable("ui.aetheria.clan.save_motto"), b ->
+                        ClientPlayNetworking.send(new ClanActionPayload("motto", inputField.getText()))));
+                addDrawableChild(new Controls.Button(x + w - 92, y + 79, 76, 20, Text.translatable("ui.aetheria.clan.color_btn"), b ->
+                        ClientPlayNetworking.send(new ClanActionPayload("color", ""))));
 
                 // Pílulas de convite com 1 clique para até 3 jogadores online sem clã
                 int ix = x + 16, iy = y + h - 54;
@@ -90,19 +82,16 @@ public final class ClanScreen extends Screen {
                     int bw = Math.min(116, textRenderer.getWidth(cand) + 34);
                     if (ix + bw > x + w - 16) break;
                     String target = cand;
-                    addDrawableChild(ButtonWidget.builder(Text.translatable("ui.aetheria.clan.invite_btn", target), b ->
-                            ClientPlayNetworking.send(new ClanActionPayload("invite", target)))
-                            .dimensions(ix, iy, bw, 18).build());
+                    addDrawableChild(new Controls.Button(ix, iy, bw, 18, Text.translatable("ui.aetheria.clan.invite_btn", target), b ->
+                            ClientPlayNetworking.send(new ClanActionPayload("invite", target))));
                     ix += bw + 6;
                     shown++;
                 }
             }
-            addDrawableChild(ButtonWidget.builder(Text.translatable("ui.aetheria.clan.leave"), b ->
-                    ClientPlayNetworking.send(new ClanActionPayload("leave", "")))
-                    .dimensions(x + 16, y + h - 28, 86, 20).build());
+            addDrawableChild(new Controls.Button(x + 16, y + h - 28, 86, 20, Text.translatable("ui.aetheria.clan.leave"), b ->
+                    ClientPlayNetworking.send(new ClanActionPayload("leave", ""))));
         }
-        addDrawableChild(ButtonWidget.builder(Text.translatable("gui.done"), b -> close())
-                .dimensions(x + w - 96, y + h - 28, 80, 20).build());
+        addDrawableChild(new Controls.Button(x + w - 96, y + h - 28, 80, 20, Text.translatable("gui.done"), b -> close()));
     }
 
     @Override
@@ -114,23 +103,23 @@ public final class ClanScreen extends Screen {
 
         if (data.clanName().isEmpty()) {
             if (!data.pendingClan().isEmpty()) {
-                UiKit.card(c, x + 16, y + 44, w - 32, 38, UiKit.TEXT_GOLD);
-                UiKit.text(c, textRenderer, Text.translatable("ui.aetheria.clan.pending", data.pendingFrom(), data.pendingClan()).getString(), x + 24, y + 58, UiKit.TEXT_GOLD);
+                UiKit.card(c, x + 16, y + 52, w - 32, 38, UiKit.TEXT_GOLD);
+                UiKit.text(c, textRenderer, Text.translatable("ui.aetheria.clan.pending", data.pendingFrom(), data.pendingClan()).getString(), x + 24, y + 66, UiKit.TEXT_GOLD);
             }
-            int promptY = data.pendingClan().isEmpty() ? y + 56 : y + 96;
+            int promptY = data.pendingClan().isEmpty() ? y + 64 : y + 104;
             UiKit.text(c, textRenderer, Text.translatable("ui.aetheria.clan.empty_prompt").getString(), x + 22, promptY, UiKit.TEXT_MUTED);
             UiKit.text(c, textRenderer, Text.translatable("ui.aetheria.clan.chat_tip").getString(), x + 22, promptY + 52, UiKit.TEXT_MUTED);
         } else {
             int accent = 0xFF000000 | (data.color() & 0xFFFFFF);
-            c.fill(x + 16, y + 46, x + 32, y + 62, accent);
-            c.drawBorder(x + 16, y + 46, 16, 16, UiKit.BORDER);
-            UiKit.text(c, textRenderer, data.clanName() + " (" + data.members().size() + "/" + Clans.MAX_MEMBERS + ")", x + 38, y + 47, accent);
+            c.fill(x + 16, y + 54, x + 32, y + 70, accent);
+            c.drawBorder(x + 16, y + 54, 16, 16, UiKit.BORDER);
+            UiKit.text(c, textRenderer, data.clanName() + " (" + data.members().size() + "/" + Clans.MAX_MEMBERS + ")", x + 38, y + 55, accent);
             String mottoLine = data.motto().isEmpty()
                     ? Text.translatable("ui.aetheria.clan.no_motto").getString()
                     : data.motto();
-            UiKit.text(c, textRenderer, textRenderer.trimToWidth(mottoLine, w - 60), x + 38, y + 58, UiKit.TEXT_MUTED);
+            UiKit.text(c, textRenderer, textRenderer.trimToWidth(mottoLine, w - 60), x + 38, y + 66, UiKit.TEXT_MUTED);
 
-            int listTop = data.leader() ? y + 98 : y + 72;
+            int listTop = data.leader() ? y + 106 : y + 80;
             int listBottom = data.leader() ? y + h - 62 : y + h - 34;
             c.enableScissor(x + 12, listTop, x + w - 12, listBottom);
             var members = data.members();
@@ -148,7 +137,7 @@ public final class ClanScreen extends Screen {
                 String roleInfo = m.online()
                         ? Text.translatable("ui.aetheria.clan.member_online",
                         voc != null ? voc.name() : Text.translatable("ui.aetheria.clan.no_class").getString(),
-                        m.level(), m.dimension()).getString()
+                        m.level(), UiKit.dimension(m.dimension())).getString()
                         : Text.translatable("ui.aetheria.clan.member_offline").getString();
                 UiKit.text(c, textRenderer, textRenderer.trimToWidth(roleInfo, w - 186), x + 32, ry + 14, UiKit.TEXT_MUTED);
 
@@ -176,7 +165,7 @@ public final class ClanScreen extends Screen {
     public boolean mouseClicked(double mx, double my, int button) {
         if (button == 0 && !data.clanName().isEmpty() && data.leader()) {
             int x = px(), y = py(), w = pw(), h = ph();
-            int listTop = y + 98, listBottom = y + h - 62;
+            int listTop = y + 106, listBottom = y + h - 62;
             if (my >= listTop && my <= listBottom) {
                 var members = data.members();
                 for (int i = 0; i < members.size(); i++) {

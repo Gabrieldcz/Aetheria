@@ -68,8 +68,9 @@ public final class BestiaryScreen extends AetheriaScreen {
     }
     public BestiaryScreen(){super("screen.aetheria.bestiary",3);}
     @Override protected void init(){
-        super.init();search=new TextFieldWidget(textRenderer,20,56,184,18,text("search"));
-        search.setMaxLength(80);search.setText(query);search.setPlaceholder(text("search"));search.setChangedListener(s->{query=s;page=0;});addSelectableChild(search);
+        // the game's field inside the carved box of the mod (UiKit.field), drawn without its own frame
+        super.init();search=new TextFieldWidget(textRenderer,25,61,176,9,text("search"));search.setDrawsBackground(false);search.setEditableColor(UiKit.TEXT);
+        search.setMaxLength(80);search.setText(query);search.setPlaceholder(text("search").copy().withColor(UiKit.TEXT_MUTED&0xFFFFFF));search.setChangedListener(s->{query=s;page=0;});addSelectableChild(search);
     }
     private boolean hasActiveFilters(){return !query.isBlank()||role>0||discovery>0||!biomeFilter.isEmpty();}
     public void clearFilters(){query="";role=0;discovery=0;biomeFilter="";page=0;if(search!=null)search.setText("");}
@@ -91,7 +92,7 @@ public final class BestiaryScreen extends AetheriaScreen {
         }filterKey=key;filterCache=List.copyOf(result);return filterCache;
     }
     @Override protected void renderPage(DrawContext c,int mx,int my,float delta){
-        search.render(c,mx,my,delta);
+        UiKit.field(c,18,56,186,18,search.isFocused());search.render(c,mx,my,delta);
         UiKit.button(c,208,56,30,18,Text.literal("✕"),UiKit.inside(mx,my,208,56,30,18),hasActiveFilters());
         var list=filtered();page=Math.clamp(page,0,Math.max(0,(list.size()-1)/8));
         if(!list.isEmpty()&&!list.contains(selected)){selected=list.getFirst();preview=null;}
@@ -183,7 +184,7 @@ public final class BestiaryScreen extends AetheriaScreen {
             if(!UiKit.inside(x,y,48,62,504,250))biomePicker=false;return true;
         }
         if(UiKit.inside(x,y,208,56,30,18)&&hasActiveFilters()){clearFilters();return true;}
-        if(search.mouseClicked(x,y,button)){setFocused(search);return true;}search.setFocused(false);
+        if(UiKit.inside(x,y,18,56,186,18)){setFocused(search);search.setFocused(true);search.mouseClicked(Math.max(25,Math.min(200,x)),65,button);return true;}search.setFocused(false);
         if(UiKit.inside(x,y,18,79,106,18)){role=(role+1)%ROLES.length;page=0;return true;}
         if(UiKit.inside(x,y,130,79,108,18)){discovery=(discovery+1)%3;page=0;return true;}
         var list=filtered();for(int row=0;row<8;row++)if(page*8+row<list.size()&&UiKit.inside(x,y,18,103+row*22,220,20)){selected=list.get(page*8+row);preview=null;return true;}

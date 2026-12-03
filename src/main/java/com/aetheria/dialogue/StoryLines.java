@@ -93,30 +93,30 @@ public final class StoryLines {
             boolean telling = state == QuestRules.State.ACTIVE && !data.briefed(q.id()) && StoryNpcs.giver(q).equals(id);
             switch (state) {
                 case AVAILABLE -> {
-                    choice = new Choice(tasks.isEmpty() ? "Posso ajudar em algo?" : "Mais alguma coisa? (" + q.title() + ")", "q" + i, "quest_start:" + q.id());
-                    nodes.put("q" + i, Node.say(line, new Choice("Entendi.", "root")));
+                    choice = new Choice(tasks.isEmpty() ? t("help") : t("help_more", q.title()), "q" + i, "quest_start:" + q.id());
+                    nodes.put("q" + i, Node.say(line, new Choice(t("got_it"), "root")));
                 }
                 case ACTIVE -> {
                     if (telling) {
-                        choice = new Choice(tasks.isEmpty() ? "Você queria falar comigo?" : "E quanto a \"" + q.title() + "\"?", "q" + i);
-                        nodes.put("q" + i, Node.say(lines.get(0), new Choice("Pode deixar comigo.", "accepted", "quest_brief:" + q.id()),
-                                new Choice("O que eu preciso fazer?", "hint" + i, "quest_brief:" + q.id()), new Choice("Depois eu vejo isso.", "declined")));
-                        nodes.put("hint" + i, Node.say(q.description(), new Choice("Entendi.", "root")));
+                        choice = new Choice(tasks.isEmpty() ? t("wanted_me") : t("about_quest", q.title()), "q" + i);
+                        nodes.put("q" + i, Node.say(lines.get(0), new Choice(t("on_it"), "accepted", "quest_brief:" + q.id()),
+                                new Choice(t("what_to_do"), "hint" + i, "quest_brief:" + q.id()), new Choice(t("later"), "declined")));
+                        nodes.put("hint" + i, Node.say(q.description(), new Choice(t("got_it"), "root")));
                         tasks.add(new Task(urgency(state) * 1000 + i, choice));
                         continue;
                     }
-                    choice = new Choice("Sobre \"" + q.title() + "\"…", "q" + i);
-                    nodes.put("q" + i, Node.say(line, new Choice("O que eu precisava fazer mesmo?", "hint" + i), new Choice("Já volto com isso.", "end")));
-                    nodes.put("hint" + i, Node.say(q.description(), new Choice("Entendi.", "root")));
+                    choice = new Choice(t("regarding", q.title()), "q" + i);
+                    nodes.put("q" + i, Node.say(line, new Choice(t("remind_me"), "hint" + i), new Choice(t("back_soon"), "end")));
+                    nodes.put("hint" + i, Node.say(q.description(), new Choice(t("got_it"), "root")));
                 }
                 case COMPLETED -> {
-                    choice = new Choice("Terminei \"" + q.title() + "\".", "q" + i);
-                    nodes.put("q" + i, Node.say(line, new Choice("Aqui está.", "thanks" + i, "quest_claim:" + q.id()), new Choice("Ainda não, um momento.", "root")));
+                    choice = new Choice(t("finished", q.title()), "q" + i);
+                    nodes.put("q" + i, Node.say(line, new Choice(t("here_it_is"), "thanks" + i, "quest_claim:" + q.id()), new Choice(t("not_yet"), "root")));
                     nodes.put("thanks" + i, Node.say(lines.get(lines.size() - 1)));
                 }
                 default -> {
-                    choice = new Choice("Lembra de \"" + q.title() + "\"?", "q" + i);
-                    nodes.put("q" + i, Node.say(line, new Choice("Lembro.", "root")));
+                    choice = new Choice(t("remember", q.title()), "q" + i);
+                    nodes.put("q" + i, Node.say(line, new Choice(t("remember_yes"), "root")));
                 }
             }
             tasks.add(new Task(urgency(state) * 1000 + i, choice));
@@ -127,26 +127,26 @@ public final class StoryLines {
         if (tasks.size() <= 2) for (var t : tasks) root.add(t.choice());
         else {
             root.add(tasks.get(0).choice());
-            root.add(new Choice("Sobre as outras tarefas…", "tasks"));
+            root.add(new Choice(t("other_tasks"), "tasks"));
             var rest = new ArrayList<Choice>();
             for (var t : tasks.subList(1, Math.min(tasks.size(), MAX_CHOICES))) rest.add(t.choice());
-            rest.add(new Choice("Voltar.", "root"));
-            nodes.put("tasks", new Node("Uma coisa de cada vez. Qual delas?", rest));
+            rest.add(new Choice(t("back"), "root"));
+            nodes.put("tasks", new Node(t("one_at_a_time"), rest));
         }
-        root.add(new Choice("Vamos conversar.", "talk"));
+        root.add(new Choice(t("talk"), "talk"));
 
         // ---- conversa fiada: quem são, o lugar, boatos, o que veem no jogador, o que já foi dito entre eles
         var talk = new ArrayList<Choice>();
-        talk.add(new Choice("Quem é você?", "about"));
-        talk.add(new Choice("Fale deste lugar.", "place"));
-        talk.add(new Choice("Ouviu algum boato?", "rumor"));
+        talk.add(new Choice(t("who"), "about"));
+        talk.add(new Choice(t("place"), "place"));
+        talk.add(new Choice(t("rumor"), "rumor"));
         if (vocation != null && !vocation.isEmpty()) {
-            talk.add(new Choice("O que você vê em mim?", "path"));
+            talk.add(new Choice(t("see_in_me"), "path"));
             String blood = lineageLine(id, lineage);
-            if (blood.isEmpty()) nodes.put("path", Node.say(classLine(id, vocation), new Choice("Entendi.", "talk")));
+            if (blood.isEmpty()) nodes.put("path", Node.say(classLine(id, vocation), new Choice(t("got_it"), "talk")));
             else {
-                nodes.put("path", Node.say(classLine(id, vocation), new Choice("E o sangue que eu carrego?", "blood"), new Choice("Entendi.", "talk")));
-                nodes.put("blood", Node.say(blood, new Choice("Vou lembrar disso.", "talk")));
+                nodes.put("path", Node.say(classLine(id, vocation), new Choice(t("blood"), "blood"), new Choice(t("got_it"), "talk")));
+                nodes.put("blood", Node.say(blood, new Choice(t("will_remember"), "talk")));
             }
         }
 
@@ -190,25 +190,28 @@ public final class StoryLines {
             }
         }
         if (memory.length() > 0) {
-            talk.add(new Choice("Sobre o que eu disse…", "memory"));
-            nodes.put("memory", Node.say(memory.toString(), new Choice("É isso mesmo.", "talk")));
+            talk.add(new Choice(t("what_i_said"), "memory"));
+            nodes.put("memory", Node.say(memory.toString(), new Choice(t("thats_it"), "talk")));
         }
-        talk.add(new Choice("Voltar.", "root"));
+        talk.add(new Choice(t("back"), "root"));
         nodes.put("talk", new Node(pick(lore, "greetings", day + 1), talk));
 
-        root.add(new Choice("Até mais.", "bye"));
+        root.add(new Choice(t("bye"), "bye"));
         nodes.put("root", new Node(pick(lore, "greetings", day), root));
-        nodes.put("about", Node.say(lore.get("about").getAsString(), new Choice("Interessante.", "talk")));
-        nodes.put("place", Node.say(lore.get("place").getAsString(), new Choice("Entendi.", "talk")));
-        nodes.put("rumor", Node.say(pick(lore, "rumors", day + rumor), new Choice("Vou lembrar disso.", "talk"), new Choice("Mais algum?", "rumor2")));
-        nodes.put("rumor2", Node.say(pick(lore, "rumors", day + rumor + 1), new Choice("Obrigado.", "talk")));
+        nodes.put("about", Node.say(lore.get("about").getAsString(), new Choice(t("interesting"), "talk")));
+        nodes.put("place", Node.say(lore.get("place").getAsString(), new Choice(t("got_it"), "talk")));
+        nodes.put("rumor", Node.say(pick(lore, "rumors", day + rumor), new Choice(t("will_remember"), "talk"), new Choice(t("another"), "rumor2")));
+        nodes.put("rumor2", Node.say(pick(lore, "rumors", day + rumor + 1), new Choice(t("thanks"), "talk")));
         nodes.put("accepted", Node.say(lore.get("accept").getAsString()));
         nodes.put("declined", Node.say(lore.get("decline").getAsString()));
-        nodes.put("fail", Node.say("Você já carrega tarefas demais para mais esta. Termine alguma, ou largue uma no diário, e volte a falar comigo."));
+        nodes.put("fail", Node.say(t("too_many")));
         nodes.put("bye", Node.say(pick(lore, "farewell", day)));
         var main = quests.isEmpty() ? null : quests.get(Math.floorMod(focus, quests.size()));
         return new DialogueService.Tree(StoryNpcs.NAMES.get(id), lore.get("voice").getAsFloat(), nodes, main == null ? "" : main.id(), main == null ? "DEFAULT" : QuestRules.state(main, data).name());
     }
+
+    /** A line of the conversation's own (an answer, a prompt), as a key the player's client translates. */
+    private static String t(String key, String... args) { return DialogueService.line("dialogue.aetheria.story." + key, args); }
 
     private static String pick(JsonObject lore, String key, long seed) {
         var a = lore.getAsJsonArray(key);

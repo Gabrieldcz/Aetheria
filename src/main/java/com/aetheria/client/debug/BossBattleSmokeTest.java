@@ -1777,7 +1777,7 @@ public final class BossBattleSmokeTest {
         if(a==420){rpgCheck(screen!=null&&screen.getTitle().getString().length()>1,"a traveler talks");capture(c,"rpg-dialogue-traveler.png");c.setScreen(null);}
         if(a==425){command(c,"kill @e[type=aetheria:traveler]");command(c,"execute positioned 0.5 -60 3 rotated 180 0 run aetheria npc spawn iara");}
         if(a==445){var n=rpgNearest(c,com.aetheria.entity.StoryNpcEntity.class);if(n!=null)c.interactionManager.interactEntity(c.player,n,net.minecraft.util.Hand.MAIN_HAND);}
-        if(a==505){rpgCheck(screen!=null&&screen.dialogue().choices().contains("Quem é você?"),"Iara offers topics");capture(c,"rpg-dialogue-iara.png");if(screen!=null)screen.action("about");}
+        if(a==505){rpgCheck(screen!=null&&screen.dialogue().choices().contains("dialogue.aetheria.story.who"),"Iara offers topics");capture(c,"rpg-dialogue-iara.png");if(screen!=null)screen.action("about");}
         if(a==545){capture(c,"rpg-dialogue-iara-about.png");c.setScreen(null);command(c,"gamemode survival");command(c,"item replace entity @s hotbar.0 with aetheria:semente_de_vida 4");c.player.getInventory().selectedSlot=0;rpgBase=c.player.getMaxHealth();}
         if(a>=560&&a<=575&&a%5==0)c.interactionManager.interactItem(c.player,net.minecraft.util.Hand.MAIN_HAND);
         if(a==600){rpgCheck(Math.abs(c.player.getMaxHealth()-rpgBase-2)<.01,"four Seeds of Life grant one more heart (max health "+rpgBase+" -> "+c.player.getMaxHealth()+")");capture(c,"rpg-heart.png");}

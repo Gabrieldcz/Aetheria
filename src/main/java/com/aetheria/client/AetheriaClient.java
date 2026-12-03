@@ -125,7 +125,6 @@ public final class AetheriaClient implements ClientModInitializer {
                 InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_O, "category.aetheria"));
         ClientPlayNetworking.registerGlobalReceiver(StatsSyncPayload.ID, (payload, context) ->
                 context.client().execute(() -> ClientStats.update(payload)));
-        ClientPlayNetworking.registerGlobalReceiver(com.aetheria.network.NpcDialoguePayload.ID,(payload,context)->context.client().execute(()->context.client().setScreen(new NpcDialogueScreen(payload))));
         ClientPlayNetworking.registerGlobalReceiver(com.aetheria.network.DialoguePayload.ID,(payload,context)->context.client().execute(()->context.client().setScreen(new DialogueScreen(payload))));
         ClientPlayNetworking.registerGlobalReceiver(com.aetheria.network.GuideDialoguePayload.ID, (payload, context) ->
                 context.client().execute(() -> context.client().setScreen(new GuideDialogueScreen(payload))));

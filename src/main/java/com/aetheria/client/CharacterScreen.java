@@ -47,6 +47,9 @@ public final class CharacterScreen extends AetheriaScreen {
     /** Leva a etapa atual ao fim da sua lista (capturas de QA das últimas fileiras). */
     public void scrollToEnd(){int m=ancestry?1:0;scroll[m]=max(m);shown[m]=scroll[m];}
     private ItemStack icon(String id){return ICONS.computeIfAbsent(id,k->new ItemStack(Registries.ITEM.get(Identifier.of(k))));}
+    /** The colours of the seven elements, as their spells glow (earth, fire, water, air, ice, storm, void). */
+    private static final java.util.Map<String,Integer> ELEMENT_COLOR=java.util.Map.of("earth",0xFFD2A866,"fire",0xFFFF8A48,"water",0xFF5AB4FF,
+        "air",0xFFBFF4E4,"ice",0xFFAEEBFF,"storm",0xFFC0A4FF,"void",0xFFC79AF0);
     private static String tr(String key,Object... args){return Text.translatable(key,args).getString();}
     private void small(DrawContext c,String text,int x,int y,int width,int color,float scale,int maxLines){
         var m=c.getMatrices();int line=0;for(var l:textRenderer.wrapLines(Text.literal(text),(int)(width/scale))){if(line>=maxLines)break;m.push();m.translate(x,y+line*Math.round(10*scale)+line,0);m.scale(scale,scale,1);c.drawText(textRenderer,l,0,0,color,false);m.pop();line++;}
@@ -64,11 +67,21 @@ public final class CharacterScreen extends AetheriaScreen {
         lineages=CharacterCatalog.lineages().stream().filter(l->lineageGroup.holds(l.id())).toList();
         scroll[0]=0;scroll[1]=0;reveal();shown[0]=scroll[0];shown[1]=scroll[1];
     }
-    private static int into(int scroll,int top,int height,int max){if(top<scroll)scroll=top;if(top+height>scroll+GH)scroll=top+height-GH;return Math.clamp(scroll,0,max);}
+    /**
+     * The scroll that shows the card at {@code top}: unchanged when it is already in view, else just enough, then moved
+     * on to the next row boundary, so the grid never opens on a row cut through the middle (the chosen card's row
+     * starts on a boundary, so it stays in view).
+     */
+    private static int into(int scroll,int top,int height,int pitch,int max){
+        if(top>=scroll&&top+height<=scroll+GH)return Math.clamp(scroll,0,max);
+        if(top<scroll)scroll=top;else scroll=top+height-GH;
+        scroll=Math.ceilDiv(Math.max(0,scroll),pitch)*pitch;
+        return Math.clamp(scroll,0,max);
+    }
     /** Rola cada etapa só o suficiente para o cartão escolhido ficar inteiro dentro da janela. */
     private void reveal(){
-        int i=classes.indexOf(selected);if(i>=0)scroll[0]=into(scroll[0],(i/3)*CLASS_PITCH,CLASS_H,max(0));
-        int j=lineages.indexOf(lineage);if(j>=0)scroll[1]=into(scroll[1],(j/3)*LINEAGE_PITCH,LINEAGE_H,max(1));
+        int i=classes.indexOf(selected);if(i>=0)scroll[0]=into(scroll[0],(i/3)*CLASS_PITCH,CLASS_H,CLASS_PITCH,max(0));
+        int j=lineages.indexOf(lineage);if(j>=0)scroll[1]=into(scroll[1],(j/3)*LINEAGE_PITCH,LINEAGE_H,LINEAGE_PITCH,max(1));
     }
     private int tabs(){return ancestry?CharacterGroups.LineageGroup.values().length:CharacterGroups.ClassGroup.values().length;}
     private int tabWidth(){int n=tabs();return (GW-(n-1)*2)/n;}
@@ -121,6 +134,9 @@ public final class CharacterScreen extends AetheriaScreen {
         UiKit.text(c,textRenderer,selected.name(),396,62,color);UiKit.text(c,textRenderer,lineage.name(),396,73,lcol);
         String tag=tr(ancestry?CharacterGroups.ofLineage(lineage.id()).key():CharacterGroups.ofClass(selected.id()).key());
         small(c,tag,574-Math.round(textRenderer.getWidth(tag)*.7F),63,80,UiKit.TEXT_MUTED,.7F,1);
+        // The element the class's abilities carry: the six casters and the Cavaleiro do Vazio, a martial class whose blade is void.
+        String element=com.aetheria.util.AbilityMath.CLASS_ELEMENT.get(selected.id());
+        if(element!=null){String e=tr("ui.aetheria.character.element",tr("ui.aetheria.element."+element));small(c,e,574-Math.round(textRenderer.getWidth(e)*.7F),74,80,ELEMENT_COLOR.getOrDefault(element,UiKit.TEXT_GOLD),.7F,1);}
         if(!ancestry){small(c,selected.role(),396,87,116,UiKit.TEXT_GOLD,.75F,2);small(c,selected.lore(),396,105,116,UiKit.TEXT,.7F,8);}
         else{small(c,lineage.trait(),396,87,116,UiKit.TEXT_GOLD,.75F,1);small(c,lineage.description(),396,97,116,UiKit.TEXT,.7F,5);small(c,lineage.lore(),396,140,116,UiKit.TEXT_MUTED,.7F,4);}
         if(client!=null&&client.player!=null){var p=client.player;float body=p.bodyYaw,head=p.headYaw,yaw=p.getYaw(),pitch=p.getPitch();try{p.bodyYaw=180;p.headYaw=180;p.setYaw(180);p.setPitch(0);InventoryScreen.drawEntity(c,550F,150F,24F,new org.joml.Vector3f(),new org.joml.Quaternionf().rotateZ((float)Math.PI).rotateY(.28F),null,p);}finally{p.bodyYaw=body;p.headYaw=head;p.setYaw(yaw);p.setPitch(pitch);}}

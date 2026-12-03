@@ -91,7 +91,7 @@ public final class StatsScreen extends AetheriaScreen {
             case 2 -> StatMath.bonusMovementSpeed(value) * 1000; case 3 -> {var v=com.aetheria.character.CharacterCatalog.vocation(ClientCharacter.get().vocation());var l=com.aetheria.character.CharacterCatalog.lineage(ClientCharacter.get().lineage());yield v==null?StatMath.maxMana(value):com.aetheria.character.CharacterRules.mana(v,l,value,0);}
             default -> StatMath.bonusLuck(value);
         };
-        return Text.translatable("ui.aetheria.bonus." + StatType.values()[i].id(), String.format(Locale.ROOT, "%.1f", amount)).getString();
+        return Text.translatable("ui.aetheria.bonus." + StatType.values()[i].id(), UiKit.decimal(amount, 1)).getString();
     }
     private boolean canAdd(int i) { return !waiting && total() < ClientStats.get().points() && value(i) + pending[i] < StatMath.MAX; }
     private void confirm() {

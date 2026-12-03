@@ -1,7 +1,6 @@
 package com.aetheria.quests;
 
 import com.aetheria.entity.StoryNpcEntity;
-import com.aetheria.network.NpcDialoguePayload;
 import net.minecraft.entity.*;
 import net.minecraft.registry.*;
 import net.minecraft.util.Identifier;

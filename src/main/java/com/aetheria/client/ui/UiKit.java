@@ -28,13 +28,16 @@ public final class UiKit {
     public static final int TEXT_GREEN = 0xFF6EE8B8;
     public static final int TEXT_RED = 0xFFE86A6A;
 
-    // Barras
+    // Barras: as mesmas cores dos vasos do HUD (tools/generate_hud_textures.py), vigor âmbar e mana azul.
     public static final int BAR_TRACK = 0xFF0B1210;
     public static final int BAR_FRAME = 0xFF040806;
-    public static final int VIGOR_A = 0xFF7BE8B0;
-    public static final int VIGOR_B = 0xFF1E9E76;
-    public static final int MANA_A = 0xFF8FB8FF;
-    public static final int MANA_B = 0xFF2E5FC4;
+    public static final int VIGOR_A = 0xFFFFC850;
+    public static final int VIGOR_B = 0xFFD07A16;
+    public static final int MANA_A = 0xFF78B8FF;
+    public static final int MANA_B = 0xFF2F58D8;
+    /** O verde-água das gemas: o que está ligado, escolhido ou em foco. */
+    public static final int TEAL = 0xFF5CDECE;
+    public static final int TEAL_DARK = 0xFF16606A;
 
     // Sprites pintados por tools/generate_gui_textures.py: pedra noturna entalhada, filigrana de ouro e gemas de éter.
     private static Identifier sprite(String name) { return Identifier.of("aetheria", name); }
@@ -145,6 +148,69 @@ public final class UiKit {
             c.drawText(r, line, x, y, color, false);
             y += 12;
         }
+    }
+
+    /** Linha de controle: fundo de pedra que acende com o mouse e um contorno dourado no foco do teclado. */
+    public static void row(DrawContext c, int x, int y, int width, int height, boolean hovered, boolean focused) {
+        c.fill(x, y, x + width, y + height, hovered ? 0x285CDECE : 0x30000000);
+        c.fill(x, y + height - 1, x + width, y + height, 0x30907647);
+        if (focused) focus(c, x, y, width, height);
+    }
+
+    /** Contorno de foco do teclado: um fio dourado em volta do controle. */
+    public static void focus(DrawContext c, int x, int y, int width, int height) {
+        c.drawBorder(x - 1, y - 1, width + 2, height + 2, 0xFFE8C46A);
+    }
+
+    /** Chave liga/desliga: trilho de pedra, pino que corre para a direita e acende em verde-água quando ligada. */
+    public static void toggleSwitch(DrawContext c, int x, int y, boolean on) {
+        int w = 22, h = 10;
+        c.fill(x, y, x + w, y + h, 0xFF040806);
+        c.fill(x + 1, y + 1, x + w - 1, y + h - 1, on ? TEAL_DARK : 0xFF1A2130);
+        if (on) c.fillGradient(x + 1, y + 1, x + w - 1, y + h - 1, 0xFF2A8F94, TEAL_DARK);
+        int kx = on ? x + w - 10 : x + 1;
+        c.fill(kx, y + 1, kx + 9, y + h - 1, on ? 0xFFE8C46A : 0xFF6B7280);
+        c.fill(kx, y + 1, kx + 9, y + 2, on ? 0xFFFFF0C0 : 0xFF9AA2B0);
+        c.fill(kx + 4, y + 3, kx + 5, y + h - 3, on ? 0xFF8F7440 : 0xFF3A4050);
+    }
+
+    /** Trilho de controle deslizante com a parte cheia em verde-água e um losango dourado no ponto. */
+    public static void sliderTrack(DrawContext c, int x, int y, int width, float fraction, boolean hot) {
+        c.fill(x, y + 3, x + width, y + 7, 0xFF040806);
+        int filled = Math.round((width - 2) * clamp01(fraction));
+        c.fillGradient(x + 1, y + 4, x + 1 + filled, y + 6, 0xFF8CF0E2, 0xFF2A8F94);
+        int kx = x + 1 + filled;
+        diamond(c, kx, y + 5, 4, hot ? 0xFFFFF0C0 : 0xFF8F7440);
+        diamond(c, kx, y + 5, 3, hot ? 0xFFE8C46A : 0xFFC9A55A);
+    }
+
+    /** Caixa de texto entalhada, para campos de busca e de nome (o campo do jogo é desenhado sem o próprio fundo). */
+    public static void field(DrawContext c, int x, int y, int width, int height, boolean focused) {
+        c.fill(x, y, x + width, y + height, focused ? 0xFFB8964E : 0xFF5A4A2E);
+        c.fill(x + 1, y + 1, x + width - 1, y + height - 1, 0xFF070B14);
+        c.fill(x + 1, y + 1, x + width - 1, y + 2, 0xFF02040A);
+    }
+
+    /** Um número com {@code places} casas no idioma do jogo: vírgula em português, ponto nos outros. */
+    public static String decimal(double value, int places) {
+        String s = String.format(java.util.Locale.ROOT, "%." + places + "f", value);
+        return comma() ? s.replace('.', ',') : s;
+    }
+
+    private static boolean comma() {
+        var client = net.minecraft.client.MinecraftClient.getInstance();
+        return client != null && client.options != null && client.options.language != null && client.options.language.startsWith("pt");
+    }
+
+    /** O nome de uma dimensão (o id que o servidor manda), como o rastreador de missões já fala dela. */
+    public static Text dimension(String id) {
+        String key = switch (id) {
+            case "minecraft:the_end" -> "end";
+            case "minecraft:the_nether" -> "nether";
+            case "aetheria:olympus" -> "olympus";
+            default -> "overworld";
+        };
+        return Text.translatable("ui.aetheria.quest.nav.dim." + key);
     }
 
     public static float clamp01(float value) {

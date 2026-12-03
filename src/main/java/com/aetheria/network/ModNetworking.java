@@ -50,7 +50,6 @@ public final class ModNetworking {
         PayloadTypeRegistry.playC2S().register(CastSkillPayload.ID, CastSkillPayload.CODEC);
         PayloadTypeRegistry.playC2S().register(AllocateStatsPayload.ID, AllocateStatsPayload.CODEC);
         PayloadTypeRegistry.playS2C().register(StatsSyncPayload.ID, StatsSyncPayload.CODEC);
-        PayloadTypeRegistry.playS2C().register(NpcDialoguePayload.ID, NpcDialoguePayload.CODEC);
         PayloadTypeRegistry.playC2S().register(NpcActionPayload.ID, NpcActionPayload.CODEC);
         ServerPlayNetworking.registerGlobalReceiver(NpcActionPayload.ID,(payload,context)->context.server().execute(()->com.aetheria.quests.StoryNpcs.action(context.player(),payload.entity(),payload.page(),payload.quest(),payload.action())));
         PayloadTypeRegistry.playS2C().register(GuideDialoguePayload.ID, GuideDialoguePayload.CODEC);

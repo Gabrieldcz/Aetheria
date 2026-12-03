@@ -73,7 +73,7 @@ class QuestTalkTest {
         var asks = new ArrayList<String>();
         for (var page : tree.nodes().values()) for (var choice : page.choices()) if (!choice.action().isEmpty()) asks.add(choice.action());
         assertTrue(asks.contains("quest_start:side_01_pao_vigilia"), asks.toString());
-        assertTrue(tree.nodes().get("fail").text().contains("tarefas demais"), "the only refusal left is the limit, and it says so");
+        assertEquals("dialogue.aetheria.story.too_many", tree.nodes().get("fail").text(), "the only refusal left is the limit, and it says so");
     }
 
     @Test void theLinesThatTellAQuestNeverAskForAYes() throws Exception {

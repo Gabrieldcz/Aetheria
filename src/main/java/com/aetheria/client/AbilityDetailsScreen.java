@@ -72,21 +72,26 @@ public final class AbilityDetailsScreen extends AetheriaScreen {
             UiKit.wrapped(c,textRenderer,Text.translatable("ui.aetheria.ability_timing_note"),32,245,532,UiKit.TEXT_MUTED);
             footer(c,mx,my);return;
         }
-        UiKit.wrapped(c,textRenderer,Text.literal(ability.description()),32,103,532,UiKit.TEXT);
+        // Everything stacks under the description, which runs from one line to five (the initiate of the geomancer):
+        // the numbers, the note on what they mean and the branch preview each start where the one above ended.
+        int y=103;
+        for(var line:textRenderer.wrapLines(Text.literal(ability.description()),532)){c.drawText(textRenderer,line,32,y,UiKit.TEXT,false);y+=11;}
+        y+=7;
         String resource=Text.translatable(ability.mana()?"hud.aetheria.mana":"hud.aetheria.vigor").getString();
-        metric(c,32,145,"ui.aetheria.ability_cost",number(AbilityMath.cost(ability.cost(),flow))+" "+resource);
-        metric(c,310,145,"ui.aetheria.ability_cooldown",seconds(AbilityMath.cooldown(ability.cooldown(),flow))+" s");
-        metric(c,32,166,"ui.aetheria.ability_range",number(AbilityMath.range(ability.range(),technique))+" m");
-        metric(c,310,166,"ui.aetheria.ability_power",number(AbilityMath.power(ability.power(),stat)));
-        metric(c,32,187,"ui.aetheria.ability_attribute",attribute+" "+stat);
-        metric(c,310,187,"ui.aetheria.ability_scaling",number(AbilityMath.power(ability.power(),stat))+" → "+number(AbilityMath.power(ability.power(),stat+1))+" (+1)");
-        UiKit.divider(c,32,212,532);
-        UiKit.wrapped(c,textRenderer,Text.translatable("ui.aetheria.ability_damage_note"),32,222,532,UiKit.TEXT_MUTED);
+        metric(c,32,y,"ui.aetheria.ability_cost",number(AbilityMath.cost(ability.cost(),flow))+" "+resource);
+        metric(c,310,y,"ui.aetheria.ability_cooldown",seconds(AbilityMath.cooldown(ability.cooldown(),flow))+" s");
+        metric(c,32,y+18,"ui.aetheria.ability_range",number(AbilityMath.range(ability.range(),technique))+" m");
+        metric(c,310,y+18,"ui.aetheria.ability_power",number(AbilityMath.power(ability.power(),stat)));
+        metric(c,32,y+36,"ui.aetheria.ability_attribute",attribute+" "+stat);
+        metric(c,310,y+36,"ui.aetheria.ability_scaling",number(AbilityMath.power(ability.power(),stat))+" → "+number(AbilityMath.power(ability.power(),stat+1))+" (+1)");
+        y+=56;
+        UiKit.divider(c,32,y,532);
+        y=small(c,Text.translatable("ui.aetheria.ability_damage_note"),y+7,UiKit.TEXT_MUTED)+4;
         if(ability.branch()>=0){
             String preview=Text.translatable("ui.aetheria.ability_branch_preview").getString()+" ";
             preview+=Text.translatable("ui.aetheria.ability_cost").getString()+" "+number(AbilityMath.cost(ability.cost(),flow))+" → "+number(AbilityMath.cost(ability.cost(),true));
             preview+=" · "+Text.translatable("ui.aetheria.ability_range").getString()+" "+number(AbilityMath.range(ability.range(),technique))+" → "+number(AbilityMath.range(ability.range(),true))+" m";
-            UiKit.wrapped(c,textRenderer,Text.literal(preview),32,260,532,UiKit.TEXT_GOLD);
+            small(c,Text.literal(preview),y,UiKit.TEXT_GOLD);
         }
         footer(c,mx,my);
     }
@@ -100,8 +105,14 @@ public final class AbilityDetailsScreen extends AetheriaScreen {
         UiKit.text(c,textRenderer,Text.translatable(key).getString(),x,y,UiKit.TEXT_MUTED);
         UiKit.text(c,textRenderer,value,x+109,y,UiKit.TEXT);
     }
-    private static String number(double n){return String.format(Locale.ROOT,"%.1f",n);}
-    private static String seconds(int ticks){return String.format(Locale.ROOT,"%.2f",ticks/20.0);}
+    /** Text at 85%, wrapped to the card; returns the line under the last one. */
+    private int small(DrawContext c,Text text,int y,int color){
+        var m=c.getMatrices();
+        for(var line:textRenderer.wrapLines(text,Math.round(532/.85F))){m.push();m.translate(32,y,0);m.scale(.85F,.85F,1);c.drawText(textRenderer,line,0,0,color,false);m.pop();y+=10;}
+        return y;
+    }
+    private static String number(double n){return UiKit.decimal(n,1);}
+    private static String seconds(int ticks){return UiKit.decimal(ticks/20.0,2);}
     @Override protected boolean clickPage(double x,double y,int button){if(button==0&&UiKit.inside(x,y,230,288,175,20)){page=page==1?2:1;return true;}if(button==0&&UiKit.inside(x,y,32,288,188,20)){if(page>0){page=0;conditions=false;}else conditions=!conditions;return true;}if(button==0&&UiKit.inside(x,y,418,288,150,20)){close();return true;}return false;}
     @Override public void close(){if(client!=null)client.setScreen(parent);}
 }

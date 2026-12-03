@@ -36,7 +36,7 @@ public final class TravelScreen extends Screen {
         UiKit.panel(c, x, y, w, h);
         UiKit.banner(c, textRenderer, title, width / 2, y + 8, 0xFFFFE9B0);
         Text sub = Text.translatable("ui.aetheria.travel.subtitle", Text.translatable("city.aetheria." + data.origin()));
-        UiKit.centered(c, textRenderer, sub.getString(), width / 2, y + 36, UiKit.TEXT_MUTED);
+        UiKit.centered(c, textRenderer, sub.getString(), width / 2, y + 33, UiKit.TEXT_MUTED);
 
         List<TravelSyncPayload.Entry> entries = data.entries();
         if (entries.isEmpty()) {

@@ -27,7 +27,12 @@ public final class DialogueScreen extends Screen {
     public DialogueScreen(DialoguePayload data){super(Text.literal(data.name()));this.data=data;text=said(data.text());choices=data.choices().stream().map(DialogueScreen::said).toList();}
     /** What is shown: the line as sent, or, when it is a key of the language files (rumors of the Traveler's Diary), its translation. */
     private final String text;private final List<String> choices;
-    static String said(String line){return net.minecraft.client.resource.language.I18n.hasTranslation(line)?net.minecraft.client.resource.language.I18n.translate(line):line;}
+    static String said(String line){
+        // a key with its arguments (DialogueService.line): the quest's title goes into the answer in the player's language
+        int cut=line.indexOf(com.aetheria.dialogue.DialogueService.ARG);String key=cut<0?line:line.substring(0,cut);
+        if(!net.minecraft.client.resource.language.I18n.hasTranslation(key))return line;
+        return cut<0?net.minecraft.client.resource.language.I18n.translate(key):net.minecraft.client.resource.language.I18n.translate(key,(Object[])line.substring(cut+1).split(String.valueOf(com.aetheria.dialogue.DialogueService.ARG),-1));
+    }
     public DialoguePayload dialogue(){return data;}
 
     /** Gancho de QA: escolhe a resposta cuja ação começa com {@code tag} (accept/claim/next mantêm as palavras do paginador antigo). */

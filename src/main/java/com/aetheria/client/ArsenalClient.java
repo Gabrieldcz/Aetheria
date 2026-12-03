@@ -29,7 +29,7 @@ public final class ArsenalClient {
             }
             var s=Arsenal.spec(stack.getItem());if(s==null||!s.scales())return;
             int stat=s.kind().equals("sword")?ClientStats.get().strength():ClientStats.get().arcane();
-            lines.add(Text.translatable("ui.aetheria.arsenal_current_power",String.format(java.util.Locale.ROOT,"%.1f",ArsenalRules.power(s.power(),stat))).formatted(Formatting.GOLD));
+            lines.add(Text.translatable("ui.aetheria.arsenal_current_power",com.aetheria.client.ui.UiKit.decimal(ArsenalRules.power(s.power(),stat),1)).formatted(Formatting.GOLD));
         });
     }
     private static void bowPredicates(net.minecraft.item.Item item){

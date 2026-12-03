@@ -1,7 +1,6 @@
 package com.aetheria.client.ui;
 
 import com.aetheria.client.QuestScreen;
-import com.aetheria.client.SkillTreeScreen;
 import com.aetheria.client.StatsScreen;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;

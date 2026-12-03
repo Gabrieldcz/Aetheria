@@ -107,7 +107,7 @@ public final class ArsenalGuideScreen extends AetheriaScreen {
             net.minecraft.client.gui.screen.ingame.InventoryScreen.drawEntity(c,524,309,38,new org.joml.Vector3f(),new org.joml.Quaternionf().rotateZ((float)Math.PI).rotateY(rotation),null,mannequin);
         }
     }
-    private static String num(double v){return String.format(Locale.ROOT,"%.1f",v);}
+    private static String num(double v){return UiKit.decimal(v,1);}
     @Override protected boolean clickPage(double x,double y,int button){
         if(button!=0)return false;
         if(selected<Arsenal.SPECS.size()&&Arsenal.SPECS.get(selected).kind().equals("armor")&&UiKit.inside(x,y,476,225,94,88)){draggingPreview=true;return true;}

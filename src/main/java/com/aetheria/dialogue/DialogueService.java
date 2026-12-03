@@ -17,6 +17,10 @@ import java.util.function.Supplier;
  */
 public final class DialogueService {
     /** {@code next} indica a página seguinte ("end" fecha); {@code action} roda antes (veja {@link #run}). */
+    /** Between a key and its arguments in a line the client translates ({@link #line}). */
+    public static final char ARG=(char)31;
+    /** A line the player's client translates: a key of the language files, with its arguments after {@link #ARG}. */
+    public static String line(String key,String... args){var b=new StringBuilder(key);for(String a:args)b.append(ARG).append(a);return b.toString();}
     public record Choice(String text,String next,String action){
         public Choice(String text,String next){this(text,next,"");}
     }

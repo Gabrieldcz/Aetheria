@@ -272,6 +272,12 @@ public final class QuestScreen extends AetheriaScreen {
         }
         c.disableScissor();
         detailMax=Math.max(0,y+detailScroll-DY-DH+2);
+        // Soft edges where the page goes on past the window, as in the list and the creation grid.
+        // (above the item icons, which the game draws 150 deep)
+        c.getMatrices().push();c.getMatrices().translate(0,0,250);
+        if(detailScroll>0)c.fillGradient(DX,DY,DX+DW,DY+8,0xe0101826,0x00101826);
+        if(detailScroll<detailMax)c.fillGradient(DX,DY+DH-8,DX+DW,DY+DH,0x00101826,0xe0101826);
+        c.getMatrices().pop();
         if(detailMax>0){
             if(detailScroll>0)c.fillGradient(DX,DY,DX+DW,DY+7,0xe0101826,0x00101826);
             if(detailScroll<detailMax)c.fillGradient(DX,DY+DH-7,DX+DW,DY+DH,0x00101826,0xe0101826);

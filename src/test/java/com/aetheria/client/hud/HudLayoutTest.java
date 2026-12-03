@@ -92,6 +92,16 @@ class HudLayoutTest {
         for(var ability:com.aetheria.character.CharacterCatalog.abilities())
             assertTrue(icons.containsKey(ability.id()),"no icon for "+ability.id()+" (run tools/generate_ability_icons.py)");
     }
+    @Test void everyKindOfTalentHasItsSign(){
+        // The class tree draws a painted sign for every node that is not an ability (F7; tools/generate_talent_icons.py).
+        var signs=HudAtlas.table("/assets/aetheria/hud/talents.txt");
+        var kinds=new java.util.TreeSet<String>();
+        for(var vocation:com.aetheria.character.CharacterCatalog.classes())for(var node:vocation.nodes())kinds.add(node.kind());
+        for(var node:com.aetheria.character.CharacterCatalog.general())kinds.add(node.kind());
+        kinds.remove("skill");
+        assertTrue(kinds.size()>=20,"the catalogue has its kinds of talent: "+kinds);
+        for(String kind:kinds)assertTrue(signs.containsKey(kind),"no sign for the talent kind "+kind+" (run tools/generate_talent_icons.py)");
+    }
 
     // ---- the measures
     @Test void aHitSnapsDownLeavesAGhostThatHoldsAndThenDrains(){

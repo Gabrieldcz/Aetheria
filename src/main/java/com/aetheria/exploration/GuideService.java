@@ -74,22 +74,55 @@ public final class GuideService {
         if (guide == null) return false;
         guide.refreshPositionAndAngles(spawn.getX()+.5, spawn.getY(), spawn.getZ()+.5, 0, 0);
         guide.setPositionTarget(spawn, 24);
-        if (world.spawnEntity(guide)) { state.guides.put(villageKey, guide.getUuid()); state.markDirty();return true; }
+        if (world.spawnEntity(guide)) {
+            state.guides.put(villageKey, guide.getUuid()); state.markDirty();
+            destination(world, spawn); // start looking for the way now, so it is known by the time someone asks
+            return true;
+        }
         return false;
     }
-    public static BlockPos destination(ServerWorld world, BlockPos origin) {
+    /**
+     * The way from {@code origin} to the nearest dungeon of the Echoes: null while it is still being worked out (a
+     * few seconds, a little of each tick, see ExplorationMaps.locate), empty when there is none within reach. Nothing is
+     * generated for it: the entrance is read only from a chunk already loaded, and otherwise the compass points at the
+     * dungeon's middle until it can be.
+     */
+    public static Optional<BlockPos> destination(ServerWorld world, BlockPos origin) {
+        return destination(world, origin, false);
+    }
+
+    /** The same, worked out at once: for operator commands and audits only. */
+    public static BlockPos destinationNow(ServerWorld world, BlockPos origin) {
+        var way = destination(world, origin, true);
+        return way == null ? null : way.orElse(null);
+    }
+
+    private static Optional<BlockPos> destination(ServerWorld world, BlockPos origin, boolean now) {
         EchoWorldState state = EchoWorldState.get(world);
         // Versiona a chave da rota: rotas antigas em cache apontavam para a superfície acima
         // cofres enterrados. Mantém os dados salvos intactos enquanto resolve as rotas corrigidas.
         long key = new ChunkPos(origin).toLong() ^ 0x41455448524F5554L;
         if (state.destinations.containsKey(key)) {
             BlockPos cached=BlockPos.fromLong(state.destinations.get(key));
-            if(cached.getY()!=0)return cached;
+            if(cached.getY()!=0)return Optional.of(cached);
         }
-        BlockPos target = world.locateStructure(DUNGEONS, origin, 64, false);
-        if(target!=null) target=entrance(world,target);
-        if (target != null) { state.destinations.put(key, target.asLong()); state.markDirty(); }
-        return target;
+        var tag=world.getRegistryManager().get(RegistryKeys.STRUCTURE).getEntryList(DUNGEONS);
+        if(tag.isEmpty())return Optional.empty();
+        BlockPos best=null;boolean searching=false;
+        for(var entry:tag.get()){
+            var id=entry.getKey().map(k->k.getValue()).orElse(null);
+            if(id==null)continue;
+            var found=now?ExplorationMaps.locateNow(world,id,origin):ExplorationMaps.locate(world,id,origin);
+            if(found==null){searching=true;continue;}
+            if(found.isPresent()&&(best==null||found.get().getSquaredDistance(origin)<best.getSquaredDistance(origin)))best=found.get();
+        }
+        if(searching)return null;
+        if(best==null)return Optional.empty();
+        if(!now&&!world.isChunkLoaded(ChunkSectionPos.getSectionCoord(best.getX()),ChunkSectionPos.getSectionCoord(best.getZ())))
+            return Optional.of(new BlockPos(best.getX(),world.getSeaLevel(),best.getZ()));
+        BlockPos target=entrance(world,best);
+        state.destinations.put(key, target.asLong()); state.markDirty();
+        return Optional.of(target);
     }
     private static BlockPos entrance(ServerWorld world,BlockPos start) {
         var chunk=world.getChunk(start);
@@ -114,15 +147,22 @@ public final class GuideService {
         }
         return world.getTopPosition(net.minecraft.world.Heightmap.Type.WORLD_SURFACE,start);
     }
+    /**
+     * The guide passes on a rumor it knows (written in the Traveler's Diary) and marks the way to the nearest dungeon of
+     * the Echoes on a compass. No coordinates: the compass points, the diary remembers.
+     */
     public static void talk(ServerPlayerEntity player, EchoGuideEntity guide) {
         ServerWorld world = player.getServerWorld();
-        BlockPos target = destination(world, guide.getBlockPos());
-        if (target == null) { player.sendMessage(Text.translatable("guide.aetheria.not_found"), false); return; }
-        if (!giveCompass(player, target)) return;
-        int distance = (int) Math.sqrt(player.getBlockPos().getSquaredDistance(target));
-        player.sendMessage(Text.translatable("guide.aetheria.coordinates", target.getX(), target.getY(), target.getZ()), false);
+        com.aetheria.journey.TravelerDiary.talkedTo(player, guide);
+        var rumor = com.aetheria.journey.TravelerDiary.rumor(player, "guide", guide.getBlockPos());
+        var way = destination(world, guide.getBlockPos());
+        BlockPos target = way == null ? null : way.orElse(null);
+        int route = way == null ? GuideDialoguePayload.SEARCHING : target == null ? GuideDialoguePayload.NONE : GuideDialoguePayload.ROUTED;
+        if (target != null && !giveCompass(player, target)) return;
+        int distance = target == null ? -1 : (int) Math.sqrt(player.getBlockPos().getSquaredDistance(target));
         world.playSound(null, guide.getBlockPos(), SoundEvents.ENTITY_VILLAGER_YES, SoundCategory.NEUTRAL, 1, .9F);
-        ServerPlayNetworking.send(player, new GuideDialoguePayload(target, world.getRegistryKey().getValue().toString(), distance));
+        ServerPlayNetworking.send(player, new GuideDialoguePayload(target == null ? BlockPos.ORIGIN : target, world.getRegistryKey().getValue().toString(),
+                distance, rumor == null ? "" : rumor.id(), route));
     }
     public static boolean giveCompass(ServerPlayerEntity player, BlockPos target) {
         Text name = Text.translatable("item.aetheria.echo_compass");

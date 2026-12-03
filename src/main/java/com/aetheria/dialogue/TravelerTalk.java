@@ -63,6 +63,10 @@ public final class TravelerTalk {
         root.add(new Choice(lines[2],"special"));
         root.add(new Choice("Precisa de alguma coisa?","errand",state==QuestRules.State.AVAILABLE?"quest_start:"+q.id():""));
         root.add(new Choice("Quem é você?","about"));
+        // Travelers carry the news of the roads: a rumor of what lies beyond, written in the diary when told.
+        String heard=com.aetheria.journey.TravelerDiary.nextRumor(p,"traveler");
+        root.add(new Choice("dialogue.aetheria.ask_rumor","road",heard==null?"":"rumor:traveler:"+heard));
+        nodes.put("road",Node.say(heard==null?"rumor.aetheria.none.traveler":"rumor.aetheria."+heard+".said",new Choice("dialogue.aetheria.rumor_thanks","root")));
         root.add(new Choice("Boa viagem!","bye"));
         String special=lines[3];
         Choice back=new Choice("Obrigado.","root");

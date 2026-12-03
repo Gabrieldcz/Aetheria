@@ -16,7 +16,8 @@
     "CityCryptExclusionMixin",
     "ItemEntityBackpackMixin",
     "ConjuredBlockDropsMixin",
-    "ConjuredBlockPistonMixin"
+    "ConjuredBlockPistonMixin",
+    "CraftedItemDiaryMixin"
   ],
   "client": [
     "OverlayMessageMixin",

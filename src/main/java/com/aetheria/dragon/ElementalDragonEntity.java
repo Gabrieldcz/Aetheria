@@ -136,6 +136,7 @@ public final class ElementalDragonEntity extends PathAwareEntity {
         dataTracker.set(STATE,2);owner=p.getUuid();setHealth(getMaxHealth()*.5F);bar.clearPlayers();
         com.aetheria.wildlife.FieldJournal.observe(p,"dragon_"+elementId(),true); // poupar conta como vitória no bestiário
         com.aetheria.exploration.AetheriaAdvancements.grant(p,"tame_dragon");
+        com.aetheria.journey.TravelerDiary.tamed(p);
         if(getWorld() instanceof ServerWorld w)w.spawnParticles(ParticleTypes.HEART,getX(),getY()+2,getZ(),16,1.4,.8,1.4,0);
         p.sendMessage(Text.translatable("message.aetheria.dragon.tamed",Text.translatable("entity.aetheria.dragon_"+elementId())).formatted(net.minecraft.util.Formatting.GOLD),false);
         com.aetheria.Aetheria.LOGGER.info("[Dragon] spared element={} owner={}",elementId(),p.getName().getString());

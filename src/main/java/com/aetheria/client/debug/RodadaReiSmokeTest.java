@@ -175,7 +175,7 @@ public final class RodadaReiSmokeTest {
         at(t + 62, () -> shot("12-bestiary-screen.png"));
 
         at(t + 72, () -> {
-            var keys = new KeyGuideScreen(null);
+            var keys = new com.aetheria.client.journey.TravelerDiaryScreen(com.aetheria.journey.DiaryRules.Section.CONTROLS);
             open(keys, 22);
         });
         at(t + 86, () -> shot("13-key-guide.png"));

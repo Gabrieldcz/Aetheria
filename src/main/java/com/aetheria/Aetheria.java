@@ -116,6 +116,7 @@ public final class Aetheria implements ModInitializer {
         com.aetheria.worldevents.WorldEvents.init();
         com.aetheria.wildlife.EcologyContent.init();
         com.aetheria.wildlife.FieldJournal.init();
+        com.aetheria.journey.TravelerDiary.init();
         com.aetheria.wildlife.EcologyPopulation.init();
         com.aetheria.dungeon.DungeonService.init();
         com.aetheria.exploration.GuideService.init();

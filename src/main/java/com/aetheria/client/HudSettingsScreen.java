@@ -43,19 +43,23 @@ public final class HudSettingsScreen extends Screen {
         toggle("options.aetheria.hit_stop",x,y+p*7,()->ClientPreferences.get().hitStop,v->ClientPreferences.get().hitStop=v);
         toggle("options.aetheria.vignette",x+162,y+p*7,()->ClientPreferences.get().lowHealthVignette,v->ClientPreferences.get().lowHealthVignette=v);
         toggle("options.aetheria.quest_tracker",x,y+p*8,()->ClientPreferences.get().questTracker,v->ClientPreferences.get().questTracker=v);
-        addDrawableChild(ButtonWidget.builder(Text.translatable("options.aetheria.defaults"),b->{ClientPreferences.defaults();clearAndInit();}).dimensions(x+162,y+p*8,154,20).build());
-        addDrawableChild(ButtonWidget.builder(Text.translatable("key.aetheria.key_guide"),b->{ClientPreferences.save();client.setScreen(new KeyGuideScreen(this));}).dimensions(x,last,154,20).build());
-        addDrawableChild(ButtonWidget.builder(Text.translatable("gui.done"),b->close()).dimensions(x+162,last,154,20).build());
+        // how much the game helps (the Traveler's Diary: marks in the corner, directions in rumors, quest hints)
+        addDrawableChild(ButtonWidget.builder(hintsLabel(),b->{com.aetheria.client.journey.TravelerDiaryScreen.cycleHints();b.setMessage(hintsLabel());}).dimensions(x+162,y+p*8,154,20).build());
+        // last row: the controls (pages of the diary), defaults, done
+        addDrawableChild(ButtonWidget.builder(Text.translatable("ui.aetheria.diary.section.controls"),b->{ClientPreferences.save();client.setScreen(new com.aetheria.client.journey.TravelerDiaryScreen(com.aetheria.journey.DiaryRules.Section.CONTROLS));}).dimensions(x,last,102,20).build());
+        addDrawableChild(ButtonWidget.builder(Text.translatable("options.aetheria.defaults"),b->{ClientPreferences.defaults();clearAndInit();}).dimensions(x+107,last,102,20).build());
+        addDrawableChild(ButtonWidget.builder(Text.translatable("gui.done"),b->close()).dimensions(x+214,last,102,20).build());
     }
+    private static Text hintsLabel(){return Text.translatable("options.aetheria.hints").append(": ").append(Text.translatable("options.aetheria.hints."+ClientPreferences.get().hints));}
     private static Text layoutLabel(){return Text.translatable("options.aetheria.layout").append(": ").append(Text.translatable("options.aetheria.layout."+ClientPreferences.get().hudLayout));}
-    private boolean compact(){return height<278;}
+    private boolean compact(){return height<288;}
     /** Topo da primeira linha: centralizado numa janela espaçosa, logo abaixo do banner numa pequena. */
     private int top(){return compact()?28:Math.max(54,height/2-107);}
     @Override public void render(DrawContext c,int x,int y,float delta) {
         int top=top();
         renderBackground(c,x,y,delta);
         if(compact()){com.aetheria.client.ui.UiKit.panel(c,width/2-180,2,360,Math.max(60,height-4));com.aetheria.client.ui.UiKit.banner(c,textRenderer,title,width/2,6,0xFFFFE9B0);}
-        else{com.aetheria.client.ui.UiKit.panel(c,width/2-180,top-50,360,266);com.aetheria.client.ui.UiKit.banner(c,textRenderer,title,width/2,top-38,0xFFFFE9B0);}
+        else{com.aetheria.client.ui.UiKit.panel(c,width/2-180,top-50,360,284);com.aetheria.client.ui.UiKit.banner(c,textRenderer,title,width/2,top-38,0xFFFFE9B0);}
         for(var child:children())if(child instanceof net.minecraft.client.gui.Drawable d)d.render(c,x,y,delta);
     }
     @Override public void close() { ClientPreferences.save(); super.close(); }

@@ -37,6 +37,7 @@ public final class FieldJournal {
         p.setAttached(NOTES,data.reward(tier)); // Persiste o resgate antes da entrega, e então concede só os níveis recém-alcançados.
         for(int t=claimed;t<tier;t++)deliverMilestone(p,t);
         sync(p);
+        com.aetheria.journey.TravelerDiary.observed(p,id,won);
     }
     private static void deliverMilestone(ServerPlayerEntity p,int tier){
         switch(tier){

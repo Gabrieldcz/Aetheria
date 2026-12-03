@@ -618,12 +618,13 @@ public final class CityStreetLife {
         if(c.city().equals(CapitalCity.ID))root.add(new Choice("Há contratos da coroa para mim?","end","contracts:capital"));
         // Os guardas das outras cidades cuidam do quadro da guilda junto às muralhas: contratos de defesa entre os demais.
         else if(c.guard())root.add(new Choice("A guarda precisa de ajuda nas muralhas?","end","contracts:village"));
-        root.add(new Choice("Alguma novidade?","news"));
+        String heard=com.aetheria.journey.TravelerDiary.nextRumor(p,"citizen");
+        root.add(new Choice("Alguma novidade?","news",heard==null?"":"rumor:citizen:"+heard));
         root.add(new Choice("Para onde você vai agora?","doing"));
         root.add(new Choice("Onde fica...?","where"));
         root.add(new Choice("Há algo de estranho por aqui?","graves"));
         root.add(new Choice("Até mais.","bye"));
-        nodes.put("news",Node.say(news,back));
+        nodes.put("news",Node.say(heard!=null?"rumor.aetheria."+heard+".said":news,back));
         nodes.put("doing",Node.say(CitizenTalk.doing(activity(w,c),c.guard(),duty(w,c)),back));
         nodes.put("graves",Node.say(graveyard(w,c),back));
         // Direções a partir de onde o jogador está: a praça e, numa cidade crescida, seu templo, mercado, estalagem e jardim.

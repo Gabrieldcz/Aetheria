@@ -48,6 +48,8 @@ public final class ElementalSmokeTest {
     private void cast(String id){ClientPlayNetworking.send(new CastSkillPayload(id));}
     private void shot(String name){c.inGameHud.getChatHud().clear(false);c.getToastManager().clear();ScreenshotRecorder.saveScreenshot(c.runDirectory,name,c.getFramebuffer(),m->Aetheria.LOGGER.info("[ElementalQA] {}",m.getString()));}
     private void at(int t,Runnable r){steps.add(new Step(t,r));}
+    /** The actions of the answers of the open conversation. */
+    private List<String> tags(){return c.currentScreen instanceof com.aetheria.client.DialogueScreen d?d.dialogue().tags():List.of();}
     /** Escolhe a resposta da conversa da história aberta cuja ação começa com {@code tag}. */
     private void say(String tag){if(c.currentScreen instanceof com.aetheria.client.DialogueScreen d)d.action(tag);}
     /** Algo que o próprio cliente observou, registrado no servidor junto com o resto da execução. */
@@ -268,6 +270,106 @@ public final class ElementalSmokeTest {
             at(1600,()->cmd("elementalqa finish"));
             at(1630,()->{Aetheria.LOGGER.info("[ElementalQA] clientScenarioFinished ticks={}",tick);stopping=true;cmd("stop");});
             end=1670;steps.sort(java.util.Comparator.comparingInt(Step::tick));return;
+        }
+        // The Traveler's Diary (AETHERIA_QA_ONLY=diary): the book from the start, notes written by what the player does
+        // (a person, rumors from the guide, a traveler and a villager, a craft, creatures), the mark in the corner at each
+        // hint level and never a line of chat, the old-save set-up, and the ten sections of the book captured.
+        if("diary".equals(System.getenv("AETHERIA_QA_ONLY"))){
+            var prefs=com.aetheria.client.config.ClientPreferences.get();
+            java.util.function.Predicate<String> has=com.aetheria.client.journey.ClientDiary::has;
+            java.util.function.IntSupplier rumors=()->com.aetheria.client.journey.ClientDiary.count("rumor");
+            java.util.function.IntSupplier marks=com.aetheria.client.journey.DiaryToast::shown;
+            final int[] before={0,0},chat={0},markShotAt={-1};final boolean[] markShot={false};
+            // Every line of chat that reaches the player during the run (command feedback is off): the diary must add none.
+            net.fabricmc.fabric.api.client.message.v1.ClientReceiveMessageEvents.GAME.register((message,overlay)->{if(!overlay){chat[0]++;Aetheria.LOGGER.info("[ElementalQA] DIARY chat line: {}",message.getString());}});
+            java.util.function.BiConsumer<Class<? extends net.minecraft.entity.Entity>,String> talkTo=(type,label)->{c.setScreen(null);screenUntil=tick+120;
+                var e=c.world.getEntitiesByClass(type,c.player.getBoundingBox().expand(10),x->x.isAlive()).stream().min(java.util.Comparator.comparingDouble(x->x.squaredDistanceTo(c.player))).orElse(null);
+                if(e==null){seen(label+"-present",false);return;}
+                c.player.lookAt(net.minecraft.command.argument.EntityAnchorArgumentType.EntityAnchor.EYES,e.getEyePos());c.interactionManager.interactEntity(c.player,e,net.minecraft.util.Hand.MAIN_HAND);};
+            at(20,()->{prefs.hints="subtle";com.aetheria.client.config.ClientPreferences.save();});
+            at(40,()->{cmd("gamerule sendCommandFeedback false");cmd("gamemode creative");cmd("gamerule doDaylightCycle false");cmd("gamerule doMobSpawning false");cmd("gamerule doWeatherCycle false");cmd("time set 6000");cmd("weather clear");
+                cmd("forceload add -32 -32 32 32");cmd("tp @s 0.5 -60 0.5 0 0");c.options.setPerspective(net.minecraft.client.option.Perspective.FIRST_PERSON);});
+            // ---- the book and the first page, from the very start (before the QA class set-up, which empties the bag)
+            at(60,()->{boolean book=false;for(int i=0;i<c.player.getInventory().size();i++)if(c.player.getInventory().getStack(i).isOf(com.aetheria.journey.DiaryItem.ITEM))book=true;
+                seen("book-in-the-bag-from-the-start",book);seen("first-page-written",has.test("moment:first_steps"));seen("the-land-is-noted",com.aetheria.client.journey.ClientDiary.count("biome")>=1);
+                Aetheria.LOGGER.info("[ElementalQA] DIARY start notes={} marks={}",com.aetheria.client.journey.ClientDiary.ids(),marks.getAsInt());});
+            at(70,()->cmd("classqa paladin"));
+            // From here on, every line of chat would be the diary's (or a conversation's): there must be none.
+            at(150,()->{chat[0]=0;Aetheria.LOGGER.info("[ElementalQA] DIARY chat counted from here");});
+            // ---- the book in the hand opens it (on the cover)
+            at(240,()->{int slot=-1;for(int i=0;i<9;i++)if(c.player.getInventory().getStack(i).isOf(com.aetheria.journey.DiaryItem.ITEM))slot=i;
+                if(slot<0){cmd("item replace entity @s hotbar.8 with aetheria:traveler_diary");slot=8;}
+                c.player.getInventory().selectedSlot=slot;});
+            at(250,()->{screenUntil=tick+40;c.interactionManager.interactItem(c.player,net.minecraft.util.Hand.MAIN_HAND);});
+            at(270,()->{seen("the-book-opens-the-diary",c.currentScreen instanceof com.aetheria.client.journey.TravelerDiaryScreen);shot("diary-01-opened-by-the-book.png");});
+            at(285,()->c.setScreen(null));
+            // ---- a person: Iara
+            at(290,()->cmd("execute positioned 0.5 -60 4.5 run aetheria npc spawn iara"));
+            at(330,()->talkTo.accept(com.aetheria.entity.StoryNpcEntity.class,"iara"));
+            at(370,()->{seen("talking-writes-the-person",has.test("person:iara"));c.setScreen(null);});
+            // ---- the guide: a rumor, with a mark in the corner, and the way on a compass (never coordinates)
+            at(380,()->{before[0]=marks.getAsInt();cmd("summon aetheria:echo_guide 3.5 -60 4.5 {NoAI:1b,Rotation:[180f,0f]}");});
+            at(420,()->talkTo.accept(com.aetheria.entity.EchoGuideEntity.class,"guide"));
+            at(470,()->{var g=c.currentScreen instanceof com.aetheria.client.GuideDialogueScreen s?s.route():null;
+                seen("the-guide-tells-a-rumor",g!=null&&!g.rumor().isEmpty());seen("the-guide-rumor-is-in-the-diary",has.test("rumor:raizfundia"));seen("the-guide-is-a-person-met",has.test("person:echo_guide"));
+                seen("a-rumor-gets-a-mark-when-subtle",marks.getAsInt()>before[0]);Aetheria.LOGGER.info("[ElementalQA] DIARY guide route={} rumor={}",g==null?"none":g.route(),g==null?"":g.rumor());shot("diary-02-guide.png");});
+            at(490,()->c.setScreen(null));
+            // ---- a traveler on the road, asked for news
+            at(500,()->cmd("summon aetheria:traveler -3.5 -60 4.5 {NoAI:1b,Rotation:[180f,0f]}"));
+            at(540,()->talkTo.accept(com.aetheria.entity.TravelerEntity.class,"traveler"));
+            at(580,()->{seen("the-traveler-has-news-to-ask",tags().stream().anyMatch(t->t.startsWith("rumor:traveler:")));before[0]=rumors.getAsInt();say("rumor:");});
+            at(620,()->{seen("the-traveler-rumor-is-in-the-diary",rumors.getAsInt()==before[0]+1);shot("diary-03-traveler-news.png");});
+            at(640,()->c.setScreen(null));
+            // ---- a villager asked "any news?"
+            at(650,()->cmd("summon minecraft:villager 0.5 -60 -3.5 {NoAI:1b,Rotation:[0f,0f],VillagerData:{profession:\"minecraft:farmer\",level:2,type:\"minecraft:plains\"}}"));
+            at(690,()->{cmd("tp @s 0.5 -60 -0.5 180 0");});
+            at(700,()->talkTo.accept(net.minecraft.entity.passive.VillagerEntity.class,"villager"));
+            at(740,()->{seen("the-villager-has-news",tags().stream().anyMatch(t->t.startsWith("rumor:villager:")));before[0]=rumors.getAsInt();say("rumor:villager");});
+            at(780,()->{seen("the-villager-rumor-is-in-the-diary",rumors.getAsInt()==before[0]+1);seen("talking-to-a-villager-is-noted",has.test("person:villager"));c.setScreen(null);cmd("tp @s 0.5 -60 0.5 0 0");});
+            // ---- made by hand: a draught of the mod in the inventory's crafting grid (the real crafting path)
+            at(800,()->{cmd("gamemode survival");cmd("clear @s");cmd("give @s minecraft:glass_bottle");cmd("give @s minecraft:glistering_melon_slice");cmd("give @s minecraft:honey_bottle");});
+            at(830,()->open(new net.minecraft.client.gui.screen.ingame.InventoryScreen(c.player),90));
+            for(int k=0;k<3;k++){final int grid=k+1;final net.minecraft.item.Item want=new net.minecraft.item.Item[]{net.minecraft.item.Items.GLASS_BOTTLE,net.minecraft.item.Items.GLISTERING_MELON_SLICE,net.minecraft.item.Items.HONEY_BOTTLE}[k];
+                at(840+k*6,()->{var h=c.player.playerScreenHandler;for(var slot:h.slots)if(slot.inventory==c.player.getInventory()&&slot.getStack().isOf(want)){c.interactionManager.clickSlot(h.syncId,slot.id,0,net.minecraft.screen.slot.SlotActionType.PICKUP,c.player);break;}});
+                at(843+k*6,()->{var h=c.player.playerScreenHandler;c.interactionManager.clickSlot(h.syncId,grid,0,net.minecraft.screen.slot.SlotActionType.PICKUP,c.player);});}
+            at(870,()->{var h=c.player.playerScreenHandler;Aetheria.LOGGER.info("[ElementalQA] DIARY craft result={}",h.getSlot(0).getStack());c.interactionManager.clickSlot(h.syncId,0,0,net.minecraft.screen.slot.SlotActionType.QUICK_MOVE,c.player);});
+            at(900,()->{seen("crafting-writes-the-craft",has.test("craft:amber_draught"));seen("first-craft-moment",has.test("moment:first_craft"));c.setScreen(null);cmd("gamemode creative");});
+            // ---- creatures and the three hint levels: subtle marks no creature, normal marks every note, off marks nothing
+            at(910,()->{prefs.hints="subtle";before[0]=marks.getAsInt();cmd("summon aetheria:crystal_deer 0.5 -60 9.5 {NoAI:1b}");});
+            at(1010,()->{seen("a-creature-seen-is-noted",has.test("creature:crystal_deer"));seen("subtle-gives-no-mark-for-a-creature",marks.getAsInt()==before[0]);});
+            at(1020,()->{prefs.hints="normal";before[0]=marks.getAsInt();cmd("summon aetheria:songbird -2.5 -59 9.5 {NoAI:1b}");});
+            for(int t=1030;t<=1130;t+=2)at(t,()->{if(markShotAt[0]<0&&marks.getAsInt()>before[0])markShotAt[0]=tick+10;if(!markShot[0]&&markShotAt[0]>0&&tick>=markShotAt[0]){markShot[0]=true;shot("diary-04-normal-mark.png");}});
+            at(1135,()->{seen("a-second-creature-is-noted",has.test("creature:songbird"));seen("normal-marks-every-new-note",marks.getAsInt()>before[0]);});
+            at(1140,()->{prefs.hints="off";before[0]=marks.getAsInt();cmd("summon aetheria:rune_ibex 3.5 -60 9.5 {NoAI:1b}");});
+            at(1240,()->{seen("off-still-writes",has.test("creature:rune_ibex"));seen("off-shows-no-mark",marks.getAsInt()==before[0]);before[1]=marks.getAsInt();before[0]=rumors.getAsInt();});
+            at(1250,()->talkTo.accept(com.aetheria.entity.TravelerEntity.class,"traveler-again"));
+            at(1290,()->say("rumor:"));
+            at(1330,()->{seen("off-a-rumor-is-written-without-a-mark",rumors.getAsInt()==before[0]+1&&marks.getAsInt()==before[1]);c.setScreen(null);prefs.hints="subtle";com.aetheria.client.config.ClientPreferences.save();});
+            // ---- the quest journal (no tracker button) and the HUD menu (the hint level, and the controls in the diary)
+            at(1340,()->open(new com.aetheria.client.QuestScreen(),30));
+            at(1360,()->shot("diary-05-quest-journal.png"));
+            at(1365,()->open(new com.aetheria.client.HudSettingsScreen(),30));
+            at(1385,()->shot("diary-06-hud-menu.png"));
+            // ---- the ten sections of the book
+            var sections=com.aetheria.journey.DiaryRules.Section.values();
+            final com.aetheria.client.journey.TravelerDiaryScreen[] book={null};
+            at(1390,()->{book[0]=new com.aetheria.client.journey.TravelerDiaryScreen(com.aetheria.journey.DiaryRules.Section.COVER);open(book[0],sections.length*16+60);});
+            for(int i=0;i<sections.length;i++){final var s=sections[i];final int n=i;
+                at(1400+i*16,()->{if(c.currentScreen!=book[0])open(book[0],200);book[0].show(s);});
+                at(1410+i*16,()->shot(String.format("diary-sec-%02d-%s.png",n+1,s.name().toLowerCase())));}
+            at(1400+sections.length*16,()->{book[0].show(com.aetheria.journey.DiaryRules.Section.DAYS);book[0].turn(1);});
+            at(1410+sections.length*16,()->{shot("diary-sec-02b-days-second-spread.png");Aetheria.LOGGER.info("[ElementalQA] DIARY days spreads={}",book[0].spreads());});
+            at(1420+sections.length*16,()->{c.setScreen(null);cmd("aetheria diary qa dump");});
+            // ---- no line of chat came from any of this
+            at(1440+sections.length*16,()->{seen("no-line-of-chat",chat[0]==0);Aetheria.LOGGER.info("[ElementalQA] DIARY chat lines={} marks={} notes={}",chat[0],marks.getAsInt(),com.aetheria.client.journey.ClientDiary.notes().size());});
+            // ---- an old save: the diary set up again, with what the game already knew, and a late first page
+            at(1450+sections.length*16,()->cmd("aetheria diary qa veteran"));
+            at(1490+sections.length*16,()->{seen("old-save-gets-a-late-first-page",has.test("moment:late_start")&&!has.test("moment:first_steps"));seen("old-save-keeps-its-creatures",has.test("creature:crystal_deer")&&has.test("creature:songbird"));
+                open(new com.aetheria.client.journey.TravelerDiaryScreen(com.aetheria.journey.DiaryRules.Section.DAYS),40);});
+            at(1505+sections.length*16,()->shot("diary-07-old-save.png"));
+            at(1520+sections.length*16,()->{c.setScreen(null);cmd("elementalqa finish");});
+            at(1550+sections.length*16,()->{Aetheria.LOGGER.info("[ElementalQA] clientScenarioFinished ticks={}",tick);stopping=true;cmd("stop");});
+            end=1590+sections.length*16;steps.sort(java.util.Comparator.comparingInt(Step::tick));return;
         }
         // The aim measurement alone (AETHERIA_QA_ONLY=aim, modes in AETHERIA_QA_AIM): the server runs every shot and stops itself.
         if("aim".equals(System.getenv("AETHERIA_QA_ONLY"))){

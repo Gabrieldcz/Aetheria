@@ -281,8 +281,8 @@ public final class NaturalStructureTestCommands {
                                                         row.put("access",StructureAccessAudit.inspect(world,bounds,routeEntrance,swimming,breathingRefuge,templateContainers));
                                                         if (Boolean.getBoolean("aetheria.guideRouteAudit") && routeEntrance != null
                                                                 && id.getPath().endsWith("_vault")) {
-                                                            var target=com.aetheria.exploration.GuideService.destination(world,pos);
-                                                            var cached=com.aetheria.exploration.GuideService.destination(world,pos);
+                                                            var target=com.aetheria.exploration.GuideService.destinationNow(world,pos);
+                                                            var cached=com.aetheria.exploration.GuideService.destinationNow(world,pos);
                                                             row.put("guide_route",Map.of(
                                                                 "target",target==null?List.of():List.of(target.getX(),target.getY(),target.getZ()),
                                                                 "matches_natural_entrance",routeEntrance.equals(target),

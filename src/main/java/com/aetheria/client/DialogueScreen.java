@@ -24,7 +24,10 @@ public final class DialogueScreen extends Screen {
     private int selected,lastBlip;
     private List<OrderedText> lines=List.of();
 
-    public DialogueScreen(DialoguePayload data){super(Text.literal(data.name()));this.data=data;}
+    public DialogueScreen(DialoguePayload data){super(Text.literal(data.name()));this.data=data;text=said(data.text());choices=data.choices().stream().map(DialogueScreen::said).toList();}
+    /** What is shown: the line as sent, or, when it is a key of the language files (rumors of the Traveler's Diary), its translation. */
+    private final String text;private final List<String> choices;
+    static String said(String line){return net.minecraft.client.resource.language.I18n.hasTranslation(line)?net.minecraft.client.resource.language.I18n.translate(line):line;}
     public DialoguePayload dialogue(){return data;}
 
     /** Gancho de QA: escolhe a resposta cuja ação começa com {@code tag} (accept/claim/next mantêm as palavras do paginador antigo). */
@@ -36,29 +39,29 @@ public final class DialogueScreen extends Screen {
         ClientPlayNetworking.send(new NpcActionPayload(data.entity(),0,data.quest(),tag));
     }
 
-    @Override protected void init(){lines=textRenderer.wrapLines(Text.literal(data.text()),TEXT_W);}
+    @Override protected void init(){lines=textRenderer.wrapLines(Text.literal(text),TEXT_W);}
 
-    private boolean typing(){return shown<data.text().length();}
-    private void finish(){shown=data.text().length();}
+    private boolean typing(){return shown<text.length();}
+    private void finish(){shown=text.length();}
 
     private void choose(int index){
-        if(index<0||index>=data.choices().size())return;
+        if(index<0||index>=choices.size())return;
         client.getSoundManager().play(PositionedSoundInstance.master(net.minecraft.sound.SoundEvents.UI_BUTTON_CLICK.value(),1.4F,.35F));
         ClientPlayNetworking.send(new DialogueChoicePayload(data.entity(),index));
     }
 
     private void confirm(){
         if(typing()){finish();return;}
-        if(data.choices().isEmpty())close();else choose(selected);
+        if(choices.isEmpty())close();else choose(selected);
     }
 
     @Override public void tick(){
         if(!typing())return;
         float before=shown;
-        shown=Math.min(data.text().length(),shown+1.6F);
+        shown=Math.min(text.length(),shown+1.6F);
         // Uma sílaba suave a cada poucas letras, na voz de quem fala.
         for(int i=(int)before;i<(int)shown;i++){
-            char ch=data.text().charAt(i);
+            char ch=text.charAt(i);
             if(Character.isLetter(ch)&&i-lastBlip>=3){
                 lastBlip=i;
                 var blip=com.aetheria.registry.ModSounds.get("voice_blip");
@@ -68,7 +71,7 @@ public final class DialogueScreen extends Screen {
     }
 
     @Override public boolean keyPressed(int key,int scan,int mods){
-        int n=data.choices().size();
+        int n=choices.size();
         if(key==GLFW.GLFW_KEY_ESCAPE){close();return true;}
         if(!typing()&&n>0){
             if(key==GLFW.GLFW_KEY_UP||key==GLFW.GLFW_KEY_W){selected=Math.floorMod(selected-1,n);tickSound();return true;}
@@ -82,16 +85,16 @@ public final class DialogueScreen extends Screen {
     private void tickSound(){client.getSoundManager().play(PositionedSoundInstance.master(net.minecraft.sound.SoundEvents.BLOCK_NOTE_BLOCK_HAT.value(),1.8F,.2F));}
 
     @Override public boolean mouseClicked(double mx,double my,int button){
-        if(!typing())for(int i=0;i<data.choices().size();i++)if(inside(choiceBox(i),mx,my)){choose(i);return true;}
+        if(!typing())for(int i=0;i<choices.size();i++)if(inside(choiceBox(i),mx,my)){choose(i);return true;}
         confirm();return true;
     }
 
     @Override public void mouseMoved(double mx,double my){
-        if(!typing())for(int i=0;i<data.choices().size();i++)if(inside(choiceBox(i),mx,my))selected=i;
+        if(!typing())for(int i=0;i<choices.size();i++)if(inside(choiceBox(i),mx,my))selected=i;
     }
 
     private int[] box(){
-        int h=26+Math.max(3,lines.size())*11+(typing()||data.choices().isEmpty()?0:6+data.choices().size()*14);
+        int h=26+Math.max(3,lines.size())*11+(typing()||choices.isEmpty()?0:6+choices.size()*14);
         int x=width/2-W/2,y=height-h-46;
         return new int[]{x,y,W,h};
     }
@@ -118,12 +121,12 @@ public final class DialogueScreen extends Screen {
             budget-=s.length()+(s.endsWith(" ")?0:1);ty+=11;
         }
         if(!typing()){
-            if(data.choices().isEmpty()){
+            if(choices.isEmpty()){
                 if((System.currentTimeMillis()/400)%2==0)c.drawTextWithShadow(textRenderer,"▼",x+W-18,y+h-14,GOLD);
-            }else for(int i=0;i<data.choices().size();i++){
+            }else for(int i=0;i<choices.size();i++){
                 var r=choiceBox(i);boolean on=i==selected;
                 if(on){c.fillGradient(r[0],r[1],r[0]+r[2],r[1]+r[3],0x305CDECE,0x105CDECE);c.fill(r[0],r[1]+r[3]-1,r[0]+r[2],r[1]+r[3],0x80E6C36A);}
-                c.drawTextWithShadow(textRenderer,(on?"✦ ":"   ")+data.choices().get(i),r[0]+4,r[1]+3,on?GOLD:0xFFC9CED6);
+                c.drawTextWithShadow(textRenderer,(on?"✦ ":"   ")+choices.get(i),r[0]+4,r[1]+3,on?GOLD:0xFFC9CED6);
             }
         }
     }

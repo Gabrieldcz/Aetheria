@@ -11,7 +11,7 @@ public final class ExplorationCommands {
                 CommandManager.literal("aetheria").then(CommandManager.literal("dungeon").then(CommandManager.literal("locate")
                         .executes(context -> {
                             ServerPlayerEntity player = context.getSource().getPlayerOrThrow();
-                            var target = GuideService.destination(player.getServerWorld(), player.getBlockPos());
+                            var target = GuideService.destinationNow(player.getServerWorld(), player.getBlockPos());
                             if (target == null) { player.sendMessage(Text.translatable("guide.aetheria.not_found"), false); return 0; }
                             if (!GuideService.giveCompass(player, target)) return 0;
                             player.sendMessage(Text.translatable("guide.aetheria.coordinates", target.getX(), target.getY(), target.getZ()), false);

@@ -103,7 +103,9 @@ public final class VillagerTalk {
         if(trades)root.add(new Choice("Vamos negociar.","end","trade"));
         root.add(new Choice("Precisa de ajuda?","errand",state==QuestRules.State.AVAILABLE?"quest_start:"+q.id():""));
         root.add(new Choice("Conte-me sobre você.","about"));
-        root.add(new Choice("Alguma novidade?","rumor"));
+        // News of the world first: a rumor the villager knows that the player has not heard (written in the diary when told).
+        String heard=com.aetheria.journey.TravelerDiary.nextRumor(p,"villager");
+        root.add(new Choice("Alguma novidade?","rumor",heard==null?"":"rumor:villager:"+heard));
         root.add(new Choice("Tchau!","bye"));
         if(q==null)nodes.put("errand",Node.say(byMood(mood,"Ajuda? Eu me viro sozinho, obrigado.","Ah, não precisa... estou bem, de verdade.","Hoje não, obrigado! Mas pergunte na casa ao lado, sempre tem alguém precisando."),new Choice("Tudo bem.","root")));
         else if(state==QuestRules.State.ACTIVE&&data.briefed(q.id()))nodes.put("errand",Node.say(q.dialogue().get(1),new Choice("O que era mesmo?","errand_hint"),new Choice("Estou cuidando disso.","root")));
@@ -114,7 +116,7 @@ public final class VillagerTalk {
         nodes.put("errand_ok",Node.say(byMood(mood,"Hum. Veremos. Mas obrigado.","Sério? Obrigado... muito obrigado.","Obrigado! Qualquer um aqui da vila recebe, se eu não estiver por perto.")));
         nodes.put("errand_no",Node.say("Sem problema. Se mudar de ideia, sabe onde me achar."));
         nodes.put("about",Node.say("Meu nome é "+name(id)+". "+TRADES.getOrDefault(profession,TRADES.get("none"))+" "+HOMES.getOrDefault(home,HOMES.get("plains")),new Choice("Prazer em conhecer.","root")));
-        nodes.put("rumor",Node.say(RUMORS.get((int)Math.floorMod(day*7+id.hashCode(),RUMORS.size())),new Choice("Interessante.","root"),new Choice("Sabe de mais alguma?","rumor2")));
+        nodes.put("rumor",Node.say(heard!=null?"rumor.aetheria."+heard+".said":RUMORS.get((int)Math.floorMod(day*7+id.hashCode(),RUMORS.size())),new Choice("Interessante.","root"),new Choice("Sabe de mais alguma?","rumor2")));
         nodes.put("rumor2",Node.say(RUMORS.get((int)Math.floorMod(day*7+id.hashCode()+5,RUMORS.size())),new Choice("Obrigado!","root")));
         nodes.put("fail",Node.say("Você já está com as mãos cheias de tarefas. Termine alguma e volte, que o pedido espera."));
         nodes.put("bye",Node.say(mood.equals("dreamy")?"Que as nuvens te acompanhem.":mood.equals("gossip")?"Tchau! E não conte a ninguém o que eu disse!":byMood(mood,"Até. Feche a porteira.","T-tchau... volte quando quiser.","Até mais! Cuide-se lá fora!")));

@@ -25,7 +25,7 @@ import java.util.List;
  * elementais, histórias paralelas, tarefas, a jornada antiga), numa lista que rola. À direita, tudo sobre a quest
  * escolhida num painel que também rola: a descrição inteira, cada passo com seu estado, cada recompensa com seu ícone
  * (passe o mouse sobre uma para ver a dica), ou as falas de quem a dá. Nada é cortado: texto longo quebra a linha e o painel
- * rola. Uma quest em andamento pode ser fixada no rastreador.
+ * scrolls. A quest under way can be pinned to the tracker (shown or hidden in the HUD menu, H).
  */
 @Environment(EnvType.CLIENT)
 public final class QuestScreen extends AetheriaScreen {
@@ -61,8 +61,18 @@ public final class QuestScreen extends AetheriaScreen {
         if(who.equals("aetheria:traveler"))return Text.translatable("ui.aetheria.quest.claim_with.traveler");
         return Text.translatable("ui.aetheria.quest.claim_with",com.aetheria.quests.StoryNpcs.NAMES.getOrDefault(who,who));
     }
-    /** How a quest that has not begun will begin, in a line (the journal only says where to look, never what to do). */
+    /**
+     * How a quest that has not begun will begin, as much as the hint level allows: off says only that it has not begun;
+     * subtle says where to look, never what to do; normal adds the first step.
+     */
     static Text beginning(QuestDefinition q,PlayerQuestData p){
+        String hints=com.aetheria.client.config.ClientPreferences.get().hints;
+        if("off".equals(hints))return Text.translatable("ui.aetheria.quest.begins.off");
+        var where=where(q,p);
+        if(!"normal".equals(hints)||q.objectives().isEmpty())return where;
+        return where.copy().append(" ").append(Text.translatable("ui.aetheria.quest.begins.first",objectiveText(q.objectives().getFirst())));
+    }
+    private static Text where(QuestDefinition q,PlayerQuestData p){
         if(com.aetheria.quests.QuestTriggers.kind(q)==com.aetheria.quests.QuestTriggers.Kind.CONTEXT&&com.aetheria.quests.QuestTriggers.contextLoad(p.active())>=com.aetheria.quests.QuestTriggers.CONTEXT_LIMIT)
             return Text.translatable("ui.aetheria.quest.begins.limit",com.aetheria.quests.QuestTriggers.CONTEXT_LIMIT);
         if(q.npc().equals("minecraft:villager"))return Text.translatable("ui.aetheria.quest.begins.villager");
@@ -201,8 +211,7 @@ public final class QuestScreen extends AetheriaScreen {
         }
         UiKit.centered(c,textRenderer,Text.translatable("ui.aetheria.quest.summary",list.size(),p.claimed().size(),Quests.all().size()).getString(),194,304,UiKit.TEXT_MUTED);
         // ---- os detalhes da quest escolhida
-        UiKit.button(c,384,54,96,22,Text.translatable(showDialogue?"ui.aetheria.quest.objective":"ui.aetheria.quest.lines"),UiKit.inside(mx,my,384,54,96,22),selected!=null);
-        UiKit.button(c,486,54,96,22,Text.translatable(com.aetheria.client.config.ClientPreferences.get().questTracker?"ui.aetheria.quest.tracker_on":"ui.aetheria.quest.tracker_off"),UiKit.inside(mx,my,486,54,96,22),true);
+        UiKit.button(c,384,54,198,22,Text.translatable(showDialogue?"ui.aetheria.quest.objective":"ui.aetheria.quest.lines"),UiKit.inside(mx,my,384,54,198,22),selected!=null);
         UiKit.card(c,384,80,198,238,selected==null?UiKit.TEXT_MUTED:color(QuestRules.state(selected,p)));
         if (selected==null) { flow(c,Text.translatable("ui.aetheria.quest.empty"),398,94,170,UiKit.TEXT_MUTED,80,318);return; }
         var group=QuestGroups.of(selected.id());
@@ -316,8 +325,7 @@ public final class QuestScreen extends AetheriaScreen {
     @Override
     protected boolean clickPage(double x, double y, int button) {
         if (button != 0) return false;
-        if(UiKit.inside(x,y,384,54,96,22)){showDialogue=!showDialogue;return true;}
-        if(UiKit.inside(x,y,486,54,96,22)){var prefs=com.aetheria.client.config.ClientPreferences.get();prefs.questTracker=!prefs.questTracker;com.aetheria.client.config.ClientPreferences.save();return true;}
+        if(UiKit.inside(x,y,384,54,198,22)){showDialogue=!showDialogue;return true;}
         if(UiKit.inside(x,y,298,54,72,22)){client.setScreen(new GuildContractScreen());return true;}
         for(int i=0;i<3;i++)if(UiKit.inside(x,y,18+i*92,54,88,22)){category=i;listScroll=0;listShown=0;rowsFor=null;rows(data());var list=listed();selected=list.isEmpty()?null:list.getFirst();return true;}
         if(listMax()>0&&UiKit.inside(x,y,LBAR-3,LY,9,LH)){dragList=true;dragTo(y,true);return true;}

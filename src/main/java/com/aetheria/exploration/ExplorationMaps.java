@@ -227,6 +227,46 @@ public final class ExplorationMaps {
         return map;
     }
 
+    /**
+     * Where the nearest structure of that kind is from {@code origin} (to within a region of 1024 blocks), without
+     * holding a tick: null while it is still being looked for, empty when there is none within reach. Rumors and the
+     * Echo Guide use it; nothing is generated or loaded.
+     */
+    public static Optional<BlockPos> locate(ServerWorld world, Identifier structure, BlockPos origin) {
+        if (world == null || structure == null || origin == null) return Optional.empty();
+        String cacheKey = world.getSeed() + "|" + structure + "@" + (origin.getX() >> 10) + "," + (origin.getZ() >> 10);
+        Optional<BlockPos> cached = POS_CACHE.get(cacheKey);
+        if (cached != null) return cached;
+        var entry = world.getRegistryManager().get(RegistryKeys.STRUCTURE).getEntry(RegistryKey.of(RegistryKeys.STRUCTURE, structure));
+        if (entry.isEmpty()) return Optional.empty();
+        SEEKING.computeIfAbsent(cacheKey, key -> new StructureSeeker(world, entry.get(), origin));
+        return null;
+    }
+
+    /** The same search done at once, for operator commands and audits only (it holds the tick, but generates nothing). */
+    public static Optional<BlockPos> locateNow(ServerWorld world, Identifier structure, BlockPos origin) {
+        var entry = world.getRegistryManager().get(RegistryKeys.STRUCTURE).getEntry(RegistryKey.of(RegistryKeys.STRUCTURE, structure));
+        if (entry.isEmpty()) return Optional.empty();
+        var seeker = new StructureSeeker(world, entry.get(), origin);
+        while (!seeker.work(Long.MAX_VALUE)) { }
+        return Optional.ofNullable(seeker.found());
+    }
+
+    /** The place a map of the catalog points at, if it was already found (a map in someone's hands always was). */
+    public static BlockPos knownTarget(ServerWorld world, String catalogId) {
+        TargetSpec spec = CATALOG.get(catalogId);
+        if (world == null || spec == null) return null;
+        if ("city".equals(spec.targetType())) return resolveTarget(world, spec, world.getSpawnPos());
+        Optional<BlockPos> cached = POS_CACHE.get(world.getSeed() + "|" + spec.id());
+        return cached == null ? null : cached.orElse(null);
+    }
+
+    /** The catalog entry whose map carries that name, or null. */
+    public static TargetSpec byNameKey(String nameKey) {
+        for (TargetSpec spec : CATALOG.values()) if (spec.nameKey().equals(nameKey)) return spec;
+        return null;
+    }
+
     /** Where the target is, once known. A structure nobody asked about before starts being looked for and answers null. */
     private static BlockPos resolveTarget(ServerWorld world, TargetSpec spec, BlockPos origin) {
         String cacheKey = world.getSeed() + "|" + spec.id();

@@ -37,6 +37,7 @@ public final class DialogueService {
     }
 
     public static void open(ServerPlayerEntity p,Entity speaker,Supplier<Tree> builder,String node){
+        com.aetheria.journey.TravelerDiary.talkedTo(p,speaker);
         var tree=builder.get();
         if(!tree.nodes().containsKey(node))node="root";
         show(p,new Session(speaker.getId(),builder,tree,node));
@@ -107,6 +108,8 @@ public final class DialogueService {
                 return Result.OK;
             }
             case "song"->{com.aetheria.registry.ModSounds.song(p,a[1]);return Result.OK;}
+            // rumor:<teller>:<id>: the rumor this answer told goes into the Traveler's Diary, heard where the speaker stands.
+            case "rumor"->{String[] r=a[1].split(":",2);if(r.length==2)com.aetheria.journey.TravelerDiary.heard(p,r[1],r[0],speaker.getBlockPos());return Result.OK;}
             case "choice"->{ // choice:<id>:<value>: uma resposta guardada para sempre; a primeira vale, e uma repetição falha para nenhum presente ser dado duas vezes
                 int cut=a[1].lastIndexOf(':');String id=a[1].substring(0,cut);
                 var data=com.aetheria.quests.QuestDataAttachment.get(p);

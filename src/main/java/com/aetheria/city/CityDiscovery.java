@@ -13,7 +13,6 @@ import net.minecraft.server.world.ServerWorld;
 import net.minecraft.sound.SoundCategory;
 import net.minecraft.sound.SoundEvents;
 import net.minecraft.text.Text;
-import net.minecraft.util.Formatting;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
@@ -91,12 +90,12 @@ public final class CityDiscovery {
         if (current.has(cityId)) return false;
         player.setAttached(ATTACHMENT, current.with(cityId));
         com.aetheria.exploration.AetheriaAdvancements.onCityDiscovered(player, cityId);
+        com.aetheria.journey.TravelerDiary.cityDiscovered(player, cityId);
         if (announce) {
             ServerWorld w = player.getServerWorld();
             w.playSound(null, player.getBlockPos(), SoundEvents.BLOCK_AMETHYST_BLOCK_CHIME, SoundCategory.PLAYERS, 0.9F, 1.15F);
             w.playSound(null, player.getBlockPos(), SoundEvents.BLOCK_BEACON_POWER_SELECT, SoundCategory.PLAYERS, 0.55F, 1.35F);
             w.spawnParticles(ParticleTypes.END_ROD, player.getX(), player.getY() + 1.2, player.getZ(), 24, 0.7, 0.8, 0.7, 0.04);
-            player.sendMessage(Text.translatable("message.aetheria.waystone.discovered", displayName(cityId)).formatted(Formatting.AQUA), false);
             Aetheria.LOGGER.info("[CityDiscovery] player={} discovered={}", player.getName().getString(), cityId);
         }
         return true;

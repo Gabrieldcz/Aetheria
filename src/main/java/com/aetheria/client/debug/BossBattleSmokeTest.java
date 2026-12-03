@@ -1428,7 +1428,7 @@ public final class BossBattleSmokeTest {
         if(tick<80)return;
         int a=++auAge;
         if(a==10)registryAudit(c);
-        if(a==30){c.setScreen(new com.aetheria.client.KeyGuideScreen(null));}
+        if(a==30){c.setScreen(new com.aetheria.client.journey.TravelerDiaryScreen(com.aetheria.journey.DiaryRules.Section.CONTROLS));}
         if(a==50)capture(c,"audit-key-guide.png");
         if(a==60){c.setScreen(null);command(c,"give @s aetheria:ring_strength");command(c,"give @s aetheria:mask_owl");}
         if(a==70)com.aetheria.client.accessory.AccessoryClient.open();

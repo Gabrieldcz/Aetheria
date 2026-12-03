@@ -271,7 +271,10 @@ public final class ElementalQaCommands {
         root.then(CommandManager.literal("finish").executes(c->{
             var executed=ClassCombat.debugExecuted();int done=0;var missing=new java.util.ArrayList<String>();
             for(var a:CharacterCatalog.abilities())if(AbilityMath.ELEMENTAL.contains(a.effect())){if(executed.contains(a.id()))done++;else missing.add(a.id());}
-            ok(done==42,"elementalAbilitiesExecuted",done+"/42",missing.isEmpty()?"":"missing="+missing);
+            // Only the full run casts every ability; a run of one scenario (AETHERIA_QA_ONLY) checks what it set out to check.
+            String only=System.getenv("AETHERIA_QA_ONLY");
+            if(only==null||only.isBlank())ok(done==42,"elementalAbilitiesExecuted",done+"/42",missing.isEmpty()?"":"missing="+missing);
+            else Aetheria.LOGGER.info("[ElementalQA] scenario {} alone: {} of 42 abilities cast (not checked)",only,done);
             Aetheria.LOGGER.info("[ElementalQA] reactions {}",ClassCombat.debugReactions());
             Aetheria.LOGGER.info("[ElementalQA] counters {}",QaCounters.all());
             if(fail==0)Aetheria.LOGGER.info("[ElementalQA] COMPLETE PASS checks={}",pass);else Aetheria.LOGGER.error("[ElementalQA] COMPLETE FAIL passed={} failed={}",pass,fail);

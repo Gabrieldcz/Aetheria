@@ -40,8 +40,15 @@ public final class ClientPreferences {
     public boolean hitStop = true;
     /** Quanto das folhas, esporos, brasas e névoa que flutuam nos biomas é desenhado: 0 nada, 1 tudo. */
     public float ambience = 1;
-    /** A dica única no chat sobre o guia de teclas (Y) já foi mostrada. */
+    /** The one-time hint about the Traveler's Diary (Y) was shown. */
     public boolean keyGuideHinted = false;
+    /**
+     * How much the game helps: "off" (the diary only records: no mark in the corner, no directions in rumors, no hint
+     * of how a quest begins), "subtle" (a mark and the sound of a page for first times; rumors say which way) or
+     * "normal" (each new note is named in the corner; rumors also say how far; quests say their first step).
+     */
+    public String hints = "subtle";
+    public static final java.util.List<String> HINT_LEVELS = java.util.List.of("off", "subtle", "normal");
     private static ClientPreferences current = new ClientPreferences();
     private static Path path() { return FabricLoader.getInstance().getConfigDir().resolve("aetheria-client.json"); }
     public static ClientPreferences get() { return current; }
@@ -64,6 +71,7 @@ public final class ClientPreferences {
         opacity = Float.isFinite(opacity) ? Math.clamp(opacity, .4F, 1F) : 1F;
         if (hudLayout == null || !java.util.List.of(com.aetheria.client.hud.HudLayout.NAMES).contains(hudLayout)) hudLayout = "brasao";
         ambience = Float.isFinite(ambience) ? Math.clamp(ambience, 0F, 1F) : 1F;
+        if (hints == null || !HINT_LEVELS.contains(hints)) hints = "subtle";
         if (hudVersion < 2) { numbers = true; hudVersion = 2; }
         // The Renascimento HUD: the old panel's see-through setting was for its background; the new art starts opaque.
         if (hudVersion < 3) { opacity = 1; hudLayout = "brasao"; hudVersion = 3; }

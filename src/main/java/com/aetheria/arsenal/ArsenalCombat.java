@@ -73,10 +73,12 @@ public final class ArsenalCombat {
         var stack=p.getStackInHand(hand);var tracker=stack.get(DataComponentTypes.LODESTONE_TRACKER);
         GlobalPos destination=tracker==null?null:tracker.target().orElse(null);
         if(destination==null){
+            // Find the way before paying for it: the search may still be under way (it runs a little each tick).
+            var way=com.aetheria.exploration.GuideService.destination(p.getServerWorld(),p.getBlockPos());
+            if(way==null){p.sendMessage(Text.translatable("arsenal.aetheria.searching"),true);return false;}
+            if(way.isEmpty()){p.sendMessage(Text.translatable("arsenal.aetheria.no_destination"),true);return false;}
             if(!pay(p,s,true))return false;
-            var pos=com.aetheria.exploration.GuideService.destination(p.getServerWorld(),p.getBlockPos());
-            if(pos==null){p.sendMessage(Text.translatable("arsenal.aetheria.no_destination"),true);return false;}
-            destination=GlobalPos.create(p.getWorld().getRegistryKey(),pos);
+            destination=GlobalPos.create(p.getWorld().getRegistryKey(),way.get());
             stack.set(DataComponentTypes.LODESTONE_TRACKER,new LodestoneTrackerComponent(Optional.of(destination),false));
             stack.damage(1,p,hand==Hand.MAIN_HAND?EquipmentSlot.MAINHAND:EquipmentSlot.OFFHAND);
         }

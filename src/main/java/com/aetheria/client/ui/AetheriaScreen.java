@@ -43,17 +43,21 @@ public abstract class AetheriaScreen extends Screen {
         UiKit.centered(c, textRenderer, "✦ " + Text.translatable("category.aetheria").getString() + " ✦", 140, 36, 0xB0C9B98C);
         int mx = Math.round((mouseX - originX) / scale);
         int my = Math.round((mouseY - originY) / scale);
-        String[] labels = {"ui.aetheria.skills", "ui.aetheria.stats", "ui.aetheria.quests", "ui.aetheria.bestiary"};
-        for (int i = 0; i < labels.length; i++) {
-            int x = 284 + i * 74;
-            boolean hover = UiKit.inside(mx, my, x, 13, 70, 23);
-            UiKit.tab(c, x, 13, 70, 23, Text.translatable(labels[i]), hover, tab == i);
+        for (int i = 0; i < TABS.length; i++) {
+            int x = tabX(i);
+            boolean hover = UiKit.inside(mx, my, x, 13, TAB_W, 23);
+            UiKit.tab(c, x, 13, TAB_W, 23, Text.translatable(TABS[i]), hover, tab == i);
         }
         renderPage(c, mx, my, delta);
         UiKit.divider(c, 30, 326, W - 60);
         UiKit.text(c, textRenderer, footerText().getString(), 34, 333, UiKit.TEXT_MUTED);
         matrix.pop();
     }
+
+    /** Skills, stats, quests, bestiary and the Traveler's Diary, along the top right of the canvas. */
+    private static final String[] TABS = {"ui.aetheria.skills", "ui.aetheria.stats", "ui.aetheria.quests", "ui.aetheria.bestiary", "ui.aetheria.diary"};
+    private static final int TAB_W = 62;
+    private static int tabX(int i){return 258 + i * 66;}
 
     protected double uiX(double x){return (x-originX)/scale;}
     protected double uiY(double y){return (y-originY)/scale;}
@@ -67,8 +71,8 @@ public abstract class AetheriaScreen extends Screen {
     public final boolean mouseClicked(double x, double y, int button) {
         double mx = (x - originX) / scale, my = (y - originY) / scale;
         if (button == 0 && my >= 13 && my < 37) {
-            for (int i = 0; i < 4; i++) {
-                if (UiKit.inside(mx, my, 284 + i * 74, 13, 70, 23)) {
+            for (int i = 0; i < TABS.length; i++) {
+                if (UiKit.inside(mx, my, tabX(i), 13, TAB_W, 23)) {
                     openTab(i);
                     return true;
                 }
@@ -83,6 +87,7 @@ public abstract class AetheriaScreen extends Screen {
             case 0 -> new com.aetheria.client.ClassTreeScreen();
             case 1 -> new StatsScreen();
             case 3 -> new com.aetheria.client.BestiaryScreen();
+            case 4 -> new com.aetheria.client.journey.TravelerDiaryScreen();
             default -> new QuestScreen();
         });
     }
@@ -90,11 +95,12 @@ public abstract class AetheriaScreen extends Screen {
     @Override
     public boolean keyPressed(int key, int scan, int modifiers) {
         if (key == GLFW.GLFW_KEY_TAB) {
-            openTab((tab + (hasShiftDown() ? 3 : 1)) % 4);
+            openTab((tab + (hasShiftDown() ? TABS.length - 1 : 1)) % TABS.length);
             return true;
         }
         if ((tab == 0 && key == GLFW.GLFW_KEY_K) || (tab == 1 && key == GLFW.GLFW_KEY_O)
-                || (tab == 2 && key == GLFW.GLFW_KEY_J) || (tab==3 && key==GLFW.GLFW_KEY_B)) {
+                || (tab == 2 && key == GLFW.GLFW_KEY_J) || (tab==3 && key==GLFW.GLFW_KEY_B)
+                || (tab == 4 && com.aetheria.client.KeyGuideClient.closes(key, scan))) {
             close();
             return true;
         }

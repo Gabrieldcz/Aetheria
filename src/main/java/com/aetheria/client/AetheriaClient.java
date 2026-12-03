@@ -131,12 +131,17 @@ public final class AetheriaClient implements ClientModInitializer {
                 context.client().execute(() -> context.client().setScreen(new GuideDialogueScreen(payload))));
         ClientPlayNetworking.registerGlobalReceiver(com.aetheria.network.CharacterSyncPayload.ID,(payload,context)->context.client().execute(()->ClientCharacter.update(payload)));
         ClientPlayNetworking.registerGlobalReceiver(com.aetheria.network.FieldNotesPayload.ID,(payload,context)->context.client().execute(()->ClientFieldNotes.update(payload)));
+        // the Traveler's Diary: its notes, the mark in the corner, and the book item opening it
+        ClientPlayNetworking.registerGlobalReceiver(com.aetheria.network.DiaryPayload.ID,(payload,context)->context.client().execute(()->com.aetheria.client.journey.ClientDiary.accept(payload)));
+        com.aetheria.client.journey.DiaryToast.init();
+        com.aetheria.journey.DiaryItem.opener=()->{var mc=net.minecraft.client.MinecraftClient.getInstance();if(mc.currentScreen==null)mc.setScreen(new com.aetheria.client.journey.TravelerDiaryScreen());};
         ClientPlayNetworking.registerGlobalReceiver(com.aetheria.network.SkillCastVisualPayload.ID,(payload,context)->context.client().execute(()->ClientCharacter.cast(payload)));
         ClientPlayNetworking.registerGlobalReceiver(com.aetheria.network.ContractSyncPayload.ID,(payload,context)->context.client().execute(()->GuildContractScreen.update(payload)));
         ClientPlayNetworking.registerGlobalReceiver(com.aetheria.network.TravelSyncPayload.ID,(payload,context)->context.client().execute(()->context.client().setScreen(new TravelScreen(payload))));
         ClientPlayNetworking.registerGlobalReceiver(com.aetheria.network.ClanSyncPayload.ID,(payload,context)->context.client().execute(()->ClanScreen.receive(payload)));
         ClientPlayNetworking.registerGlobalReceiver(com.aetheria.network.PartyHudPayload.ID,(payload,context)->context.client().execute(()->PartyHud.receive(payload)));
         ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> {
+            com.aetheria.client.journey.ClientDiary.reset();
             ClientQuests.update(new QuestSyncPayload(1, java.util.List.of(), java.util.List.of(), java.util.Map.of()));
             BossMusic.reset();
             LockOn.reset();HitStop.reset();

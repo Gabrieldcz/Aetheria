@@ -648,8 +648,10 @@ public final class QuestService {
             if (p instanceof ServerPlayerEntity sp && entity instanceof com.aetheria.entity.StoryNpcEntity npc) {
                 interact(sp,npc); StoryNpcs.open(sp,npc,0); return net.minecraft.util.ActionResult.SUCCESS;
             }
-            // Aldeões e comerciantes ambulantes falam primeiro; agachado, vai direto à tela de troca vanilla.
-            if ((entity instanceof net.minecraft.entity.passive.VillagerEntity || entity instanceof net.minecraft.entity.passive.WanderingTraderEntity) && !p.isSneaking()) {
+            // Villagers and wandering traders talk first; sneaking goes straight to the vanilla trade screen. The Echo Guide
+            // is a villager underneath but has its own conversation (exploration/GuideService): it is left to its own hands.
+            if ((entity instanceof net.minecraft.entity.passive.VillagerEntity || entity instanceof net.minecraft.entity.passive.WanderingTraderEntity)
+                    && !(entity instanceof com.aetheria.entity.EchoGuideEntity) && !p.isSneaking()) {
                 if (p instanceof ServerPlayerEntity sp && entity instanceof net.minecraft.entity.passive.MerchantEntity merchant && !com.aetheria.dialogue.VillagerTalk.trading(sp)) {
                     interact(sp, entity); com.aetheria.dialogue.VillagerTalk.open(sp, merchant);
                 }

@@ -150,7 +150,8 @@ public final class UiSmokeTest {
     private java.util.Map<String,String> persistNpcIds;
     private java.util.List<com.aetheria.quests.QuestDefinition> storyQuests;
     private final java.util.Map<String,String> storyResults=new java.util.LinkedHashMap<>();
-    private int storyIndex,storyStage,storyStep,storyWait,storyPage,storyVerifyWait;
+    private int storyIndex,storyStage,storyStep,storyWait,storyPage,storyVerifyWait,diaryCitizen=-1,diaryRumors;
+    private final java.util.Set<Integer> diaryAsked=new java.util.HashSet<>();
     private BossBattleSmokeTest storyCombat;
     private long storyStart;
     private void storyWrite(MinecraftClient c,String file,Object data){try{Files.writeString(c.runDirectory.toPath().resolve(file),new com.google.gson.GsonBuilder().setPrettyPrinting().create().toJson(data));}catch(IOException e){throw new IllegalStateException(e);}}
@@ -234,7 +235,7 @@ public final class UiSmokeTest {
                     if(q.id().equals("hist_08_herobrine")){questCommand(c,"item replace entity @s hotbar.1 with minecraft:golden_apple 16");questCommand(c,"aetheria final build");Aetheria.LOGGER.info("[FinalQA] final loadout: ordinary golden apples, original sharpness V sword/full protection IV netherite/shield; no boss edits");}
                 }
                 case 1 -> {if(c.world.getEntitiesByClass(com.aetheria.entity.StoryNpcEntity.class,c.player.getBoundingBox().expand(50),n->n.identity().equals(q.npc())).isEmpty())return;npcTalk(c,q.npc());storyStage=2;}
-                case 2 -> {var screen=sideScreen(c);if(screen==null)throw new IllegalStateException("NPC dialogue absent");if(!screen.dialogue().quest().equals(q.id())){if(++storyPage>30)throw new IllegalStateException("Chapter absent from NPC");screen.action("next");return;}require(screen.dialogue().state().equals("ACTIVE"),q.id()+" under way before its giver says a word");require(screen.dialogue().tags().stream().noneMatch(t->t.startsWith("quest_start")),q.id()+" offers nothing to accept");
+                case 2 -> {var screen=sideScreen(c);if(screen==null)throw new IllegalStateException("NPC dialogue absent");if(!screen.dialogue().quest().equals(q.id())){if(++storyPage>30)throw new IllegalStateException("Chapter absent from NPC");screen.action("next");return;}require(screen.dialogue().state().equals("ACTIVE"),q.id()+" under way before its giver says a word");require(screen.dialogue().tags().stream().noneMatch(t->t.equals("quest_start:"+q.id())),q.id()+" offers nothing to accept");
                     if(screen.dialogue().tags().stream().noneMatch(t->t.startsWith("quest_brief"))){
                         // The telling is one page down: the giver's topic ("Você queria falar comigo?") leads to it.
                         var topic=screen.dialogue().tags().stream().filter(t->t.matches("q[0-9]+")).findFirst().orElse(null);
@@ -264,8 +265,28 @@ public final class UiSmokeTest {
                     if(until.find()&&storyIndex>=Integer.parseInt(until.group(1))){
                         // The next chapter is already under way: it began on the claim, with nobody asked.
                         require(storyIndex>=storyQuests.size()||questData().active().contains(storyQuests.get(storyIndex).id()),"next chapter under way after the last claim");
-                        storyGates();storyWrite(c,"story-results.json",storyResults);storyWrite(c,"story-until-pass.txt",questData());Aetheria.LOGGER.info("[StoryQA] UNTIL_PASS chapters={} active={}",storyIndex,questData().active());c.scheduleStop();}
+                        storyGates();storyWrite(c,"story-results.json",storyResults);storyWrite(c,"story-until-pass.txt",questData());Aetheria.LOGGER.info("[StoryQA] UNTIL_PASS chapters={} active={}",storyIndex,questData().active());storyStage=20;storyPage=0;}
                 }
+                // After the walk: a citizen of the city asked for news (a rumor in the diary), when one is near.
+                case 20 -> {var cit=c.world.getEntitiesByClass(com.aetheria.entity.CitizenEntity.class,c.player.getBoundingBox().expand(48),e->e.isAlive()&&!e.guard()&&!e.merchant()&&!diaryAsked.contains(e.getId()))
+                        .stream().min(java.util.Comparator.comparingDouble(e->e.squaredDistanceTo(c.player))).orElse(null);
+                    if(cit==null||diaryAsked.size()>=4){Aetheria.LOGGER.info("[StoryQA] DIARY citizen SKIP none left within 48 blocks (asked {})",diaryAsked.size());storyStage=23;storyPage=0;return;}
+                    diaryCitizen=cit.getId();diaryAsked.add(diaryCitizen);questCommand(c,String.format(java.util.Locale.ROOT,"tp @s %.2f %.2f %.2f",cit.getX()+1.2,cit.getY(),cit.getZ()));storyStage=21;}
+                case 21 -> {var e=c.world.getEntityById(diaryCitizen);if(e==null){Aetheria.LOGGER.info("[StoryQA] DIARY citizen SKIP lost");storyStage=23;storyPage=0;return;}
+                    c.player.lookAt(net.minecraft.command.argument.EntityAnchorArgumentType.EntityAnchor.EYES,e.getEyePos());c.interactionManager.interactEntity(c.player,e,net.minecraft.util.Hand.MAIN_HAND);storyStage=22;storyPage=0;}
+                case 22 -> {var s=sideScreen(c);if(s==null){if(++storyPage>4){Aetheria.LOGGER.info("[StoryQA] DIARY citizen SKIP no conversation");storyStage=23;storyPage=0;}return;}
+                    boolean offered=s.dialogue().tags().stream().anyMatch(t->t.startsWith("rumor:citizen:"));diaryRumors=com.aetheria.client.journey.ClientDiary.count("rumor");
+                    Aetheria.LOGGER.info("[StoryQA] DIARY citizen offers news={} tags={}",offered,s.dialogue().tags());
+                    // a smith or an innkeeper talks only of their trade: the next citizen is asked instead
+                    if(offered)s.action("rumor:citizen");else c.setScreen(null);storyStage=offered?24:20;storyPage=0;}
+                case 24 -> {int now=com.aetheria.client.journey.ClientDiary.count("rumor");Aetheria.LOGGER.info("[StoryQA] DIARY citizen rumor {} rumors={}->{}",now==diaryRumors+1?"PASS":"FAIL",diaryRumors,now);
+                    capture(c,"diary-00-citizen-news.png");storyStage=23;storyPage=0;}
+                // Then the Traveler's Diary as the walk left it, its ten sections one by one, and the end of the run.
+                case 23 -> {if(storyPage==0)c.setScreen(null);var sections=com.aetheria.journey.DiaryRules.Section.values();int i=storyPage/2;
+                    if(i>=sections.length){Aetheria.LOGGER.info("[StoryQA] DIARY pages={} notes={} ids={}",sections.length,com.aetheria.client.journey.ClientDiary.notes().size(),com.aetheria.client.journey.ClientDiary.ids());c.setScreen(null);c.scheduleStop();return;}
+                    if(storyPage%2==0){if(c.currentScreen instanceof com.aetheria.client.journey.TravelerDiaryScreen d)d.show(sections[i]);else c.setScreen(new com.aetheria.client.journey.TravelerDiaryScreen(sections[i]));}
+                    else capture(c,String.format("diary-%02d-%s.png",i+1,sections[i].name().toLowerCase()));
+                    storyPage++;}
             }
         }catch(Exception e){String id=storyIndex<storyQuests.size()?storyQuests.get(storyIndex).id():"persistence";storyResults.put(id,"FAIL: "+e.getMessage());Aetheria.LOGGER.error("[StoryQA] {} FAIL",id,e);capture(c,id+"-fail.png");storyWrite(c,"story-results.json",storyResults);c.scheduleStop();}
     }

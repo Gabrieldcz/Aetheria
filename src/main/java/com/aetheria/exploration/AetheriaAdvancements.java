@@ -75,6 +75,11 @@ public final class AetheriaAdvancements {
         CombatFeed.onReaction(AetheriaAdvancements::onReaction);
     }
 
+    /** The reactions caused and champions beaten so far (the diary of a journey under way starts from them). */
+    public static Progress progress(ServerPlayerEntity player) {
+        return player.getAttachedOrCreate(PROGRESS);
+    }
+
     public static boolean grant(ServerPlayerEntity player, String id) {
         if (player == null || id == null || id.isEmpty() || player.getServer() == null) return false;
         AdvancementEntry entry = player.getServer().getAdvancementLoader()
@@ -106,6 +111,7 @@ public final class AetheriaAdvancements {
         if (next != cur) {
             player.setAttached(PROGRESS, next);
         }
+        com.aetheria.journey.TravelerDiary.reaction(player, reaction.kind().name());
         if (hasEnoughDistinctReactions(next.reactions())) {
             grant(player, "five_reactions");
         }
@@ -118,6 +124,7 @@ public final class AetheriaAdvancements {
         if (next != cur) {
             player.setAttached(PROGRESS, next);
         }
+        com.aetheria.journey.TravelerDiary.championDefeated(player, element);
         if (hasAllFourChampions(next.champions())) {
             grant(player, "four_champions");
         }

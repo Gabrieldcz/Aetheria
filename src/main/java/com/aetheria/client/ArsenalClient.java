@@ -15,7 +15,7 @@ import net.minecraft.util.Formatting;
 @Environment(EnvType.CLIENT)
 public final class ArsenalClient {
     public static void init() {
-        var key=KeyBindingHelper.registerKeyBinding(new KeyBinding("key.aetheria.arsenal",InputUtil.Type.KEYSYM,org.lwjgl.glfw.GLFW.GLFW_KEY_N,"category.aetheria"));
+        var key=KeyBindingHelper.registerKeyBinding(new KeyBinding("key.aetheria.arsenal",InputUtil.Type.KEYSYM,org.lwjgl.glfw.GLFW.GLFW_KEY_M,"category.aetheria"));
         ClientTickEvents.END_CLIENT_TICK.register(c->{while(key.wasPressed())if(c.player!=null)c.setScreen(c.currentScreen instanceof ArsenalGuideScreen?null:new ArsenalGuideScreen());});
         for(var s:Arsenal.SPECS)if(s.kind().equals("bow"))bowPredicates(Arsenal.ITEMS.get(s.id()));
         // O vanilla registra pull/pulling só para Items.BOW; sem eles, os arcos de gema nunca trocam para os modelos puxados.

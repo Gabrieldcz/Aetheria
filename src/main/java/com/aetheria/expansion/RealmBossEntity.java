@@ -172,7 +172,8 @@ public final class RealmBossEntity extends HostileEntity {
         if(descent>0){descend(w);return;}
         if(home==null){home=getBlockPos();if(finalBoss()&&getCommandTags().contains("aetheria_final")){var site=com.aetheria.city.SealSanctuaries.region(getServer(),6);if(site!=null)home=new BlockPos(site.x(),site.y()+1,site.z());}}
         // O nome e a cor raramente mudam e o público é atualizado quatro vezes por segundo: nada de Text ou raycasts por tick.
-        if(age%20==0){bar.setName(getDisplayName());bar.setColor(BAR_COLORS[element()]);}
+        // Six notches tell the HUD the bar has three phases, twenty that it has four (client/hud/BossBars).
+        if(age%20==0){bar.setName(getDisplayName());bar.setColor(BAR_COLORS[element()]);bar.setStyle(finalBoss()?BossBar.Style.NOTCHED_20:BossBar.Style.NOTCHED_6);}
         bar.setPercent(Math.clamp(getHealth()/getMaxHealth(),0,1));
         if(age%5==0)for(var p:w.getPlayers())if(eligible(p)&&getVisibilityCache().canSee(p))bar.addPlayer(p);else bar.removePlayer(p);
         if(w.getDifficulty()==Difficulty.PEACEFUL){setTarget(null);resetEncounter();return;}

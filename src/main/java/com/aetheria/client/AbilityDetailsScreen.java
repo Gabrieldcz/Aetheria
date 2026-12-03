@@ -38,7 +38,7 @@ public final class AbilityDetailsScreen extends AetheriaScreen {
             var style=com.aetheria.util.CastMotion.style(ability.effect());boolean melee=style==com.aetheria.util.CastMotion.Style.SLASH||style==com.aetheria.util.CastMotion.Style.HEAVY||style==com.aetheria.util.CastMotion.Style.MARTIAL;
             var lines=com.aetheria.util.ComboRules.describe(ability.effect(),melee);var own=com.aetheria.util.ComboRules.applies(ability.effect());
             UiKit.text(c,textRenderer,Text.translatable("ui.aetheria.combo_details").getString(),32,104,UiKit.TEXT_GOLD);
-            if(own!=null){int gx=36+textRenderer.getWidth(Text.translatable("ui.aetheria.combo_details"));c.fill(gx-1,103,gx+StateGlyphs.SIZE+1,105+StateGlyphs.SIZE,0xC0100C14);StateGlyphs.draw(c,gx,104,own,0xFF000000|own.color);}
+            if(own!=null){int gx=36+textRenderer.getWidth(Text.translatable("ui.aetheria.combo_details"));StateGlyphs.emblem(c,gx+5,107.5F,1,own);}
             int y=122;var m=c.getMatrices();
             if(lines.isEmpty())UiKit.wrapped(c,textRenderer,Text.translatable("ui.aetheria.combo_none"),32,y,532,UiKit.TEXT_MUTED);
             for(int i=0;i<lines.size();i++)for(var l:textRenderer.wrapLines(Text.literal(lines.get(i)),590)){if(y>262)break;m.push();m.translate(32,y,0);m.scale(.9F,.9F,1);c.drawText(textRenderer,l,0,0,i==0&&own!=null?0xFF000000|own.color:UiKit.TEXT,false);m.pop();y+=10;}

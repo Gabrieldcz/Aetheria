@@ -39,7 +39,8 @@ public final class DamageNumbers {
     }
     private static final ArrayDeque<Floating> ACTIVE=new ArrayDeque<>();
     /** Uma única matriz para todos os números de todos os frames (o texto é escrito no buffer durante a chamada). */
-    private static final Matrix4f PLACE=new Matrix4f();
+    private static final Matrix4f PLACE=new Matrix4f(),BURST_PLACE=new Matrix4f();
+    private static final com.aetheria.client.hud.HudAtlas.Sprite BURST=com.aetheria.client.hud.HudAtlas.get("burst");
     private static ClientWorld world;
     private static int shown;
 
@@ -91,6 +92,14 @@ public final class DamageNumbers {
             float s=n.scale*pop*DamageNumberRules.distanceScale(Math.sqrt(rx*rx+ry*ry+rz*rz));
             // Relativo à câmera: enquanto o mundo é desenhado, a rotação da visão já está aplicada; o quad só precisa olhar para o olho.
             Matrix4f m=PLACE.identity().translate((float)rx,(float)ry,(float)rz).rotate(camera.getRotation()).scale(s,-s,s);
+            if(n.strong&&t<9){
+                // A burst opens behind a critical hit or a reaction, a little farther from the eye than the number.
+                float open=calm?1:Math.min(1,t/3F),size=(n.width*.5F+7)*(.7F+.5F*open);int tint=((int)(a*(1-t/9F)*.8F)<<24)|n.color;
+                Matrix4f back=BURST_PLACE.identity().translate((float)(rx*1.012),(float)(ry*1.012),(float)(rz*1.012)).rotate(camera.getRotation()).scale(s,-s,s);
+                var v=immediate.getBuffer(net.minecraft.client.render.RenderLayer.getText(com.aetheria.client.hud.HudBatch.ATLAS));int light=LightmapTextureManager.MAX_LIGHT_COORDINATE;
+                v.vertex(back,-size,-size,0).color(tint).texture(BURST.u0(),BURST.v0()).light(light);v.vertex(back,-size,size,0).color(tint).texture(BURST.u0(),BURST.v1()).light(light);
+                v.vertex(back,size,size,0).color(tint).texture(BURST.u1(),BURST.v1()).light(light);v.vertex(back,size,-size,0).color(tint).texture(BURST.u1(),BURST.v0()).light(light);
+            }
             font.drawWithOutline(n.text,-n.width/2F,-4,(a<<24)|n.color,(a<<24)|0x14101A,m,immediate,LightmapTextureManager.MAX_LIGHT_COORDINATE);
         }
         immediate.draw();

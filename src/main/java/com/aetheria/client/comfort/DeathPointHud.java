@@ -10,10 +10,9 @@ import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.render.RenderTickCounter;
 import net.minecraft.text.Text;
-import net.minecraft.util.math.RotationAxis;
 
 /**
- * A dica do ponto de morte: uma pequena pílula escura com borda dourada no alto e ao centro, uma seta que gira em direção ao local e a
+ * The death-point hint: a small dark plate with a bronze rim at the top centre, a turning arrow toward the spot and the
  * distância ("Ponto de morte · 42 m"); em outra dimensão, mostra o nome da dimensão no lugar. Aparece enquanto o servidor guarda
  * o ponto (cinco minutos, ou até chegar a 4 blocos), e some junto com o HUD.
  */
@@ -39,25 +38,19 @@ public final class DeathPointHud {
         if(here&&ComfortRules.near(dx,c.player.getY()-p.y(),dz))return;
         Text label=here?Text.translatable("hud.aetheria.death_point",ComfortRules.metres(dx,dz))
             :Text.translatable("hud.aetheria.death_point_elsewhere",DeathPoint.dimensionName(p.dimension()));
-        int tw=font.getWidth(label),w=tw+(here?24:12),h=14,x=(d.getScaledWindowWidth()-w)/2,y=3+19*Math.min(4,((com.aetheria.mixin.BossBarHudAccessor)c.inGameHud.getBossBarHud()).aetheria$bossBars().size());
-        d.fill(x+1,y+2,x+w+1,y+h+2,UiKit.PANEL_SHADOW);
-        d.fillGradient(x,y,x+w,y+h,UiKit.PANEL_TOP,UiKit.PANEL_BOTTOM);
-        d.drawBorder(x,y,w,h,UiKit.BORDER);
+        int tw=font.getWidth(label),w=tw+(here?24:12),h=14,x=(d.getScaledWindowWidth()-w)/2,bars=Math.min(4,((com.aetheria.mixin.BossBarHudAccessor)c.inGameHud.getBossBarHud()).aetheria$bossBars().size()),y=(bars>0?6:3)+19*bars;
+        float alpha=Math.clamp(ClientPreferences.get().opacity,.4F,1);int tone=com.aetheria.client.hud.HudBatch.alpha(0xFFFFFFFF,alpha);
+        var b=com.aetheria.client.hud.HudBatch.shared();b.begin(d);
+        b.panel(PANEL,x-2,y-1,x+w+2,y+h+1,8,tone);
         int tx=x+6;
         if(here){
             float yaw=c.player.getYaw(ticks.getTickDelta(true));
-            arrow(d,x+10,y+h/2F,ComfortRules.arrow(dx,dz,yaw));tx=x+18;
+            b.turned(ARROW,x+10,y+h/2F,.8F,ComfortRules.arrow(dx,dz,yaw),tone);tx=x+18;
         }
-        d.drawText(font,label,tx,y+3,UiKit.TEXT,true);
+        b.text(font,label.asOrderedText(),tx,y+3,1,0,com.aetheria.client.hud.HudBatch.alpha(UiKit.TEXT,alpha),true);
+        b.finish();
     }
+    private static final com.aetheria.client.hud.HudAtlas.Sprite PANEL=com.aetheria.client.hud.HudAtlas.get("panel"),ARROW=com.aetheria.client.hud.HudAtlas.get("arrow");
 
-    /** Uma seta de 7 pixels centrada em (cx, cy), apontando para cima quando {@code degrees} é 0, girando no sentido horário. */
-    private static void arrow(DrawContext d,float cx,float cy,float degrees){
-        var m=d.getMatrices();m.push();m.translate(cx,cy,0);m.multiply(RotationAxis.POSITIVE_Z.rotationDegrees(degrees));
-        int gold=UiKit.TEXT_GOLD;
-        for(int row=0;row<4;row++)d.fill(-row,-4+row,row+1,-3+row,gold);
-        d.fill(-1,0,2,4,gold);
-        m.pop();
-    }
     private DeathPointHud(){}
 }

@@ -25,7 +25,7 @@ public final class RootWardenEntity extends HostileEntity {
     private static final TrackedData<Integer> PHASE = DataTracker.registerData(RootWardenEntity.class, TrackedDataHandlerRegistry.INTEGER);
     private static final TrackedData<Boolean> CASTING = DataTracker.registerData(RootWardenEntity.class, TrackedDataHandlerRegistry.BOOLEAN);
     private static final TrackedData<Boolean> SHIELDED = DataTracker.registerData(RootWardenEntity.class, TrackedDataHandlerRegistry.BOOLEAN);
-    private final ServerBossBar bar = new ServerBossBar(Text.translatable("entity.aetheria.root_warden"), BossBar.Color.GREEN, BossBar.Style.NOTCHED_10);
+    private final ServerBossBar bar = new ServerBossBar(Text.translatable("entity.aetheria.root_warden"), BossBar.Color.GREEN, BossBar.Style.NOTCHED_6);
     private BlockPos controller, arena;
     private Vec3d aim = Vec3d.ZERO;
     private static final TrackedData<Integer> VISUAL_ATTACK=DataTracker.registerData(RootWardenEntity.class,TrackedDataHandlerRegistry.INTEGER);

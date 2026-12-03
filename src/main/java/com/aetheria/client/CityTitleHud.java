@@ -8,6 +8,7 @@ import net.minecraft.sound.SoundEvents;
 import net.minecraft.util.Util;
 /** Tipografia estática no alto e ao centro; envelope só de opacidade, nunca movimento de câmera. */
 public final class CityTitleHud {
+    private static final com.aetheria.client.hud.HudAtlas.Sprite HAZE=com.aetheria.client.hud.HudAtlas.get("haze"),FLOURISH=com.aetheria.client.hud.HudAtlas.get("flourish");
     private static CityTitlePayload title;
     private static long started;
     public static void reset(){title=null;}
@@ -26,9 +27,17 @@ public final class CityTitleHud {
         int w=d.getScaledWindowWidth(),y=Math.max(45,d.getScaledWindowHeight()/4);
         // O servidor manda as palavras da própria cidade; um arquivo de idioma que conhece a cidade pelo id fala por ela no lugar.
         String name=net.minecraft.text.Text.translatableWithFallback("city.aetheria."+title.id()+".name",title.name()).getString();
-        float scale=Math.min(2F,Math.max(1F,(w-20F)/Math.max(1,c.textRenderer.getWidth(name))));
-        d.getMatrices().push();d.getMatrices().translate(w/2F,y,0);d.getMatrices().scale(scale,scale,1);
-        d.drawCenteredTextWithShadow(c.textRenderer,name,0,0,(alpha<<24)|0xE9D7A5);d.getMatrices().pop();
-        int lineY=y+24;for(var line:c.textRenderer.wrapLines(net.minecraft.text.Text.translatableWithFallback("city.aetheria."+title.id()+".subtitle",title.subtitle()),w-24)){d.drawText(c.textRenderer,line,(w-c.textRenderer.getWidth(line))/2,lineY,(alpha<<24)|0xD7DDE5,true);lineY+=10;}
+        var font=c.textRenderer;int nameWidth=font.getWidth(name);
+        float scale=Math.min(2F,Math.max(1F,(w-20F)/Math.max(1,nameWidth)));
+        var lines=font.wrapLines(net.minecraft.text.Text.translatableWithFallback("city.aetheria."+title.id()+".subtitle",title.subtitle()),Math.min(w-24,300));
+        int widest=Math.round(nameWidth*scale);for(var line:lines)widest=Math.max(widest,font.getWidth(line));
+        // The card: a soft haze so the words stand on any sky, the name, a flourish, the city's line.
+        var b=com.aetheria.client.hud.HudBatch.shared();b.begin(d);
+        float bottom=y+9*scale+14+lines.size()*10;
+        b.stretch(HAZE,w/2F-widest*.5F-46,y-16,w/2F+widest*.5F+46,bottom+12,alpha<<24|0xFFFFFF);
+        b.text(font,name,w/2F,y,scale,1,(alpha<<24)|0xF0DCA4,true);
+        b.draw(FLOURISH,w/2F,y+9*scale+5,Math.min(1.2F,Math.max(.7F,widest/120F)),alpha<<24|0xFFFFFF);
+        float lineY=y+9*scale+13;for(var line:lines){b.text(font,line,w/2F,lineY,1,1,(alpha<<24)|0xD7DDE5,true);lineY+=10;}
+        b.finish();
     }
 }

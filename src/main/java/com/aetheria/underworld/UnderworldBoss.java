@@ -63,7 +63,7 @@ public abstract class UnderworldBoss extends HostileEntity {
     protected int strafe=1;
     protected UnderworldBoss(EntityType<? extends HostileEntity> type,World world,BossBar.Color color,String music){
         super(type,world);experiencePoints=mini()?120:400;setPersistent();
-        bar=new ServerBossBar(Text.empty(),color,BossBar.Style.NOTCHED_10);this.music=new BossMusicLink(music);
+        bar=new ServerBossBar(Text.empty(),color,BossBar.Style.NOTCHED_6);this.music=new BossMusicLink(music);
     }
     private String id;private Boolean mini;
     /** Caminho no registro (hades, cerberus, ...), consultado uma vez: as regras o leem várias vezes por tick. */

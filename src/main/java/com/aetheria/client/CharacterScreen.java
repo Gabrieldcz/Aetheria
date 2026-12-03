@@ -129,7 +129,7 @@ public final class CharacterScreen extends AetheriaScreen {
         for(int i=0;i<5;i++){int y=176+i*11;UiKit.text(c,textRenderer,tr("stat.aetheria."+STATS[i]),398,y,UiKit.TEXT_MUTED);UiKit.text(c,textRenderer,selected.stats().get(i)+" + "+lineage.stats().get(i)+" = "+stats.get(i),492,y,i==affinity?UiKit.TEXT_GOLD:UiKit.TEXT);}
         double mana=CharacterRules.mana(selected,lineage,stats.get(3),0),vigor=CharacterRules.vigor(selected,stats.get(2),stats.get(1),0);
         UiKit.text(c,textRenderer,tr("ui.aetheria.character.resources",(int)mana,(int)vigor),398,233,UiKit.TEXT_GOLD);
-        var kit=selected.skills();for(int i=0;i<kit.size();i++){int x=396+i*25,y=248;boolean hover=UiKit.inside(mx,my,x,y,20,20);c.fill(x,y,x+20,y+20,hover?0x60ffffff:0x40101a25);c.drawBorder(x,y,20,20,i==0?UiKit.TEXT_GOLD:color);c.drawItem(icon(kit.get(i).icon()),x+2,y+2);if(hover)hoveredAbility=kit.get(i);}
+        var kit=selected.skills();for(int i=0;i<kit.size();i++){int x=396+i*25,y=248;boolean hover=UiKit.inside(mx,my,x,y,20,20);c.fill(x,y,x+20,y+20,hover?0x60ffffff:0x40101a25);c.drawBorder(x,y,20,20,i==0?UiKit.TEXT_GOLD:color);com.aetheria.client.hud.AbilityIcons.draw(c,kit.get(i),x+1,y+1,18);if(hover)hoveredAbility=kit.get(i);}
         UiKit.text(c,textRenderer,tr("ui.aetheria.character.kit",Math.max(0,kit.size()-1)),398,272,UiKit.TEXT_MUTED);
         UiKit.button(c,398,288,170,22,Text.translatable(ClientCharacter.chosen()?"ui.aetheria.character.defined":waiting?"ui.aetheria.character.confirming":ancestry?"ui.aetheria.character.confirm":"ui.aetheria.character.to_lineage"),UiKit.inside(mx,my,398,288,170,22),!ClientCharacter.chosen()&&!waiting);
         if(hoveredAbility!=null)abilityTip(c,hoveredAbility,mx,my,color);

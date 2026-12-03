@@ -1,6 +1,8 @@
 package com.aetheria.client;
 
 import com.aetheria.client.config.ClientPreferences;
+import com.aetheria.client.hud.HudAtlas;
+import com.aetheria.client.hud.HudBatch;
 import com.aetheria.client.ui.StateGlyphs;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -221,63 +223,51 @@ public final class LockOn {
         return new float[]{(v.x/v.w+1)*.5F*w,(1-v.y/v.w)*.5F*h};
     }
 
+    private static final HudAtlas.Sprite RETICLE=HudAtlas.get("reticle"),MARKER=HudAtlas.get("marker"),BAR_TRACK=HudAtlas.get("bar_track"),BAR_FILL=HudAtlas.get("bar_fill"),STATE_BACK=HudAtlas.get("state_back");
     private static void hud(DrawContext g,RenderTickCounter counter){
         var c=MinecraftClient.getInstance();
         if(target==null||c.options.hudHidden||c.world==null)return;
         float delta=counter.getTickDelta(true),t=age+delta;
         boolean boss=target.getMaxHealth()>=100;
-        int color=boss?0xFFFF5A3C:0xFFFFD24A,shade=0xA0000000;
+        int color=boss?0xFFFF5A3C:0xFFFFD24A;
+        float alpha=Math.clamp(ClientPreferences.get().opacity,.4F,1);int tone=HudBatch.alpha(0xFFFFFFFF,alpha),tint=HudBatch.alpha(color,alpha);
+        var b=HudBatch.shared();b.begin(g);var font=c.textRenderer;
         if(onScreen){
-            // Quatro colchetes se fecham ao travar, e depois giram devagar em volta do ponto de mira.
+            // Four corners close in on lock, then turn slowly around the aim point.
             float in=Math.min(1,t/5);in=1-(1-in)*(1-in);
-            float r=MathHelper.lerp(in,30,boss?14:11)+MathHelper.sin(t*.3F)*.8F;
-            var m=g.getMatrices();
-            m.push();
-            m.translate(sx,sy,0);
-            m.multiply(RotationAxis.POSITIVE_Z.rotationDegrees(45+(ClientPreferences.get().reducedMotion?0:t*2.5F)));
+            float r=MathHelper.lerp(in,30,boss?15:12)+(ClientPreferences.get().reducedMotion?0:MathHelper.sin(t*.3F)*.8F),turn=ClientPreferences.get().reducedMotion?0:t*2.5F;
             for(int i=0;i<4;i++){
-                m.multiply(RotationAxis.POSITIVE_Z.rotationDegrees(90));
-                int o=Math.round(r);
-                g.fill(o-1,-1,o+5,1,shade);g.fill(o-1,-4,o+1,4,shade);
-                g.fill(o,0,o+4,1,color);g.fill(o,-3,o+1,4,color);
+                float a=(turn+i*90)*MathHelper.RADIANS_PER_DEGREE,cos=MathHelper.cos(a),sin=MathHelper.sin(a),d=(r-6.4F)*.7071F;
+                b.turned(RETICLE,sx+d*(-cos+sin),sy+d*(-sin-cos),boss?1.15F:1,turn+i*90,tint);
             }
-            m.pop();
         }
         if(arrowOnScreen||onScreen){
             // O quadro do alvo fica acima do marcador da cabeça, longe do corpo; a retícula pode sair da tela por um instante.
             var states=ComboStateMarkers.active(target.getId(),c.world.getTime());
-            int x=Math.round(arrowOnScreen?ax:sx),y=arrowOnScreen?Math.round(ay)-(states.isEmpty()?34:46):Math.round(sy)+22;
-            g.drawCenteredTextWithShadow(c.textRenderer,target.getDisplayName(),x,y,color);
+            float x=Math.round(arrowOnScreen?ax:sx),y=arrowOnScreen?Math.round(ay)-(states.isEmpty()?39:53):Math.round(sy)+24;
+            b.text(font,target.getDisplayName().asOrderedText(),x,y,1,1,tint,true);
             float hp=MathHelper.clamp(target.getHealth()/Math.max(1,target.getMaxHealth()),0,1);
-            int half=boss?40:30,width=half*2;
-            g.fill(x-half-1,y+10,x+half+1,y+16,shade);g.fill(x-half,y+11,x+half,y+15,0xFF1A1418);
+            float length=boss?92:68;
             // O que os últimos golpes tiraram, ainda pálido por um momento, e depois a vida que resta.
-            g.fill(x-half,y+11,x-half+Math.round(width*Math.max(hp,lag)),y+15,0xFFF2E6C4);
-            g.fill(x-half,y+11,x-half+Math.round(width*hp),y+15,color);
-            if(boss)for(int q=1;q<4;q++)g.fill(x-half+width*q/4,y+11,x-half+width*q/4+1,y+15,0x60000000);
-            if(ClientPreferences.get().numbers){
-                String text=Math.round(target.getHealth())+" / "+Math.round(target.getMaxHealth());
-                var m=g.getMatrices();m.push();m.translate(x,y+18,0);m.scale(.65F,.65F,1);g.drawCenteredTextWithShadow(c.textRenderer,text,0,0,0xFFE8E2D4);m.pop();
-            }
-            // Um pictograma por estado elemental sobre ele, na cor do estado, com o tempo restante embaixo.
+            b.bar(BAR_TRACK,BAR_FILL,x,y+13.5F,length,1,hp,Math.max(hp,lag),tint,HudBatch.alpha(0xFFF2E6C4,alpha),tone);
+            if(boss)for(int q=1;q<4;q++){float qx=x-(length/2-1.3F)+(length-2.6F)*q/4;b.fill(qx-.5F,y+11.75F,qx+.5F,y+15.25F,HudBatch.alpha(0xFF000000,alpha*.45F));}
+            boolean numbers=ClientPreferences.get().numbers;
+            if(numbers)b.text(font,Math.round(target.getHealth())+" / "+Math.round(target.getMaxHealth()),x,y+19,.65F,1,HudBatch.alpha(0xFFE8E2D4,alpha),true);
+            // One emblem per elemental state on it, ringed by the time it has left.
             if(!states.isEmpty()){
-                int row=y+(ClientPreferences.get().numbers?26:19),span=states.size()*12-3,gx=x-span/2;
+                float row=y+(numbers?33:26),gx=x-(states.size()-1)*6.5F;
                 for(var st:states){
-                    int rgb=0xFF000000|st.state().color;
-                    g.fill(gx-1,row-1,gx+StateGlyphs.SIZE+1,row+StateGlyphs.SIZE+1,0xC0100C14);
-                    StateGlyphs.draw(g,gx,row,st.state(),rgb);
-                    int left=Math.round(StateGlyphs.SIZE*MathHelper.clamp(st.ticksLeft()/100F,0,1));
-                    g.fill(gx,row+StateGlyphs.SIZE+2,gx+StateGlyphs.SIZE,row+StateGlyphs.SIZE+3,0x80000000);g.fill(gx,row+StateGlyphs.SIZE+2,gx+Math.max(1,left),row+StateGlyphs.SIZE+3,rgb);
-                    gx+=12;
+                    int rgb=HudBatch.alpha(0xFF000000|st.state().color,alpha);
+                    b.draw(STATE_BACK,gx,row,1,HudBatch.alpha(0xFF707070,alpha));
+                    b.sweep(STATE_BACK,gx,row,1,0,360*MathHelper.clamp(st.ticksLeft()/100F,0,1),4.5F,6.2F,rgb,false);
+                    b.draw(com.aetheria.client.ui.StateGlyphs.sprite(st.state()),gx,row,.72F,tone);
+                    gx+=13;
                 }
             }
         }
-        if(arrowOnScreen){
-            // Um pequeno marcador flutuando acima do alvo, como uma fada mostrando o caminho.
-            int x=Math.round(ax),y=Math.round(ay)-8;
-            for(int row=0;row<6;row++){int half=5-row;g.fill(x-half-1,y+row-1,x+half+2,y+row+1,shade);}
-            for(int row=0;row<6;row++){int half=5-row;g.fill(x-half,y+row,x+half+1,y+row+1,color);}
-        }
+        // A small marker floating above the target, like a fairy pointing the way.
+        if(arrowOnScreen)b.draw(MARKER,Math.round(ax),Math.round(ay)-5,1,tint);
+        b.finish();
     }
 
     private LockOn(){}

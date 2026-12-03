@@ -64,6 +64,91 @@ public final class ElementalSmokeTest {
             at(990,()->{Aetheria.LOGGER.info("[ElementalQA] clientScenarioFinished ticks={}",tick);stopping=true;cmd("stop");});
             end=1030;steps.sort(java.util.Comparator.comparingInt(Step::tick));return;
         }
+        // The HUD alone (AETHERIA_QA_ONLY=hud), in five surroundings, three GUI scales and two window sizes, then a row of
+        // states. AETHERIA_QA_HUD names the pictures; "base" switches the mod's own HUD off and leaves the game's hotbar.
+        if("hud".equals(System.getenv("AETHERIA_QA_ONLY"))){
+            String tag=System.getenv("AETHERIA_QA_HUD")==null?"now":System.getenv("AETHERIA_QA_HUD");boolean bare=tag.equals("base");
+            String fight="classqa vitals 13 14 40 55 0";
+            at(40,()->{cmd("gamemode "+(bare?"creative":"survival"));cmd("gamerule doDaylightCycle false");cmd("gamerule doMobSpawning false");cmd("gamerule doWeatherCycle false");cmd("gamerule naturalRegeneration false");cmd("gamerule sendCommandFeedback false");
+                cmd("time set 6000");cmd("weather clear");cmd("forceload add -96 -16 64 64");c.options.setPerspective(net.minecraft.client.option.Perspective.FIRST_PERSON);
+                var prefs=com.aetheria.client.config.ClientPreferences.get();
+                if(bare){prefs.enabled=false;prefs.skillBar=false;prefs.questTracker=false;}
+                // AETHERIA_QA_HUD_LAYOUT: brasao (the default), cantos or minimo
+                if(System.getenv("AETHERIA_QA_HUD_LAYOUT")!=null)prefs.hudLayout=System.getenv("AETHERIA_QA_HUD_LAYOUT");});
+            at(70,()->cmd("classqa paladin"));
+            at(90,()->{cmd("item replace entity @s hotbar.0 with minecraft:iron_sword");cmd("item replace entity @s hotbar.1 with minecraft:bow");cmd("item replace entity @s hotbar.2 with minecraft:cooked_beef 12");cmd("item replace entity @s hotbar.3 with minecraft:torch 40");cmd("item replace entity @s hotbar.8 with minecraft:golden_apple 3");
+                cmd("item replace entity @s weapon.offhand with minecraft:shield");cmd("item replace entity @s armor.chest with minecraft:iron_chestplate");cmd("item replace entity @s armor.legs with minecraft:iron_leggings");cmd("xp set @s 7 levels");cmd("xp set @s 9 points");
+                // the tank, the snow field and their weather are built once
+                cmd("fill 38 -60 38 54 -51 54 minecraft:water");cmd("fillbiome -92 -64 -12 -68 -40 12 minecraft:snowy_plains");cmd("fill -92 -61 -12 -68 -61 12 minecraft:snow_block");cmd("fill -92 -60 6 -68 -57 8 minecraft:snow_block");});
+            String[] envs={"day","night","water","nether","snow"};int[] scales={2,3,4};int[][] sizes={{1920,1080},{1280,720}};
+            int t=130;
+            for(int[] size:sizes){
+                at(t,()->org.lwjgl.glfw.GLFW.glfwSetWindowSize(c.getWindow().getHandle(),size[0],size[1]));t+=20;
+                for(String env:envs){
+                    int start=t;
+                    at(start,()->{
+                        switch(env){
+                            case "day"->{cmd("execute in minecraft:overworld run tp @s 0.5 -60 0.5 0 8");cmd("time set 6000");cmd("weather clear");}
+                            case "night"->{cmd("tp @s 0.5 -60 0.5 0 8");cmd("time set 18000");}
+                            case "water"->{cmd("time set 6000");cmd("tp @s 46.5 -58 46.5 0 8");}
+                            case "nether"->cmd("execute in minecraft:the_nether run tp @s 8.5 70 8.5 0 8");
+                            default->{cmd("execute in minecraft:overworld run tp @s -80.5 -60 -4.5 0 8");cmd("weather rain");}
+                        }
+                    });
+                    if(env.equals("nether")){t+=60;at(start+40,()->{cmd("effect give @s minecraft:fire_resistance 600 0 true");cmd("execute in minecraft:the_nether run fill 1 69 1 16 76 24 minecraft:air");cmd("execute in minecraft:the_nether run fill 1 68 1 16 68 24 minecraft:netherrack");cmd("execute in minecraft:the_nether run fill 5 69 16 12 69 20 minecraft:lava");cmd("execute in minecraft:the_nether run tp @s 8.5 69 8.5 0 8");});}
+                    int base=t;
+                    for(int i=0;i<scales.length;i++){
+                        int scale=scales[i];
+                        at(base+40+i*12,()->{if(!bare)cmd(fight);c.options.getGuiScale().setValue(scale);c.onResolutionChanged();});
+                        at(base+50+i*12,()->{Aetheria.LOGGER.info("[ElementalQA] HUDSHOT {} {}x{} scaled {}x{}",env,c.getWindow().getFramebufferWidth(),c.getWindow().getFramebufferHeight(),c.getWindow().getScaledWidth(),c.getWindow().getScaledHeight());
+                            shot("hud-"+tag+"-"+size[0]+"x"+size[1]+"-"+env+"-s"+scale+".png");});
+                    }
+                    t=base+40+scales.length*12+10;
+                }
+                at(t,()->{cmd("execute in minecraft:overworld run tp @s 0.5 -60 0.5 0 8");cmd("weather clear");cmd("time set 6000");});t+=40;
+            }
+            // The states, at the larger window and the middle scale: rested, in a fight, nearly dead behind a golden
+            // apple, poisoned, and with two abilities recovering.
+            int s=t;
+            at(s,()->{org.lwjgl.glfw.GLFW.glfwSetWindowSize(c.getWindow().getHandle(),1920,1080);c.options.getGuiScale().setValue(3);c.onResolutionChanged();});
+            if(!bare){
+                at(s+20,()->cmd("classqa vitals 20 20 100 100 0"));at(s+60,()->shot("hud-"+tag+"-state-rested.png"));
+                at(s+64,()->cmd(fight));at(s+70,()->shot("hud-"+tag+"-state-hit.png"));at(s+100,()->shot("hud-"+tag+"-state-fight.png"));
+                at(s+104,()->cmd("classqa vitals 4 5 12 20 6"));at(s+140,()->shot("hud-"+tag+"-state-low.png"));
+                at(s+144,()->{cmd("classqa vitals 11 9 70 80 0");cmd("effect give @s minecraft:poison 20 0");});at(s+180,()->shot("hud-"+tag+"-state-poison.png"));
+                at(s+184,()->{cmd("effect clear @s");cmd("classqa vitals 16 18 100 100 0");});
+                at(s+200,()->cast(com.aetheria.client.ClientCharacter.slot(0)));at(s+214,()->cast(com.aetheria.client.ClientCharacter.slot(1)));
+                at(s+240,()->shot("hud-"+tag+"-state-cooldown.png"));
+                // The pieces round the vitals: the quest on screen, the group, a boss bar with its phase marks, the
+                // way back to where the player died, a locked target with its life, and the card of a city.
+                at(s+244,()->{cmd("effect give @s minecraft:speed 95 1");cmd("effect give @s minecraft:strength 480 0");cmd("effect give @s minecraft:regeneration infinite 0");cmd("effect give @s minecraft:weakness 14 0");cmd("effect give @s minecraft:slowness 40 2");
+                    cmd("aetheria quest activate hist_01_despertar");
+                    cmd("bossbar add aetheria:qa \"Guardião das Raízes\"");cmd("bossbar set aetheria:qa players @s");cmd("bossbar set aetheria:qa style notched_6");
+                    cmd("bossbar set aetheria:qa color green");cmd("bossbar set aetheria:qa max 100");cmd("bossbar set aetheria:qa value 58");
+                    cmd("summon minecraft:husk 0.5 -60 6.5 {NoAI:1b,Silent:1b,Tags:[\"classqa\"],Rotation:[180f,0f],Health:300f,attributes:[{id:\"minecraft:generic.max_health\",base:300}]}");
+                    com.aetheria.client.PartyHud.receive(new com.aetheria.network.PartyHudPayload("Lâmina do Alvorecer",0xE8C46A,java.util.List.of(
+                        new com.aetheria.network.PartyHudPayload.Ally("Maya","paladin",0xD9B45A,18,32,12),new com.aetheria.network.PartyHudPayload.Ally("Tharen","pyromancer",0xFF7A2E,7,24,48),
+                        new com.aetheria.network.PartyHudPayload.Ally("Iris","hydromancer",0x4AA8F0,5,26,131))));
+                    com.aetheria.client.comfort.DeathPointHud.receive(new com.aetheria.comfort.DeathPoint.HintPayload("minecraft:overworld",40,-60,10,2000));
+                    cmd("classqa vitals 20 20 100 100 0");
+                });
+                at(s+262,()->cmd("bossbar set aetheria:qa value 41"));
+                at(s+264,()->com.aetheria.client.LockOn.debugToggle(c));
+                at(s+270,()->cast(com.aetheria.client.ClientCharacter.slot(2)));
+                at(s+292,()->shot("hud-"+tag+"-pieces-fight.png"));
+                at(s+296,()->com.aetheria.client.CityTitleHud.receive(new com.aetheria.network.CityTitlePayload("limiar","Limiar","A primeira cidade livre, erguida sobre as ruínas")));
+                at(s+320,()->shot("hud-"+tag+"-pieces-city.png"));
+                at(s+324,()->{com.aetheria.client.LockOn.debugToggle(c);cmd("bossbar remove aetheria:qa");cmd("kill @e[tag=classqa]");});
+                // The options (key H), at the middle scale and at the smallest screen the game allows.
+                at(s+330,()->open(new com.aetheria.client.HudSettingsScreen(),20));at(s+345,()->shot("hud-"+tag+"-settings.png"));
+                at(s+348,()->{c.setScreen(null);org.lwjgl.glfw.GLFW.glfwSetWindowSize(c.getWindow().getHandle(),1280,720);c.options.getGuiScale().setValue(3);c.onResolutionChanged();});
+                at(s+360,()->open(new com.aetheria.client.HudSettingsScreen(),20));at(s+375,()->shot("hud-"+tag+"-settings-small.png"));at(s+378,()->c.setScreen(null));
+            }
+            int done=s+(bare?260:390);
+            at(s+10,com.aetheria.client.ResourceHud::resetCost);
+            at(done,()->{Aetheria.LOGGER.info("[ElementalQA] HUDCOST {}",com.aetheria.client.ResourceHud.cost());Aetheria.LOGGER.info("[ElementalQA] clientScenarioFinished ticks={}",tick);stopping=true;cmd("stop");});
+            end=done+40;steps.sort(java.util.Comparator.comparingInt(Step::tick));return;
+        }
         // Every blow of every species, photographed from the side with the game frozen at the end of the anticipation
         // and on the contact tick (AETHERIA_QA_ONLY=strike; species in AETHERIA_QA_STRIKE: all, hostile, or ids joined with +).
         if("strike".equals(System.getenv("AETHERIA_QA_ONLY"))){

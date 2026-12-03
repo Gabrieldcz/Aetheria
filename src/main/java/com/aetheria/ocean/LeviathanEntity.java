@@ -24,7 +24,7 @@ public final class LeviathanEntity extends HostileEntity {
 
     private static final TrackedData<Integer> ATTACK=DataTracker.registerData(LeviathanEntity.class,TrackedDataHandlerRegistry.INTEGER);
     private static final TrackedData<Long> START=DataTracker.registerData(LeviathanEntity.class,TrackedDataHandlerRegistry.LONG);
-    private final ServerBossBar bar=new ServerBossBar(Text.empty(),BossBar.Color.BLUE,BossBar.Style.NOTCHED_10);
+    private final ServerBossBar bar=new ServerBossBar(Text.empty(),BossBar.Color.BLUE,BossBar.Style.NOTCHED_6);
     private BlockPos core,home;private Vec3d aim=Vec3d.ZERO,mark=Vec3d.ZERO,chargeFrom=Vec3d.ZERO;private final java.util.Set<java.util.UUID> struck=new java.util.HashSet<>();private int phase=1,cooldown=80,rotation,casts,empty,repeats;private double orbitDir=1;private final com.aetheria.util.Tactics.Stillness still=new com.aetheria.util.Tactics.Stillness();
     public LeviathanEntity(EntityType<? extends HostileEntity> t,World w){super(t,w);setPersistent();setNoGravity(true);experiencePoints=150;}
     public void bind(BlockPos c,BlockPos h){core=c.toImmutable();home=h.toImmutable();}

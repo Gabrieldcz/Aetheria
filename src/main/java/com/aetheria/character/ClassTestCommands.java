@@ -71,6 +71,13 @@ public final class ClassTestCommands {
             var ruby=net.minecraft.registry.Registries.ITEM.get(net.minecraft.util.Identifier.of("aetheria","ruby"));require(p.getInventory().count(Items.DIAMOND)==0&&p.getInventory().count(ruby)==3,"diamonds taken, rubies given");
             require(com.aetheria.exploration.VillageContracts.openBoard(p,"capital"),"board opens in the capital");
             Aetheria.LOGGER.info("[ClassQA] capitalBoard=PASS offers={} outsideRefused=PASS reward=PASS",board.stream().map(com.aetheria.exploration.ContractBoard.Offer::id).toList());return 1;}));
+        // The vitals a HUD capture wants to show: health, food, mana and vigor (percent of the maximum) and absorption.
+        root.then(CommandManager.literal("vitals").then(CommandManager.argument("health",com.mojang.brigadier.arguments.IntegerArgumentType.integer(1,1024)).then(CommandManager.argument("food",com.mojang.brigadier.arguments.IntegerArgumentType.integer(0,20)).then(CommandManager.argument("mana",com.mojang.brigadier.arguments.IntegerArgumentType.integer(0,100)).then(CommandManager.argument("vigor",com.mojang.brigadier.arguments.IntegerArgumentType.integer(0,100)).then(CommandManager.argument("absorb",com.mojang.brigadier.arguments.IntegerArgumentType.integer(0,40)).executes(c->{
+            var p=c.getSource().getPlayerOrThrow();java.util.function.ToIntFunction<String> arg=name->com.mojang.brigadier.arguments.IntegerArgumentType.getInteger(c,name);
+            p.setHealth(Math.min(p.getMaxHealth(),arg.applyAsInt("health")));p.getHungerManager().setFoodLevel(arg.applyAsInt("food"));p.getHungerManager().setSaturationLevel(arg.applyAsInt("food")>=14?4:0);p.setAbsorptionAmount(arg.applyAsInt("absorb"));
+            // The vigor is stamped as just used, a long way ahead, so that it stands still for the picture.
+            com.aetheria.resources.ResourcesAttachment.set(p,new com.aetheria.resources.PlayerResources(ResourceService.maxVigor(p)*arg.applyAsInt("vigor")/100D,ResourceService.maxMana(p)*arg.applyAsInt("mana")/100D,p.getServerWorld().getTime()+12000));
+            return 1;}))))))); 
         root.then(CommandManager.literal("fly").executes(c->{var p=c.getSource().getPlayerOrThrow();p.getAbilities().allowFlying=true;p.getAbilities().flying=true;p.sendAbilitiesUpdate();return 1;}));
         d.register(root);
     });}

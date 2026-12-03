@@ -1,48 +1,34 @@
 package com.aetheria.client.ui;
 
+import com.aetheria.client.hud.HudAtlas;
+import com.aetheria.client.hud.HudBatch;
 import com.aetheria.util.ComboRules;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.gui.DrawContext;
 
 /**
- * Um pictograma 7x7 para cada estado elemental, para os estados num inimigo serem distinguidos pela forma e não só pela
- * cor: chama, floco de neve, raio, mira, cruz, gota, pedra rachada, vento. Desenhado pixel a pixel no HUD e, com
- * o mesmo bitmap, nas runas acima das cabeças.
+ * The emblem of each elemental state, so the states on an enemy are told apart by shape and not by colour alone:
+ * flame, snowflake, bolt, broken ring, stars, drop, cracked stone, wind. Painted into the HUD atlas
+ * (tools/generate_hud_textures.py: states) and drawn under a locked target, in the ability pages and on the runes
+ * above heads.
  */
 @Environment(EnvType.CLIENT)
 public final class StateGlyphs {
-    public static final int SIZE=7;
-    private static final String[][] ART={
-        /* BURN */      {"...#...","..##...","..###..",".####..",".#####.",".##.##.","..###.."},
-        /* CHILL */     {"#..#..#",".#.#.#.","..###..","#######","..###..",".#.#.#.","#..#..#"},
-        /* SHOCK */     {"...###.","..###..",".###...",".#####.","...###.","..###..",".##...."},
-        /* EXPOSE */    {"..###..",".#...#.","#..#..#","#.###.#","#..#..#",".#...#.","..###.."},
-        /* STAGGER */   {"#.....#",".#...#.","..#.#..","...#...","..#.#..",".#...#.","#.....#"},
-        /* SOAKED */    {"...#...","..###..","..###..",".#####.",".#####.",".#####.","..###.."},
-        /* FRACTURED */ {"###.###","###.###","##.####","##..###","###.###","####.##","####.##"},
-        /* WINDSWEPT */ {".####..",".....#.","######.",".......",".#####.","......#",".#####."}};
-    /** Um bit por pixel, linha por linha a partir do topo, o bit 6 é a coluna mais à esquerda. */
-    private static final int[][] ROWS=new int[ART.length][SIZE];
-    static{
-        for(int s=0;s<ART.length;s++)for(int y=0;y<SIZE;y++){int bits=0;for(int x=0;x<SIZE;x++)if(ART[s][y].charAt(x)=='#')bits|=1<<(SIZE-1-x);ROWS[s][y]=bits;}
+    private static final HudAtlas.Sprite[] SPRITES=new HudAtlas.Sprite[ComboRules.State.values().length];
+    private static final HudAtlas.Sprite BACK=HudAtlas.get("state_back");
+    private static String piece(ComboRules.State state){return "state_"+state.name().toLowerCase(java.util.Locale.ROOT);}
+    /** Whether the atlas holds an emblem for the state (a state added later shows as a plain rune until it is painted). */
+    public static boolean known(ComboRules.State state){return HudAtlas.has(piece(state));}
+    public static HudAtlas.Sprite sprite(ComboRules.State state){
+        var s=SPRITES[state.ordinal()];
+        if(s==null)SPRITES[state.ordinal()]=s=HudAtlas.get(piece(state));
+        return s;
     }
-    /** Se o pictograma do estado tem um pixel na coluna x, linha y (0,0 é o canto superior esquerdo). */
-    public static boolean pixel(ComboRules.State state,int x,int y){
-        int s=state.ordinal();return s<ROWS.length&&x>=0&&x<SIZE&&y>=0&&y<SIZE&&(ROWS[s][y]&(1<<(SIZE-1-x)))!=0;
-    }
-    public static boolean known(ComboRules.State state){return state.ordinal()<ROWS.length;}
-    /** Desenha o pictograma com o canto superior esquerdo em (x, y), um pixel de GUI por célula, sequências de pixels juntadas num só preenchimento. */
-    public static void draw(DrawContext g,int x,int y,ComboRules.State state,int argb){
-        int s=state.ordinal();if(s>=ROWS.length){g.fill(x+1,y+1,x+SIZE-1,y+SIZE-1,argb);return;}
-        for(int row=0;row<SIZE;row++){
-            int bits=ROWS[s][row],col=0;
-            while(col<SIZE){
-                if((bits&(1<<(SIZE-1-col)))==0){col++;continue;}
-                int start=col;while(col<SIZE&&(bits&(1<<(SIZE-1-col)))!=0)col++;
-                g.fill(x+start,y+row,x+col,y+row+1,argb);
-            }
-        }
+    /** The emblem on its dark ground, centred on (x, y), about 11 pixels across at scale 1. */
+    public static void emblem(DrawContext g,float x,float y,float scale,ComboRules.State state){
+        var b=HudBatch.shared();b.begin(g);
+        b.draw(BACK,x,y,scale,0xFF000000|state.color);b.draw(sprite(state),x,y,.72F*scale,0xFFFFFFFF);b.finish();
     }
     private StateGlyphs(){}
 }

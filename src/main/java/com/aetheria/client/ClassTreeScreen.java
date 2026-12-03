@@ -87,7 +87,7 @@ public final class ClassTreeScreen extends AetheriaScreen {
         shape(c,t,r,ring);shape(c,t,r-2,fill);
         float icon=t.kind().equals("skill")||t.kind().equals("keystone")||t.kind().equals("capstone")?16:12;
         m.push();m.translate(-icon/2,-icon/2,0);
-        if(t.kind().equals("skill")){m.scale(icon/16,icon/16,1);c.drawItem(item(CharacterCatalog.ability(t.skill()).icon()),0,0);}
+        if(t.kind().equals("skill"))com.aetheria.client.hud.AbilityIcons.draw(c,CharacterCatalog.ability(t.skill()),-1,-1,icon+2);
         else{String sprite=t.general()?t.kind():t.kind().equals("augment")?"augment":t.kind();c.drawGuiTexture(Identifier.of("aetheria","talent/"+sprite),0,0,(int)icon,(int)icon);}
         m.pop();
         if(!have&&!open){m.push();m.translate(0,0,200);shape(c,t,r-2,s==TalentRules.State.NEEDS_POINTS?0x50080d15:0x9a080d15);m.pop();}
@@ -158,7 +158,7 @@ public final class ClassTreeScreen extends AetheriaScreen {
         var t=selected;UiKit.card(c,404,50,182,268,color);
         String branch=t.branch()<0?tr("ui.aetheria.tree.origin"):(t.general()?CharacterCatalog.generalBranches():v.branches()).get(t.branch()).toUpperCase(Locale.ROOT);
         UiKit.text(c,textRenderer,TalentText.kind(t).toUpperCase(Locale.ROOT)+" · "+branch,414,58,UiKit.TEXT_MUTED);
-        var m=c.getMatrices();m.push();m.translate(414,72,0);if(t.kind().equals("skill"))c.drawItem(item(CharacterCatalog.ability(t.skill()).icon()),0,0);else c.drawGuiTexture(Identifier.of("aetheria","talent/"+t.kind()),0,0,16,16);m.pop();
+        var m=c.getMatrices();m.push();m.translate(414,72,0);if(t.kind().equals("skill"))com.aetheria.client.hud.AbilityIcons.draw(c,CharacterCatalog.ability(t.skill()),-2,-2,20);else c.drawGuiTexture(Identifier.of("aetheria","talent/"+t.kind()),0,0,16,16);m.pop();
         UiKit.wrapped(c,textRenderer,Text.literal(t.name()),436,76,144,color);
         var cursor=new ArrayList<>(List.of(98));
         for(var line:details(t,have,v)){if(cursor.get(0)>246)break;small(c,line.text(),414,0,166,line.color(),cursor);cursor.set(0,cursor.get(0)+2);}

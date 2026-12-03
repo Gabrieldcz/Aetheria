@@ -21,14 +21,17 @@ public final class HudSettingsScreen extends Screen {
         return Text.translatable(key).append(": ").append(Text.translatable(enabled ? "options.on" : "options.off"));
     }
     @Override protected void init() {
-        // Oito linhas de dois: numa janela pequena elas se aproximam direitinho para que todo botão fique dentro do painel.
-        int x=width/2-158, y=top(), p=compact()?20:22, last=y+p*7+(compact()?22:26);
+        // Nine rows of two: on a small window they close up cleanly so every toggle stays inside the panel.
+        int x=width/2-158, y=top(), p=compact()?20:22, last=y+p*8+(compact()?22:26);
         toggle("options.aetheria.hud",x,y,()->ClientPreferences.get().enabled,v->ClientPreferences.get().enabled=v);
         toggle("options.aetheria.numbers",x+162,y,()->ClientPreferences.get().numbers,v->ClientPreferences.get().numbers=v);
-        toggle("options.aetheria.portrait",x,y+p,()->ClientPreferences.get().portrait,v->ClientPreferences.get().portrait=v);
+        // the three layouts of client/hud/HudLayout, one after the other
+        addDrawableChild(ButtonWidget.builder(layoutLabel(),b->{
+            var prefs=ClientPreferences.get();prefs.hudLayout=com.aetheria.client.hud.HudLayout.NAMES[(com.aetheria.client.hud.HudLayout.preset(prefs.hudLayout)+1)%com.aetheria.client.hud.HudLayout.PRESETS];b.setMessage(layoutLabel());
+        }).dimensions(x,y+p,154,20).build());
         toggle("options.aetheria.reduced_motion",x+162,y+p,()->ClientPreferences.get().reducedMotion,v->ClientPreferences.get().reducedMotion=v);
         addDrawableChild(new PreferenceSlider(x,y+p*2,"options.aetheria.scale",.65,1.25,()->ClientPreferences.get().hudScale,v->ClientPreferences.get().hudScale=v.floatValue()));
-        addDrawableChild(new PreferenceSlider(x+162,y+p*2,"options.aetheria.opacity",.25,1,()->ClientPreferences.get().opacity,v->ClientPreferences.get().opacity=v.floatValue()));
+        addDrawableChild(new PreferenceSlider(x+162,y+p*2,"options.aetheria.opacity",.4,1,()->ClientPreferences.get().opacity,v->ClientPreferences.get().opacity=v.floatValue()));
         toggle("options.aetheria.skill_bar",x,y+p*3,()->ClientPreferences.get().skillBar,v->ClientPreferences.get().skillBar=v);
         toggle("options.aetheria.damage_numbers",x+162,y+p*3,()->ClientPreferences.get().damageNumbers,v->ClientPreferences.get().damageNumbers=v);
         toggle("options.aetheria.camera_shake",x,y+p*4,()->ClientPreferences.get().cameraShake,v->ClientPreferences.get().cameraShake=v);
@@ -38,18 +41,21 @@ public final class HudSettingsScreen extends Screen {
         addDrawableChild(new PreferenceSlider(x,y+p*6,"options.aetheria.ambience",0,1,()->ClientPreferences.get().ambience,v->ClientPreferences.get().ambience=v.floatValue()));
         toggle("options.aetheria.aim_assist",x+162,y+p*6,()->ClientPreferences.get().aimAssist,v->ClientPreferences.get().aimAssist=v);
         toggle("options.aetheria.hit_stop",x,y+p*7,()->ClientPreferences.get().hitStop,v->ClientPreferences.get().hitStop=v);
-        addDrawableChild(ButtonWidget.builder(Text.translatable("options.aetheria.defaults"),b->{ClientPreferences.defaults();clearAndInit();}).dimensions(x+162,y+p*7,154,20).build());
+        toggle("options.aetheria.vignette",x+162,y+p*7,()->ClientPreferences.get().lowHealthVignette,v->ClientPreferences.get().lowHealthVignette=v);
+        toggle("options.aetheria.quest_tracker",x,y+p*8,()->ClientPreferences.get().questTracker,v->ClientPreferences.get().questTracker=v);
+        addDrawableChild(ButtonWidget.builder(Text.translatable("options.aetheria.defaults"),b->{ClientPreferences.defaults();clearAndInit();}).dimensions(x+162,y+p*8,154,20).build());
         addDrawableChild(ButtonWidget.builder(Text.translatable("key.aetheria.key_guide"),b->{ClientPreferences.save();client.setScreen(new KeyGuideScreen(this));}).dimensions(x,last,154,20).build());
         addDrawableChild(ButtonWidget.builder(Text.translatable("gui.done"),b->close()).dimensions(x+162,last,154,20).build());
     }
-    private boolean compact(){return height<256;}
+    private static Text layoutLabel(){return Text.translatable("options.aetheria.layout").append(": ").append(Text.translatable("options.aetheria.layout."+ClientPreferences.get().hudLayout));}
+    private boolean compact(){return height<278;}
     /** Topo da primeira linha: centralizado numa janela espaçosa, logo abaixo do banner numa pequena. */
-    private int top(){return compact()?28:Math.max(54,height/2-96);}
+    private int top(){return compact()?28:Math.max(54,height/2-107);}
     @Override public void render(DrawContext c,int x,int y,float delta) {
         int top=top();
         renderBackground(c,x,y,delta);
         if(compact()){com.aetheria.client.ui.UiKit.panel(c,width/2-180,2,360,Math.max(60,height-4));com.aetheria.client.ui.UiKit.banner(c,textRenderer,title,width/2,6,0xFFFFE9B0);}
-        else{com.aetheria.client.ui.UiKit.panel(c,width/2-180,top-50,360,244);com.aetheria.client.ui.UiKit.banner(c,textRenderer,title,width/2,top-38,0xFFFFE9B0);}
+        else{com.aetheria.client.ui.UiKit.panel(c,width/2-180,top-50,360,266);com.aetheria.client.ui.UiKit.banner(c,textRenderer,title,width/2,top-38,0xFFFFE9B0);}
         for(var child:children())if(child instanceof net.minecraft.client.gui.Drawable d)d.render(c,x,y,delta);
     }
     @Override public void close() { ClientPreferences.save(); super.close(); }

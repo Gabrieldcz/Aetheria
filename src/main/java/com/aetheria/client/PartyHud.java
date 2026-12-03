@@ -1,6 +1,8 @@
 package com.aetheria.client;
 
 import com.aetheria.client.config.ClientPreferences;
+import com.aetheria.client.hud.HudAtlas;
+import com.aetheria.client.hud.HudBatch;
 import com.aetheria.network.PartyHudPayload;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -16,7 +18,8 @@ import java.util.List;
  */
 @Environment(EnvType.CLIENT)
 public final class PartyHud {
-    private static final int WIDTH = 148, ROW_H = 19;
+    private static final int WIDTH = 148, ROW_H = 20;
+    private static final HudAtlas.Sprite PANEL = HudAtlas.get("panel"), GEM = HudAtlas.get("gem"), BAR_TRACK = HudAtlas.get("bar_track"), BAR_FILL = HudAtlas.get("bar_fill");
     private static PartyHudPayload state = new PartyHudPayload("", 0xE8C46A, List.of());
 
     public static void receive(PartyHudPayload payload) {
@@ -35,34 +38,30 @@ public final class PartyHud {
             return;
         }
         int x = 6;
-        int y = Math.round(6 + (ResourceHud.HEIGHT + 16) * prefs.hudScale);
+        int y = Math.max(6, ResourceHud.cornerBottom() + 8);
         int rows = Math.min(5, state.allies().size());
-        int h = 16 + rows * ROW_H;
-        int clanColor = 0xFF000000 | (state.clanColor() & 0xFFFFFF);
-
-        c.fill(x, y, x + WIDTH, y + h, 0xA8161310);
-        c.fill(x, y, x + WIDTH, y + 1, clanColor);
-        c.drawBorder(x, y, WIDTH, h, 0x805A4A36);
+        int h = 20 + rows * ROW_H;
+        float alpha = Math.clamp(prefs.opacity, .4F, 1);
+        int tone = HudBatch.alpha(0xFFFFFFFF, alpha), clanColor = 0xFF000000 | (state.clanColor() & 0xFFFFFF);
         var font = mc.textRenderer;
-        c.drawText(font, font.trimToWidth(state.clanName(), WIDTH - 10), x + 5, y + 4, clanColor, true);
-
+        var b = HudBatch.shared();
+        b.begin(c);
+        b.panel(PANEL, x, y, x + WIDTH, y + h, 8, tone);
+        b.text(font, font.trimToWidth(state.clanName(), WIDTH - 18), x + 9, y + 6, 1, 0, HudBatch.alpha(clanColor, alpha), true);
         for (int i = 0; i < rows; i++) {
             var a = state.allies().get(i);
-            int ry = y + 15 + i * ROW_H;
-            int accent = 0xFF000000 | (a.classColor() & 0xFFFFFF);
-            c.fill(x + 3, ry + 1, x + 5, ry + ROW_H - 2, accent);
+            int ry = y + 18 + i * ROW_H;
+            // a gem in the colour of the ally's class, the name, the distance, and the life under them
+            b.draw(GEM, x + 12, ry + 4, .8F, HudBatch.alpha(0xFF000000 | (a.classColor() & 0xFFFFFF), alpha));
             String dist = a.distance() + "m";
             int dw = font.getWidth(dist);
-            c.drawText(font, font.trimToWidth(a.name(), WIDTH - dw - 16), x + 8, ry + 1, 0xFFEDE2CE, false);
-            c.drawText(font, dist, x + WIDTH - 5 - dw, ry + 1, 0xFFA69B86, false);
-
-            int bx = x + 8, by = ry + 11, bw = WIDTH - 13, bh = 5;
-            c.fill(bx, by, bx + bw, by + bh, 0xFF14110E);
+            b.text(font, font.trimToWidth(a.name(), WIDTH - dw - 32), x + 18, ry, 1, 0, HudBatch.alpha(0xFFEDE2CE, alpha), false);
+            b.text(font, dist, x + WIDTH - 9, ry, 1, 2, HudBatch.alpha(0xFFA69B86, alpha), false);
             float frac = a.maxHp() <= 0 ? 0 : Math.clamp(a.hp() / a.maxHp(), 0F, 1F);
-            int fw = Math.round(bw * frac);
             int barCol = frac > 0.5F ? 0xFF56C96E : frac > 0.25F ? 0xFFE6A83A : 0xFFE04848;
-            if (fw > 0) c.fill(bx, by, bx + fw, by + bh, barCol);
+            b.bar(BAR_TRACK, BAR_FILL, x + WIDTH / 2F, ry + 13, WIDTH - 18, 1, frac, 0, HudBatch.alpha(barCol, alpha), 0, tone);
         }
+        b.finish();
     }
 
     private PartyHud() {}

@@ -21,6 +21,7 @@
   "client": [
     "OverlayMessageMixin",
     "BossBarHudAccessor",
+    "BossBarHudMixin",
     "ModelPartAccessor",
     "CombatCameraMixin",
     "DragonRiderCameraMixin",

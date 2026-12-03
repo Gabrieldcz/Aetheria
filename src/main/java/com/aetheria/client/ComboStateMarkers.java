@@ -67,14 +67,30 @@ public final class ComboStateMarkers {
         immediate.draw(RenderLayer.getLightning());
         var solid=immediate.getBuffer(RenderLayer.getDebugQuads());
         for(var r:runes){
-            diamond(solid,m,r.centre(),r.side(),r.vert(),.16F*r.size(),0x15121C,.85F*r.fade(),1F);
+            boolean emblem=r.near()&&com.aetheria.client.ui.StateGlyphs.known(r.state());
+            diamond(solid,m,r.centre(),r.side(),r.vert(),(emblem?.18F:.16F)*r.size(),0x15121C,.85F*r.fade(),1F);
+            if(emblem)continue;
+            // From afar the body in the state's colour and a small bright facet are enough.
             diamond(solid,m,r.centre().add(r.side().crossProduct(r.vert()).multiply(.01)),r.side(),r.vert(),.12F*r.size(),r.rgb(),.95F*r.fade(),1F);
-            // De perto o bastante para ler, a runa traz o pictograma do estado (chama, floco de neve, raio, gota...), então os
-            // estados se distinguem pela forma e não só pela cor; de longe, a pequena faceta brilhante basta.
-            if(r.near()&&com.aetheria.client.ui.StateGlyphs.known(r.state()))glyph(solid,m,r.centre().add(r.side().crossProduct(r.vert()).multiply(.02)),r.side(),r.vert(),.066F*r.size(),r.state(),argb(.92F*r.fade(),0x15121C));
-            else diamond(solid,m,r.centre().add(r.side().crossProduct(r.vert()).multiply(.02)).add(r.vert().multiply(.03*r.size())),r.side(),r.vert(),.035F*r.size(),0xFFFFFF,.7F*r.fade(),1F);
+            diamond(solid,m,r.centre().add(r.side().crossProduct(r.vert()).multiply(.02)).add(r.vert().multiply(.03*r.size())),r.side(),r.vert(),.035F*r.size(),0xFFFFFF,.7F*r.fade(),1F);
         }
         immediate.draw(RenderLayer.getDebugQuads());
+        // Close enough to read, the dark rune carries the state's own painted emblem (flame, snowflake, bolt, drop...),
+        // the same one the HUD shows under a locked target, so the states are told apart by shape and not by colour alone.
+        var layer=RenderLayer.getText(com.aetheria.client.hud.HudBatch.ATLAS);VertexConsumer art=null;
+        for(var r:runes){
+            if(!r.near()||!com.aetheria.client.ui.StateGlyphs.known(r.state()))continue;
+            if(art==null)art=immediate.getBuffer(layer);
+            emblem(art,m,r.centre().add(r.side().crossProduct(r.vert()).multiply(.02)),r.side(),r.vert(),.125F*r.size()/6F,com.aetheria.client.ui.StateGlyphs.sprite(r.state()),argb(r.fade(),0xFFFFFF));
+        }
+        if(art!=null)immediate.draw(layer);
+    }
+    /** A piece of the HUD atlas on the camera plane, {@code unit} blocks to the piece's unit, both windings. */
+    private static void emblem(VertexConsumer v,Matrix4f m,Vec3d c,Vec3d side,Vec3d up,float unit,com.aetheria.client.hud.HudAtlas.Sprite s,int color){
+        double l=s.ox()*unit,rr=(s.ox()+s.w())*unit,t=-s.oy()*unit,b=-(s.oy()+s.h())*unit;int light=net.minecraft.client.render.LightmapTextureManager.MAX_LIGHT_COORDINATE;
+        Vec3d[] p={c.add(side.multiply(l)).add(up.multiply(t)),c.add(side.multiply(l)).add(up.multiply(b)),c.add(side.multiply(rr)).add(up.multiply(b)),c.add(side.multiply(rr)).add(up.multiply(t))};
+        float[] us={s.u0(),s.u0(),s.u1(),s.u1()},vs={s.v0(),s.v1(),s.v1(),s.v0()};
+        for(int i:new int[]{0,1,2,3,3,2,1,0})v.vertex(m,(float)p[i].x,(float)p[i].y,(float)p[i].z).color(color).texture(us[i],vs[i]).light(light);
     }
     /** Uma runa: um losango no plano da câmera, brilhante no centro e transparente nas pontas. */
     /** `edgeAlpha` é a opacidade das pontas em relação ao centro (0 = um brilho que some, 1 = uma forma chapada). */
@@ -83,19 +99,6 @@ public final class ComboStateMarkers {
         Vec3d top=c.add(up.multiply(r*1.25)),right=c.add(side.multiply(r)),bottom=c.subtract(up.multiply(r*1.25)),left=c.subtract(side.multiply(r));
         quad(v,m,c,top,right,c,mid,edge,edge,mid);quad(v,m,c,right,bottom,c,mid,edge,edge,mid);
         quad(v,m,c,bottom,left,c,mid,edge,edge,mid);quad(v,m,c,left,top,c,mid,edge,edge,mid);
-    }
-    /** O pictograma 7x7 de um estado no plano da câmera, com meio lado de {@code half} blocos: um quad por sequência de pixels. */
-    private static void glyph(VertexConsumer v,Matrix4f m,Vec3d c,Vec3d side,Vec3d up,float half,com.aetheria.util.ComboRules.State state,int color){
-        int n=com.aetheria.client.ui.StateGlyphs.SIZE;double px=half*2/n;
-        for(int row=0;row<n;row++){
-            int col=0;
-            while(col<n){
-                if(!com.aetheria.client.ui.StateGlyphs.pixel(state,col,row)){col++;continue;}
-                int from=col;while(col<n&&com.aetheria.client.ui.StateGlyphs.pixel(state,col,row))col++;
-                Vec3d top=c.add(up.multiply(half-row*px)),bottom=c.add(up.multiply(half-(row+1)*px)),left=side.multiply(from*px-half),right=side.multiply(col*px-half);
-                quad(v,m,top.add(left),top.add(right),bottom.add(right),bottom.add(left),color,color,color,color);
-            }
-        }
     }
     private static void quad(VertexConsumer v,Matrix4f m,Vec3d p0,Vec3d p1,Vec3d p2,Vec3d p3,int c0,int c1,int c2,int c3){
         v.vertex(m,(float)p0.x,(float)p0.y,(float)p0.z).color(c0);v.vertex(m,(float)p1.x,(float)p1.y,(float)p1.z).color(c1);

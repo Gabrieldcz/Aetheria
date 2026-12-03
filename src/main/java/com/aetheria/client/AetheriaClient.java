@@ -84,6 +84,7 @@ public final class AetheriaClient implements ClientModInitializer {
         dodgeKey=KeyBindingHelper.registerKeyBinding(new KeyBinding("key.aetheria.dodge",InputUtil.Type.KEYSYM,GLFW.GLFW_KEY_C,"category.aetheria"));
         clanKey=KeyBindingHelper.registerKeyBinding(new KeyBinding("key.aetheria.clan",InputUtil.Type.KEYSYM,GLFW.GLFW_KEY_N,"category.aetheria"));
         DamageNumbers.init();
+        com.aetheria.client.hud.HudBatch.init();
         ClientPlayNetworking.registerGlobalReceiver(com.aetheria.network.AlliesPayload.ID,(p,ctx)->ctx.client().execute(()->ClientAllies.receive(p)));
         ModEntityRenderers.init();
         com.aetheria.atlantis.AtlantisClient.init();
@@ -151,7 +152,7 @@ public final class AetheriaClient implements ClientModInitializer {
             GuildContractScreen.reset();
             ClientTree.update(new TreeSyncPayload(0, 1, java.util.List.of()));
             ClientResources.update(new ResourcesSyncPayload(100, 100, 50, 50));
-            ResourceHud.reset();
+            ResourceHud.reset();com.aetheria.client.hud.EffectRow.reset();
         });
 
         ClientPlayNetworking.registerGlobalReceiver(ResourcesSyncPayload.ID, (payload, context) ->
@@ -176,7 +177,6 @@ public final class AetheriaClient implements ClientModInitializer {
         if(com.aetheria.util.DevelopmentChecks.enabled("aetheria.elementalQa"))ClientTickEvents.END_CLIENT_TICK.register(new com.aetheria.client.debug.ElementalSmokeTest()::tick);
         if(com.aetheria.util.DevelopmentChecks.enabled("aetheria.rodadaReiQa"))ClientTickEvents.END_CLIENT_TICK.register(new com.aetheria.client.debug.RodadaReiSmokeTest()::tick);
         if(com.aetheria.util.DevelopmentChecks.enabled("aetheria.ecologyPopulationSmokeTest"))ClientTickEvents.END_CLIENT_TICK.register(new com.aetheria.client.debug.EcologyPopulationSmokeTest()::tick);
-        HudRenderCallback.EVENT.register(CharacterAnimations::hud);
         if (com.aetheria.util.DevelopmentChecks.enabled("aetheria.oceanSmokeTest")) ClientTickEvents.END_CLIENT_TICK.register(new com.aetheria.client.debug.OceanSmokeTest()::tick);
         HudRenderCallback.EVENT.register(ResourceHud::render);
         HudRenderCallback.EVENT.register(PartyHud::render);

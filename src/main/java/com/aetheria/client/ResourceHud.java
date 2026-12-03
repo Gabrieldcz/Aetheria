@@ -1,220 +1,342 @@
 package com.aetheria.client;
 
+import com.aetheria.character.CharacterCatalog;
+import com.aetheria.character.CharacterProfile;
 import com.aetheria.client.config.ClientPreferences;
-import com.aetheria.client.ui.UiKit;
+import com.aetheria.client.hud.*;
+import com.aetheria.client.hud.HudAtlas.Sprite;
 import com.aetheria.util.LevelCurve;
 import net.fabricmc.api.*;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.font.TextRenderer;
 import net.minecraft.client.gui.DrawContext;
-import net.minecraft.client.gui.PlayerSkinDrawer;
 import net.minecraft.client.render.RenderTickCounter;
+import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.effect.StatusEffects;
-import net.minecraft.text.Text;
+import net.minecraft.util.math.MathHelper;
 
 /**
- * Painel de sinais vitais: barras segmentadas (marca menor por pedaço, entalhe dourado por pedaço maior), um fantasma de dano de jogo de luta que segura
- * e depois escoa, um clarão e um fragmento caindo para o pedaço perdido, e atual/máximo ao lado de cada barra. As contas do layout são espelhadas
- * pela simulação em Python nas notas de design do HUD, então mantenha os dois em sincronia ao mexer em pixels.
+ * The vitals and the abilities, drawn from the HUD atlas in one of three layouts ({@link HudLayout}). Life is an orb
+ * of moving liquid in a bronze ring; mana and vigor are two vessels beside it (wings round the orb in the crest
+ * layout); hunger, armour and air are small measures with an icon each, so every resource is told by its shape and
+ * its place as well as by its colour. A loss leaves a pale ghost that drains; low life beats and darkens the corners.
  */
 @Environment(EnvType.CLIENT)
 public final class ResourceHud {
-    public static final int WIDTH=176, BX=19, BW=104, BH=9, ROW0=23, PITCH=12, HEIGHT=ROW0+4*PITCH+11;
-    private static final int HEALTH=0,MANA=1,VIGOR=2,HUNGER=3,AIR=4,N=5,CHIPS=6;
-    private static final float HOLD=.45F,CHIP_LIFE=.6F,POP_LIFE=.9F;
-    // Estado de animação por barra (frações do máximo); a ordem dos índices bate com as linhas.
-    private static final float[] shown=new float[N],ghost=new float[N],target=new float[N],hold=new float[N],flash=new float[N],popAge=new float[N];
-    private static final double[] lastValue=new double[N],lastMax=new double[N],popAmount=new double[N];
-    private static final float[][] chipA=new float[N][CHIPS],chipB=new float[N][CHIPS],chipAge=new float[N][CHIPS];
-    private static final boolean[] ready=new boolean[N];
-    private static float shake,clock,small=.75F;
-    private static long previous;
-    public static void reset(){ java.util.Arrays.fill(ready,false);for(float[] a:chipAge)java.util.Arrays.fill(a,CHIP_LIFE);java.util.Arrays.fill(popAge,POP_LIFE);shake=0;previous=0; }
+    private static final float ORB=15.2F;
+    private static final int STRIPS=16;
+    private static final Sprite ORB_BACK=HudAtlas.get("orb_back"),ORB_RING=HudAtlas.get("orb_ring"),ORB_SHADE=HudAtlas.get("orb_shade"),ORB_GLASS=HudAtlas.get("orb_glass"),
+        ORB_WHITE=HudAtlas.get("orb_white"),ORB_GLOW=HudAtlas.get("orb_glow"),ORB_ABSORB=HudAtlas.get("orb_absorb"),THREAD_TRACK=HudAtlas.get("thread_track"),THREAD_FILL=HudAtlas.get("thread_fill"),
+        WING_TRACK_L=HudAtlas.get("wing_track_l"),WING_TRACK_R=HudAtlas.get("wing_track_r"),WING_MANA=HudAtlas.get("wing_mana"),WING_VIGOR=HudAtlas.get("wing_vigor"),
+        WING_WHITE_L=HudAtlas.get("wing_white_l"),WING_WHITE_R=HudAtlas.get("wing_white_r"),AIR_TRACK=HudAtlas.get("air_track"),AIR_FILL=HudAtlas.get("air_fill"),
+        CARTOUCHE=HudAtlas.get("cartouche"),SLOT=HudAtlas.get("slot"),SLOT_FIELD=HudAtlas.get("slot_field"),SLOT_GLOW=HudAtlas.get("slot_glow"),SLOT_RIM=HudAtlas.get("slot_rim"),
+        CHIP=HudAtlas.get("chip"),CHIP_RIM=HudAtlas.get("chip_rim"),TAG=HudAtlas.get("tag"),PIP_ON=HudAtlas.get("pip_on"),PIP_OFF=HudAtlas.get("pip_off"),
+        PILL_TRACK=HudAtlas.get("pill_track"),PILL_FILL=HudAtlas.get("pill_fill"),TUBE_TRACK=HudAtlas.get("tube_track"),TUBE_MANA=HudAtlas.get("tube_mana"),TUBE_VIGOR=HudAtlas.get("tube_vigor"),
+        TUBE_WHITE=HudAtlas.get("tube_white"),LINE_TRACK=HudAtlas.get("line_track"),LINE_FILL=HudAtlas.get("line_fill"),VIGNETTE=HudAtlas.get("vignette"),SPARK=HudAtlas.get("spark"),
+        ICON_MANA=HudAtlas.get("icon_mana"),ICON_VIGOR=HudAtlas.get("icon_vigor"),ICON_HEALTH=HudAtlas.get("icon_health"),ICON_HUNGER=HudAtlas.get("icon_hunger"),
+        ICON_ARMOR=HudAtlas.get("icon_armor"),ICON_AIR=HudAtlas.get("icon_air"),ICON_DODGE=HudAtlas.get("icon_dodge"),ICON_EMPTY=HudAtlas.get("icon_empty");
+    private static final Sprite[][] LIQUID={HudAtlas.loop("liquid_health"),HudAtlas.loop("liquid_poison"),HudAtlas.loop("liquid_wither"),HudAtlas.loop("liquid_frost")};
+    private static final int WHITE=0xffffffff,GOLD=0xffe8c46a,PALE=0xfffff0d8,MANA_TEXT=0xffa8d0ff,VIGOR_TEXT=0xffffd890,HEALTH_TINT=0xffff5a4c,MANA_TINT=0xff78b8ff,VIGOR_TINT=0xffffc850,
+        HUNGER_TINT=0xffffaa50,ARMOR_TINT=0xffbeccde,MOUNT_TINT=0xffff8a70,DANGER=0xffff3a30;
+    private static final Meter HEALTH=new Meter(),MANA=new Meter(),VIGOR=new Meter(),HUNGER=new Meter(),AIR=new Meter(),MOUNT=new Meter();
+    private static final HudBatch BATCH=new HudBatch();
+    private static final java.util.Map<Integer,Long> READY=new java.util.HashMap<>();
+    private static float clock,shake,slosh,pulse=.2F;private static long previous;
+    private static HudLayout.Plan plan;
+    // O texto traduzido é resolvido quando muda (valor ou idioma), não a cada frame.
+    private static double costMicros;private static int costFrames,lastQuads;
+
+    public static void reset(){for(var m:new Meter[]{HEALTH,MANA,VIGOR,HUNGER,AIR,MOUNT})m.reset();shake=slosh=0;previous=0;READY.clear();}
     public static boolean active(){
         var mc=MinecraftClient.getInstance();
         return ClientPreferences.get().enabled && mc.player!=null && !mc.player.isSpectator() && !mc.options.hudHidden;
     }
+    /** The layout of this frame, for the other HUD pieces that keep clear of it. */
+    public static HudLayout.Plan plan(){
+        var mc=MinecraftClient.getInstance();var prefs=ClientPreferences.get();var w=mc.getWindow();
+        var p=plan;
+        if(p==null||p.width()!=w.getScaledWidth()||p.height()!=w.getScaledHeight())
+            plan=p=HudLayout.plan(HudLayout.preset(prefs.hudLayout),w.getScaledWidth(),w.getScaledHeight(),prefs.hudScale,mc.interactionManager==null||mc.interactionManager.hasExperienceBar());
+        return p;
+    }
+    /** Where the top left corner is free again (the party list starts there). */
+    public static int cornerBottom(){return active()?Math.round(plan().cornerBottom()):0;}
+    /** Mean cost of drawing the HUD in microseconds and the quads of the last frame (QA). */
+    public static String cost(){return String.format(java.util.Locale.ROOT,"micros=%.1f frames=%d quads=%d",costFrames==0?0:costMicros/costFrames,costFrames,lastQuads);}
+    public static void resetCost(){costMicros=0;costFrames=0;}
+
     public static void render(DrawContext c,RenderTickCounter ticks){
         if(!active()) return;
         var mc=MinecraftClient.getInstance();
         if(mc.currentScreen instanceof com.aetheria.client.ui.AetheriaScreen) return;
+        long started=System.nanoTime();
         var prefs=ClientPreferences.get();var p=mc.player;var r=ClientResources.get();var font=mc.textRenderer;
         boolean motion=!prefs.reducedMotion;
-        long now=System.nanoTime();float dt=previous==0?.016F:Math.min(.1F,(now-previous)/1e9F);previous=now;clock=(clock+dt)%3600;
+        float dt=previous==0?.016F:Math.min(.1F,(started-previous)/1e9F);previous=started;clock=(clock+dt)%3600;
+        plan=HudLayout.plan(HudLayout.preset(prefs.hudLayout),c.getScaledWindowWidth(),c.getScaledWindowHeight(),prefs.hudScale,mc.interactionManager==null||mc.interactionManager.hasExperienceBar());
+        var plan=ResourceHud.plan;
         boolean air=p.isSubmergedInWater()||p.getAir()<p.getMaxAir();
         var hunger=p.getHungerManager();
-        update(HEALTH,p.getHealth(),p.getMaxHealth(),dt,motion,true);
-        update(MANA,r.mana(),r.maxMana(),dt,motion,true);
-        update(VIGOR,r.vigor(),r.maxVigor(),dt,motion,true);
-        update(HUNGER,hunger.getFoodLevel(),20,dt,motion,true);
-        if(air)update(AIR,Math.max(0,p.getAir()),p.getMaxAir(),dt,motion,false);else ready[AIR]=false;
-        shake=Math.max(0,shake-dt);
+        if(HEALTH.update(p.getHealth(),p.getMaxHealth(),dt,motion)){shake=.3F;slosh=1;}
+        MANA.update(r.mana(),r.maxMana(),dt,motion);
+        VIGOR.update(r.vigor(),r.maxVigor(),dt,motion);
+        HUNGER.update(hunger.getFoodLevel(),20,dt,motion);
+        if(air)AIR.update(Math.max(0,p.getAir()),p.getMaxAir(),dt,motion);else AIR.reset();
+        LivingEntity mount=p.getVehicle() instanceof LivingEntity living&&!(living instanceof com.aetheria.dragon.ElementalDragonEntity)?living:null;
+        if(mount!=null)MOUNT.update(mount.getHealth(),mount.getMaxHealth(),dt,motion);else MOUNT.reset();
+        shake=Math.max(0,shake-dt);slosh=Math.max(0,slosh-dt*.8F);
 
-        String lang=mc.getLanguageManager().getLanguage();
-        var stats=ClientStats.get();int lv=stats.level();
-        if(lv!=levelValue||!LANG.equals(lang)){levelValue=lv;levelText=Text.translatable("hud.aetheria.level",lv).getString();}
-        int armor=p.getArmor(),absorb=(int)Math.ceil(p.getAbsorptionAmount());
-        if(armor!=extraArmor||absorb!=extraAbsorb||!LANG.equals(lang)){
-            extraArmor=armor;extraAbsorb=absorb;String extra="";
-            if(armor>0)extra=Text.translatable("hud.aetheria.armor",armor).getString();
-            if(absorb>0)extra+=(extra.isEmpty()?"":"  ·  ")+Text.translatable("hud.aetheria.absorption",absorb).getString();
-            extraText=extra;
+        float alpha=Math.clamp(prefs.opacity,.4F,1);
+        float life=HEALTH.target;
+        // Low life: the heart beats faster the less there is; each beat is seen (the orb, its glow, the corners) and
+        // quietly heard. The option "low life warning" switches the corners and the sound off.
+        boolean low=life<=.3F&&life>0;
+        if(low){
+            pulse+=dt*(1.1F+Math.max(0,.3F-life)*3);
+            if(pulse>=1){pulse-=(float)Math.floor(pulse);if(prefs.lowHealthVignette&&!mc.isPaused())mc.getSoundManager().play(net.minecraft.client.sound.PositionedSoundInstance.master(net.minecraft.sound.SoundEvents.ENTITY_WARDEN_HEARTBEAT,1.15F,.3F));}
+        }else pulse=.2F;
+        float wave=MathHelper.sin(pulse*MathHelper.TAU);
+        float danger=!low?0:motion?.45F+.55F*(.5F+.5F*wave):.7F;
+        float beat=low&&motion?(float)Math.pow(Math.max(0,wave),6):0;
+        var b=BATCH;b.begin(c);
+        if(danger>0&&prefs.lowHealthVignette)b.stretch(VIGNETTE,0,0,plan.width(),plan.height(),HudBatch.alpha(0xff5a0408,(.3F+.25F*danger)*(1-life/.3F*.5F)));
+        float shakeX=motion&&shake>0?MathHelper.sin(clock*70)*2*shake/.3F:0;
+        var m=c.getMatrices();
+        switch(plan.preset()){
+            case HudLayout.CANTOS->corner(b,font,p,r,plan,alpha,danger,beat,shakeX,air,mount,prefs.numbers,motion);
+            case HudLayout.MINIMO->lines(b,font,p,r,plan,alpha,danger,air,mount,prefs.numbers);
+            default->crest(b,font,p,r,plan,alpha,danger,beat,shakeX,air,mount,prefs.numbers,motion);
         }
-        LANG=lang;String extra=extraText,level=levelText;
-        int rows=air?5:4,height=ROW0+rows*PITCH+(extra.isEmpty()?1:11);
-
-        float scale=Math.min(prefs.hudScale,Math.max(.5F,(c.getScaledWindowWidth()-12F)/WIDTH));
-        // Abaixo de 2 pixels físicos por unidade, um glifo em escala 0,75 borra, então o texto secundário volta ao tamanho cheio.
-        small=mc.getWindow().getScaleFactor()*scale<2?1:.75F;
-        var m=c.getMatrices();m.push();m.translate(6,6,0);m.scale(scale,scale,1);
-        c.fill(1,2,WIDTH+1,height+2,0x38000000);
-        com.mojang.blaze3d.systems.RenderSystem.enableBlend();
-        c.setShaderColor(1,1,1,Math.max(.35F,prefs.opacity));
-        c.drawGuiTexture(UiKit.FRAME_SMALL,-2,-2,WIDTH+4,height+4);
-        c.setShaderColor(1,1,1,1);
-        int nameX=7;
-        if(prefs.portrait){PlayerSkinDrawer.draw(c,p.getSkinTextures().texture(),6,4,10);nameX=19;}
-        int lw=font.getWidth(level);
-        c.drawText(font,font.trimToWidth(p.getName().getString(),WIDTH-nameX-lw-14),nameX,5,0xffedddbf,true);
-        c.drawText(font,level,WIDTH-7-lw,5,0xffe8c46a,true);
-        // O progresso de nível também serve de divisor do cabeçalho; entalhes a cada quarto dão a ele a mesma linguagem de "pedaços" das barras.
-        int base=LevelCurve.totalXpForLevel(lv),next=LevelCurve.xpToNextLevel(lv),xx=7,xw=WIDTH-14;
-        float xp=next==0?1:Math.clamp((stats.xp()-base)/(float)next,0,1);
-        c.fill(xx-1,15,xx+xw+1,18,0xff3a2e20);c.fill(xx,16,xx+xw,17,0xff15110c);
-        int xpw=Math.round(xw*xp);if(xpw>0)c.fill(xx,16,xx+xpw,17,0xffe8c46a);
-        for(int q=1;q<4;q++)c.fill(xx+xw*q/4,15,xx+xw*q/4+1,18,0xff8f7440);
-
-        float hpFrac=target[HEALTH];
-        int hpTop=p.hasStatusEffect(StatusEffects.WITHER)?0xff8d8494:p.hasStatusEffect(StatusEffects.POISON)?0xff9fd860:0xffff6a5c;
-        int hpBot=p.hasStatusEffect(StatusEffects.WITHER)?0xff38303e:p.hasStatusEffect(StatusEffects.POISON)?0xff4a7e22:0xffb0202e;
-        float speed=(float)(Math.PI*2*(1.1F+Math.max(0,.3F-hpFrac)*3));
-        float hpDanger=hpFrac>.3F||hpFrac<=0?0:motion?.45F+.55F*(.5F+.5F*(float)Math.sin(clock*speed)):.7F;
-        float beat=hpDanger>0&&motion?(float)Math.pow(Math.max(0,Math.sin(clock*speed)),6):0;
-        float foodDanger=hunger.getFoodLevel()>6?0:motion?.25F+.35F*(.5F+.5F*(float)Math.sin(clock*4)):.4F;
-        float shakeX=motion&&shake>0?(float)Math.sin(clock*70)*2*shake/.3F:0;
-        row(c,font,HEALTH,ROW0,HEART,HEART_PAL,hpTop,hpBot,p.getHealth(),p.getMaxHealth(),hpDanger,beat,shakeX,0,prefs.numbers);
-        row(c,font,MANA,ROW0+PITCH,CRYSTAL,CRYSTAL_PAL,0xff6cb4ff,0xff2443b4,r.mana(),r.maxMana(),0,0,0,0,prefs.numbers);
-        row(c,font,VIGOR,ROW0+2*PITCH,BOLT,BOLT_PAL,0xffd8e46c,0xff3f9a3a,r.vigor(),r.maxVigor(),0,0,0,0,prefs.numbers);
-        row(c,font,HUNGER,ROW0+3*PITCH,DRUMSTICK,DRUMSTICK_PAL,0xffffb45c,0xffbf561c,hunger.getFoodLevel(),20,foodDanger,0,0,hunger.getSaturationLevel()/20F,prefs.numbers);
-        if(air)row(c,font,AIR,ROW0+4*PITCH,BUBBLE,BUBBLE_PAL,0xffb4ecf6,0xff3a8aa8,Math.max(0,p.getAir())/20D,p.getMaxAir()/20D,0,0,0,0,prefs.numbers);
-        if(!extra.isEmpty()){m.push();m.translate(7,height-(small<1?9:10),0);m.scale(small,small,1);c.drawText(font,extra,0,0,0xffc9bda7,false);m.pop();}
-        m.pop();
+        if(prefs.skillBar&&ClientCharacter.chosen())skills(b,c,font,mc,r,plan,alpha);
+        b.finish();
+        lastQuads=b.quads();costMicros+=(System.nanoTime()-started)/1000D;costFrames++;
     }
 
-    /** Avança uma barra: perdas ajustam o preenchimento na hora, congelam um fantasma por HOLD segundos, piscam e soltam um fragmento; ganhos entram suavemente. */
-    private static void update(int i,double value,double max,float dt,boolean motion,boolean effects){
-        float t=max<=0?0:(float)Math.clamp(value/max,0,1);
-        for(int k=0;k<CHIPS;k++)chipAge[i][k]+=dt;
-        popAge[i]+=dt;flash[i]=Math.max(0,flash[i]-dt*4);
-        if(!ready[i]||max!=lastMax[i]||!motion){
-            shown[i]=ghost[i]=target[i]=t;hold[i]=flash[i]=0;lastValue[i]=value;lastMax[i]=max;ready[i]=true;return;
+    // ------------------------------------------------------------------------------------------- the crest
+    private static void crest(HudBatch b,TextRenderer font,net.minecraft.client.network.ClientPlayerEntity p,com.aetheria.network.ResourcesSyncPayload r,HudLayout.Plan plan,
+                              float alpha,float danger,float beat,float shakeX,boolean air,LivingEntity mount,boolean numbers,boolean motion){
+        var c=MinecraftClient.getInstance();
+        float s=plan.scale(),x=plan.orbX()+shakeX*s,y=plan.orbY();int tone=HudBatch.alpha(WHITE,alpha);
+        boolean hasMana=r.maxMana()>0,hasVigor=r.maxVigor()>0;
+        // the two wings: mana on the left fills from the bottom up, vigor on the right likewise
+        b.draw(WING_TRACK_L,x,y,s,HudBatch.alpha(tone,hasMana?1:.5F));b.draw(WING_TRACK_R,x,y,s,HudBatch.alpha(tone,hasVigor?1:.5F));
+        if(hasMana){
+            float to=200+140*MANA.shown;
+            b.sweep(WING_MANA,x,y,s,200,to,20,30,tone,false);
+            if(MANA.ghost>MANA.shown)b.sweep(WING_WHITE_L,x,y,s,to,200+140*MANA.ghost,20,30,ghost(MANA,MANA_TINT,alpha),false);
+            head(b,x,y,s,to,MANA,MANA_TINT,alpha);
         }
-        double lost=lastValue[i]-value;lastValue[i]=value;
-        if(t<target[i]-1e-4F){
-            float before=Math.max(shown[i],t);
-            ghost[i]=Math.max(ghost[i],before);hold[i]=HOLD;flash[i]=1;shown[i]=Math.min(shown[i],t);
-            if(effects&&(before-t)*(BW-2)>=1){
-                int slot=0;for(int k=1;k<CHIPS;k++)if(chipAge[i][k]>chipAge[i][slot])slot=k;
-                chipA[i][slot]=t;chipB[i][slot]=before;chipAge[i][slot]=0;
+        if(hasVigor){
+            float from=160-140*VIGOR.shown;
+            b.sweep(WING_VIGOR,x,y,s,from,160,20,30,tone,false);
+            if(VIGOR.ghost>VIGOR.shown)b.sweep(WING_WHITE_R,x,y,s,160-140*VIGOR.ghost,from,20,30,ghost(VIGOR,VIGOR_TINT,alpha),false);
+            head(b,x,y,s,from,VIGOR,VIGOR_TINT,alpha);
+        }
+        if(air){
+            b.draw(AIR_TRACK,x,y,s,tone);b.sweep(AIR_FILL,x,y,s,-38,-38+76*AIR.shown,28,35,tone,false);
+            b.draw(ICON_AIR,x,y-36.5F*s,.55F*s,HudBatch.alpha(AIR.target<.3F?HudBatch.mix(WHITE,DANGER,.5F+.5F*MathHelper.sin(clock*9)):WHITE,alpha));
+        }
+        orb(b,p,x,y,s*(1+.05F*beat),alpha,danger,motion);
+        b.draw(CARTOUCHE,x,y-22.5F*s,s,tone);
+        if(hasMana)b.draw(ICON_MANA,x-24.5F*s,y+22.5F*s,.7F*s,tone);
+        if(hasVigor)b.draw(ICON_VIGOR,x+24.5F*s,y+22.5F*s,.7F*s,tone);
+        float gy=plan.base()-6.5F*s;
+        if(mount!=null)measure(b,plan.centre()-57*s,gy,s,ICON_HEALTH,MOUNT,MOUNT_TINT,false,0,alpha);
+        else measure(b,plan.centre()-57*s,gy,s,ICON_HUNGER,HUNGER,p.hasStatusEffect(StatusEffects.HUNGER)?0xff9fb850:HUNGER_TINT,false,p.getHungerManager().getFoodLevel()<=6?1:0,alpha);
+        int armor=p.getArmor();
+        if(armor>0)measure(b,plan.centre()+57*s,gy,s,ICON_ARMOR,null,ARMOR_TINT,true,Math.min(1,armor/20F),alpha);
+        // ---- text, over all the art
+        int level=ClientStats.get().level();
+        b.text(font,Integer.toString(level),x+.5F*s,y-26.5F*s,s,1,HudBatch.alpha(0xffffe9b0,alpha),true);
+        orbText(b,font,p,x,y,s,alpha,danger,numbers);
+        if(numbers){
+            if(hasMana)b.text(font,Integer.toString((int)Math.ceil(r.mana())),x-21*s,y-27.5F*s,.75F*s,2,HudBatch.alpha(MANA_TEXT,alpha),true);
+            if(hasVigor)b.text(font,Integer.toString((int)Math.ceil(r.vigor())),x+22*s,y-27.5F*s,.75F*s,0,HudBatch.alpha(VIGOR_TEXT,alpha),true);
+        }
+        pop(b,font,x+15*s,y-30*s,s,alpha);
+    }
+    /** The pale part a loss leaves behind: warm white while it is held, cooling to a tint of the measure as it drains. */
+    private static int ghost(Meter meter,int tint,float alpha){return HudBatch.alpha(HudBatch.mix(PALE,HudBatch.mix(tint,WHITE,.45F),meter.cooled()*.8F),alpha*(.95F-.25F*meter.cooled()));}
+    /** A point of light at the head of a wing's filling, brighter for a moment after a change. */
+    private static void head(HudBatch b,float x,float y,float s,float degrees,Meter meter,int tint,float alpha){
+        if(meter.shown<=.01F||meter.shown>=.995F)return;
+        float a=degrees*MathHelper.RADIANS_PER_DEGREE;
+        // plain blending, not added light: a change of blending in the middle of the art costs a draw call each time
+        b.draw(SPARK,x+24.6F*MathHelper.sin(a)*s,y-24.6F*MathHelper.cos(a)*s,s*(.8F+.5F*meter.flash),HudBatch.alpha(HudBatch.mix(tint,WHITE,.7F),alpha*(.6F+.4F*meter.flash)));
+    }
+
+    private static void orb(HudBatch b,net.minecraft.client.network.ClientPlayerEntity p,float x,float y,float s,float alpha,float danger,boolean motion){
+        int tone=HudBatch.alpha(WHITE,alpha);
+        if(danger>0)b.glow(ORB_GLOW,x,y,s,HudBatch.alpha(DANGER,alpha*danger*.55F));
+        b.draw(ORB_BACK,x,y,s,tone);
+        int kind=p.hasStatusEffect(StatusEffects.WITHER)?2:p.hasStatusEffect(StatusEffects.POISON)?1:p.getFrozenTicks()>0&&p.isFrozen()?3:0;
+        var frames=LIQUID[kind];float at=motion?clock*4.5F%frames.length:0;int f0=(int)at;float blend=at-f0;
+        Sprite a=frames[f0],next=frames[(f0+1)%frames.length];
+        float level=HEALTH.shown,old=Math.max(HEALTH.ghost,level),amp=motion&&level>.02F&&level<.985F?.3F+1.5F*slosh:0;
+        float width=32F/STRIPS;
+        for(int i=0;i<STRIPS;i++){
+            float l=-16+i*width,right=l+width;
+            float wave=amp*(MathHelper.sin(clock*2.3F+i*.55F)+.5F*MathHelper.sin(clock*3.9F-i*.95F)*(1+slosh));
+            float top=ORB-2*ORB*level+wave,ghostTop=ORB-2*ORB*old+wave;
+            b.window(a,x,y,s,l,top,right,16,tone,false);
+            if(blend>.02F)b.window(next,x,y,s,l,top,right,16,HudBatch.alpha(tone,blend),false);
+            if(old>level+.004F)b.window(ORB_WHITE,x,y,s,l,ghostTop,right,top,ghost(HEALTH,HEALTH_TINT,alpha),false);
+            if(level>.01F&&level<.995F)b.window(ORB_WHITE,x,y,s,l,top,right,top+.7F,HudBatch.alpha(WHITE,alpha*.42F),false);
+        }
+        b.draw(ORB_SHADE,x,y,s,tone);b.draw(ORB_GLASS,x,y,s,tone);
+        if(HEALTH.flash>0)b.draw(ORB_WHITE,x,y,s,HudBatch.alpha(WHITE,alpha*HEALTH.flash*.4F));
+        // the thread of the mod's own level, from the bottom round, and the ring over everything
+        var stats=ClientStats.get();int lv=stats.level(),base=LevelCurve.totalXpForLevel(lv),need=LevelCurve.xpToNextLevel(lv);
+        float xp=need==0?1:Math.clamp((stats.xp()-base)/(float)need,0,1);
+        b.draw(THREAD_TRACK,x,y,s,tone);b.sweep(THREAD_FILL,x,y,s,180,180+360*xp,19,22,tone,false);
+        b.draw(ORB_RING,x,y,s,danger>0?HudBatch.alpha(HudBatch.mix(WHITE,0xffffb0a0,danger*.6F),alpha):tone);
+        float absorb=p.getMaxHealth()<=0?0:Math.min(1,p.getAbsorptionAmount()/p.getMaxHealth());
+        if(absorb>0)b.sweep(ORB_ABSORB,x,y,s,0,360*absorb,13.5F,21,tone,false);
+    }
+    private static void orbText(HudBatch b,TextRenderer font,net.minecraft.client.network.ClientPlayerEntity p,float x,float y,float s,float alpha,float danger,boolean numbers){
+        int colour=HudBatch.mix(0xfffffaf0,0xffff6a5a,danger);if(HEALTH.flash>0)colour=HudBatch.mix(colour,WHITE,HEALTH.flash);
+        int absorb=(int)Math.ceil(p.getAbsorptionAmount());
+        b.text(font,Integer.toString((int)Math.ceil(p.getHealth())),x+.5F*s,y-(numbers||absorb>0?6:4)*s,s,1,HudBatch.alpha(colour,alpha),true);
+        if(absorb>0)b.text(font,"+"+absorb,x+.5F*s,y+3.5F*s,.75F*s,1,HudBatch.alpha(0xffffe08a,alpha),true);
+        else if(numbers)b.text(font,"/"+(int)Math.ceil(p.getMaxHealth()),x+.5F*s,y+3.5F*s,.75F*s,1,HudBatch.alpha(0xffe8d8c8,alpha),true);
+    }
+    /** The number of a hit, rising from the orb. */
+    private static void pop(HudBatch b,TextRenderer font,float x,float y,float s,float alpha){
+        float age=HEALTH.popAge/Meter.POP_LIFE;long amount=Math.round(HEALTH.popAmount);
+        if(age<1&&amount>=1)b.text(font,"-"+amount,x,y-10*HEALTH.popAge*s,s,0,HudBatch.alpha(0xffff6a5a,alpha*(1-age*age)),true);
+    }
+    /** A small measure with its icon: the icon on the outer side, the filling growing away from it. */
+    private static void measure(HudBatch b,float x,float y,float s,Sprite icon,Meter meter,int tint,boolean flip,float value,float alpha){
+        float frac=meter==null?value:meter.shown;int tone=HudBatch.alpha(WHITE,alpha);
+        float warn=meter!=null&&value>0?.5F+.5F*MathHelper.sin(clock*5):0;
+        b.draw(PILL_TRACK,x,y,s,tone);
+        if(meter!=null&&meter.ghost>meter.shown)b.window(PILL_FILL,x,y,s,flip?21-42*meter.ghost:-21+42*meter.shown,-6,flip?21-42*meter.shown:-21+42*meter.ghost,6,ghost(meter,tint,alpha),false);
+        int fill=HudBatch.alpha(HudBatch.mix(tint,DANGER,warn*.7F),alpha);
+        if(flip)b.window(PILL_FILL,x,y,s,21-42*frac,-6,26,6,fill,false);else b.window(PILL_FILL,x,y,s,-26,-6,-21+42*frac,6,fill,false);
+        b.draw(icon,x+(flip?27:-27)*s,y,.8F*s*(1+.12F*warn),tone);
+    }
+
+    // ------------------------------------------------------------------------------------------- the corner
+    private static void corner(HudBatch b,TextRenderer font,net.minecraft.client.network.ClientPlayerEntity p,com.aetheria.network.ResourcesSyncPayload r,HudLayout.Plan plan,
+                               float alpha,float danger,float beat,float shakeX,boolean air,LivingEntity mount,boolean numbers,boolean motion){
+        float s=plan.corner(),x=plan.orbX()+shakeX*s,y=plan.orbY();int tone=HudBatch.alpha(WHITE,alpha);
+        Meter[] meters={MANA,VIGOR};Sprite[] fills={TUBE_MANA,TUBE_VIGOR},icons={ICON_MANA,ICON_VIGOR};int[] tints={MANA_TINT,VIGOR_TINT};double[] max={r.maxMana(),r.maxVigor()};
+        for(int i=0;i<2;i++){
+            float ty=y+(-8+i*15)*s,tx=x+66*s;boolean has=max[i]>0;var meter=meters[i];
+            b.draw(TUBE_TRACK,tx,ty,s,HudBatch.alpha(tone,has?1:.5F));
+            if(has){
+                // the tube is 96 long from -48: its filling is cut where the measure stands
+                float cut=-48+97*meter.shown;
+                b.window(fills[i],tx,ty,s,-54,-8,cut,8,tone,false);
+                if(meter.ghost>meter.shown)b.window(TUBE_WHITE,tx,ty,s,cut,-8,-48+97*meter.ghost,8,ghost(meter,tints[i],alpha),false);
+                b.draw(icons[i],x+26*s,ty,.8F*s,tone);
             }
-            // Perdas contínuas (corrida, oscilação da regeneração) nunca abrem um popup; um golpe de verdade abre, e golpes rápidos em sequência somam a ele.
-            if(effects&&lost>0&&(popAge[i]<.35F||lost>=Math.max(1,max*.04))){popAmount[i]=popAge[i]<.35F?popAmount[i]+lost:lost;popAge[i]=0;}
-            if(i==HEALTH)shake=.3F;
-        }else shown[i]=Math.abs(t-shown[i])<.002F?t:shown[i]+(t-shown[i])*(1-(float)Math.exp(-8*dt));
-        target[i]=t;
-        if(hold[i]>0)hold[i]-=dt;
-        else ghost[i]=Math.max(shown[i],ghost[i]-(ghost[i]-shown[i])*(1-(float)Math.exp(-5*dt))-.08F*dt);
+        }
+        orb(b,p,x,y,s*(1+.05F*beat),alpha,danger,motion);
+        b.draw(CARTOUCHE,x,y+21.5F*s,s,tone);
+        float gy=y+24*s;
+        if(mount!=null)measure(b,x+60*s,gy,s,ICON_HEALTH,MOUNT,MOUNT_TINT,false,0,alpha);
+        else measure(b,x+60*s,gy,s,ICON_HUNGER,HUNGER,p.hasStatusEffect(StatusEffects.HUNGER)?0xff9fb850:HUNGER_TINT,false,p.getHungerManager().getFoodLevel()<=6?1:0,alpha);
+        if(air)measure(b,x+118*s,gy,s,ICON_AIR,AIR,0xff8fe0f6,false,AIR.target<.3F?1:0,alpha);
+        else if(p.getArmor()>0)measure(b,x+118*s,gy,s,ICON_ARMOR,null,ARMOR_TINT,false,Math.min(1,p.getArmor()/20F),alpha);
+        b.text(font,Integer.toString(ClientStats.get().level()),x+.5F*s,y+17.5F*s,s,1,HudBatch.alpha(0xffffe9b0,alpha),true);
+        orbText(b,font,p,x,y,s,alpha,danger,numbers);
+        if(numbers){
+            if(max[0]>0)b.text(font,(int)Math.ceil(r.mana())+"/"+(int)Math.ceil(r.maxMana()),x+116*s,y-19.5F*s,.75F*s,2,HudBatch.alpha(MANA_TEXT,alpha),true);
+            if(max[1]>0)b.text(font,(int)Math.ceil(r.vigor())+"/"+(int)Math.ceil(r.maxVigor()),x+116*s,y+11.5F*s,.75F*s,2,HudBatch.alpha(VIGOR_TEXT,alpha),true);
+        }
+        pop(b,font,x+24*s,y-24*s,s,alpha);
     }
 
-    private static void row(DrawContext c,TextRenderer font,int i,int y,String[] icon,int[] pal,int top,int bot,double value,double max,
-                            float danger,float beat,float shakeX,float saturation,boolean full){
-        var m=c.getMatrices();m.push();m.translate(shakeX,0,0);
-        m.push();m.translate(6+4.5F,y+4.5F,0);m.scale(1+.2F*beat,1+.2F*beat,1);m.translate(-4.5F,-4.5F,0);
-        icon(c,icon,pal,flash[i]*.8F);m.pop();
-        int x=BX,w=BW,h=BH,ix=x+1,iy=y+1,iw=w-2,ih=h-2;
-        c.fill(x-1,y-1,x+w+1,y+h+1,danger>0?lerp(0xff5a4630,0xffff3a30,danger):0xff5a4630);
-        c.fill(x,y,x+w,y+h,0xff09080c);
-        c.fillGradient(ix,iy,ix+iw,iy+ih,0xff221c18,0xff2e2620);
-        c.fill(ix,iy,ix+iw,iy+1,0x66000000);
-        int fp=Math.round(iw*shown[i]),gp=Math.round(iw*Math.max(ghost[i],shown[i])),tp=Math.round(iw*target[i]);
-        // O fantasma é branco quente enquanto congelado e esfria para um tom pálido da barra conforme escoa.
-        if(gp>fp)c.fill(ix+fp,iy,ix+gp,iy+ih,lerp(0xfff6e2c8,lerp(top,0xffffffff,.45F),Math.clamp(1-hold[i]/HOLD,0,1)*.8F));
-        if(tp>fp)c.fill(ix+fp,iy,ix+tp,iy+ih,top&0xffffff|0x60000000);
-        if(fp>0){
-            c.fillGradient(ix,iy,ix+fp,iy+ih,top,bot);
-            c.fill(ix,iy,ix+fp,iy+1,0x55ffffff);c.fill(ix,iy+ih-1,ix+fp,iy+ih,0x40000000);c.fill(ix+fp-1,iy,ix+fp,iy+ih,0x50ffffff);
-        }
-        if(saturation>0)c.fill(ix,iy+ih-1,ix+Math.round(iw*Math.min(1,saturation)),iy+ih,0xc0fff0a0);
-        if(flash[i]>0&&gp>tp)c.fill(ix+tp,iy,ix+gp,iy+ih,(int)(flash[i]*230)<<24|0xffffff);
-        double step=tickStep(max,iw),major=max/(step*5)>=1.5?step*5:0;
-        for(double k=step;k<max-1e-4;k+=step){
-            int px=ix+(int)Math.round(iw*k/max);
-            if(major>0&&Math.abs(k/major-Math.round(k/major))<1e-4){
-                c.fill(px,y-1,px+1,y,0xffe8c46a);c.fill(px,y+h,px+1,y+h+1,0xffe8c46a);
-                c.fill(px,iy,px+1,iy+ih,0xd0000000);c.fill(px+1,iy,px+2,iy+ih,0x22ffffff);
-            }else{
-                c.fill(px,iy,px+1,iy+ih,0x90000000);c.fill(px+1,iy,px+2,iy+ih,0x18ffffff);c.fill(px,y+h,px+1,y+h+1,0xffa8875a);
-            }
-        }
-        // O pedaço perdido se parte em até 4 cacos que caem rolando e somem (um vão de 1 px os separa).
-        for(int k=0;k<CHIPS;k++){
-            float age=chipAge[i][k];if(age>=CHIP_LIFE)continue;float life=age/CHIP_LIFE;
-            int x0=ix+Math.round(iw*chipA[i][k]),x1=ix+Math.round(iw*chipB[i][k]),n=Math.max(1,Math.min(4,Math.round((x1-x0)/6F)));
-            int col=(int)(Math.pow(1-life,1.5)*255)<<24|lerp(0xfffff2e0,top,life)&0xffffff;
-            for(int j=0;j<n;j++){
-                m.push();m.translate(((j-(n-1)/2F)*5+2)*age,(16+8*(j%2))*age*age+3*age,0);
-                c.fill(x0+(x1-x0)*j/n,iy,x0+(x1-x0)*(j+1)/n-(n>1?1:0),iy+Math.round(ih*(1-life*.6F)),col);
-                m.pop();
-            }
-        }
-        int color=lerp(0xfff8f0e0,0xffff5a4a,danger);if(flash[i]>0)color=lerp(color,0xffffffff,flash[i]);
-        int right=WIDTH-7;float tw=0;
-        if(full){
-            String tail="/"+(int)Math.ceil(max);tw=font.getWidth(tail)*small;
-            m.push();m.translate(right-tw,small<1?y+3:y+1,0);m.scale(small,small,1);c.drawText(font,tail,0,0,0xff9a8c76,false);m.pop();
-        }
-        String cur=String.valueOf((int)Math.ceil(value));c.drawText(font,cur,Math.round(right-tw-font.getWidth(cur)),y+1,color,true);
-        m.pop();
-        float pop=popAge[i]/POP_LIFE;long amount=Math.round(popAmount[i]);
-        if(pop<1&&amount>=1){
-            m.push();m.translate(0,-8*popAge[i],0);
-            c.drawText(font,"-"+amount,WIDTH+4,y+1,Math.max(4,(int)((1-pop*pop)*255))<<24|0xff6a5a,true);m.pop();
-        }
+    // ------------------------------------------------------------------------------------------- the lines
+    private static void lines(HudBatch b,TextRenderer font,net.minecraft.client.network.ClientPlayerEntity p,com.aetheria.network.ResourcesSyncPayload r,HudLayout.Plan plan,
+                              float alpha,float danger,boolean air,LivingEntity mount,boolean numbers){
+        float s=plan.scale(),cx=plan.centre(),y=plan.base()-4*s;
+        // life and hunger to the left of the middle, vigor and mana to the right; each fills away from its icon
+        line(b,cx-47*s,y,s,ICON_HEALTH,HEALTH,HudBatch.mix(HEALTH_TINT,DANGER,danger),false,alpha,1);
+        if(mount!=null)line(b,cx-47*s,y-6.5F*s,s,ICON_HEALTH,MOUNT,MOUNT_TINT,false,alpha,rest(MOUNT));
+        else line(b,cx-47*s,y-6.5F*s,s,ICON_HUNGER,HUNGER,HUNGER_TINT,false,alpha,rest(HUNGER));
+        if(r.maxVigor()>0)line(b,cx+47*s,y,s,ICON_VIGOR,VIGOR,VIGOR_TINT,true,alpha,rest(VIGOR));
+        if(air)line(b,cx+47*s,y-6.5F*s,s,ICON_AIR,AIR,0xff8fe0f6,true,alpha,1);
+        else if(r.maxMana()>0)line(b,cx+47*s,y-6.5F*s,s,ICON_MANA,MANA,MANA_TINT,true,alpha,rest(MANA));
+        int colour=HudBatch.mix(0xfffffaf0,0xffff6a5a,danger);
+        if(numbers||danger>0)b.text(font,Integer.toString((int)Math.ceil(p.getHealth())),cx-103*s,y-3*s,.75F*s,2,HudBatch.alpha(colour,alpha),true);
+        pop(b,font,cx-100*s,y-14*s,s,alpha);
+    }
+    /** A full measure that has not moved for a while fades back: the minimal layout shows what matters now. */
+    private static float rest(Meter meter){return meter.target>=.999F?MathHelper.clamp(1.5F-(meter.calm-3)*.5F,.4F,1):1;}
+    private static void line(HudBatch b,float x,float y,float s,Sprite icon,Meter meter,int tint,boolean flip,float alpha,float rest){
+        alpha*=rest;int tone=HudBatch.alpha(WHITE,alpha);
+        b.draw(LINE_TRACK,x,y,s,tone);
+        float f=meter.shown,g=Math.max(meter.ghost,f);
+        if(g>f)b.window(LINE_FILL,x,y,s,flip?44-88*g:-44+88*f,-5,flip?44-88*f:-44+88*g,5,ghost(meter,tint,alpha),false);
+        if(flip)b.window(LINE_FILL,x,y,s,44-88*f,-5,48,5,HudBatch.alpha(tint,alpha),false);else b.window(LINE_FILL,x,y,s,-48,-5,-44+88*f,5,HudBatch.alpha(tint,alpha),false);
+        b.draw(icon,x+(flip?49:-49)*s,y,.6F*s,tone);
     }
 
-    /** Menor pedaço "redondo" que mantém no máximo 12 segmentos, cada um com pelo menos 5 px de largura (2 HP = um coração com 20 HP). */
-    private static double tickStep(double max,int width){
-        for(int s:STEPS)if(max/s<=12&&width*s/max>=5)return s;
-        return Math.max(1,max);
-    }
-    private static final int[] STEPS={1,2,4,5,10,20,25,50,100,200,250,500,1000,2000,5000};
-
-    private static void icon(DrawContext c,String[] rows,int[] pal,float flash){
-        for(int y=0;y<rows.length;y++){
-            String row=rows[y];
-            for(int i=0;i<row.length();){
-                char ch=row.charAt(i);int j=i;while(j<row.length()&&row.charAt(j)==ch)j++;
-                int idx="oabc".indexOf(ch);
-                if(idx>=0){int col=pal[idx];if(flash>0&&idx>0)col=lerp(col,0xffffffff,flash);c.fill(i,y,j,y+1,col);}
-                i=j;
-            }
+    // ------------------------------------------------------------------------------------------- the abilities
+    private static void skills(HudBatch b,DrawContext c,TextRenderer font,MinecraftClient mc,com.aetheria.network.ResourcesSyncPayload res,HudLayout.Plan plan,float alpha){
+        if(mc.world==null||mc.currentScreen instanceof com.aetheria.client.ui.AetheriaScreen)return;
+        long now=mc.world.getTime();float y=plan.skillY(),s=plan.slotScale();int tone=HudBatch.alpha(WHITE,alpha);
+        int set=ClientCharacter.set(),other=1-set;boolean pair=set==1||ClientCharacter.secondSetUsed();
+        var m=c.getMatrices();
+        // pass one, the art; pass two, the icons; pass three, the veils and the text over them
+        for(int i=0;i<CharacterProfile.SET;i++){
+            float x=plan.slotX(i);int slot=set*CharacterProfile.SET+i;var a=CharacterCatalog.ability(ClientCharacter.slot(slot));
+            int col=a==null?0xff8a93a3:0xff000000|CharacterCatalog.vocation(a.owner()).color();
+            int cd=a==null?0:ClientCharacter.cooldown(a.id(),now);
+            long ready=READY.getOrDefault(slot,0L);
+            if(a!=null){if(cd>0)READY.put(slot,now+1);else if(ready>0&&now-ready<10)b.glow(SLOT_GLOW,x,y,s,HudBatch.alpha(col,alpha*(1-(now-ready)/10F)));}
+            b.draw(SLOT,x,y,s,tone);
+            if(a==null)b.draw(ICON_EMPTY,x,y,1.2F*s,HudBatch.alpha(0xff8a93a3,alpha*.7F));
+            else if(cd==0)b.draw(SLOT_RIM,x,y,s,HudBatch.alpha(col,alpha*.9F));
+            var twin=pair?CharacterCatalog.ability(ClientCharacter.slot(other*CharacterProfile.SET+i)):null;
+            if(twin!=null)b.draw(ClientCharacter.cooldown(twin.id(),now)==0?PIP_ON:PIP_OFF,x,y+13.5F*s,s,tone);
         }
+        float chip=plan.chipX(-1),dodge=plan.chipX(1);
+        if(pair){
+            long since=now-ClientCharacter.swappedAt();
+            b.draw(CHIP,chip,y,s,tone);
+            if(since>=0&&since<8)b.draw(CHIP_RIM,chip,y,s,HudBatch.alpha(GOLD,alpha*(1-since/8F)));
+        }
+        if(AetheriaClient.dodgeBound()){
+            float back=AetheriaClient.dodgeRecovered(now);boolean poor=res.vigor()<com.aetheria.util.DodgeRules.COST;boolean ok=back>=1&&!poor;
+            b.draw(CHIP,dodge,y,s,tone);
+            if(back<1)b.fill(dodge-4.2F*s,y-10.6F*s,dodge+4.2F*s,y-10.6F*s+21.2F*s*(1-back),HudBatch.alpha(0xff050a12,alpha*.7F));
+            if(ok)b.draw(CHIP_RIM,dodge,y,s,HudBatch.alpha(0xff7be8b0,alpha*.9F));
+            b.draw(ICON_DODGE,dodge,y-4*s,.8F*s,HudBatch.alpha(ok?0xff7be8b0:0xff5f6b7a,alpha));
+        }
+        b.flush();
+        // the emblems come from an atlas of their own: dimmed while the ability recovers, greyed when it cannot be paid
+        AbilityIcons.begin(c);
+        for(int i=0;i<CharacterProfile.SET;i++){
+            var a=CharacterCatalog.ability(ClientCharacter.slot(set*CharacterProfile.SET+i));if(a==null)continue;
+            boolean cooling=ClientCharacter.cooldown(a.id(),now)>0,poor=(a.mana()?res.mana():res.vigor())<a.cost()*.9;
+            AbilityIcons.add(a,plan.slotX(i),y,s,HudBatch.alpha(cooling?0xFF8C8C8C:poor?0xFFA8A8B8:WHITE,alpha));
+        }
+        AbilityIcons.end();
+        for(int i=0;i<CharacterProfile.SET;i++){
+            float x=plan.slotX(i);var a=CharacterCatalog.ability(ClientCharacter.slot(set*CharacterProfile.SET+i));
+            if(a!=null){
+                int cd=ClientCharacter.cooldown(a.id(),now);boolean poor=(a.mana()?res.mana():res.vigor())<a.cost()*.9;
+                if(cd>0)b.veil(x,y,10.2F*s,ClientCharacter.cooldownFraction(a.id(),now),HudBatch.alpha(0xff04080f,alpha*.74F));
+                else if(poor)b.draw(SLOT_FIELD,x,y,s,HudBatch.alpha(a.mana()?0xff2040b0:0xffa06018,alpha*.42F));
+            }
+            b.plate(TAG,x,y-12.5F*s,font.getWidth(AetheriaClient.skillKeyLabel(i))*.75F-4.5F,s,tone);
+        }
+        for(int i=0;i<CharacterProfile.SET;i++){
+            float x=plan.slotX(i);var a=CharacterCatalog.ability(ClientCharacter.slot(set*CharacterProfile.SET+i));
+            if(a!=null){
+                int cd=ClientCharacter.cooldown(a.id(),now);
+                if(cd>0)b.text(font,cd>=200?Integer.toString((cd+19)/20):String.format(java.util.Locale.ROOT,"%.1f",cd/20F),x+.5F*s,y-3.5F*s,s,1,HudBatch.alpha(0xfff0f4fa,alpha),true);
+            }
+            b.text(font,AetheriaClient.skillKeyLabel(i),x+.5F*s,y-15.3F*s,.75F*s,1,HudBatch.alpha(0xfffff6dc,alpha),true);
+        }
+        if(pair){
+            b.text(font,set==0?"I":"II",chip+.5F*s,y-9*s,s,1,HudBatch.alpha(GOLD,alpha),true);
+            b.text(font,AetheriaClient.setKeyLabel(),chip+.5F*s,y+2.5F*s,.6F*s,1,HudBatch.alpha(0xff93a3b9,alpha),false);
+        }
+        if(AetheriaClient.dodgeBound())b.text(font,AetheriaClient.dodgeKeyLabel(),dodge+.5F*s,y+3.5F*s,.6F*s,1,HudBatch.alpha(0xff93a3b9,alpha),false);
     }
-    private static int lerp(int a,int b,float t){
-        t=Math.clamp(t,0,1);int out=0;
-        for(int s=0;s<32;s+=8){int ca=a>>>s&255,cb=b>>>s&255;out|=(Math.round(ca+(cb-ca)*t)&255)<<s;}
-        return out;
-    }
-    // Ícones de 9x9 pixels: o contorno, a base, b realce, c sombra.
-    private static final String[] HEART={"",".oo...oo.","obbo.oaao","obaaoaaco","oaaaaaaco",".oaaaaco.","..oaaco..","...oco...","....o...."},
-            CRYSTAL={"....o....","...obo...","..obbao..",".obbaaco.","obaaaaaco",".oaaaaco.","..oaaco..","...oco...","....o...."},
-            BOLT={"....oooo.","...obbo..","..obao...",".obaaoooo",".oaaaaaco","..oooaco.","....oco..","...oco...","...oo...."},
-            DRUMSTICK={"....ooo..","...obbao.","..obaaaco","..oaaaaco","..oaaacco",".obocco..","obbo.....","obo......",".o......."},
-            BUBBLE={"..ooooo..",".obbaaao.","obbaaaaco","obaaaaaco","oaaaaaaco","oaaaaacco",".oaaccco.","..ooooo.."};
-    private static final int[] HEART_PAL={0xff2a0a0c,0xffe8414a,0xffffb3a8,0xff9c1a26},CRYSTAL_PAL={0xff0a1430,0xff4c8fff,0xffc4e4ff,0xff2346a8},
-            BOLT_PAL={0xff1e1a06,0xffe8c84a,0xfffff4b0,0xff6aa63a},DRUMSTICK_PAL={0xff2a1406,0xffd9803a,0xffffc890,0xff9a4a1c},
-            BUBBLE_PAL={0xff0a2430,0xff8fd6ea,0xffffffff,0xff3f8eb0};
-    // O texto traduzido é resolvido quando muda (valor ou idioma), não a cada frame.
-    private static String LANG="",levelText="",extraText="";private static int levelValue=-1,extraArmor=-1,extraAbsorb=-1;
     private ResourceHud(){}
 }

@@ -10,13 +10,18 @@ import java.nio.file.*;
 /** Opções visuais locais. A jogabilidade e as quantidades de recursos continuam sob autoridade do servidor. */
 @Environment(EnvType.CLIENT)
 public final class ClientPreferences {
-    public String _comment = "Aetheria client visuals. HUD scale 0.65..1.25; opacity 0.25..1.0. H opens settings; keys are remappable.";
+    public String _comment = "Aetheria client visuals. HUD scale 0.65..1.25; opacity 0.4..1.0; hudLayout brasao, cantos or minimo. H opens settings; keys are remappable.";
     public boolean enabled = true;
     public float hudScale = 1;
-    public float opacity = .82F;
+    public float opacity = 1;
+    /** Which of the layouts of client/hud/HudLayout is drawn: "brasao" (the crest over the hotbar), "cantos" or "minimo". */
+    public String hudLayout = "brasao";
+    /** The dark corners and the beat of the orb when life runs low. */
+    public boolean lowHealthVignette = true;
     public boolean numbers = true;
     /** Revisão do layout; configurações salvas antes do HUD de vitais segmentado ganham os valores nas barras ligados uma vez. */
-    public int hudVersion = 0;
+    /** Which HUD these settings were written for. New settings are born current; a file that does not say is from before the field existed. */
+    public int hudVersion = 3;
     public boolean portrait = false;
     public boolean reducedMotion = false;
     public boolean skillBar = true;
@@ -44,17 +49,24 @@ public final class ClientPreferences {
     public static void load() {
         if (!Files.exists(path())) return;
         try {
-            var loaded = new com.google.gson.Gson().fromJson(Files.readString(path(), StandardCharsets.UTF_8), ClientPreferences.class);
-            if (loaded != null) { loaded.validate(); current = loaded; }
+            var json = com.google.gson.JsonParser.parseString(Files.readString(path(), StandardCharsets.UTF_8));
+            var loaded = new com.google.gson.Gson().fromJson(json, ClientPreferences.class);
+            if (loaded != null) {
+                if (!json.isJsonObject() || !json.getAsJsonObject().has("hudVersion")) loaded.hudVersion = 0;
+                loaded.validate(); current = loaded;
+            }
         } catch (Exception error) {
             Aetheria.LOGGER.warn("[Aetheria] Invalid client visual settings; using defaults: {}", error.getMessage());
         }
     }
     public void validate() {
         hudScale = Float.isFinite(hudScale) ? Math.clamp(hudScale, .65F, 1.25F) : 1;
-        opacity = Float.isFinite(opacity) ? Math.clamp(opacity, .25F, 1F) : .82F;
+        opacity = Float.isFinite(opacity) ? Math.clamp(opacity, .4F, 1F) : 1F;
+        if (hudLayout == null || !java.util.List.of(com.aetheria.client.hud.HudLayout.NAMES).contains(hudLayout)) hudLayout = "brasao";
         ambience = Float.isFinite(ambience) ? Math.clamp(ambience, 0F, 1F) : 1F;
         if (hudVersion < 2) { numbers = true; hudVersion = 2; }
+        // The Renascimento HUD: the old panel's see-through setting was for its background; the new art starts opaque.
+        if (hudVersion < 3) { opacity = 1; hudLayout = "brasao"; hudVersion = 3; }
     }
     public static void save() {
         current.validate();

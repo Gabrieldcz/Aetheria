@@ -180,6 +180,8 @@ public final class FantasyRenderers {
             float s=scale*(entity.isBaby()?.5F:1);
             // Os chefes dos reinos se dissolvem em vez de tombar: sobem e encolhem ao longo dos 20 ticks de morte.
             if((champion||entity instanceof com.aetheria.expansion.RealmBossEntity||entity instanceof com.aetheria.underworld.UnderworldBoss)&&entity.deathTime>0){float d=Math.min(1,(entity.deathTime+tickDelta)/20F);matrices.translate(0,d*1.2F,0);s*=1-.6F*d*d;}
+            // A blow or a body leap moves the whole drawn body: thrown forward, tipped, squashed and stretched.
+            if(entity instanceof AetherCreatureEntity c&&c.action()!=0&&entity.deathTime==0)StrikeAnimations.root(c,tickDelta,matrices,champion,getModel().strike.armed);
             matrices.scale(s,s,s);
         }
         @Override protected float getLyingAngle(T entity){return champion||entity instanceof com.aetheria.expansion.RealmBossEntity||entity instanceof com.aetheria.underworld.UnderworldBoss?0:super.getLyingAngle(entity);}
@@ -197,8 +199,8 @@ public final class FantasyRenderers {
             }
         }
         private final List<ModelPart> partList,allParts;
-        private final boolean tideSerpent,champion;
-        ImportedModel(ModelPart root,String id){this.root=root;this.id=id;tideSerpent=id.equals("tide_serpent");champion=ChampionAnimations.RIGS.contains(id);collect(root);lifeParts=parts.stream().map(n->new LifeLayer.Part(n.base(),n.part())).toList();partList=parts.stream().map(Named::part).toList();allParts=root.traverse().toList();BossAnimations.invalidate();SeaAnimations.invalidate();}
+        private final boolean tideSerpent,champion;private final StrikeAnimations.Rig strike;
+        ImportedModel(ModelPart root,String id){this.root=root;this.id=id;tideSerpent=id.equals("tide_serpent");champion=ChampionAnimations.RIGS.contains(id);collect(root);strike=StrikeAnimations.rig(byName);lifeParts=parts.stream().map(n->new LifeLayer.Part(n.base(),n.part())).toList();partList=parts.stream().map(Named::part).toList();allParts=root.traverse().toList();BossAnimations.invalidate();SeaAnimations.invalidate();}
         private void collect(ModelPart part){
             // Um ModelPart não expõe o próprio nome; percorrer em paralelo com os filhos da hierarquia pronta.
             // Veja o accessor, restrito ao cliente, para a animação por nome dos rigs importados.
@@ -209,6 +211,8 @@ public final class FantasyRenderers {
         @Override public ModelPart getPart(){return root;}
         @Override public void setAngles(T e,float limb,float amount,float age,float yaw,float pitch){
             pose(e,limb,amount,age,yaw,pitch);
+            // The blow under way, on whatever pose the rig gave itself (the champions have blows of their own).
+            if(!champion&&e instanceof AetherCreatureEntity c&&c.action()!=0)StrikeAnimations.pose(id,strike,byName,c,age-e.age);
             // Respiração, peso, inclinação nas curvas, olhadelas e recuos de dano por cima de toda pose (clipes modelados mantêm o próprio passo).
             boolean authored=e instanceof com.aetheria.expansion.RealmBossEntity||e instanceof com.aetheria.underworld.UnderworldBoss||e instanceof com.aetheria.ocean.LeviathanEntity||e instanceof AetherCreatureEntity c&&EcologyAnimations.hasRig(id)||WildAnimations.handles(e)||champion;
             LifeLayer.apply(root,lifeParts,e,limb,amount,age,authored);
@@ -230,7 +234,10 @@ public final class FantasyRenderers {
                 return;
             }
             if(tideSerpent&&e instanceof AetherCreatureEntity c){
-                for(var named:parts)SeaAnimations.apply(named.base(),named.part(),c.casting()?"Roar":"Swim",c.casting()?(age%20)/20F:age/20F);return;
+                // While it strikes, the long wave of its swimming holds still where it was: a head swinging a block from
+                // side to side cannot be seen to bite. StrikeAnimations throws the bite on top of it.
+                float swim=c.action()==1?age-c.actionAge(age-e.age):age;
+                for(var named:parts)SeaAnimations.apply(named.base(),named.part(),c.casting()?"Roar":"Swim",c.casting()?(age%20)/20F:swim/20F);return;
             }
             if(e instanceof com.aetheria.underworld.UnderworldBoss boss){UnderworldAnimations.pose(id,byName,boss,limb,amount,age,yaw,pitch,age-e.age);return;}
             if(e instanceof com.aetheria.expansion.RealmBossEntity boss){

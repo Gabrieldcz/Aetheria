@@ -32,11 +32,19 @@ public final class Tactics {
      * ficar parado na cara dela).
      */
     public static Stance stance(Role role,double dist,float hp,float targetHp,int allies,boolean elite,boolean meleeReady){
+        return stance(role,dist,hp,targetHp,allies,elite,meleeReady,true);
+    }
+    /**
+     * The same, knowing whether its leap is about to be ready ({@code castSoon}). A pouncer only keeps its distance
+     * while a leap is coming: the rest of the time it is in its prey's face biting like any brawler, instead of
+     * circling out of reach for the whole of its cooldown.
+     */
+    public static Stance stance(Role role,double dist,float hp,float targetHp,int allies,boolean elite,boolean meleeReady,boolean castSoon){
         if(!elite&&(hp<.15F||hp<.3F&&allies==0&&hp<targetHp))return Stance.RETREAT;
         if(targetHp<.25F&&hp>targetHp)return Stance.PRESS; // sente cheiro de sangue
         return switch(role){
             case CASTER -> dist<minRange(role)-2?Stance.KITE:dist>maxRange(role)?Stance.PRESS:Stance.STRAFE;
-            case POUNCER -> dist>maxRange(role)||dist<3?Stance.PRESS:Stance.STRAFE;
+            case POUNCER -> dist>maxRange(role)||dist<3||!castSoon?Stance.PRESS:Stance.STRAFE;
             case ZONER -> dist>maxRange(role)||meleeReady?Stance.PRESS:Stance.STRAFE;
             default -> !meleeReady&&dist<3.5?Stance.STRAFE:Stance.PRESS;
         };
@@ -129,6 +137,32 @@ public final class Tactics {
     }
     /** Alcance de um corpo além da própria caixa: pescoços longos, chifres e patas grandes crescem com o animal (o .83 do vanilla para um lobo). */
     public static double meleeReach(double width){return .83+Math.clamp((width-1)*.3,0,1.1);}
+    /** The same gap for a body whose reach was measured on its own model (tools/renascimento_attacks.py). */
+    public static double meleeGap(double centreDist,double width,double targetWidth,double reach){return centreDist-(width/2+targetWidth/2+reach);}
+    // ---------------------------------------------------------------- casts that follow a walking target
+    /** Blocks a tick: a cast is led no faster than this, so a walk is caught and a sprint or a turn still gets clear. */
+    public static final double LEAD_WALK=.25;
+    /** How far {x,z} a target moving at (vx,vz) blocks a tick is led over {@code ticks}, at most at a walk. */
+    public static double[] lead(double vx,double vz,double ticks,double cap){
+        double speed=Math.hypot(vx,vz);if(speed<.02||ticks<=0)return new double[]{0,0};
+        double k=Math.min(1,cap/speed)*ticks;return new double[]{vx*k,vz*k};
+    }
+    public enum Cast { BOLT, LEAP, ZONE }
+    /**
+     * Ticks at the end of a cast's warning in which its mark no longer moves: what is drawn on the ground then is what
+     * gets hit. Before that the caster is still taking aim and the mark follows its prey. A bolt has its flight on top
+     * of this, a leap its time in the air; a circle is the whole blow, so it is held longest.
+     */
+    public static int commit(Cast kind){return switch(kind){case BOLT->10;case LEAP->12;default->18;};}
+    /** How much of the prey's walk the mark is led by: a bolt all of it, a leap most, a circle a third (walking on is hit, sprinting through gets out). */
+    public static double leadShare(Cast kind){return switch(kind){case BOLT->1;case LEAP->.7;default->.35;};}
+    /**
+     * The push a fin gets per tick. Out of a fight {@link #FIN_CALM}, the drift of a grazing fish. Hunting or fleeing
+     * it gets {@link #FIN_PUSH}: with the game's drag of .9 in water a swimmer of ordinary speed settles near four
+     * blocks a second, faster than a player swims and slower than one sprint-swims, instead of the one block a
+     * second at which a shark could not reach somebody standing still in its own water.
+     */
+    public static final float FIN_CALM=.025F,FIN_PUSH=.08F;
     /** Blocos entre a borda do alcance de um mob e sua presa, negativo quando já está dentro. {@code centreDist} é horizontal. */
     public static double meleeGap(double centreDist,double width,double targetWidth){return centreDist-(width/2+targetWidth/2+meleeReach(width));}
     /** Quanto um mob se lança para a frente no tick do golpe para cobrir um vão pequeno: um passo para trás é pego, uma esquiva de verdade

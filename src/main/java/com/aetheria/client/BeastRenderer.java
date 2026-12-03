@@ -74,11 +74,12 @@ public final class BeastRenderer extends MobEntityRenderer<BeastBossEntity,Beast
                 if(from.hasChild(c)){var r=find(from.getChild(c),name);if(r!=null)return r;}
             return null;
         }
+        private final com.aetheria.util.StrikeBeat beat=new com.aetheria.util.StrikeBeat();
         private void add(String n,float pitch,float yaw,float roll){var x=p.get(n);if(x!=null){x.pitch+=pitch;x.yaw+=yaw;x.roll+=roll;}}
 
         @Override public void setAngles(BeastBossEntity e,float limb,float amount,float age,float yaw,float pitch){
             if(all==null)all=root.traverse().toList();for(var part:all)part.resetTransform();
-            float t=e.attackTicks(0),breath=MathHelper.sin(age*.08F),ly=MathHelper.clamp(yaw,-50,50)*MathHelper.RADIANS_PER_DEGREE,lp=MathHelper.clamp(pitch,-30,30)*MathHelper.RADIANS_PER_DEGREE;
+            float t=e.attackTicks(age-e.age),breath=MathHelper.sin(age*.08F),ly=MathHelper.clamp(yaw,-50,50)*MathHelper.RADIANS_PER_DEGREE,lp=MathHelper.clamp(pitch,-30,30)*MathHelper.RADIANS_PER_DEGREE;
             if(e.kind()==0){
                 float walk=MathHelper.cos(limb*.6F)*amount;
                 add("leg_l",walk*.8F,0,0);add("leg_r",-walk*.8F,0,0);add("shin_l",Math.max(0,-walk)*.6F,0,0);add("shin_r",Math.max(0,walk)*.6F,0,0);
@@ -86,8 +87,12 @@ public final class BeastRenderer extends MobEntityRenderer<BeastBossEntity,Beast
                 add("torso",.08F+breath*.02F,0,0);add("head",lp*.6F,ly*.7F,0);add("tail",.4F+MathHelper.sin(age*.15F)*.2F,0,MathHelper.sin(age*.1F)*.2F);
                 switch(e.attack()){
                     case 1->{float k=Math.min(1,t/22F);add("torso",.55F*k,0,0);add("head",.5F*k,0,0);if(t>22){float run=MathHelper.cos(age*1.2F);add("leg_l",run,0,0);add("leg_r",-run,0,0);}}
-                    case 2->{float up=t<14?t/14F:Math.max(0,1-(t-14)/6F);add("arm_r",-2.6F*up,-.4F*up,0);add("torso",-.2F*up+(t>14&&t<20?.35F:0),-.5F*up,0);}
-                    case 3->{float up=t<16?t/16F:Math.max(0,1-(t-16)/4F);add("leg_r",-1.3F*up,0,0);add("arm_l",-1.2F*up,0,-.4F);add("arm_r",-1.2F*up,0,.4F);}
+                    case 2->{ // the axe goes up and back, then across: it is through its arc on tick 14, when the wedge is struck
+                        beat.strike(t,14,26);float g=beat.gather,h=beat.hit;
+                        add("arm_r",-2.6F*g-.9F*h,-.4F*g+.55F*h,0);add("fore_r",-.25F*h,0,0);add("torso",-.2F*g+.35F*h,-.5F*g+.45F*h,0);add("head",.15F*h,0,0);}
+                    case 3->{ // the hoof is lifted, and is on the ground on tick 16, when the ring starts
+                        beat.strike(t,16,26);float g=beat.gather,h=beat.hit;
+                        add("leg_r",-1.3F*g+.1F*h,0,0);add("shin_r",.5F*g,0,0);add("arm_l",-1.2F*g-.2F*h,0,-.4F);add("arm_r",-1.2F*g-.2F*h,0,.4F);add("torso",-.12F*g+.22F*h,0,0);}
                     default->{}
                 }
             }else if(e.kind()==2){
@@ -100,9 +105,11 @@ public final class BeastRenderer extends MobEntityRenderer<BeastBossEntity,Beast
                 add("bell",MathHelper.sin(age*.05F)*.1F+walk*.12F,0,sway*.06F);add("clapper",-MathHelper.sin(age*.05F)*.25F,0,0);
                 switch(e.attack()){
                     case 1->{ // a marreta sobe por cima do ombro e desce no sino atrás dele
-                        float up=t<18?t/18F:Math.max(0,1-(t-18)/6F);add("arm_r",-2.9F*up,.5F*up,.2F*up);add("fore_r",.3F*up,0,0);add("torso",-.25F*up,.3F*up,0);
+                        // it is on the bell on tick 18, when the toll goes out, not still over the shoulder
+                        beat.strike(t,18,30);float g=beat.gather,h=beat.hit;
+                        add("arm_r",-2.9F*g-.6F*h,.5F*g+.9F*h,.2F*g);add("fore_r",.3F*g-.4F*h,0,0);add("torso",-.25F*g+.1F*h,.3F*g+.45F*h,0);
                         if(t>=18){float ring=Math.max(0,1-(t-18)/30F)*MathHelper.sin((t-18)*.7F);add("bell",ring*.45F,0,ring*.15F);add("clapper",-ring*.9F,0,0);}}
-                    case 2->{float up=t<14?t/14F:Math.max(0,1-(t-14)/6F);add("arm_r",-2.4F*up,-.5F*up,0);add("torso",-.15F*up+(t>14&&t<20?.4F:0),-.4F*up,0);}
+                    case 2->{beat.strike(t,14,26);float g=beat.gather,h=beat.hit;add("arm_r",-2.4F*g-.9F*h,-.5F*g+.5F*h,0);add("fore_r",-.2F*h,0,0);add("torso",-.15F*g+.4F*h,-.4F*g+.4F*h,0);}
                     case 3->{ // a corrente é girada e depois arremessada direto no alvo
                         if(t<16){add("arm_l",-1.2F,0,-.3F-MathHelper.sin(t*.8F)*.4F);add("chain1",-1.F,MathHelper.sin(t*.8F)*1.2F,0);}
                         else if(t<24){add("arm_l",-1.75F,0,-.1F);add("fore_l",.2F,0,0);add("chain1",-1.45F,0,0);}}
@@ -120,7 +127,9 @@ public final class BeastRenderer extends MobEntityRenderer<BeastBossEntity,Beast
                 add("pincer_l",.25F+MathHelper.sin(age*.13F)*.12F,0,0);add("pincer_r",.25F+MathHelper.sin(age*.13F+1)*.12F,0,0);
                 switch(e.attack()){
                     case 1->{float up=Math.min(1,t/24F);add("torso",-.45F*up,0,0);add("head",-.5F*up,0,0);add("lure_stalk",.9F*up,0,0);add("jaw",.35F*up,0,0);}
-                    case 2->{float up=t<14?t/14F:Math.max(0,1-(t-14)/6F);add("arm_r",-1.9F*up,-.3F*up,0);add("pincer_r",.9F*up-(t>=14&&t<18?.9F:0),0,0);add("torso",-.15F*up+(t>14&&t<20?.3F:0),-.4F*up,0);}
+                    case 2->{ // the claw opens as it is drawn back and is shut on its prey on tick 14
+                        beat.strike(t,14,26);float g=beat.gather,h=beat.hit;
+                        add("arm_r",-1.9F*g-1.1F*h,-.3F*g+.35F*h,0);add("pincer_r",.9F*beat.open-.15F*h,0,0);add("torso",-.15F*g+.3F*h,-.4F*g+.35F*h,0);}
                     case 3->{float open=t<18?t/18F:t<40?1:0;add("jaw",.85F*open,0,0);add("head",-.25F*open,0,0);add("torso",.15F*open,0,0);}
                     case 4->{float up=Math.min(1,t/12F);add("arm_l",-2.2F*up,0,-.5F*up);add("arm_r",-2.2F*up,0,.5F*up);add("head",-.6F*up,0,0);add("jaw",.6F*up,0,0);}
                     default->{}
@@ -134,8 +143,11 @@ public final class BeastRenderer extends MobEntityRenderer<BeastBossEntity,Beast
                 var hood=p.get("hood");if(hood!=null){float flare=e.attack()!=0?1.25F:1F;hood.xScale=flare;}
                 switch(e.attack()){
                     case 1->{float open=t>10&&t<34?.6F:0;add("jaw",open,0,0);add("neck1",-.25F*Math.min(1,t/10F),0,0);}
-                    case 2->{float coil=t<12?t/12F:0;add("neck1",.6F*coil,0,0);add("neck2",-.8F*coil,0,0);if(t>=12&&t<20){add("neck1",-.6F,0,0);add("jaw",.7F,0,0);}}
-                    case 3->{float sweep=t>12&&t<24?MathHelper.sin((t-12)/12F*MathHelper.PI)*1.6F:0;for(int i=1;i<=4;i++)add("tail"+i,0,sweep*.35F,0);}
+                    case 2->{ // coiled back with the mouth opening, thrown out as it leaves the ground on tick 12, eased down after
+                        float u=MathHelper.clamp(t/12F,0,1),v=MathHelper.clamp((t-20)/8F,0,1),coil=t<12?1-(1-u)*(1-u):0,out=t>=12?1-v*v*(3-2*v):0;
+                        add("neck1",.6F*coil-.6F*out,0,0);add("neck2",-.8F*coil,0,0);add("jaw",.5F*coil+.2F*out,0,0);}
+                    case 3->{ // the tail is drawn to one side and is across on tick 16, when everything around it is struck
+                        beat.strike(t,16,28);float sweep=-.5F*beat.gather+1.1F*beat.hit;for(int i=1;i<=4;i++)add("tail"+i,0,sweep*.35F,0);}
                     default->{}
                 }
             }

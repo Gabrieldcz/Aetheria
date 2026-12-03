@@ -91,7 +91,44 @@ public final class AetherCreatureEntity extends PathAwareEntity {
     public boolean resting(){return dataTracker.get(RESTING);}
     /** Servidor: ticks que um voador fica pousado depois de escolher descansar no chão. */
     private int perch;
-    private int cooldown=60,windup=0,slam;private Vec3d mark=Vec3d.ZERO,castFrom=Vec3d.ZERO;private int previousPhase=1;
+    private int cooldown=40,windup=0,slam,castTotal;private boolean castCommitted;private Vec3d mark=Vec3d.ZERO,castFrom=Vec3d.ZERO;private int previousPhase=1;
+    /** Where its prey has been these last ticks (server): what a cast, a pounce or a stoop is led by. */
+    private final double[] seenX=new double[5],seenZ=new double[5];private int seenCount;private LivingEntity seenOf;
+    private void watchPrey(){
+        var t=getTarget();
+        if(t==null){seenOf=null;seenCount=0;return;}
+        if(t!=seenOf){seenOf=t;seenCount=0;}
+        System.arraycopy(seenX,0,seenX,1,4);System.arraycopy(seenZ,0,seenZ,1,4);seenX[0]=t.getX();seenZ[0]=t.getZ();if(seenCount<5)seenCount++;
+    }
+    /** How far its prey will have walked in {@code ticks}, from the way it has been going (never led faster than a walk). */
+    private Vec3d preyLead(double ticks){
+        if(seenCount<3)return Vec3d.ZERO;
+        double[] d=Tactics.lead((seenX[0]-seenX[seenCount-1])/(seenCount-1),(seenZ[0]-seenZ[seenCount-1])/(seenCount-1),ticks,Tactics.LEAD_WALK);
+        return new Vec3d(d[0],0,d[1]);
+    }
+    /** Blocks its blow carries beyond its own box: measured on its model where it has been, the old rule of thumb otherwise. */
+    private double reach(){var e=ecology();return e!=null&&e.reach()>0?e.reach():Tactics.meleeReach(getWidth());}
+    /**
+     * Which of its blows the swing under way is (see {@link EcologyCatalog.Profile#blows}). The same on the server,
+     * which picks the sound of the impact by it, and on every client, which draws it: both read it off the tick the
+     * swing began.
+     */
+    public String blow(){
+        var blows=ecology().blows();
+        return blows.get(Math.floorMod((int)((dataTracker.get(ACTION_STARTED)*0x9E3779B97F4A7C15L)>>>40)+getId(),blows.size()));
+    }
+    /**
+     * Isolated QA only: starts the drawing of blow number {@code which} with nothing behind it (no target, no damage).
+     * The blow a swing shows is read off the tick it began: false on a tick that would give another one, to be asked again.
+     */
+    public boolean qaStrike(int which){
+        if(getWorld().isClient()||ecology()==null)return false;
+        long now=getWorld().getTime();
+        if(Math.floorMod((int)((now*0x9E3779B97F4A7C15L)>>>40)+getId(),ecology().blows().size())!=which)return false;
+        dataTracker.set(ACTION_STARTED,now);dataTracker.set(ACTION_DURATION,ecology().attackTicks());dataTracker.set(ACTION,1);return true;
+    }
+    /** Animals with no magic in them leap with their bodies: the blow is the body arriving, not a circle on the ground. */
+    public boolean pounces(){var e=ecology();return e!=null&&e.mundane()&&LEAPS.contains(spec().ability());}
     private ServerBossBar bar;
     // ---- táticas: perseguição, a matilha, o medo e a rotina do dia (decididas algumas vezes por segundo, ver CombatGoal/WaryGoal)
     private final com.aetheria.util.PathThrottle chase=new com.aetheria.util.PathThrottle();
@@ -252,14 +289,39 @@ public final class AetherCreatureEntity extends PathAwareEntity {
     @Override public boolean tryAttack(Entity entity){
         if(!(getWorld() instanceof ServerWorld world)||!(entity instanceof LivingEntity target)||ecology()==null)return super.tryAttack(entity);
         if(meleeTarget!=null||windup>0||world.getTime()<meleeReady||!target.isAlive())return false;
-        meleeTarget=target;meleeStart=world.getTime();meleeDue=meleeStart+ecology().windup();meleeReady=world.getTime()+Math.max(24,ecology().attackTicks());meleeAim=null;meleeLunge=0;action(1,ecology().attackTicks());
-        getLookControl().lookAt(target,30,30);var cue=EcologyContent.sound(ecology().ambientSound());if(cue!=null)playSound(cue,.35F,1.1F);return true;
+        meleeTarget=target;meleeStart=world.getTime();meleeDue=meleeStart+ecology().windup();meleeReady=world.getTime()+Math.max(24,ecology().attackTicks());meleeAim=null;meleeLunge=0;action(1,ecology().attackTicks());com.aetheria.util.QaCounters.bump("melee_swing");
+        getLookControl().lookAt(target,30,30);snarl(world);return true;
+    }
+    /** The voice of a blow being wound up: deeper and longer the bigger the body. */
+    private void snarl(ServerWorld world){
+        int w=ecology().windup();
+        com.aetheria.registry.ModSounds.play(world,getPos().add(0,getHeight()*.6,0),com.aetheria.registry.ModSounds.first(w>=14?"strike_snarl_large":w>=10?"strike_snarl_medium":"strike_snarl_small","creature_charge"),SoundCategory.HOSTILE,w>=14?1F:.8F,1);
+    }
+    /** What a blow sounds like when it lands, by what it was done with. */
+    private static String impactSound(String blow){
+        if(blow.startsWith("clip:"))blow=blow.contains("bite")||blow.contains("lunge")?"bite":blow.contains("stab")?"jab":blow.contains("slam")||blow.contains("punch")?"slam":"paw";
+        return switch(blow){
+            case "bite","engulf" -> "strike_bite";
+            case "sting","jab" -> "strike_sting";
+            case "slam","ram","whirl" -> "strike_thud";
+            default -> "strike_claw";
+        };
+    }
+    /** Fangs, claws or a fist arriving: the sound and the splash of it on the prey, and a jolt for a heavy hand. */
+    private void impact(ServerWorld world,LivingEntity target,boolean pounce){
+        String sound=pounce?"strike_thud":impactSound(blow());boolean heavy=ecology().windup()>=14;
+        Vec3d at=target.getPos().add(0,target.getHeight()*.55,0);
+        com.aetheria.registry.ModSounds.play(world,at,com.aetheria.registry.ModSounds.first(sound,"hit_heavy"),SoundCategory.HOSTILE,heavy?1.1F:.9F,heavy?.85F:1.05F);
+        if(sound.equals("strike_claw"))world.spawnParticles(ParticleTypes.SWEEP_ATTACK,at.x,at.y,at.z,1,0,0,0,0);
+        else if(sound.equals("strike_thud"))world.spawnParticles(ParticleTypes.POOF,at.x,target.getY()+.2,at.z,heavy?10:5,.35,.1,.35,.03);
+        world.spawnParticles(ParticleTypes.CRIT,at.x,at.y,at.z,heavy?10:6,.2,.25,.2,.25);
+        if(heavy||pounce)com.aetheria.character.AbilityFx.shake(world,at,6,heavy?6:4,heavy?.35F:.2F);
     }
     /** Blocos entre a borda do alcance deste corpo e a presa (negativo dentro dele); 3D para asas e barbatanas. */
     private double meleeGap(LivingEntity target){
         var s=spec();double dx=target.getX()-getX(),dz=target.getZ()-getZ();
         double dist=s.flying()||s.aquatic()?getBoundingBox().getCenter().distanceTo(target.getBoundingBox().getCenter()):Math.hypot(dx,dz);
-        return Tactics.meleeGap(dist,getWidth(),target.getWidth());
+        return Tactics.meleeGap(dist,getWidth(),target.getWidth(),reach());
     }
     /** Acerta o golpe carregado se a presa estiver dentro dele e do lado com que o mob se comprometeu. */
     private boolean landMelee(LivingEntity target){
@@ -269,7 +331,7 @@ public final class AetherCreatureEntity extends PathAwareEntity {
         if(!(free?meleeGap(target)<=.25&&dot>=-.15:Tactics.meleeLands(meleeGap(target),dot,target.getY()-getY(),getHeight()))||!canSee(target)||!super.tryAttack(target))return false;
         if(Set.of("venom","sting").contains(s.ability()))target.addStatusEffect(new StatusEffectInstance(StatusEffects.POISON,50,0));
         if(Set.of("ram","charge").contains(s.ability()))target.takeKnockback(.35,getX()-target.getX(),getZ()-target.getZ());
-        meleeStruck=true;com.aetheria.util.QaCounters.bump("melee_hit");return true;
+        meleeStruck=true;com.aetheria.util.QaCounters.bump("melee_hit");impact((ServerWorld)getWorld(),target,false);return true;
     }
     private void endMelee(ServerWorld world,boolean early){
         meleeTarget=null;meleeDue=-1;meleeAim=null;meleeLunge=0;
@@ -298,6 +360,7 @@ public final class AetherCreatureEntity extends PathAwareEntity {
                 getLookControl().lookAt(getX()+meleeAim.x*4,target.getEyeY(),getZ()+meleeAim.z*4,30,30);
             }
         }
+        if(now==meleeDue-2)com.aetheria.registry.ModSounds.play(world,getPos().add(0,getHeight()*.5,0),com.aetheria.registry.ModSounds.first("strike_swing","wind_gust"),SoundCategory.HOSTILE,ecology().windup()>=14?.9F:.6F,ecology().windup()>=14?.75F:ecology().windup()>=10?1F:1.3F);
         if(now<meleeDue)return;
         if(meleeAim==null)meleeAim=flat<1e-4?Vec3d.fromPolar(0,getYaw()):new Vec3d(dx/flat,0,dz/flat);
         if(landMelee(target)){endMelee(world,false);return;}
@@ -335,7 +398,8 @@ public final class AetherCreatureEntity extends PathAwareEntity {
     @Override protected void dropInventory(){super.dropInventory();if(saddled())dropItem(Items.SADDLE);}
     @Override public void travel(Vec3d input){
         var p=ecology();if(p!=null&&(isTouchingWater()&&(spec().aquatic()||p.amphibious())||isInLava()&&p.medium().equals("lava"))){
-            updateVelocity(.025F,input);move(MovementType.SELF,getVelocity());setVelocity(getVelocity().multiply(.9));return;
+            // Hunting or bolting, a fin pushes for real (Tactics.FIN_PUSH); grazing, it drifts as before.
+            updateVelocity(getTarget()!=null||fearTicks>0?Tactics.FIN_PUSH:Tactics.FIN_CALM,input);move(MovementType.SELF,getVelocity());setVelocity(getVelocity().multiply(.9));return;
         }
         super.travel(input);
     }
@@ -373,7 +437,7 @@ public final class AetherCreatureEntity extends PathAwareEntity {
         }
         if(!(getWorld() instanceof ServerWorld world))return;
         if(action()!=0&&actionAge(0)>=actionDuration())dataTracker.set(ACTION,0);
-        meleeTick(world);
+        meleeTick(world);watchPrey();
         if(holdTicks>0){holdTicks--;if(getControllingPassenger()==null&&meleeTarget==null)getMoveControl().moveTo(holdTo.x,holdTo.y,holdTo.z,holdSpeed);}
         if(getTarget() instanceof AetherCreatureEntity prey&&!prey.isAlive()){heal(4);nextHunt=world.getTime()+4800+random.nextInt(2400);setTarget(null);}
         if(harassed>0)harassed--;if(fearTicks>0)fearTicks--;if(retreatCooldown>0)retreatCooldown--;if(dodgeReady>0)dodgeReady--;
@@ -386,7 +450,13 @@ public final class AetherCreatureEntity extends PathAwareEntity {
         if(!rest&&getTarget()==null&&action()==0&&age%100==getId()%100&&random.nextInt(5)==0&&isOnGround()&&Set.of("grazer","forager","amphibian","scavenger").contains(ecology().ecology()))action(3,40);
         if(getTarget()==null&&!rest&&fearTicks<=0&&age%80==getId()%80&&!tamed()&&getControllingPassenger()==null)herdAndRoutine(world);
         if(s.hostile()&&world.getDifficulty()==Difficulty.PEACEFUL){discard();return;}
-        if(getTarget() instanceof PlayerEntity p&&!huntsPlayers()&&getAttacker()!=p)setTarget(null);
+        // By day it starts no fight with a player. One that is on goes on: while the player it is fighting stays near
+        // and in sight its grudge is renewed, and ten seconds after they have gone it lets them go.
+        if(getTarget() instanceof PlayerEntity p){
+            boolean hunts=huntsPlayers();
+            if(hunts&&s.hostile()&&!tamed()&&age%10==0&&squaredDistanceTo(p)<24*24&&getVisibilityCache().canSee(p)){grudge=p;grudgeUntil=Math.max(grudgeUntil,world.getTime()+200);}
+            if(!hunts&&getAttacker()!=p)setTarget(null);
+        }
         if(s.elite() && bar!=null){
             bar.setPercent(Math.clamp(getHealth()/getMaxHealth(),0,1));
             if(age%5==0)for(var p:world.getPlayers())if(isAlive()&&!p.isSpectator()&&p.squaredDistanceTo(this)<32*32&&getVisibilityCache().canSee(p))bar.addPlayer(p);else bar.removePlayer(p);
@@ -398,17 +468,51 @@ public final class AetherCreatureEntity extends PathAwareEntity {
             for(var p:world.getPlayers(p->p.squaredDistanceTo(this)<36 && p.isAlive()))if(p.getHealth()<p.getMaxHealth()){p.addStatusEffect(new StatusEffectInstance(StatusEffects.REGENERATION,60,0));world.spawnParticles(ParticleTypes.HEART,p.getX(),p.getY()+1.5,p.getZ(),2,.3,.2,.3,0);}
         }
         // Um salto aterrissa alguns ticks depois de solto: o golpe cai no círculo avisado nesse momento, não na decolagem.
-        if(slam>0&&--slam==0)strike(world,s);
-        if(getTarget()==null || !getTarget().isAlive()||ecology().mundane()){dataTracker.set(CASTING,false);windup=0;return;}
-        if(windup>0){
-            getNavigation().stop();setVelocity(getVelocity().multiply(.3));if(windup%6==0)telegraph(world,s);
-            if(--windup==0){release(world,s);dataTracker.set(CASTING,false);cooldown=(s.elite()?75:130)-previousPhase*10;}
-        // O lançamento espera, pronto, até a distância ser adequada: um salto precisa de espaço, projéteis precisam de distância, uma pancada precisa de proximidade.
-        }else if(meleeTarget==null&&(cooldown=Math.max(0,cooldown-1))<=0&&Tactics.castFits(role(),Math.sqrt(squaredDistanceTo(getTarget())))&&getVisibilityCache().canSee(getTarget())){
-            mark=getTarget().getPos();castFrom=getPos();windup=s.elite()?35:28;dataTracker.set(CASTING,true);
-            action(2,windup+18);telegraph(world,s);
-            com.aetheria.registry.ModSounds.play(world,getPos(),"creature_charge",SoundCategory.HOSTILE,1,s.elite()?.8F:1);
+        boolean pounces=pounces();
+        if(slam>0){
+            if(pounces){if(pounceLands(world)||--slam==0)slam=0;}
+            else if(--slam==0)strike(world,s);
         }
+        if(getTarget()==null || !getTarget().isAlive()||ecology().mundane()&&!pounces){dataTracker.set(CASTING,false);windup=0;return;}
+        if(windup>0){
+            getNavigation().stop();setVelocity(getVelocity().multiply(.3));
+            // Taking aim: the mark follows the prey and is led along the way it is walking. Then it is committed, the
+            // warning is drawn where the blow will fall, and it no longer moves (Tactics.commit).
+            var kind=castKind(s);
+            if(!castCommitted){
+                if(windup>Tactics.commit(kind)){aimCast(s,kind);if(windup%6==0)world.spawnParticles(ParticleTypes.ENCHANT,getX(),getY()+getHeight()*.8,getZ(),3,.2,.3,.2,.02);}
+                else{aimCast(s,kind);castCommitted=true;if(!pounces)telegraph(world,s);}
+                getLookControl().lookAt(mark.x,mark.y+1.2,mark.z,30,30);
+            }else if(windup%6==0&&!pounces)telegraph(world,s);
+            if(--windup==0){release(world,s);dataTracker.set(CASTING,false);cooldown=pounces?110:(s.elite()?75:130)-previousPhase*10;}
+        // O lançamento espera, pronto, até a distância ser adequada: um salto precisa de espaço, projéteis precisam de distância, uma pancada precisa de proximidade.
+        // A brawler keeps its trick for prey that has stepped out of its reach: it does not stop biting to stamp.
+        }else if(meleeTarget==null&&(cooldown=Math.max(0,cooldown-1))<=0&&Tactics.castFits(role(),Math.sqrt(squaredDistanceTo(getTarget())))&&getVisibilityCache().canSee(getTarget())
+            &&(role()!=Tactics.Role.BRAWLER||meleeGap(getTarget())>.8)&&(!pounces||(isOnGround()||isTouchingWater())&&squaredDistanceTo(getTarget())<=49)){
+            mark=getTarget().getPos();castFrom=getPos();windup=castTotal=pounces?16:s.elite()?35:28;castCommitted=false;dataTracker.set(CASTING,!pounces);
+            action(2,windup+18);
+            if(pounces)snarl(world);else com.aetheria.registry.ModSounds.play(world,getPos(),"creature_charge",SoundCategory.HOSTILE,1,s.elite()?.8F:1);
+        }
+    }
+    private static Tactics.Cast castKind(CreatureCatalog.Spec s){return BOLTS.contains(s.ability())?Tactics.Cast.BOLT:LEAPS.contains(s.ability())?Tactics.Cast.LEAP:Tactics.Cast.ZONE;}
+    /** Puts the mark where the prey is heading: by the time the cast arrives for a bolt or a leap, part of the way for a circle. */
+    private void aimCast(CreatureCatalog.Spec s,Tactics.Cast kind){
+        var t=getTarget();if(t==null)return;
+        double arrive=switch(kind){
+            case BOLT -> Math.min(windup,Tactics.commit(kind))+Math.sqrt(squaredDistanceTo(t))/.65;
+            case LEAP -> Math.min(windup,Tactics.commit(kind))+LEAP_LAND;
+            default -> Math.min(windup,Tactics.commit(kind));
+        };
+        mark=t.getPos().add(preyLead(arrive*Tactics.leadShare(kind)));castFrom=getPos();
+    }
+    /** A leaping animal's body reaching its prey in the air: the bite and the weight of it, once. */
+    private boolean pounceLands(ServerWorld world){
+        var target=getTarget();
+        if(target==null||!target.isAlive()||meleeGap(target)>.3||Math.abs(target.getY()-getY())>getHeight()+1.2||!canSee(target))return false;
+        if(!super.tryAttack(target)){com.aetheria.util.QaCounters.bump("pounce_blocked");return true;}
+        target.takeKnockback(.55,getX()-target.getX(),getZ()-target.getZ());target.addStatusEffect(new StatusEffectInstance(StatusEffects.SLOWNESS,30,1));
+        setVelocity(getVelocity().multiply(.25,1,.25));meleeStruck=true;meleeReady=Math.max(meleeReady,world.getTime()+14);
+        com.aetheria.util.QaCounters.bump("pounce_hit");impact(world,target,true);return true;
     }
     private static final Set<String> BOLTS=Set.of("arcane","feathers","fire","frost"),LEAPS=Set.of("leap","charge","burrow");
     private static final int LEAP_LAND=8;
@@ -443,7 +547,18 @@ public final class AetherCreatureEntity extends PathAwareEntity {
             Vec3d dash=mark.subtract(getPos()).multiply(1,0,1);dash=dash.lengthSquared()<1e-4?Vec3d.ZERO:dash.normalize().multiply(Math.min(.85,dash.length()/LEAP_LAND*.9));
             // Nunca salta de um penhasco ou para dentro da lava atrás da presa: sobre um pouso ruim ele empina no lugar, e o golpe ainda cai na marca.
             if(!s.flying()&&!s.aquatic()&&MobSense.footing(w,getX()+dash.x*LEAP_LAND,getY(),getZ()+dash.z*LEAP_LAND,4)==null)dash=Vec3d.ZERO;
-            setVelocity(dash.x,.38,dash.z);velocityModified=true;
+            if(s.aquatic()){
+                // A charge through the water goes straight at the body, with no hop (water takes a tenth of the speed every tick).
+                Vec3d to=mark.add(0,target.getHeight()*.5,0).subtract(getBoundingBox().getCenter());
+                Vec3d v=to.lengthSquared()<1e-4?Vec3d.ZERO:to.normalize().multiply(Math.clamp((to.length()-1)/5.7,.25,1));setVelocity(v);
+            }else if(pounces()){
+                // An animal's leap has to carry its body to its prey, a block short of where the prey will be (air takes
+                // a tenth of the speed every tick too); over a bad landing it stays where it is.
+                double len=mark.subtract(getPos()).horizontalLength(),v=dash.lengthSquared()<1e-6?0:Math.clamp((len-1)/5.9,.25,1.1);
+                Vec3d dir=dash.lengthSquared()<1e-6?Vec3d.ZERO:dash.normalize();setVelocity(dir.x*v,.3,dir.z*v);
+            }else setVelocity(dash.x,.38,dash.z);
+            velocityModified=true;
+            if(pounces()){com.aetheria.util.QaCounters.bump("pounce");com.aetheria.registry.ModSounds.play(w,getPos(),"creature_lunge",SoundCategory.HOSTILE,.9F,1.1F);slam=LEAP_LAND+6;return;}
             slam=LEAP_LAND;return;
         }
         // Um projétil é o próprio acerto: nada de um segundo golpe instantâneo na marca enquanto ele ainda está no ar.
@@ -517,6 +632,8 @@ public final class AetherCreatureEntity extends PathAwareEntity {
         if(took&&getWorld() instanceof ServerWorld w&&spec()!=null&&source.getAttacker() instanceof LivingEntity attacker&&attacker!=this&&attacker.isAlive()){
             // Atingido de longe: os próximos passos fecham a distância (ou buscam cobertura, no caso de um conjurador frágil).
             if(source.getSource()!=attacker&&squaredDistanceTo(attacker)>49)harassed=80;
+            // Struck by a player, by day as well: it has a fight on its hands and keeps it (see tick).
+            if(attacker instanceof PlayerEntity player&&!player.isCreative()&&spec().hostile()&&!tamed()){grudge=player;grudgeUntil=Math.max(grudgeUntil,w.getTime()+300);}
             if(spec().role().equals("passive"))alarmHerd(w,attacker.getPos());
             else if(!tamed()&&w.getTime()>=rallyReady)callPack(w,attacker);
         }
@@ -648,6 +765,7 @@ public final class AetherCreatureEntity extends PathAwareEntity {
         private void giveUp(LivingEntity t,int ignoreTicks){
             if(ignoreTicks>0){ignored=t;ignoreUntil=getWorld().getTime()+ignoreTicks;}
             com.aetheria.util.QaCounters.bump(ignoreTicks>0?"disengage":"memory_lost");
+            if(com.aetheria.util.QaCounters.on())com.aetheria.Aetheria.LOGGER.info("[ElementalQA] GIVEUP {} {} distance={} sees={} failures={} unreachable={} retreat={}",spec().id(),ignoreTicks>0?"disengage":"memory_lost",String.format(java.util.Locale.ROOT,"%.1f",Math.sqrt(squaredDistanceTo(t))),getVisibilityCache().canSee(t),failures,unreachable,forcedRetreat);
             if(grudge==t)grudge=null;
             setTarget(null);getNavigation().stop();
         }
@@ -689,7 +807,7 @@ public final class AetherCreatureEntity extends PathAwareEntity {
             if(stance==Tactics.Stance.RETREAT&&(Tactics.keepRetreating(retreatTicks,hp)||forcedRetreat&&retreatTicks<100))next=stance;
             else if(forcedRetreat){giveUp(t,240);return;}
             else{
-                next=Tactics.packStance(role,Tactics.stance(role,d,hp,thp,allies,s.elite(),w.getTime()>=meleeReady),front,back);
+                next=Tactics.packStance(role,Tactics.stance(role,d,hp,thp,allies,s.elite(),w.getTime()>=meleeReady,cooldown<=40),front,back);
                 if(next==Tactics.Stance.RETREAT&&retreatCooldown>0)next=Tactics.Stance.PRESS;
                 // Alvejado à distância: um conjurador ferido se esconde atrás de algo, todos os outros investem contra o arqueiro.
                 if(harassed>0&&next!=Tactics.Stance.RETREAT)next=role==Tactics.Role.CASTER&&hp<.5F&&retreatCooldown<=0?Tactics.Stance.RETREAT:role==Tactics.Role.CASTER?next:Tactics.Stance.PRESS;
@@ -831,7 +949,8 @@ public final class AetherCreatureEntity extends PathAwareEntity {
             stoop=flight==Tactics.Flight.DIVE?2:1;
             Vec3d goal;double speed=1.1;
             switch(flight){
-                case DIVE -> {goal=t.getPos().add(0,t.getHeight()*.6,0);speed=1.45;}
+                // The stoop goes where the prey is walking to, not at the place it has just left.
+                case DIVE -> {goal=t.getPos().add(preyLead(Math.min(12,h/.75))).add(0,t.getHeight()*.6,0);speed=1.45;}
                 case RECOVER -> {
                     Vec3d away=getPos().subtract(t.getPos()).multiply(1,0,1);away=away.lengthSquared()<1e-4?Vec3d.fromPolar(0,getYaw()):away.normalize();
                     goal=new Vec3d(getX()+away.x*6,t.getY()+5.5,getZ()+away.z*6);speed=1.25;

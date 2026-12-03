@@ -8856,5 +8856,117 @@
       }
     ],
     "subtitle": "subtitles.aetheria.sfx.champion_air"
+  },
+  "sfx.strike_snarl_small": {
+    "sounds": [
+      {
+        "name": "aetheria:sfx/strike_snarl_small_0"
+      },
+      {
+        "name": "aetheria:sfx/strike_snarl_small_1"
+      },
+      {
+        "name": "aetheria:sfx/strike_snarl_small_2"
+      }
+    ],
+    "subtitle": "subtitles.aetheria.sfx.strike_snarl_small"
+  },
+  "sfx.strike_snarl_medium": {
+    "sounds": [
+      {
+        "name": "aetheria:sfx/strike_snarl_medium_0"
+      },
+      {
+        "name": "aetheria:sfx/strike_snarl_medium_1"
+      },
+      {
+        "name": "aetheria:sfx/strike_snarl_medium_2"
+      }
+    ],
+    "subtitle": "subtitles.aetheria.sfx.strike_snarl_medium"
+  },
+  "sfx.strike_snarl_large": {
+    "sounds": [
+      {
+        "name": "aetheria:sfx/strike_snarl_large_0"
+      },
+      {
+        "name": "aetheria:sfx/strike_snarl_large_1"
+      },
+      {
+        "name": "aetheria:sfx/strike_snarl_large_2"
+      }
+    ],
+    "subtitle": "subtitles.aetheria.sfx.strike_snarl_large"
+  },
+  "sfx.strike_swing": {
+    "sounds": [
+      {
+        "name": "aetheria:sfx/strike_swing_0"
+      },
+      {
+        "name": "aetheria:sfx/strike_swing_1"
+      },
+      {
+        "name": "aetheria:sfx/strike_swing_2"
+      }
+    ],
+    "subtitle": "subtitles.aetheria.sfx.strike_swing"
+  },
+  "sfx.strike_bite": {
+    "sounds": [
+      {
+        "name": "aetheria:sfx/strike_bite_0"
+      },
+      {
+        "name": "aetheria:sfx/strike_bite_1"
+      },
+      {
+        "name": "aetheria:sfx/strike_bite_2"
+      }
+    ],
+    "subtitle": "subtitles.aetheria.sfx.strike_bite"
+  },
+  "sfx.strike_claw": {
+    "sounds": [
+      {
+        "name": "aetheria:sfx/strike_claw_0"
+      },
+      {
+        "name": "aetheria:sfx/strike_claw_1"
+      },
+      {
+        "name": "aetheria:sfx/strike_claw_2"
+      }
+    ],
+    "subtitle": "subtitles.aetheria.sfx.strike_claw"
+  },
+  "sfx.strike_thud": {
+    "sounds": [
+      {
+        "name": "aetheria:sfx/strike_thud_0"
+      },
+      {
+        "name": "aetheria:sfx/strike_thud_1"
+      },
+      {
+        "name": "aetheria:sfx/strike_thud_2"
+      }
+    ],
+    "subtitle": "subtitles.aetheria.sfx.strike_thud"
+  },
+  "sfx.strike_sting": {
+    "sounds": [
+      {
+        "name": "aetheria:sfx/strike_sting_0"
+      },
+      {
+        "name": "aetheria:sfx/strike_sting_1"
+      },
+      {
+        "name": "aetheria:sfx/strike_sting_2"
+      }
+    ],
+    "subtitle": "subtitles.aetheria.sfx.strike_sting"
   }
 }

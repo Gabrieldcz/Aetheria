@@ -54,6 +54,13 @@ public final class GuardTactics {
     public static boolean givesUp(int failures){return failures>=4;}
     /** Ticks em que esse guarda deixa tal inimigo em paz (ele é retomado na hora se atacar o guarda). */
     public static final int SHUN_TICKS=200;
+    /**
+     * Ticks between a guard starting its swing and the blow landing. The game moves a swung arm over six ticks and
+     * deals the damage on the first; a guard's blade lands when the arm is half way through, where it is seen to.
+     */
+    public static final int BLOW_DELAY=3;
+    /** Blocks beyond its own box a blow already swung still reaches: a foe that only leaned back is struck, one that stepped away is not. */
+    public static final double BLOW_REACH=1.4;
 
     // ---------------------------------------------------------------- andando pelas ruas
     public enum Wedge { NONE, READ, REPATH, JUMP_AHEAD, ABANDON }

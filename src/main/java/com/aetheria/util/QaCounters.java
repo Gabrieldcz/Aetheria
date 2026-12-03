@@ -17,6 +17,8 @@ public final class QaCounters {
         try{return net.fabricmc.loader.api.FabricLoader.getInstance().isDevelopmentEnvironment()&&Boolean.getBoolean("aetheria.isolatedQa");}
         catch(Throwable outsideTheGame){return false;}
     }
+    /** Whether an isolated QA run is counting: for the few places that also log what they counted. */
+    public static boolean on(){return ENABLED;}
     public static void bump(String key){if(ENABLED)COUNTS.computeIfAbsent(key,k->new AtomicInteger()).incrementAndGet();}
     public static int get(String key){var c=COUNTS.get(key);return c==null?0:c.get();}
     public static Map<String,Integer> all(){var out=new TreeMap<String,Integer>();COUNTS.forEach((k,v)->out.put(k,v.get()));return out;}

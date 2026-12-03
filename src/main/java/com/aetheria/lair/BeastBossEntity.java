@@ -79,11 +79,15 @@ public final class BeastBossEntity extends HostileEntity {
     private int fx(){return switch(kind()){case 1->com.aetheria.expansion.BossEffects.SAP;case 2->com.aetheria.expansion.BossEffects.VOID;case 3->com.aetheria.expansion.BossEffects.TIDE;default->com.aetheria.expansion.BossEffects.FIRE;};}
     private Vec3d flat(Vec3d v){Vec3d f=v.multiply(1,0,1);return f.lengthSquared()<1e-6?new Vec3d(0,0,1):f.normalize();}
     private void begin(int a){dataTracker.set(ATTACK,a);dataTracker.set(ATTACK_START,getWorld().getTime());t=0;}
+    /** QA (character/StrikeShow): stands still and acts out one of its attacks, with nothing struck, to be photographed. */
+    private boolean qaPose;
+    public void qaShow(int attack){qaPose=true;begin(attack);}
     private boolean eligible(PlayerEntity p){return p.isAlive()&&!p.isCreative()&&!p.isSpectator()&&squaredDistanceTo(p)<40*40;}
 
     @Override public void tick(){
         super.tick();
         if(!(getWorld() instanceof ServerWorld w)||!isAlive()){bar.clearPlayers();return;}
+        if(qaPose)return;
         if(home==null)home=getBlockPos();
         bar.setName(getName());bar.setPercent(getHealth()/getMaxHealth());bar.setColor(kind()==0?BossBar.Color.RED:kind()==1?BossBar.Color.GREEN:kind()==3?BossBar.Color.BLUE:BossBar.Color.PURPLE);
         for(var p:w.getPlayers())if(eligible(p)&&getTarget()==p)bar.addPlayer(p);else bar.removePlayer(p);

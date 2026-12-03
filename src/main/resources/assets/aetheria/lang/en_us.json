@@ -2977,5 +2977,13 @@
   "guide.aetheria.tip.horn": "Dragons: blow the Horn of Calling to summon your allied dragon and match your class element for -15% breath cooldown.",
   "options.aetheria.aim_assist": "Aim assist",
   "options.aetheria.hit_stop": "Hit pause",
-  "message.aetheria.earthquake.airborne": "The tremor passed under those in the air"
+  "message.aetheria.earthquake.airborne": "The tremor passed under those in the air",
+  "subtitles.aetheria.sfx.strike_snarl_small": "Creature hisses and strikes",
+  "subtitles.aetheria.sfx.strike_snarl_medium": "Creature snarls and strikes",
+  "subtitles.aetheria.sfx.strike_snarl_large": "Beast roars and strikes",
+  "subtitles.aetheria.sfx.strike_swing": "Blow cuts the air",
+  "subtitles.aetheria.sfx.strike_bite": "Bite",
+  "subtitles.aetheria.sfx.strike_claw": "Claws rip",
+  "subtitles.aetheria.sfx.strike_thud": "Heavy blow lands",
+  "subtitles.aetheria.sfx.strike_sting": "Sting"
 }

@@ -32,6 +32,7 @@ import net.minecraft.world.World;
  * guarda uma tarefa, a rainha a recompensa.
  */
 public final class AtlanteanEntity extends PathAwareEntity {
+ private int blow;private net.minecraft.entity.LivingEntity struck;
  public enum Role{GUARD,SCHOLAR,MERCHANT,CITIZEN,ORACLE,QUEEN}
  private static final TrackedData<Integer> ROLE=DataTracker.registerData(AtlanteanEntity.class,TrackedDataHandlerRegistry.INTEGER);
  private static final TrackedData<Integer> VARIANT=DataTracker.registerData(AtlanteanEntity.class,TrackedDataHandlerRegistry.INTEGER);
@@ -50,7 +51,15 @@ public final class AtlanteanEntity extends PathAwareEntity {
  @Override protected void initDataTracker(DataTracker.Builder b){super.initDataTracker(b);b.add(ROLE,Role.CITIZEN.ordinal());b.add(VARIANT,-1);}
  @Override protected void initGoals(){
   goalSelector.add(0,new SwimGoal(this));
-  goalSelector.add(1,new MeleeAttackGoal(this,1.15,true){@Override public boolean canStart(){return guard()&&super.canStart();}});
+  goalSelector.add(1,new MeleeAttackGoal(this,1.15,true){
+   @Override public boolean canStart(){return guard()&&super.canStart();}
+   // The trident is swung now and lands as the arm comes through (GuardTactics.BLOW_DELAY), not on the tick it starts to move.
+   @Override protected void attack(net.minecraft.entity.LivingEntity target){
+    if(!canAttack(target))return;
+    resetCooldown();swingHand(Hand.MAIN_HAND);blow=com.aetheria.util.GuardTactics.BLOW_DELAY;struck=target;
+    if(getWorld() instanceof ServerWorld w)com.aetheria.registry.ModSounds.play(w,getPos().add(0,1.2,0),"cast_slash",net.minecraft.sound.SoundCategory.NEUTRAL,.5F,.95F);
+   }
+  });
   goalSelector.add(5,new LookAtEntityGoal(this,PlayerEntity.class,8));
   goalSelector.add(6,new LookAroundGoal(this));
   targetSelector.add(1,new RevengeGoal(this){@Override public boolean canStart(){return guard()&&super.canStart();}});
@@ -109,6 +118,11 @@ public final class AtlanteanEntity extends PathAwareEntity {
    return;
   }
   if(!(getWorld() instanceof ServerWorld w))return;
+  if(blow>0&&--blow==0){
+   var foe=struck;struck=null;double reach=com.aetheria.util.GuardTactics.BLOW_REACH;
+   if(foe!=null&&foe.isAlive()&&isAlive()&&getBoundingBox().expand(reach,.6,reach).intersects(foe.getBoundingBox())&&tryAttack(foe))
+    com.aetheria.registry.ModSounds.play(w,foe.getPos().add(0,foe.getHeight()*.6,0),"hit_blade",net.minecraft.sound.SoundCategory.NEUTRAL,.7F,.9F+getRandom().nextFloat()*.15F);
+  }
   if(age%20==1&&AtlanteanLooks.get(dataTracker.get(VARIANT))==null)dress();
   // Arrastado para uma bacia ou para fora de uma eclusa: de volta ao seu lugar, como a magia da cidade manda.
   if(age%20==7){wet=isSubmergedInWater()?wet+1:0;if(wet>=3&&spot!=null){refreshPositionAndAngles(spot.getX()+.5,spot.getY(),spot.getZ()+.5,getYaw(),0);getNavigation().stop();wet=0;}}

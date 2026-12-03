@@ -60,11 +60,14 @@ public final class WildAnimations {
         {"legtopr2","legmidr2","legbottomr2","1","1"},{"legtopr2_1","legmidr2_1","legbottomr2_1","-1","0"},
         {"legtopr3_1","legmidr3_1","legbottomr3_1","1","0"},{"legtopr3","legmidr3","legbottomr3","-1","1"}};
 
+    private static final com.aetheria.util.StrikeBeat STALKER_BITE=new com.aetheria.util.StrikeBeat();
     private static void stalker(RootStalkerEntity e,Map<String,ModelPart> p,float limb,float amount,float age,float yaw,float pitch){
         float speed=Math.min(1,amount*1.4F);
         boolean rooting=e.rooting();
-        float bite=e.getHandSwingProgress(MathHelper.fractionalPart(age));
-        float lunge=bite>0?MathHelper.sin(bite*MathHelper.PI):0;
+        // The bite: drawn back and low with the palps spread, then the head thrown out; it is out on the tick the
+        // server lands the damage (RootStalkerEntity.BITE_WINDUP), held a moment and taken back.
+        float bite=e.biteTicks(age-e.age),pull=0,lunge=0,gape=0;
+        if(bite>0){STALKER_BITE.strike(bite,RootStalkerEntity.BITE_WINDUP,RootStalkerEntity.BITE_TICKS);pull=STALKER_BITE.gather;lunge=STALKER_BITE.hit;gape=STALKER_BITE.open;}
         for(int i=0;i<STALKER_LEGS.length;i++){
             var l=STALKER_LEGS[i];float side=Float.parseFloat(l[3]);float ph=l[4].equals("0")?0:MathHelper.PI;
             var top=p.get(l[0]);var mid=p.get(l[1]);if(top==null)continue;
@@ -80,13 +83,13 @@ public final class WildAnimations {
             body.pivotY+=Math.abs(MathHelper.sin(limb*2.6F))*speed*.5F+MathHelper.sin(age*.08F)*.2F;
             body.roll+=MathHelper.sin(limb*1.3F)*speed*.05F;
             if(rooting){body.pitch-=.32F+MathHelper.sin(age*1.4F)*.03F;body.pivotY-=1.5F;}
-            body.pivotZ-=lunge*3.5F;
+            body.pivotZ+=pull*2F-lunge*3.5F;body.pivotY+=pull*.8F;
         }
         var neck=p.get("neck1");var head=p.get("headbase");
-        if(neck!=null){neck.yaw+=MathHelper.clamp(yaw,-40,40)*RAD*.5F;neck.pitch-=lunge*.35F+(rooting?.25F:0);}
+        if(neck!=null){neck.yaw+=MathHelper.clamp(yaw,-40,40)*RAD*.5F;neck.pitch+=pull*.2F-lunge*.35F-(rooting?.25F:0);}
         if(head!=null){head.yaw+=MathHelper.clamp(yaw,-40,40)*RAD*.5F;head.pitch+=MathHelper.clamp(pitch,-20,20)*RAD-lunge*.4F;}
         // palpos: contração parado, fechando de golpe na mordida, abertos enquanto chama as raízes
-        float palp=MathHelper.sin(age*.35F)*.12F+(rooting?-.55F+MathHelper.sin(age*2F)*.08F:0)+lunge*.6F;
+        float palp=MathHelper.sin(age*.35F)*.12F+(rooting?-.55F+MathHelper.sin(age*2F)*.08F:0)-gape*.5F+lunge*.6F;
         for(String n:new String[]{"palptopl1","palptopr1"}){var a=p.get(n);if(a!=null)a.pitch+=palp*(n.endsWith("l1")?1:1.1F);}
         for(String n:new String[]{"palpmidl1","palpmidr1"}){var a=p.get(n);if(a!=null)a.pitch+=palp*.6F;}
         // cauda: um balanço lento de escorpião que se enrola e treme durante a preparação

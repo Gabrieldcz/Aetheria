@@ -59,6 +59,8 @@ public final class ChampionPoses {
     public static float hump(float t,float at,float width){float x=(t-at)/width;return x<0||x>1?0:sin(x*PI);}
     /** 0 antes de {@code at}, 1 a partir de {@code at+len}: uma saída suave e rápida, para golpes. */
     public static float snap(float t,float at,float len){float x=ramp(t,at,at+len);return 1-(1-x)*(1-x);}
+    /** Ticks a champion's own melee takes to fall, ending on the tick the server lands the damage. */
+    public static final float STRIKE=3;
     /** Suaviza a entrada e a saída de uma ação, para que um golpe nunca comece ou termine com um tranco. */
     private static float envelope(Frame f){return f.action==0?0:ramp(f.t,0,4)*(1-ramp(f.t,f.duration-6,f.duration));}
 
@@ -101,7 +103,7 @@ public final class ChampionPoses {
         float k=envelope(f),t=f.t;
         switch(f.action){
             case MELEE->{ // um punho puxado para trás por cima do ombro, depois trazido para baixo
-                float up=ramp(t,0,f.windup),hit=snap(t,f.windup,3);
+                float up=ramp(t,0,f.windup-STRIKE),hit=snap(t,f.windup-STRIKE,STRIKE);
                 r.turn("arm_right",k*(-2.3F*up*(1-hit)-1.0F*hit),0,k*.25F*up*(1-hit));r.turn("forearm_right",k*-.5F*up*(1-hit),0,0);
                 r.turn("chest",k*(.3F*hit-.08F*up),k*(.35F*up*(1-hit)-.4F*hit),0);r.move("body",0,k*1.2F*hit,0);
             }
@@ -142,7 +144,7 @@ public final class ChampionPoses {
         look(r,f,35,20);
         switch(f.action){
             case MELEE->{ // um braço de fogo puxado para trás e lançado para a frente como chicote
-                float up=ramp(t,0,f.windup),hit=snap(t,f.windup,3);
+                float up=ramp(t,0,f.windup-STRIKE),hit=snap(t,f.windup-STRIKE,STRIKE);
                 r.turn("arm_right",k*(1.0F*up*(1-hit)-2.0F*hit),0,k*.5F*up*(1-hit));r.turn("forearm_right",k*-.4F*hit,0,0);
                 r.turn("torso",k*.2F*hit,k*(.4F*up*(1-hit)-.45F*hit),0);
             }
@@ -187,7 +189,7 @@ public final class ChampionPoses {
         r.turn("leg_right",cos(gait)*w*.8F,0,0);r.turn("leg_left",cos(gait+PI)*w*.8F,0,0);
         switch(f.action){
             case MELEE->{ // a garra se abre ao ser puxada para trás e se fecha num estalo no fim da estocada
-                float up=ramp(t,0,f.windup),hit=snap(t,f.windup,3);
+                float up=ramp(t,0,f.windup-STRIKE),hit=snap(t,f.windup-STRIKE,STRIKE);
                 r.turn("arm_right",k*(.55F*up*(1-hit)-1.55F*hit),0,k*.45F*up*(1-hit));r.turn("forearm_right",k*-.3F*hit,0,0);
                 r.turn("chest",0,k*(.35F*up*(1-hit)-.4F*hit),0);nip+=k*(-.75F*up*(1-hit)+.3F*hit);
             }
@@ -222,7 +224,7 @@ public final class ChampionPoses {
         r.turn("arm_right",0,0,.1F+sin(a*.07F+f.seed)*.05F*still);r.turn("arm_left",0,0,-.1F-sin(a*.07F+f.seed+1)*.05F*still);
         switch(f.action){
             case MELEE->{ // uma lâmina de vento erguida diante do corpo e varrida através dele
-                float up=ramp(t,0,f.windup),hit=snap(t,f.windup,3);
+                float up=ramp(t,0,f.windup-STRIKE),hit=snap(t,f.windup-STRIKE,STRIKE);
                 r.turn("arm_right",k*(-2.0F*up*(1-hit)-.5F*hit),k*(.5F*up*(1-hit)-.9F*hit),0);r.turn("forearm_right",k*.3F*hit,0,0);
                 bodyYaw=k*(.4F*up*(1-hit)-.5F*hit);
             }

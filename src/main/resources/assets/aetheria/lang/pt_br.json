@@ -2977,5 +2977,13 @@
   "guide.aetheria.tip.horn": "Dragões: use o Berrante de Vínculo para chamar seu dragão aliado e combine sua classe ao elemento dele para -15% de recarga no sopro.",
   "options.aetheria.aim_assist": "Assistência de mira",
   "options.aetheria.hit_stop": "Pausa de impacto",
-  "message.aetheria.earthquake.airborne": "O tremor passou por baixo de quem está no ar"
+  "message.aetheria.earthquake.airborne": "O tremor passou por baixo de quem está no ar",
+  "subtitles.aetheria.sfx.strike_snarl_small": "Criatura sibila e ataca",
+  "subtitles.aetheria.sfx.strike_snarl_medium": "Criatura rosna e ataca",
+  "subtitles.aetheria.sfx.strike_snarl_large": "Fera ruge e ataca",
+  "subtitles.aetheria.sfx.strike_swing": "Golpe corta o ar",
+  "subtitles.aetheria.sfx.strike_bite": "Mordida",
+  "subtitles.aetheria.sfx.strike_claw": "Garras rasgam",
+  "subtitles.aetheria.sfx.strike_thud": "Pancada pesada",
+  "subtitles.aetheria.sfx.strike_sting": "Ferroada"
 }

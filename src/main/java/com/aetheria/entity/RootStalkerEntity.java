@@ -20,8 +20,37 @@ public class RootStalkerEntity extends ZombieEntity {
 
     /** True enquanto ele se ergue e chama as raízes, para que o cliente possa tocar a preparação. */
     private static final net.minecraft.entity.data.TrackedData<Boolean> ROOTING=net.minecraft.entity.data.DataTracker.registerData(RootStalkerEntity.class,net.minecraft.entity.data.TrackedDataHandlerRegistry.BOOLEAN);
-    @Override protected void initDataTracker(net.minecraft.entity.data.DataTracker.Builder builder){super.initDataTracker(builder);builder.add(ROOTING,false);}
+    /**
+     * Ticks into its bite, 0 for none. The vanilla zombie deals its damage on the tick its arm starts to move; the
+     * stalker draws back with its palps spread for {@link #BITE_WINDUP} ticks, and the damage falls on the tick its
+     * head arrives (client/model/WildAnimations draws it from this same count).
+     */
+    private static final net.minecraft.entity.data.TrackedData<Integer> BITE=net.minecraft.entity.data.DataTracker.registerData(RootStalkerEntity.class,net.minecraft.entity.data.TrackedDataHandlerRegistry.INTEGER);
+    public static final int BITE_WINDUP=8,BITE_TICKS=18;
+    private net.minecraft.entity.Entity biteTarget;
+    @Override protected void initDataTracker(net.minecraft.entity.data.DataTracker.Builder builder){super.initDataTracker(builder);builder.add(ROOTING,false);builder.add(BITE,0);}
     public boolean rooting(){return dataTracker.get(ROOTING);}
+    public float biteTicks(float delta){int bite=dataTracker.get(BITE);return bite==0?0:bite+delta;}
+    @Override public boolean tryAttack(net.minecraft.entity.Entity target){
+        if(!(getWorld() instanceof net.minecraft.server.world.ServerWorld world)||dataTracker.get(BITE)>0)return false;
+        biteTarget=target;dataTracker.set(BITE,1);
+        com.aetheria.registry.ModSounds.play(world,getPos().add(0,.6,0),com.aetheria.registry.ModSounds.first("strike_snarl_medium","creature_charge"),net.minecraft.sound.SoundCategory.HOSTILE,.8F,1.15F);
+        return true;
+    }
+    /** QA (character/StrikeShow): bites at nothing, to be photographed. */
+    public void qaBite(){biteTarget=null;dataTracker.set(BITE,1);}
+    /** The bite under way: the air two ticks before it lands, then the damage if its prey is still in front of it. */
+    private void biteTick(net.minecraft.server.world.ServerWorld world){
+        int bite=dataTracker.get(BITE);if(bite==0)return;
+        if(bite==BITE_WINDUP-2)com.aetheria.registry.ModSounds.play(world,getPos().add(0,.6,0),com.aetheria.registry.ModSounds.first("strike_swing","wind_gust"),net.minecraft.sound.SoundCategory.HOSTILE,.6F,1.1F);
+        if(bite==BITE_WINDUP){
+            var prey=biteTarget;biteTarget=null;
+            // A step back is still caught (the head is thrown most of a block); out of its reach or behind a wall it snaps at air.
+            if(prey!=null&&prey.isAlive()&&isAlive()&&getBoundingBox().expand(1.5,.8,1.5).intersects(prey.getBoundingBox())&&getVisibilityCache().canSee(prey)&&super.tryAttack(prey))
+                com.aetheria.registry.ModSounds.play(world,prey.getPos().add(0,prey.getHeight()*.5,0),com.aetheria.registry.ModSounds.first("strike_bite","hit_heavy"),net.minecraft.sound.SoundCategory.HOSTILE,.9F,1F);
+        }
+        dataTracker.set(BITE,bite>=BITE_TICKS?0:bite+1);
+    }
 
     public RootStalkerEntity(EntityType<? extends ZombieEntity> entityType, World world) {
         super(entityType, world);
@@ -47,6 +76,7 @@ public class RootStalkerEntity extends ZombieEntity {
         super.tick();
         if(!(getWorld() instanceof net.minecraft.server.world.ServerWorld world))return;
         dataTracker.set(ROOTING,rootWindup>0);
+        biteTick(world);
         var target=getTarget();
         // A matilha caça junta: quem encontra uma presa chama os espreitadores ao redor; um tiro é desviado de vez em
         // quando; um espreitador que não sai do lugar pula, salta o vão ou dá um passo para o lado.

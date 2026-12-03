@@ -75,7 +75,7 @@ final class MobBehaviourQa {
         put(w,type,x,y,z,id,medium);
     }
     /** Um tanque de vidro na plataforma, 13 por 11 por 5, com um pilar, um poste e uma mureta dentro para os nadadores contornarem. */
-    private static void pool(ServerWorld w,String kind){
+    static void pool(ServerWorld w,String kind){
         BlockState fluid=kind.equals("water")?Blocks.WATER.getDefaultState():kind.equals("lava")?Blocks.LAVA.getDefaultState():null,air=Blocks.AIR.getDefaultState();
         // Esvaziado primeiro: lava posta ao lado de água que ainda está ali vira obsidiana na hora.
         for(int x=-7;x<=7;x++)for(int z=19;z<=31;z++)for(int y=FLOOR+1;y<=FLOOR+6;y++)w.setBlockState(new BlockPos(x,y,z),air,2);
@@ -115,9 +115,10 @@ final class MobBehaviourQa {
     private static String reports(List<Track> tracks){var text=new StringBuilder();for(var t:tracks)text.append(' ').append(t.report());return text.toString().trim();}
 
     static void init(){
-        ServerTickEvents.END_SERVER_TICK.register(MobBehaviourQa::tick);
+        ServerTickEvents.END_SERVER_TICK.register(MobBehaviourQa::tick);ServerTickEvents.END_SERVER_TICK.register(AttackTest::tick);ServerTickEvents.END_SERVER_TICK.register(StrikeShow::tick);
         CommandRegistrationCallback.EVENT.register((d,r,e)->{
             var root=CommandManager.literal("behaviourqa").requires(s->s.hasPermissionLevel(4));
+            root.then(AttackTest.command());root.then(StrikeShow.command());
             root.then(CommandManager.literal("baseline").executes(c->{BASELINE.clear();BASELINE.putAll(QaCounters.all());return 1;}));
             root.then(CommandManager.literal("gained").then(CommandManager.argument("key",StringArgumentType.word()).then(CommandManager.argument("min",IntegerArgumentType.integer(0)).executes(c->{
                 String key=StringArgumentType.getString(c,"key");int n=QaCounters.get(key)-BASELINE.getOrDefault(key,0);

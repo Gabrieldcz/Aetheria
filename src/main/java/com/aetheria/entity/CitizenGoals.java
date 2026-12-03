@@ -54,6 +54,7 @@ final class CitizenGoals {
     static final class GuardCombat extends Goal {
         private final CitizenEntity g;private final com.aetheria.util.PathThrottle chase=new com.aetheria.util.PathThrottle();
         private final com.aetheria.util.Tactics.Stuck stuck=new com.aetheria.util.Tactics.Stuck();
+        private int blow;private LivingEntity struck;
         private int cooldown,shot,repath,allies,backOff,think,failures,noLine,closeIn,detour,side=1;private double nearest=Double.MAX_VALUE;
         GuardCombat(CitizenEntity g){this.g=g;setControls(EnumSet.of(Control.MOVE,Control.LOOK));}
         @Override public boolean canStart(){return g.guard()&&!g.sentinel()&&!g.talking()&&!g.retreating()&&valid(g,g.getTarget());}
@@ -104,8 +105,12 @@ final class CitizenGoals {
                 // Alguém já está nele: vem pelo lado em vez de fazer fila atrás.
                 if(repath<=0){var flank=flank(t,2.5,(g.getUuid().hashCode()&1)==0?1:-1);g.getNavigation().startMovingTo(flank.x,flank.y,flank.z,1.15);repath=10;}
             }else chase.chase(g,t,1.15);
+            // The blow swung a moment ago lands now, if its foe is still within the blade's reach.
+            if(blow>0&&--blow==0&&struck==t&&t.isAlive()&&g.getBoundingBox().expand(GuardTactics.BLOW_REACH,.6,GuardTactics.BLOW_REACH).intersects(t.getBoundingBox())&&g.tryAttack(t)&&g.getWorld() instanceof ServerWorld w)
+                com.aetheria.registry.ModSounds.play(w,t.getPos().add(0,t.getHeight()*.6,0),"hit_blade",net.minecraft.sound.SoundCategory.NEUTRAL,.7F,.95F+g.getRandom().nextFloat()*.15F);
             if(cooldown<=0&&g.isInAttackRange(t)&&g.getVisibilityCache().canSee(t)){
-                g.clearActiveItem();g.swingHand(Hand.MAIN_HAND);g.tryAttack(t);cooldown=20;
+                g.clearActiveItem();g.swingHand(Hand.MAIN_HAND);blow=GuardTactics.BLOW_DELAY;struck=t;cooldown=20;
+                if(g.getWorld() instanceof ServerWorld w)com.aetheria.registry.ModSounds.play(w,g.getPos().add(0,1.2,0),"cast_slash",net.minecraft.sound.SoundCategory.NEUTRAL,.5F,1.05F);
                 if(t instanceof CreeperEntity)backOff=30;
             }
         }

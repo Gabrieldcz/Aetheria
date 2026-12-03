@@ -85,11 +85,8 @@ final class EcologyAnimations {
             if(fly&&b.leg())p.pitch+=.35F;
         }
         if(rig.cycles().isEmpty())fallback(id,parts,e,limb,movement,age);
-        if(e.action()==1){
-            var clip=rig.clips().get(e.ecology().attackClip());
-            if(clip!=null)sample(clip,parts,e.actionAge(age-e.age)/Math.max(1,e.actionDuration())*clip.ticks());
-            else strike(parts,e,age);
-        }else if(e.action()==2){
+        // A blow (action 1) and a body leap are drawn by StrikeAnimations, for this rig and every other.
+        if(e.action()==2&&!e.pounces()){
             float t=Math.clamp(e.actionAge(age-e.age)/Math.max(1,e.actionDuration()),0,1);float envelope=(float)Math.sin(Math.PI*t);
             for(var entry:parts.entrySet()){
                 String n=entry.getKey();var p=entry.getValue();
@@ -116,14 +113,10 @@ final class EcologyAnimations {
         }
         for(var entry:parts.entrySet())previous.getOrDefault(entry.getKey(),Pose.ZERO).add(entry.getValue());
     }
-    private static void strike(Map<String,ModelPart> parts,AetherCreatureEntity e,float age){
-        float time=e.actionAge(age-e.age),windup=e.ecology().windup();
-        float value=time<windup?-.2F*time/windup:.4F*(1-Math.clamp((time-windup)/(Math.max(1,e.actionDuration()-windup)),0,1));
-        for(var entry:parts.entrySet()){
-            String n=entry.getKey();var p=entry.getValue();if(n.equals("head"))p.pitch+=value;if(n.contains("jaw"))p.pitch+=Math.max(0,value)*1.5F;
-            if(n.equals("body"))p.pitch-=value*.25F;
-        }
-    }
+    /** Length in ticks of an authored clip of this rig, 0 if it has none by that name. */
+    static float clipTicks(String id,String name){var rig=RIGS.get(id);var clip=rig==null?null:rig.clips().get(name);return clip==null?0:clip.ticks();}
+    /** Adds the pose of an authored clip at {@code time} ticks into it. */
+    static void clip(String id,String name,Map<String,ModelPart> parts,float time){var rig=RIGS.get(id);var clip=rig==null?null:rig.clips().get(name);if(clip!=null)sample(clip,parts,time);}
     private static void fallback(String id,Map<String,ModelPart> parts,AetherCreatureEntity e,float limb,float amount,float age){
         // A criatura é escolhida uma vez por chamada, não uma vez por osso.
         int kind=switch(id){case "comb_jelly"->1;case "farseer"->2;case "mimic_octopus"->3;case "rattlesnake"->4;case "mudskipper"->5;case "flutter"->6;default->0;};

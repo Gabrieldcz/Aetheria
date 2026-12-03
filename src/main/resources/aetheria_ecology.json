@@ -17,12 +17,18 @@
       "hurtSound": "ecology.feathered_wyrm.hurt",
       "deathSound": "ecology.feathered_wyrm.death",
       "attackClip": "",
-      "attackTicks": 24,
-      "windup": 8,
+      "attackTicks": 30,
+      "windup": 14,
       "weight": 8,
       "groupMin": 1,
       "groupMax": 2,
-      "translucent": false
+      "translucent": false,
+      "reach": 2.34,
+      "lunge": 0.35,
+      "attacks": [
+        "bite",
+        "dive"
+      ]
     },
     {
       "id": "thorn_cockatrice",
@@ -41,11 +47,17 @@
       "deathSound": "ecology.thorn_cockatrice.death",
       "attackClip": "",
       "attackTicks": 24,
-      "windup": 8,
+      "windup": 10,
       "weight": 5,
       "groupMin": 1,
       "groupMax": 2,
-      "translucent": false
+      "translucent": false,
+      "reach": 1.49,
+      "lunge": 0.35,
+      "attacks": [
+        "jab",
+        "bite"
+      ]
     },
     {
       "id": "runic_cyclops",
@@ -63,12 +75,19 @@
       "hurtSound": "ecology.runic_cyclops.hurt",
       "deathSound": "ecology.runic_cyclops.death",
       "attackClip": "",
-      "attackTicks": 24,
-      "windup": 8,
+      "attackTicks": 34,
+      "windup": 16,
       "weight": 1,
       "groupMin": 1,
       "groupMax": 1,
-      "translucent": false
+      "translucent": false,
+      "reach": 0.83,
+      "lunge": 0.25,
+      "attacks": [
+        "slam",
+        "slash_r",
+        "slash_l"
+      ]
     },
     {
       "id": "dune_maw",
@@ -87,11 +106,17 @@
       "deathSound": "ecology.dune_maw.death",
       "attackClip": "",
       "attackTicks": 24,
-      "windup": 8,
+      "windup": 10,
       "weight": 5,
       "groupMin": 1,
       "groupMax": 2,
-      "translucent": false
+      "translucent": false,
+      "reach": 0.83,
+      "lunge": 0.55,
+      "attacks": [
+        "bite",
+        "engulf"
+      ]
     },
     {
       "id": "frost_beast",
@@ -110,11 +135,18 @@
       "deathSound": "ecology.frost_beast.death",
       "attackClip": "",
       "attackTicks": 24,
-      "windup": 8,
+      "windup": 10,
       "weight": 5,
       "groupMin": 1,
       "groupMax": 2,
-      "translucent": false
+      "translucent": false,
+      "reach": 1.71,
+      "lunge": 0.35,
+      "attacks": [
+        "bite",
+        "paw_r",
+        "paw_l"
+      ]
     },
     {
       "id": "crypt_ghoul",
@@ -133,11 +165,17 @@
       "deathSound": "ecology.crypt_ghoul.death",
       "attackClip": "",
       "attackTicks": 24,
-      "windup": 8,
+      "windup": 10,
       "weight": 5,
       "groupMin": 1,
       "groupMax": 1,
-      "translucent": false
+      "translucent": false,
+      "reach": 0.83,
+      "lunge": 0.35,
+      "attacks": [
+        "slash_r",
+        "slash_l"
+      ]
     },
     {
       "id": "root_scuttler",
@@ -156,11 +194,17 @@
       "deathSound": "ecology.root_scuttler.death",
       "attackClip": "",
       "attackTicks": 24,
-      "windup": 8,
+      "windup": 10,
       "weight": 5,
       "groupMin": 1,
       "groupMax": 2,
-      "translucent": false
+      "translucent": false,
+      "reach": 0.83,
+      "lunge": 0.93,
+      "attacks": [
+        "bite",
+        "sting"
+      ]
     },
     {
       "id": "lantern_wraith",
@@ -179,11 +223,17 @@
       "deathSound": "ecology.lantern_wraith.death",
       "attackClip": "",
       "attackTicks": 24,
-      "windup": 8,
+      "windup": 10,
       "weight": 5,
       "groupMin": 1,
       "groupMax": 2,
-      "translucent": false
+      "translucent": false,
+      "reach": 0.83,
+      "lunge": 0.52,
+      "attacks": [
+        "slash_r",
+        "slash_l"
+      ]
     },
     {
       "id": "moon_gorgon",
@@ -201,12 +251,19 @@
       "hurtSound": "ecology.moon_gorgon.hurt",
       "deathSound": "ecology.moon_gorgon.death",
       "attackClip": "",
-      "attackTicks": 24,
-      "windup": 8,
+      "attackTicks": 30,
+      "windup": 14,
       "weight": 1,
       "groupMin": 1,
       "groupMax": 1,
-      "translucent": false
+      "translucent": false,
+      "reach": 0.83,
+      "lunge": 0.15,
+      "attacks": [
+        "slash_r",
+        "slash_l",
+        "bite"
+      ]
     },
     {
       "id": "coral_hippocampus",
@@ -225,11 +282,16 @@
       "deathSound": "ecology.coral_hippocampus.death",
       "attackClip": "",
       "attackTicks": 24,
-      "windup": 8,
+      "windup": 10,
       "weight": 8,
       "groupMin": 1,
       "groupMax": 2,
-      "translucent": false
+      "translucent": false,
+      "reach": 0.83,
+      "lunge": 0.39,
+      "attacks": [
+        "bite"
+      ]
     },
     {
       "id": "cloud_hippogryph",
@@ -247,12 +309,18 @@
       "hurtSound": "ecology.cloud_hippogryph.hurt",
       "deathSound": "ecology.cloud_hippogryph.death",
       "attackClip": "",
-      "attackTicks": 24,
-      "windup": 8,
+      "attackTicks": 30,
+      "windup": 14,
       "weight": 8,
       "groupMin": 1,
       "groupMax": 1,
-      "translucent": false
+      "translucent": false,
+      "reach": 0.99,
+      "lunge": 0.35,
+      "attacks": [
+        "jab",
+        "paw_r"
+      ]
     },
     {
       "id": "amber_drone",
@@ -271,11 +339,18 @@
       "deathSound": "ecology.amber_drone.death",
       "attackClip": "",
       "attackTicks": 24,
-      "windup": 8,
+      "windup": 10,
       "weight": 8,
       "groupMin": 1,
       "groupMax": 2,
-      "translucent": false
+      "translucent": false,
+      "reach": 1.29,
+      "lunge": 0.35,
+      "attacks": [
+        "dive",
+        "bite",
+        "sting"
+      ]
     },
     {
       "id": "amber_soldier",
@@ -294,11 +369,17 @@
       "deathSound": "ecology.amber_soldier.death",
       "attackClip": "",
       "attackTicks": 24,
-      "windup": 8,
+      "windup": 10,
       "weight": 8,
       "groupMin": 1,
       "groupMax": 2,
-      "translucent": false
+      "translucent": false,
+      "reach": 1.54,
+      "lunge": 0.35,
+      "attacks": [
+        "bite",
+        "sting"
+      ]
     },
     {
       "id": "amber_worker",
@@ -317,11 +398,17 @@
       "deathSound": "ecology.amber_worker.death",
       "attackClip": "",
       "attackTicks": 24,
-      "windup": 8,
+      "windup": 10,
       "weight": 8,
       "groupMin": 1,
       "groupMax": 2,
-      "translucent": false
+      "translucent": false,
+      "reach": 0.83,
+      "lunge": 0.44,
+      "attacks": [
+        "bite",
+        "sting"
+      ]
     },
     {
       "id": "amber_queen",
@@ -339,12 +426,19 @@
       "hurtSound": "ecology.amber_queen.hurt",
       "deathSound": "ecology.amber_queen.death",
       "attackClip": "",
-      "attackTicks": 24,
-      "windup": 8,
+      "attackTicks": 30,
+      "windup": 14,
       "weight": 1,
       "groupMin": 1,
       "groupMax": 1,
-      "translucent": false
+      "translucent": false,
+      "reach": 2.5,
+      "lunge": 0.35,
+      "attacks": [
+        "bite",
+        "jab",
+        "paw_r"
+      ]
     },
     {
       "id": "amber_sentinel",
@@ -363,11 +457,18 @@
       "deathSound": "ecology.amber_sentinel.death",
       "attackClip": "",
       "attackTicks": 24,
-      "windup": 8,
+      "windup": 10,
       "weight": 5,
       "groupMin": 1,
       "groupMax": 1,
-      "translucent": false
+      "translucent": false,
+      "reach": 1.45,
+      "lunge": 0.35,
+      "attacks": [
+        "sting",
+        "bite",
+        "paw_l"
+      ]
     },
     {
       "id": "glade_pixie",
@@ -385,12 +486,19 @@
       "hurtSound": "ecology.glade_pixie.hurt",
       "deathSound": "ecology.glade_pixie.death",
       "attackClip": "",
-      "attackTicks": 24,
-      "windup": 8,
+      "attackTicks": 20,
+      "windup": 7,
       "weight": 8,
       "groupMin": 1,
       "groupMax": 3,
-      "translucent": false
+      "translucent": false,
+      "reach": 0.83,
+      "lunge": 0.82,
+      "attacks": [
+        "dive",
+        "slash_r",
+        "slash_l"
+      ]
     },
     {
       "id": "bronze_raptor",
@@ -408,12 +516,18 @@
       "hurtSound": "ecology.bronze_raptor.hurt",
       "deathSound": "ecology.bronze_raptor.death",
       "attackClip": "",
-      "attackTicks": 24,
-      "windup": 8,
+      "attackTicks": 20,
+      "windup": 7,
       "weight": 5,
       "groupMin": 1,
       "groupMax": 2,
-      "translucent": false
+      "translucent": false,
+      "reach": 0.83,
+      "lunge": 0.41,
+      "attacks": [
+        "dive",
+        "bite"
+      ]
     },
     {
       "id": "moss_troll",
@@ -431,12 +545,18 @@
       "hurtSound": "ecology.moss_troll.hurt",
       "deathSound": "ecology.moss_troll.death",
       "attackClip": "",
-      "attackTicks": 24,
-      "windup": 8,
+      "attackTicks": 30,
+      "windup": 14,
       "weight": 5,
       "groupMin": 1,
       "groupMax": 1,
-      "translucent": false
+      "translucent": false,
+      "reach": 0.83,
+      "lunge": 0.31,
+      "attacks": [
+        "slam",
+        "slash_r"
+      ]
     },
     {
       "id": "ember_drake",
@@ -454,12 +574,19 @@
       "hurtSound": "ecology.ember_drake.hurt",
       "deathSound": "ecology.ember_drake.death",
       "attackClip": "",
-      "attackTicks": 24,
-      "windup": 8,
+      "attackTicks": 34,
+      "windup": 16,
       "weight": 1,
       "groupMin": 1,
       "groupMax": 1,
-      "translucent": false
+      "translucent": false,
+      "reach": 2.5,
+      "lunge": 0.35,
+      "attacks": [
+        "bite",
+        "paw_r",
+        "paw_l"
+      ]
     },
     {
       "id": "frost_drake",
@@ -477,12 +604,19 @@
       "hurtSound": "ecology.frost_drake.hurt",
       "deathSound": "ecology.frost_drake.death",
       "attackClip": "",
-      "attackTicks": 24,
-      "windup": 8,
+      "attackTicks": 34,
+      "windup": 16,
       "weight": 1,
       "groupMin": 1,
       "groupMax": 1,
-      "translucent": false
+      "translucent": false,
+      "reach": 2.2,
+      "lunge": 0.35,
+      "attacks": [
+        "bite",
+        "paw_l",
+        "paw_r"
+      ]
     },
     {
       "id": "tide_serpent",
@@ -500,12 +634,18 @@
       "hurtSound": "ecology.tide_serpent.hurt",
       "deathSound": "ecology.tide_serpent.death",
       "attackClip": "",
-      "attackTicks": 24,
-      "windup": 8,
+      "attackTicks": 30,
+      "windup": 14,
       "weight": 5,
       "groupMin": 1,
       "groupMax": 2,
-      "translucent": false
+      "translucent": false,
+      "reach": 2.6,
+      "lunge": 0.1,
+      "attacks": [
+        "bite",
+        "dive"
+      ]
     },
     {
       "id": "river_crab",
@@ -523,12 +663,17 @@
       "hurtSound": "ecology.river_crab.hurt",
       "deathSound": "ecology.river_crab.death",
       "attackClip": "",
-      "attackTicks": 24,
-      "windup": 8,
+      "attackTicks": 20,
+      "windup": 7,
       "weight": 8,
       "groupMin": 1,
       "groupMax": 3,
-      "translucent": false
+      "translucent": false,
+      "reach": 0.83,
+      "lunge": 0.93,
+      "attacks": [
+        "jab"
+      ]
     },
     {
       "id": "aurora_reindeer",
@@ -547,11 +692,16 @@
       "deathSound": "ecology.aurora_reindeer.death",
       "attackClip": "",
       "attackTicks": 24,
-      "windup": 8,
+      "windup": 10,
       "weight": 8,
       "groupMin": 1,
       "groupMax": 2,
-      "translucent": false
+      "translucent": false,
+      "reach": 0.83,
+      "lunge": 0.65,
+      "attacks": [
+        "ram"
+      ]
     },
     {
       "id": "rune_ibex",
@@ -569,12 +719,17 @@
       "hurtSound": "ecology.rune_ibex.hurt",
       "deathSound": "ecology.rune_ibex.death",
       "attackClip": "",
-      "attackTicks": 24,
-      "windup": 8,
+      "attackTicks": 20,
+      "windup": 7,
       "weight": 8,
       "groupMin": 1,
       "groupMax": 2,
-      "translucent": false
+      "translucent": false,
+      "reach": 0.83,
+      "lunge": 0.48,
+      "attacks": [
+        "ram"
+      ]
     },
     {
       "id": "walking_sapling",
@@ -592,12 +747,18 @@
       "hurtSound": "ecology.walking_sapling.hurt",
       "deathSound": "ecology.walking_sapling.death",
       "attackClip": "",
-      "attackTicks": 24,
-      "windup": 8,
+      "attackTicks": 20,
+      "windup": 7,
       "weight": 8,
       "groupMin": 1,
       "groupMax": 2,
-      "translucent": false
+      "translucent": false,
+      "reach": 0.83,
+      "lunge": 0.59,
+      "attacks": [
+        "slash_r",
+        "slash_l"
+      ]
     },
     {
       "id": "cicaptera",
@@ -615,12 +776,17 @@
       "hurtSound": "ecology.cicaptera.hurt",
       "deathSound": "ecology.cicaptera.death",
       "attackClip": "",
-      "attackTicks": 24,
-      "windup": 8,
+      "attackTicks": 20,
+      "windup": 7,
       "weight": 8,
       "groupMin": 1,
       "groupMax": 3,
-      "translucent": false
+      "translucent": false,
+      "reach": 0.83,
+      "lunge": 0.41,
+      "attacks": [
+        "dive"
+      ]
     },
     {
       "id": "velvet_lurker",
@@ -639,11 +805,16 @@
       "deathSound": "ecology.velvet_lurker.death",
       "attackClip": "",
       "attackTicks": 24,
-      "windup": 8,
+      "windup": 10,
       "weight": 8,
       "groupMin": 1,
       "groupMax": 2,
-      "translucent": false
+      "translucent": false,
+      "reach": 1.84,
+      "lunge": 0.35,
+      "attacks": [
+        "ram"
+      ]
     },
     {
       "id": "glade_plumper",
@@ -662,11 +833,16 @@
       "deathSound": "ecology.glade_plumper.death",
       "attackClip": "",
       "attackTicks": 24,
-      "windup": 8,
+      "windup": 10,
       "weight": 8,
       "groupMin": 1,
       "groupMax": 2,
-      "translucent": false
+      "translucent": false,
+      "reach": 1.49,
+      "lunge": 0.35,
+      "attacks": [
+        "ram"
+      ]
     },
     {
       "id": "vrontausaurus",
@@ -684,12 +860,17 @@
       "hurtSound": "ecology.vrontausaurus.hurt",
       "deathSound": "ecology.vrontausaurus.death",
       "attackClip": "",
-      "attackTicks": 24,
-      "windup": 8,
+      "attackTicks": 30,
+      "windup": 14,
       "weight": 8,
       "groupMin": 1,
       "groupMax": 2,
-      "translucent": false
+      "translucent": false,
+      "reach": 1.33,
+      "lunge": 0.35,
+      "attacks": [
+        "ram"
+      ]
     },
     {
       "id": "alligator_snapping_turtle",
@@ -708,11 +889,16 @@
       "deathSound": "ecology.alligator_snapping_turtle.death",
       "attackClip": "",
       "attackTicks": 24,
-      "windup": 8,
+      "windup": 10,
       "weight": 8,
       "groupMin": 1,
       "groupMax": 3,
-      "translucent": false
+      "translucent": false,
+      "reach": 1.04,
+      "lunge": 0.35,
+      "attacks": [
+        "bite"
+      ]
     },
     {
       "id": "anteater",
@@ -730,12 +916,17 @@
       "hurtSound": "ecology.anteater.hurt",
       "deathSound": "ecology.anteater.death",
       "attackClip": "",
-      "attackTicks": 24,
-      "windup": 8,
+      "attackTicks": 20,
+      "windup": 7,
       "weight": 8,
       "groupMin": 1,
       "groupMax": 2,
-      "translucent": false
+      "translucent": false,
+      "reach": 1.96,
+      "lunge": 0.1,
+      "attacks": [
+        "bite"
+      ]
     },
     {
       "id": "bald_eagle",
@@ -753,12 +944,18 @@
       "hurtSound": "ecology.bald_eagle.hurt",
       "deathSound": "ecology.bald_eagle.death",
       "attackClip": "",
-      "attackTicks": 24,
-      "windup": 8,
+      "attackTicks": 20,
+      "windup": 7,
       "weight": 8,
       "groupMin": 1,
       "groupMax": 2,
-      "translucent": false
+      "translucent": false,
+      "reach": 0.83,
+      "lunge": 0.82,
+      "attacks": [
+        "dive",
+        "jab"
+      ]
     },
     {
       "id": "banana_slug",
@@ -776,12 +973,17 @@
       "hurtSound": "ecology.banana_slug.hurt",
       "deathSound": "ecology.banana_slug.death",
       "attackClip": "",
-      "attackTicks": 24,
-      "windup": 8,
+      "attackTicks": 20,
+      "windup": 7,
       "weight": 8,
       "groupMin": 1,
       "groupMax": 3,
-      "translucent": false
+      "translucent": false,
+      "reach": 0.83,
+      "lunge": 0.35,
+      "attacks": [
+        "ram"
+      ]
     },
     {
       "id": "bison",
@@ -799,12 +1001,17 @@
       "hurtSound": "ecology.bison.hurt",
       "deathSound": "ecology.bison.death",
       "attackClip": "attack",
-      "attackTicks": 20,
-      "windup": 8,
+      "attackTicks": 30,
+      "windup": 14,
       "weight": 8,
       "groupMin": 1,
       "groupMax": 2,
-      "translucent": false
+      "translucent": false,
+      "reach": 1.09,
+      "lunge": 0.35,
+      "attacks": [
+        "ram"
+      ]
     },
     {
       "id": "blobfish",
@@ -822,12 +1029,17 @@
       "hurtSound": "ecology.blobfish.hurt",
       "deathSound": "ecology.blobfish.death",
       "attackClip": "",
-      "attackTicks": 24,
-      "windup": 8,
+      "attackTicks": 20,
+      "windup": 7,
       "weight": 8,
       "groupMin": 1,
       "groupMax": 3,
-      "translucent": false
+      "translucent": false,
+      "reach": 0.83,
+      "lunge": 0.38,
+      "attacks": [
+        "ram"
+      ]
     },
     {
       "id": "blue_jay",
@@ -845,12 +1057,17 @@
       "hurtSound": "ecology.blue_jay.hurt",
       "deathSound": "ecology.blue_jay.death",
       "attackClip": "",
-      "attackTicks": 24,
-      "windup": 8,
+      "attackTicks": 20,
+      "windup": 7,
       "weight": 8,
       "groupMin": 1,
       "groupMax": 3,
-      "translucent": false
+      "translucent": false,
+      "reach": 0.83,
+      "lunge": 0.56,
+      "attacks": [
+        "dive"
+      ]
     },
     {
       "id": "bunfungus",
@@ -868,12 +1085,18 @@
       "hurtSound": "ecology.bunfungus.hurt",
       "deathSound": "ecology.bunfungus.death",
       "attackClip": "slam",
-      "attackTicks": 20,
-      "windup": 8,
+      "attackTicks": 30,
+      "windup": 14,
       "weight": 8,
       "groupMin": 1,
       "groupMax": 1,
-      "translucent": false
+      "translucent": false,
+      "reach": 0.83,
+      "lunge": 0.62,
+      "attacks": [
+        "slam",
+        "slash_r"
+      ]
     },
     {
       "id": "cachalot_whale",
@@ -891,12 +1114,17 @@
       "hurtSound": "ecology.cachalot_whale.hurt",
       "deathSound": "ecology.cachalot_whale.death",
       "attackClip": "",
-      "attackTicks": 24,
-      "windup": 8,
+      "attackTicks": 34,
+      "windup": 16,
       "weight": 8,
       "groupMin": 1,
       "groupMax": 1,
-      "translucent": false
+      "translucent": false,
+      "reach": 2.6,
+      "lunge": 0.1,
+      "attacks": [
+        "ram"
+      ]
     },
     {
       "id": "caiman",
@@ -915,11 +1143,16 @@
       "deathSound": "ecology.caiman.death",
       "attackClip": "",
       "attackTicks": 24,
-      "windup": 8,
+      "windup": 10,
       "weight": 8,
       "groupMin": 1,
       "groupMax": 3,
-      "translucent": false
+      "translucent": false,
+      "reach": 1.5,
+      "lunge": 0.35,
+      "attacks": [
+        "bite"
+      ]
     },
     {
       "id": "capuchin_monkey",
@@ -937,12 +1170,18 @@
       "hurtSound": "ecology.capuchin_monkey.hurt",
       "deathSound": "ecology.capuchin_monkey.death",
       "attackClip": "",
-      "attackTicks": 24,
-      "windup": 8,
+      "attackTicks": 20,
+      "windup": 7,
       "weight": 8,
       "groupMin": 1,
       "groupMax": 3,
-      "translucent": false
+      "translucent": false,
+      "reach": 0.83,
+      "lunge": 0.57,
+      "attacks": [
+        "slash_r",
+        "slash_l"
+      ]
     },
     {
       "id": "catfish",
@@ -960,12 +1199,17 @@
       "hurtSound": "ecology.catfish.hurt",
       "deathSound": "ecology.catfish.death",
       "attackClip": "",
-      "attackTicks": 24,
-      "windup": 8,
+      "attackTicks": 20,
+      "windup": 7,
       "weight": 8,
       "groupMin": 1,
       "groupMax": 3,
-      "translucent": false
+      "translucent": false,
+      "reach": 0.83,
+      "lunge": 0.58,
+      "attacks": [
+        "ram"
+      ]
     },
     {
       "id": "cockroach",
@@ -983,12 +1227,17 @@
       "hurtSound": "ecology.cockroach.hurt",
       "deathSound": "ecology.cockroach.death",
       "attackClip": "",
-      "attackTicks": 24,
-      "windup": 8,
+      "attackTicks": 20,
+      "windup": 7,
       "weight": 8,
       "groupMin": 1,
       "groupMax": 3,
-      "translucent": false
+      "translucent": false,
+      "reach": 1.16,
+      "lunge": 0.35,
+      "attacks": [
+        "ram"
+      ]
     },
     {
       "id": "comb_jelly",
@@ -1006,12 +1255,17 @@
       "hurtSound": "ecology.comb_jelly.hurt",
       "deathSound": "ecology.comb_jelly.death",
       "attackClip": "",
-      "attackTicks": 24,
-      "windup": 8,
+      "attackTicks": 20,
+      "windup": 7,
       "weight": 8,
       "groupMin": 1,
       "groupMax": 2,
-      "translucent": true
+      "translucent": true,
+      "reach": 0.83,
+      "lunge": 0.8,
+      "attacks": [
+        "ram"
+      ]
     },
     {
       "id": "cosmaw",
@@ -1029,12 +1283,18 @@
       "hurtSound": "ecology.cosmaw.hurt",
       "deathSound": "ecology.cosmaw.death",
       "attackClip": "",
-      "attackTicks": 24,
-      "windup": 8,
+      "attackTicks": 30,
+      "windup": 14,
       "weight": 8,
       "groupMin": 1,
       "groupMax": 2,
-      "translucent": false
+      "translucent": false,
+      "reach": 2.1,
+      "lunge": 0.35,
+      "attacks": [
+        "dive",
+        "bite"
+      ]
     },
     {
       "id": "cosmic_cod",
@@ -1052,12 +1312,17 @@
       "hurtSound": "ecology.cosmic_cod.hurt",
       "deathSound": "ecology.cosmic_cod.death",
       "attackClip": "",
-      "attackTicks": 24,
-      "windup": 8,
+      "attackTicks": 20,
+      "windup": 7,
       "weight": 8,
       "groupMin": 1,
       "groupMax": 3,
-      "translucent": false
+      "translucent": false,
+      "reach": 0.83,
+      "lunge": 0.5,
+      "attacks": [
+        "dive"
+      ]
     },
     {
       "id": "crimson_mosquito",
@@ -1075,12 +1340,18 @@
       "hurtSound": "ecology.crimson_mosquito.hurt",
       "deathSound": "ecology.crimson_mosquito.death",
       "attackClip": "",
-      "attackTicks": 24,
-      "windup": 8,
+      "attackTicks": 20,
+      "windup": 7,
       "weight": 5,
       "groupMin": 1,
       "groupMax": 2,
-      "translucent": false
+      "translucent": false,
+      "reach": 1.23,
+      "lunge": 0.35,
+      "attacks": [
+        "jab",
+        "dive"
+      ]
     },
     {
       "id": "crocodile",
@@ -1098,12 +1369,18 @@
       "hurtSound": "ecology.crocodile.hurt",
       "deathSound": "ecology.crocodile.death",
       "attackClip": "lunge",
-      "attackTicks": 23,
-      "windup": 8,
+      "attackTicks": 24,
+      "windup": 10,
       "weight": 5,
       "groupMin": 1,
       "groupMax": 2,
-      "translucent": false
+      "translucent": false,
+      "reach": 1.76,
+      "lunge": 0.35,
+      "attacks": [
+        "clip:lunge@8",
+        "bite"
+      ]
     },
     {
       "id": "crow",
@@ -1121,12 +1398,18 @@
       "hurtSound": "ecology.crow.hurt",
       "deathSound": "ecology.crow.death",
       "attackClip": "",
-      "attackTicks": 24,
-      "windup": 8,
+      "attackTicks": 20,
+      "windup": 7,
       "weight": 8,
       "groupMin": 1,
       "groupMax": 3,
-      "translucent": false
+      "translucent": false,
+      "reach": 0.83,
+      "lunge": 0.56,
+      "attacks": [
+        "dive",
+        "jab"
+      ]
     },
     {
       "id": "devils_hole_pupfish",
@@ -1144,12 +1427,17 @@
       "hurtSound": "ecology.devils_hole_pupfish.hurt",
       "deathSound": "ecology.devils_hole_pupfish.death",
       "attackClip": "",
-      "attackTicks": 24,
-      "windup": 8,
+      "attackTicks": 20,
+      "windup": 7,
       "weight": 8,
       "groupMin": 1,
       "groupMax": 3,
-      "translucent": false
+      "translucent": false,
+      "reach": 0.83,
+      "lunge": 0.76,
+      "attacks": [
+        "ram"
+      ]
     },
     {
       "id": "drop_bear",
@@ -1168,11 +1456,18 @@
       "deathSound": "ecology.drop_bear.death",
       "attackClip": "bite",
       "attackTicks": 20,
-      "windup": 8,
+      "windup": 7,
       "weight": 5,
       "groupMin": 1,
       "groupMax": 2,
-      "translucent": false
+      "translucent": false,
+      "reach": 0.83,
+      "lunge": 0.35,
+      "attacks": [
+        "clip:swipe_r@10",
+        "clip:swipe_l@10",
+        "clip:bite@7"
+      ]
     },
     {
       "id": "elephant",
@@ -1190,12 +1485,18 @@
       "hurtSound": "ecology.elephant.hurt",
       "deathSound": "ecology.elephant.death",
       "attackClip": "stomp",
-      "attackTicks": 20,
-      "windup": 8,
+      "attackTicks": 34,
+      "windup": 16,
       "weight": 8,
       "groupMin": 1,
       "groupMax": 1,
-      "translucent": false
+      "translucent": false,
+      "reach": 1.38,
+      "lunge": 0.35,
+      "attacks": [
+        "ram",
+        "slam"
+      ]
     },
     {
       "id": "emu",
@@ -1213,12 +1514,17 @@
       "hurtSound": "ecology.emu.hurt",
       "deathSound": "ecology.emu.death",
       "attackClip": "peck_ground",
-      "attackTicks": 25,
-      "windup": 8,
+      "attackTicks": 24,
+      "windup": 10,
       "weight": 8,
       "groupMin": 1,
       "groupMax": 2,
-      "translucent": false
+      "translucent": false,
+      "reach": 0.83,
+      "lunge": 0.38,
+      "attacks": [
+        "jab"
+      ]
     },
     {
       "id": "endergrade",
@@ -1236,12 +1542,17 @@
       "hurtSound": "ecology.endergrade.hurt",
       "deathSound": "ecology.endergrade.death",
       "attackClip": "",
-      "attackTicks": 24,
-      "windup": 8,
+      "attackTicks": 20,
+      "windup": 7,
       "weight": 8,
       "groupMin": 1,
       "groupMax": 2,
-      "translucent": false
+      "translucent": false,
+      "reach": 0.9,
+      "lunge": 0.35,
+      "attacks": [
+        "bite"
+      ]
     },
     {
       "id": "enderiophage",
@@ -1259,12 +1570,18 @@
       "hurtSound": "ecology.enderiophage.hurt",
       "deathSound": "ecology.enderiophage.death",
       "attackClip": "",
-      "attackTicks": 24,
-      "windup": 8,
+      "attackTicks": 20,
+      "windup": 7,
       "weight": 5,
       "groupMin": 1,
       "groupMax": 2,
-      "translucent": false
+      "translucent": false,
+      "reach": 0.83,
+      "lunge": 0.9,
+      "attacks": [
+        "jab",
+        "engulf"
+      ]
     },
     {
       "id": "farseer",
@@ -1282,12 +1599,19 @@
       "hurtSound": "ecology.farseer.hurt",
       "deathSound": "ecology.farseer.death",
       "attackClip": "emerge",
-      "attackTicks": 50,
-      "windup": 16,
+      "attackTicks": 30,
+      "windup": 14,
       "weight": 1,
       "groupMin": 1,
       "groupMax": 1,
-      "translucent": false
+      "translucent": false,
+      "reach": 0.83,
+      "lunge": 0.5,
+      "attacks": [
+        "ram",
+        "jab",
+        "engulf"
+      ]
     },
     {
       "id": "flutter",
@@ -1305,12 +1629,17 @@
       "hurtSound": "ecology.flutter.hurt",
       "deathSound": "ecology.flutter.death",
       "attackClip": "",
-      "attackTicks": 24,
-      "windup": 8,
+      "attackTicks": 20,
+      "windup": 7,
       "weight": 8,
       "groupMin": 1,
       "groupMax": 3,
-      "translucent": false
+      "translucent": false,
+      "reach": 0.83,
+      "lunge": 0.56,
+      "attacks": [
+        "dive"
+      ]
     },
     {
       "id": "fly",
@@ -1328,12 +1657,17 @@
       "hurtSound": "ecology.fly.hurt",
       "deathSound": "ecology.fly.death",
       "attackClip": "",
-      "attackTicks": 24,
-      "windup": 8,
+      "attackTicks": 20,
+      "windup": 7,
       "weight": 8,
       "groupMin": 1,
       "groupMax": 3,
-      "translucent": false
+      "translucent": false,
+      "reach": 0.83,
+      "lunge": 0.72,
+      "attacks": [
+        "dive"
+      ]
     },
     {
       "id": "flying_fish",
@@ -1351,12 +1685,17 @@
       "hurtSound": "ecology.flying_fish.hurt",
       "deathSound": "ecology.flying_fish.death",
       "attackClip": "",
-      "attackTicks": 24,
-      "windup": 8,
+      "attackTicks": 20,
+      "windup": 7,
       "weight": 8,
       "groupMin": 1,
       "groupMax": 3,
-      "translucent": false
+      "translucent": false,
+      "reach": 0.83,
+      "lunge": 0.73,
+      "attacks": [
+        "ram"
+      ]
     },
     {
       "id": "frilled_shark",
@@ -1375,11 +1714,17 @@
       "deathSound": "ecology.frilled_shark.death",
       "attackClip": "attack",
       "attackTicks": 20,
-      "windup": 8,
+      "windup": 7,
       "weight": 5,
       "groupMin": 1,
       "groupMax": 2,
-      "translucent": false
+      "translucent": false,
+      "reach": 1.13,
+      "lunge": 0.35,
+      "attacks": [
+        "bite",
+        "ram"
+      ]
     },
     {
       "id": "froststalker",
@@ -1398,11 +1743,18 @@
       "deathSound": "ecology.froststalker.death",
       "attackClip": "bite",
       "attackTicks": 20,
-      "windup": 8,
+      "windup": 7,
       "weight": 5,
       "groupMin": 1,
       "groupMax": 2,
-      "translucent": false
+      "translucent": false,
+      "reach": 0.98,
+      "lunge": 0.35,
+      "attacks": [
+        "clip:slash_r@7",
+        "clip:slash_l@7",
+        "clip:bite@8"
+      ]
     },
     {
       "id": "gazelle",
@@ -1420,12 +1772,17 @@
       "hurtSound": "ecology.gazelle.hurt",
       "deathSound": "ecology.gazelle.death",
       "attackClip": "",
-      "attackTicks": 24,
-      "windup": 8,
+      "attackTicks": 20,
+      "windup": 7,
       "weight": 8,
       "groupMin": 1,
       "groupMax": 2,
-      "translucent": false
+      "translucent": false,
+      "reach": 0.83,
+      "lunge": 0.55,
+      "attacks": [
+        "ram"
+      ]
     },
     {
       "id": "gelada_monkey",
@@ -1444,11 +1801,16 @@
       "deathSound": "ecology.gelada_monkey.death",
       "attackClip": "swipe_l",
       "attackTicks": 20,
-      "windup": 8,
+      "windup": 7,
       "weight": 8,
       "groupMin": 1,
       "groupMax": 2,
-      "translucent": false
+      "translucent": false,
+      "reach": 0.83,
+      "lunge": 0.51,
+      "attacks": [
+        "bite"
+      ]
     },
     {
       "id": "giant_squid",
@@ -1466,12 +1828,17 @@
       "hurtSound": "ecology.giant_squid.hurt",
       "deathSound": "ecology.giant_squid.death",
       "attackClip": "",
-      "attackTicks": 24,
-      "windup": 8,
+      "attackTicks": 34,
+      "windup": 16,
       "weight": 8,
       "groupMin": 1,
       "groupMax": 1,
-      "translucent": false
+      "translucent": false,
+      "reach": 2.48,
+      "lunge": 0.35,
+      "attacks": [
+        "engulf"
+      ]
     },
     {
       "id": "gorilla",
@@ -1489,12 +1856,18 @@
       "hurtSound": "ecology.gorilla.hurt",
       "deathSound": "ecology.gorilla.death",
       "attackClip": "attack",
-      "attackTicks": 20,
-      "windup": 8,
+      "attackTicks": 24,
+      "windup": 10,
       "weight": 8,
       "groupMin": 1,
       "groupMax": 2,
-      "translucent": false
+      "translucent": false,
+      "reach": 0.84,
+      "lunge": 0.35,
+      "attacks": [
+        "slam",
+        "slash_r"
+      ]
     },
     {
       "id": "grizzly_bear",
@@ -1512,12 +1885,19 @@
       "hurtSound": "ecology.grizzly_bear.hurt",
       "deathSound": "ecology.grizzly_bear.death",
       "attackClip": "maul",
-      "attackTicks": 20,
-      "windup": 8,
+      "attackTicks": 24,
+      "windup": 10,
       "weight": 8,
       "groupMin": 1,
       "groupMax": 2,
-      "translucent": false
+      "translucent": false,
+      "reach": 1.29,
+      "lunge": 0.35,
+      "attacks": [
+        "paw_r",
+        "paw_l",
+        "bite"
+      ]
     },
     {
       "id": "guster",
@@ -1535,12 +1915,18 @@
       "hurtSound": "ecology.guster.hurt",
       "deathSound": "ecology.guster.death",
       "attackClip": "",
-      "attackTicks": 24,
-      "windup": 8,
+      "attackTicks": 20,
+      "windup": 7,
       "weight": 5,
       "groupMin": 1,
       "groupMax": 1,
-      "translucent": true
+      "translucent": true,
+      "reach": 0.98,
+      "lunge": 0.35,
+      "attacks": [
+        "whirl",
+        "ram"
+      ]
     },
     {
       "id": "hammerhead_shark",
@@ -1558,12 +1944,18 @@
       "hurtSound": "ecology.hammerhead_shark.hurt",
       "deathSound": "ecology.hammerhead_shark.death",
       "attackClip": "",
-      "attackTicks": 24,
-      "windup": 8,
+      "attackTicks": 20,
+      "windup": 7,
       "weight": 5,
       "groupMin": 1,
       "groupMax": 2,
-      "translucent": false
+      "translucent": false,
+      "reach": 0.83,
+      "lunge": 0.71,
+      "attacks": [
+        "ram",
+        "bite"
+      ]
     },
     {
       "id": "hummingbird",
@@ -1581,12 +1973,17 @@
       "hurtSound": "ecology.hummingbird.hurt",
       "deathSound": "ecology.hummingbird.death",
       "attackClip": "",
-      "attackTicks": 24,
-      "windup": 8,
+      "attackTicks": 20,
+      "windup": 7,
       "weight": 8,
       "groupMin": 1,
       "groupMax": 3,
-      "translucent": false
+      "translucent": false,
+      "reach": 0.83,
+      "lunge": 0.66,
+      "attacks": [
+        "dive"
+      ]
     },
     {
       "id": "jerboa",
@@ -1604,12 +2001,17 @@
       "hurtSound": "ecology.jerboa.hurt",
       "deathSound": "ecology.jerboa.death",
       "attackClip": "",
-      "attackTicks": 24,
-      "windup": 8,
+      "attackTicks": 20,
+      "windup": 7,
       "weight": 8,
       "groupMin": 1,
       "groupMax": 3,
-      "translucent": false
+      "translucent": false,
+      "reach": 0.83,
+      "lunge": 0.77,
+      "attacks": [
+        "bite"
+      ]
     },
     {
       "id": "kangaroo",
@@ -1627,12 +2029,18 @@
       "hurtSound": "ecology.kangaroo.hurt",
       "deathSound": "ecology.kangaroo.death",
       "attackClip": "kick",
-      "attackTicks": 20,
-      "windup": 8,
+      "attackTicks": 24,
+      "windup": 10,
       "weight": 8,
       "groupMin": 1,
       "groupMax": 2,
-      "translucent": false
+      "translucent": false,
+      "reach": 0.91,
+      "lunge": 0.35,
+      "attacks": [
+        "slash_r",
+        "slash_l"
+      ]
     },
     {
       "id": "komodo_dragon",
@@ -1651,11 +2059,17 @@
       "deathSound": "ecology.komodo_dragon.death",
       "attackClip": "",
       "attackTicks": 24,
-      "windup": 8,
+      "windup": 10,
       "weight": 5,
       "groupMin": 1,
       "groupMax": 2,
-      "translucent": false
+      "translucent": false,
+      "reach": 1.66,
+      "lunge": 0.35,
+      "attacks": [
+        "bite",
+        "paw_r"
+      ]
     },
     {
       "id": "laviathan",
@@ -1673,12 +2087,17 @@
       "hurtSound": "ecology.laviathan.hurt",
       "deathSound": "ecology.laviathan.death",
       "attackClip": "",
-      "attackTicks": 24,
-      "windup": 8,
+      "attackTicks": 34,
+      "windup": 16,
       "weight": 8,
       "groupMin": 1,
       "groupMax": 2,
-      "translucent": false
+      "translucent": false,
+      "reach": 2.6,
+      "lunge": 0.1,
+      "attacks": [
+        "ram"
+      ]
     },
     {
       "id": "leafcutter_ant",
@@ -1697,11 +2116,16 @@
       "deathSound": "ecology.leafcutter_ant.death",
       "attackClip": "bite",
       "attackTicks": 20,
-      "windup": 8,
+      "windup": 7,
       "weight": 8,
       "groupMin": 1,
       "groupMax": 3,
-      "translucent": false
+      "translucent": false,
+      "reach": 0.83,
+      "lunge": 0.64,
+      "attacks": [
+        "bite"
+      ]
     },
     {
       "id": "lobster",
@@ -1719,12 +2143,17 @@
       "hurtSound": "ecology.lobster.hurt",
       "deathSound": "ecology.lobster.death",
       "attackClip": "",
-      "attackTicks": 24,
-      "windup": 8,
+      "attackTicks": 20,
+      "windup": 7,
       "weight": 8,
       "groupMin": 1,
       "groupMax": 3,
-      "translucent": false
+      "translucent": false,
+      "reach": 1.23,
+      "lunge": 0.35,
+      "attacks": [
+        "ram"
+      ]
     },
     {
       "id": "maned_wolf",
@@ -1742,12 +2171,18 @@
       "hurtSound": "ecology.maned_wolf.hurt",
       "deathSound": "ecology.maned_wolf.death",
       "attackClip": "",
-      "attackTicks": 24,
-      "windup": 8,
+      "attackTicks": 20,
+      "windup": 7,
       "weight": 8,
       "groupMin": 1,
       "groupMax": 2,
-      "translucent": false
+      "translucent": false,
+      "reach": 0.99,
+      "lunge": 0.35,
+      "attacks": [
+        "slash_r",
+        "slash_l"
+      ]
     },
     {
       "id": "mantis_shrimp",
@@ -1765,12 +2200,17 @@
       "hurtSound": "ecology.mantis_shrimp.hurt",
       "deathSound": "ecology.mantis_shrimp.death",
       "attackClip": "",
-      "attackTicks": 24,
-      "windup": 8,
+      "attackTicks": 20,
+      "windup": 7,
       "weight": 8,
       "groupMin": 1,
       "groupMax": 3,
-      "translucent": false
+      "translucent": false,
+      "reach": 0.83,
+      "lunge": 0.63,
+      "attacks": [
+        "jab"
+      ]
     },
     {
       "id": "mimic_octopus",
@@ -1789,11 +2229,16 @@
       "deathSound": "ecology.mimic_octopus.death",
       "attackClip": "",
       "attackTicks": 24,
-      "windup": 8,
+      "windup": 10,
       "weight": 8,
       "groupMin": 1,
       "groupMax": 2,
-      "translucent": false
+      "translucent": false,
+      "reach": 0.94,
+      "lunge": 0.35,
+      "attacks": [
+        "engulf"
+      ]
     },
     {
       "id": "mimicube",
@@ -1811,12 +2256,18 @@
       "hurtSound": "ecology.mimicube.hurt",
       "deathSound": "ecology.mimicube.death",
       "attackClip": "",
-      "attackTicks": 24,
-      "windup": 8,
+      "attackTicks": 20,
+      "windup": 7,
       "weight": 5,
       "groupMin": 1,
       "groupMax": 2,
-      "translucent": false
+      "translucent": false,
+      "reach": 0.83,
+      "lunge": 0.66,
+      "attacks": [
+        "engulf",
+        "ram"
+      ]
     },
     {
       "id": "moose",
@@ -1834,12 +2285,17 @@
       "hurtSound": "ecology.moose.hurt",
       "deathSound": "ecology.moose.death",
       "attackClip": "attack",
-      "attackTicks": 20,
-      "windup": 8,
+      "attackTicks": 24,
+      "windup": 10,
       "weight": 8,
       "groupMin": 1,
       "groupMax": 1,
-      "translucent": false
+      "translucent": false,
+      "reach": 1.55,
+      "lunge": 0.35,
+      "attacks": [
+        "ram"
+      ]
     },
     {
       "id": "mudskipper",
@@ -1857,12 +2313,17 @@
       "hurtSound": "ecology.mudskipper.hurt",
       "deathSound": "ecology.mudskipper.death",
       "attackClip": "",
-      "attackTicks": 24,
-      "windup": 8,
+      "attackTicks": 20,
+      "windup": 7,
       "weight": 8,
       "groupMin": 1,
       "groupMax": 3,
-      "translucent": false
+      "translucent": false,
+      "reach": 0.83,
+      "lunge": 0.68,
+      "attacks": [
+        "ram"
+      ]
     },
     {
       "id": "mungus",
@@ -1881,11 +2342,16 @@
       "deathSound": "ecology.mungus.death",
       "attackClip": "",
       "attackTicks": 24,
-      "windup": 8,
+      "windup": 10,
       "weight": 8,
       "groupMin": 1,
       "groupMax": 2,
-      "translucent": false
+      "translucent": false,
+      "reach": 0.83,
+      "lunge": 0.98,
+      "attacks": [
+        "ram"
+      ]
     },
     {
       "id": "orca",
@@ -1903,12 +2369,18 @@
       "hurtSound": "ecology.orca.hurt",
       "deathSound": "ecology.orca.death",
       "attackClip": "bite",
-      "attackTicks": 20,
-      "windup": 8,
+      "attackTicks": 34,
+      "windup": 16,
       "weight": 8,
       "groupMin": 1,
       "groupMax": 2,
-      "translucent": false
+      "translucent": false,
+      "reach": 0.83,
+      "lunge": 0.54,
+      "attacks": [
+        "bite",
+        "ram"
+      ]
     },
     {
       "id": "platypus",
@@ -1926,12 +2398,17 @@
       "hurtSound": "ecology.platypus.hurt",
       "deathSound": "ecology.platypus.death",
       "attackClip": "",
-      "attackTicks": 24,
-      "windup": 8,
+      "attackTicks": 20,
+      "windup": 7,
       "weight": 8,
       "groupMin": 1,
       "groupMax": 3,
-      "translucent": false
+      "translucent": false,
+      "reach": 0.89,
+      "lunge": 0.35,
+      "attacks": [
+        "bite"
+      ]
     },
     {
       "id": "potoo",
@@ -1949,12 +2426,17 @@
       "hurtSound": "ecology.potoo.hurt",
       "deathSound": "ecology.potoo.death",
       "attackClip": "",
-      "attackTicks": 24,
-      "windup": 8,
+      "attackTicks": 20,
+      "windup": 7,
       "weight": 8,
       "groupMin": 1,
       "groupMax": 3,
-      "translucent": false
+      "translucent": false,
+      "reach": 0.83,
+      "lunge": 0.82,
+      "attacks": [
+        "dive"
+      ]
     },
     {
       "id": "raccoon",
@@ -1973,11 +2455,16 @@
       "deathSound": "ecology.raccoon.death",
       "attackClip": "attack",
       "attackTicks": 20,
-      "windup": 8,
+      "windup": 7,
       "weight": 8,
       "groupMin": 1,
       "groupMax": 3,
-      "translucent": false
+      "translucent": false,
+      "reach": 0.83,
+      "lunge": 0.58,
+      "attacks": [
+        "bite"
+      ]
     },
     {
       "id": "rain_frog",
@@ -1995,12 +2482,17 @@
       "hurtSound": "ecology.rain_frog.hurt",
       "deathSound": "ecology.rain_frog.death",
       "attackClip": "",
-      "attackTicks": 24,
-      "windup": 8,
+      "attackTicks": 20,
+      "windup": 7,
       "weight": 8,
       "groupMin": 1,
       "groupMax": 3,
-      "translucent": false
+      "translucent": false,
+      "reach": 0.83,
+      "lunge": 0.65,
+      "attacks": [
+        "bite"
+      ]
     },
     {
       "id": "rattlesnake",
@@ -2019,11 +2511,16 @@
       "deathSound": "ecology.rattlesnake.death",
       "attackClip": "bite",
       "attackTicks": 20,
-      "windup": 8,
+      "windup": 7,
       "weight": 8,
       "groupMin": 1,
       "groupMax": 3,
-      "translucent": false
+      "translucent": false,
+      "reach": 1.74,
+      "lunge": 0.1,
+      "attacks": [
+        "bite"
+      ]
     },
     {
       "id": "rhinoceros",
@@ -2041,12 +2538,17 @@
       "hurtSound": "ecology.rhinoceros.hurt",
       "deathSound": "ecology.rhinoceros.death",
       "attackClip": "",
-      "attackTicks": 24,
-      "windup": 8,
+      "attackTicks": 30,
+      "windup": 14,
       "weight": 8,
       "groupMin": 1,
       "groupMax": 2,
-      "translucent": false
+      "translucent": false,
+      "reach": 1.77,
+      "lunge": 0.35,
+      "attacks": [
+        "ram"
+      ]
     },
     {
       "id": "roadrunner",
@@ -2064,12 +2566,17 @@
       "hurtSound": "ecology.roadrunner.hurt",
       "deathSound": "ecology.roadrunner.death",
       "attackClip": "",
-      "attackTicks": 24,
-      "windup": 8,
+      "attackTicks": 20,
+      "windup": 7,
       "weight": 8,
       "groupMin": 1,
       "groupMax": 2,
-      "translucent": false
+      "translucent": false,
+      "reach": 0.83,
+      "lunge": 0.48,
+      "attacks": [
+        "bite"
+      ]
     },
     {
       "id": "rocky_roller",
@@ -2088,11 +2595,16 @@
       "deathSound": "ecology.rocky_roller.death",
       "attackClip": "",
       "attackTicks": 24,
-      "windup": 8,
+      "windup": 10,
       "weight": 8,
       "groupMin": 1,
       "groupMax": 2,
-      "translucent": false
+      "translucent": false,
+      "reach": 0.83,
+      "lunge": 0.76,
+      "attacks": [
+        "ram"
+      ]
     },
     {
       "id": "sea_bear",
@@ -2110,12 +2622,19 @@
       "hurtSound": "ecology.sea_bear.hurt",
       "deathSound": "ecology.sea_bear.death",
       "attackClip": "attack",
-      "attackTicks": 20,
-      "windup": 8,
+      "attackTicks": 30,
+      "windup": 14,
       "weight": 1,
       "groupMin": 1,
       "groupMax": 1,
-      "translucent": false
+      "translucent": false,
+      "reach": 0.83,
+      "lunge": 0.41,
+      "attacks": [
+        "slash_r",
+        "slash_l",
+        "bite"
+      ]
     },
     {
       "id": "seagull",
@@ -2133,12 +2652,18 @@
       "hurtSound": "ecology.seagull.hurt",
       "deathSound": "ecology.seagull.death",
       "attackClip": "",
-      "attackTicks": 24,
-      "windup": 8,
+      "attackTicks": 20,
+      "windup": 7,
       "weight": 8,
       "groupMin": 1,
       "groupMax": 3,
-      "translucent": false
+      "translucent": false,
+      "reach": 0.83,
+      "lunge": 0.61,
+      "attacks": [
+        "dive",
+        "jab"
+      ]
     },
     {
       "id": "seal",
@@ -2156,12 +2681,17 @@
       "hurtSound": "ecology.seal.hurt",
       "deathSound": "ecology.seal.death",
       "attackClip": "",
-      "attackTicks": 24,
-      "windup": 8,
+      "attackTicks": 20,
+      "windup": 7,
       "weight": 8,
       "groupMin": 1,
       "groupMax": 2,
-      "translucent": false
+      "translucent": false,
+      "reach": 1.08,
+      "lunge": 0.35,
+      "attacks": [
+        "bite"
+      ]
     },
     {
       "id": "shoebill",
@@ -2180,11 +2710,16 @@
       "deathSound": "ecology.shoebill.death",
       "attackClip": "attack",
       "attackTicks": 20,
-      "windup": 8,
+      "windup": 7,
       "weight": 8,
       "groupMin": 1,
       "groupMax": 2,
-      "translucent": false
+      "translucent": false,
+      "reach": 0.83,
+      "lunge": 0.63,
+      "attacks": [
+        "jab"
+      ]
     },
     {
       "id": "skelewag",
@@ -2202,12 +2737,18 @@
       "hurtSound": "ecology.skelewag.hurt",
       "deathSound": "ecology.skelewag.death",
       "attackClip": "",
-      "attackTicks": 24,
-      "windup": 8,
+      "attackTicks": 20,
+      "windup": 7,
       "weight": 5,
       "groupMin": 1,
       "groupMax": 2,
-      "translucent": false
+      "translucent": false,
+      "reach": 1.09,
+      "lunge": 0.35,
+      "attacks": [
+        "clip:stab@4",
+        "ram"
+      ]
     },
     {
       "id": "skreecher",
@@ -2225,12 +2766,18 @@
       "hurtSound": "ecology.skreecher.hurt",
       "deathSound": "ecology.skreecher.death",
       "attackClip": "",
-      "attackTicks": 24,
-      "windup": 8,
+      "attackTicks": 20,
+      "windup": 7,
       "weight": 5,
       "groupMin": 1,
       "groupMax": 2,
-      "translucent": false
+      "translucent": false,
+      "reach": 0.83,
+      "lunge": 0.6,
+      "attacks": [
+        "slash_r",
+        "slash_l"
+      ]
     },
     {
       "id": "skunk",
@@ -2248,12 +2795,17 @@
       "hurtSound": "ecology.skunk.hurt",
       "deathSound": "ecology.skunk.death",
       "attackClip": "",
-      "attackTicks": 24,
-      "windup": 8,
+      "attackTicks": 20,
+      "windup": 7,
       "weight": 8,
       "groupMin": 1,
       "groupMax": 3,
-      "translucent": false
+      "translucent": false,
+      "reach": 0.83,
+      "lunge": 0.59,
+      "attacks": [
+        "bite"
+      ]
     },
     {
       "id": "snow_leopard",
@@ -2272,11 +2824,18 @@
       "deathSound": "ecology.snow_leopard.death",
       "attackClip": "",
       "attackTicks": 24,
-      "windup": 8,
+      "windup": 10,
       "weight": 5,
       "groupMin": 1,
       "groupMax": 2,
-      "translucent": false
+      "translucent": false,
+      "reach": 0.83,
+      "lunge": 0.35,
+      "attacks": [
+        "clip:attack_r@8",
+        "clip:attack_l@8",
+        "bite"
+      ]
     },
     {
       "id": "soul_vulture",
@@ -2294,12 +2853,18 @@
       "hurtSound": "ecology.soul_vulture.hurt",
       "deathSound": "ecology.soul_vulture.death",
       "attackClip": "",
-      "attackTicks": 24,
-      "windup": 8,
+      "attackTicks": 20,
+      "windup": 7,
       "weight": 5,
       "groupMin": 1,
       "groupMax": 2,
-      "translucent": false
+      "translucent": false,
+      "reach": 1.03,
+      "lunge": 0.35,
+      "attacks": [
+        "dive",
+        "jab"
+      ]
     },
     {
       "id": "spectre",
@@ -2317,12 +2882,17 @@
       "hurtSound": "ecology.spectre.hurt",
       "deathSound": "ecology.spectre.death",
       "attackClip": "",
-      "attackTicks": 24,
-      "windup": 8,
+      "attackTicks": 20,
+      "windup": 7,
       "weight": 8,
       "groupMin": 1,
       "groupMax": 2,
-      "translucent": true
+      "translucent": true,
+      "reach": 1.13,
+      "lunge": 0.35,
+      "attacks": [
+        "dive"
+      ]
     },
     {
       "id": "straddler",
@@ -2341,11 +2911,17 @@
       "deathSound": "ecology.straddler.death",
       "attackClip": "",
       "attackTicks": 24,
-      "windup": 8,
+      "windup": 10,
       "weight": 5,
       "groupMin": 1,
       "groupMax": 1,
-      "translucent": false
+      "translucent": false,
+      "reach": 0.83,
+      "lunge": 0.7,
+      "attacks": [
+        "ram",
+        "engulf"
+      ]
     },
     {
       "id": "stradpole",
@@ -2363,12 +2939,17 @@
       "hurtSound": "ecology.stradpole.hurt",
       "deathSound": "ecology.stradpole.death",
       "attackClip": "",
-      "attackTicks": 24,
-      "windup": 8,
+      "attackTicks": 20,
+      "windup": 7,
       "weight": 8,
       "groupMin": 1,
       "groupMax": 3,
-      "translucent": false
+      "translucent": false,
+      "reach": 0.83,
+      "lunge": 0.78,
+      "attacks": [
+        "ram"
+      ]
     },
     {
       "id": "sugar_glider",
@@ -2386,12 +2967,17 @@
       "hurtSound": "ecology.sugar_glider.hurt",
       "deathSound": "ecology.sugar_glider.death",
       "attackClip": "",
-      "attackTicks": 24,
-      "windup": 8,
+      "attackTicks": 20,
+      "windup": 7,
       "weight": 8,
       "groupMin": 1,
       "groupMax": 3,
-      "translucent": false
+      "translucent": false,
+      "reach": 0.83,
+      "lunge": 0.43,
+      "attacks": [
+        "bite"
+      ]
     },
     {
       "id": "sunbird",
@@ -2409,12 +2995,17 @@
       "hurtSound": "ecology.sunbird.hurt",
       "deathSound": "ecology.sunbird.death",
       "attackClip": "",
-      "attackTicks": 24,
-      "windup": 8,
+      "attackTicks": 30,
+      "windup": 14,
       "weight": 8,
       "groupMin": 1,
       "groupMax": 2,
-      "translucent": false
+      "translucent": false,
+      "reach": 1.38,
+      "lunge": 0.35,
+      "attacks": [
+        "dive"
+      ]
     },
     {
       "id": "tarantula_hawk",
@@ -2432,12 +3023,18 @@
       "hurtSound": "ecology.tarantula_hawk.hurt",
       "deathSound": "ecology.tarantula_hawk.death",
       "attackClip": "",
-      "attackTicks": 24,
-      "windup": 8,
+      "attackTicks": 20,
+      "windup": 7,
       "weight": 5,
       "groupMin": 1,
       "groupMax": 2,
-      "translucent": false
+      "translucent": false,
+      "reach": 0.83,
+      "lunge": 0.47,
+      "attacks": [
+        "sting",
+        "dive"
+      ]
     },
     {
       "id": "tasmanian_devil",
@@ -2456,11 +3053,16 @@
       "deathSound": "ecology.tasmanian_devil.death",
       "attackClip": "attack",
       "attackTicks": 20,
-      "windup": 8,
+      "windup": 7,
       "weight": 8,
       "groupMin": 1,
       "groupMax": 3,
-      "translucent": false
+      "translucent": false,
+      "reach": 0.83,
+      "lunge": 0.48,
+      "attacks": [
+        "bite"
+      ]
     },
     {
       "id": "terrapin",
@@ -2478,12 +3080,17 @@
       "hurtSound": "ecology.terrapin.hurt",
       "deathSound": "ecology.terrapin.death",
       "attackClip": "",
-      "attackTicks": 24,
-      "windup": 8,
+      "attackTicks": 20,
+      "windup": 7,
       "weight": 8,
       "groupMin": 1,
       "groupMax": 3,
-      "translucent": false
+      "translucent": false,
+      "reach": 0.83,
+      "lunge": 0.38,
+      "attacks": [
+        "bite"
+      ]
     },
     {
       "id": "tiger",
@@ -2502,11 +3109,18 @@
       "deathSound": "ecology.tiger.death",
       "attackClip": "",
       "attackTicks": 24,
-      "windup": 8,
+      "windup": 10,
       "weight": 5,
       "groupMin": 1,
       "groupMax": 2,
-      "translucent": false
+      "translucent": false,
+      "reach": 0.86,
+      "lunge": 0.35,
+      "attacks": [
+        "clip:paw_r@8",
+        "clip:paw_l@8",
+        "bite"
+      ]
     },
     {
       "id": "toucan",
@@ -2524,12 +3138,18 @@
       "hurtSound": "ecology.toucan.hurt",
       "deathSound": "ecology.toucan.death",
       "attackClip": "",
-      "attackTicks": 24,
-      "windup": 8,
+      "attackTicks": 20,
+      "windup": 7,
       "weight": 8,
       "groupMin": 1,
       "groupMax": 3,
-      "translucent": false
+      "translucent": false,
+      "reach": 0.83,
+      "lunge": 0.45,
+      "attacks": [
+        "dive",
+        "jab"
+      ]
     },
     {
       "id": "triops",
@@ -2547,12 +3167,17 @@
       "hurtSound": "ecology.triops.hurt",
       "deathSound": "ecology.triops.death",
       "attackClip": "",
-      "attackTicks": 24,
-      "windup": 8,
+      "attackTicks": 20,
+      "windup": 7,
       "weight": 8,
       "groupMin": 1,
       "groupMax": 3,
-      "translucent": false
+      "translucent": false,
+      "reach": 0.83,
+      "lunge": 0.63,
+      "attacks": [
+        "ram"
+      ]
     },
     {
       "id": "tusklin",
@@ -2571,11 +3196,16 @@
       "deathSound": "ecology.tusklin.death",
       "attackClip": "",
       "attackTicks": 24,
-      "windup": 8,
+      "windup": 10,
       "weight": 8,
       "groupMin": 1,
       "groupMax": 2,
-      "translucent": false
+      "translucent": false,
+      "reach": 1.42,
+      "lunge": 0.35,
+      "attacks": [
+        "ram"
+      ]
     },
     {
       "id": "warped_mosco",
@@ -2593,12 +3223,19 @@
       "hurtSound": "ecology.warped_mosco.hurt",
       "deathSound": "ecology.warped_mosco.death",
       "attackClip": "slam",
-      "attackTicks": 35,
-      "windup": 11,
+      "attackTicks": 30,
+      "windup": 14,
       "weight": 1,
       "groupMin": 1,
       "groupMax": 1,
-      "translucent": false
+      "translucent": false,
+      "reach": 0.83,
+      "lunge": 0.73,
+      "attacks": [
+        "clip:punch_r@15",
+        "clip:punch_l@15",
+        "clip:slam@20"
+      ]
     },
     {
       "id": "warped_toad",
@@ -2617,11 +3254,17 @@
       "deathSound": "ecology.warped_toad.death",
       "attackClip": "",
       "attackTicks": 24,
-      "windup": 8,
+      "windup": 10,
       "weight": 8,
       "groupMin": 1,
       "groupMax": 2,
-      "translucent": false
+      "translucent": false,
+      "reach": 0.83,
+      "lunge": 0.67,
+      "attacks": [
+        "jab",
+        "bite"
+      ]
     },
     {
       "id": "basalt_colossus",
@@ -2639,12 +3282,18 @@
       "hurtSound": "ecology.basalt_colossus.hurt",
       "deathSound": "ecology.basalt_colossus.death",
       "attackClip": "",
-      "attackTicks": 24,
-      "windup": 8,
+      "attackTicks": 34,
+      "windup": 16,
       "weight": 1,
       "groupMin": 1,
       "groupMax": 1,
-      "translucent": false
+      "translucent": false,
+      "reach": 0.83,
+      "lunge": 0.31,
+      "attacks": [
+        "slam",
+        "slash_r"
+      ]
     },
     {
       "id": "living_flame",
@@ -2662,12 +3311,18 @@
       "hurtSound": "ecology.living_flame.hurt",
       "deathSound": "ecology.living_flame.death",
       "attackClip": "",
-      "attackTicks": 24,
-      "windup": 8,
+      "attackTicks": 34,
+      "windup": 16,
       "weight": 1,
       "groupMin": 1,
       "groupMax": 1,
-      "translucent": true
+      "translucent": true,
+      "reach": 0.83,
+      "lunge": 0.45,
+      "attacks": [
+        "slash_r",
+        "slash_l"
+      ]
     },
     {
       "id": "tide_guardian",
@@ -2685,12 +3340,18 @@
       "hurtSound": "ecology.tide_guardian.hurt",
       "deathSound": "ecology.tide_guardian.death",
       "attackClip": "",
-      "attackTicks": 24,
-      "windup": 8,
+      "attackTicks": 34,
+      "windup": 16,
       "weight": 1,
       "groupMin": 1,
       "groupMax": 1,
-      "translucent": false
+      "translucent": false,
+      "reach": 0.83,
+      "lunge": 0.81,
+      "attacks": [
+        "slash_r",
+        "bite"
+      ]
     },
     {
       "id": "gale_lord",
@@ -2708,12 +3369,18 @@
       "hurtSound": "ecology.gale_lord.hurt",
       "deathSound": "ecology.gale_lord.death",
       "attackClip": "",
-      "attackTicks": 24,
-      "windup": 8,
+      "attackTicks": 34,
+      "windup": 16,
       "weight": 1,
       "groupMin": 1,
       "groupMax": 1,
-      "translucent": true
+      "translucent": true,
+      "reach": 0.83,
+      "lunge": 0.69,
+      "attacks": [
+        "slash_r",
+        "slash_l"
+      ]
     }
   ],
   "biomes": [

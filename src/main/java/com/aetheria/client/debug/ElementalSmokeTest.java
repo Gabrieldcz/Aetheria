@@ -64,6 +64,48 @@ public final class ElementalSmokeTest {
             at(990,()->{Aetheria.LOGGER.info("[ElementalQA] clientScenarioFinished ticks={}",tick);stopping=true;cmd("stop");});
             end=1030;steps.sort(java.util.Comparator.comparingInt(Step::tick));return;
         }
+        // Every blow of every species, photographed from the side with the game frozen at the end of the anticipation
+        // and on the contact tick (AETHERIA_QA_ONLY=strike; species in AETHERIA_QA_STRIKE: all, hostile, or ids joined with +).
+        if("strike".equals(System.getenv("AETHERIA_QA_ONLY"))){
+            String which=System.getenv("AETHERIA_QA_STRIKE")==null?"hostile":System.getenv("AETHERIA_QA_STRIKE");
+            var ids=new java.util.ArrayList<String>();
+            for(var s:com.aetheria.wildlife.CreatureCatalog.SPECS)if(which.equals("all")?!s.role().equals("passive"):which.equals("hostile")?s.hostile():java.util.List.of(which.split("\\+")).contains(s.id()))ids.add(s.id());
+            at(40,()->{cmd("gamemode creative");cmd("gamerule doDaylightCycle false");cmd("gamerule doMobSpawning false");cmd("gamerule sendCommandFeedback false");cmd("time set 6000");cmd("weather clear");cmd("forceload add -32 -32 32 48");c.options.setPerspective(net.minecraft.client.option.Perspective.FIRST_PERSON);c.options.hudHidden=true;});
+            at(100,()->cmd("elementalqa arena"));
+            int t=160;
+            for(String id:ids){
+                int blows=com.aetheria.wildlife.EcologyCatalog.profile(id).blows().size();
+                for(int b=0;b<blows;b++)for(String frame:b==0?new String[]{"gather","hit"}:new String[]{"hit"}){
+                    int blow=b;
+                    at(t,()->cmd("behaviourqa strikeshow "+id+" "+blow+" "+frame));
+                    at(t+46,()->shot("strike-"+id+"-"+blow+"-"+frame+".png"));
+                    t+=52;
+                }
+            }
+            // The creatures outside the catalogue (character/StrikeShow): the Root Stalker's bite and the den beasts' blows.
+            if(which.equals("all")||which.equals("hostile")||java.util.List.of(which.split("\\+")).contains("others"))
+                for(String shown:new String[]{"stalker 0","minotaur 2","minotaur 3","naja 2","naja 3","bellringer 1","bellringer 2","abyss 2"})for(String frame:new String[]{"gather","hit"}){
+                    at(t,()->cmd("behaviourqa strikeshow "+shown+" "+frame));
+                    at(t+46,()->shot("strike-"+shown.replace(' ','-')+"-"+frame+".png"));
+                    t+=52;
+                }
+            int done=t;
+            at(done,()->cmd("behaviourqa strikeshow off"));
+            at(done+40,()->{Aetheria.LOGGER.info("[ElementalQA] clientScenarioFinished ticks={}",tick);stopping=true;cmd("stop");});
+            end=done+80;steps.sort(java.util.Comparator.comparingInt(Step::tick));return;
+        }
+        // Whether the hostile creatures really attack (AETHERIA_QA_ONLY=attack; species in AETHERIA_QA_ATTACK, phases in
+        // AETHERIA_QA_PHASES, ticks a second in AETHERIA_QA_RATE): the server runs every trial and stops itself.
+        if("attack".equals(System.getenv("AETHERIA_QA_ONLY"))){
+            String which=System.getenv("AETHERIA_QA_ATTACK")==null?"all":System.getenv("AETHERIA_QA_ATTACK"),phases=System.getenv("AETHERIA_QA_PHASES")==null?"still+strafe+day":System.getenv("AETHERIA_QA_PHASES");
+            String rate=System.getenv("AETHERIA_QA_RATE")==null?"20":System.getenv("AETHERIA_QA_RATE");
+            at(40,()->{cmd("gamemode creative");cmd("gamerule doDaylightCycle false");cmd("gamerule doMobSpawning false");cmd("gamerule sendCommandFeedback false");cmd("difficulty normal");cmd("weather clear");cmd("forceload add -32 -32 32 48");c.options.setPerspective(net.minecraft.client.option.Perspective.THIRD_PERSON_BACK);});
+            at(100,()->cmd("elementalqa arena"));
+            at(140,()->cmd("classqa geomancer"));
+            at(170,()->{stopping=true;cmd("tick rate "+rate);cmd("behaviourqa attacktest "+which+" "+phases+" stop");});
+            for(int i=1;i<=40;i++){int n=i;at(170+i*150,()->shot(String.format("attack-run-%02d.png",n)));}
+            end=200000;steps.sort(java.util.Comparator.comparingInt(Step::tick));return;
+        }
         // The aim measurement alone (AETHERIA_QA_ONLY=aim, modes in AETHERIA_QA_AIM): the server runs every shot and stops itself.
         if("aim".equals(System.getenv("AETHERIA_QA_ONLY"))){
             String modes=System.getenv("AETHERIA_QA_AIM")==null?"free":System.getenv("AETHERIA_QA_AIM");

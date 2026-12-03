@@ -250,4 +250,38 @@ class TacticsTest {
         // O tubarão do tanque de QA: enviado a 0,71 de onde a chegada é medida, e a chegada pede 0,6.
         assertEquals(.6,Tactics.nodeReach(1.2F),1e-6);assertEquals(.5,Tactics.nodeReach(.5F),1e-6);
     }
+    // ---------------------------------------------------------------- Renascimento, F3: blows that land
+    @Test void aCastIsAimedWherePreyIsWalkingAndNeverFasterThanAWalk(){
+        double[] still=lead(0,0,20,LEAD_WALK);assertEquals(0,still[0]);assertEquals(0,still[1]);
+        assertEquals(0,lead(.01,.01,20,LEAD_WALK)[0],"a shuffle is not led");
+        double[] walk=lead(.2,0,20,LEAD_WALK);assertEquals(4,walk[0],1e-9);assertEquals(0,walk[1],1e-9);
+        double[] sprint=lead(.6,0,20,LEAD_WALK);assertEquals(LEAD_WALK*20,sprint[0],1e-9,"a sprint outruns the lead");
+        double[] slant=lead(.3,-.4,10,LEAD_WALK);assertEquals(LEAD_WALK*10,Math.hypot(slant[0],slant[1]),1e-9);assertTrue(slant[0]>0&&slant[1]<0);
+        assertEquals(0,lead(.2,0,0,LEAD_WALK)[0]);
+        // The warning is drawn where the blow will fall and then stays put: longest for a circle, shortest for a bolt.
+        assertTrue(commit(Cast.BOLT)<commit(Cast.LEAP)&&commit(Cast.LEAP)<commit(Cast.ZONE));assertTrue(commit(Cast.BOLT)>=8,"time to see a lane and step out of it");
+        assertEquals(1,leadShare(Cast.BOLT));assertTrue(leadShare(Cast.ZONE)<leadShare(Cast.LEAP)&&leadShare(Cast.LEAP)<1);
+        // Walking on is caught by a circle; sprinting through it gets out: the mark trails a sprinter by more than the radius.
+        double ticks=commit(Cast.ZONE),walked=.2*ticks,led=lead(.2,0,ticks*leadShare(Cast.ZONE),LEAD_WALK)[0];
+        assertTrue(walked-led<3,"a walker is "+(walked-led)+" from the mark when it falls");
+        double sprinted=.56*ticks,ledSprint=lead(.56,0,ticks*leadShare(Cast.ZONE),LEAD_WALK)[0];
+        assertTrue(sprinted-ledSprint>3,"a sprinter is "+(sprinted-ledSprint)+" from the mark");
+    }
+    @Test void aPouncerBitesBetweenLeapsInsteadOfCirclingOutOfReach(){
+        assertEquals(Stance.STRAFE,stance(Role.POUNCER,6,1,1,0,false,true,true),"a leap is coming: it takes its distance");
+        assertEquals(Stance.PRESS,stance(Role.POUNCER,6,1,1,0,false,true,false),"no leap for a while: it closes and bites");
+        assertEquals(Stance.PRESS,stance(Role.POUNCER,2,1,1,0,false,true,true));
+        assertEquals(stance(Role.POUNCER,6,1,1,0,false,true),stance(Role.POUNCER,6,1,1,0,false,true,true),"the older rule is the leap-ready case");
+        for(Role r:new Role[]{Role.BRAWLER,Role.CASTER,Role.ZONER})for(double d:new double[]{1,5,9,16})
+            assertEquals(stance(r,d,1,1,0,false,true,true),stance(r,d,1,1,0,false,true,false),r+" at "+d+" does not care about a leap");
+        assertEquals(Stance.RETREAT,stance(Role.POUNCER,6,.1F,1,0,false,true,false),"badly hurt, it still runs");
+    }
+    @Test void reachIsMeasuredOnTheModelAndSwimmersHuntFasterThanTheyGraze(){
+        // The same body with the reach its model gives it: the gap closes by exactly the difference.
+        assertEquals(meleeGap(4,2,.6)+meleeReach(2)-2.5,meleeGap(4,2,.6,2.5),1e-9);
+        assertTrue(meleeGap(3.9,2,.6,2.5)<=.2,"a drake's head is on its prey 3.9 blocks from its middle");assertTrue(meleeGap(3.9,2,.6)>1,"which the old rule of thumb left far out of reach");
+        // Settled speed in water: push*input/(1-drag). A swimmer of ordinary speed hunts near four blocks a second.
+        double input=.246,calm=FIN_CALM*input/.1*20,hunt=FIN_PUSH*input/.1*20;
+        assertTrue(calm<1.5,"grazing drift "+calm);assertTrue(hunt>3.5&&hunt<4.5,"hunting "+hunt+" blocks a second");
+    }
 }

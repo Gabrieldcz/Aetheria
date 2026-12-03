@@ -66,6 +66,8 @@ public final class LockOn {
     }
 
     public static LivingEntity target(){return target;}
+    /** The locked foe as the server knows it, or -1: sent with every cast so the cast is aimed at that foe. */
+    public static int targetId(){return target!=null&&target.isAlive()?target.getId():-1;}
 
     public static void reset(){target=null;haveYaw=false;flick=0;}
 

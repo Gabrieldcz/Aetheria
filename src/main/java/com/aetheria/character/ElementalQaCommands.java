@@ -68,8 +68,9 @@ public final class ElementalQaCommands {
         ClassCombat.cancelActions(p);
         p.setAttached(CharacterService.PROFILE,CharacterProfile.empty());SkillService.applyToggleModifiers(p,false);SkillDataAttachment.set(p,PlayerSkillData.starting());StatsService.set(p,PlayerStats.STARTING);
     }
-    public static void init(){MobBehaviourQa.init();CommandRegistrationCallback.EVENT.register((d,r,e)->{
+    public static void init(){MobBehaviourQa.init();net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents.END_SERVER_TICK.register(AimTest::tick);CommandRegistrationCallback.EVENT.register((d,r,e)->{
         var root=CommandManager.literal("elementalqa").requires(s->s.hasPermissionLevel(4));
+        root.then(AimTest.command());
         root.then(CommandManager.literal("arena").executes(c->{
             var p=c.getSource().getPlayerOrThrow();var w=p.getServerWorld();var m=new BlockPos.Mutable();
             for(int x=X0;x<=X1;x++)for(int z=Z0;z<=Z1;z++){
@@ -109,6 +110,22 @@ public final class ElementalQaCommands {
             }
             boolean grass=!rocks.isEmpty()&&rocks.getFirst().blockState().isOf(Blocks.GRASS_BLOCK);
             ok(holes==1&&grass&&ElementalTerrainService.active()>=1,"rockTornFromTheGround","holes="+holes,"rockShowsGrass="+grass,"tracked="+ElementalTerrainService.active(),"grassCreptUnderTheHole="+crept);return 1;}));
+        // A staircase for the fissure: one block up, then two more at once, then a drop of three, with a target on each level.
+        root.then(CommandManager.literal("steps").executes(c->{
+            var w=c.getSource().getPlayerOrThrow().getServerWorld();
+            for(int x=-1;x<=1;x++)for(int z=3;z<=8;z++)for(int y=1;y<=(z>=6?3:1);y++)w.setBlockState(new BlockPos(x,FLOOR+y,z),Blocks.STONE.getDefaultState(),2);
+            for(double[] s:new double[][]{{4.5,FLOOR+2},{7.5,FLOOR+4},{10.5,FLOOR+1}}){var mob=net.minecraft.entity.EntityType.HUSK.create(w);if(mob==null)continue;
+                mob.getAttributeInstance(EntityAttributes.GENERIC_MAX_HEALTH).setBaseValue(100);mob.setHealth(100);mob.setAiDisabled(true);mob.setPersistent();mob.setSilent(true);mob.addCommandTag("classqa");mob.addCommandTag("stepsqa");mob.refreshPositionAndAngles(.5,s[1],s[0],180,0);w.spawnEntity(mob);}
+            return 1;}));
+        root.then(CommandManager.literal("stepscheck").executes(c->{
+            var w=c.getSource().getPlayerOrThrow().getServerWorld();
+            var mobs=w.getEntitiesByClass(net.minecraft.entity.mob.HuskEntity.class,new Box(X0,FLOOR,Z0,X1,FLOOR+12,Z1),v->v.getCommandTags().contains("stepsqa"));
+            var hurt=new java.util.ArrayList<String>();for(var m:mobs)if(m.getHealth()<m.getMaxHealth())hurt.add("y"+(int)Math.round(m.getY()-FLOOR-1));
+            ok(mobs.size()==3&&hurt.size()==3,"fissureClimbsStepsAndDropsDown","targets="+mobs.size(),"hurtOnLevels="+hurt);
+            mobs.forEach(net.minecraft.entity.Entity::discard);
+            // (The grass that lay under the stone of the staircase may have died meanwhile, as grass does: the floor is put back as it was.)
+            for(int x=-1;x<=1;x++)for(int z=3;z<=8;z++){for(int y=1;y<=3;y++)w.setBlockState(new BlockPos(x,FLOOR+y,z),Blocks.AIR.getDefaultState(),2);w.setBlockState(new BlockPos(x,FLOOR,z),Blocks.GRASS_BLOCK.getDefaultState(),2);}
+            return 1;}));
         // Uma flecha de esqueleto em quem conjura, para a rajada que desvia.
         root.then(CommandManager.literal("arrow").executes(c->{
             var p=c.getSource().getPlayerOrThrow();var w=p.getServerWorld();

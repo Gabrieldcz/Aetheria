@@ -44,8 +44,13 @@ public final class SkillService {
                     builder -> builder.persistent(com.mojang.serialization.Codec.INT).copyOnDeath().initializer(()->0));
 
     public static CastResult cast(ServerPlayerEntity player, String skillId, long now) {
+        return cast(player, skillId, now, -1, true);
+    }
+
+    /** {@code lock}: the entity under the client's lock-on, or -1; {@code assist}: the light aim assist is wanted. */
+    public static CastResult cast(ServerPlayerEntity player, String skillId, long now, int lock, boolean assist) {
         var classAbility=com.aetheria.character.CharacterCatalog.ability(skillId);
-        if(classAbility!=null)return com.aetheria.character.ClassCombat.cast(player,classAbility,now);
+        if(classAbility!=null)return com.aetheria.character.ClassCombat.cast(player,classAbility,now,lock,assist);
         if(com.aetheria.character.CharacterService.get(player).chosen())return CastResult.NOT_LEARNED;
         Optional<SkillDefinition> maybeDefinition = Skills.byId(skillId);
         if (maybeDefinition.isEmpty()) {

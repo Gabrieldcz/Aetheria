@@ -677,7 +677,8 @@ public final class AetherCreatureEntity extends PathAwareEntity {
             }
             if(beats%4==1)pack(w,t);
             float hp=getHealth()/getMaxHealth(),thp=t.getHealth()/Math.max(1,t.getMaxHealth());
-            if(dodgeReady<=0&&!s.aquatic()&&random.nextFloat()<(s.elite()||role==Tactics.Role.POUNCER?.35F:role==Tactics.Role.CASTER?.3F:.15F)&&MobSense.dodge(AetherCreatureEntity.this,t)){dodgeReady=50;return;}
+            // One roll for each shot it sees coming (Tactics.dodgeChance), then a breather before it can sidestep again.
+            if(dodgeReady<=0&&!s.aquatic()&&MobSense.dodge(AetherCreatureEntity.this,t,s.elite()||role==Tactics.Role.POUNCER?.5:role==Tactics.Role.CASTER?.4:.25)){dodgeReady=50;return;}
             // ---- um muro conjurado no caminho: por cima, através ou em volta
             if(conjured(w,t.getPos(),s,role))return;
             // ---- presa que não pode ser alcançada: manter a distância, rondar por baixo ou deixá-la

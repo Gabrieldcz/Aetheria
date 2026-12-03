@@ -66,6 +66,20 @@ public final class Tactics {
         double t=Math.max(0,(rx*vx+ry*vy+rz*vz)/vv),dx=rx-vx*t,dy=ry-vy*t,dz=rz-vz*t;
         return new double[]{Math.sqrt(dx*dx+dy*dy+dz*dz),t};
     }
+    /** A player's shot faster than this (blocks a tick) is not seen coming; one nearer than this many ticks leaves no time to move. */
+    public static final double DODGE_SPEED=1.7;
+    public static final int DODGE_REACT=5;
+    /**
+     * The one rule for getting out of the way of a player's shot, whatever the shot is (a thrown rock, an arrow, a bolt
+     * of a spell): the chance that a mover of readiness {@code base} sidesteps a shot it has just noticed. Nothing is
+     * dodged that the mover is not facing, that flies too fast to read, or that is already upon it; the farther off
+     * the shot is noticed, the better the chance, up to {@code base} from thirteen ticks out. The roll is made once
+     * for each shot, never once a tick.
+     */
+    public static double dodgeChance(double base,double speed,double ticksToArrive,boolean facing){
+        if(!facing||speed>DODGE_SPEED||ticksToArrive<DODGE_REACT)return 0;
+        return Math.clamp(base,0,1)*Math.min(1,(ticksToArrive-DODGE_REACT+1)/9.0);
+    }
     /** Um tiro que vai passar a menos de {@code radius} em breve, mas não tão em breve que uma esquiva seja inútil. */
     public static boolean incoming(double[] approach,double radius){return approach[0]<radius&&approach[1]>=2&&approach[1]<=24;}
     /** Esquiva lateral unitária {x,z} cruzando um tiro que voa ao longo de (vx,vz), para o lado em que quem se move (deslocado rx,rz do atirador) já pende. */

@@ -65,18 +65,41 @@ public final class MobSense {
         return water?w.getFluidState(p).isIn(FluidTags.WATER):w.getBlockState(p).getCollisionShape(w,p).isEmpty()&&!w.getFluidState(p).isIn(FluidTags.LAVA);
     }
 
+    /** A spell's shot that lives only in the class code's own simulation (no entity): an id of its own, where it is, its velocity a tick. */
+    public record Flying(int id,Vec3d pos,Vec3d velocity){}
+    /** The simulated shots of players inside a box; the class code plugs itself in here at start-up. */
+    public static java.util.function.BiFunction<World,net.minecraft.util.math.Box,java.util.List<Flying>> shots=(w,box)->java.util.List.of();
+    /** Shots a mob has already made up its mind about (mob and shot packed into the key), with the tick the note may be dropped. */
+    private static final java.util.Map<Long,Long> JUDGED=new java.util.HashMap<>();
+    /** True the first time this mob looks at this shot: the roll for a shot is made once, not once a tick. */
+    private static boolean unjudged(MobEntity m,long shot){
+        long now=m.getWorld().getTime(),key=((long)m.getId()<<33)^shot;
+        if(JUDGED.size()>384)JUDGED.values().removeIf(until->until<now);
+        return JUDGED.putIfAbsent(key,now+80)==null;
+    }
+    /** The one roll a mob makes for a shot that is going to pass within {@code radius} of it. */
+    private static boolean evades(MobEntity m,long id,Vec3d at,Vec3d v,Vec3d c,double radius,double base){
+        double[] a=Tactics.closestApproach(at.x,at.y,at.z,v.x,v.y,v.z,c.x,c.y,c.z);
+        if(!Tactics.incoming(a,radius)||!unjudged(m,id))return false;
+        Vec3d to=at.subtract(m.getEyePos());
+        boolean facing=to.lengthSquared()<1e-4||m.getRotationVec(1).dotProduct(to.normalize())>-.2&&m.getWorld().raycast(new RaycastContext(m.getEyePos(),at,RaycastContext.ShapeType.COLLIDER,RaycastContext.FluidHandling.NONE,m)).getType()==HitResult.Type.MISS;
+        boolean moved=m.getRandom().nextDouble()<Tactics.dodgeChance(base,v.length(),a[1],facing)&&hop(m,Tactics.sidestep(v.x,v.z,c.x-at.x,c.z-at.z));
+        if(moved)QaCounters.bump("mob_dodged");
+        return moved;
+    }
     /**
-     * Esquiva-se para o lado de um tiro prestes a acertar, ou de um arco puxado e apontado para ele: true quando se moveu. Só contam tiros de
-     * jogadores (ou do próprio alvo), e só os dentro de uma caixa de dez blocos.
+     * Sidesteps a player's shot about to strike, or a bow drawn and held on it: true when it moved. Every kind of shot
+     * is weighed by the same rule ({@link Tactics#dodgeChance}): a thrown rock, an arrow or trident, and the bolts of
+     * spells that have no entity. {@code base} is the mob's readiness (its chance against a slow shot seen from afar).
+     * Only shots from players (or from its own target) count, and only those inside a ten-block box.
      */
-    public static boolean dodge(MobEntity m,LivingEntity target){
+    public static boolean dodge(MobEntity m,LivingEntity target,double base){
         Vec3d c=m.getBoundingBox().getCenter();
-        double radius=Math.max(.9,m.getWidth()*.7+.5);
-        for(var shot:m.getWorld().getEntitiesByClass(ProjectileEntity.class,m.getBoundingBox().expand(10),s->s.isAlive()&&(s.getOwner() instanceof PlayerEntity||s.getOwner()==target))){
-            Vec3d v=shot.getVelocity();
-            double[] a=Tactics.closestApproach(shot.getX(),shot.getY(),shot.getZ(),v.x,v.y,v.z,c.x,c.y,c.z);
-            if(Tactics.incoming(a,radius))return hop(m,Tactics.sidestep(v.x,v.z,c.x-shot.getX(),c.z-shot.getZ()));
-        }
+        double radius=Math.max(.9,m.getWidth()*.7+.5);var box=m.getBoundingBox().expand(10);
+        for(var shot:m.getWorld().getEntitiesByClass(ProjectileEntity.class,box,s->s.isAlive()&&(s.getOwner() instanceof PlayerEntity||s.getOwner()==target)))
+            if(evades(m,shot.getId(),shot.getBoundingBox().getCenter(),shot.getVelocity(),c,radius,base))return true;
+        for(var shot:shots.apply(m.getWorld(),box))
+            if(evades(m,(1L<<32)|(shot.id()&0xFFFFFFFFL),shot.pos(),shot.velocity(),c,radius,base))return true;
         if(target instanceof PlayerEntity p&&p.isUsingItem()&&(p.getActiveItem().getItem() instanceof net.minecraft.item.RangedWeaponItem||p.getActiveItem().getItem() instanceof net.minecraft.item.TridentItem)){
             Vec3d look=p.getRotationVec(1),to=c.subtract(p.getEyePos());
             if(to.lengthSquared()>4&&Tactics.aimedAt(look.dotProduct(to.normalize()),p.getItemUseTime()))return hop(m,Tactics.sidestep(look.x,look.z,to.x,to.z));

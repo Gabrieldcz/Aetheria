@@ -136,6 +136,7 @@ public final class AbilityEffects {
                 }
                 case AbilityFx.REACTION->ElementFx.reaction(p.from(),p.radius(),rgb,p.style(),k,now);
                 case AbilityFx.RIFT->ElementFx.rift(p.from(),p.to(),p.radius(),rgb,k,age,now,calm);
+                case AbilityFx.CRACKS->{if(p.style()==2)ElementFx.gather(anchor(p,delta),p.radius(),rgb,k,now);else ElementFx.cracks(p.from(),p.radius(),rgb,p.style(),age,life);}
                 default->{}
             }
         }
@@ -198,6 +199,7 @@ public final class AbilityEffects {
         g.ring(c,r,.07,rgb,.8F*a,48);g.ring(c,r*.8,.04,rgb,.6F*a,48);g.disc(c,r,rgb,.05F*a,.12F*a,24);
         for(int i=0;i<12;i++){double ang=-rot*.5+i*Math.PI/6;g.groundLine(c.add(Math.cos(ang)*r*.82,0,Math.sin(ang)*r*.82),c.add(Math.cos(ang)*r*.96,0,Math.sin(ang)*r*.96),.03,rgb,.7F*a);}
         switch(motif){
+            case 6->ElementFx.earthSigil(c,r,rgb,a,now);
             case 1->{for(int i=0;i<2;i++){double ang=now*(i==0?.03:.25);double len=r*(i==0?.45:.68);g.groundLine(c,c.add(Math.cos(ang)*len,0,Math.sin(ang)*len),i==0?.06:.035,0xFFFFFF,.85F*a);}g.ring(c,r*.12,.05,0xFFFFFF,.8F*a,16);}
             case 2->{Vec3d prev=null;for(int i=0;i<=48;i++){double ang=rot+i*Math.PI/24;double rr=r*(.55+.08*Math.sin(i*Math.PI/4+now*.3));Vec3d pt=c.add(Math.cos(ang)*rr,0,Math.sin(ang)*rr);if(prev!=null)g.groundLine(prev,pt,.035,rgb,.8F*a);prev=pt;}}
             case 3->{Vec3d prev=null;for(int i=0;i<=24;i++){double ang=rot*2+i*Math.PI/12;double rr=r*(i%2==0?.48:.66);Vec3d pt=c.add(Math.cos(ang)*rr,0,Math.sin(ang)*rr);if(prev!=null)g.groundLine(prev,pt,.035,0xFFFFFF,.75F*a);prev=pt;}}

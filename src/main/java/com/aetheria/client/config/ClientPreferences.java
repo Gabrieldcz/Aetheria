@@ -29,6 +29,10 @@ public final class ClientPreferences {
     public boolean cameraShake = true;
     /** Com a trava de mira ativa, um movimento lateral rápido do mouse passa a trava para o inimigo daquele lado. */
     public boolean lockOnFlick = true;
+    /** A thrown spell let go within four degrees of a foe goes to that foe (and leads it if it is walking). */
+    public boolean aimAssist = true;
+    /** A heavy blow of your own holds the picture still for a beat (see HitStop). */
+    public boolean hitStop = true;
     /** Quanto das folhas, esporos, brasas e névoa que flutuam nos biomas é desenhado: 0 nada, 1 tudo. */
     public float ambience = 1;
     /** A dica única no chat sobre o guia de teclas (Y) já foi mostrada. */

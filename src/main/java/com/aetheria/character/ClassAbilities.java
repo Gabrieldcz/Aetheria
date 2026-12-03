@@ -86,7 +86,7 @@ final class ClassAbilities {
             case "lullaby"->{double radius=ClassCombat.zoneRadius(p,a,6);field(p,a,p.getPos(),false,100,10,radius);int life=ClassCombat.augmented(p,a,AbilityMath.Augment.ZONE)?110:100;AbilityFx.aura(w,null,p.getPos(),radius,c,2,life);AbilityFx.sigil(w,null,p.getPos(),radius,c,2,life);}
             case "crescendo"->{double radius=cast.echo()?a.range():3;for(var e:ClassCombat.around(p,p.getPos().add(0,.6,0),ClassCombat.zoneRadius(p,a,radius)))ClassCombat.hit(p,e,a,cast.echo()?1:.6F);
                 AbilityFx.ring(w,p.getPos().add(0,.05,0),ClassCombat.zoneRadius(p,a,radius),c,14);AbilityFx.burst(w,p.getEyePos(),radius*.35,c);
-                if(!cast.echo()){var t=AbilityMath.followUpTicks(effect);ClassCombat.CASTS.add(new ClassCombat.Cast(p.getUuid(),ClassCombat.derived(a,effect,5,.8F),o,dir,now,t.get(0),w.getRegistryKey(),true));ClassCombat.CASTS.add(new ClassCombat.Cast(p.getUuid(),ClassCombat.derived(a,effect,7,1.2F),o,dir,now,t.get(1),w.getRegistryKey(),true));}}
+                if(!cast.echo()){var t=AbilityMath.followUpTicks(effect);ClassCombat.CASTS.add(new ClassCombat.Cast(p.getUuid(),ClassCombat.derived(a,effect,5,.8F),o,dir,now,t.get(0),w.getRegistryKey(),true,cast.lock(),cast.assist()));ClassCombat.CASTS.add(new ClassCombat.Cast(p.getUuid(),ClassCombat.derived(a,effect,7,1.2F),o,dir,now,t.get(1),w.getRegistryKey(),true,cast.lock(),cast.assist()));}}
             case "rewind"->{var past=HISTORY.get(p.getUuid());Snapshot back=past==null?null:past.stream().filter(s->s.world()==p.getWorld().getRegistryKey()).findFirst().orElse(null);Vec3d from=p.getPos();
                 if(back!=null&&back.pos().squaredDistanceTo(from)<64*64&&ClassCombat.teleport(p,back.pos())){AbilityFx.streak(w,from.add(0,1,0),back.pos().add(0,1,0),.5,c,false,14);AbilityFx.pillar(w,back.pos(),.8,c,0,14);AbilityFx.burst(w,from.add(0,1,0),1,c);
                     p.setHealth(Math.max(p.getHealth(),Math.min(back.health(),p.getHealth()+8)));arrive(p,a,1);}
@@ -103,7 +103,7 @@ final class ClassAbilities {
                 AbilityFx.aura(w,p,p.getPos(),1.1,c,1,t);AbilityFx.streak(w,p.getPos(),p.getPos().add(0,2.4,0),.4,c,false,10);}
             case "recast"->{var last=LAST.get(p.getUuid());
                 if(last!=null&&now-last.tick()<=200&&last.skill().owner().equals(a.owner())&&!last.skill().effect().equals("recast")){var again=last.skill();
-                    ClassCombat.CASTS.add(new ClassCombat.Cast(p.getUuid(),ClassCombat.derived(again,again.effect(),again.range(),.7F),o,dir,now,0,w.getRegistryKey(),false));AbilityFx.burst(w,p.getEyePos(),1.2,c);AbilityFx.sigil(w,p,p.getPos(),1.4,c,1,14);}
+                    ClassCombat.CASTS.add(new ClassCombat.Cast(p.getUuid(),ClassCombat.derived(again,again.effect(),again.range(),.7F),o,dir,now,0,w.getRegistryKey(),false,cast.lock(),cast.assist()));AbilityFx.burst(w,p.getEyePos(),1.2,c);AbilityFx.sigil(w,p,p.getPos(),1.4,c,1,14);}
                 else{var res=ResourcesAttachment.get(p);ResourcesAttachment.set(p,res.withMana(res.mana()+a.cost()*.5,ResourceService.maxMana(p)));p.sendMessage(net.minecraft.text.Text.translatable("message.aetheria.ability.no_echo"),true);}
                 if(ClassCombat.augmented(p,a,AbilityMath.Augment.BUFF))ClassCombat.absorb(p,4);}
             case "elixir"->{boolean bless=ClassCombat.augmented(p,a,AbilityMath.Augment.HEAL);float amount=Math.min(6,ClassCombat.power(p,a))*(bless?AbilityMath.HEAL_BONUS:1);
@@ -121,7 +121,7 @@ final class ClassAbilities {
                 for(int i=0;i<5;i++){double d=2.5+i*Math.max(1.5,(r-2.5)/4.6);Vec3d at=snap(p,p.getPos().add(h.multiply(d)));int delay=10+i*5;AbilityFx.telegraph(w,at,radius,c,delay,2);
                     later(p,delay,q->{var qw=q.getServerWorld();AbilityFx.pillar(qw,at,.25,c,2,8);AbilityFx.burst(qw,at.add(0,.4,0),radius*.8,c);for(var e:ClassCombat.around(q,at.add(0,.6,0),radius))ClassCombat.hit(q,e,a,1);com.aetheria.registry.ModSounds.play(qw,at,"arrow_hit",SoundCategory.PLAYERS,.8F,.7F);});}}
             case "whirl"->{double radius=Math.max(2.5,r);for(var e:ClassCombat.targets(p,p.getPos().add(0,1,0),radius))ClassCombat.hit(p,e,a,1);AbilityFx.slash(w,p,dir,radius,c,AbilityFx.SPIN,7);
-                if(!cast.echo())for(int after:AbilityMath.followUpTicks(effect))ClassCombat.CASTS.add(new ClassCombat.Cast(p.getUuid(),ClassCombat.derived(a,effect,a.range(),1),o,dir,now,after,w.getRegistryKey(),true));}
+                if(!cast.echo())for(int after:AbilityMath.followUpTicks(effect))ClassCombat.CASTS.add(new ClassCombat.Cast(p.getUuid(),ClassCombat.derived(a,effect,a.range(),1),o,dir,now,after,w.getRegistryKey(),true,cast.lock(),cast.assist()));}
             case "updraft"->{double radius=ClassCombat.zoneRadius(p,a,4);for(var e:ClassCombat.targets(p,p.getPos().add(0,.6,0),radius)){ClassCombat.hit(p,e,a,1);if(!ClassCombat.boss(e)){e.setVelocity(e.getVelocity().x*.3,.95,e.getVelocity().z*.3);e.velocityModified=true;}}
                 int t=ClassCombat.buffTicks(p,a,60);p.addStatusEffect(new StatusEffectInstance(StatusEffects.JUMP_BOOST,t,1));p.addStatusEffect(new StatusEffectInstance(StatusEffects.SLOW_FALLING,t,0));if(ClassCombat.augmented(p,a,AbilityMath.Augment.BUFF))ClassCombat.absorb(p,4);
                 AbilityFx.vortex(w,p.getPos(),radius,c,1,18);AbilityFx.ring(w,p.getPos().add(0,.05,0),radius,c,12);}

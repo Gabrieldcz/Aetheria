@@ -30,6 +30,7 @@ public final class ModNetworking {
         PayloadTypeRegistry.playS2C().register(BossMusicPayload.ID,BossMusicPayload.CODEC);
         PayloadTypeRegistry.playS2C().register(CombatEffectPayload.ID,CombatEffectPayload.CODEC);
         PayloadTypeRegistry.playS2C().register(CameraShakePayload.ID,CameraShakePayload.CODEC);
+        PayloadTypeRegistry.playS2C().register(HitStopPayload.ID,HitStopPayload.CODEC);
         PayloadTypeRegistry.playC2S().register(CharacterActionPayload.ID,CharacterActionPayload.CODEC);
         PayloadTypeRegistry.playS2C().register(CharacterSyncPayload.ID,CharacterSyncPayload.CODEC);
         PayloadTypeRegistry.playS2C().register(SkillCastVisualPayload.ID,SkillCastVisualPayload.CODEC);
@@ -86,7 +87,7 @@ public final class ModNetworking {
                     return;
                 }
                 long now = player.getServerWorld().getTime();
-                SkillService.CastResult result = SkillService.cast(player, payload.skillId(), now);
+                SkillService.CastResult result = SkillService.cast(player, payload.skillId(), now, payload.lock(), payload.assist());
                 if (result != SkillService.CastResult.OK) {
                     player.sendMessage(describe(result, payload.skillId()), true);
                 }

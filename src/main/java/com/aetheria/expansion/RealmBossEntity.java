@@ -51,7 +51,7 @@ public final class RealmBossEntity extends HostileEntity {
     private int transition,finalCasts,blinkTicks,blinkCooldown=120;
     private Vec3d blinkTo=Vec3d.ZERO;
     private final Set<String> stable=new HashSet<>();
-    private int airCastsLeft,groundTicks,tauntCooldown=60,mockCooldown;
+    private int airCastsLeft,groundTicks,tauntCooldown=60,mockCooldown,dodgeReady;
     private double orbitAngle,orbitDir=1,floorY;
     private Vec3d fallFrom=Vec3d.ZERO,fallTo=Vec3d.ZERO,riseFrom=Vec3d.ZERO;
     private final Map<String,Integer> lastLine=new HashMap<>();
@@ -304,6 +304,7 @@ public final class RealmBossEntity extends HostileEntity {
     private boolean cycle(ServerWorld w,PlayerEntity target){
         int f=flight();
         if(tauntCooldown>0)tauntCooldown--;
+        if(dodgeReady>0)dodgeReady--;
         if(taunt()!=0&&tauntTicks(0)>=tauntLength())dataTracker.set(TAUNT,0);
         if(f==LANDING||f==RISE||f==FALL){getNavigation().stop();return true;}
         if(f==AIR){
@@ -332,7 +333,11 @@ public final class RealmBossEntity extends HostileEntity {
         if(--groundThink>0)return true;
         groundThink=6;
         // Flechas e arcos puxados são lidos e esquivados; depois ele mantém distância de duelista, rondando em vez de ficar parado.
-        if(com.aetheria.util.MobSense.dodge(this,target))return true;
+        if(dodgeReady<=0&&com.aetheria.util.MobSense.dodge(this,target,.6)){
+            // The cue: shadow left hanging where he stood and a sharp note, so it is seen that he read the shot; then he cannot do it again for a while.
+            dodgeReady=70;w.spawnParticles(net.minecraft.particle.ParticleTypes.LARGE_SMOKE,getX(),getBodyY(.5),getZ(),14,.3,.6,.3,.01);
+            com.aetheria.registry.ModSounds.play(w,getPos(),"cave_omen",SoundCategory.HOSTILE,.7F,1.8F);return true;
+        }
         if(d>7){chase.chase(this,target,.85);}
         else if(d<2.6){Vec3d back=getPos().subtract(target.getPos()).multiply(1,0,1);if(back.lengthSquared()>1e-4){back=back.normalize().multiply(3);com.aetheria.util.MobSense.walkTo(this,getX()+back.x,getZ()+back.z,.9);}chase.reset();}
         else{

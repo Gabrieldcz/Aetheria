@@ -2974,5 +2974,8 @@
   "guide.aetheria.tip.waystones": "Cities: interact with Waystones to fast-travel between discovered cities and check the plaza Contract Board.",
   "guide.aetheria.tip.services": "Urban Services: rest at the Innkeeper (Well Rested), repair or infuse elemental gear (+1 to +3) at the Blacksmith, and surrender for bail with Shift+Right-Click on a guard.",
   "guide.aetheria.tip.dummy": "Training Yard: strike a city Training Dummy to measure damage, DPS, and safely practice elemental reactions.",
-  "guide.aetheria.tip.horn": "Dragons: blow the Horn of Calling to summon your allied dragon and match your class element for -15% breath cooldown."
+  "guide.aetheria.tip.horn": "Dragons: blow the Horn of Calling to summon your allied dragon and match your class element for -15% breath cooldown.",
+  "options.aetheria.aim_assist": "Aim assist",
+  "options.aetheria.hit_stop": "Hit pause",
+  "message.aetheria.earthquake.airborne": "The tremor passed under those in the air"
 }

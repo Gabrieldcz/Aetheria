@@ -64,6 +64,70 @@ public final class ElementalSmokeTest {
             at(990,()->{Aetheria.LOGGER.info("[ElementalQA] clientScenarioFinished ticks={}",tick);stopping=true;cmd("stop");});
             end=1030;steps.sort(java.util.Comparator.comparingInt(Step::tick));return;
         }
+        // The aim measurement alone (AETHERIA_QA_ONLY=aim, modes in AETHERIA_QA_AIM): the server runs every shot and stops itself.
+        if("aim".equals(System.getenv("AETHERIA_QA_ONLY"))){
+            String modes=System.getenv("AETHERIA_QA_AIM")==null?"free":System.getenv("AETHERIA_QA_AIM");
+            at(40,()->{cmd("gamemode creative");cmd("gamerule doDaylightCycle false");cmd("gamerule doMobSpawning false");cmd("gamerule sendCommandFeedback false");cmd("time set noon");cmd("weather clear");cmd("forceload add -32 -32 32 48");c.options.setPerspective(net.minecraft.client.option.Perspective.FIRST_PERSON);});
+            at(100,()->cmd("elementalqa arena"));
+            at(140,()->cmd("classqa geomancer"));
+            at(170,()->{stopping=true;cmd("elementalqa aimtest geomancer_initiate "+modes+" stop");});
+            for(int i=0;i<6;i++){int n=i;at(196+i*4,()->shot("aim-first-shot-"+n+".png"));}
+            for(int i=1;i<=12;i++){int n=i;at(170+i*400,()->shot("aim-run-"+n+".png"));}
+            end=40000;steps.sort(java.util.Comparator.comparingInt(Step::tick));return;
+        }
+        // The Geomancer's rock alone (AETHERIA_QA_ONLY=rip), frame by frame: torn out of real ground (third and first person),
+        // copied from a floor that may not be opened, and taking shape in the hand with no ground in reach.
+        if("rip".equals(System.getenv("AETHERIA_QA_ONLY"))){
+            var back=net.minecraft.client.option.Perspective.THIRD_PERSON_BACK;var first=net.minecraft.client.option.Perspective.FIRST_PERSON;
+            int[] frames={1,2,3,4,5,6,7,8,9,10,12,14,17,20,24,30};
+            at(40,()->{cmd("gamemode creative");cmd("gamerule doDaylightCycle false");cmd("gamerule doMobSpawning false");cmd("gamerule sendCommandFeedback false");cmd("time set noon");cmd("weather clear");cmd("forceload add -32 -32 32 48");});
+            at(100,()->cmd("elementalqa arena"));
+            at(140,()->{cmd("classqa geomancer");cmd("kill @e[tag=classqa]");});
+            at(160,()->cmd("elementalqa snapshot"));
+            // real ground, seen from behind: a weak target seven blocks off, a little under the crosshair
+            at(200,()->{c.options.setPerspective(back);cmd("summon minecraft:husk 0.5 110 7.5 {NoAI:1b,Silent:1b,Tags:[\"classqa\"]}");cmd("tp @s 0.5 110 0.5 0 6");cmd("classqa ready");});
+            at(230,()->cast("geomancer_initiate"));at(236,()->cmd("elementalqa rockcheck"));
+            for(int f:frames)at(230+f,()->shot(String.format("rip-real-%02d.png",f)));
+            // the same in first person, looking down at the ground ahead
+            at(300,()->{c.options.setPerspective(first);cmd("kill @e[tag=classqa]");cmd("tp @s 0.5 110 0.5 0 34");cmd("classqa ready");});
+            at(330,()->cast("geomancer_initiate"));
+            for(int f:frames)at(330+f,()->shot(String.format("rip-first-%02d.png",f)));
+            // and looking level, as in a fight: the held rock must leave the crosshair clear
+            at(400,()->{cmd("summon minecraft:husk 0.5 110 12.5 {NoAI:1b,Silent:1b,Tags:[\"classqa\"]}");cmd("tp @s 0.5 110 0.5 0 2");cmd("classqa ready");});
+            at(430,()->cast("geomancer_initiate"));
+            for(int f:frames)at(430+f,()->shot(String.format("rip-level-%02d.png",f)));
+            // every hole has closed again
+            at(680,()->{cmd("kill @e[tag=classqa]");cmd("elementalqa intact rip");});
+            // a floor somebody built: nothing is taken, the pit is only drawn
+            at(700,()->{c.options.setPerspective(back);cmd("elementalqa planks");cmd("tp @s 0.5 110 0.5 0 6");cmd("classqa ready");});
+            at(730,()->cast("geomancer_initiate"));at(735,()->cmd("elementalqa plankcheck"));
+            for(int f:frames)at(730+f,()->shot(String.format("rip-copy-%02d.png",f)));
+            at(770,()->{c.options.setPerspective(first);cmd("tp @s 0.5 110 0.5 0 34");});
+            at(780,()->shot("rip-copy-pit-first.png"));
+            // no ground in reach: the rock takes shape in the hand
+            at(800,()->{c.options.setPerspective(back);cmd("elementalqa grass");c.player.getAbilities().flying=true;c.player.sendAbilitiesUpdate();cmd("tp @s 0.5 122 0.5 0 6");cmd("classqa ready");});
+            at(830,()->cast("geomancer_initiate"));
+            for(int f:frames)at(830+f,()->shot(String.format("rip-air-%02d.png",f)));
+            at(880,()->{cmd("elementalqa counter rock_torn 3");cmd("elementalqa counter rock_copied 1");cmd("elementalqa counter rock_gathered 1");cmd("elementalqa counters");});
+            // the fissure up a step, up two more at once and down a drop of three
+            at(900,()->{c.player.getAbilities().flying=false;c.player.sendAbilitiesUpdate();cmd("kill @e[tag=classqa]");cmd("tp @s 0.5 110 0.5 0 0");cmd("elementalqa steps");cmd("classqa ready");});
+            at(940,()->cast("geomancer_1_0"));
+            for(int f:new int[]{8,14,20})at(940+f,()->shot(String.format("fissure-steps-%02d.png",f)));
+            at(990,()->cmd("elementalqa stepscheck"));
+            // the prison: the cage comes up where the foe has got to inside the ring, and on the mark when it got clear
+            at(1000,()->{cmd("kill @e[tag=classqa]");cmd("summon minecraft:husk 0.5 110 6.5 {NoAI:1b,Silent:1b,Tags:[\"classqa\",\"prisonqa\"]}");cmd("tp @s 0.5 110 0.5 0 5");cmd("classqa ready");});
+            at(1030,()->cast("geomancer_2_0"));
+            at(1030+com.aetheria.util.AbilityMath.windupTicks("rockprison")+4,()->cmd("tp @e[tag=prisonqa] 2.0 110 6.5"));
+            at(1030+com.aetheria.util.AbilityMath.windupTicks("rockprison")+22,()->{shot("prison-followed.png");cmd("elementalqa counter prison_followed 1");});
+            // (the prison has sixteen seconds of recharge: the second one waits for it)
+            at(1400,()->{cmd("kill @e[tag=classqa]");cmd("summon minecraft:husk 0.5 110 6.5 {NoAI:1b,Silent:1b,Tags:[\"classqa\",\"prisonqa\"]}");cmd("tp @s 0.5 110 0.5 0 5");cmd("classqa ready");});
+            at(1430,()->cast("geomancer_2_0"));
+            at(1430+com.aetheria.util.AbilityMath.windupTicks("rockprison")+4,()->cmd("tp @e[tag=prisonqa] 5.5 110 6.5"));
+            at(1430+com.aetheria.util.AbilityMath.windupTicks("rockprison")+22,()->{shot("prison-escaped.png");cmd("elementalqa counter prison_on_mark 1");cmd("elementalqa counters");});
+            at(1620,()->{cmd("kill @e[tag=classqa]");cmd("elementalqa intact earth");});
+            at(1640,()->{Aetheria.LOGGER.info("[ElementalQA] clientScenarioFinished ticks={}",tick);stopping=true;cmd("stop");});
+            end=1680;steps.sort(java.util.Comparator.comparingInt(Step::tick));return;
+        }
         int t=40;
         at(t,()->{cmd("gamemode creative");cmd("gamerule doDaylightCycle false");cmd("gamerule doMobSpawning false");cmd("gamerule sendCommandFeedback false");cmd("gamerule keepInventory true");cmd("time set noon");cmd("weather clear");cmd("forceload add -32 -32 32 48");c.options.setPerspective(net.minecraft.client.option.Perspective.THIRD_PERSON_BACK);});
         at(t+=60,()->cmd("elementalqa arena"));

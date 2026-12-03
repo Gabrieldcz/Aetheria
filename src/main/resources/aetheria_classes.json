@@ -12079,7 +12079,7 @@
           "range": 22,
           "branch": -1,
           "icon": "minecraft:cobblestone",
-          "description": "Arranca um bloco real do chão à sua frente, ergue-o junto à mão e o arremessa com peso de verdade. Deixa o alvo Trincado e atordoado e estilhaça em 1,9 m. Contra o seu próprio Muro de Terra, despedaça o muro em uma barragem de pedregulhos.",
+          "description": "Arranca um bloco real do chão perto de você, ergue-o até a mão e o arremessa no ponto exato da mira no instante em que você solta: mover a mira enquanto a rocha sobe muda o tiro. Deixa o alvo Trincado e muito lento por 1,5 s e estilhaça em 1,9 m. Sem chão por perto, a rocha se forma na sua mão. Contra o seu próprio Muro de Terra, despedaça o muro em uma barragem de pedregulhos.",
           "mana": true
         },
         {
@@ -12121,7 +12121,7 @@
           "range": 12,
           "branch": 1,
           "icon": "minecraft:pointed_dripstone",
-          "description": "Uma linha de rachaduras e estalagmites rasga o chão por até 12 m, arremessa os atingidos para cima e os deixa Trincados e lentos.",
+          "description": "Uma linha de rachaduras e estalagmites rasga o chão por até 12 m, sobe degraus de até 2 blocos e desce desníveis de até 3, arremessa os atingidos para cima e os deixa Trincados e lentos. Uma parede a interrompe.",
           "mana": true
         },
         {
@@ -12149,7 +12149,7 @@
           "range": 14,
           "branch": 2,
           "icon": "minecraft:iron_bars",
-          "description": "Pilares fecham o terreno ao redor do alvo (lentidão forte) e, 0,6 s depois, uma jaula de pedra sobe e esmaga quem está dentro. A jaula dura 5 s.",
+          "description": "Pilares fecham o terreno ao redor do alvo (lentidão forte) e um círculo marca a área. 0,6 s depois, a jaula de pedra sobe onde o alvo estiver dentro do círculo e esmaga quem está junto; quem saiu do círculo escapou. A jaula dura 5 s.",
           "mana": true
         },
         {
@@ -12163,7 +12163,7 @@
           "range": 9,
           "branch": 2,
           "icon": "minecraft:anvil",
-          "description": "Golpeia o solo: três ondas sísmicas sucessivas em até 9 m, cada uma mais forte, derrubam e arremessam os inimigos. Alvos Trincados sofrem Desmoronamento.",
+          "description": "Golpeia o solo: três ondas sísmicas sucessivas em até 9 m, cada uma mais forte, derrubam e arremessam os inimigos. O tremor corre pelo chão: quem está no ar (voando ou no alto de um salto) não é atingido. Alvos Trincados sofrem Desmoronamento.",
           "mana": true
         }
       ],
@@ -12418,7 +12418,7 @@
           "kind": "skill",
           "skill": "geomancer_1_0",
           "name": "Fissura Sísmica",
-          "description": "Uma linha de rachaduras e estalagmites rasga o chão por até 12 m, arremessa os atingidos para cima e os deixa Trincados e lentos.",
+          "description": "Uma linha de rachaduras e estalagmites rasga o chão por até 12 m, sobe degraus de até 2 blocos e desce desníveis de até 3, arremessa os atingidos para cima e os deixa Trincados e lentos. Uma parede a interrompe.",
           "value": 0.1,
           "excludes": []
         },
@@ -12638,7 +12638,7 @@
           "kind": "skill",
           "skill": "geomancer_2_0",
           "name": "Prisão de Rocha",
-          "description": "Pilares fecham o terreno ao redor do alvo (lentidão forte) e, 0,6 s depois, uma jaula de pedra sobe e esmaga quem está dentro. A jaula dura 5 s.",
+          "description": "Pilares fecham o terreno ao redor do alvo (lentidão forte) e um círculo marca a área. 0,6 s depois, a jaula de pedra sobe onde o alvo estiver dentro do círculo e esmaga quem está junto; quem saiu do círculo escapou. A jaula dura 5 s.",
           "value": 0.1,
           "excludes": []
         },
@@ -12728,7 +12728,7 @@
           "kind": "skill",
           "skill": "geomancer_2_1",
           "name": "Terremoto",
-          "description": "Golpeia o solo: três ondas sísmicas sucessivas em até 9 m, cada uma mais forte, derrubam e arremessam os inimigos. Alvos Trincados sofrem Desmoronamento.",
+          "description": "Golpeia o solo: três ondas sísmicas sucessivas em até 9 m, cada uma mais forte, derrubam e arremessam os inimigos. O tremor corre pelo chão: quem está no ar (voando ou no alto de um salto) não é atingido. Alvos Trincados sofrem Desmoronamento.",
           "value": 0.1,
           "excludes": []
         },

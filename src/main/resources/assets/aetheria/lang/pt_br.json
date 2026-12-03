@@ -2974,5 +2974,8 @@
   "guide.aetheria.tip.waystones": "Cidades: toque nos Marcos de Viagem para viagem rápida entre cidades descobertas e consulte o Quadro de Contratos na praça.",
   "guide.aetheria.tip.services": "Serviços Urbanos: descanse com o Estalajadeiro (Bem Descansado), repare ou infunda equipamentos elementais (+1 a +3) no Ferreiro e pague fiança com Shift+Botão Direito no guarda.",
   "guide.aetheria.tip.dummy": "Pátio de Treino: golpeie o Boneco de Treino da cidade para medir dano, DPS e testar reações elementais sem perigo.",
-  "guide.aetheria.tip.horn": "Dragões: use o Berrante de Vínculo para chamar seu dragão aliado e combine sua classe ao elemento dele para -15% de recarga no sopro."
+  "guide.aetheria.tip.horn": "Dragões: use o Berrante de Vínculo para chamar seu dragão aliado e combine sua classe ao elemento dele para -15% de recarga no sopro.",
+  "options.aetheria.aim_assist": "Assistência de mira",
+  "options.aetheria.hit_stop": "Pausa de impacto",
+  "message.aetheria.earthquake.airborne": "O tremor passou por baixo de quem está no ar"
 }

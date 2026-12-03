@@ -17,6 +17,8 @@ public final class AbilityFx {
      * de uma reação elemental, um rasgo no ar e uma mensagem que só muda a cor de um efeito ativo.
      */
     public static final int FISSURE=13,WAVE=14,ARC=15,TORNADO=16,JET=17,REACTION=18,RIFT=19,RECOLOR=20;
+    /** The ground giving way where a block is torn out of it (styles in {@link #cracks}) and fragments drawn in to a point. */
+    public static final int CRACKS=21;
     /** Estilos de ARC: um chicote de água, um corte de vento (delay 0-2 abre o leque), um corte que abre o vazio. */
     public static final int ARC_WATER=0,ARC_WIND=1,ARC_VOID=2;
     /** Estilos de SLASH. */
@@ -54,6 +56,14 @@ public final class AbilityFx {
     public static void jet(ServerWorld w,Entity caster,double range,int color,int style,int duration){send(w,JET,0,caster.getId(),caster.getEyePos(),caster.getEyePos().add(caster.getRotationVector()),range,color,style,0,duration);}
     /** {@code kind}: um ordinal de ComboRules.Kind, ou um dos ElementalAbilities.FX_* para uma explosão elemental simples. */
     public static void reaction(ServerWorld w,Vec3d at,double r,int color,int kind){send(w,REACTION,0,-1,at,at,r,color,kind,0,14);}
+    /**
+     * Cracks running out over the ground from the top of a block that is being torn out. Style 0: round a real hole,
+     * they flare and cool. Style 1: where no block is taken, the same round a dark pit that is only drawn and stays as
+     * long as a real hole would.
+     */
+    public static void cracks(ServerWorld w,Vec3d top,double r,int color,int style,int duration){send(w,CRACKS,0,-1,top,top,r,color,style,0,duration);}
+    /** Fragments drawn in to {@code follow} from {@code r} blocks all round it: a rock taking shape where there is no ground to tear it from. */
+    public static void gather(ServerWorld w,Entity follow,Vec3d at,double r,int color,int duration){send(w,CRACKS,0,follow==null?-1:follow.getId(),at,at,r,color,2,0,duration);}
     public static void rift(ServerWorld w,Vec3d from,Vec3d to,double width,int color,int duration){send(w,RIFT,0,-1,from,to,width,color,0,0,duration);}
     /** Tremor de câmera para todos perto de um impacto pesado, diminuindo com a distância; a configuração do próprio cliente pode desligá-lo. */
     public static void shake(ServerWorld w,Vec3d at,double reach,int ticks,float strength){

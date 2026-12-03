@@ -181,6 +181,12 @@ public final class ElementalTerrainService {
     }
 
     // ---------------------------------------------------------------- plucking
+    /** Whether the block at {@code pos} may really be taken out of the ground by this player. */
+    public static boolean pluckable(ServerPlayerEntity p,BlockPos pos){
+        var w=p.getServerWorld();var state=w.getBlockState(pos);
+        return enabled(w)&&earthen(state)&&!untouchable(w,pos,state)&&state.isFullCube(w,pos)&&!tracked(w,pos)&&w.getWorldBorder().contains(pos)
+            &&p.canModifyBlocks()&&p.canModifyAt(w,pos)&&!protectedArea(w,pos);
+    }
     /** O torrão que o Geomante segura: o estado do bloco, e se ele foi de fato tirado do chão. */
     public record Plucked(BlockState state,boolean removed){}
     /**
@@ -190,8 +196,7 @@ public final class ElementalTerrainService {
      */
     public static Plucked pluck(ServerPlayerEntity p,BlockPos pos){
         var w=p.getServerWorld();var state=w.getBlockState(pos);
-        if(!enabled(w)||!earthen(state)||untouchable(w,pos,state)||!state.isFullCube(w,pos)||tracked(w,pos)||!w.getWorldBorder().contains(pos)
-            ||!p.canModifyBlocks()||!p.canModifyAt(w,pos)||protectedArea(w,pos))return new Plucked(display(w,pos),false);
+        if(!pluckable(p,pos))return new Plucked(display(w,pos),false);
         boolean restore=w.getGameRules().getBoolean(RESTORE);long now=w.getTime();
         // Uma flor ou camada de neve sobre o torrão vai junto com ele e volta junto, em vez de saltar como item.
         var above=pos.up();var top=w.getBlockState(above);
@@ -201,7 +206,6 @@ public final class ElementalTerrainService {
         }
         w.setBlockState(pos,Blocks.AIR.getDefaultState(),FLAGS);
         if(restore)put(new Temp(w.getRegistryKey(),pos.toImmutable(),state,Blocks.AIR.getDefaultState(),p.getUuid(),0,Kind.HOLE,now,now+PLUCK_TICKS,0),w);
-        w.spawnParticles(new BlockStateParticleEffect(ParticleTypes.BLOCK,state),pos.getX()+.5,pos.getY()+1,pos.getZ()+.5,14,.3,.2,.3,.08);
         return new Plucked(state,true);
     }
 

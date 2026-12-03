@@ -140,6 +140,16 @@ class TacticsTest {
         double[] s=sidestep(0,1,.3,10);assertEquals(0,s[1],1e-9);assertEquals(1,Math.abs(s[0]),1e-9);assertTrue(s[0]>0);
         assertTrue(aimedAt(.99,12));assertFalse(aimedAt(.99,3));assertFalse(aimedAt(.8,20));
     }
+    @Test void everyPlayerShotIsDodgedByTheSameRule(){
+        // Not seen, too fast to read, or already upon it: never dodged, however ready the mover is.
+        assertEquals(0,dodgeChance(1,1.5,12,false),1e-12);assertEquals(0,dodgeChance(1,DODGE_SPEED+.01,12,true),1e-12);assertEquals(0,dodgeChance(1,1.5,DODGE_REACT-1,true),1e-12);
+        // The farther off it is noticed, the better the chance, up to the mover's own readiness.
+        double near=dodgeChance(.5,1.5,5,true),mid=dodgeChance(.5,1.5,9,true),far=dodgeChance(.5,1.5,13,true);
+        assertTrue(near>0&&near<mid&&mid<far,near+" "+mid+" "+far);assertEquals(.5,far,1e-12);assertEquals(.5,dodgeChance(.5,1.5,24,true),1e-12);
+        // The Geomancer's rock is weighed like an arrow of the same speed: the kind of shot is not part of the rule.
+        assertEquals(dodgeChance(.25,AimMath.ROCK_SPEED,8,true),dodgeChance(.25,1.5,8,true),1e-12);
+        assertEquals(1,dodgeChance(7,1,20,true),1e-12);
+    }
     @Test void stuckNeedsRepeatedSamplesWithoutProgress(){
         var s=new Stuck();assertFalse(s.sample(0,0,true,3));assertFalse(s.sample(.1,0,true,3));assertFalse(s.sample(.1,.1,true,3));assertTrue(s.sample(.2,.1,true,3));
         assertFalse(s.sample(3,0,true,3)); // se moveu: contador zerado

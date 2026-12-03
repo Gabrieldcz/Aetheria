@@ -39,10 +39,20 @@ final class ElementFx {
             RenderLayer.MultiPhaseParameters.builder().program(RenderPhase.EYES_PROGRAM).texture(new RenderPhase.Texture(Identifier.of("aetheria","textures/effect/"+name+".png"),true,false))
                 .transparency(RenderPhase.LIGHTNING_TRANSPARENCY).cull(RenderPhase.DISABLE_CULLING).writeMaskState(RenderPhase.COLOR_MASK).build(false));
     }
+    /**
+     * A layer for dark marks on the ground (a scar, a pit): the texture's own colour and alpha, blended the ordinary way.
+     * The glowing layers above only ever add light, so they cannot darken anything.
+     */
+    private static RenderLayer shade(String name){
+        return RenderLayer.of("aetheria_shade_"+name,VertexFormats.POSITION_COLOR_TEXTURE_OVERLAY_LIGHT_NORMAL,VertexFormat.DrawMode.QUADS,1536,false,true,
+            RenderLayer.MultiPhaseParameters.builder().program(RenderPhase.ENTITY_TRANSLUCENT_EMISSIVE_PROGRAM).texture(new RenderPhase.Texture(Identifier.of("aetheria","textures/effect/"+name+".png"),true,false))
+                .transparency(RenderPhase.TRANSLUCENT_TRANSPARENCY).cull(RenderPhase.DISABLE_CULLING).writeMaskState(RenderPhase.COLOR_MASK).overlay(RenderPhase.ENABLE_OVERLAY_COLOR).build(false));
+    }
+    static final RenderLayer SCAR=shade("earth_scar"),PIT=shade("earth_pit"),RIP=layer("earth_rip");
     static final RenderLayer WAVE=layer("water_wave"),RIPPLE=layer("water_ripple"),FOAM=layer("foam"),FLAME=layer("flame"),EMBER=layer("ember"),CRACK=layer("earth_crack"),
         RUNE=layer("earth_rune"),SHARD=layer("rock_shard"),BLADE=layer("wind_blade"),SPIRAL=layer("wind_spiral"),IMPACT=layer("impact_ring"),FLASH=layer("reaction_flash"),
         RIFT=layer("void_rift"),ICE=layer("ice_crystal"),STEAM=layer("steam"),GLOW=layer("glow"),STREAK=layer("streak");
-    private static final RenderLayer[] ALL={WAVE,RIPPLE,FOAM,FLAME,EMBER,CRACK,RUNE,SHARD,BLADE,SPIRAL,IMPACT,FLASH,RIFT,ICE,STEAM,GLOW,STREAK};
+    private static final RenderLayer[] ALL={SCAR,PIT,RIP,WAVE,RIPPLE,FOAM,FLAME,EMBER,CRACK,RUNE,SHARD,BLADE,SPIRAL,IMPACT,FLASH,RIFT,ICE,STEAM,GLOW,STREAK};
     private static final VertexConsumerProvider.Immediate BUFFERS;
     static{
         var map=new LinkedHashMap<RenderLayer,BufferAllocator>();
@@ -133,6 +143,33 @@ final class ElementFx {
             billboard(SHARD,head.add(0,.45,0),width*1.25,now*.5,argb(.9F,core(rgb)));
             billboard(GLOW,head.add(0,.3,0),width*1.6,0,argb(.5F,rgb));
         }
+    }
+    /**
+     * The ground giving way round a block torn out of it. The cracks run out from the rim of the hole in three ticks,
+     * glow hot and cool to a dark scar. Style 1 is for ground that may not be opened: the hole itself is drawn too, as
+     * a dark pit the rock rises through, and stays until {@code life} is up.
+     */
+    static void cracks(Vec3d top,double r,int rgb,int style,double age,double life){
+        float open=ease((float)Math.clamp(age/3,0,1)),hot=(float)Math.clamp(1-age/16,0,1),stay=(float)Math.clamp((life-age)/14,0,1);
+        // Every hole is turned its own way, so two rips side by side are not the same picture.
+        double turn=(Math.floor(top.x)*12.9898+Math.floor(top.z)*78.233)%6.2831853,half=r*(.5+.5*open);
+        if(style==1)decal(PIT,top,.012,.66*open,turn,white(stay*.95F));
+        decal(SCAR,top,.02,half,turn,white(stay*.8F));
+        decal(RIP,top,.03,half,turn,argb(hot*hot,rgb));
+        decal(GLOW,top,.035,r*.55,0,argb(hot*hot*.3F,rgb));
+    }
+    /** Fragments drawn in to a point from all round it: a rock taking shape where there is no ground to tear it from. */
+    static void gather(Vec3d at,double r,int rgb,float k,double now){
+        float e=ease(k);int core=core(rgb);Vec3d mid=at.add(0,.4,0);
+        for(int i=0;i<12;i++){
+            double yaw=i*2.399963,pitch=Math.sin(i*1.7)*.9,d=r*(1-e)*(.55+.45*((i*37)%10)/10.0)+.12;
+            billboard(SHARD,mid.add(Math.cos(yaw)*Math.cos(pitch)*d,Math.sin(pitch)*d,Math.sin(yaw)*Math.cos(pitch)*d),.14+.07*(i%3),now*.3+i,argb(.85F*(1-k*.4F),i%2==0?rgb:core));
+        }
+        billboard(GLOW,mid,.45+.35*e,0,argb(.4F*(1-k),rgb));
+    }
+    /** The Geomancer's circle: the twelve-sided rune of earth, turning slowly against the outer ring. */
+    static void earthSigil(Vec3d c,double r,int rgb,float a,double now){
+        decal(RUNE,c,.02,r*.84,-now*.012,argb(a*.95F,rgb));decal(GLOW,c,.015,r*.8,0,argb(a*.22F,rgb));
     }
     /** Uma parede de água rolando conforme sua velocidade (estilo 0) ou a crista em que um surfista anda (estilo 1). */
     static void wave(Vec3d centre,Vec3d velocity,double half,int rgb,int style,double age,float k,double now,double life){

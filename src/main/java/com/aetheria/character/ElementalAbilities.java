@@ -8,6 +8,7 @@ import com.aetheria.resources.ResourcesAttachment;
 import com.aetheria.skills.SkillDataAttachment;
 import com.aetheria.skills.SkillEffects;
 import com.aetheria.util.AbilityMath;
+import com.aetheria.util.AimMath;
 import com.aetheria.util.ComboRules;
 import com.aetheria.util.ComboRules.State;
 import com.aetheria.util.HazardZones;
@@ -148,9 +149,8 @@ final class ElementalAbilities {
     static void begin(ServerPlayerEntity p,CharacterCatalog.Ability a,int delay){
         if(!a.effect().equals("rockthrow"))return;
         dropHeld(p);
-        var rock=tear(p,a,1F,1F,false);
-        if(rock!=null){rock.hold(delay+3);HELD.put(p.getUuid(),rock.getId());}
-        sound(p.getServerWorld(),p.getPos(),.9F,1,"rock_rip","earth_quake");
+        var rock=tear(p,a,1F,1F,delay+3);
+        if(rock!=null)HELD.put(p.getUuid(),rock.getId());
     }
     private static void dropHeld(ServerPlayerEntity p){Integer id=HELD.remove(p.getUuid());if(id!=null&&p.getServerWorld().getEntityById(id) instanceof EarthBoulderEntity old)old.shatter(null);}
     private static EarthBoulderEntity rock(ServerPlayerEntity p,CharacterCatalog.Ability a,Vec3d at,BlockState state,float size,float power,boolean shard){
@@ -159,19 +159,53 @@ final class ElementalAbilities {
         return p.getServerWorld().spawnEntity(e)?e:null;
     }
     /**
-     * Arranca um torrão do chão logo à frente dos pés de quem conjura e o devolve como uma rocha caída onde estava. O
-     * bloco sob quem conjura nunca é removido (ninguém cai no próprio buraco) e nada em terreno protegido
-     * também: lá a rocha é uma cópia do piso.
+     * Where the Geomancer looks for ground to tear (blocks, radians; a negative turn is to the right): ahead and to the
+     * right first, under the hand that will hold the rock, so that it comes straight up into the hand and does not cross
+     * the middle of the view; then straight ahead, the left, and farther out.
      */
-    private static EarthBoulderEntity tear(ServerPlayerEntity p,CharacterCatalog.Ability a,float size,float power,boolean shard){
-        var w=p.getServerWorld();Vec3d f=flat(p.getRotationVector());
-        BlockPos under=floor(w,p.getBlockX(),p.getBlockY(),p.getBlockZ(),0,3);
-        BlockPos ahead=floor(w,(int)Math.floor(p.getX()+f.x*1.4),p.getBlockY(),(int)Math.floor(p.getZ()+f.z*1.4),1,2);
-        BlockState state;Vec3d at;
-        if(ahead!=null&&!ahead.equals(under)){state=ElementalTerrainService.pluck(p,ahead).state();at=Vec3d.ofCenter(ahead).add(0,.4,0);}
-        else if(under!=null){state=ElementalTerrainService.display(w,under);at=Vec3d.ofCenter(under).add(f.multiply(.9)).add(0,.9,0);}
-        else{state=ElementalTerrainService.material(w,p.getBlockPos().down());at=p.getPos().add(f.multiply(.9));}
-        return rock(p,a,at,state,size,power,shard);
+    private static final double[][] SOURCES={{1.45,-.6},{1.4,0},{1.45,.6},{2.2,-.35},{1.4,-1.3},{2.2,.35},{1.4,1.3},{1.5,-2.2},{1.5,2.2}};
+    /**
+     * The floor block the rock comes out of: the first one near the Geomancer that may really be taken, else the first
+     * one there is (its copy will rise out of it); never the block the Geomancer stands on. Null with no ground in reach.
+     */
+    private static BlockPos source(ServerPlayerEntity p){
+        var w=p.getServerWorld();Vec3d f=flat(p.getRotationVector());BlockPos feet=floor(w,p.getBlockX(),p.getBlockY(),p.getBlockZ(),0,3),copy=null;
+        for(double[] c:SOURCES){
+            Vec3d d=f.rotateY((float)c[1]).multiply(c[0]);
+            BlockPos at=floor(w,(int)Math.floor(p.getX()+d.x),p.getBlockY(),(int)Math.floor(p.getZ()+d.z),1,2);
+            if(at==null||at.equals(feet))continue;
+            if(ElementalTerrainService.pluckable(p,at))return at;
+            if(copy==null)copy=at;
+        }
+        return copy!=null?copy:feet;
+    }
+    /**
+     * Tears a block out of the ground near the Geomancer and makes it the rock, which starts <b>inside</b> the hole and
+     * is held for {@code hold} ticks while it comes up to the hand. The ground cracks around the hole, earth and dust
+     * fly, and whoever stands near feels the jolt. Where the world may not be opened (a floor somebody built, protected
+     * ground) no block is taken: a copy of the floor rises out of it through a pit that is only drawn. With no ground
+     * within reach (in the air, over deep water) the rock takes shape at the hand, out of fragments drawn in to it.
+     */
+    private static EarthBoulderEntity tear(ServerPlayerEntity p,CharacterCatalog.Ability a,float size,float power,int hold){
+        var w=p.getServerWorld();BlockPos src=source(p);int c=col(a);
+        if(src==null){
+            var rock=rock(p,a,EarthBoulderEntity.handPoint(p),ElementalTerrainService.material(w,p.getBlockPos().down()),size,power,false);
+            if(rock==null)return null;
+            rock.hold(hold,null,true);AbilityFx.gather(w,rock,rock.getPos(),1.5,c,AimMath.ROCK_LIFT+2);
+            sound(w,p.getPos(),.7F,1.25F,"rock_rip","earth_quake");com.aetheria.util.QaCounters.bump("rock_gathered");
+            return rock;
+        }
+        var plucked=ElementalTerrainService.pluck(p,src);Vec3d top=Vec3d.ofCenter(src).add(0,.5,0);
+        var rock=rock(p,a,Vec3d.ofBottomCenter(src).add(0,plucked.removed()?.1:.2,0),plucked.state(),size,power,false);
+        if(rock==null)return null;
+        rock.hold(hold,rock.getPos(),false);
+        AbilityFx.cracks(w,top,1.7,c,plucked.removed()?0:1,plucked.removed()?50:ElementalTerrainService.PLUCK_TICKS);
+        w.spawnParticles(new BlockStateParticleEffect(ParticleTypes.BLOCK,plucked.state()),top.x,top.y+.1,top.z,26,.32,.25,.32,.12);
+        // (A low puff: thrown any higher it would fly across the view of the one who is aiming.)
+        w.spawnParticles(new BlockStateParticleEffect(ParticleTypes.DUST_PILLAR,plucked.state()),top.x,top.y+.1,top.z,7,.28,.05,.28,.03);
+        AbilityFx.shake(w,top,7,5,.3F);sound(w,top,.9F,1,"rock_rip","earth_quake");
+        com.aetheria.util.QaCounters.bump(plucked.removed()?"rock_torn":"rock_copied");
+        return rock;
     }
     /** O que uma rocha faz quando cai; registrado com a entidade na inicialização. */
     private static final class RockImpact implements EarthBoulderEntity.Impact {
@@ -180,6 +214,7 @@ final class ElementalAbilities {
             var a=CharacterCatalog.ability(rock.ability());if(a==null||!CharacterService.get(owner).vocation().equals(a.owner()))return;
             ClassCombat.hit(owner,target,a,rock.power());
             Vec3d v=rock.getVelocity();if(!ClassCombat.boss(target))target.takeKnockback(.6*rock.size(),-v.x,-v.z);
+            if(!rock.shard())com.aetheria.network.HitStopPayload.send(owner,2);
             burst(owner,a,rock,target.getBoundingBox().getCenter(),target);
         }
         @Override public void block(ServerPlayerEntity owner,EarthBoulderEntity rock,BlockHitResult hit){
@@ -195,8 +230,14 @@ final class ElementalAbilities {
         var w=p.getServerWorld();double radius=rock.shard()?1.4:ClassCombat.zoneRadius(p,a,1.9);
         for(var e:ClassCombat.around(p,at,radius))if(e!=struck)ClassCombat.hit(p,e,a,rock.power()*.4F);
         AbilityFx.reaction(w,at,radius,col(a),FX_ROCK);
+        // The crash is heard where the rock lands, not at the thrower: nothing sounds at the Geomancer when it hits.
         sound(w,at,rock.shard()?.6F:1F,rock.shard()?1.2F:.9F,"rock_impact","stun_crash");
-        if(!rock.shard())AbilityFx.shake(w,at,10,5,.45F);
+        w.spawnParticles(new BlockStateParticleEffect(ParticleTypes.BLOCK,rock.blockState()),at.x,at.y,at.z,rock.shard()?8:22,.25,.25,.25,.18);
+        if(!rock.shard()){
+            AbilityFx.shake(w,at,10,5,.45F);com.aetheria.util.QaCounters.bump(struck!=null?"rock_hit_foe":"rock_hit_ground");
+            if(com.aetheria.util.DevelopmentChecks.enabled("aetheria.elementalQa"))com.aetheria.Aetheria.LOGGER.info("[ElementalQA] rockImpact sound=({},{},{}) fromThrower={}",
+                String.format(java.util.Locale.ROOT,"%.1f",at.x),String.format(java.util.Locale.ROOT,"%.1f",at.y),String.format(java.util.Locale.ROOT,"%.1f",at.z),String.format(java.util.Locale.ROOT,"%.1f",at.distanceTo(p.getPos())));
+        }
     }
     /** Uma rocha contra a própria parede do Geomante a quebra para frente: seus blocos seguem voando como um cone de pedregulhos. */
     private static void barrage(ServerPlayerEntity p,CharacterCatalog.Ability a,EarthBoulderEntity rock,int group){
@@ -233,10 +274,28 @@ final class ElementalAbilities {
         AbilityFx.shake(w,at,9,5,.4F);sound(w,at,1,1,"earth_wall","earth_quake");
     }
     /** Uma linha de erupções correndo pelo chão a partir de quem conjura: {@code each} é chamado uma vez por inimigo que ela alcança. */
+    /**
+     * Where a crack running along the ground comes to next, from {@code last} to the column at (x, z): up a step of one
+     * or two blocks, down a drop of up to three, under a low ceiling as well as in the open. Null where a wall or a
+     * deeper drop stops it.
+     */
+    private static Vec3d creep(ServerWorld w,Vec3d last,double x,double z){
+        var m=new BlockPos.Mutable();int y=(int)Math.floor(last.y+.2);
+        m.set(x,y,z);
+        if(!w.getBlockState(m).getCollisionShape(w,m).isEmpty()){
+            for(int up=1;up<=2;up++){m.set(x,y+up,z);if(w.getBlockState(m).getCollisionShape(w,m).isEmpty())return new Vec3d(x,y+up+.1,z);}
+            return null;
+        }
+        for(int down=1;down<=4;down++){
+            m.set(x,y-down,z);var shape=w.getBlockState(m).getCollisionShape(w,m);
+            if(!shape.isEmpty())return new Vec3d(x,m.getY()+Math.min(1,shape.getMax(net.minecraft.util.math.Direction.Axis.Y))+.1,z);
+        }
+        return null;
+    }
     private static void line(ServerPlayerEntity p,CharacterCatalog.Ability a,Vec3d dir,double reach,int style,boolean spikes,BiConsumer<ServerPlayerEntity,LivingEntity> each){
         var w=p.getServerWorld();Vec3d f=flat(dir),start=p.getPos();int steps=(int)Math.min(14,Math.round(reach));
         var points=new ArrayList<Vec3d>();Vec3d last=snap(p,start);
-        for(int i=1;i<=steps;i++){Vec3d at=snap(p,start.add(f.multiply(i)).add(0,last.y-start.y,0));if(Math.abs(at.y-last.y)>1.6)break;points.add(at);last=at;}
+        for(int i=1;i<=steps;i++){Vec3d at=creep(w,last,start.x+f.x*i,start.z+f.z*i);if(at==null)break;points.add(at);last=at;}
         if(points.isEmpty())return;
         AbilityFx.fissure(w,points.getFirst(),points.getLast(),1.1,col(a),style,points.size(),16);
         var struck=new HashSet<UUID>();
@@ -300,12 +359,19 @@ final class ElementalAbilities {
             case "rockthrow"->{
                 float ratio=a.power()/Math.max(.01F,CharacterCatalog.ability(a.id()).power());
                 Integer heldId=HELD.remove(id);
-                EarthBoulderEntity rock=heldId!=null&&w.getEntityById(heldId) instanceof EarthBoulderEntity held&&held.isAlive()?held:tear(p,a,cast.echo()?.7F:1F,ratio,false);
-                if(rock==null)break;
-                Vec3d from=EarthBoulderEntity.handPoint(p);rock.setPosition(from.x,from.y,from.z);
-                rock.release(dir.multiply(1.15).add(0,.07,0));
+                EarthBoulderEntity rock=heldId!=null&&w.getEntityById(heldId) instanceof EarthBoulderEntity held&&held.isAlive()?held:null;
+                if(rock!=null){Vec3d hand=EarthBoulderEntity.handPoint(p);rock.setPosition(hand.x,hand.y,hand.z);}
+                else{
+                    // No rock in the hand (an echo, or the held one was lost): a second one is flung straight out of the ground it is torn from.
+                    rock=tear(p,a,cast.echo()?.7F:1F,ratio,1);if(rock==null)break;
+                    if(rock.fromGround())rock.setPosition(rock.getX(),rock.getY()+.95,rock.getZ());
+                }
+                // Thrown at what the player is looking at now: the arc is worked out to pass through that very point.
+                Vec3d from=rock.centre();var shot=Aim.shot(p,cast,from,r,AimMath.ROCK_SPEED);
+                rock.throwAt(shot.point(),shot.ticks());
                 if(!cast.echo()&&ClassCombat.augmented(p,a,AbilityMath.Augment.PROJECTILE))for(int side:new int[]{-1,1}){
-                    var extra=rock(p,a,from,rock.blockState(),.6F,ratio*AbilityMath.SPLIT_POWER,true);if(extra!=null)extra.release(dir.rotateY(side*.22F).multiply(1.1).add(0,.07,0));
+                    var extra=rock(p,a,rock.getPos(),rock.blockState(),.6F,ratio*AbilityMath.SPLIT_POWER,true);
+                    if(extra!=null)extra.throwAt(from.add(shot.point().subtract(from).rotateY(side*.22F)),shot.ticks());
                 }
                 sound(w,p.getPos(),.8F,.9F,"wind_gust");
             }
@@ -371,9 +437,14 @@ final class ElementalAbilities {
                 boolean wide=aimed&&target.getWidth()>1.3;
                 later(p,12,q->{
                     var qw=q.getServerWorld();ElementalTerrainService.collapse(qw,outer);
-                    for(var e:ClassCombat.around(q,at.add(0,.5,0),wide?2.8:1.9))ClassCombat.hit(q,e,a,1);
-                    cage(q,centre,wide?2:1,3,body,100,20,Kind.PRISON);
-                    AbilityFx.reaction(qw,at.add(0,1,0),2.2,c,FX_ROCK);AbilityFx.ring(qw,at.add(0,.05,0),2.4,c,12);AbilityFx.shake(qw,at,10,7,.6F);sound(qw,at,1.1F,.85F,"rock_impact","stun_crash");
+                    // The cage comes up round the foe where it has got to, as long as that is still inside the ring that
+                    // warned of it; a foe that got clear of the ring has escaped, and the cage closes on the marked ground.
+                    boolean held=aimed&&target.isAlive()&&target.getWorld()==qw&&target.squaredDistanceTo(at)<=2.6*2.6;
+                    Vec3d shut=held?target.getPos():at;BlockPos middle=held?BlockPos.ofFloored(shut.x,shut.y+.2,shut.z):centre;
+                    for(var e:ClassCombat.around(q,shut.add(0,.5,0),wide?2.8:1.9))ClassCombat.hit(q,e,a,1);
+                    cage(q,middle,wide?2:1,3,body,100,20,Kind.PRISON);
+                    com.aetheria.util.QaCounters.bump(held?"prison_followed":"prison_on_mark");
+                    AbilityFx.reaction(qw,shut.add(0,1,0),2.2,c,FX_ROCK);AbilityFx.ring(qw,shut.add(0,.05,0),2.4,c,12);AbilityFx.shake(qw,shut,10,7,.6F);sound(qw,shut,1.1F,.85F,"rock_impact","stun_crash");
                 });
             }
             case "earthquake"->{
@@ -386,6 +457,9 @@ final class ElementalAbilities {
                         var qw=q.getServerWorld();
                         // Um tremor percorre o chão: paredes, pilares e a própria prisão do Geomante não protegem ninguém dele.
                         for(var e:shaken(q,centre,reach[wave])){ClassCombat.hit(q,e,a,scale[wave]);lift(e,.38+.08*wave);push(e,centre,.35,0);}
+                        // A tremor is in the ground: it passes under whoever is in the air, and the Geomancer is told so on the last wave.
+                        if(wave==2&&ClassCombat.around(q,centre.add(0,2,0),reach[wave]).stream().anyMatch(e->!e.isOnGround()&&e.getY()-centre.y>=1.2))
+                            q.sendMessage(net.minecraft.text.Text.translatable("message.aetheria.earthquake.airborne").styled(t->t.withColor(c)),true);
                         AbilityFx.ring(qw,centre.add(0,.05,0),reach[wave],c,14);
                         for(int k=0;k<10;k++){double ang=k*Math.PI/5+wave;Vec3d at=snap(q,centre.add(Math.cos(ang)*reach[wave],0,Math.sin(ang)*reach[wave]));dust(qw,at,7,.3,.35);}
                         AbilityFx.shake(qw,centre,reach[wave]+10,10,.6F+.25F*wave);sound(qw,centre,1.1F,.9F-.08F*wave,"earth_quake");
@@ -648,7 +722,7 @@ final class ElementalAbilities {
                 double[] dots={.6,.45,.3};float[] scale={.7F,.8F,1F};double reach=r*(.8+.1*stage);Vec3d eye=p.getEyePos(),look=p.getRotationVector();
                 for(var e:ClassCombat.targets(p,eye,reach)){Vec3d to=e.getBoundingBox().getCenter().subtract(eye);if(to.lengthSquared()<.01||look.dotProduct(to.normalize())>dots[stage])ClassCombat.hit(p,e,a,scale[stage]);}
                 AbilityFx.arc(w,p,look,reach,c,AbilityFx.ARC_WIND,stage,8);sound(w,p.getPos(),.9F,1+stage*.1F,"wind_slice","wind_gust");
-                if(!cast.echo())for(int after:AbilityMath.followUpTicks(effect))ClassCombat.CASTS.add(new ClassCombat.Cast(id,a,o,dir,now,after,w.getRegistryKey(),true));
+                if(!cast.echo())for(int after:AbilityMath.followUpTicks(effect))ClassCombat.CASTS.add(new ClassCombat.Cast(id,a,o,dir,now,after,w.getRegistryKey(),true,cast.lock(),cast.assist()));
             }
             case "stormeye"->{
                 int t=ClassCombat.buffTicks(p,a,160);STORM.put(id,now+t);double radius=ClassCombat.zoneRadius(p,a,4);

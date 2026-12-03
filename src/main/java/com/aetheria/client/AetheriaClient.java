@@ -67,6 +67,7 @@ public final class AetheriaClient implements ClientModInitializer {
         ClientTickEvents.END_CLIENT_TICK.register(BossMusic::tick);
         ClientPlayNetworking.registerGlobalReceiver(com.aetheria.network.CombatEffectPayload.ID,(p,ctx)->ctx.client().execute(()->CombatEffects.receive(p)));
         ClientPlayNetworking.registerGlobalReceiver(com.aetheria.network.CameraShakePayload.ID,(p,ctx)->ctx.client().execute(()->CombatEffects.quake(p.ticks(),p.strength())));
+        ClientPlayNetworking.registerGlobalReceiver(com.aetheria.network.HitStopPayload.ID,(p,ctx)->ctx.client().execute(()->HitStop.trigger(p.ticks())));
         ClientTickEvents.END_CLIENT_TICK.register(CombatEffects::tick);
         ClientTickEvents.END_CLIENT_TICK.register(LaserBeams::tick);
         AbilityEffects.init();
@@ -137,7 +138,7 @@ public final class AetheriaClient implements ClientModInitializer {
         ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> {
             ClientQuests.update(new QuestSyncPayload(1, java.util.List.of(), java.util.List.of(), java.util.Map.of()));
             BossMusic.reset();
-            LockOn.reset();
+            LockOn.reset();HitStop.reset();
             ClientAllies.reset();
             PartyHud.reset();
             DamageNumbers.reset();
@@ -232,7 +233,7 @@ public final class AetheriaClient implements ClientModInitializer {
         }
         for (int index = 0; index < BINDINGS.length; index++) {
             while (BINDINGS[index].wasPressed()) {
-                if(client.currentScreen==null){String id=ClientCharacter.chosen()?ClientCharacter.active(index):SKILL_IDS[index];if(id.isEmpty())client.player.sendMessage(net.minecraft.text.Text.translatable("message.aetheria.skill.none_equipped"),true);else ClientPlayNetworking.send(new CastSkillPayload(id));}
+                if(client.currentScreen==null){String id=ClientCharacter.chosen()?ClientCharacter.active(index):SKILL_IDS[index];if(id.isEmpty())client.player.sendMessage(net.minecraft.text.Text.translatable("message.aetheria.skill.none_equipped"),true);else ClientPlayNetworking.send(new CastSkillPayload(id,LockOn.targetId(),com.aetheria.client.config.ClientPreferences.get().aimAssist));}
             }
         }
         while(dodgeKey.wasPressed())if(client.currentScreen==null)dodge(client);

@@ -32,7 +32,8 @@
     "HandledScreenAccessor",
     "ParticleManagerAccessor",
     "WorldRendererAccessor",
-    "ParticleFrustumMixin"
+    "ParticleFrustumMixin",
+    "HitStopClockMixin"
   ],
   "injectors": {
     "defaultRequire": 1

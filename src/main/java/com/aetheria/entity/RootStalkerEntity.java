@@ -52,7 +52,7 @@ public class RootStalkerEntity extends ZombieEntity {
         // quando; um espreitador que não sai do lugar pula, salta o vão ou dá um passo para o lado.
         if(target!=lastTarget){lastTarget=target;if(target!=null&&world.getTime()>=rallyReady){rallyReady=world.getTime()+60;com.aetheria.util.MobSense.rally(this,RootStalkerEntity.class,target,16,e->true);}}
         if(target!=null&&rootWindup==0&&age%5==0){
-            if(dodgeReady<=age&&random.nextFloat()<.15F&&com.aetheria.util.MobSense.dodge(this,target))dodgeReady=age+50;
+            if(dodgeReady<=age&&com.aetheria.util.MobSense.dodge(this,target,.3))dodgeReady=age+50;
             // Um segundo sem sair do lugar (antes eram dois): lê o que está no caminho, pula, salta o vão ou contorna.
             else if(stuck.sample(getX(),getZ(),squaredDistanceTo(target)>9,com.aetheria.util.Tactics.STUCK_SAMPLES)){stuck.reset();com.aetheria.util.MobSense.unstick(this,target,(getId()+age/5&1)==0?1:-1);}
         }

@@ -22,7 +22,7 @@ public final class HudSettingsScreen extends Screen {
     }
     @Override protected void init() {
         // Oito linhas de dois: numa janela pequena elas se aproximam direitinho para que todo botão fique dentro do painel.
-        int x=width/2-158, y=top(), p=compact()?20:22, last=y+p*6+(compact()?22:26);
+        int x=width/2-158, y=top(), p=compact()?20:22, last=y+p*7+(compact()?22:26);
         toggle("options.aetheria.hud",x,y,()->ClientPreferences.get().enabled,v->ClientPreferences.get().enabled=v);
         toggle("options.aetheria.numbers",x+162,y,()->ClientPreferences.get().numbers,v->ClientPreferences.get().numbers=v);
         toggle("options.aetheria.portrait",x,y+p,()->ClientPreferences.get().portrait,v->ClientPreferences.get().portrait=v);
@@ -36,7 +36,9 @@ public final class HudSettingsScreen extends Screen {
         toggle("options.aetheria.party_hud",x,y+p*5,()->ClientPreferences.get().partyHud,v->ClientPreferences.get().partyHud=v);
         toggle("options.aetheria.dragon_hud",x+162,y+p*5,()->ClientPreferences.get().dragonHud,v->ClientPreferences.get().dragonHud=v);
         addDrawableChild(new PreferenceSlider(x,y+p*6,"options.aetheria.ambience",0,1,()->ClientPreferences.get().ambience,v->ClientPreferences.get().ambience=v.floatValue()));
-        addDrawableChild(ButtonWidget.builder(Text.translatable("options.aetheria.defaults"),b->{ClientPreferences.defaults();clearAndInit();}).dimensions(x+162,y+p*6,154,20).build());
+        toggle("options.aetheria.aim_assist",x+162,y+p*6,()->ClientPreferences.get().aimAssist,v->ClientPreferences.get().aimAssist=v);
+        toggle("options.aetheria.hit_stop",x,y+p*7,()->ClientPreferences.get().hitStop,v->ClientPreferences.get().hitStop=v);
+        addDrawableChild(ButtonWidget.builder(Text.translatable("options.aetheria.defaults"),b->{ClientPreferences.defaults();clearAndInit();}).dimensions(x+162,y+p*7,154,20).build());
         addDrawableChild(ButtonWidget.builder(Text.translatable("key.aetheria.key_guide"),b->{ClientPreferences.save();client.setScreen(new KeyGuideScreen(this));}).dimensions(x,last,154,20).build());
         addDrawableChild(ButtonWidget.builder(Text.translatable("gui.done"),b->close()).dimensions(x+162,last,154,20).build());
     }

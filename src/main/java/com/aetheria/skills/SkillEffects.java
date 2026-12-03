@@ -95,7 +95,12 @@ public final class SkillEffects {
 
     /** Impulso na direcao do olhar. */
     public static void dash(ServerPlayerEntity player, double power, double upward) {
-        Vec3d look = player.getRotationVector();
+        dash(player, player.getRotationVector(), power, upward);
+    }
+
+    /** A dash along {@code direction} (flattened): the look, or the way to the foe the aim service picked. */
+    public static void dash(ServerPlayerEntity player, Vec3d direction, double power, double upward) {
+        Vec3d look = direction;
         Vec3d horizontal = new Vec3d(look.x, 0.0, look.z);
         if (horizontal.lengthSquared() < 1.0E-6) {
             return;

@@ -66,7 +66,10 @@ public final class ModSounds {
     /** kind: ambient, hurt ou death. */
     public static SoundEvent creature(String mob,String kind){return EVENTS.get("creature."+mob+"."+kind);}
 
+    /** Isolated QA only (the aim sweep): told of every sound the server plays, to prove none of a blow's comes early. */
+    public static java.util.function.BiConsumer<String,Vec3d> qaListener;
     public static void play(ServerWorld w,Vec3d at,String name,SoundCategory category,float volume,float pitch){
+        if(qaListener!=null)qaListener.accept(name,at);
         var event=EVENTS.get(name);
         if(event!=null)w.playSound(null,at.x,at.y,at.z,event,category,volume,pitch*(.96F+w.random.nextFloat()*.08F));
     }
@@ -79,6 +82,28 @@ public final class ModSounds {
         };
     }
 
+    /** The sound a class ability's blow makes where it lands: the classes' own sounds first, then what it is made of. */
+    public static String blow(String effect){
+        return switch(effect){
+            case "stormbolt","thunder","tempest","stormdash","balllightning","staticfield","cyclone" -> "spark_zap";
+            case "notebolt","echonote","anthem","ballad","lullaby","crescendo" -> "holy_chime";
+            case "dissonance" -> "sonic_wave";
+            case "chronobolt","stasis","haste","recast" -> "arcane_ping";
+            case "rewind","paradox" -> "blink";
+            case "delayedblast","bigbomb" -> "fire_burst";
+            case "flask","firepool" -> "fire_burst";
+            case "acidflask" -> "poison_hiss";
+            case "frostflask" -> "frost_shatter";
+            case "elixir","catalyst" -> "heal_sparkle";
+            case "impale","whirl" -> "hit_blade";
+            case "jumpslam","skydive" -> "earth_quake";
+            case "harpoon" -> "chain_rattle";
+            case "spearrain" -> "arrow_hit";
+            case "updraft" -> "wind_gust";
+            case "shadowecho" -> first("void_rift","shadow_step");
+            default -> impact(effect);
+        };
+    }
     /** O som de uma habilidade de classe acertando (ou da sua zona pulsando), pelo material de que é feita. */
     public static String impact(String effect){
         return switch(effect){
@@ -93,7 +118,8 @@ public final class ModSounds {
             case "drainbolt","drain","curse","mark","curseburst","harvest"->"shadow_drain";
             case "thornbolt","roots","thorns"->"thorn_crack";
             case "sparkbolt","chain","turret"->"spark_zap";
-            case "bolt","nova","wave","runeburst","trap","runetrap"->"arcane_ping";
+            case "wave"->"earth_quake";
+            case "bolt","nova","runeburst","trap","runetrap"->"arcane_ping";
             case "guard","counter","ward","aura"->"ward_hum";
             case "heal","secondwind","meditate","enchant"->"heal_sparkle";
             case "rally","fury","aspect"->"power_up";

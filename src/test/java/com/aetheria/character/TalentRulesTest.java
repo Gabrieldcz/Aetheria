@@ -70,6 +70,10 @@ class TalentRulesTest {
             assertNotNull(CastMotion.style(a.effect()));assertNotNull(AbilityMath.augment(a.effect()));
             assertTrue(AbilityMath.windupTicks(a.effect())>=3&&AbilityMath.windupTicks(a.effect())<=14,a.id());
             assertTrue(a.power()>=0&&a.power()<=15&&a.cost()>0&&a.cooldown()>=40,a.id());
+            // The weight is the catalog's own, but finishers stay heavy and many small blows stay light whatever the tuning.
+            int rule=AbilityMath.impactWeight(a.effect(),0),heavyRule=AbilityMath.impactWeight(a.effect(),99);
+            if(rule==heavyRule)assertEquals(rule,a.weight(),a.id()+" weight is fixed by its kind");
+            assertTrue(a.weight()>=AbilityMath.LIGHT&&a.weight()<=AbilityMath.HEAVY,a.id());
         }
         var augments=new HashSet<AbilityMath.Augment>();for(var c:CharacterCatalog.classes())for(var n:c.nodes())if(n.kind().equals("augment"))augments.add(AbilityMath.augment(CharacterCatalog.ability(n.skill()).effect()));
         assertEquals(EnumSet.allOf(AbilityMath.Augment.class),augments,"every augment family is reachable");

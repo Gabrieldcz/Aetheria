@@ -364,7 +364,7 @@ public final class ElementalGear {
         CommandRegistrationCallback.EVENT.register((dispatcher,registry,environment)->dispatcher.register(CommandManager.literal("aetheria").requires(src->src.hasPermissionLevel(2))
             .then(CommandManager.literal("elemental").executes(c->{
                 var p=c.getSource().getPlayerOrThrow();var line=new StringBuilder();
-                for(String element:new String[]{"earth","fire","water","air","ice","void"})
+                for(String element:AbilityMath.ELEMENTS)
                     line.append(element).append('=').append(String.format(Locale.ROOT,"%.2f",power(p,element))).append('x').append(String.format(Locale.ROOT,"%.2f",WorldEvents.power(p.getServerWorld(),p.getPos(),element))).append(' ');
                 Aetheria.LOGGER.info("[ElementalGear] report {} (equipment x storm)",line.toString().trim());
                 c.getSource().sendFeedback(()->Text.literal(line.toString().trim()),false);return 1;})

@@ -23,7 +23,7 @@ import java.util.Map;
  */
 @Environment(EnvType.CLIENT)
 public final class ElementalSmokeTest {
-    private static final List<String> CLASSES=List.of("geomancer","pyromancer","hydromancer","aeromancer","voidblade","cryomancer");
+    private static final List<String> CLASSES=List.of("geomancer","pyromancer","hydromancer","aeromancer","stormcaller","voidblade","cryomancer");
     /** Habilidades que precisam de um estado no alvo antes: a abertura é lançada, depois a própria habilidade. */
     private static final Map<String,String> PRIMER=Map.of("chaincombust","emberlance","glacialprison","waterwhip","absolutezero","iceshard");
     /** As sete reações novas: classe e habilidade de abertura, classe e habilidade de finalização; índice 5+i de /classqa combo. */
@@ -36,8 +36,20 @@ public final class ElementalSmokeTest {
         {"pyromancer","pyromancer_initiate","aeromancer","aeromancer_initiate"},     // Dispersão
         {"geomancer","geomancer_initiate","geomancer","geomancer_1_0"}};             // Desmoronamento
     /** Habilidades cujo efeito fica no conjurador ou em volta dele: capturadas por trás; todo o resto pelos olhos do conjurador. */
+    /** Ticks from the end of an ability's windup to its blow landing on the husks of {@code classqa targets} (for the pictures). */
+    private static int impactDelay(String effect){
+        if(com.aetheria.util.AbilityMath.isProjectile(effect))return 8;
+        return switch(effect){
+            case "bigbomb"->44;case "flask","firepool","acidflask","frostflask"->14;
+            case "meteor","wave","holywave","nova","harvest","roots","curseburst","runeburst"->22;
+            case "delayedblast"->64;case "paradox"->62;case "skydive"->22;case "jumpslam"->16;case "thunder"->16;
+            case "supernova"->34;case "magmaeruption","geyser"->22;case "earthquake"->14;
+            case "rockprison","voidstep","tornado","tidalwave","blizzard","maelstrom","gravitywell"->18;
+            default->6;
+        };
+    }
     private static final java.util.Set<String> SELF=java.util.Set.of("basaltskin","pillar","earthquake","ashmantle","firedash","supernova","tidesurf","restoringtide","maelstrom",
-        "zephyrstep","stormeye","voidstep","shadowecho","drainblade","silenceveil","crystalarmor","blizzard","absolutezero");
+        "zephyrstep","stormeye","stormdash","cyclone","staticfield","voidstep","shadowecho","drainblade","silenceveil","crystalarmor","blizzard","absolutezero");
     private record Step(int tick,Runnable run){}
     private final List<Step> steps=new ArrayList<>();
     private int tick,next,end,ui=Integer.MAX_VALUE,screenUntil;private boolean built,stopping,reloading;
@@ -371,6 +383,48 @@ public final class ElementalSmokeTest {
             at(1550+sections.length*16,()->{Aetheria.LOGGER.info("[ElementalQA] clientScenarioFinished ticks={}",tick);stopping=true;cmd("stop");});
             end=1590+sections.length*16;steps.sort(java.util.Comparator.comparingInt(Step::tick));return;
         }
+        // The contact sheets of front F2 (AETHERIA_QA_ONLY=sheets, classes in AETHERIA_QA_CLASSES, "all" or ids joined with +):
+        // every ability of every class cast at the four husks, two pictures each: the cast pose from behind halfway
+        // through the windup, and the blow landing (from the eyes, or from behind for what happens at the caster).
+        if("sheets".equals(System.getenv("AETHERIA_QA_ONLY"))){
+            String which=System.getenv("AETHERIA_QA_CLASSES")==null?"all":System.getenv("AETHERIA_QA_CLASSES");
+            var ids=new java.util.ArrayList<String>();
+            for(var v:CharacterCatalog.classes())if(which.equals("all")||java.util.Arrays.asList(which.split("\\+")).contains(v.id()))ids.add(v.id());
+            at(40,()->{cmd("gamemode creative");cmd("gamerule doDaylightCycle false");cmd("gamerule doMobSpawning false");cmd("gamerule sendCommandFeedback false");cmd("time set noon");cmd("weather clear");cmd("forceload add -32 -32 32 48");c.options.setPerspective(net.minecraft.client.option.Perspective.FIRST_PERSON);});
+            at(100,()->cmd("elementalqa arena"));
+            int t=140;
+            for(String id:ids){
+                var vocation=CharacterCatalog.vocation(id);int base=t;
+                at(base,()->cmd("classqa "+id));
+                for(int j=0;j<vocation.skills().size();j++){
+                    var a=vocation.skills().get(j);int s=base+20+j*90;String primer=PRIMER.get(a.effect());boolean self=SELF.contains(a.effect())||!com.aetheria.util.AbilityMath.aimed(a.effect())&&com.aetheria.util.AbilityMath.soundsAtCaster(a.effect());
+                    var behind=net.minecraft.client.option.Perspective.THIRD_PERSON_BACK;
+                    at(s,()->{c.options.setPerspective(behind);cmd("kill @e[tag=classqa]");cmd("tp @s 0.5 110 0.5 0 5");cmd("classqa targets");cmd("classqa ready");});
+                    int cast=primer!=null?30:8,windup=com.aetheria.util.AbilityMath.windupTicks(a.effect());
+                    if(primer!=null){var opener=vocation.skills().stream().filter(k->k.effect().equals(primer)).findFirst().orElse(null);if(opener!=null)at(s+6,()->cast(opener.id()));}
+                    at(s+cast,()->cast(a.id()));
+                    String pose=String.format("sheet-%s-%d-%s-pose.png",id,j,a.effect()),landed=String.format("sheet-%s-%d-%s-impact.png",id,j,a.effect());
+                    at(s+cast+Math.max(1,windup/2),()->shot(pose));
+                    if(!self)at(s+cast+Math.max(2,windup/2+1),()->c.options.setPerspective(net.minecraft.client.option.Perspective.FIRST_PERSON));
+                    at(s+cast+windup+impactDelay(a.effect()),()->shot(landed));
+                }
+                t=base+20+7*90+40;
+            }
+            int last=t;at(last,()->{Aetheria.LOGGER.info("[ElementalQA] SHEETSDONE classes={}",ids.size());Aetheria.LOGGER.info("[ElementalQA] clientScenarioFinished ticks={}",tick);stopping=true;cmd("stop");});
+            end=last+40;steps.sort(java.util.Comparator.comparingInt(Step::tick));return;
+        }
+        // Every aimed ability of every class on a still husk (AETHERIA_QA_ONLY=aimsweep, classes in AETHERIA_QA_CLASSES, "all"
+        // or ids joined with +), and what each class deals to one target (AETHERIA_QA_ONLY=bench, seconds in AETHERIA_QA_SECONDS).
+        if("aimsweep".equals(System.getenv("AETHERIA_QA_ONLY"))||"bench".equals(System.getenv("AETHERIA_QA_ONLY"))){
+            boolean bench="bench".equals(System.getenv("AETHERIA_QA_ONLY"));
+            String classes=System.getenv("AETHERIA_QA_CLASSES")==null?"all":System.getenv("AETHERIA_QA_CLASSES"),seconds=System.getenv("AETHERIA_QA_SECONDS")==null?"60":System.getenv("AETHERIA_QA_SECONDS");
+            at(40,()->{cmd("gamemode creative");cmd("gamerule doDaylightCycle false");cmd("gamerule doMobSpawning false");cmd("gamerule sendCommandFeedback false");cmd("time set noon");cmd("weather clear");cmd("forceload add -32 -32 32 48");c.options.setPerspective(net.minecraft.client.option.Perspective.FIRST_PERSON);});
+            at(100,()->cmd("elementalqa arena"));
+            at(140,()->cmd("classqa geomancer"));
+            at(170,()->{stopping=true;cmd("tick rate "+(System.getenv("AETHERIA_QA_RATE")==null?"40":System.getenv("AETHERIA_QA_RATE")));cmd(bench?"elementalqa bench "+classes+" "+seconds+" stop":"elementalqa aimsweep "+classes+" stop");});
+            for(int i=1;i<=40;i++){int n=i;at(170+i*600,()->shot((bench?"bench-":"sweep-")+n+".png"));}
+            end=80000;steps.sort(java.util.Comparator.comparingInt(Step::tick));return;
+        }
         // The aim measurement alone (AETHERIA_QA_ONLY=aim, modes in AETHERIA_QA_AIM): the server runs every shot and stops itself.
         if("aim".equals(System.getenv("AETHERIA_QA_ONLY"))){
             String modes=System.getenv("AETHERIA_QA_AIM")==null?"free":System.getenv("AETHERIA_QA_AIM");
@@ -440,7 +494,7 @@ public final class ElementalSmokeTest {
         at(t+=60,()->cmd("elementalqa arena"));
         at(t+=40,()->cmd("elementalqa snapshot"));
         t+=20;
-        // ---- todas as habilidades das seis classes, lançadas em alvos reais
+        // ---- every ability of the seven classes with an element, cast at real targets
         for(String id:CLASSES){
             var vocation=CharacterCatalog.vocation(id);int base=t;
             at(base,()->cmd("classqa "+id));

@@ -43,7 +43,7 @@ class CharacterRulesTest {
             var c=CharacterCatalog.vocation(id);assertNotNull(c,id);
             assertEquals(id+"_initiate",c.starter());assertEquals(-1,CharacterCatalog.ability(c.starter()).branch());
             for(var a:c.skills()){
-                assertTrue(com.aetheria.util.AbilityMath.ELEMENTAL.contains(a.effect()),a.id()+" is not an elemental effect");
+                assertTrue(com.aetheria.util.AbilityMath.ELEMENTAL_ENGINE.contains(a.effect()),a.id()+" is not run by the elemental engine");
                 assertTrue(effects.add(a.effect()),a.effect()+" is used by two abilities: a clone, not a mechanic");
                 assertFalse(com.aetheria.util.AbilityMath.element(a.effect()).isEmpty(),a.effect());
                 assertTrue(a.description().length()>=60,a.id()+" needs a description that says what it does");
@@ -55,7 +55,7 @@ class CharacterRulesTest {
             for(int b=0;b<3;b++)for(String suffix:List.of("1","2","p","3","a","4","5","b","k1","k2","6","c"))assertNotNull(CharacterCatalog.talent(id+"_b"+b+"_"+suffix),id+"_b"+b+"_"+suffix);
             for(var n:c.nodes())if(n.kind().equals("keystone")){assertTrue(Set.of("haste","vamp","overload","echo").contains(n.skill()),n.id());assertEquals(1,n.excludes().size());}
         }
-        assertEquals(com.aetheria.util.AbilityMath.ELEMENTAL,effects,"every elemental effect belongs to exactly one ability");
+        assertEquals(com.aetheria.util.AbilityMath.ELEMENTAL_ENGINE,effects,"every effect of the elemental engine belongs to exactly one ability");
         assertEquals(Set.of("earth","fire","water","air","void","ice"),effects.stream().map(com.aetheria.util.AbilityMath::element).collect(java.util.stream.Collectors.toSet()));
     }
     @Test void theSixNewLineagesAreDefinedAndTheirPassivesAreCode(){
@@ -140,6 +140,17 @@ class CharacterRulesTest {
         for(var id:lineageIds){int n=0;for(var g:CharacterGroups.LineageGroup.values())if(g!=CharacterGroups.LineageGroup.ALL&&g.holds(id))n++;assertEquals(1,n,id);assertNotEquals(CharacterGroups.LineageGroup.ALL,CharacterGroups.ofLineage(id),id);}
         // A aba elemental tem os quatro elementos, gelo e tempestade; as teclas das abas são chaves de tradução distintas.
         assertEquals(Set.of("geomancer","pyromancer","hydromancer","aeromancer","cryomancer","stormcaller"),CharacterGroups.ClassGroup.ELEMENTAL.ids());
+        // One classification of the elements: the casters of that tab plus the voidblade (a martial class) have one, and
+        // every ability of such a class is of its element; the storm is an element like the others.
+        var withElement=new HashSet<>(CharacterGroups.ClassGroup.ELEMENTAL.ids());withElement.add("voidblade");
+        assertEquals(withElement,com.aetheria.util.AbilityMath.CLASS_ELEMENT.keySet());
+        assertEquals(CharacterGroups.ClassGroup.MARTIAL,CharacterGroups.ofClass("voidblade"));
+        assertEquals(Set.copyOf(com.aetheria.util.AbilityMath.ELEMENTS),Set.copyOf(com.aetheria.util.AbilityMath.CLASS_ELEMENT.values()));
+        for(var e:com.aetheria.util.AbilityMath.CLASS_ELEMENT.entrySet())for(var a:CharacterCatalog.vocation(e.getKey()).skills())
+            assertEquals(e.getValue(),com.aetheria.util.AbilityMath.element(a.effect()),a.id());
+        // Storm and void belong to their class alone.
+        for(var a:CharacterCatalog.abilities())if(Set.of("storm","void").contains(com.aetheria.util.AbilityMath.element(a.effect())))
+            assertEquals(a.owner(),a.owner().equals("stormcaller")?"stormcaller":"voidblade",a.id());
         var keys=new HashSet<String>();for(var g:CharacterGroups.ClassGroup.values())keys.add(g.key());for(var g:CharacterGroups.LineageGroup.values())keys.add(g.key());
         assertEquals(CharacterGroups.ClassGroup.values().length+CharacterGroups.LineageGroup.values().length-1,keys.size());
     }

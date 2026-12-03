@@ -68,7 +68,7 @@ public final class AbilityEffects {
                 ParticleEffect trail=switch(p.style()){case AbilityFx.ORB_STORM->ParticleTypes.ELECTRIC_SPARK;case AbilityFx.ORB_FLASK->ParticleTypes.EFFECT;case AbilityFx.ORB_NEEDLE,AbilityFx.ORB_SPEAR->ParticleTypes.CRIT;default->ParticleTypes.END_ROD;};
                 if(r.nextFloat()<.7F)c.world.addParticle(trail,at.x,at.y,at.z,(r.nextDouble()-.5)*.03,(r.nextDouble()-.5)*.03,(r.nextDouble()-.5)*.03);}
             if(p.kind()==AbilityFx.AURA&&r.nextFloat()<.45F){Vec3d at=anchor(p,1);double a=r.nextDouble()*Math.PI*2,rad=p.radius()*(.4+r.nextDouble()*.7);
-                ParticleEffect mote=switch(p.style()){case 1->ParticleTypes.HAPPY_VILLAGER;case 2->ParticleTypes.NOTE;case 3->ParticleTypes.ELECTRIC_SPARK;case 4->ParticleTypes.FLAME;case 5->ParticleTypes.SPORE_BLOSSOM_AIR;default->ParticleTypes.ENCHANT;};
+                ParticleEffect mote=switch(p.style()){case 1->ParticleTypes.HAPPY_VILLAGER;case 2->ParticleTypes.NOTE;case 3->ParticleTypes.ELECTRIC_SPARK;case 4->ParticleTypes.FLAME;case 5->ParticleTypes.SPORE_BLOSSOM_AIR;case 6->ParticleTypes.SNEEZE;default->ParticleTypes.ENCHANT;};
                 c.world.addParticle(mote,at.x+Math.cos(a)*rad,at.y+.2+r.nextDouble()*1.6,at.z+Math.sin(a)*rad,0,p.style()==4?.03:.02,0);}
             if(p.kind()==AbilityFx.PILLAR&&p.style()==1&&age>=0&&age<2)sparks(p.from(),p.color(),8,.5);
             if(p.kind()==AbilityFx.WAVE&&age>=0){

@@ -96,7 +96,7 @@ class CombatFeelRulesTest {
         for(String calm:new String[]{"anthem","ballad","lullaby","elixir","haste","rewind","firebolt","strike","roots","heal","","nothing"})assertEquals(0F,AbilityMath.shake(calm),calm);
         assertEquals(0F,AbilityMath.shake(null));
         // As classes elementais marcam o tempo dos próprios tremores: a tabela não pode duplicá-los.
-        for(String effect:AbilityMath.ELEMENTAL)assertEquals(0F,AbilityMath.shake(effect),effect);
+        for(String effect:AbilityMath.ELEMENTAL_ENGINE)assertEquals(0F,AbilityMath.shake(effect),effect);
         // Nada é violento: o mais forte fica abaixo da aterrissagem de um chefe.
         for(String effect:AbilityMath.EFFECTS){float k=AbilityMath.shake(effect);assertTrue(k>=0&&k<=.75F,effect);}
     }

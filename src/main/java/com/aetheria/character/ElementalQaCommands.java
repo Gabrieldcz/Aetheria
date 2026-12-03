@@ -68,9 +68,9 @@ public final class ElementalQaCommands {
         ClassCombat.cancelActions(p);
         p.setAttached(CharacterService.PROFILE,CharacterProfile.empty());SkillService.applyToggleModifiers(p,false);SkillDataAttachment.set(p,PlayerSkillData.starting());StatsService.set(p,PlayerStats.STARTING);
     }
-    public static void init(){MobBehaviourQa.init();net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents.END_SERVER_TICK.register(AimTest::tick);CommandRegistrationCallback.EVENT.register((d,r,e)->{
+    public static void init(){MobBehaviourQa.init();net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents.END_SERVER_TICK.register(AimTest::tick);net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents.END_SERVER_TICK.register(ClassBench::tick);net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents.END_SERVER_TICK.register(AimSweep::tick);ClassBench.init();CommandRegistrationCallback.EVENT.register((d,r,e)->{
         var root=CommandManager.literal("elementalqa").requires(s->s.hasPermissionLevel(4));
-        root.then(AimTest.command());
+        root.then(AimTest.command());root.then(AimSweep.command());root.then(ClassBench.command());
         root.then(CommandManager.literal("arena").executes(c->{
             var p=c.getSource().getPlayerOrThrow();var w=p.getServerWorld();var m=new BlockPos.Mutable();
             for(int x=X0;x<=X1;x++)for(int z=Z0;z<=Z1;z++){
@@ -267,14 +267,14 @@ public final class ElementalQaCommands {
                 default -> ok(false,"lineage",id,"unknown");
             }
             return 1;})));
-        // Cada uma das 42 habilidades elementais rodou a própria execução no servidor durante esta execução.
+        // Every ability of the seven classes with an element (AbilityMath.CLASS_ELEMENT, 49) ran its own server execution during this run.
         root.then(CommandManager.literal("finish").executes(c->{
             var executed=ClassCombat.debugExecuted();int done=0;var missing=new java.util.ArrayList<String>();
-            for(var a:CharacterCatalog.abilities())if(AbilityMath.ELEMENTAL.contains(a.effect())){if(executed.contains(a.id()))done++;else missing.add(a.id());}
+            int all=0;for(var a:CharacterCatalog.abilities())if(AbilityMath.CLASS_ELEMENT.containsKey(a.owner())){all++;if(executed.contains(a.id()))done++;else missing.add(a.id());}
             // Only the full run casts every ability; a run of one scenario (AETHERIA_QA_ONLY) checks what it set out to check.
             String only=System.getenv("AETHERIA_QA_ONLY");
-            if(only==null||only.isBlank())ok(done==42,"elementalAbilitiesExecuted",done+"/42",missing.isEmpty()?"":"missing="+missing);
-            else Aetheria.LOGGER.info("[ElementalQA] scenario {} alone: {} of 42 abilities cast (not checked)",only,done);
+            if(only==null||only.isBlank())ok(done==all,"elementalAbilitiesExecuted",done+"/"+all,missing.isEmpty()?"":"missing="+missing);
+            else Aetheria.LOGGER.info("[ElementalQA] scenario {} alone: {} of {} abilities cast (not checked)",only,done,all);
             Aetheria.LOGGER.info("[ElementalQA] reactions {}",ClassCombat.debugReactions());
             Aetheria.LOGGER.info("[ElementalQA] counters {}",QaCounters.all());
             if(fail==0)Aetheria.LOGGER.info("[ElementalQA] COMPLETE PASS checks={}",pass);else Aetheria.LOGGER.error("[ElementalQA] COMPLETE FAIL passed={} failed={}",pass,fail);

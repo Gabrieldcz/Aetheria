@@ -11,7 +11,9 @@ import com.aetheria.skills.SkillPath;
 public final class CharacterCatalog {
     /** Dono da árvore compartilhada em que toda classe pode investir. */
     public static final String GENERAL="general";
-    public record Ability(String id,String owner,String name,String effect,float power,double cost,int cooldown,double range,int branch,String icon,String description,boolean mana){}
+    /** {@code weight}: how heavy a blow of the ability feels when it lands (1 light, 2 medium, 3 heavy: the hit-stop, the thud and
+     *  the shake, see {@code Impact}). It is the catalog's own number, apart from {@code power}, so tuning the damage never changes the feel. */
+    public record Ability(String id,String owner,String name,String effect,float power,int weight,double cost,int cooldown,double range,int branch,String icon,String description,boolean mana){}
     /** col posiciona o nó à esquerda/centro/direita dentro da coluna do ramo; excludes lista irmãos mutuamente exclusivos (keystones). */
     public record Talent(String id,String owner,int branch,int row,int col,int cost,int level,List<String> requires,String kind,String skill,String name,String description,double value,List<String> excludes){
         public Talent{requires=requires==null?List.of():List.copyOf(requires);excludes=excludes==null?List.of():List.copyOf(excludes);skill=skill==null?"":skill;description=description==null?"":description;}
@@ -35,7 +37,7 @@ public final class CharacterCatalog {
         for(var c:DATA.classes()){
             if(CLASSES.put(c.id(),c)!=null||c.stats().size()!=5||c.stats().stream().mapToInt(i->i).sum()!=35||c.skills().size()!=7||c.branches().size()!=3||c.id().equals(GENERAL))throw new IllegalStateException("Invalid class "+c.id());
             c.nodes().forEach(n->{if(TALENTS.put(n.id(),n)!=null||!n.owner().equals(c.id()))throw new IllegalStateException(n.id());});
-            c.skills().forEach(s->{if(ABILITIES.put(s.id(),s)!=null)throw new IllegalStateException(s.id());});
+            c.skills().forEach(s->{if(ABILITIES.put(s.id(),s)!=null||s.weight()<1||s.weight()>3)throw new IllegalStateException(s.id());});
         }
         GENERAL_TREE.forEach(n->{if(TALENTS.put(n.id(),n)!=null||!n.general())throw new IllegalStateException(n.id());});
         for(var l:DATA.lineages()){

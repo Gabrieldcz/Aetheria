@@ -68,7 +68,9 @@ public final class DamageNumbers {
         String label=p.heal()?"+"+DamageNumberRules.format(p.amount(),comma):DamageNumberRules.format(p.amount(),comma)+(p.crit()?"!":"");
         if(p.reaction()&&!p.heal())label="✦ "+label;
         var text=Text.literal(label).asOrderedText();
-        int color=p.heal()?HEAL:COLORS[Math.min(COLORS.length-1,p.element())];
+        // A reaction's number wears the reaction's own colour (twelve reactions, twelve colours); anything else its element's.
+        int kind=p.reactionKind()-1;var kinds=com.aetheria.util.ComboRules.Kind.values();
+        int color=p.heal()?HEAL:kind>=0&&kind<kinds.length?com.aetheria.util.ComboRules.numberColor(kinds[kind]):COLORS[Math.min(COLORS.length-1,p.element())];
         double drift=calm?0:.012;
         if(ACTIVE.size()>=MAX)ACTIVE.pollFirst();
         ACTIVE.addLast(new Floating(x,y,z,-fz*Math.signum(spread)*drift,fx*Math.signum(spread)*drift,text,c.textRenderer.getWidth(text),color,DamageNumberRules.scale(p.amount(),p.crit(),p.reaction(),p.heal()),p.crit()||p.reaction()));

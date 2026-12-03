@@ -22,6 +22,32 @@ public final class ComboRules {
     public record Reaction(String name,float multiplier,Set<State> consumed,boolean splash,int color,Kind kind,State spread){
         public Reaction(String name,float multiplier,Set<State> consumed,boolean splash,int color,Kind kind){this(name,multiplier,consumed,splash,color,kind,null);}
     }
+    /**
+     * The colour of a reaction's number over the target: its own for each of the twelve, so a glance tells which one
+     * went off (the flash of the reaction itself keeps the colour {@link #react} gives it).
+     */
+    public static int numberColor(Kind k){
+        return switch(k){
+            case OVERLOAD->0xFFD36A;case THERMAL->0xFFB08A;case SHATTER->0x9FE8FF;case FINISHER->0xF2C84B;case ARC->0xB9A8FF;
+            case VAPORIZE->0xE8F4FF;case CONDUCT->0x6FC3FF;case DEEP_FREEZE->0x7FB8FF;case MAGMA->0xFF6A1A;case MUD->0xB08A5A;
+            case SWIRL->0x66E0C2;case COLLAPSE->0xD9953A;
+        };
+    }
+    /** The one sound of each reaction (and its pitch), heard where it went off: twelve reactions, twelve sounds. */
+    public static String sound(Kind k){
+        return switch(k){
+            case OVERLOAD->"solar_fall";case THERMAL->"ward_break";case SHATTER->"frost_shatter";case FINISHER->"stun_crash";case ARC->"weapon_storm";
+            case VAPORIZE->"react_steam";case CONDUCT->"spark_zap";case DEEP_FREEZE->"ice_tomb";case MAGMA->"magma_erupt";case MUD->"react_mud";
+            case SWIRL->"react_swirl";case COLLAPSE->"react_collapse";
+        };
+    }
+    public static float pitch(Kind k){return switch(k){case THERMAL->1.35F;case SHATTER->1.15F;case ARC->1.25F;case CONDUCT->1.1F;case OVERLOAD->1.2F;default->1F;};}
+    /**
+     * Ticks a reaction that consumes nothing (an arc on a foe already shocked, a swirl of a state that stays) rests on
+     * the same target: a field that pulses fast sets it off once a second, not on every pulse.
+     */
+    public static final int REACTION_REST=20;
+    public static boolean rests(Reaction r,long last,long now){return r!=null&&r.consumed().isEmpty()&&now-last<REACTION_REST;}
     /** Raio dentro do qual um Swirl espalha seu estado, e o número de alvos molhados que um arco de Conductivity alcança. */
     public static final double SWIRL_RADIUS=4.5;
     public static final int CONDUCT_JUMPS=3;

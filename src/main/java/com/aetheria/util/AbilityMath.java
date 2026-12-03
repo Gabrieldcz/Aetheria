@@ -37,8 +37,40 @@ public final class AbilityMath {
      * com peso de verdade sacodem, na proporção dele; um ataque que se repete a cada segundo sacode bem menos do que um que
      * cai uma vez. As classes elementais controlam os próprios tremores e não estão listadas aqui.
      */
+    /**
+     * The rule the catalog's weights ({@code "weight"} of each skill in aetheria_classes.json) were set by, from the powers
+     * before the F2 tuning: {@link #LIGHT}, {@link #MEDIUM} or {@link #HEAVY}. The game reads the catalog's number, so a
+     * later change of power keeps the feel; a new ability takes its weight from here.
+     */
+    public static final int LIGHT=1,MEDIUM=2,HEAVY=3;
+    public static int impactWeight(String effect,double power){
+        if(effect==null)return LIGHT;
+        return switch(effect){
+            // Finishers and falls: heavy whatever their number.
+            case "execute","smash","jumpslam","skydive","meteor","bigbomb","paradox","delayedblast","curseburst","runeburst","crescendo",
+                 "thunder","voidrend","supernova","earthquake","pillar","rockprison","magmaeruption","absolutezero","frozentomb","icelance" -> HEAVY;
+            // Many small blows: light whatever their number.
+            case "flurry","volley","whirl","galebarrage","palm","balllightning","staticfield","echonote" -> LIGHT;
+            default -> power>=12?HEAVY:power>=8?MEDIUM:LIGHT;
+        };
+    }
+    /**
+     * Abilities whose sound belongs at the caster at the moment they are let go, because that is where and when they
+     * happen: a guard or a ward rising, a heal, a song, a buff, a summon, a step. Everything else is a blow, heard where
+     * and when it lands.
+     */
+    public static boolean soundsAtCaster(String effect){
+        // A leap that lands on someone, a turret set down over there, an echo left to burst: blows, heard when they land.
+        if(Set.of("jumpslam","skydive","paradox","turret","shadowecho").contains(effect))return false;
+        return switch(CastMotion.style(effect)){
+            case GUARD,RESTORE,SUMMON,MOBILITY->true;
+            default->Set.of("rally","fury","aspect","enchant","haste","recast","rewind","catalyst","elixir","anthem","ballad","meditate","secondwind").contains(effect);
+        };
+    }
+    /** The ticks the caster's picture holds when a blow of that weight lands: none for a light one. */
+    public static int hitStopTicks(int weight){return weight>=HEAVY?3:weight==MEDIUM?1:0;}
     public static float shake(String effect){
-        if(effect==null||ELEMENTAL.contains(effect))return 0;
+        if(effect==null||ELEMENTAL_ENGINE.contains(effect))return 0;
         return switch(effect){
             case "meteor" -> .7F;
             case "bigbomb" -> .65F;
@@ -60,6 +92,19 @@ public final class AbilityMath {
     /** Frascos arremessados: disparos em arco que se quebram num efeito onde caem. */
     private static final Set<String> FLASKS=Set.of("flask","firepool","acidflask","frostflask","bigbomb");
     public static boolean isProjectile(String effect) { return PROJECTILES.contains(effect); }
+    /** Circles put down where the player points (the lock-on's foe, else the crosshair): {@code AimService.ground}. */
+    public static final Set<String> GROUNDED=Set.of("meteor","trap","runetrap","thorns","poisoncloud","turret","thunder","tempest","stasis",
+        "pillar","rockprison","magmaeruption","supernova","geyser","glacialprison","maelstrom","vacuum","gravitywell","blizzard","frozentomb","shadowecho");
+    /** One foe picked where the player points: {@code AimService.single}. */
+    public static final Set<String> SINGLE=Set.of("mark","curse","drain","chain","delayedblast","skydive");
+    /**
+     * The abilities the player points at a foe, every one through {@code AimService}: shots, thrown flasks, circles on the
+     * ground and single targets. The aim sweep of front F2 holds each of them to 90% on a still foe within range.
+     */
+    public static boolean aimed(String effect){
+        return PROJECTILES.contains(effect)||FLASKS.contains(effect)||effect.equals("bigbomb")||effect.equals("rockthrow")||effect.equals("balllightning")
+            ||GROUNDED.contains(effect)||SINGLE.contains(effect);
+    }
     public static boolean isFlask(String effect) { return FLASKS.contains(effect); }
     /** Gravidade de um frasco arremessado por tick, espelhada pelo cliente para que o arco desenhado seja o simulado. */
     public static final double FLASK_GRAVITY=.045;
@@ -81,21 +126,41 @@ public final class AbilityMath {
         "windblade","gustdeflect","zephyrstep","tornado","vacuum","galebarrage","stormeye",
         "riftslash","voidstep","gravitywell","shadowecho","drainblade","silenceveil","voidrend",
         "iceshard","frostspikes","blizzard","icelance","crystalarmor","frozentomb","absolutezero");
-    /** Os efeitos das seis classes elementais, executados por ElementalAbilities. */
-    public static final Set<String> ELEMENTAL=Set.of("rockthrow","earthwall","pillar","fissure","basaltskin","rockprison","earthquake",
+    /**
+     * The element of each class that has one: the six casters of the "Elementais" tab, and the Cavaleiro do Vazio, a
+     * martial class whose blade carries the void. Every ability of these classes has its class's element (and only
+     * these abilities, plus the fire and ice spells of the mage and the alchemist, have one). The one table of it.
+     */
+    public static final Map<String,String> CLASS_ELEMENT=Map.of("geomancer","earth","pyromancer","fire","hydromancer","water",
+        "aeromancer","air","cryomancer","ice","stormcaller","storm","voidblade","void");
+    /** The seven elements, in the order the interface lists them. */
+    public static final List<String> ELEMENTS=List.of("earth","fire","water","air","ice","storm","void");
+    /**
+     * The 42 effects executed by ElementalAbilities: the five element casters other than the stormcaller (whose storm
+     * lives in ClassAbilities) and the voidblade. This is where the code runs, not a classification: what element an
+     * ability has is {@link #element}, what class is elemental is {@link #CLASS_ELEMENT} and the creation screen's tabs.
+     */
+    public static final Set<String> ELEMENTAL_ENGINE=Set.of("rockthrow","earthwall","pillar","fissure","basaltskin","rockprison","earthquake",
         "emberlance","flametorrent","magmaeruption","firedash","ashmantle","chaincombust","supernova",
         "waterwhip","tidalwave","geyser","tidesurf","glacialprison","restoringtide","maelstrom",
         "windblade","gustdeflect","zephyrstep","tornado","vacuum","galebarrage","stormeye",
         "riftslash","voidstep","gravitywell","shadowecho","drainblade","silenceveil","voidrend",
         "iceshard","frostspikes","blizzard","icelance","crystalarmor","frozentomb","absolutezero");
-    /** O elemento a que um efeito pertence, para afinidades de linhagem, tempestades elementais e a aparência de uma esquiva: terra, fogo,
-     *  água, ar, gelo, vazio, ou "" para todo o resto. */
+    /**
+     * Whether the elemental engine times the sound of this effect's blows itself (a geyser bursts, a tomb closes), so
+     * {@code Impact} adds only the weight. Its bolts fly through the common shot loop and the rift's bites are plain
+     * hits: those get their blow sound where they land, like every other class's.
+     */
+    public static boolean ownsHitSound(String effect){return ELEMENTAL_ENGINE.contains(effect)&&!PROJECTILES.contains(effect)&&!effect.equals("riftslash");}
+    /** The element an effect belongs to, for lineage affinities, elemental storms, damage numbers and the look of a
+     *  dodge: earth, fire, water, air, ice, storm, void, or "" for everything else. */
     public static String element(String effect){
         return switch(effect){
             case "rockthrow","earthwall","pillar","fissure","basaltskin","rockprison","earthquake" -> "earth";
             case "emberlance","flametorrent","magmaeruption","firedash","ashmantle","chaincombust","supernova","firebolt","meteor","flask","firepool","bigbomb" -> "fire";
             case "waterwhip","tidalwave","geyser","tidesurf","glacialprison","restoringtide","maelstrom" -> "water";
-            case "windblade","gustdeflect","zephyrstep","tornado","vacuum","galebarrage","stormeye","updraft","cyclone" -> "air";
+            case "windblade","gustdeflect","zephyrstep","tornado","vacuum","galebarrage","stormeye","updraft" -> "air";
+            case "stormbolt","thunder","tempest","stormdash","cyclone","balllightning","staticfield" -> "storm";
             case "iceshard","frostspikes","blizzard","icelance","crystalarmor","frozentomb","absolutezero","frostbolt","frostflask" -> "ice";
             case "riftslash","voidstep","gravitywell","shadowecho","drainblade","silenceveil","voidrend" -> "void";
             default -> "";

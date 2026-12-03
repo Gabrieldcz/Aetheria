@@ -29,7 +29,7 @@ public final class CombatFeed {
     public static int element(String effect){
         switch(AbilityMath.element(effect)){
             case "earth":return DamageNumberPayload.EARTH;case "fire":return DamageNumberPayload.FIRE;case "water":return DamageNumberPayload.WATER;
-            case "air":return DamageNumberPayload.AIR;case "ice":return DamageNumberPayload.ICE;case "void":return DamageNumberPayload.VOID;
+            case "air":return DamageNumberPayload.AIR;case "ice":return DamageNumberPayload.ICE;case "void":return DamageNumberPayload.VOID;case "storm":return DamageNumberPayload.STORM;
             default:break;
         }
         var state=ComboRules.applies(effect);
@@ -40,8 +40,10 @@ public final class CombatFeed {
         var style=CastMotion.style(effect);
         return style==CastMotion.Style.SLASH||style==CastMotion.Style.HEAVY||style==CastMotion.Style.MARTIAL||style==CastMotion.Style.BOW?DamageNumberPayload.PHYSICAL:DamageNumberPayload.ARCANE;
     }
-    static void damage(ServerPlayerEntity p,LivingEntity e,float amount,String effect,boolean crit,boolean reacted){
-        send(p,e,amount,element(effect)|(crit?DamageNumberPayload.CRIT:0)|(reacted?DamageNumberPayload.REACTION:0));
+    static void damage(ServerPlayerEntity p,LivingEntity e,float amount,String effect,boolean crit,ComboRules.Reaction reaction){
+        if(amount<.05F||!ServerPlayNetworking.canSend(p,DamageNumberPayload.ID))return;
+        int flags=element(effect)|(crit?DamageNumberPayload.CRIT:0)|(reaction!=null?DamageNumberPayload.REACTION:0);
+        ServerPlayNetworking.send(p,new DamageNumberPayload(e.getId(),amount,flags,reaction==null?0:reaction.kind().ordinal()+1));
     }
     /** Um golpe de arma simples (espada, flecha, punho): branco. */
     static void weapon(ServerPlayerEntity p,LivingEntity e,float amount){send(p,e,amount,DamageNumberPayload.PHYSICAL);}

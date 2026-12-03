@@ -29,7 +29,7 @@ public final class ElementalGearRules {
     public static boolean kin(String gearElement,String abilityElement){return "water".equals(gearElement)&&"ice".equals(abilityElement);}
 
     /**
-     * O multiplicador que o equipamento dá a uma habilidade de {@code element} ("earth", "fire", "water", "air", "ice", "void";
+     * The multiplier equipment gives to an ability of {@code element} ("earth", "fire", "water", "air", "ice", "storm", "void";
      * qualquer outra coisa, ou nada, é 1): anéis pelos seus ids de poder (cada tipo uma vez), a máscara, o elemento da arma
      * na mão e da inscrição nela ou nas botas, com seu nível.
      */

@@ -93,7 +93,7 @@ public final class WorldEvents {
 
     // ---------------------------------------------------------------- o que o resto do mod pergunta
     /**
-     * Por quanto uma habilidade de {@code element} ("earth", "fire", "water", "air", "ice", "void" ou "") é multiplicada em
+     * What an ability of {@code element} ("earth", "fire", "water", "air", "ice", "storm", "void" or "") is multiplied by at
      * {@code at}: 1.2 dentro de uma tempestade ativa desse elemento, 1.1 para gelo numa tempestade de maré, 1 em qualquer outro lugar. Uma passada
      * pelos eventos ativos (quase sempre nenhum), então é barato o bastante para perguntar a cada acerto.
      */

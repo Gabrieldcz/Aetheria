@@ -1,5 +1,6 @@
 package com.aetheria.character;
 
+import com.aetheria.util.AbilityMath;
 import com.aetheria.util.AimMath;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.server.network.ServerPlayerEntity;
@@ -12,20 +13,31 @@ import java.util.Map;
 import java.util.UUID;
 
 /**
- * Where a cast is aimed. A cast is aimed when it is <b>let go</b>, not when its key is pressed: the server already
- * receives the player's view every tick, so the view at the end of the windup is the one that counts and moving the
- * mouse during the windup moves the shot.
+ * Where every aimed ability goes: the one set of aiming rules of all 147 (the rock of the geomancer set them, F1). A
+ * cast is aimed when it is <b>let go</b>, not when its key is pressed: the server already receives the player's view
+ * every tick, so the view at the end of the windup is the one that counts and moving the mouse during the windup moves
+ * the shot. An echo (the "echo" keystone) repeats its original and is never aimed again.
  *
- * <p>Three things can be the mark, in this order. The foe under the client's <b>lock-on</b>, if the server agrees
- * it is alive, a foe, in sight, within reach and not far from the view (the third-person lock tips the camera down to
- * see over the shoulder, so the view itself is not on the foe). The foe <b>nearest the middle of the view</b>, within
- * the four degrees of the light aim assist or under the crosshair itself, when the player has the assist on. Otherwise
- * the <b>point under the crosshair</b>: the first block or foe the line of sight meets within the ability's range.</p>
+ * <p>The <b>mark</b> is, in this order: the foe under the client's <b>lock-on</b>, if the server agrees it is alive, a
+ * foe, in sight, within reach and not far from the view (the third-person lock tips the camera down to see over the
+ * shoulder, so the view itself is not on the foe); the foe <b>nearest the middle of the view</b>, within the four
+ * degrees of the light aim assist or under the crosshair itself, when the player has the assist on (Options of the
+ * HUD); otherwise nothing, and the ability goes to the <b>point under the crosshair</b>: the first block or foe the line
+ * of sight meets within its range.</p>
  *
- * <p>A thrown thing takes time to arrive, so a foe that is the mark is led: its place is sampled every tick of the
- * windup and the shot goes to where it will be ({@link AimMath#intercept}).</p>
+ * <p>What each kind of ability asks:</p>
+ * <ul>
+ *   <li>{@link #direction}: a cut, a cone, a beam, a dash: the way to the mark, else the view.</li>
+ *   <li>{@link #projectile}: a bolt in a straight line: through the point it must pass, from the hand (not the eye), and
+ *   a mark that walks is <b>led</b> (its place is sampled every tick of the windup; {@link AimMath#intercept}).</li>
+ *   <li>{@link #lob}: a thrown flask: an arc that lands on the mark or the point under the crosshair.</li>
+ *   <li>{@link #ground}: a circle on the ground (a meteor, a trap, a storm): at the mark's feet, else where the view
+ *   meets the ground.</li>
+ *   <li>{@link #single}: one foe picked by the look (a curse, a drain, a chain): the mark, else the foe nearest the
+ *   view inside the ability's cone.</li>
+ * </ul>
  */
-public final class Aim {
+public final class AimService {
     /**
      * What a thrown thing is let go at: the view, the point it must pass through, the foe that point belongs to (or
      * null), whether that foe is the locked one, and the ticks the flight takes.
@@ -40,8 +52,10 @@ public final class Aim {
     /** The middle of the body, the point the lock-on camera itself looks at. */
     static Vec3d body(LivingEntity e){return e.getPos().add(0,e.getHeight()*.55,0);}
     private static double degrees(Vec3d a,Vec3d b){return AimMath.degrees(a.x,a.y,a.z,b.x,b.y,b.z);}
-    /** Abilities whose shot takes long enough to arrive that a walking foe must be led. */
-    private static boolean leads(String effect){return effect.equals("rockthrow");}
+    /** Abilities whose shot takes long enough to arrive that a walking foe must be led: the rock and every bolt. */
+    static boolean leads(String effect){
+        return effect.equals("rockthrow")||AbilityMath.isProjectile(effect)&&!AbilityMath.isFlask(effect)&&!effect.equals("balllightning");
+    }
 
     private static LivingEntity locked(ServerPlayerEntity p,int lock,Vec3d eye,Vec3d look){
         if(lock<0||!(p.getServerWorld().getEntityById(lock) instanceof LivingEntity e)||e==p||!e.isAlive()||!ClassCombat.enemy(p,e))return null;
@@ -58,6 +72,12 @@ public final class Aim {
             if(angle<bestAngle&&p.canSee(e)){bestAngle=angle;best=e;}
         }
         return best;
+    }
+    /** The mark of a cast now: the locked foe, else (with the assist on) the foe in the middle of the view, else null. */
+    static LivingEntity mark(ServerPlayerEntity p,ClassCombat.Cast cast,double range){
+        if(cast.echo())return null;
+        Vec3d eye=p.getEyePos(),look=p.getRotationVector().normalize();
+        return target(p,cast,eye,look,range);
     }
     private static LivingEntity target(ServerPlayerEntity p,ClassCombat.Cast cast,Vec3d eye,Vec3d look,double range){
         var e=locked(p,cast.lock(),eye,look);
@@ -96,11 +116,12 @@ public final class Aim {
         sample(p,target(p,cast,eye,look,ClassCombat.range(p,cast.skill())));
     }
     /**
-     * The direction of a cast that arrives at once (a cut, a cone, a beam, a bolt): along the view as it is now, or
-     * from {@code origin} to the locked foe when there is one.
+     * The direction of a cast that arrives at once (a cut, a cone, a beam, a dash): from {@code origin} to the mark when
+     * there is one within the ability's reach, else along the view as it is now.
      */
     static Vec3d direction(ServerPlayerEntity p,ClassCombat.Cast cast,Vec3d origin){
-        Vec3d look=p.getRotationVector().normalize();var e=locked(p,cast.lock(),p.getEyePos(),look);
+        Vec3d look=p.getRotationVector().normalize();
+        var e=mark(p,cast,ClassCombat.range(p,cast.skill())+1.5);
         if(e==null)return look;
         Vec3d to=body(e).subtract(origin);
         return to.lengthSquared()<.04?look:to.normalize();
@@ -117,6 +138,45 @@ public final class Aim {
         Vec3d point=under(p,eye,look,range);
         return new Shot(look,point,null,false,AimMath.flightTicks(point.distanceTo(from),speed));
     }
+    /**
+     * The way a straight bolt leaves the hand at {@code from}: through the point it must pass (the led mark, else the
+     * point under the crosshair), so it does not fly a hand's width below what the player is looking at.
+     */
+    static Vec3d projectile(ServerPlayerEntity p,ClassCombat.Cast cast,Vec3d from,double range,double speed){
+        Vec3d look=p.getRotationVector().normalize();
+        if(cast.echo())return cast.direction();
+        Vec3d to=shot(p,cast,from,range,speed).point().subtract(from);
+        // Something right against the hand (or behind it, under the crosshair) is not worth bending the throw for.
+        return to.lengthSquared()<1||to.dotProduct(look)<=0?look:to.normalize();
+    }
+    /** The first velocity of a flask from {@code from} that lands on the mark's feet or on the point under the crosshair. */
+    static Vec3d lob(ServerPlayerEntity p,ClassCombat.Cast cast,Vec3d from,Vec3d dir,double range,double gravity){
+        Vec3d goal;
+        if(cast.echo())goal=ClassCombat.ground(p,from,dir,range);
+        else{var e=mark(p,cast,range);goal=e!=null?e.getPos().add(0,e.getHeight()*.3,0):under(p,p.getEyePos(),p.getRotationVector().normalize(),range);}
+        Vec3d to=goal.subtract(from);double[] v=AimMath.lob(to.x,to.y,to.z,gravity);
+        return new Vec3d(v[0],v[1],v[2]);
+    }
+    /** The middle of a circle cast on the ground: under the mark when there is one within range, else where the view meets the floor. */
+    static Vec3d ground(ServerPlayerEntity p,ClassCombat.Cast cast,Vec3d origin,Vec3d dir,double range){
+        var e=mark(p,cast,range+1);
+        if(e!=null&&e.getPos().squaredDistanceTo(origin)<=(range+1)*(range+1))return floor(p,e.getPos());
+        if(cast.echo())return ClassCombat.ground(p,origin,dir,range);
+        // The point under the crosshair, a foe's body included: looking at a foe puts the circle at its feet, not on
+        // the far ground the line of sight would meet behind it.
+        return floor(p,under(p,p.getEyePos(),p.getRotationVector().normalize(),range));
+    }
+    /** The floor under a point (a flier's shadow), a little above it; the point itself over the void. */
+    private static Vec3d floor(ServerPlayerEntity p,Vec3d at){
+        var hit=p.getServerWorld().raycast(new RaycastContext(at.add(0,1,0),at.add(0,-8,0),RaycastContext.ShapeType.COLLIDER,RaycastContext.FluidHandling.NONE,p));
+        return hit.getType()==HitResult.Type.MISS?at:hit.getPos().add(0,.1,0);
+    }
+    /** The one foe an ability picked by the look strikes: the mark within range, else the nearest foe within the cone of {@code dot}. */
+    static LivingEntity single(ServerPlayerEntity p,ClassCombat.Cast cast,Vec3d origin,Vec3d dir,double range,double dot){
+        var e=mark(p,cast,range);
+        if(e!=null&&e.getPos().squaredDistanceTo(origin)<=(range+1)*(range+1))return e;
+        return com.aetheria.skills.SkillEffects.findTarget(p.getServerWorld(),p,origin,dir,range,dot);
+    }
     static void forget(UUID id){TRACKS.remove(id);}
-    private Aim(){}
+    private AimService(){}
 }

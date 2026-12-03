@@ -92,6 +92,11 @@ public final class ClassCompanions {
     /** duração em ticks; bonus soma à mordida do companheiro ("Elo Profundo"). */
     public static void summon(ServerPlayerEntity p,CharacterCatalog.Ability a,int count,int duration,int bonus){
         long current=ACTIVE.values().stream().filter(v->v.owner().equals(p.getUuid())).count();
+        // Already two at your side: the call renews them (whole again, the time starts over) instead of going unanswered.
+        if(current>=2){long until=p.getServerWorld().getTime()+duration;
+            for(var e:List.copyOf(ACTIVE.entrySet()))if(e.getValue().owner().equals(p.getUuid())){var v=e.getValue();ACTIVE.put(e.getKey(),new Active(v.owner(),v.world(),v.entity(),Math.max(v.expires(),until)));
+                if(p.getServerWorld().getEntity(v.entity()) instanceof LivingEntity living){living.setHealth(living.getMaxHealth());AbilityFx.burst(p.getServerWorld(),living.getBoundingBox().getCenter(),.9,a.owner().equals("necromancer")?0xB98AFF:0x9BE07A);}}
+            return;}
         for(int i=0;i<count&&current<2;i++,current++){
             var type=a.owner().equals("necromancer")?ECHO:GROVE;var e=type.create(p.getWorld());if(e==null)continue;
             var spawn=p.getPos().add((i==0?1:-1)*1.3,0,1.3);e.refreshPositionAndAngles(spawn.x,spawn.y,spawn.z,p.getYaw(),0);if(!p.getServerWorld().isSpaceEmpty(e))continue;

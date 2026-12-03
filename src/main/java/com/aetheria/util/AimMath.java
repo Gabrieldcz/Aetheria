@@ -52,6 +52,17 @@ public final class AimMath {
         }
         return new double[]{dx+vx*n,dy,dz+vz*n,n};
     }
+    /** Horizontal blocks a tick of a lobbed flask: the arc's length sets its time in the air. */
+    public static final double LOB_SPEED=.85;
+    /**
+     * The throw of a flask that lands on a point {@code (dx,dy,dz)} away under {@code gravity} a tick:
+     * {@code {vx,vy,vz,ticks}}. The flight is stepped as the server steps it (move, then lose {@code gravity}), so after
+     * {@code ticks} steps it is exactly at the point: a flask goes where the crosshair is, near or far, up or down.
+     */
+    public static double[] lob(double dx,double dy,double dz,double gravity){
+        double flat=Math.sqrt(dx*dx+dz*dz);int t=Math.clamp((int)Math.round(flat/LOB_SPEED),6,40);
+        return new double[]{dx/t,(dy+gravity*t*(t-1)/2.0)/t,dz/t,t};
+    }
     /** The angle between two directions, in degrees (180 when either has no length). */
     public static double degrees(double ax,double ay,double az,double bx,double by,double bz){
         double a=Math.sqrt(ax*ax+ay*ay+az*az),b=Math.sqrt(bx*bx+by*by+bz*bz);

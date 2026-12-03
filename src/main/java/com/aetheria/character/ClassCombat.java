@@ -32,7 +32,7 @@ import java.util.*;
 public final class ClassCombat {
     /**
      * A cast waiting for its windup. {@code direction} is the view at the key press and is only what an echo repeats:
-     * the cast itself is aimed where the player looks when it is let go (see {@link Aim}). {@code lock} is the foe
+     * the cast itself is aimed where the player looks when it is let go (see {@link AimService}). {@code lock} is the foe
      * under the client's lock-on (-1 for none) and {@code assist} whether the light aim assist is wanted.
      */
     record Cast(UUID player,CharacterCatalog.Ability skill,Vec3d origin,Vec3d direction,long start,int delay,RegistryKey<World> world,boolean echo,int lock,boolean assist){}
@@ -56,6 +56,7 @@ public final class ClassCombat {
     public static Set<String> debugExecuted(){return Set.copyOf(EXECUTED);}
     private static final Map<String,Integer> DEBUG_REACTIONS=new LinkedHashMap<>();
     public static Map<String,Integer> debugReactions(){return Map.copyOf(DEBUG_REACTIONS);}
+    static void clearStatesForTest(LivingEntity e){if(net.fabricmc.loader.api.FabricLoader.getInstance().isDevelopmentEnvironment()||Boolean.getBoolean("aetheria.elementalQa")){STATES.remove(e.getUuid());syncStates(e,e.getWorld().getTime());}}
     public static void clearRecoveryForTest(ServerPlayerEntity p){if(net.fabricmc.loader.api.FabricLoader.getInstance().isDevelopmentEnvironment())RECOVERY.remove(p.getUuid());}
     static final List<Cast> CASTS=new ArrayList<>();
     static final List<Shot> SHOTS=new ArrayList<>();
@@ -153,7 +154,7 @@ public final class ClassCombat {
             }
             AbilityFx.burst(w, target.getBoundingBox().getCenter(), reaction.splash() ? 2.0 : 1.2, reaction.color());
             com.aetheria.registry.ModSounds.play(w, target.getPos(),
-                    reaction.splash() ? "stun_crash" : "frost_shatter", SoundCategory.PLAYERS, 0.75F, 1.15F);
+                    ComboRules.sound(reaction.kind()), SoundCategory.PLAYERS, 0.75F, ComboRules.pitch(reaction.kind()));
             Lineages.reacted(p, now);
             CombatFeed.reaction(p, reaction);
             p.sendMessage(Text.literal("✦ ").append(Text.translatable("combo.aetheria.reaction." + reaction.kind().name().toLowerCase(Locale.ROOT)))
@@ -183,7 +184,18 @@ public final class ClassCombat {
         return null;
     }
     /** Dano bruto de habilidade com a fonte de dano da classe; retorna se acertou. */
+    /** The last tick each reaction went off on each target, for {@link ComboRules#rests}. */
+    private static final Map<UUID,EnumMap<ComboRules.Kind,Long>> REACTED=new HashMap<>();
+    private static boolean resting(LivingEntity e,ComboRules.Reaction r,long now){
+        if(r==null||!r.consumed().isEmpty())return false;
+        var seen=REACTED.computeIfAbsent(e.getUuid(),u->new EnumMap<>(ComboRules.Kind.class));Long last=seen.get(r.kind());
+        if(last!=null&&ComboRules.rests(r,last,now))return true;
+        seen.put(r.kind(),now);return false;
+    }
     static boolean deal(ServerPlayerEntity p,LivingEntity e,CharacterCatalog.Ability a,float damage){
+        // Every blow of an ability lands whole: the half second of grace a body takes after a hit (the game's own) would
+        // swallow the second arrow of a volley, the pulses of a torrent, every pillar after the first.
+        e.timeUntilRegen=0;
         RECURSION.add(e.getUuid());try{return e.damage(a.mana()?p.getDamageSources().indirectMagic(p,p):p.getDamageSources().playerAttack(p),damage);}finally{RECURSION.remove(e.getUuid());}
     }
     static float hit(ServerPlayerEntity p,LivingEntity e,CharacterCatalog.Ability a,float multiplier){
@@ -209,11 +221,11 @@ public final class ClassCombat {
         damage*=(float)com.aetheria.gear.ElementalGear.abilityPower(p,e.getPos(),kind);
         if(AMBUSH.getOrDefault(p.getUuid(),0L)>now){damage*=1.3F;AMBUSH.remove(p.getUuid());}
         var style=CastMotion.style(kind);boolean melee=style==CastMotion.Style.SLASH||style==CastMotion.Style.HEAVY||style==CastMotion.Style.MARTIAL;
-        var reaction=ComboRules.react(kind,melee,states(e,now));
+        var found=ComboRules.react(kind,melee,states(e,now));var reaction=resting(e,found,now)?null:found;
         if(reaction!=null){if(net.fabricmc.loader.api.FabricLoader.getInstance().isDevelopmentEnvironment())DEBUG_REACTIONS.merge(reaction.name(),1,Integer::sum);damage*=reaction.multiplier();var m=STATES.get(e.getUuid());if(m!=null&&!reaction.consumed().isEmpty()){reaction.consumed().forEach(m::remove);syncStates(e,now);}
             AbilityFx.burst(w,e.getBoundingBox().getCenter(),reaction.splash()?2.2:1.3,reaction.color());
-            // As cinco reações originais mantêm seu som; as elementais trazem o próprio junto com sua mecânica.
-            if(reaction.kind().ordinal()<=ComboRules.Kind.ARC.ordinal())com.aetheria.registry.ModSounds.play(w,e.getPos(),reaction.splash()?"stun_crash":"frost_shatter",SoundCategory.PLAYERS,.8F,1.2F);
+            // Each reaction its own sound (ComboRules.sound); the seven elemental ones play it with their mechanics.
+            if(reaction.kind().ordinal()<=ComboRules.Kind.ARC.ordinal())com.aetheria.registry.ModSounds.play(w,e.getPos(),ComboRules.sound(reaction.kind()),SoundCategory.PLAYERS,.85F,ComboRules.pitch(reaction.kind()));
             ElementalAbilities.reaction(p,e,a,reaction,damage,now);Lineages.reacted(p,now);CombatFeed.reaction(p,reaction);
             p.sendMessage(Text.literal("✦ ").append(Text.translatable("combo.aetheria.reaction."+reaction.kind().name().toLowerCase(Locale.ROOT))).styled(t->t.withColor(reaction.color())),true);
             if(reaction.splash())for(var other:around(p,e.getBoundingBox().getCenter(),2.5))if(other!=e)deal(p,other,a,Math.min(38,damage*.5F));
@@ -225,10 +237,10 @@ public final class ClassCombat {
         if(!deal(p,e,a,damage))return 0;
         float shown=Math.max(0,before-(e.getHealth()+e.getAbsorptionAmount()));
         ClassCompanions.focus(p,e);
-        if(kind.equals("firebolt")||kind.equals("flask")||AbilityMath.ELEMENTAL.contains(kind)&&AbilityMath.element(kind).equals("fire"))e.setOnFireFor(3);
+        if(kind.equals("firebolt")||kind.equals("flask")||AbilityMath.element(kind).equals("fire"))e.setOnFireFor(3);
         Lineages.struck(p,lineage,kind,e,now);
         if(ElementalAbilities.draining(p,now))sustain(p,Math.min(3,damage*.15F),4);
-        CombatFeed.damage(p,e,shown,kind,crit,reaction!=null);
+        CombatFeed.damage(p,e,shown,kind,crit,reaction);ClassBench.struck(e,a.id(),shown);
         var impact=AbilityMath.impactStatus(kind);
         if(impact!=null)status(p,a,e,switch(impact.kind()){
             case "slowness"->StatusEffects.SLOWNESS;case "poison"->StatusEffects.POISON;case "weakness"->StatusEffects.WEAKNESS;
@@ -260,7 +272,7 @@ public final class ClassCombat {
         if(FURY.getOrDefault(p.getUuid(),0L)>now)p.heal(.5F);
         int runes=RUNES.getOrDefault(p.getUuid(),0);if(runes>0){mark(p,e);if(runes==1)RUNES.remove(p.getUuid());else RUNES.put(p.getUuid(),runes-1);}
         if(augmented(p,a,AbilityMath.Augment.MELEE))BLEEDS.put(e.getUuid(),new Bleed(p.getUuid(),now+AbilityMath.BLEED_TICKS,now+20));
-        particles(w,e.getBoundingBox().getCenter(),a,4,.22);return damage;
+        particles(w,e.getBoundingBox().getCenter(),a,4,.22);Impact.landed(p,e,a,damage);return damage;
     }
     static void sustain(ServerPlayerEntity p,float heal,double vigor){long now=p.getServerWorld().getTime();if(now<SUSTAIN.getOrDefault(p.getUuid(),0L))return;SUSTAIN.put(p.getUuid(),now+25);p.heal(heal);var r=ResourcesAttachment.get(p);ResourcesAttachment.set(p,r.withVigor(r.vigor()+vigor,ResourceService.maxVigor(p)));}
     static void cleanse(LivingEntity e){for(var effect:List.copyOf(e.getStatusEffects()))if(effect.getEffectType().value().getCategory()==StatusEffectCategory.HARMFUL)e.removeStatusEffect(effect.getEffectType());}
@@ -309,7 +321,7 @@ public final class ClassCombat {
             case "drainbolt","drain","curse","curseburst","harvest","familiar","procession" -> 0x9BE0A8;
             case "chain","sparkbolt","stormbolt","thunder","tempest","stormdash","cyclone","balllightning","staticfield","turret" -> 0xB9D4FF;
             default -> {
-                if(AbilityMath.ELEMENTAL.contains(a.effect()))yield switch(AbilityMath.element(a.effect())){case "earth"->0xD9A45B;case "fire"->0xFF7A2E;case "water"->0x3F9BFF;case "air"->0xBFF5E0;case "ice"->0x9FE8FF;default->0xA05CFF;};
+                if(!AbilityMath.element(a.effect()).isEmpty())yield switch(AbilityMath.element(a.effect())){case "earth"->0xD9A45B;case "storm"->0xB9D4FF;case "fire"->0xFF7A2E;case "water"->0x3F9BFF;case "air"->0xBFF5E0;case "ice"->0x9FE8FF;default->0xA05CFF;};
                 var v=CharacterCatalog.vocation(a.owner());yield v==null?0xFFFFFF:v.color();
             }
         };
@@ -321,16 +333,20 @@ public final class ClassCombat {
             EXECUTED.add(a.id());DEBUG_EXECUTIONS.add(new DebugExecution(p.getUuid(),a.id(),a.effect(),p.getServerWorld().getTime()));if(DEBUG_EXECUTIONS.size()>256)DEBUG_EXECUTIONS.removeFirst();
         }var w=p.getServerWorld();var o=p.getEyePos().add(0,-.18,0);double r=range(p,a);String effect=a.effect();int col=color(a);
         // Aimed where the player looks now, at the end of the windup, and at the locked foe when there is one; an echo repeats its original.
-        var dir=cast.echo()?cast.direction():Aim.direction(p,cast,o);
+        var dir=cast.echo()?cast.direction():AimService.direction(p,cast,o);
         if(!cast.echo()&&AbilityMath.echoable(effect)&&CharacterService.summary(p).keystone(a.branch()).equals("echo"))CASTS.add(new Cast(p.getUuid(),derived(a,effect,a.range(),AbilityMath.ECHO_POWER),o,dir,w.getTime(),AbilityMath.ECHO_DELAY,w.getRegistryKey(),true,cast.lock(),cast.assist()));
         var family=CastMotion.style(effect);
-        if(!AbilityMath.isProjectile(effect)&&!Set.of("strike","sweep","palm","smite","execute","smash","rockthrow").contains(effect))com.aetheria.registry.ModSounds.play(w,p.getPos(),impactSound(effect),SoundCategory.PLAYERS,.85F,1);
+        // At the caster only what happens at the caster (a ward rising, a heal, a summon, a step): the sound of a blow is
+        // played where and when it lands (Impact.landed, the zones' pulses, the engines' own strikes), never before.
+        if(AbilityMath.soundsAtCaster(effect))com.aetheria.registry.ModSounds.play(w,p.getPos(),impactSound(effect),SoundCategory.PLAYERS,.85F,1);
         if(family==CastMotion.Style.RESTORE)AbilityFx.ring(w,p.getPos().add(0,.05,0),Math.max(1.5,Math.min(3,r)),col,16);
         if(AbilityMath.isProjectile(effect)){
             int count=AbilityMath.shotCount(effect);double spread=effect.equals("volley")?.09:effect.equals("icelance")?.1:.14;boolean split=augmented(p,a,AbilityMath.Augment.PROJECTILE);
             double speed=Set.of("arrow","pierce","volley","harpoon","icelance").contains(effect)?1.5:effect.equals("windblade")?1.6:Set.of("stormbolt","emberlance","iceshard").contains(effect)?1.35:1;
-            for(int i=0;i<count;i++)launch(p,a,o.add(dir.multiply(.45)),dir.rotateY((float)((i-(count-1)/2.0)*spread)).multiply(speed),1,0);
-            if(split)for(int side:new int[]{-1,1})launch(p,a,o.add(dir.multiply(.45)),dir.rotateY(side*.22F).multiply(speed),AbilityMath.SPLIT_POWER,0);
+            // Through the point under the crosshair (or the led mark) from the hand, not along the eyes' line a hand's width above it.
+            Vec3d from=o.add(dir.multiply(.45)),aim=AimService.projectile(p,cast,from,r,speed);
+            for(int i=0;i<count;i++)launch(p,a,from,aim.rotateY((float)((i-(count-1)/2.0)*spread)).multiply(speed),1,0);
+            if(split)for(int side:new int[]{-1,1})launch(p,a,from,aim.rotateY(side*.22F).multiply(speed),AbilityMath.SPLIT_POWER,0);
             return;
         }
         if(ClassAbilities.execute(p,cast,o,dir,r)||ElementalAbilities.execute(p,cast,o,dir,r))return;
@@ -341,7 +357,7 @@ public final class ClassCombat {
             return;
         }
         switch(effect){
-            case "dash","lunge","leap"->{Vec3d from=p.getPos();SkillEffects.dash(p,effect.equals("lunge")?1:1.15,effect.equals("leap")?.55:.1);AbilityFx.streak(w,from.add(0,1,0),from.add(new Vec3d(dir.x,0,dir.z).normalize().multiply(4)).add(0,1,0),.5,col,false,10);
+            case "dash","lunge","leap"->{Vec3d from=p.getPos();SkillEffects.dash(p,dir,effect.equals("lunge")?1:1.15,effect.equals("leap")?.55:.1);AbilityFx.streak(w,from.add(0,1,0),from.add(new Vec3d(dir.x,0,dir.z).normalize().multiply(4)).add(0,1,0),.5,col,false,10);
                 for(int after:AbilityMath.followUpTicks(effect))CASTS.add(new Cast(p.getUuid(),derived(a,"strike",Math.min(4,r),.65F),o,dir,w.getTime(),after,w.getRegistryKey(),true,cast.lock(),cast.assist()));
                 ClassAbilities.arrive(p,a,10);}
             case "blink"->{Vec3d from=p.getPos(),goal=path(p,dir,r);
@@ -352,64 +368,66 @@ public final class ClassCombat {
             case "heal","secondwind"->{float amount=Math.min(7,power(p,a))*(augmented(p,a,AbilityMath.Augment.HEAL)?AbilityMath.HEAL_BONUS:1);healAllies(p,p.getPos(),Math.max(1,r),amount,augmented(p,a,AbilityMath.Augment.HEAL));
                 if(effect.equals("secondwind")){var resource=ResourcesAttachment.get(p);ResourcesAttachment.set(p,resource.withVigor(resource.vigor()+18,ResourceService.maxVigor(p)));p.removeStatusEffect(StatusEffects.SLOWNESS);p.removeStatusEffect(StatusEffects.WEAKNESS);if(augmented(p,a,AbilityMath.Augment.BUFF))absorb(p,4);}
                 AbilityFx.aura(w,p,p.getPos(),1.1,col,1,24);}
-            case "meditate"->{ZONES.add(new Zone(p.getUuid(),a,p.getPos(),w.getTime(),0,w.getRegistryKey(),1,1,0));AbilityFx.aura(w,p,p.getPos(),1.2,col,1,60);}
+            case "meditate"->{if(augmented(p,a,AbilityMath.Augment.BUFF))absorb(p,4);ZONES.add(new Zone(p.getUuid(),a,p.getPos(),w.getTime(),0,w.getRegistryKey(),1,1,0));AbilityFx.aura(w,p,p.getPos(),1.2,col,1,60);}
             case "rally"->{for(var e:targets(p,p.getPos(),r)){e.takeKnockback(.5,p.getX()-e.getX(),p.getZ()-e.getZ());status(p,a,e,StatusEffects.WEAKNESS,50,0);}
                 for(var friend:allies(p,p.getPos(),r)){friend.addStatusEffect(new StatusEffectInstance(StatusEffects.RESISTANCE,buffTicks(p,a,100),0));cleanse(friend);}AbilityFx.ring(w,p.getPos().add(0,.05,0),r,col,16);AbilityFx.burst(w,p.getEyePos(),1.4,col);}
             case "aspect"->{int t=buffTicks(p,a,140);p.addStatusEffect(new StatusEffectInstance(StatusEffects.SPEED,t,0));p.addStatusEffect(new StatusEffectInstance(StatusEffects.JUMP_BOOST,t,0));var resource=ResourcesAttachment.get(p);ResourcesAttachment.set(p,resource.withVigor(resource.vigor()+15,ResourceService.maxVigor(p)));if(augmented(p,a,AbilityMath.Augment.BUFF))absorb(p,4);AbilityFx.aura(w,p,p.getPos(),1,col,0,t);}
             case "fury"->{int t=buffTicks(p,a,140);FURY.put(p.getUuid(),w.getTime()+t);p.addStatusEffect(new StatusEffectInstance(StatusEffects.STRENGTH,t,0));p.addStatusEffect(new StatusEffectInstance(StatusEffects.SPEED,t,0));if(augmented(p,a,AbilityMath.Augment.BUFF))absorb(p,4);AbilityFx.aura(w,p,p.getPos(),1,col,4,t);AbilityFx.burst(w,p.getEyePos(),1.5,col);}
             case "enchant"->{int t=buffTicks(p,a,120);p.addStatusEffect(new StatusEffectInstance(StatusEffects.STRENGTH,t,0));p.addStatusEffect(new StatusEffectInstance(StatusEffects.RESISTANCE,t,0));RUNES.put(p.getUuid(),3);if(augmented(p,a,AbilityMath.Augment.BUFF))absorb(p,4);AbilityFx.aura(w,p,p.getPos(),1,col,0,t);}
-            case "mark","curse","drain"->{var target=SkillEffects.findTarget(w,p,o,dir,r,.94);if(target!=null&&enemy(p,target)){hit(p,target,a,1);mark(p,target);AbilityFx.beam(w,o,target.getEyePos(),.18,col,false,10);AbilityFx.burst(w,target.getEyePos(),.8,col);
+            case "mark","curse","drain"->{var target=AimService.single(p,cast,o,dir,r,.94);if(target!=null&&enemy(p,target)){hit(p,target,a,1);mark(p,target);AbilityFx.beam(w,o,target.getEyePos(),.18,col,false,10);AbilityFx.burst(w,target.getEyePos(),.8,col);
                 if(augmented(p,a,AbilityMath.Augment.TARGETED)){var extra=around(p,target.getPos(),6).stream().filter(e->e!=target).findFirst().orElse(null);if(extra!=null){hit(p,extra,a,AbilityMath.TARGET_EXTRA_POWER);mark(p,extra);AbilityFx.beam(w,target.getEyePos(),extra.getEyePos(),.14,col,false,10);}}}}
-            case "chain"->{var first=SkillEffects.findTarget(w,p,o,dir,r,.93);if(first==null||!enemy(p,first))break;var seen=new HashSet<UUID>();LivingEntity current=first;Vec3d from=o;int jumps=4+(augmented(p,a,AbilityMath.Augment.TARGETED)?2:0);
-                for(int i=0;i<jumps&&current!=null;i++){hit(p,current,a,Math.max(.4F,1-i*.15F));seen.add(current.getUuid());Vec3d to=current.getBoundingBox().getCenter();AbilityFx.beam(w,from,to,.16,col,true,8);from=to;current=around(p,from,5).stream().filter(e->!seen.contains(e.getUuid())).findFirst().orElse(null);}}
+            case "chain"->{var first=AimService.single(p,cast,o,dir,r,.93);if(first==null||!enemy(p,first))break;var seen=new HashSet<UUID>();LivingEntity current=first;Vec3d from=o;int jumps=4+(augmented(p,a,AbilityMath.Augment.TARGETED)?2:0);
+                for(int i=0;i<jumps&&current!=null;i++){hit(p,current,a,Math.max(.4F,1-i*.15F));seen.add(current.getUuid());Vec3d to=current.getBoundingBox().getCenter();AbilityFx.beam(w,from,to,.16,col,true,8);from=to;Vec3d near=to;current=around(p,from,5).stream().filter(e->!seen.contains(e.getUuid())).min(java.util.Comparator.comparingDouble(e->e.getBoundingBox().getCenter().squaredDistanceTo(near))).orElse(null);}}
             case "flurry"->{cone(p,a,dir,r,.65F);AbilityFx.slash(w,p,dir,Math.max(2,r),col,AbilityFx.SWEEP_RIGHT,6);for(int after:AbilityMath.followUpTicks(effect))CASTS.add(new Cast(p.getUuid(),derived(a,"palm",r,.65F),o,dir,w.getTime(),after,w.getRegistryKey(),true,cast.lock(),cast.assist()));}
             case "familiar","companion","procession"->{boolean deep=augmented(p,a,AbilityMath.Augment.SUMMON);ClassCompanions.summon(p,a,effect.equals("procession")?2:1,deep?600:400,deep?AbilityMath.SUMMON_BONUS_DAMAGE:0);AbilityFx.pillar(w,p.getPos().add(p.getRotationVector().multiply(1.3)),1,col,1,24);}
             case "wave","holywave","nova","harvest","roots","curseburst","runeburst"->{double radius=zoneRadius(p,a,Math.min(7,r));ZONES.add(new Zone(p.getUuid(),a,p.getPos(),w.getTime(),0,w.getRegistryKey(),radius,1,0));
                 if(Set.of("wave","holywave","runeburst").contains(effect))AbilityFx.ring(w,p.getPos().add(0,.05,0),radius,col,22);
                 else if(effect.equals("roots"))AbilityFx.sigil(w,null,p.getPos(),radius,col,5,28);
-                else{AbilityFx.vortex(w,p.getPos(),radius,col,0,20);if(effect.equals("nova"))for(var e:targets(p,p.getPos(),radius))if(!boss(e))e.setVelocity(p.getPos().subtract(e.getPos()).normalize().multiply(.45).add(0,.1,0));}}
-            case "meteor","trap","runetrap","thorns","poisoncloud","turret"->{Vec3d center=ground(p,o,dir,r);boolean trap=effect.equals("trap")||effect.equals("runetrap");
-                double radius=zoneRadius(p,a,trap?2.2:effect.equals("meteor")?3.2:Math.min(7,r));boolean deep=augmented(p,a,AbilityMath.Augment.SUMMON);int pulses=effect.equals("meteor")?3:trap?1:effect.equals("turret")?(deep?6:4):4+(augmented(p,a,AbilityMath.Augment.ZONE)?1:0);
+                else{AbilityFx.vortex(w,p.getPos(),radius,col,0,20);// The nova gathers before it bursts: each foe is drawn in by the distance it stands from the centre.
+                if(effect.equals("nova"))for(var e:targets(p,p.getPos(),radius))if(!boss(e)){Vec3d to=p.getPos().subtract(e.getPos());double d=to.length();if(d>1.2){e.setVelocity(to.normalize().multiply(Math.min(1.1,d*.2)).add(0,.3,0));e.velocityModified=true;}}}}
+            case "meteor","trap","runetrap","thorns","poisoncloud","turret"->{Vec3d center=AimService.ground(p,cast,o,dir,r);boolean trap=effect.equals("trap")||effect.equals("runetrap");
+                double radius=zoneRadius(p,a,trap?2.2:effect.equals("meteor")?3.2:Math.min(4,r));boolean deep=augmented(p,a,AbilityMath.Augment.SUMMON);int pulses=effect.equals("meteor")?3:trap?1:effect.equals("turret")?(deep?6:4):4+(augmented(p,a,AbilityMath.Augment.ZONE)?1:0);
                 int fx=0;
                 if(effect.equals("meteor")){AbilityFx.telegraph(w,center,radius,col,20,4);var sky=center.add(-3,14,-2);AbilityFx.orb(w,sky,center.subtract(sky).multiply(1/20.0),.9,col,AbilityFx.ORB_GLOW,20);ClassAbilities.warn(p,center,radius,20);}
                 else if(trap)fx=AbilityFx.sigil(w,null,center,radius,col,effect.equals("trap")?5:0,200);
                 else if(effect.equals("turret"))AbilityFx.pillar(w,center,.6,col,1,pulses*22+10);
-                else{AbilityFx.sigil(w,null,center,radius,col,motif(a),pulses*20+10);AbilityFx.aura(w,null,center,radius,col,effect.equals("thorns")?5:2,pulses*20+10);com.aetheria.util.HazardZones.add(w,center,radius,pulses*20+10,p.getUuid(),false);}
+                else{AbilityFx.sigil(w,null,center,radius,col,motif(a),pulses*20+10);AbilityFx.aura(w,null,center,radius,col,effect.equals("thorns")?5:effect.equals("poisoncloud")?6:2,pulses*20+10);com.aetheria.util.HazardZones.add(w,center,radius,pulses*20+10,p.getUuid(),false);}
                 ZONES.add(new Zone(p.getUuid(),a,center,w.getTime(),0,w.getRegistryKey(),radius,pulses,fx));}
-            case "ward","aura"->{double radius=zoneRadius(p,a,Math.min(7,r));int pulses=4+(augmented(p,a,AbilityMath.Augment.HEAL)?1:0);ZONES.add(new Zone(p.getUuid(),a,p.getPos(),w.getTime(),0,w.getRegistryKey(),radius,pulses,0));AbilityFx.dome(w,null,p.getPos(),radius,col,1,pulses*30+10);}
+            case "ward","aura"->{double radius=zoneRadius(p,a,Math.min(7,r));int pulses=4+(augmented(p,a,AbilityMath.Augment.HEAL)?1:0);ZONES.add(new Zone(p.getUuid(),a,p.getPos(),w.getTime(),0,w.getRegistryKey(),radius,pulses,0));AbilityFx.dome(w,effect.equals("aura")?p:null,p.getPos(),radius,col,1,pulses*30+10);}
             default->throw new IllegalStateException("Unimplemented class ability "+effect);
         }
     }
     /** O tranco de um golpe pesado caindo num ponto, sentido por todos perto dele na proporção do peso da habilidade. */
     static void shake(ServerWorld w,String effect,Vec3d at,double radius){float k=AbilityMath.shake(effect);if(k>0)AbilityFx.shake(w,at,radius+12,8,k);}
-    static String impactSound(String effect){
-        return switch(effect){
-            case "stormbolt","thunder","tempest","stormdash","balllightning","staticfield","cyclone" -> "spark_zap";
-            case "notebolt","echonote","anthem","ballad","lullaby","crescendo" -> "holy_chime";
-            case "dissonance" -> "sonic_wave";
-            case "chronobolt","stasis","haste","recast" -> "arcane_ping";
-            case "rewind","paradox" -> "blink";
-            case "delayedblast","bigbomb" -> "fire_burst";
-            case "flask","firepool" -> "fire_burst";
-            case "acidflask" -> "poison_hiss";
-            case "frostflask" -> "frost_shatter";
-            case "elixir","catalyst" -> "heal_sparkle";
-            case "impale","whirl" -> "hit_blade";
-            case "jumpslam","skydive" -> "earth_quake";
-            case "harpoon" -> "chain_rattle";
-            case "spearrain" -> "arrow_hit";
-            case "updraft" -> "wind_gust";
-            default -> com.aetheria.registry.ModSounds.impact(effect);
-        };
-    }
-    static CharacterCatalog.Ability derived(CharacterCatalog.Ability a,String effect,double range,float factor){return new CharacterCatalog.Ability(a.id(),a.owner(),a.name(),effect,a.power()*factor,a.cost(),a.cooldown(),range,a.branch(),a.icon(),a.description(),a.mana());}
+    static String impactSound(String effect){return com.aetheria.registry.ModSounds.blow(effect);}
+    static CharacterCatalog.Ability derived(CharacterCatalog.Ability a,String effect,double range,float factor){return new CharacterCatalog.Ability(a.id(),a.owner(),a.name(),effect,a.power()*factor,a.weight(),a.cost(),a.cooldown(),range,a.branch(),a.icon(),a.description(),a.mana());}
     static void cone(ServerPlayerEntity p,CharacterCatalog.Ability a,Vec3d dir,double r,float scale){
+        // The swing whistles through the air; what it strikes sounds where it is struck (Impact.landed).
+        com.aetheria.registry.ModSounds.play(p.getServerWorld(),p.getPos().add(dir.multiply(Math.min(2,r))).add(0,1,0),"strike_swing",SoundCategory.PLAYERS,.6F,1.1F);
         for(var e:targets(p,p.getEyePos(),r)){Vec3d to=e.getBoundingBox().getCenter().subtract(p.getEyePos());if(to.lengthSquared()<.01||dir.dotProduct(to.normalize())>.35)hit(p,e,a,scale);}
-        com.aetheria.registry.ModSounds.play(p.getServerWorld(),p.getPos().add(dir.multiply(Math.min(2,r))),impactSound(a.effect()),SoundCategory.PLAYERS,.85F,1);
     }
     static void healAllies(ServerPlayerEntity p,Vec3d center,double r,float health,boolean purify){for(var friend:p.getServerWorld().getPlayers(v->ally(p,v)&&v.getPos().squaredDistanceTo(center)<=r*r&&p.canSee(v))){friend.heal(health);if(purify)cleanse(friend);}}
     /** O ponto livre mais distante em que dá para ficar de pé ao longo do olhar, parando em paredes e na borda do mundo. */
-    static Vec3d path(ServerPlayerEntity p,Vec3d dir,double r){var w=p.getServerWorld();Vec3d goal=p.getPos();for(double i=.5;i<=r;i+=.5){Vec3d next=p.getPos().add(dir.multiply(i));if(!w.isSpaceEmpty(p,p.getBoundingBox().offset(next.subtract(p.getPos())))||!w.getWorldBorder().contains(BlockPos.ofFloored(next)))break;goal=next;}return goal;}
+    /**
+     * Where a step through space ends: along the ground for a look within thirty degrees of level (a look a little down,
+     * or the lock-on's tip, must not end the step on the floor under the feet), up a block where the ground rises, and
+     * straight along the look when it points well up or down.
+     */
+    static Vec3d path(ServerPlayerEntity p,Vec3d dir,double r){
+        var w=p.getServerWorld();Vec3d flat=new Vec3d(dir.x,0,dir.z);
+        Vec3d d=Math.abs(dir.normalize().y)<.5&&flat.lengthSquared()>1e-4?flat.normalize():dir.normalize();
+        Vec3d goal=p.getPos();
+        for(double i=.5;i<=r;i+=.5){
+            Vec3d next=goal.add(d.multiply(.5));
+            if(!w.isSpaceEmpty(p,p.getBoundingBox().offset(next.subtract(p.getPos())))){
+                Vec3d up=next.add(0,1.05,0);
+                if(d.y>-.01&&w.isSpaceEmpty(p,p.getBoundingBox().offset(up.subtract(p.getPos()))))next=up;else break;
+            }
+            if(!w.getWorldBorder().contains(BlockPos.ofFloored(next)))break;
+            goal=next;
+        }
+        return goal;
+    }
     static boolean teleport(ServerPlayerEntity p,Vec3d goal){var core=com.aetheria.dungeon.DungeonService.find(p.getServerWorld(),p.getBlockPos()).orElse(null);if(core!=null&&!core.permitsTeleport(p,goal))return false;p.requestTeleport(goal.x,goal.y,goal.z);return true;}
     /** Onde o olhar encontra o chão dentro do alcance, ajustado para baixo até o piso. */
     static Vec3d ground(ServerPlayerEntity p,Vec3d o,Vec3d dir,double r){var w=p.getServerWorld();
@@ -427,13 +445,13 @@ public final class ClassCombat {
     }
     private static void tick(net.minecraft.server.MinecraftServer server){
         // Copia/esvazia os lançamentos devidos antes de executar: as ações podem enfileirar acertos de combo posteriores.
-        var due=new ArrayList<Cast>();for(var it=CASTS.iterator();it.hasNext();){var c=it.next();var p=player(server,c.player());if(p==null||p.getWorld().getRegistryKey()!=c.world()){it.remove();continue;}long age=p.getServerWorld().getTime()-c.start();if(age>=c.delay()){due.add(c);it.remove();}else if(!c.echo())Aim.watch(p,c);}
+        var due=new ArrayList<Cast>();for(var it=CASTS.iterator();it.hasNext();){var c=it.next();var p=player(server,c.player());if(p==null||p.getWorld().getRegistryKey()!=c.world()){it.remove();continue;}long age=p.getServerWorld().getTime()-c.start();if(age>=c.delay()){due.add(c);it.remove();}else if(!c.echo())AimService.watch(p,c);}
         due.forEach(c->{var p=player(server,c.player());if(p!=null&&p.getWorld().getRegistryKey().equals(c.world())&&CharacterService.get(p).vocation().equals(c.skill().owner()))execute(p,c);});
         tickShots(server);tickZones(server);ClassAbilities.tick(server);ElementalAbilities.tick(server);Lineages.tick(server);
         long ticks=server.getTicks();
         if(ticks%20==0){
             MARKS.entrySet().removeIf(e->{var owner=server.getPlayerManager().getPlayer(e.getValue().owner());return owner==null||owner.getServerWorld().getTime()>e.getValue().expires();});
-            STATES.values().removeIf(m->m.isEmpty());if(STATES.size()>2048)STATES.clear();
+            STATES.values().removeIf(m->m.isEmpty());if(STATES.size()>2048)STATES.clear();if(REACTED.size()>512)REACTED.clear();
             for(var it=BLEEDS.entrySet().iterator();it.hasNext();){var e=it.next();var p=player(server,e.getValue().owner());if(p==null){it.remove();continue;}var target=p.getServerWorld().getEntity(e.getKey());long now=p.getServerWorld().getTime();
                 if(!(target instanceof LivingEntity living)||!living.isAlive()||now>e.getValue().until()){it.remove();continue;}
                 if(now>=e.getValue().next()){RECURSION.add(living.getUuid());try{living.timeUntilRegen=0;living.damage(p.getDamageSources().playerAttack(p),1);}finally{RECURSION.remove(living.getUuid());}p.getServerWorld().spawnParticles(new BlockStateParticleEffect(ParticleTypes.BLOCK,net.minecraft.block.Blocks.REDSTONE_BLOCK.getDefaultState()),living.getX(),living.getBodyY(.6),living.getZ(),5,.2,.3,.2,.05);e.setValue(new Bleed(e.getValue().owner(),e.getValue().until(),now+20));}}
@@ -459,7 +477,7 @@ public final class ClassCombat {
                 for(var t:candidates){var box=t.getBoundingBox().expand(.25);var at=box.raycast(shot.pos(),end);if(at.isEmpty()&&!box.contains(shot.pos()))continue;
                     if(flask){stop=true;stopAt=at.orElse(shot.pos());break;}
                     boolean through=ElementalAbilities.pierces(e,t,w.getTime());
-                    hit(p,t,a,AbilityMath.shotScale(e)*shot.scale());com.aetheria.registry.ModSounds.play(w,t.getPos(),impactSound(e),SoundCategory.PLAYERS,.8F,1);shot.hit().add(t.getUuid());
+                    hit(p,t,a,AbilityMath.shotScale(e)*shot.scale());shot.hit().add(t.getUuid());
                     if(e.equals("firebolt")||a.branch()>=0&&CharacterService.summary(p).count("mastery",a.branch())>0&&a.owner().equals("mage"))for(var other:targets(p,t.getPos(),1.8))if(other!=t)hit(p,other,a,.35F*shot.scale());
                     if(e.equals("harpoon")&&!boss(t)){t.setVelocity(p.getPos().subtract(t.getPos()).normalize().multiply(Math.min(1.6,.25+t.distanceTo(p)*.11)).add(0,.3,0));t.velocityModified=true;AbilityFx.beam(w,p.getEyePos().add(0,-.3,0),t.getBoundingBox().getCenter(),.06,0xC9C2B0,false,10);}
                     if(e.equals("echonote")){int max=5+(augmented(p,a,AbilityMath.Augment.TARGETED)?2:0);var hitSoFar=shot.hit();var next=around(p,t.getBoundingBox().getCenter(),7).stream().filter(v->!hitSoFar.contains(v.getUuid())).min(Comparator.comparingDouble(v->v.squaredDistanceTo(t))).orElse(null);
@@ -477,25 +495,28 @@ public final class ClassCombat {
     private static void tickZones(net.minecraft.server.MinecraftServer server){
         var nextZones=new ArrayList<Zone>();for(var z:ZONES){var p=player(server,z.player());if(p==null||p.getWorld().getRegistryKey()!=z.world())continue;var w=p.getServerWorld();long age=w.getTime()-z.start();String kind=z.skill().effect();boolean trap=kind.equals("trap")||kind.equals("runetrap");double radius=z.radius();
             int interval=kind.equals("turret")?22:kind.equals("ward")||kind.equals("aura")?30:20;int pulses=z.pulses();boolean done=false;
+            // A sprung trap and the meteor's landing are blows; every other pulse is a tick of something already there.
+            Impact.pulsing=!trap&&!(kind.equals("meteor")&&pulses==0);
             if(trap){var found=around(p,z.center(),radius);if(!found.isEmpty()){found.forEach(e->hit(p,e,z.skill(),1));AbilityFx.end(w,z.fx(),z.center(),radius,color(z.skill()));AbilityFx.burst(w,z.center().add(0,.4,0),radius*.7,color(z.skill()));com.aetheria.registry.ModSounds.play(w,z.center(),impactSound(kind),SoundCategory.PLAYERS,.8F,1);done=true;}if(age>200){AbilityFx.end(w,z.fx(),z.center(),.5,color(z.skill()));done=true;}}
             else if(kind.equals("meditate")){if(p.getPos().squaredDistanceTo(z.center())>.7||p.hurtTime>0||age>60)done=true;else if(age%15==0){var resource=ResourcesAttachment.get(p);ResourcesAttachment.set(p,new PlayerResources(Math.min(ResourceService.maxVigor(p),resource.vigor()+6),Math.min(ResourceService.maxMana(p),resource.mana()+5),resource.lastUseTick()));p.heal(.5F);}}
             else if(age>=interval&&age%interval==0){
                 var a=z.skill();int col=color(a);
                 if(kind.equals("turret")){var found=around(p,z.center(),8);if(!found.isEmpty()){var e=found.getFirst();Vec3d from=z.center().add(0,.9,0);launch(p,derived(a,"sparkbolt",12,1),from,e.getEyePos().subtract(from).normalize(),1,0);}}
-                else if(kind.equals("ward")||kind.equals("aura")){boolean bless=augmented(p,a,AbilityMath.Augment.HEAL);healAllies(p,z.center(),radius,2*(bless?AbilityMath.HEAL_BONUS:1),bless);for(var friend:allies(p,z.center(),radius))friend.addStatusEffect(new StatusEffectInstance(StatusEffects.RESISTANCE,45,0));AbilityFx.ring(w,z.center().add(0,.05,0),radius,col,14);}
+                // A ward stays where it was raised; an aura walks with its caster.
+                else if(kind.equals("ward")||kind.equals("aura")){boolean bless=augmented(p,a,AbilityMath.Augment.HEAL);Vec3d at=kind.equals("aura")?p.getPos():z.center();healAllies(p,at,radius,2*(bless?AbilityMath.HEAL_BONUS:1),bless);for(var friend:allies(p,at,radius))friend.addStatusEffect(new StatusEffectInstance(StatusEffects.RESISTANCE,45,0));AbilityFx.ring(w,at.add(0,.05,0),radius,col,14);}
                 else if(kind.equals("meteor")){boolean impact=pulses==0;for(var e:around(p,z.center(),radius)){hit(p,e,a,impact?1:.3F);e.setOnFireFor(2);}
                     if(impact){AbilityFx.burst(w,z.center().add(0,.5,0),radius,col);AbilityFx.ring(w,z.center().add(0,.05,0),radius*1.3,col,16);AbilityFx.sigil(w,null,z.center(),radius*.8,col,4,44);}
                     w.spawnParticles(ParticleTypes.FLAME,z.center().x,z.center().y+.2,z.center().z,impact?30:8,radius*.4,.1,radius*.4,.03);}
-                else{for(var e:around(p,z.center(),radius)){hit(p,e,a,Set.of("thorns","poisoncloud").contains(kind)?.45F:1);if(kind.equals("holywave"))e.takeKnockback(.5,p.getX()-e.getX(),p.getZ()-e.getZ());}
+                else{for(var e:around(p,z.center(),radius)){hit(p,e,a,Set.of("thorns","poisoncloud").contains(kind)?.45F:1);if(kind.equals("holywave"))e.takeKnockback(.5,z.center().x-e.getX(),z.center().z-e.getZ());}
                     if(Set.of("nova","harvest","curseburst").contains(kind)){AbilityFx.burst(w,z.center().add(0,1,0),radius*.6,col);AbilityFx.ring(w,z.center().add(0,.05,0),radius,col,14);}
                     else if(kind.equals("thorns")||kind.equals("poisoncloud"))AbilityFx.ring(w,z.center().add(0,.05,0),radius,col,10);}
-                com.aetheria.registry.ModSounds.play(w,z.center(),impactSound(kind),SoundCategory.PLAYERS,.6F,1);shake(w,kind,z.center(),radius);
+                com.aetheria.registry.ModSounds.play(w,z.center(),impactSound(kind),SoundCategory.PLAYERS,.6F,1);if(!kind.equals("meteor")||pulses==0)shake(w,kind,z.center(),radius);
                 pulses++;done=pulses>=z.maxPulses();
             }
             if(!done&&age<240)nextZones.add(new Zone(z.player(),z.skill(),z.center(),z.start(),pulses,z.world(),z.radius(),z.maxPulses(),z.fx()));
-        }ZONES.clear();ZONES.addAll(nextZones);
+        }Impact.pulsing=false;ZONES.clear();ZONES.addAll(nextZones);
     }
-    public static void cancelActions(ServerPlayerEntity p){UUID id=p.getUuid();Aim.forget(id);CASTS.removeIf(c->c.player().equals(id));SHOTS.removeIf(c->c.player().equals(id));ZONES.removeIf(c->c.player().equals(id));ClassAbilities.cancel(id);ElementalAbilities.cancel(p);com.aetheria.util.HazardZones.forget(id);ClassCompanions.dismiss(p);}
+    public static void cancelActions(ServerPlayerEntity p){UUID id=p.getUuid();AimService.forget(id);CASTS.removeIf(c->c.player().equals(id));SHOTS.removeIf(c->c.player().equals(id));ZONES.removeIf(c->c.player().equals(id));ClassAbilities.cancel(id);ElementalAbilities.cancel(p);com.aetheria.util.HazardZones.forget(id);ClassCompanions.dismiss(p);}
     public static void init(){
         ClassCompanions.init();ElementalAbilities.init();ServerTickEvents.END_SERVER_TICK.register(ClassCombat::tick);
         // Mobs weigh the bolts of spells by the same rule as a thrown rock or an arrow (MobSense.dodge).
@@ -511,7 +532,7 @@ public final class ClassCombat {
             if(source.getAttacker() instanceof ServerPlayerEntity striker&&striker!=victim){CombatFeed.weapon(striker,victim,taken);Lineages.weapon(striker,victim);}
             if(victim instanceof ServerPlayerEntity p){long now=p.getServerWorld().getTime();COMBAT.put(p.getUuid(),now);
                 if(COUNTER.getOrDefault(p.getUuid(),0L)>now&&source.getAttacker() instanceof LivingEntity e&&enemy(p,e)&&p.squaredDistanceTo(e)<25&&p.canSee(e)){COUNTER.remove(p.getUuid());RECURSION.add(e.getUuid());try{e.damage(p.getDamageSources().playerAttack(p),Math.min(20,COUNTER_POWER.getOrDefault(p.getUuid(),6F)));}finally{RECURSION.remove(e.getUuid());}
-                    if(!boss(e))e.addStatusEffect(new StatusEffectInstance(StatusEffects.SLOWNESS,20,3));var vocation=CharacterService.vocation(p);int col=vocation==null?0xFFFFFF:vocation.color();AbilityFx.slash(p.getServerWorld(),p,e.getPos().subtract(p.getPos()).normalize(),2.6,col,AbilityFx.SWEEP_LEFT,7);AbilityFx.burst(p.getServerWorld(),e.getBoundingBox().getCenter(),1,col);com.aetheria.registry.ModSounds.play(p.getServerWorld(),e.getPos(),"stun_crash",SoundCategory.PLAYERS,.8F,1);}
+                    if(!boss(e))e.addStatusEffect(new StatusEffectInstance(StatusEffects.SLOWNESS,20,3));state(e,ComboRules.State.STAGGER,now);var vocation=CharacterService.vocation(p);int col=vocation==null?0xFFFFFF:vocation.color();AbilityFx.slash(p.getServerWorld(),p,e.getPos().subtract(p.getPos()).normalize(),2.6,col,AbilityFx.SWEEP_LEFT,7);AbilityFx.burst(p.getServerWorld(),e.getBoundingBox().getCenter(),1,col);com.aetheria.registry.ModSounds.play(p.getServerWorld(),e.getPos(),"stun_crash",SoundCategory.PLAYERS,.8F,1);}
                 var sum=CharacterService.summary(p);double bastion=sum.general("g_bastion");
                 if(bastion>0&&p.getHealth()<p.getMaxHealth()*.3F&&now>=BASTION.getOrDefault(p.getUuid(),0L)){BASTION.put(p.getUuid(),now+2400);absorb(p,(float)bastion);AbilityFx.dome(p.getServerWorld(),p,p.getPos(),1.3,0xE8C46A,0,40);}
             }
@@ -521,8 +542,8 @@ public final class ClassCombat {
             if(profile.lineage().equals("beastkin")&&now>=PREY.getOrDefault(p.getUuid(),0L)){PREY.put(p.getUuid(),now+60);p.heal(2);var r=ResourcesAttachment.get(p);ResourcesAttachment.set(p,r.withVigor(r.vigor()+10,ResourceService.maxVigor(p)));}
             double feast=CharacterService.summary(p).general("g_kill");if(feast>0&&RECURSION.contains(victim.getUuid()))p.heal((float)feast);
         });
-        ServerPlayConnectionEvents.DISCONNECT.register((handler,server)->{UUID id=handler.player.getUuid();Aim.forget(id);CASTS.removeIf(c->c.player().equals(id));SHOTS.removeIf(c->c.player().equals(id));ZONES.removeIf(c->c.player().equals(id));ClassAbilities.cancel(id);ElementalAbilities.cancel(id);Lineages.forget(id);for(var m:List.of(COMBAT,RECOVERY,COUNTER,FURY,SUSTAIN,AMBUSH,BASTION,PREY))m.remove(id);COUNTER_POWER.remove(id);RUNES.remove(id);});
-        ServerLifecycleEvents.SERVER_STOPPED.register(s->{CASTS.clear();SHOTS.clear();ZONES.clear();MARKS.clear();STATES.clear();BLEEDS.clear();RUNES.clear();COUNTER_POWER.clear();for(var m:List.of(COMBAT,RECOVERY,COUNTER,FURY,SUSTAIN,AMBUSH,BASTION,PREY))m.clear();DEBUG_EXECUTIONS.clear();DEBUG_STARTS.clear();ClassAbilities.clear();ElementalAbilities.clear();Lineages.clear();});
+        ServerPlayConnectionEvents.DISCONNECT.register((handler,server)->{UUID id=handler.player.getUuid();AimService.forget(id);Impact.forget(id);CASTS.removeIf(c->c.player().equals(id));SHOTS.removeIf(c->c.player().equals(id));ZONES.removeIf(c->c.player().equals(id));ClassAbilities.cancel(id);ElementalAbilities.cancel(id);Lineages.forget(id);for(var m:List.of(COMBAT,RECOVERY,COUNTER,FURY,SUSTAIN,AMBUSH,BASTION,PREY))m.remove(id);COUNTER_POWER.remove(id);RUNES.remove(id);});
+        ServerLifecycleEvents.SERVER_STOPPED.register(s->{Impact.clear();REACTED.clear();CASTS.clear();SHOTS.clear();ZONES.clear();MARKS.clear();STATES.clear();BLEEDS.clear();RUNES.clear();COUNTER_POWER.clear();for(var m:List.of(COMBAT,RECOVERY,COUNTER,FURY,SUSTAIN,AMBUSH,BASTION,PREY))m.clear();DEBUG_EXECUTIONS.clear();DEBUG_STARTS.clear();ClassAbilities.clear();ElementalAbilities.clear();Lineages.clear();});
     }
     private ClassCombat(){}
 }

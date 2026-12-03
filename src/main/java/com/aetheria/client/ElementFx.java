@@ -253,16 +253,45 @@ final class ElementFx {
         double rr=Math.min(r,3.5+r*.3),grow=rr*(.35+.75*e);float big=(float)Math.clamp(3.2/Math.max(.1,r),.3,1);
         if(!com.aetheria.client.config.ClientPreferences.get().reducedMotion)billboard(FLASH,at,rr*.9*(1-k*.4),now*.06,argb(Math.min(1,a*1.3F)*big,core));
         decal(IMPACT,at.add(0,-.35,0),0,r*1.25*e,now*.02,argb(a*.9F,rgb));
-        if(kind==ComboRules.Kind.VAPORIZE.ordinal()||kind==ComboRules.Kind.THERMAL.ordinal()){
+        // Each of the twelve reactions draws its own picture (the effects of the elemental engine, codes 20-24, share some).
+        if(kind==ComboRules.Kind.VAPORIZE.ordinal()){
             for(int i=0;i<3;i++){double ang=i*2.1+now*.02;billboard(STEAM,at.add(Math.cos(ang)*r*.35*e,.2+e*r*.5+i*.15,Math.sin(ang)*r*.35*e),grow*.8,ang,white(a*.75F));}
-        }else if(kind==ComboRules.Kind.MAGMA.ordinal()||kind==24||kind==ComboRules.Kind.OVERLOAD.ordinal()){
+        }else if(kind==ComboRules.Kind.THERMAL.ordinal()){
+            // Ice cracked by sudden heat: the crack on the ground, one hiss of steam, a spinning flake.
+            decal(CRACK,at.add(0,-.34,0),0,r*.95*e,now*.01,argb(a,core));billboard(STEAM,at.add(0,.25+e*.6,0),grow*.6,now*.03,white(a*.55F));
+            billboard(SHARD,at,grow*.7,now*.25,argb(a*big,rgb));
+        }else if(kind==ComboRules.Kind.OVERLOAD.ordinal()){
+            // Fire and lightning at once: a burst of embers with four jagged sparks thrown out of it.
+            billboard(EMBER,at,grow*1.05,now*.2,argb(a*big,rgb));
+            for(int i=0;i<4;i++){double ang=i*Math.PI/2+now*.05;Vec3d out=new Vec3d(Math.cos(ang),.35*(i%2==0?1:-1),Math.sin(ang)).multiply(rr*(.4+.9*e));
+                ribbon(STREAK,at,at.add(out),.08+.1*(1-k),0,1,0,1,argb(a,core),argb(a*.2F,rgb));}
+        }else if(kind==ComboRules.Kind.SHATTER.ordinal()){
+            // A frozen body breaks: the ice spins apart and five shards fly out.
+            billboard(ICE,at,grow*1.1,now*.3,argb(Math.min(1,a*1.4F)*big,core));
+            for(int i=0;i<5;i++){double ang=i*1.2566+.4;billboard(SHARD,at.add(Math.cos(ang)*rr*e*.9,.15*i*e,Math.sin(ang)*rr*e*.9),grow*.35,ang+now*.4,argb(a*big,rgb));}
+        }else if(kind==ComboRules.Kind.FINISHER.ordinal()){
+            // The coup de grâce: two golden cuts across the body.
+            double s=rr*(.5+.5*e);
+            ribbon(BLADE,at.add(-s,s,0),at.add(s,-s,0),.18*(1-k*.5),0,1,0,1,argb(a,core),argb(a,rgb));
+            ribbon(BLADE,at.add(-s,-s,0),at.add(s,s,0),.18*(1-k*.5),0,1,0,1,argb(a,core),argb(a,rgb));billboard(GLOW,at,grow*.7,0,argb(a*.5F,rgb));
+        }else if(kind==ComboRules.Kind.ARC.ordinal()){
+            // Lightning jumping round the target: three bent arcs that turn.
+            for(int i=0;i<3;i++){double ang=i*2.094+now*.3;Vec3d p1=at.add(Math.cos(ang)*rr*.8,.5,Math.sin(ang)*rr*.8),p2=at.add(Math.cos(ang+1)*rr*.4,-.3,Math.sin(ang+1)*rr*.4);
+                ribbon(STREAK,at,p1,.07,0,1,0,1,argb(a,core),argb(a*.6F,rgb));ribbon(STREAK,p1,p2,.05,0,1,0,1,argb(a*.6F,rgb),argb(0,rgb));}
+        }else if(kind==ComboRules.Kind.DEEP_FREEZE.ordinal()){
+            // Water frozen through: still ice, and frost spreading on the ground.
+            billboard(ICE,at,grow*1.15,0,argb(Math.min(1,a*1.4F)*big,core));decal(RUNE,at.add(0,-.34,0),0,r*1.1*e,0,argb(a*.7F,rgb));
+        }else if(kind==ComboRules.Kind.MUD.ordinal()){
+            // Wet earth: a slow brown ring that spreads and a crack under it.
+            decal(RIPPLE,at.add(0,-.32,0),0,r*1.2*e,now*.01,argb(a*.9F,rgb));decal(CRACK,at.add(0,-.34,0),0,r*.7,0,argb(a*.6F,rgb));
+        }else if(kind==ComboRules.Kind.MAGMA.ordinal()||kind==24){
             billboard(EMBER,at,grow*1.1,now*.2,argb(a*big,rgb));billboard(SHARD,at,grow*.9,-now*.15,argb(a*.8F*big,core));
             tube(FLAME,at.add(0,-.3,0),UP,r*.25,r*.6*e,r*1.2*e,12,(float)now*-.1F,2,.998F,.05F,argb(a*.8F,rgb),argb(0,rgb));
         }else if(kind==ComboRules.Kind.SWIRL.ordinal()){
             tube(SPIRAL,at.add(0,-.6,0),UP,r*.3*e,r*1.1*e,1.6,14,(float)now*.14F,2,1,0,argb(a*.9F,rgb),argb(a*.3F,rgb));decal(SPIRAL,at.add(0,-.5,0),0,r*1.3*e,now*.2,argb(a*.7F,core));
-        }else if(kind==ComboRules.Kind.DEEP_FREEZE.ordinal()||kind==ComboRules.Kind.SHATTER.ordinal()||kind==21){
-            billboard(ICE,at,grow*1.15,kind==ComboRules.Kind.SHATTER.ordinal()?now*.3:0,argb(Math.min(1,a*1.4F)*big,core));billboard(ICE,at,grow*.7,.52,argb(a*big,rgb));
-        }else if(kind==ComboRules.Kind.COLLAPSE.ordinal()||kind==ComboRules.Kind.MUD.ordinal()||kind==20){
+        }else if(kind==21){
+            billboard(ICE,at,grow*1.15,0,argb(Math.min(1,a*1.4F)*big,core));billboard(ICE,at,grow*.7,.52,argb(a*big,rgb));
+        }else if(kind==ComboRules.Kind.COLLAPSE.ordinal()||kind==20){
             billboard(SHARD,at,grow*1.2,now*.1,argb(Math.min(1,a*1.3F)*big,core));billboard(SHARD,at,grow*.8,1.3,argb(a*big,rgb));decal(RUNE,at.add(0,-.34,0),0,r*.8,0,argb(a*.6F,rgb));
         }else if(kind==22){
             ribbon(RIFT,at.add(0,-r*.7,0),at.add(0,r*.7,0),r*.45*(1-k*.5),.04F,.96F,.3F,.7F,argb(a,rgb),argb(a,core));billboard(GLOW,at,grow,0,argb(a*.5F,rgb));

@@ -2,7 +2,7 @@ package com.aetheria.util;
 
 import java.util.*;
 
-/** Shared by combat and ability inspection; no duplicated display-only formulas. */
+/** Compartilhado pelo combate e pela inspeção de habilidades; nada de fórmulas duplicadas só para exibição. */
 public final class AbilityMath {
     public static final int BOSS_HEALTH_THRESHOLD=200;
     public record ImpactStatus(String kind,int ticks,int amplifier) { }
@@ -14,7 +14,7 @@ public final class AbilityMath {
             case "thunder","harpoon" -> new ImpactStatus("slowness",30,2);
             case "poisonbolt","poisoncloud","acidflask" -> new ImpactStatus("poison",60,0);
             case "smite","smash","holybolt","curse","dissonance" -> new ImpactStatus("weakness",70,0);
-            // The elemental classes: a thrown rock staggers, a quake knocks down, ice roots, the void saps strength.
+            // As classes elementais: uma rocha arremessada atordoa, um tremor derruba, o gelo prende, o vazio drena a força.
             case "rockthrow","icelance","gravitywell" -> new ImpactStatus("slowness",30,2);
             case "fissure","iceshard","blizzard" -> new ImpactStatus("slowness",40,1);
             case "earthquake","absolutezero" -> new ImpactStatus("slowness",50,3);
@@ -30,12 +30,12 @@ public final class AbilityMath {
     public static int statusAmplifier(int base,boolean boss) { return boss?0:base; }
     private static final Set<String> PROJECTILES=Set.of("bolt","firebolt","frostbolt","arrow","pierce","volley","poisonbolt","holybolt","drainbolt","thornbolt","sparkbolt",
         "stormbolt","notebolt","chronobolt","harpoon","echonote","emberlance","windblade","iceshard","icelance");
-    /** How many targets one shot of this effect may pass through (1 = it stops on the first). Ember lances and ice shards
-     *  only pierce what their element already holds (ClassCombat checks the flame or the frost on the target). */
+    /** Quantos alvos um disparo deste efeito pode atravessar (1 = para no primeiro). Lanças de brasa e estilhaços de gelo
+     *  só perfuram o que o seu elemento já domina (ClassCombat verifica a chama ou a geada no alvo). */
     /**
-     * How hard the camera of those nearby jolts when an ability of the older classes lands (0: not at all). Only blows
-     * with real weight shake, in proportion to it; a strike that repeats every second shakes far less than one that
-     * falls once. The elemental classes time their own tremors and are not listed here.
+     * Com que força a câmera de quem está perto treme quando uma habilidade das classes mais antigas acerta (0: nada). Só golpes
+     * com peso de verdade sacodem, na proporção dele; um ataque que se repete a cada segundo sacode bem menos do que um que
+     * cai uma vez. As classes elementais controlam os próprios tremores e não estão listadas aqui.
      */
     public static float shake(String effect){
         if(effect==null||ELEMENTAL.contains(effect))return 0;
@@ -53,17 +53,17 @@ public final class AbilityMath {
         };
     }
     public static int pierceLimit(String effect){return switch(effect){case "pierce","emberlance"->3;case "windblade"->5;case "icelance","iceshard"->2;default->1;};}
-    /** Shots fired at once: a volley of five, a fan of three crystal lances. */
+    /** Disparos feitos de uma vez: uma rajada de cinco, um leque de três lanças de cristal. */
     public static int shotCount(String effect){return switch(effect){case "volley"->5;case "icelance"->3;default->1;};}
-    /** Power of each shot of a multi-shot effect relative to a single one. */
+    /** Força de cada disparo de um efeito de múltiplos disparos em relação a um disparo único. */
     public static float shotScale(String effect){return switch(effect){case "volley"->.65F;case "icelance"->.6F;default->1F;};}
-    /** Thrown flasks: arcing shots that break into an effect where they land. */
+    /** Frascos arremessados: disparos em arco que se quebram num efeito onde caem. */
     private static final Set<String> FLASKS=Set.of("flask","firepool","acidflask","frostflask","bigbomb");
     public static boolean isProjectile(String effect) { return PROJECTILES.contains(effect); }
     public static boolean isFlask(String effect) { return FLASKS.contains(effect); }
-    /** Gravity of a thrown flask per tick, mirrored by the client so the drawn arc is the simulated one. */
+    /** Gravidade de um frasco arremessado por tick, espelhada pelo cliente para que o arco desenhado seja o simulado. */
     public static final double FLASK_GRAVITY=.045;
-    /** Every effect ClassCombat executes. A catalog ability outside this set is a data error. */
+    /** Todo efeito que ClassCombat executa. Uma habilidade do catálogo fora deste conjunto é erro de dados. */
     public static final Set<String> EFFECTS=Set.of("strike","sweep","smite","execute","smash","fury","rally","aspect","arrow","pierce","volley",
         "bolt","firebolt","frostbolt","poisonbolt","holybolt","drainbolt","thornbolt","sparkbolt","chain","mark","curse","drain",
         "meteor","nova","wave","holywave","runeburst","curseburst","harvest","roots","trap","runetrap","thorns","poisoncloud",
@@ -81,15 +81,15 @@ public final class AbilityMath {
         "windblade","gustdeflect","zephyrstep","tornado","vacuum","galebarrage","stormeye",
         "riftslash","voidstep","gravitywell","shadowecho","drainblade","silenceveil","voidrend",
         "iceshard","frostspikes","blizzard","icelance","crystalarmor","frozentomb","absolutezero");
-    /** The effects of the six elemental classes, executed by ElementalAbilities. */
+    /** Os efeitos das seis classes elementais, executados por ElementalAbilities. */
     public static final Set<String> ELEMENTAL=Set.of("rockthrow","earthwall","pillar","fissure","basaltskin","rockprison","earthquake",
         "emberlance","flametorrent","magmaeruption","firedash","ashmantle","chaincombust","supernova",
         "waterwhip","tidalwave","geyser","tidesurf","glacialprison","restoringtide","maelstrom",
         "windblade","gustdeflect","zephyrstep","tornado","vacuum","galebarrage","stormeye",
         "riftslash","voidstep","gravitywell","shadowecho","drainblade","silenceveil","voidrend",
         "iceshard","frostspikes","blizzard","icelance","crystalarmor","frozentomb","absolutezero");
-    /** The element an effect belongs to, for lineage affinities, elemental storms and the look of a dodge: earth, fire,
-     *  water, air, ice, void, or "" for everything else. */
+    /** O elemento a que um efeito pertence, para afinidades de linhagem, tempestades elementais e a aparência de uma esquiva: terra, fogo,
+     *  água, ar, gelo, vazio, ou "" para todo o resto. */
     public static String element(String effect){
         return switch(effect){
             case "rockthrow","earthwall","pillar","fissure","basaltskin","rockprison","earthquake" -> "earth";
@@ -117,7 +117,7 @@ public final class AbilityMath {
         };
     }
     public static int recoveryTicks() { return 12; }
-    /** Delays after the initial execution, shared with server combo scheduling. */
+    /** Atrasos depois da execução inicial, compartilhados com o agendamento de combos do servidor. */
     public static List<Integer> followUpTicks(String effect) {
         return switch(effect) {case "flurry" -> List.of(5,11);case "lunge","leap" -> List.of(7);case "whirl" -> List.of(6,12);case "crescendo" -> List.of(10,20);case "galebarrage" -> List.of(6,12);default -> List.of();};
     }
@@ -130,7 +130,7 @@ public final class AbilityMath {
     public static double range(double base, boolean technique) { return base * (technique ? 1.15 : 1); }
     public static float power(float base, int affinity) { return Math.min(30, base + Math.max(0, affinity - 5) * .32F); }
 
-    /** What an "Aprimorar" talent does to an ability is decided by what kind of ability it is. */
+    /** O que um talento "Aprimorar" faz a uma habilidade é decidido pelo tipo de habilidade que ela é. */
     public enum Augment {
         PROJECTILE("Fragmentação: dispara mais 2 projéteis laterais com 60% do poder."),
         MELEE("Ferida Aberta: os acertos causam Sangramento de 4 de dano ao longo de 4 s."),
@@ -158,7 +158,7 @@ public final class AbilityMath {
     }
     public static final float SPLIT_POWER=.6F,TARGET_EXTRA_POWER=.7F,MOBILITY_SHOCK_POWER=.6F,ZONE_RADIUS=1.2F,BUFF_DURATION=1.4F,SUMMON_DURATION=1.5F,HEAL_BONUS=1.4F,ECHO_POWER=.4F;
     public static final int ECHO_DELAY=12,BLEED_TICKS=80,SUMMON_BONUS_DAMAGE=2;
-    /** Abilities whose damage a keystone "Eco" repeats: single executions, not zones, buffs or summons. */
+    /** Habilidades cujo dano um keystone "Eco" repete: execuções únicas, não zonas, buffs ou invocações. */
     public static boolean echoable(String effect){
         var a=augment(effect);return a==Augment.PROJECTILE||a==Augment.MELEE&&followUpTicks(effect).isEmpty()||Set.of("mark","curse","drain","chain","thunder").contains(effect);
     }

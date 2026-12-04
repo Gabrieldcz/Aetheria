@@ -25,15 +25,15 @@ import net.minecraft.world.World;
 import java.util.Map;
 
 /**
- * Seeds of Life: found in old chests and given for kindness. Every four planted in the heart grant one more heart,
- * up to six extra hearts. The count survives death; the bonus is reapplied on join and respawn.
+ * Sementes da Vida: encontradas em baús antigos e dadas por gentileza. Cada quatro plantadas no coração concedem mais um coração,
+ * até seis corações extras. A contagem sobrevive à morte; o bônus é reaplicado na entrada e no respawn.
  */
 public final class LifeSeeds {
     public static final int PER_HEART=4,MAX=24;
     private static final Identifier MODIFIER=Identifier.of(Aetheria.MOD_ID,"life_seeds");
     public static final AttachmentType<Integer> SEEDS=AttachmentRegistry.<Integer>create(Identifier.of(Aetheria.MOD_ID,"life_seeds"),
         b->b.persistent(Codec.INT).copyOnDeath().initializer(()->0));
-    /** Chance of a seed in chests that already hold treasure. */
+    /** Chance de uma semente em baús que já guardam tesouro. */
     private static final Map<String,Float> CHESTS=Map.ofEntries(
         Map.entry("chests/simple_dungeon",.08F),Map.entry("chests/abandoned_mineshaft",.06F),Map.entry("chests/desert_pyramid",.1F),
         Map.entry("chests/jungle_temple",.12F),Map.entry("chests/buried_treasure",.2F),Map.entry("chests/shipwreck_treasure",.1F),

@@ -11,14 +11,14 @@ import net.minecraft.world.gen.structure.*;
 import java.util.Optional;
 import java.util.function.BiPredicate;
 
-/** Places one wreck site per start: the seabed is sampled under each hull, and sites too steep, too shallow or too deep are skipped. */
+/** Coloca um local de naufrágio por start: o fundo do mar é amostrado sob cada casco, e locais íngremes, rasos ou fundos demais são pulados. */
 public final class ShipwreckStructure extends Structure {
     public static final MapCodec<ShipwreckStructure> CODEC=RecordCodecBuilder.mapCodec(i->i.group(configCodecBuilder(i),
         Codec.STRING.xmap(ShipwreckLayout.Kind::of,ShipwreckLayout.Kind::id).fieldOf("kind").forGetter(s->s.kind)).apply(i,ShipwreckStructure::new));
     public static final StructureType<ShipwreckStructure> TYPE=()->CODEC;
-    /** Other features can veto a site (seed, chunk); the Atlantis-style structure sets are also kept clear automatically. */
+    /** Outras features podem vetar um local (seed, chunk); os conjuntos de estruturas no estilo Atlantis também são mantidos livres automaticamente. */
     public static volatile BiPredicate<Long,ChunkPos> EXCLUDE=(seed,pos)->false;
-    /** Centre of the Atlantis city once its site is chosen (refreshed by OceanLife from AtlantisSite.known). */
+    /** Centro da cidade de Atlantis depois que seu local é escolhido (atualizado por OceanLife a partir de AtlantisSite.known). */
     public static volatile BlockPos reserved;
     private static final int CLEARANCE_CHUNKS=13;
     private final ShipwreckLayout.Kind kind;
@@ -35,7 +35,7 @@ public final class ShipwreckStructure extends Structure {
             int f0=floor(c,hx,hz),f1=floor(c,hx+ax,hz+az),f2=floor(c,hx-ax,hz-az);
             int lo=Math.min(f0,Math.min(f1,f2)),hi=Math.max(f0,Math.max(f1,f2));
             if(kind==ShipwreckLayout.Kind.BEACHED){
-                // Half on the sand, half in the surf: the centre sits at the waterline and one end reaches the water.
+                // Metade na areia, metade na arrebentação: o centro fica na linha d'água e uma ponta alcança a água.
                 if(f0<sea-2||f0>sea+2||hi-lo>5||lo>=sea)return Optional.empty();
             }else{
                 if(hi-lo>Math.max(3,s.len()/6)||sea-hi<kind.minDepth||sea-lo>kind.maxDepth)return Optional.empty();
@@ -49,7 +49,7 @@ public final class ShipwreckStructure extends Structure {
         return Optional.of(new StructurePosition(new BlockPos(x,floors[0],z),collector->collector.addPiece(piece)));
     }
     private static int floor(Context c,int x,int z){return c.chunkGenerator().getHeightOnGround(x,z,Heightmap.Type.OCEAN_FLOOR_WG,c.world(),c.noiseConfig());}
-    /** Keeps wrecks ~200 blocks clear of any structure set named for Atlantis, wherever its random spread lands. */
+    /** Mantém os naufrágios a ~200 blocos de qualquer conjunto de estruturas com nome de Atlantis, onde quer que seu espalhamento aleatório caia. */
     private static boolean nearReserved(Context c){
         if(EXCLUDE.test(c.seed(),c.chunkPos()))return true;
         var city=reserved;

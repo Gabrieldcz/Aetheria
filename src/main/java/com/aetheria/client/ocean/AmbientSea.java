@@ -14,9 +14,9 @@ import org.joml.Matrix4f;
 import java.util.*;
 
 /**
- * Client-only sea ambience, costing the server nothing: shoals of small fish that swirl around a wandering leader and
- * scatter from the player, gull flocks wheeling over the coast, marine snow and bubbles around a submerged camera.
- * Each shoal checks one block per tick for its leader; followers only correct course when they stray out of the water.
+ * Ambientação marinha só no cliente, sem custo para o servidor: cardumes de peixinhos que rodopiam em volta de um líder errante e
+ * se espalham ao ver o jogador, bandos de gaivotas circulando sobre a costa, neve marinha e bolhas em volta de uma câmera submersa.
+ * Cada cardume verifica um bloco por tick para o seu líder; os seguidores só corrigem o rumo quando saem da água.
  */
 @Environment(EnvType.CLIENT)
 public final class AmbientSea {
@@ -72,11 +72,11 @@ public final class AmbientSea {
     private static void spawnSchool(ClientWorld w,Vec3d eye,int sea,boolean warm,boolean cold){
         for(int attempt=0;attempt<3;attempt++){
             double a=R.nextDouble()*6.28,d=10+R.nextInt(18);double x=eye.x+Math.cos(a)*d,z=eye.z+Math.sin(a)*d;
-            // Client chunks carry no seabed heightmap, so the spot just has to be open water a block around.
+            // Os chunks do cliente não trazem heightmap do fundo do mar, então o ponto só precisa ser água aberta num raio de um bloco.
             double y=Math.min(sea-2,eye.y+R.nextGaussian()*4);
             if(!water(w,x,y,z)||!water(w,x,y+1,z)||!water(w,x,y-1.2,z))continue;
             int depth=sea-MathHelper.floor(y);
-            // Bright reef fish in warm water, silver sardines in open and cold seas, lanternfish in the deep.
+            // Peixes de recife coloridos em água quente, sardinhas prateadas em mar aberto e frio, peixes-lanterna nas profundezas.
             int species=depth>28?5:warm?1+R.nextInt(4):cold?0:R.nextInt(3)==0?4:0;
             int n=species==0?14+R.nextInt(14):species==5?8+R.nextInt(8):5+R.nextInt(8);
             SCHOOLS.add(new School(species,n,x,y,z));return;
@@ -85,7 +85,7 @@ public final class AmbientSea {
     private static void step(ClientWorld w,School s,Vec3d eye){
         s.age++;
         double dx=s.x-eye.x,dy=s.y-eye.y,dz=s.z-eye.z,d2=dx*dx+dy*dy+dz*dz;
-        // The leader wanders; a close camera makes the shoal bolt away, then the fish regroup.
+        // O líder vagueia; uma câmera perto faz o cardume disparar para longe, e depois os peixes se reagrupam.
         if(d2<16&&s.scare<=0)s.scare=40;
         if(s.scare>0){s.scare--;s.heading=Math.atan2(dz,dx);}
         else s.heading+=(R.nextDouble()-.5)*.12+Math.sin(s.age*.013)*.01;
@@ -96,7 +96,7 @@ public final class AmbientSea {
         else{s.x=nx;s.y=ny;s.z=nz;}
         for(int i=0;i<s.fish.length;i++){
             var f=s.fish[i];f.px=f.x;f.py=f.y;f.pz=f.z;
-            // Each fish orbits its slot around the leader; the slots turn, so the shoal swirls.
+            // Cada peixe orbita a sua vaga em volta do líder; as vagas giram, então o cardume rodopia.
             double a=f.offA+s.age*(s.species==0?.035:.02)*(i%2==0?1:-1),tx=s.x+Math.cos(a)*f.offR,ty=s.y+f.offY+Math.sin(a*1.7)*.25,tz=s.z+Math.sin(a)*f.offR;
             double ax=(tx-f.x)*.04,ay=(ty-f.y)*.04,az=(tz-f.z)*.04;
             if(s.scare>0){double ex=f.x-eye.x,ey=f.y-eye.y,ez=f.z-eye.z,e2=ex*ex+ey*ey+ez*ez;if(e2<25){double k=.05/Math.sqrt(e2+.01);ax+=ex*k;ay+=ey*k*.5;az+=ez*k;}}
@@ -107,7 +107,7 @@ public final class AmbientSea {
         }
     }
     private static void particles(ClientWorld w,Vec3d eye,int sea,boolean warm){
-        // Marine snow drifting down, glints in the deep, a few bubbles rising in warm shallows.
+        // Neve marinha descendo, cintilações nas profundezas, algumas bolhas subindo em águas rasas e quentes.
         int depth=sea-MathHelper.floor(eye.y);
         if(R.nextInt(2)==0)w.addParticle(ParticleTypes.WHITE_ASH,eye.x+R.nextGaussian()*6,eye.y+R.nextGaussian()*4,eye.z+R.nextGaussian()*6,0,-.01,0);
         if(depth>22&&R.nextInt(5)==0)w.addParticle(ParticleTypes.GLOW,eye.x+R.nextGaussian()*7,eye.y+R.nextGaussian()*4,eye.z+R.nextGaussian()*7,0,.005,0);
@@ -118,7 +118,7 @@ public final class AmbientSea {
         if(SCHOOLS.isEmpty()&&FLOCKS.isEmpty()||world==null)return;
         var c=MinecraftClient.getInstance();float delta=ctx.tickCounter().getTickDelta(true);Vec3d cam=ctx.camera().getPos();
         var immediate=c.getBufferBuilders().getEntityVertexConsumers();VertexConsumer v=immediate.getBuffer(RenderLayer.getEntityCutoutNoCull(ATLAS));
-        // Camera-relative vertices; the view rotation is already on the model-view stack, as for the other world effects.
+        // Vértices relativos à câmera; a rotação da vista já está na pilha model-view, como nos outros efeitos do mundo.
         Matrix4f m=new Matrix4f();int sea=world.getSeaLevel();
         for(var s:SCHOOLS){
             if(sq(s.x-cam.x,s.y-cam.y,s.z-cam.z)>48*48)continue;
@@ -129,7 +129,7 @@ public final class AmbientSea {
                 double hx=f.vx,hz=f.vz,hl=Math.sqrt(hx*hx+hz*hz);if(hl<1e-4){hx=Math.cos(s.heading);hz=Math.sin(s.heading);hl=1;}
                 float fx=(float)(hx/hl),fz=(float)(hz/hl),fy=(float)MathHelper.clamp(f.vy/Math.max(.02,hl),-.6,.6);
                 float sx=-fz,sz=fx;float len=f.size,hgt=f.size*.5F,wag=MathHelper.sin(f.phase)*.06F*f.size*4;
-                // Side profile (head first in the texture) and a thin top strip, with the tail end swung by the wag.
+                // Perfil lateral (cabeça primeiro na textura) e uma tira fina em cima, com a ponta da cauda balançada pelo abano.
                 quad(v,m,light,x,y,z,fx,fy,fz,0,1,0,sx,0,sz,len,hgt,wag,u0,vSide,8);
                 quad(v,m,light,x,y,z,fx,fy,fz,sx,0,sz,0,1,0,len,hgt*.5F,0,u0,vTop,4);
             }
@@ -139,7 +139,7 @@ public final class AmbientSea {
             for(int i=0;i<f.n;i++){
                 double a=f.phase[i]+f.speed[i]*delta;double x=f.cx+Math.cos(a)*f.radius[i]-cam.x,y=f.y+f.height[i]+Math.sin(a*2)*1.2-cam.y,z=f.cz+Math.sin(a)*f.radius[i]-cam.z;
                 float dir=Math.signum(f.speed[i]);float fx=(float)(-Math.sin(a)*dir),fz=(float)(Math.cos(a)*dir),sx=-fz,sz=fx;
-                // Gulls mostly glide, with a few beats now and then.
+                // As gaivotas planam na maior parte do tempo, com algumas batidas de asa de vez em quando.
                 float beat=((t+i*37)%120)<30?MathHelper.sin((t+delta+i)*.9F)*.6F:.12F;
                 quad(v,m,light,x,y,z,fx,0,fz,0,1,0,sx,0,sz,.55F,.28F,0,32,8,8);
                 wing(v,m,light,x,y+.04,z,fx,fz,sx,sz,beat,1);wing(v,m,light,x,y+.04,z,fx,fz,sx,sz,beat,-1);
@@ -147,7 +147,7 @@ public final class AmbientSea {
         }
         immediate.draw(RenderLayer.getEntityCutoutNoCull(ATLAS));
     }
-    /** A quad centred on (x,y,z) spanning `len` along the forward axis and `h` along `up`; texture u runs head (u0) to tail. */
+    /** Um quad centrado em (x,y,z) cobrindo `len` ao longo do eixo para a frente e `h` ao longo de `up`; o u da textura vai da cabeça (u0) à cauda. */
     private static void quad(VertexConsumer v,Matrix4f m,int light,double x,double y,double z,float fx,float fy,float fz,float ux,float uy,float uz,float nx,float ny,float nz,float len,float h,float wag,float u0,float v0,int vh){
         float hl=len/2,hh=h/2;float U0=u0/64F,U1=(u0+16)/64F,V0=v0/64F,V1=(v0+vh)/64F;
         float hx=(float)x+fx*hl,hy=(float)y+fy*hl,hz=(float)z+fz*hl,tx=(float)x-fx*hl+nx*wag,ty=(float)y-fy*hl,tz=(float)z-fz*hl+nz*wag;

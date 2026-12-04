@@ -4,13 +4,13 @@ import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.*;
 
 /**
- * One authoritative creation record; slot changes never mutate a class or its initial grants.
+ * Um registro de criação oficial; mudanças de slot nunca alteram uma classe nem suas concessões iniciais.
  *
- * <p>The ability bar holds two sets of four: slots 0-3 are set I and 4-7 set II, cast by the same four keys (the
- * client's swap key chooses which set is up). A profile saved when the bar had four slots loads with set II empty.</p>
+ * <p>A barra de habilidades tem dois conjuntos de quatro: os slots 0-3 são o conjunto I e 4-7 o conjunto II, lançados pelas mesmas
+ * quatro teclas (a tecla de troca do cliente escolhe qual conjunto está ativo). Um perfil salvo quando a barra tinha quatro slots carrega com o conjunto II vazio.</p>
  */
 public record CharacterProfile(String vocation,String lineage,List<String> slots,int version){
-    /** Keys per set, and slots in all. */
+    /** Teclas por conjunto, e slots no total. */
     public static final int SET=4,SLOTS=8;
     public static final Codec<CharacterProfile> CODEC=RecordCodecBuilder.create(i->i.group(
         Codec.STRING.optionalFieldOf("class","").forGetter(CharacterProfile::vocation),

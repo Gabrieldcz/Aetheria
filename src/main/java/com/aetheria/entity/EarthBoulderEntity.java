@@ -26,21 +26,21 @@ import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.World;
 
 /**
- * The lump of ground a Geomancer throws: a real projectile that carries the block state it was torn from (synced, so
- * every client draws that very block tumbling through the air), falls under gravity, and breaks on what it hits.
+ * O torrão de terra que um Geomante arremessa: um projétil real que carrega o estado de bloco de onde foi arrancado (sincronizado, para
+ * que todo cliente desenhe aquele mesmo bloco girando pelo ar), cai com a gravidade e se quebra no que atinge.
  *
- * <p>It has three lives. <b>Held</b>: for the length of the cast it rises from the ground to a point beside its
- * owner's hand and follows it. <b>Thrown</b>: it flies along the look with gravity and a little drag. <b>Shard</b>: a
- * smaller piece of a shattered wall, thrown the same way but breaking nothing further. What an impact does (damage,
- * the Trincado state, the wall barrage) belongs to the class code, which registers itself in {@link #impact}; the
- * entity only reports what it struck. It never touches a block of the world.</p>
+ * <p>Ele tem três vidas. <b>Segurado</b>: durante o lançamento ele sobe do chão até um ponto ao lado da mão do
+ * dono e a acompanha. <b>Arremessado</b>: voa na direção do olhar com gravidade e um pouco de arrasto. <b>Estilhaço</b>: um
+ * pedaço menor de uma parede despedaçada, arremessado do mesmo jeito mas sem quebrar mais nada. O que um impacto faz (dano,
+ * o estado Trincado, a barragem da parede) pertence ao código da classe, que se registra em {@link #impact}; a
+ * entidade só informa o que atingiu. Ela nunca toca num bloco do mundo.</p>
  */
 public final class EarthBoulderEntity extends ProjectileEntity {
     private static final TrackedData<BlockState> STATE=DataTracker.registerData(EarthBoulderEntity.class,TrackedDataHandlerRegistry.BLOCK_STATE);
     private static final TrackedData<Float> SIZE=DataTracker.registerData(EarthBoulderEntity.class,TrackedDataHandlerRegistry.FLOAT);
     private static final TrackedData<Boolean> HELD=DataTracker.registerData(EarthBoulderEntity.class,TrackedDataHandlerRegistry.BOOLEAN);
     public static final double GRAVITY=.045,DRAG=.99;
-    /** What the class code does with a hit; set once at start-up (null in tests and before the mod is initialised). */
+    /** O que o código da classe faz com um acerto; definido uma vez na inicialização (null nos testes e antes de o mod ser inicializado). */
     public interface Impact {
         void entity(ServerPlayerEntity owner,EarthBoulderEntity rock,LivingEntity target);
         void block(ServerPlayerEntity owner,EarthBoulderEntity rock,BlockHitResult hit);
@@ -56,16 +56,16 @@ public final class EarthBoulderEntity extends ProjectileEntity {
     public String ability(){return ability;}
     public float power(){return power;}
     public boolean shard(){return shard;}
-    /** Server: what it is made of, how big it is drawn (1 = a whole block's worth at 80%), whose ability it is and how hard it hits. */
+    /** Servidor: do que é feito, o tamanho com que é desenhado (1 = o equivalente a um bloco inteiro a 80%), de quem é a habilidade e com que força acerta. */
     public void configure(BlockState state,float size,String ability,float power,boolean shard){
         dataTracker.set(STATE,state);dataTracker.set(SIZE,Math.clamp(size,.2F,1.6F));this.ability=ability;this.power=power;this.shard=shard;calculateDimensions();
     }
-    /** Server: hovers beside the owner's hand for {@code ticks}, then waits for {@link #release}. */
+    /** Servidor: paira ao lado da mão do dono por {@code ticks}, depois espera por {@link #release}. */
     public void hold(int ticks){held=Math.max(1,ticks);dataTracker.set(HELD,true);setNoGravity(true);setVelocity(Vec3d.ZERO);}
     public void release(Vec3d velocity){held=0;dataTracker.set(HELD,false);setVelocity(velocity);velocityModified=true;velocityDirty=true;}
     @Override public EntityDimensions getDimensions(EntityPose pose){return super.getDimensions(pose).scaled(size());}
     @Override public void onTrackedDataSet(TrackedData<?> data){super.onTrackedDataSet(data);if(SIZE.equals(data))calculateDimensions();}
-    /** Beside the hand that throws: a little ahead of the eyes, to the right and below them. */
+    /** Ao lado da mão que arremessa: um pouco à frente dos olhos, à direita e abaixo deles. */
     public static Vec3d handPoint(Entity owner){
         Vec3d look=owner.getRotationVec(1),flat=new Vec3d(look.x,0,look.z);flat=flat.lengthSquared()<1e-6?Vec3d.fromPolar(0,owner.getYaw()):flat.normalize();
         Vec3d right=new Vec3d(-flat.z,0,flat.x);
@@ -81,7 +81,7 @@ public final class EarthBoulderEntity extends ProjectileEntity {
         World w=getWorld();
         if(isHeld()){
             if(w.isClient())return;
-            // The lift: it eases up to the hand over the cast and stays there; an owner who left takes it down with them.
+            // A subida: ele sobe suavemente até a mão durante o lançamento e fica lá; um dono que saiu o leva junto.
             Entity owner=getOwner();
             if(owner==null||!owner.isAlive()||owner.getWorld()!=w||--held<-40){shatter(null);return;}
             Vec3d to=handPoint(owner),d=to.subtract(getPos());
@@ -90,7 +90,7 @@ public final class EarthBoulderEntity extends ProjectileEntity {
         }
         Vec3d v=getVelocity();
         if(w.isClient()){
-            // The trail: crumbs of the very block it is made of.
+            // O rastro: farelos do próprio bloco de que é feito.
             if(v.lengthSquared()>.01&&(age&1)==0)w.addParticle(new BlockStateParticleEffect(ParticleTypes.BLOCK,blockState()),getX(),getY()+getHeight()*.5,getZ(),-v.x*.1,-v.y*.1,-v.z*.1);
         }else{
             HitResult hit=ProjectileUtil.getCollision(this,this::canHit);
@@ -113,7 +113,7 @@ public final class EarthBoulderEntity extends ProjectileEntity {
         if(getOwner() instanceof ServerPlayerEntity owner&&impact!=null)impact.block(owner,this,hit);
         shatter(null);
     }
-    /** Bursts into fragments of its own block; the sound and the tremor are the class code's (it knows the weight of the blow). */
+    /** Explode em fragmentos do próprio bloco; o som e o tremor são do código da classe (ele sabe o peso do golpe). */
     public void shatter(Vec3d at){
         if(getWorld() instanceof ServerWorld w&&!isRemoved()){
             Vec3d c=at==null?getPos().add(0,getHeight()*.5,0):at;float s=size();
@@ -124,7 +124,7 @@ public final class EarthBoulderEntity extends ProjectileEntity {
         discard();
     }
     @Override protected void writeCustomDataToNbt(NbtCompound n){super.writeCustomDataToNbt(n);n.put("Block",NbtHelper.fromBlockState(blockState()));n.putFloat("Size",size());}
-    // A rock in the air is part of a cast, never of a save: one found in a loaded chunk is simply dropped.
+    // Uma rocha no ar faz parte de um lançamento, nunca de um save: uma encontrada num chunk carregado é simplesmente descartada.
     @Override protected void readCustomDataFromNbt(NbtCompound n){
         super.readCustomDataFromNbt(n);
         if(n.contains("Block"))dataTracker.set(STATE,NbtHelper.toBlockState(getWorld().createCommandRegistryWrapper(RegistryKeys.BLOCK),n.getCompound("Block")));

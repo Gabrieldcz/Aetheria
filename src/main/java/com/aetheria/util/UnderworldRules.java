@@ -1,8 +1,8 @@
 package com.aetheria.util;
 
 /**
- * Pure rules of the Underworld bosses (Hades, Cérbero, Caronte) and the wandering mini bosses (Matriarca Aracnídea,
- * Cavaleiro Sem Cabeça): phases, the move each one reads from the fight, and timings. Covered by UnderworldRulesTest.
+ * Regras puras dos chefes do Submundo (Hades, Cérbero, Caronte) e dos minichefes errantes (Matriarca Aracnídea,
+ * Cavaleiro Sem Cabeça): fases, o golpe que cada um tira da luta, e tempos. Coberto por UnderworldRulesTest.
  */
 public final class UnderworldRules {
     // ---------------------------------------------------------------- Hades
@@ -22,16 +22,16 @@ public final class UnderworldRules {
     public static final int G_HEX=1,G_CURSE=2,G_FROGS=3,G_BREW=4,G_BOG=5;
     // ---------------------------------------------------------------- Zeus
     public static final int Z_BOLT=1,Z_STORM=2,Z_SHOCK=3,Z_HARPIES=4,Z_LEAP=5,Z_CHAIN=6,Z_TEMPEST=7,Z_GUST=8;
-    // ---------------------------------------------------------------- Cronos, the Titan of the Tártaro
+    // ---------------------------------------------------------------- Cronos, o Titã do Tártaro
     public static final int T_SCYTHE=1,T_SANDS=2,T_REWIND=3,T_DEVOUR=4,T_STOMP=5,T_AGES=6,T_STOP=7,T_DIAL=8;
     // ---------------------------------------------------------------- Medusa
     public static final int M_GAZE=1,M_ARROWS=2,M_TAIL=3,M_VENOM=4,M_SNAKES=5;
-    /** The arc's finales (Hades, Zeus, Cronos): heavier blows, shorter pauses, never fooled by hiding. */
+    /** Os finais do arco (Hades, Zeus, Cronos): golpes mais pesados, pausas mais curtas, nunca enganados por esconderijos. */
     public static boolean finale(String boss){return boss.equals("hades")||boss.equals("zeus")||boss.equals("cronos");}
 
-    /** Three phases: above two thirds, above one third, the rest. */
+    /** Três fases: acima de dois terços, acima de um terço, o resto. */
     public static int phase(float hp,float max){float f=max<=0?0:hp/max;return f>2/3F?1:f>1/3F?2:3;}
-    /** Ticks each move lasts, warning included (the boss commits to it and cannot start another). */
+    /** Ticks que cada golpe dura, aviso incluído (o chefe se compromete com ele e não pode começar outro). */
     public static int length(String boss,int move){
         return switch(boss){
             case "hades"->switch(move){case H_SWEEP->34;case H_PHLEGETHON->52;case H_CHAINS->62;case H_SOUL_RAIN->54;case H_RAISE->40;case H_HELM->84;case H_JUDGEMENT->86;case H_THROW->32;default->20;};
@@ -48,16 +48,16 @@ public final class UnderworldRules {
             default->20;
         };
     }
-    /** Pause between moves: shorter in later phases and as the fight drags on, never under 18 ticks. */
+    /** Pausa entre golpes: mais curta nas fases finais e à medida que a luta se arrasta, nunca abaixo de 18 ticks. */
     public static int recovery(int phase,int combatTicks,boolean mini){
         int base=(mini?46:40)-8*(phase-1);
         return Math.max(18,(int)(base/BossEncounterRules.enrage(combatTicks)));
     }
 
     /**
-     * Hades reads the fight: the bident close, the river of fire and the thrown bident at range, chains for those who
-     * keep away, the soul rain on a camper, the dead when he has few, the helm of darkness from phase 2 and the judgement
-     * as his phase-3 signature every third move. Never the same move three times running.
+     * Hades lê a luta: o bidente de perto, o rio de fogo e o bidente arremessado à distância, correntes para quem
+     * se mantém longe, a chuva de almas sobre quem acampa, os mortos quando tem poucos, o elmo das trevas a partir da fase 2 e o julgamento
+     * como assinatura da fase 3 a cada terceiro golpe. Nunca o mesmo golpe três vezes seguidas.
      */
     public static int hadesMove(double d,int still,int minions,int phase,boolean signatureTurn,int last,int repeats,double roll){
         double[] s=new double[9];
@@ -105,9 +105,9 @@ public final class UnderworldRules {
         return pick(s,last,repeats,roll);
     }
     /**
-     * Zeus reads the fight too: the gust and the leap close, the thrown bolt at range, the storm on whoever stands still,
-     * harpies when he has few, the shock wave (jump it) when crowded, chain lightning from phase 2 when several fight him,
-     * and the rotating tempest as his phase-3 signature every third move.
+     * Zeus também lê a luta: a rajada e o salto de perto, o raio arremessado à distância, a tempestade sobre quem fica parado,
+     * harpias quando tem poucas, a onda de choque (pule-a) quando está cercado, relâmpago em cadeia a partir da fase 2 quando vários lutam com ele,
+     * e a tempestade giratória como assinatura da fase 3 a cada terceiro golpe.
      */
     public static int zeusMove(double d,int still,int minions,int players,int phase,boolean signatureTurn,int last,int repeats,double roll){
         double[] s=new double[9];
@@ -121,9 +121,9 @@ public final class UnderworldRules {
         s[Z_GUST]=d<5?2.2:0;
         return pick(s,last,repeats,roll);
     }
-    /** The tempest's spokes: four lanes from the centre, turned a further 30 degrees on each of its three pulses. */
+    /** Os raios da tempestade: quatro faixas a partir do centro, giradas mais 30 graus em cada um dos seus três pulsos. */
     public static double tempestAngle(int pulse,int spoke,double start){return start+pulse*Math.PI/6+spoke*Math.PI/2;}
-    /** The wendigo hunts: lunges at those who keep away, freezing breath close, the howl when hurt, ice spikes on campers. */
+    /** O wendigo caça: avança sobre quem se mantém longe, sopro congelante de perto, o uivo quando ferido, espinhos de gelo sobre quem acampa. */
     public static int wendigoMove(double d,int still,int phase,int last,int repeats,double roll){
         double[] s=new double[5];
         s[W_LUNGE]=d>4&&d<14?2.4:.3;
@@ -132,7 +132,7 @@ public final class UnderworldRules {
         s[W_SPIKES]=1+(still>30?1.4:0);
         return pick(s,last,repeats,roll);
     }
-    /** The hag keeps away: hexes thrown from afar, a curse in a line, frogs when alone, a brew to slip away when cornered. */
+    /** A bruxa mantém distância: maldições lançadas de longe, uma praga em linha, sapos quando está sozinha, uma poção para escapar quando encurralada. */
     public static int hagMove(double d,int minions,float hp,int phase,int last,int repeats,double roll){
         double[] s=new double[6];
         s[G_HEX]=2;
@@ -142,7 +142,7 @@ public final class UnderworldRules {
         s[G_BOG]=phase>=2?1.3:0;
         return pick(s,last,repeats,roll);
     }
-    /** The desert's king: claws close, the sting on whoever stands still, burrowing under those who keep away. */
+    /** O rei do deserto: garras de perto, o ferrão em quem fica parado, escavando por baixo de quem se mantém longe. */
     public static int scorpionMove(double d,int still,int phase,int last,int repeats,double roll){
         double[] s=new double[5];
         s[S_TAIL]=1.5+(still>30?1.2:0);
@@ -152,9 +152,9 @@ public final class UnderworldRules {
         return pick(s,last,repeats,roll);
     }
     /**
-     * Cronos reads the fight: the scythe close, the devouring pull for those who keep away, sands of time on campers,
-     * the stomp's two waves (jump them), the devoured ages when he has few, from phase 2 the stopped clock and the rewind
-     * when he has lost enough lately, and in phase 3 the dial as his signature every third move.
+     * Cronos lê a luta: a foice de perto, o puxão devorador para quem se mantém longe, areias do tempo sobre quem acampa,
+     * as duas ondas do pisão (pule-as), as eras devoradas quando tem poucos, a partir da fase 2 o relógio parado e o retrocesso
+     * quando perdeu bastante ultimamente, e na fase 3 o mostrador como assinatura a cada terceiro golpe.
      */
     public static int cronosMove(double d,int still,int minions,int phase,boolean signatureTurn,double lostRecently,int last,int repeats,double roll){
         double[] s=new double[9];
@@ -168,21 +168,21 @@ public final class UnderworldRules {
         s[T_DIAL]=phase>=3?(signatureTurn?4:.6):0;
         return pick(s,last,repeats,roll);
     }
-    /** The rewind is only worth casting after losing this share of his health in the last ten seconds. */
+    /** O retrocesso só vale a pena depois de perder esta fração da vida nos últimos dez segundos. */
     public static final double REWIND_MIN=.06;
     /**
-     * Health the rewind gives back: what he lost in the last ten seconds, at most 8% of his health, and nothing at all if
-     * the channel was broken (4% of his health dealt to him while he winds the clock back).
+     * Vida que o retrocesso devolve: o que ele perdeu nos últimos dez segundos, no máximo 8% da vida, e nada se
+     * a canalização foi interrompida (4% da vida dele causados enquanto ele volta o relógio).
      */
     public static float rewindHeal(float lostRecently,float max,float takenDuringChannel){
         if(rewindBroken(takenDuringChannel,max))return 0;
         return Math.max(0,Math.min(lostRecently,max*.08F));
     }
     public static boolean rewindBroken(float takenDuringChannel,float max){return takenDuringChannel>=max*.04F;}
-    /** The dial: two opposite hands that jump an hour (30 degrees) a step, each warned one step before it strikes. */
+    /** O mostrador: dois ponteiros opostos que saltam uma hora (30 graus) por passo, cada um avisado um passo antes de golpear. */
     public static final int DIAL_START=4,DIAL_STEP=12,DIAL_STEPS=8;
     public static double dialAngle(int step,int hand,double start){return start+step*Math.PI/6+hand*Math.PI;}
-    /** Medusa keeps her distance: arrows at range, the tail close, the gaze often, venom on campers, stone snakes from phase 2. */
+    /** Medusa mantém distância: flechas de longe, a cauda de perto, o olhar com frequência, veneno sobre quem acampa, cobras de pedra a partir da fase 2. */
     public static int medusaMove(double d,int still,int minions,int phase,int last,int repeats,double roll){
         double[] s=new double[6];
         s[M_GAZE]=1.4+(phase>=2?.6:0);
@@ -193,14 +193,14 @@ public final class UnderworldRules {
         return pick(s,last,repeats,roll);
     }
     /**
-     * The gaze turns to stone whoever is looking at her when it opens: the player's look and the direction to her eyes
-     * (both normalised) agree by more than ~57 degrees' worth. Looking away, or at the ground, is safe.
+     * O olhar transforma em pedra quem estiver olhando para ela quando ele se abre: a direção do olhar do jogador e a direção até os olhos dela
+     * (ambas normalizadas) concordam dentro de uns ~57 graus. Olhar para outro lado, ou para o chão, é seguro.
      */
     public static boolean meetsGaze(double lookX,double lookY,double lookZ,double toX,double toY,double toZ){
         double len=Math.sqrt(toX*toX+toY*toY+toZ*toZ);if(len<1e-6)return true;
         return (lookX*toX+lookY*toY+lookZ*toZ)/len>.55;
     }
-    /** Weighted draw over the scores; a move used twice in a row is set aside the third time. */
+    /** Sorteio ponderado pelas pontuações; um golpe usado duas vezes seguidas é deixado de lado na terceira. */
     static int pick(double[] s,int last,int repeats,double roll){
         if(last>0&&last<s.length&&repeats>=1)s[last]=0;
         double total=0;for(int i=1;i<s.length;i++)total+=Math.max(0,s[i]);
@@ -210,26 +210,26 @@ public final class UnderworldRules {
         return s.length-1;
     }
 
-    /** Charon's toll: carrying an obol pays the ferryman and the mark passes harmlessly. */
+    /** O pedágio de Caronte: carregar um óbolo paga o barqueiro e a marca passa sem causar dano. */
     public static float tollDamage(boolean paid,float base){return paid?0:base;}
-    /** Styx ripple: the front is {@code front} blocks out; a player on the ground within the band is struck once. */
+    /** Ondulação do Estige: a frente está a {@code front} blocos; um jogador no chão dentro da faixa é atingido uma vez. */
     public static boolean ripple(double distance,double front,boolean onGround){return onGround&&Math.abs(distance-front)<1.1;}
-    /** Front of a ripple that travels {@code radius} blocks over {@code travel} ticks, {@code t} ticks after it starts. */
+    /** Frente de uma ondulação que percorre {@code radius} blocos em {@code travel} ticks, {@code t} ticks depois de começar. */
     public static double front(int t,double radius,int travel){return t<0?-1:radius*Math.min(1,t/(double)travel);}
-    /** Hades's chains drag those within reach toward him a little each tick, harder when farther (never past him). */
+    /** As correntes de Hades arrastam quem está ao alcance um pouco em direção a ele a cada tick, com mais força quanto mais longe (nunca além dele). */
     public static double chainPull(double distance){return distance<2.5||distance>16?0:.12+.1*Math.min(1,distance/16);}
-    /** Bosses' health: Hades for the end of the arc, the gate's hound, the ferryman, the wanderers. */
+    /** Vida dos chefes: Hades para o fim do arco, o cão do portão, o barqueiro, os errantes. */
     public static double health(String boss){return switch(boss){case "hades"->900;case "cerberus"->440;case "charon"->380;case "brood_mother"->300;case "headless_knight"->320;case "scorpion_king"->360;case "zeus"->1000;case "wendigo"->340;case "swamp_hag"->280;case "cronos"->1300;case "medusa"->320;default->200;};}
-    /** Physical blows ×1.6 (armour takes most of them, magic it does not); the arc finales hit 15% harder still. */
+    /** Golpes físicos ×1.6 (a armadura absorve a maior parte deles, a magia não); os finais do arco batem ainda 15% mais forte. */
     public static float blowScale(boolean magic,boolean mini){return (magic?1F:1.6F)*(mini?1F:1.15F);}
-    /** Rematches at the altars grow harder: +15% health and +10% damage per earlier victory, up to five. */
+    /** As revanches nos altares ficam mais difíceis: +15% de vida e +10% de dano por vitória anterior, até cinco. */
     public static double rematchHealth(int level){return 1+.15*Math.clamp(level,0,5);}
     public static float rematchDamage(int level){return 1+.10F*Math.clamp(level,0,5);}
-    /** Extra rolls of the boss's loot table for a rematch win: one per two earlier victories, at most two. */
+    /** Rolagens extras da tabela de loot do chefe numa vitória de revanche: uma a cada duas vitórias anteriores, no máximo duas. */
     public static int rematchBonusRolls(int level){return Math.min(2,Math.max(0,level)/2+(level>0?1:0));}
-    /** Wandering mini bosses: never closer than this to another one, and a quiet spell per player between sightings. */
+    /** Minichefes errantes: nunca mais perto do que isto de outro, e um período de calma por jogador entre aparições. */
     public static final int WANDER_GAP=160,WANDER_COOLDOWN=24000;
-    /** A wandering mini boss may appear for a player at most once per cooldown, rarely, with a better chance under a full moon. */
+    /** Um minichefe errante pode aparecer para um jogador no máximo uma vez por recarga, raramente, com chance maior na lua cheia. */
     public static boolean wanderSpawn(long now,long lastSeen,double roll,boolean fullMoon){
         if(now-lastSeen<WANDER_COOLDOWN)return false;
         return roll<(fullMoon?.012:.004);

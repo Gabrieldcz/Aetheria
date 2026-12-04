@@ -8,12 +8,12 @@ import static org.junit.jupiter.api.Assertions.*;
 class ComfortRulesTest {
     @Test @DisplayName("a seta aponta para frente, direita, esquerda e trás")
     void arrow(){
-        // Facing south (+Z, yaw 0): a point to the south is ahead, to the west (-X) is to the right.
+        // Virado para o sul (+Z, yaw 0): um ponto ao sul está à frente, a oeste (-X) está à direita.
         assertEquals(0,ComfortRules.arrow(0,10,0),1e-3);
         assertEquals(90,ComfortRules.arrow(-10,0,0),1e-3);
         assertEquals(-90,ComfortRules.arrow(10,0,0),1e-3);
         assertEquals(180,Math.abs(ComfortRules.arrow(0,-10,0)),1e-3);
-        // Facing west (yaw 90): a point to the west is ahead; wrap-around of the yaw is handled.
+        // Virado para o oeste (yaw 90): um ponto a oeste está à frente; a volta completa do yaw é tratada.
         assertEquals(0,ComfortRules.arrow(-10,0,90),1e-3);
         assertEquals(0,ComfortRules.arrow(-10,0,90+720),1e-3);
         assertEquals(0,ComfortRules.arrow(0,10,-360),1e-3);

@@ -42,13 +42,13 @@ import static net.minecraft.server.command.CommandManager.argument;
 import static net.minecraft.server.command.CommandManager.literal;
 
 /**
- * Night attacks on the cities. Now and then after dusk, with a player near one of the cities (or Valcoroa), drums sound
- * and a horde marches on one of its gates in waves (CityRaidRules): a boss bar shows the attack and the wave, the
- * gate's bell calls the guards, and the archers on the towers (CityDefense) shoot as they come. When the last wave
- * falls the city celebrates (bells, fireworks) and every defender near earns XP, emeralds, a gem and the city's
- * gratitude; at dawn, or with nobody left on the walls, the attack fades and the horde melts back into the dark.
- * One attack at a time, at most 16 marchers alive, everything checked once a second; {@code /gamerule
- * aetheriaCityRaids false} turns them off. Véspera's quest and the guild's defence contracts bring one the next night.
+ * Ataques noturnos às cidades. De vez em quando, depois do anoitecer, com um jogador perto de uma das cidades (ou de Valcoroa), tambores soam
+ * e uma horda marcha em ondas contra um dos portões (CityRaidRules): uma boss bar mostra o ataque e a onda, o
+ * sino do portão chama os guardas, e os arqueiros nas torres (CityDefense) atiram conforme eles chegam. Quando a última onda
+ * cai, a cidade comemora (sinos, fogos de artifício) e todo defensor por perto ganha XP, esmeraldas, uma gema e a
+ * gratidão da cidade; ao amanhecer, ou sem ninguém nas muralhas, o ataque se dissipa e a horda some de volta na escuridão.
+ * Um ataque por vez, no máximo 16 atacantes vivos, tudo checado uma vez por segundo; {@code /gamerule
+ * aetheriaCityRaids false} os desliga. A missão de Véspera e os contratos de defesa da guilda trazem um na noite seguinte.
  */
 public final class CityRaids {
     public static final GameRules.Key<GameRules.BooleanRule> ENABLED=GameRuleRegistry.register("aetheriaCityRaids",GameRules.Category.MOBS,GameRuleFactory.createBooleanRule(true));
@@ -66,9 +66,9 @@ public final class CityRaids {
         Raid(String city,boolean capital,boolean night,long seed){this.city=city;this.capital=capital;this.night=night;this.seed=seed;waves=CityRaidRules.waves(capital);}
     }
     private static final Map<String,Raid> RAIDS=new LinkedHashMap<>();
-    /** City id -> the first day another attack may come. */
+    /** Id da cidade -> o primeiro dia em que outro ataque pode vir. */
     private static final Map<String,Long> REST=new HashMap<>();
-    /** City id -> the day (night) its last attack ended: the next called one comes the night after at the earliest. */
+    /** Id da cidade -> o dia (noite) em que terminou seu último ataque: o próximo convocado vem, no mínimo, na noite seguinte. */
     private static final Map<String,Long> ENDED=new HashMap<>();
 
     public static boolean active(String city){return RAIDS.containsKey(city);}
@@ -81,7 +81,7 @@ public final class CityRaids {
             for(var r:RAIDS.values())if(r.alive.remove(e.getUuid())){
                 if(source.getAttacker() instanceof ServerPlayerEntity p){
                     r.playerKills++;r.kills.merge(p.getUuid(),1,Integer::sum);r.defenders.add(p.getUuid());
-                    // Clan cooperation: nearby clanmates fighting/healing alongside share defender credit.
+                    // Cooperação de clã: colegas de clã por perto lutando/curando junto dividem o crédito de defensor.
                     for(var ally:com.aetheria.social.Clans.alliesNear(p.getServerWorld(),p,48.0)){
                         r.defenders.add(ally.getUuid());
                         if(ally!=p&&r.kills.getOrDefault(ally.getUuid(),0)==0)r.kills.put(ally.getUuid(),1);
@@ -97,11 +97,11 @@ public final class CityRaids {
                 if(r==null||!r.built()||!RAIDS.isEmpty())return 0;start(w,r,CityRaidRules.startHours(w.getTimeOfDay()));return 1;})))
             .then(literal("stop").executes(c->{var w=c.getSource().getServer().getOverworld();int n=RAIDS.size();for(var r:List.copyOf(RAIDS.values()))finish(w,r,End.STOPPED);return n;}))
             .then(literal("status").executes(c->status(c.getSource().getPlayerOrThrow())))
-            // QA: takes a guild contract regardless of today's board (a defence one, to see it through a raid).
+            // QA: aceita um contrato da guilda independentemente do quadro de hoje (um de defesa, para acompanhá-lo durante um ataque).
             .then(literal("contract").then(argument("id",com.mojang.brigadier.arguments.StringArgumentType.word()).executes(c->com.aetheria.exploration.VillageContracts.acceptAny(c.getSource().getPlayerOrThrow(),com.mojang.brigadier.arguments.StringArgumentType.getString(c,"id"))?1:0))))));
     }
 
-    // ---------------------------------------------------------------- when an attack comes
+    // ---------------------------------------------------------------- quando vem um ataque
 
     private static void tick(MinecraftServer s){
         var w=s.getOverworld();
@@ -114,8 +114,8 @@ public final class CityRaids {
         for(var r:CityWorldState.get(w).cities.values()){
             if(!r.built())continue;
             var near=near(w,r,64);if(near.isEmpty())continue;
-            // Véspera's quest or a defence contract brings the horde the first night a defender stands by the walls.
-            // (never the same night as the last attack on the city, though)
+            // A missão de Véspera ou um contrato de defesa traz a horda na primeira noite em que um defensor estiver junto às muralhas.
+            // (mas nunca na mesma noite do último ataque à cidade)
             boolean called=ENDED.getOrDefault(r.id(),Long.MIN_VALUE)<day&&near.stream().anyMatch(p->wantsRaid(p,r));
             if(!called&&(REST.getOrDefault(r.id(),Long.MIN_VALUE)>day||w.random.nextInt(CityRaidRules.CHANCE)!=0))continue;
             start(w,r,true);return;
@@ -126,13 +126,13 @@ public final class CityRaids {
         if(data.isActive(QUEST)&&data.progress(QUEST,0)<1)return true;
         return com.aetheria.exploration.VillageContracts.wantsDefence(p,r.id());
     }
-    /** Players by the city, in its world: within the walls or `margin` past them. */
+    /** Jogadores junto à cidade, no mundo dela: dentro das muralhas ou até `margin` além delas. */
     private static List<ServerPlayerEntity> near(ServerWorld w,CityRegion r,int margin){
         var out=new ArrayList<ServerPlayerEntity>();
         for(var p:w.getPlayers())if(!p.isSpectator()&&p.isAlive()&&Math.abs(p.getX()-r.x())<r.radius()+margin&&Math.abs(p.getZ()-r.z())<r.radius()+margin&&Math.abs(p.getY()-r.y())<80)out.add(p);
         return out;
     }
-    /** The city's outermost gates: offset from the centre, and the index of its bell (CityStreetLife), or -1 in Valcoroa. */
+    /** Os portões mais externos da cidade: deslocamento a partir do centro e o índice do seu sino (CityStreetLife), ou -1 em Valcoroa. */
     private static int[][] gates(CityRegion r){
         if(r.id().equals(CapitalCity.ID)){int R=CapitalCity.R;return new int[][]{{0,-R,-1},{R,0,-1},{0,R,-1},{-R,0,-1}};}
         return CityStreetLife.outerGates(r);
@@ -162,7 +162,7 @@ public final class CityRaids {
         var gate=g[raid.gate];
         for(var p:near(w,r,128)){
             p.sendMessage(Text.translatable(raid.wave==1?"event.aetheria.raid.start":"event.aetheria.raid.wave",cityName(raid),gateName(gate),raid.wave,raid.waves).styled(s->s.withColor(raid.wave==1?0xE0533F:0xF0B040)),false);
-            // The war horn from the gate's side, as a vanilla raid's.
+            // A trompa de guerra vinda do lado do portão, como num raid vanilla.
             double gx=r.x()+gate[0]+.5,gz=r.z()+gate[1]+.5,dx=gx-p.getX(),dz=gz-p.getZ(),dl=Math.max(1,Math.hypot(dx,dz));
             p.networkHandler.sendPacket(new PlaySoundS2CPacket(SoundEvents.EVENT_RAID_HORN,SoundCategory.NEUTRAL,p.getX()+dx/dl*13,p.getY(),p.getZ()+dz/dl*13,64F,raid.wave==raid.waves?.85F:1F,w.random.nextLong()));
         }
@@ -175,7 +175,7 @@ public final class CityRaids {
             :Text.translatable("event.aetheria.raid.bar",cityName(raid),raid.wave,raid.waves,left));
     }
 
-    // ---------------------------------------------------------------- the attack, once a second
+    // ---------------------------------------------------------------- o ataque, uma vez por segundo
 
     private static void step(ServerWorld w,Raid raid){
         var r=CityWorldState.get(w).cities.get(raid.city);
@@ -184,7 +184,7 @@ public final class CityRaids {
         var near=near(w,r,96);
         if(near.isEmpty()){if(++raid.idle>=30){finish(w,raid,End.ABANDONED);return;}}else raid.idle=0;
         for(var p:near)raid.defenders.add(p.getUuid());
-        // The bar for whoever is by the walls.
+        // A barra para quem estiver junto às muralhas.
         var shown=new HashSet<>(raid.bar.getPlayers());
         for(var p:near(w,r,128))if(!shown.remove(p))raid.bar.addPlayer(p);
         for(var p:shown)raid.bar.removePlayer(p);
@@ -194,21 +194,21 @@ public final class CityRaids {
             return;
         }
         var gate=gates(r)[raid.gate];
-        // Up to four new marchers a second, out on the road beyond the gate.
+        // Até quatro atacantes novos por segundo, lá fora na estrada além do portão.
         for(int n=0;n<4&&!raid.queue.isEmpty()&&raid.alive.size()<16;n++){
             var id=raid.queue.removeFirst();var m=spawn(w,r,raid,id,gate);
             if(m!=null){raid.alive.add(m.getUuid());raid.spawned++;}
         }
-        // Each one goes for the nearest guard or player, or marches through the gate toward the plaza.
+        // Cada um vai atrás do guarda ou jogador mais próximo, ou marcha pelo portão rumo à praça.
         for(var uuid:List.copyOf(raid.alive)){
             if(!(w.getEntity(uuid) instanceof MobEntity m)){if(raid.missing.merge(uuid,1,Integer::sum)>30){raid.alive.remove(uuid);raid.fled++;}continue;}
             raid.missing.remove(uuid);
             if(!m.isAlive())continue;
-            // Lost far outside (fell in a ravine, swept off by a river): gone back into the dark.
+            // Perdido longe lá fora (caiu numa ravina, foi levado por um rio): volta para a escuridão.
             if(Math.max(Math.abs(m.getX()-r.x()),Math.abs(m.getZ()-r.z()))>r.radius()+90){m.discard();raid.alive.remove(uuid);raid.fled++;continue;}
             march(w,r,m,gate);
         }
-        // Too long at it: the stragglers of the wave give up and go.
+        // Tempo demais nisso: os retardatários da onda desistem e vão embora.
         if(w.getTime()-raid.waveAt>4800&&raid.queue.isEmpty()){for(var uuid:List.copyOf(raid.alive))if(w.getEntity(uuid) instanceof MobEntity m){poof(w,m);m.discard();raid.fled++;}raid.alive.clear();}
         if(gate[2]>=0&&!raid.alive.isEmpty()&&w.getTime()%200<20)CityStreetLife.alarm(w,r,gate[2],400);
         int left=raid.alive.size()+raid.queue.size();
@@ -239,7 +239,7 @@ public final class CityRaids {
         w.spawnEntity(m);
         return m;
     }
-    /** A place on the road beyond the gate: 20 to 30 blocks out, a little to either side, on dry ground, not under a player's nose. */
+    /** Um ponto na estrada além do portão: de 20 a 30 blocos para fora, um pouco para um lado ou outro, em chão seco, longe do nariz de um jogador. */
     private static BlockPos spot(ServerWorld w,CityRegion r,int[] gate){
         double len=Math.max(1,Math.hypot(gate[0],gate[1])),ox=gate[0]/len,oz=gate[1]/len;
         for(int i=0;i<20;i++){
@@ -272,7 +272,7 @@ public final class CityRaids {
     }
     private static void poof(ServerWorld w,MobEntity m){w.spawnParticles(ParticleTypes.LARGE_SMOKE,m.getX(),m.getBodyY(.5),m.getZ(),8,.3,.5,.3,.02);}
 
-    // ---------------------------------------------------------------- the end of an attack
+    // ---------------------------------------------------------------- o fim de um ataque
 
     static void finish(ServerWorld w,Raid raid,End end){
         RAIDS.remove(raid.city);
@@ -281,7 +281,7 @@ public final class CityRaids {
         raid.bar.clearPlayers();
         long day=Math.floorDiv(w.getTimeOfDay(),24000L);
         REST.put(raid.city,day+(end==End.VICTORY?CityRaidRules.REST_AFTER_VICTORY:CityRaidRules.REST_AFTER_FADE));
-        // An attack that ran past midnight into the small hours belongs to the night that began the day before.
+        // Um ataque que passou da meia-noite e entrou pela madrugada pertence à noite que começou no dia anterior.
         ENDED.put(raid.city,Math.floorMod(w.getTimeOfDay(),24000L)<12000?day-1:day);
         Aetheria.LOGGER.info("[Raid] {} ends: {} wave={}/{} guardKills={} playerKills={} fled={} defenders={}",raid.city,end,raid.wave,raid.waves,raid.guardKills,raid.playerKills,raid.fled,raid.defenders.size());
         if(r==null)return;
@@ -291,7 +291,7 @@ public final class CityRaids {
     }
     private static final String[] GEMS={"aetheria:ruby","aetheria:sapphire","aetheria:topaz"};
     private static void victory(ServerWorld w,CityRegion r,Raid raid){
-        // Bells at every gate and fireworks over the plaza.
+        // Sinos em todos os portões e fogos de artifício sobre a praça.
         if(!raid.capital)for(var g:gates(r))CityStreetLife.alarm(w,r,g[2],1);
         for(int i=0;i<4;i++)firework(w,r.x()+.5+w.random.nextInt(17)-8,r.y()+3,r.z()+.5+w.random.nextInt(17)-8,i);
         int total=raid.guardKills+raid.playerKills;
@@ -328,7 +328,7 @@ public final class CityRaids {
 
     // ---------------------------------------------------------------- QA
 
-    /** Level read back by QA: 1000 while an attack is on, + wave * 100 + marchers left (queued and alive), + 10000 * the gate (0 north, 1 east, 2 south, 3 west), +100000 between waves. */
+    /** Nível lido de volta pelo QA: 1000 durante um ataque, + onda * 100 + atacantes restantes (na fila e vivos), + 10000 * o portão (0 norte, 1 leste, 2 sul, 3 oeste), +100000 entre ondas. */
     private static int status(ServerPlayerEntity p){
         var raid=RAIDS.values().stream().findFirst().orElse(null);
         int lv=raid==null?0:1000+raid.wave*100+Math.min(99,raid.alive.size()+raid.queue.size())+raid.gate*10000+(raid.pause>0?100000:0);

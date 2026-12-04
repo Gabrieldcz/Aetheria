@@ -9,7 +9,7 @@ import net.minecraft.util.Identifier;
 import java.util.ArrayList;
 import java.util.List;
 
-/** Server -> Client list of discovered fast-travel destinations with distance, fare and city reputation rank. */
+/** Lista Servidor -> Cliente dos destinos de viagem rápida descobertos, com distância, tarifa e posto de reputação na cidade. */
 public record TravelSyncPayload(String origin, List<Entry> entries) implements CustomPayload {
     public record Entry(String id, int distance, int cost, int rankOrdinal, boolean current) {}
 

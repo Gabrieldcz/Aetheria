@@ -3,7 +3,7 @@ import com.aetheria.Aetheria;
 import com.aetheria.client.*;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.util.ScreenshotRecorder;
-/** Full catalogue, real HUD and natural-generation probes in a disposable world. */
+/** Catálogo completo, HUD real e sondagens de geração natural num mundo descartável. */
 public final class WorldSmokeTest {
     private int tick;
     private void cmd(MinecraftClient c,String s){c.getNetworkHandler().sendChatCommand(s);}

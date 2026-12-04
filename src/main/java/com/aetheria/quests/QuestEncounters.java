@@ -33,13 +33,13 @@ import java.util.Set;
 import java.util.UUID;
 
 /**
- * The two objectives that happen in the world rather than in a counter: the rite (INTERACT_RITUAL) and the short
- * defence of a place (DEFEND_POINT), plus the watch for a dragon pact. Everything here is transient: a rite lasts
- * three seconds, a defence a few minutes; what a player has achieved lives in {@link PlayerQuestData}, so a server
- * stop in the middle only costs the wave in progress (its guardians are ordinary mobs and drift away on their own).
+ * Os dois objetivos que acontecem no mundo e não num contador: o rito (INTERACT_RITUAL) e a breve
+ * defesa de um lugar (DEFEND_POINT), além da vigia de um pacto com dragão. Tudo aqui é transitório: um rito dura
+ * três segundos, uma defesa alguns minutos; o que o jogador conquistou fica em {@link PlayerQuestData}, então parar o servidor
+ * no meio só custa a onda em andamento (seus guardiões são mobs comuns e se dispersam sozinhos).
  */
 final class QuestEncounters {
-    /** The feat a tamed dragon grants (a CLEAR_TRIAL target): remembered once seen, like any trial. */
+    /** O feito que um dragão domado concede (um alvo CLEAR_TRIAL): lembrado depois de visto, como qualquer provação. */
     static final String DRAGON_PACT = "dragon_pact";
     private static final String GUARD_TAG = "aetheria_quest_guard";
 
@@ -55,11 +55,11 @@ final class QuestEncounters {
 
     private static final Map<UUID, Rite> RITES = new HashMap<>();
     private static final Map<UUID, Defence> DEFENCES = new HashMap<>();
-    /** Server tick before which a player may not start another defence (after a lost one). */
+    /** Tick do servidor antes do qual o jogador não pode iniciar outra defesa (depois de uma perdida). */
     private static final Map<UUID, Long> RETRY = new HashMap<>();
 
     static void clear() { RITES.clear(); DEFENCES.clear(); RETRY.clear(); }
-    /** The player left: the rite is dropped and the guardians of a defence in progress go with it. */
+    /** O jogador saiu: o rito é abandonado e os guardiões de uma defesa em andamento vão junto. */
     static void forget(MinecraftServer server, UUID player) {
         RITES.remove(player); RETRY.remove(player);
         var d = DEFENCES.remove(player);
@@ -76,7 +76,7 @@ final class QuestEncounters {
         var step = q.objectives().get(index);
         return Text.literal(step.label().isEmpty() ? q.title() : step.label());
     }
-    /** A colour for the rite's light, from the quest's own theme (the id says which element or place it belongs to). */
+    /** Uma cor para a luz do rito, a partir do tema da própria quest (o id diz a que elemento ou lugar ela pertence). */
     static int riteColor(String quest) {
         if (quest.contains("terra") || quest.contains("raiz")) return 0xD9A45B;
         if (quest.contains("fogo") || quest.contains("cinza") || quest.startsWith("drg_")) return 0xFF7A2E;
@@ -86,7 +86,7 @@ final class QuestEncounters {
         return 0xE8C46A;
     }
 
-    /** The light and the bell of a seal settling, around whoever stabilised it (the chapters' hand-in to their keeper). */
+    /** A luz e o sino de um selo se assentando, ao redor de quem o estabilizou (a entrega dos capítulos ao seu guardião). */
     static void flourish(ServerPlayerEntity p, int color) {
         var w = p.getServerWorld(); var at = p.getPos();
         var dust = new DustParticleEffect(Vec3d.unpackRgb(color).toVector3f(), 1.6F);
@@ -100,7 +100,7 @@ final class QuestEncounters {
     }
 
     // ------------------------------------------------------------------ INTERACT_RITUAL
-    /** Called for a real, server-side right click on a block: starts the rite of an open step whose circle holds it. */
+    /** Chamado num clique direito real, do lado do servidor, num bloco: inicia o rito de um passo aberto cujo círculo o contém. */
     static boolean touch(ServerPlayerEntity p, BlockPos clicked) {
         if (!p.isAlive() || p.isSpectator() || busy(p.getUuid())) return false;
         var data = QuestDataAttachment.get(p);
@@ -130,7 +130,7 @@ final class QuestEncounters {
     private static void tickRite(ServerPlayerEntity p, Rite r, ServerWorld w) {
         long age = w.getTime() - r.start();
         var dust = new DustParticleEffect(Vec3d.unpackRgb(r.color()).toVector3f(), 1.3F);
-        // A ring of light climbing round the touched stone, tighter and faster as the rite nears its answer.
+        // Um anel de luz subindo em volta da pedra tocada, mais apertado e mais rápido à medida que o rito se aproxima da resposta.
         double k = age / (double) QuestProgressRules.RITE_TICKS, radius = 1.6 - k * .9, turn = age * .45;
         for (int arm = 0; arm < 3; arm++) {
             double a = turn + arm * Math.PI * 2 / 3;
@@ -156,7 +156,7 @@ final class QuestEncounters {
     }
 
     // ------------------------------------------------------------------ DEFEND_POINT
-    /** Called while the player stands inside the point's circle with the step open: the guardians come. */
+    /** Chamado enquanto o jogador está dentro do círculo do ponto com o passo aberto: os guardiões chegam. */
     static void defend(ServerPlayerEntity p, QuestDefinition q, int index, QuestObjective step, StoryLocations.Anchor anchor) {
         if (busy(p.getUuid()) || !p.isAlive() || p.isSpectator()) return;
         var w = p.getServerWorld(); long now = w.getServer().getTicks();
@@ -171,7 +171,7 @@ final class QuestEncounters {
         wave(p, d, w);
     }
 
-    /** Somewhere to stand near the point: a free cell (air or water) with something solid under it. */
+    /** Um lugar para ficar perto do ponto: uma célula livre (ar ou água) com algo sólido embaixo. */
     private static Vec3d footing(ServerWorld w, Vec3d center, double angle, double distance) {
         int x = (int) Math.floor(center.x + Math.cos(angle) * distance), z = (int) Math.floor(center.z + Math.sin(angle) * distance), y0 = (int) Math.floor(center.y);
         var m = new BlockPos.Mutable();
@@ -198,14 +198,14 @@ final class QuestEncounters {
             if (!(e instanceof MobEntity mob)) { if (e != null) e.discard(); continue; }
             mob.refreshPositionAndAngles(at.x, at.y, at.z, w.random.nextFloat() * 360, 0);
             mob.initialize(w, w.getLocalDifficulty(mob.getBlockPos()), SpawnReason.EVENT, null);
-            // The undead among them would burn at noon and hand the victory over: any head cover keeps the sun off.
+            // Os mortos-vivos entre eles queimariam ao meio-dia e entregariam a vitória: qualquer coisa na cabeça bloqueia o sol.
             if (mob.getType().isIn(EntityTypeTags.UNDEAD) && mob.getEquippedStack(EquipmentSlot.HEAD).isEmpty()) {
                 mob.equipStack(EquipmentSlot.HEAD, new ItemStack(Items.STONE_BUTTON));
                 mob.setEquipmentDropChance(EquipmentSlot.HEAD, 0);
             }
             mob.addCommandTag(GUARD_TAG);
-            // A name of their own: it tells them apart from the wild ones, and Atlantis (whose conduits unmake any
-            // nameless hostile inside the city) lets them stand. They are still ordinary mobs and drift away if abandoned.
+            // Um nome próprio: distingue-os dos selvagens, e Atlantis (cujos condutos desfazem qualquer
+            // hostil sem nome dentro da cidade) os deixa ficar. Ainda são mobs comuns e se dispersam se abandonados.
             mob.setCustomName(Text.translatable("quest.aetheria.guardian", mob.getType().getName()));
             mob.setTarget(p);
             if (!w.spawnEntity(mob)) continue;
@@ -232,7 +232,7 @@ final class QuestEncounters {
     private static void tickDefence(ServerPlayerEntity p, Defence d, ServerWorld w, long now) {
         if (d.nextWave >= 0) { if (now >= d.nextWave) wave(p, d, w); return; }
         d.guards.removeIf(id -> { var e = w.getEntity(id); return e == null || !e.isAlive(); });
-        // Keep them on the defender: a guardian that wandered off after something else comes back.
+        // Mantém-nos no defensor: um guardião que se afastou atrás de outra coisa volta.
         for (UUID id : d.guards) if (w.getEntity(id) instanceof MobEntity mob && mob.getTarget() == null) mob.setTarget(p);
         boolean defending = p.isAlive() && !p.isSpectator() && p.getServerWorld() == w
             && p.getPos().squaredDistanceTo(d.center) <= (d.radius + QuestProgressRules.LEASH) * (d.radius + QuestProgressRules.LEASH);
@@ -251,8 +251,8 @@ final class QuestEncounters {
         }
     }
 
-    // ------------------------------------------------------------------ dragon pact
-    /** A dragon this player tamed is close by: the pact the dragon quest asks for. */
+    // ------------------------------------------------------------------ pacto do dragão
+    /** Um dragão que este jogador domou está por perto: o pacto que a quest do dragão pede. */
     static boolean dragonPact(ServerPlayerEntity p) {
         return !p.getServerWorld().getEntitiesByClass(com.aetheria.dragon.ElementalDragonEntity.class, p.getBoundingBox().expand(32),
             d -> d.isAlive() && d.ally() && p.getUuid().equals(d.owner())).isEmpty();

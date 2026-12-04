@@ -33,10 +33,10 @@ import java.util.Map;
 import java.util.function.Supplier;
 
 /**
- * Backpacks, from leather (one row) to obsidian (eight rows). One is worn in the back slot of the accessory screen,
- * over any chestplate; the "open backpack" key opens the worn one, the "wear/take off" key moves it between the back
- * and the hand, and using one in the hand opens it (sneaking: puts it on). Every pack can be upgraded in the crafting
- * grid by surrounding it with eight of the next material, keeping what is inside (BackpackUpgradeRecipe).
+ * Mochilas, de couro (uma fileira) a obsidiana (oito fileiras). Uma é usada no espaço das costas da tela de acessórios,
+ * por cima de qualquer peitoral; a tecla "abrir mochila" abre a equipada, a tecla "vestir/tirar" a move entre as costas
+ * e a mão, e usar uma na mão a abre (agachado: veste). Toda mochila pode ser melhorada na grade de criação
+ * cercando-a com oito do material seguinte, mantendo o que há dentro (BackpackUpgradeRecipe).
  */
 public final class Backpacks {
     public static final Map<BackpackTier,BackpackItem> ITEMS=new EnumMap<>(BackpackTier.class);
@@ -49,7 +49,7 @@ public final class Backpacks {
     }
     public static BackpackItem item(BackpackTier t){return ITEMS.get(t);}
 
-    /** What the client needs to lay out the screen: rows of the pack, and the inventory slot locked while it is open (-1: worn). */
+    /** O que o cliente precisa para montar a tela: fileiras da mochila, e o espaço do inventário travado enquanto ela está aberta (-1: nas costas). */
     public record OpenData(int rows,int locked){
         public static final PacketCodec<RegistryByteBuf,OpenData> CODEC=PacketCodec.tuple(PacketCodecs.VAR_INT,OpenData::rows,PacketCodecs.VAR_INT,OpenData::locked,OpenData::new);
     }
@@ -57,7 +57,7 @@ public final class Backpacks {
         new ExtendedScreenHandlerType<>(BackpackScreenHandler::new,OpenData.CODEC));
     public static final BackpackUpgradeRecipe.Serializer UPGRADE=Registry.register(Registries.RECIPE_SERIALIZER,id("backpack_upgrade"),new BackpackUpgradeRecipe.Serializer());
 
-    /** Key presses from the client: open the worn pack, and put it on or take it off. */
+    /** Teclas apertadas no cliente: abrir a mochila equipada, e vesti-la ou tirá-la. */
     public record OpenPayload() implements CustomPayload {
         public static final Id<OpenPayload> ID=new Id<>(id("open_backpack"));
         public static final PacketCodec<RegistryByteBuf,OpenPayload> CODEC=PacketCodec.unit(new OpenPayload());
@@ -94,12 +94,12 @@ public final class Backpacks {
         p.getWorld().playSound(null,p.getBlockPos(),SoundEvents.ITEM_ARMOR_EQUIP_LEATHER.value(),SoundCategory.PLAYERS,.6F,1.2F);
     }
 
-    // ---------------------------------------------------------------- the back slot
+    // ---------------------------------------------------------------- o espaço das costas
 
-    /** Closes whatever container is open first, so no screen holds a stale copy of the back slot or the pack. */
+    /** Fecha antes qualquer contêiner aberto, para que nenhuma tela guarde uma cópia desatualizada do espaço das costas ou da mochila. */
     private static void closeScreens(ServerPlayerEntity p){if(p.currentScreenHandler!=p.playerScreenHandler)p.closeHandledScreen();}
 
-    /** Puts the backpack in the main hand on the back; false (with a message) when there is none or the back is taken. */
+    /** Põe nas costas a mochila da mão principal; false (com mensagem) quando não há nenhuma ou as costas já estão ocupadas. */
     public static boolean equipFromHand(ServerPlayerEntity p){
         if(p.isSpectator()||!p.isAlive())return false;
         closeScreens(p);
@@ -111,7 +111,7 @@ public final class Backpacks {
         p.sendMessage(Text.translatable("backpack.aetheria.equipped",pack.getName()).formatted(Formatting.GOLD),true);
         return true;
     }
-    /** The wear key: takes the worn pack off (into the empty main hand, else the first free slot) or puts the held one on. */
+    /** A tecla de vestir: tira a mochila das costas (para a mão principal vazia, senão o primeiro espaço livre) ou veste a que está na mão. */
     public static void toggle(ServerPlayerEntity p){
         if(p.isSpectator()||!p.isAlive())return;
         closeScreens(p);

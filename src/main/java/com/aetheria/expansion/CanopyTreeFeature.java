@@ -4,7 +4,7 @@ import net.minecraft.registry.tag.BlockTags;
 import net.minecraft.util.math.*;
 import net.minecraft.world.gen.feature.*;
 import net.minecraft.world.gen.feature.util.FeatureContext;
-/** Authored branching canopies with clearance checks and no soil writes. */
+/** Copas ramificadas feitas à mão, com checagem de espaço livre e sem escrever no solo. */
 public final class CanopyTreeFeature extends Feature<DefaultFeatureConfig> {
     private final String wood;private final boolean nativeTree;
     public CanopyTreeFeature(String wood,boolean nativeTree){super(DefaultFeatureConfig.CODEC);this.wood=wood;this.nativeTree=nativeTree;}
@@ -14,7 +14,7 @@ public final class CanopyTreeFeature extends Feature<DefaultFeatureConfig> {
         Block log=nativeTree?switch(kind){case "spruce"->Blocks.SPRUCE_LOG;case "birch"->Blocks.BIRCH_LOG;case "jungle"->Blocks.JUNGLE_LOG;case "cherry"->Blocks.CHERRY_LOG;default->Blocks.OAK_LOG;}:RealmNature.BLOCKS.get(wood+"_log");
         Block leaves=nativeTree?switch(kind){case "spruce"->Blocks.SPRUCE_LEAVES;case "birch"->Blocks.BIRCH_LEAVES;case "jungle"->Blocks.JUNGLE_LEAVES;case "cherry"->Blocks.CHERRY_LEAVES;default->Blocks.OAK_LEAVES;}:RealmNature.BLOCKS.get(wood+"_leaves");
         int height=(wood.equals("moon")&&!nativeTree?13:9)+r.nextInt(5),spread=wood.equals("moon")?4:3;
-        // Abort before the first write if a building or hillside occupies the trunk/canopy envelope.
+        // Desiste antes da primeira escrita se uma construção ou encosta ocupa o volume do tronco/copa.
         for(int y=0;y<=height+3;y++)for(int x=-spread;x<=spread;x++)for(int z=-spread;z<=spread;z++){
             if(y<height-4&&(Math.abs(x)>1||Math.abs(z)>1))continue;var s=w.getBlockState(o.add(x,y,z));if(!s.isAir()&&!s.isIn(BlockTags.LEAVES)&&!s.isReplaceable())return false;
         }

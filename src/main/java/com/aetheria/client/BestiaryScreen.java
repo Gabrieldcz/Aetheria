@@ -52,7 +52,7 @@ public final class BestiaryScreen extends AetheriaScreen {
             {"cronos","nether","elite","1300","4.2","Original","Aetheria"},
             {"medusa","beach","elite","320","2.6","Original","Aetheria"}})
             all.add(new CreatureCatalog.Spec(v[0],v[0],v[1],v[0].equals("abyssal_leviathan")?"swim":Set.of("songbird","glowfinch").contains(v[0])?"fly":"ground",v[2],"guard",1,Float.parseFloat(v[4]),1,Float.parseFloat(v[3]),6,.25F,v[5],v[6]));
-        // Variants of one entity type: the elemental dragons and the lair beasts each get their own page.
+        // Variantes de um tipo de entidade: os dragões elementais e as feras dos covis ganham cada um sua página.
         for(String el:com.aetheria.dragon.ElementalDragonEntity.ELEMENTS)
             all.add(new CreatureCatalog.Spec("dragon_"+el,"dragon_"+el,"mountains","fly","elite","guard",3.2F,2.6F,1,320,10,.3F,"MIT","Aetheria"));
         for(String kind:com.aetheria.lair.BeastBossEntity.KINDS)
@@ -60,7 +60,7 @@ public final class BestiaryScreen extends AetheriaScreen {
         return List.copyOf(all);
     }
     public static int indexOf(String id){for(int i=0;i<ENTRIES.size();i++)if(ENTRIES.get(i).id().equals(id))return i;return -1;}
-    /** The preview entity: variant pages build their entity type and set the element or kind. */
+    /** A entidade de prévia: as páginas de variante montam seu tipo de entidade e definem o elemento ou o tipo. */
     private MobEntity createPreview(String id){
         if(id.startsWith("dragon_")){var d=com.aetheria.dragon.Dragons.DRAGON.create(client.world);if(d!=null)d.setElement(java.util.Arrays.asList(com.aetheria.dragon.ElementalDragonEntity.ELEMENTS).indexOf(id.substring(7)));return d;}
         if(id.startsWith("beast_")){var b=com.aetheria.lair.BeastLairs.BEAST.create(client.world);if(b!=null)b.setup(java.util.Arrays.asList(com.aetheria.lair.BeastBossEntity.KINDS).indexOf(id.substring(6)),null,0);return b;}
@@ -132,12 +132,12 @@ public final class BestiaryScreen extends AetheriaScreen {
         float previewY=fitted?140F:146F;
         InventoryScreen.drawEntity(c,416F,previewY,Math.round(frame.pixels()*.82F),new org.joml.Vector3f(frame.offsetX(),frame.offsetY(),0),new org.joml.Quaternionf().rotateZ((float)Math.PI).rotateX(pitch).rotateY(angle),null,preview);
     }
-    /** The element of a champion's page, or null for every other creature. */
+    /** O elemento da página de um campeão, ou null para qualquer outra criatura. */
     private static String championElement(String id){for(var e:com.aetheria.util.WorldEventRules.CHAMPION_SPECIES.entrySet())if(e.getValue().equals(id))return e.getKey();return null;}
     private void renderEcology(DrawContext c,CreatureCatalog.Spec s){
         var p=EcologyCatalog.profile(s.id());
         if(p!=null&&championElement(s.id())!=null){
-            // A champion is no part of any habitat: where it comes from, how its two blows are read, and its life.
+            // Um campeão não pertence a nenhum habitat: de onde vem, como se leem seus dois golpes, e sua vida.
             UiKit.text(c,textRenderer,textRenderer.trimToWidth(text("champion_origin").getString(),300),266,230,UiKit.TEXT_MUTED);
             UiKit.wrapped(c,textRenderer,text("champion."+s.id()),266,244,296,UiKit.TEXT);
             UiKit.text(c,textRenderer,text("health",(int)s.health()).getString(),266,296,UiKit.TEXT_MUTED);

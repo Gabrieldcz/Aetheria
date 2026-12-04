@@ -1,8 +1,8 @@
 package com.aetheria.comfort;
 
 /**
- * Quality-of-life features: vein mining (mining/VeinMining, gamerule aetheriaVeinMining), quick crop harvest,
- * backpack sorting and pickup into the worn pack (backpack/BackpackSorting), and the death point.
+ * Recursos de qualidade de vida: mineração de veio (mining/VeinMining, gamerule aetheriaVeinMining), colheita rápida,
+ * organização da mochila e coleta para a mochila equipada (backpack/BackpackSorting), e o ponto de morte.
  */
 public final class Comforts {
     public static void init(){

@@ -21,7 +21,7 @@ class GuardMultiShunTest {
         );
         assertEquals("wall_zombie_1", CityStreetLife.pickBestTarget(list, Set.of()));
         assertEquals("wall_zombie_2", CityStreetLife.pickBestTarget(list, Set.of(a)));
-        // Shunning both unreachable mobs must immediately expose the third valid foe!
+        // Evitar os dois mobs inalcançáveis precisa expor na hora o terceiro inimigo válido!
         assertEquals("reachable_skeleton", CityStreetLife.pickBestTarget(list, Set.of(a, b)));
         assertNull(CityStreetLife.pickBestTarget(list, Set.of(a, b, c)));
     }

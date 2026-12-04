@@ -10,7 +10,7 @@ import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.registry.Registries;
 import net.minecraft.entity.attribute.EntityAttributes;
 import java.util.*;
-/** Opt-in integration regression: real death/copy/respawn and server attribute snapshots. */
+/** Regressão de integração opcional: morte/cópia/respawn reais e snapshots de atributos no servidor. */
 public final class RespawnRegression {
     private static Map<String,Object> baseline; private static PlayerStats stats; private static Object profile;
     private static Map<String,Object> attributes(ServerPlayerEntity p){

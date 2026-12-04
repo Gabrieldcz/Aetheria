@@ -21,12 +21,12 @@ import net.minecraft.world.Heightmap;
 import java.util.*;
 
 /**
- * The "defense-" QA tour (with "world-" in the tag, for a normal world): Limiar is built and grows its outer districts;
- * the archers stand on their tower platforms (screenshots), shoot a husk let loose outside the wall until it falls;
- * Véspera gives her quest "Cerco noturno" and a defence contract is taken; with the quest active the horde comes by
- * itself at nightfall, wave by wave (boss bar read back, screenshots at the attacked gate); the guild contracts are
- * handed in, the quest is reported to Véspera and claimed; the gamerule turns attacks off. Logs [DefenseQA] PASS/FAIL
- * and COMPLETE; the server log has [Defense] and [Raid] lines (guard kills, rewards, worst tick).
+ * O tour de QA "defense-" (com "world-" na tag, para um mundo normal): Limiar é construída e faz crescer seus distritos externos;
+ * os arqueiros ficam nas plataformas das torres (capturas de tela), atiram num husk solto do lado de fora do muro até ele cair;
+ * Véspera dá sua missão "Cerco noturno" e um contrato de defesa é aceito; com a missão ativa a horda vem
+ * sozinha ao anoitecer, onda por onda (barra de chefe lida de volta, capturas no portão atacado); os contratos da guilda são
+ * entregues, a missão é reportada a Véspera e resgatada; a gamerule desliga os ataques. Registra [DefenseQA] PASS/FAIL
+ * e COMPLETE; o log do servidor tem linhas [Defense] e [Raid] (abates dos guardas, recompensas, pior tick).
  */
 public final class DefenseTour {
     public static final DefenseTour INSTANCE=new DefenseTour();
@@ -62,36 +62,36 @@ public final class DefenseTour {
         age++;int b=age-since;int lv=c.player.experienceLevel;
         if(age>60000){check(false,"the tour finished in time (stopped in phase "+phase+")");finish(c);return;}
         switch(phase){
-            case 0->{ // Limiar built and peopled; the tp lands inside its south gate
+            case 0->{ // Limiar construída e povoada; o tp cai do lado de dentro do portão sul
                 if(b%200==0)command(c,"aetheria city tp limiar");
                 if(b%200==150&&citizens(c,110).size()>=12&&c.world.getBlockState(c.player.getBlockPos().down()).isSolidBlock(c.world,c.player.getBlockPos().down())){
                     cx=c.player.getX();cy=c.player.getY();cz=c.player.getZ()-54.5;Aetheria.LOGGER.info("[DefenseQA] Limiar peopled after {} ticks, centre {} {} {}",age,cx,cy,cz);next(1);}
                 if(b>20000){check(false,"Limiar is built and peopled");finish(c);}
             }
-            case 1->{ // its outer districts (they start with a player near), so the towers no longer change under the test
+            case 1->{ // seus distritos externos (começam com um jogador perto), para que as torres não mudem mais durante o teste
                 if(b%100==10)command(c,"aetheria city status limiar");
                 if(b%100==60&&lv>=200000){expanded=true;Aetheria.LOGGER.info("[DefenseQA] outer districts after {} ticks",b);next(2);}
                 if(b>14000){Aetheria.LOGGER.warn("[DefenseQA] no outer districts after {} ticks; going on with the first wall",b);next(2);}
             }
-            case 2->{ // the platforms are raised and the archers climb up
+            case 2->{ // as plataformas são erguidas e os arqueiros sobem
                 if(b==1)command(c,"aetheria city tp limiar");
                 if(b>=40&&b%100==40)command(c,"aetheria defense report limiar");
                 if(b>=40&&b%100==90){boolean done=lv>=1000;int on=lv%1000/100;
-                    // ...and the client sees the archers out on the outer wall by the south gate (staffed a few a pass).
+                    // ...e o cliente vê os arqueiros no muro externo junto ao portão sul (alguns por passada).
                     int seen=sentinels(c,140).size();
                     if(done&&on>=2&&seen>=2&&b>=600){check(true,"watch platforms raised and "+on+" sentinels on their posts (report "+lv+", "+seen+" in sight)");next(3);}}
                 if(b>4000){check(false,"watch platforms and sentinels within 200 s (report "+lv+")");next(3);}
             }
             case 3->archers(c,b);
             case 4->questAndContracts(c,b);
-            case 5->{ // nightfall with the quest active: the horde must come by itself
+            case 5->{ // anoitecer com a missão ativa: a horda precisa vir sozinha
                 if(b%40==0)command(c,"aetheria raid status");
                 if(b%40==20&&lv>=1000){check(true,"with Véspera's quest active the horde comes at nightfall by itself (after "+b+" ticks)");raidSeen=age;next(6);}
                 if(b>1400){check(false,"the horde comes at nightfall for the quest");command(c,"aetheria raid start limiar");next(6);}
             }
             case 6->raid(c,b,lv);
             case 7->handIn(c,b);
-            case 8->{ // the gamerule turns the attacks off
+            case 8->{ // a gamerule desliga os ataques
                 if(b==1){command(c,"gamerule aetheriaCityRaids false");command(c,"aetheria raid start limiar");}
                 if(b==80)command(c,"aetheria raid status");
                 if(b==100){check(lv==0,"with aetheriaCityRaids false an attack stops at once (status "+lv+")");command(c,"gamerule aetheriaCityRaids true");command(c,"aetheria perf tick");}
@@ -101,11 +101,11 @@ public final class DefenseTour {
         }
     }
 
-    /** The archers on the towers: there, armed, high up; screenshots; then a husk outside the wall is shot down. */
+    /** Os arqueiros nas torres: lá, armados, no alto; capturas de tela; depois um husk do lado de fora do muro é abatido. */
     private void archers(MinecraftClient c,int b){
         if(b==1){
             var all=sentinels(c,140);
-            // The one out on the outermost wall nearest the player: the land in front of it is open.
+            // O que está no muro mais externo, mais perto do jogador: o terreno à frente dele é aberto.
             sentinel=all.stream().filter(e->e.squaredDistanceTo(c.player)<80*80).max(Comparator.comparingDouble(e->Math.max(Math.abs(e.getX()-cx),Math.abs(e.getZ()-cz))-e.distanceTo(c.player)*.01)).orElse(null);
             long high=all.stream().filter(e->e.getY()>cy+7).count(),bows=all.stream().filter(e->e.getMainHandStack().isOf(Items.BOW)).count();
             check(all.size()>=2,"archers on the towers near the south gate ("+all.size()+")");
@@ -122,9 +122,9 @@ public final class DefenseTour {
         if(b==70)capture(c,"defense-archer-tower.png");
         if(b==80)look(c,s.add(out.multiply(3.6)).add(side.multiply(2)).add(0,1.2,0),sentinel.getEyePos());
         if(b==130)capture(c,"defense-archer-close.png");
-        if(b==140){ // a husk (it does not burn by day) let loose on the land outside the wall, in front of this tower
-            // on the road out of the south gate, clear of trees
-            var at=new Vec3d(cx,0,cz+(expanded?104:64)+16);int y=c.world.getTopY(Heightmap.Type.MOTION_BLOCKING,(int)Math.floor(at.x),(int)Math.floor(at.z)); // the client keeps only this heightmap
+        if(b==140){ // um husk (não queima de dia) solto no terreno do lado de fora do muro, em frente a esta torre
+            // na estrada que sai do portão sul, longe das árvores
+            var at=new Vec3d(cx,0,cz+(expanded?104:64)+16);int y=c.world.getTopY(Heightmap.Type.MOTION_BLOCKING,(int)Math.floor(at.x),(int)Math.floor(at.z)); // o cliente só guarda este heightmap
             command(c,String.format(Locale.ROOT,"summon minecraft:husk %.1f %d %.1f {Tags:[\"defense_qa\"],PersistenceRequired:1b}",at.x,y,at.z));
             look(c,s.subtract(out.multiply(1.5)).add(side.multiply(3)).add(0,3.5,0),at.add(0,1,0));}
         if(b>145&&b<=900&&b%4==0){
@@ -140,7 +140,7 @@ public final class DefenseTour {
             command(c,"kill @e[type=minecraft:husk]");next(4);}
     }
 
-    /** Véspera offers "Cerco noturno"; a defence contract is taken from the guild; night falls. */
+    /** Véspera oferece "Cerco noturno"; um contrato de defesa é aceito na guilda; a noite cai. */
     private void questAndContracts(MinecraftClient c,int b){
         if(b==1){command(c,"aetheria quest complete hist_01_despertar");command(c,"aetheria city tp limiar");}
         if(b==40)command(c,"execute at @s positioned ^ ^ ^2.5 run aetheria npc spawn vespera");
@@ -159,11 +159,11 @@ public final class DefenseTour {
             command(c,"aetheria perf tick reset");command(c,"time set 13500");next(5);}
     }
 
-    /** The attack: each wave seen from its gate, the boss bar read back, the guards and archers left to fight, then hurried along. */
+    /** O ataque: cada onda vista do seu portão, a barra de chefe lida de volta, os guardas e arqueiros deixados lutando, depois apressados. */
     private void raid(MinecraftClient c,int b,int lv){
         if(b%20==0)command(c,"aetheria raid status");
         if(b%20!=10)return;
-        // Status level: 100000 between waves + 10000 * gate + 1000 + 100 * wave + marchers left; 0 when no attack is on.
+        // Nível de status: 100000 entre ondas + 10000 * portão + 1000 + 100 * onda + atacantes restantes; 0 quando não há ataque.
         boolean on=lv>=1000,pause=lv>=100000;int gate=lv/10000%10,core=lv%10000,wave=(core-1000)/100,left=core%100;
         if(!on){
             if(raidOn){Aetheria.LOGGER.info("[DefenseQA] the attack is over after {} ticks",b);
@@ -183,19 +183,19 @@ public final class DefenseTour {
         if(w>=40&&w<60&&barChecks<wave){barChecks=wave;var list=bars(c);
             check(list.stream().anyMatch(s->s.contains("Ataque a Limiar")&&s.contains("onda "+wave+"/3")),"the boss bar shows the attack and wave "+wave+" "+list);}
         if(w>=200&&w<220)capture(c,"defense-raid-wave-"+wave+".png");
-        // Six of the marchers fall to the player's hand (the raid contract, handed in at once); the rest are left to the watch.
-        if(w>=60&&w<180&&!archersDone&&!pause&&struck++<8)command(c,"damage @e[tag=aetheria_raider,limit=1,sort=nearest] 1000 minecraft:player_attack by @s"); // /damage takes one target: one a second
+        // Seis dos atacantes caem pela mão do jogador (o contrato de invasão, entregue na hora); o resto fica para a guarda.
+        if(w>=60&&w<180&&!archersDone&&!pause&&struck++<8)command(c,"damage @e[tag=aetheria_raider,limit=1,sort=nearest] 1000 minecraft:player_attack by @s"); // /damage pega um alvo só: um por segundo
         if(w>=320&&w<340&&!archersDone)ClientPlayNetworking.send(new ContractActionPayload("claim","wall_archers"));
         if(w>=380&&w<400&&!archersDone&&count(c,item("aetheria:topaz"))>topaz0){archersDone=true;Aetheria.LOGGER.info("[DefenseQA] raid contract handed in during wave {}",wave);command(c,"aetheria raid contract hold_the_gate");}
         if(wave==3&&w>=400&&w<420){var captain=c.world.getEntitiesByClass(net.minecraft.entity.mob.ZombieEntity.class,c.player.getBoundingBox().expand(90,40,90),e->e.hasCustomName()&&e.getCustomName().getString().contains("Capitão"));
             check(!captain.isEmpty(),"the last wave brings the Horde Captain");if(!captain.isEmpty())look(c,captain.get(0).getPos().add(5,4,5),captain.get(0).getEyePos());}
         if(wave==3&&w>=460&&w<480)capture(c,"defense-raid-captain.png");
-        // Let them fight a while, then hurry the wave along.
+        // Deixa eles lutarem um pouco, depois apressa a onda.
         if(w>=900&&w<920&&!pause)command(c,"kill @e[tag=aetheria_raider]");
         if(w>=1300&&w<1320&&!pause)command(c,"kill @e[tag=aetheria_raider]");
     }
 
-    /** The rewards, the defence contract handed in, and the quest reported to Véspera and claimed. */
+    /** As recompensas, o contrato de defesa entregue, e a missão reportada a Véspera e resgatada. */
     private void handIn(MinecraftClient c,int b){
         if(b==30)capture(c,"defense-victory.png");
         if(b==40){var s=ClientStats.get();

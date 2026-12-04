@@ -17,7 +17,7 @@ import net.minecraft.util.math.random.Random;
 import net.minecraft.util.shape.VoxelShape;
 import net.minecraft.world.*;
 
-/** An open clam holds one pearl; taking it shuts the shell, which reopens on its own while it stays underwater. */
+/** Uma concha aberta guarda uma pérola; pegá-la fecha a concha, que reabre sozinha enquanto continuar debaixo d'água. */
 public final class GiantClamBlock extends Block implements Waterloggable {
     public static final MapCodec<GiantClamBlock> CODEC=createCodec(GiantClamBlock::new);
     public static final BooleanProperty OPEN=BooleanProperty.of("open");

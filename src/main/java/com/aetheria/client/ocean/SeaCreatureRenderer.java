@@ -13,7 +13,7 @@ import net.minecraft.util.Identifier;
 import net.minecraft.util.math.MathHelper;
 import java.util.*;
 
-/** Hand-animated box models: rays fly with their wings, jellies pulse, turtles row, crabs scuttle, whales sweep their flukes. */
+/** Modelos de caixas animados à mão: raias voam com as asas, águas-vivas pulsam, tartarugas remam, caranguejos correm de lado, baleias varrem a cauda. */
 @Environment(EnvType.CLIENT)
 public final class SeaCreatureRenderer extends MobEntityRenderer<SeaCreatureEntity,SeaCreatureRenderer.Model> {
     public static EntityModelLayer layer(Kind k){return new EntityModelLayer(Identifier.of("aetheria","sea_"+k.id),"main");}
@@ -45,7 +45,7 @@ public final class SeaCreatureRenderer extends MobEntityRenderer<SeaCreatureEnti
         if(visible&&e.kind==Kind.JELLY)return RenderLayer.getEntityTranslucent(texture);
         return super.getRenderLayer(e,visible,translucent,outline);
     }
-    /** Swimmers pitch with their climb; the vanilla death roll is skipped for the whale, which simply sinks. */
+    /** Os nadadores se inclinam conforme sobem; a rolagem de morte vanilla é pulada para a baleia, que simplesmente afunda. */
     @Override protected void setupTransforms(SeaCreatureEntity e,MatrixStack m,float animationProgress,float bodyYaw,float delta,float scale){
         super.setupTransforms(e,m,animationProgress,bodyYaw,delta,scale);
         if(e.kind!=Kind.CRAB&&e.kind!=Kind.JELLY)m.multiply(net.minecraft.util.math.RotationAxis.POSITIVE_X.rotationDegrees(-MathHelper.lerp(delta,e.prevPitch,e.getPitch())*.8F));
@@ -66,7 +66,7 @@ public final class SeaCreatureRenderer extends MobEntityRenderer<SeaCreatureEnti
             float t=age+e.getId()*13;double speed=e.getVelocity().length();
             switch(kind){
                 case MANTA->{
-                    // Slow, deep wingbeats with the tips trailing; faster when it is moving quickly.
+                    // Batidas de asa lentas e profundas com as pontas acompanhando atrás; mais rápidas quando se move depressa.
                     float rate=.12F+(float)Math.min(.1,speed*.6),f=MathHelper.sin(t*rate);
                     p("wing_l").roll=-f*.38F;p("wing_r").roll=f*.38F;
                     p("wing_l_tip").roll=-MathHelper.sin(t*rate-.7F)*.45F;p("wing_r_tip").roll=MathHelper.sin(t*rate-.7F)*.45F;
@@ -75,7 +75,7 @@ public final class SeaCreatureRenderer extends MobEntityRenderer<SeaCreatureEnti
                     p("body").pivotY+=MathHelper.sin(t*rate+1.6F)*.6F;
                 }
                 case JELLY->{
-                    // A pulse every 56 ticks (as the server lifts it): the bell contracts, the tentacles stream behind.
+                    // Um pulso a cada 56 ticks (quando o servidor a ergue): a campânula se contrai, os tentáculos se estendem atrás.
                     float phase=((e.age+e.getId()*7)%56+(age-e.age))/56F,squeeze=phase<.25F?MathHelper.sin(phase/.25F*MathHelper.PI):0;
                     var bell=p("bell");bell.xScale=bell.zScale=1-.18F*squeeze;bell.yScale=1+.12F*squeeze;
                     for(int i=0;i<6;i++){
@@ -98,14 +98,14 @@ public final class SeaCreatureRenderer extends MobEntityRenderer<SeaCreatureEnti
                         float w=walking?MathHelper.sin(t*.9F+i*2.1F)*.45F:0;
                         p("leg_l"+i).yaw=w;p("leg_r"+i).yaw=-w;p("leg_l"+i).roll+=walking?Math.abs(MathHelper.cos(t*.9F+i*2.1F))*-.25F:0;p("leg_r"+i).roll-=walking?Math.abs(MathHelper.cos(t*.9F+i*2.1F))*-.25F:0;
                     }
-                    // Idle crabs raise and snap their claws.
+                    // Caranguejos parados erguem e estalam as garras.
                     float snap=walking?0:Math.max(0,MathHelper.sin(t*.25F))*.5F;
                     p("claw_l").pitch=-snap*.6F;p("claw_r").pitch=-Math.max(0,MathHelper.sin(t*.25F+2))*.3F;
                     p("pincer_l").yaw=snap;p("pincer_r").yaw=-snap*.5F;
                     p("eye_l").pitch=MathHelper.sin(t*.05F)*.15F;p("eye_r").pitch=MathHelper.sin(t*.05F+1)*.15F;
                 }
                 case WHALE->{
-                    // The whole tail undulates up and down, each segment lagging the one before.
+                    // A cauda inteira ondula para cima e para baixo, cada segmento atrasado em relação ao anterior.
                     float rate=.075F,f=MathHelper.sin(t*rate);
                     p("tail1").pitch=f*.12F;p("tail2").pitch=MathHelper.sin(t*rate-.6F)*.22F;p("fluke").pitch=MathHelper.sin(t*rate-1.2F)*.32F;
                     p("head").pitch=-f*.04F;

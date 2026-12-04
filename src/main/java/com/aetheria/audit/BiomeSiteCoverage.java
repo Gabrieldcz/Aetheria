@@ -6,7 +6,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Predicate;
 
-/** Scores how much of the natural-spawn annulus belongs to the requested biome. */
+/** Pontua quanto do anel de spawn natural pertence ao bioma pedido. */
 final class BiomeSiteCoverage {
     private static final int[] RADII = {32, 40, 48};
     private static final int DIRECTIONS = 16;
@@ -24,7 +24,7 @@ final class BiomeSiteCoverage {
         return score;
     }
 
-    /** Coarse perimeter candidates used only when the nearby biome footprint is too narrow. */
+    /** Candidatos grosseiros no perímetro, usados só quando a área do bioma próximo é estreita demais. */
     static List<BlockPos> perimeter(BlockPos origin, int firstRadius, int maxRadius, int step) {
         if (firstRadius < 0 || maxRadius < firstRadius || step <= 0) {
             throw new IllegalArgumentException("Invalid biome-site search radii");

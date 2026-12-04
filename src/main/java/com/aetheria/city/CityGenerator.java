@@ -16,13 +16,13 @@ import net.minecraft.structure.processor.BlockIgnoreStructureProcessor;
 import java.util.*;
 import static net.minecraft.server.command.CommandManager.*;
 
-/** Bounded height samples and staged terrain preparation, one persisted site per city. */
+/** Amostras de altura limitadas e preparo do terreno em etapas, um local persistido por cidade. */
 public final class CityGenerator {
  private static final int CITY_FLAGS=Block.NOTIFY_LISTENERS|Block.SKIP_DROPS;
  private static final List<String> IDS=List.of("limiar","vidral","forjaluto","mare_vela");
  private static final Map<ServerWorld,Job> jobs=new HashMap<>();
  private static final Set<String> failed=new HashSet<>();
- /** Shaped columns reach this far from the centre: the level town (|x|,|z| <= 56, eight more round the corners) and an apron up to 30 wide. */
+ /** As colunas moldadas chegam até esta distância do centro: a cidade nivelada (|x|,|z| <= 56, mais oito nos cantos) e uma rampa de até 30 de largura. */
  static final int HALF=56+8+30;
  static double reach(int x,int z){return Math.hypot(Math.max(0,Math.abs(x)-56),Math.max(0,Math.abs(z)-56))-8;}
  private static class Job {
@@ -30,22 +30,22 @@ public final class CityGenerator {
   CityTerrain.Site site;CityTerrain.Cleanup cleanup;
   Job(ServerWorld w,CityBlueprint b,CityRegion r){this.w=w;this.b=b;this.r=r;}
  }
- /** True while a city of the four is being built or grown (the capital waits its turn). */
+ /** True enquanto uma das quatro cidades está sendo construída ou ampliada (a capital espera a vez dela). */
  public static boolean busy(ServerWorld w){return jobs.containsKey(w)||CityOutskirts.busy();}
  static boolean jobRunning(ServerWorld w){return jobs.containsKey(w);}
- /** The graveyard is laid, or no site was found for it: either way the land around the city is spoken for. */
+ /** O cemitério foi colocado, ou não se achou local para ele: de um jeito ou de outro, o terreno em volta da cidade já tem dono. */
  static boolean catacombsSettled(ServerWorld w,String id){return CityWorldState.get(w).catacombs.containsKey(id)||failed.contains("catacombs_"+id);}
  public static boolean protectedAt(ServerWorld w,BlockPos p){return CityWorldState.get(w).cities.values().stream().anyMatch(r->r.contains(p.getX(),p.getY(),p.getZ()));}
- public static boolean blocksSpawn(ServerWorld w,BlockPos p,net.minecraft.entity.SpawnReason reason,net.minecraft.entity.EntityType<?> type){if(type.getSpawnGroup()!=net.minecraft.entity.SpawnGroup.MONSTER||reason!=net.minecraft.entity.SpawnReason.NATURAL&&reason!=net.minecraft.entity.SpawnReason.CHUNK_GENERATION||w.getRegistryKey()!=net.minecraft.world.World.OVERWORLD)return false;for(var r:CityWorldState.get(w).cities.values())if(r.blocksSpawn(true,true,p.getX(),p.getY(),p.getZ()))return true;return false;} // both flags are already known true here
+ public static boolean blocksSpawn(ServerWorld w,BlockPos p,net.minecraft.entity.SpawnReason reason,net.minecraft.entity.EntityType<?> type){if(type.getSpawnGroup()!=net.minecraft.entity.SpawnGroup.MONSTER||reason!=net.minecraft.entity.SpawnReason.NATURAL&&reason!=net.minecraft.entity.SpawnReason.CHUNK_GENERATION||w.getRegistryKey()!=net.minecraft.world.World.OVERWORLD)return false;for(var r:CityWorldState.get(w).cities.values())if(r.blocksSpawn(true,true,p.getX(),p.getY(),p.getZ()))return true;return false;} // as duas flags já são sabidamente true aqui
  public static void init(){
   SealSanctuaries.init();CityOutskirts.init();
   ServerLifecycleEvents.SERVER_STOPPED.register(s->{jobs.clear();failed.clear();});
   ServerTickEvents.END_SERVER_TICK.register(s->{
    var w=s.getOverworld();
-   // Sanctuaries share the city generator lifecycle, with a separate finite blueprint job.
+   // Os santuários compartilham o ciclo de vida do gerador de cidades, com um job de blueprint finito à parte.
    if(!jobs.containsKey(w)&&CityWorldState.get(w).cities.values().stream().filter(r->r.built()&&IDS.contains(r.id())).count()==4)SealSanctuaries.tick(s);
    delayedCleanup(w);
-   // Graveyard and catacombs outside each finished city, one city at a time (also for worlds built before they existed).
+   // Cemitério e catacumbas fora de cada cidade pronta, uma cidade por vez (também em mundos construídos antes de eles existirem).
    if(!jobs.containsKey(w)&&!CityOutskirts.busy()&&s.getTicks()%100==0){
     var state=CityWorldState.get(w);boolean laid=false;
     for(var r:state.cities.values())if(r.built()&&IDS.contains(r.id())&&!state.catacombs.containsKey(r.id())&&!failed.contains("catacombs_"+r.id())){
@@ -67,15 +67,15 @@ public final class CityGenerator {
     .suggests((c,b)->net.minecraft.command.CommandSource.suggestMatching(IDS,b))
     .executes(c->{String id=com.mojang.brigadier.arguments.StringArgumentType.getString(c,"id");var at=CityCatacombs.entrance(c.getSource().getWorld(),id);
      var player=c.getSource().getPlayerOrThrow();
-     // QA reads the outcome back from the level: 0 when this city has no catacombs yet, else 1000 + pieces laid.
-     var start=CityCatacombs.PLACED.get(id);player.addExperienceLevels((at==null?0:1000+(start==null?0:start.getChildren().size()))-player.experienceLevel); // add, not set: only this resyncs the client
+     // O QA lê o resultado de volta pelo nível: 0 quando esta cidade ainda não tem catacumbas, senão 1000 + peças colocadas.
+     var start=CityCatacombs.PLACED.get(id);player.addExperienceLevels((at==null?0:1000+(start==null?0:start.getChildren().size()))-player.experienceLevel); // somar, não definir: só isso ressincroniza o cliente
      if(at==null)return 0;
      var w=c.getSource().getWorld();int y=w.getTopY(Heightmap.Type.MOTION_BLOCKING_NO_LEAVES,at.getX(),at.getZ());
      player.teleport(w,at.getX()+.5,y+12,at.getZ()-20.5,Set.of(),0,35);return 1;})));
    city.then(literal("outskirts").then(argument("id",com.mojang.brigadier.arguments.StringArgumentType.word())
     .suggests((c,b)->net.minecraft.command.CommandSource.suggestMatching(IDS,b))
     .executes(c->{var source=c.getSource();if(source.getWorld()!=source.getServer().getOverworld())return 0;return CityOutskirts.start(source.getWorld(),com.mojang.brigadier.arguments.StringArgumentType.getString(c,"id"),true)?1:0;})));
-   // QA: the terrain audit (level: 1, +100000 built, +200000 with outer districts, + things left floating) and a rebuild in another biome.
+   // QA: a auditoria do terreno (nível: 1, +100000 construída, +200000 com distritos externos, + coisas deixadas flutuando) e uma reconstrução em outro bioma.
    city.then(literal("terrain").then(argument("id",com.mojang.brigadier.arguments.StringArgumentType.word())
     .executes(c->{var w=c.getSource().getServer().getOverworld();var r=CityWorldState.get(w).cities.get(com.mojang.brigadier.arguments.StringArgumentType.getString(c,"id"));
      int level=0;if(r!=null){level=1+(r.built()?100000:0)+(CityOutskirts.expanded(r)?200000:0);if(r.built())level+=Math.min(99998,CityTerrain.audit(w,r));}
@@ -89,12 +89,12 @@ public final class CityGenerator {
     .then(argument("outer",com.mojang.brigadier.arguments.BoolArgumentType.bool())
     .executes(c->{boolean outer=com.mojang.brigadier.arguments.BoolArgumentType.getBool(c,"outer");var w=c.getSource().getServer().getOverworld();String id=com.mojang.brigadier.arguments.StringArgumentType.getString(c,"id");var biome=net.minecraft.command.argument.IdentifierArgumentType.getIdentifier(c,"biome");
      if(!IDS.contains(id))return 0;
-     // Look out from a ring of points 1.5-3 km away, for a spot well inside the biome (its surface, all four corners) and far from every town.
+     // Procura a partir de um anel de pontos a 1,5-3 km, um lugar bem dentro do bioma (na superfície, nos quatro cantos) e longe de toda cidade.
      var state=CityWorldState.get(w);var spawn=w.getSpawnPos();BlockPos at=null;
      search:for(int ring=900;ring<=3000;ring+=700)for(int k=0;k<8;k++){double a=Math.PI/4*k;
       var origin=spawn.add((int)(ring*Math.cos(a)),0,(int)(ring*Math.sin(a)));
       var found=w.locateBiome(b->b.matchesId(biome),origin,1200,32,64);if(found==null)continue;
-      // The nearest edge of the biome faces the search point: step 70 blocks on, into it.
+      // A borda mais próxima do bioma fica de frente para o ponto de busca: avança 70 blocos, para dentro dele.
       var e=found.getFirst();double dx=e.getX()-origin.getX(),dz=e.getZ()-origin.getZ(),len=Math.max(1,Math.hypot(dx,dz));
       var p=new BlockPos(e.getX()+(int)(70*dx/len),0,e.getZ()+(int)(70*dz/len));int score=0;
       for(int[] d:new int[][]{{0,0},{-40,-40},{40,-40},{40,40},{-40,40}}){int px=p.getX()+d[0],pz=p.getZ()+d[1];w.getChunk(px>>4,pz>>4);
@@ -112,29 +112,29 @@ public final class CityGenerator {
   var w=s.getServer().getOverworld();var r=CityWorldState.get(w).cities.get(id);if(r==null||!r.built())return 0;
   s.getPlayerOrThrow().teleport(w,r.x()+.5,r.y()+1,r.z()+54.5,Set.of(),180,0);return 1;
  }
- /** QA only: cities queued to be rebuilt elsewhere (`/aetheria city relocate`), id -> x, z. */
+ /** Só QA: cidades na fila para serem reconstruídas em outro lugar (`/aetheria city relocate`), id -> x, z. */
  private static final Map<String,int[]> relocations=new LinkedHashMap<>();
  private static final List<int[]> spots=new ArrayList<>();
  private static void relocate(ServerWorld w,String id,int x,int z,boolean outer){
   var b=CityBlueprint.load(w,id);var state=CityWorldState.get(w);
   state.cities.put(id,siteAt(w,b,x,z));failed.remove(id);
   if(!start(w,id,true))Aetheria.LOGGER.warn("[City] relocate id={} could not start",id);
-  // Without outer districts (QA of the town's own apron), none will start there while someone looks around.
+  // Sem distritos externos (QA da rampa da própria cidade), nenhum começa ali enquanto alguém olha em volta.
   else if(!outer){state.outskirts.put(id,CityOutskirts.VERSION);state.markDirty();}
  }
  private static boolean start(ServerWorld w,String id,boolean rebuild){
   if(!IDS.contains(id)||jobs.containsKey(w)||CityOutskirts.busy())return false;
   var b=CityBlueprint.load(w,id);var state=CityWorldState.get(w);var r=state.cities.get(id);
   if(r!=null&&r.built()&&!rebuild)return false;
-  // Automatic starts wait for the candidate chunks off-thread instead of generating them here (a 3 s freeze each).
+  // Inícios automáticos esperam os chunks candidatos fora da thread em vez de gerá-los aqui (um travamento de 3 s cada).
   if(r==null&&!rebuild&&!com.aetheria.util.ChunkPrefetch.ready(w,siteColumns(w,b)))return false;
   if(r==null)r=site(w,b);
-  // A rebuild starts again from the first wall; the outer districts follow later, once more.
+  // Uma reconstrução recomeça pela primeira muralha; os distritos externos vêm depois, mais uma vez.
   r=new CityRegion(r.id(),r.name(),r.subtitle(),r.x(),r.y(),r.z(),b.radius(),false);state.outskirts.remove(id);
   state.put(r);w.getPersistentStateManager().save();jobs.put(w,new Job(w,b,r));
   Aetheria.LOGGER.info("[City] start id={} center={} {} {} rebuild={}",id,r.x(),r.y(),r.z(),rebuild);return true;
  }
- /** Every column {@link #site} may sample: four corners of each of its four candidates. */
+ /** Toda coluna que {@link #site} pode amostrar: os quatro cantos de cada um dos seus quatro candidatos. */
  private static int[][] siteColumns(ServerWorld w,CityBlueprint b){
   var spawn=w.getSpawnPos();int x=spawn.getX()+b.offsetX(),z=spawn.getZ()+b.offsetZ();var out=new ArrayList<int[]>();
   for(int attempt=0;attempt<4;attempt++){
@@ -151,7 +151,7 @@ public final class CityGenerator {
     int px=x+delta[0],pz=z+delta[1];w.getChunk(px>>4,pz>>4);int h=w.getTopY(Heightmap.Type.MOTION_BLOCKING_NO_LEAVES,px,pz);samples++;
     max=Math.max(max,h);min=Math.min(min,h);if(!w.getFluidState(new BlockPos(px,h-1,pz)).isEmpty())dry=false;
    }
-   // Do not lift the whole town to a treetop/high corner. Cut into the high side instead.
+   // Não erguer a cidade inteira até o topo de uma árvore/um canto alto. Cortar o lado alto em vez disso.
    y=Math.min(w.getTopY()-42,Math.max(w.getSeaLevel()+2,min+1));
    Aetheria.LOGGER.info("[City] site id={} candidate={} relative=({}, {}) samples={} dry={} floor={} sampledLow={} sampledHigh={}",b.id(),attempt,x-spawn.getX(),z-spawn.getZ(),samples,dry,y,min,max);
    if(dry||attempt==3)break;
@@ -167,9 +167,9 @@ public final class CityGenerator {
   return new CityRegion(b.id(),b.name(),b.subtitle(),x,y,z,b.radius(),false);
  }
  private static void set(Job j,int x,int y,int z,BlockState state){var p=new BlockPos(j.r.x()+x,j.r.y()+y,j.r.z()+z);if(state.getBlock() instanceof PlantBlock&&!state.canPlaceAt(j.w,p))return;if(!j.w.getBlockState(p).equals(state))j.w.setBlockState(p,state,CITY_FLAGS);}
- /** Keeps a build site's chunks loaded while its job runs; the ticket expires by itself and is never saved. */
+ /** Mantém os chunks de um canteiro de obras carregados enquanto o job roda; o ticket expira sozinho e nunca é salvo. */
  private static final net.minecraft.server.world.ChunkTicketType<ChunkPos> BUILD=net.minecraft.server.world.ChunkTicketType.create("aetheria_city_build",Comparator.comparingLong(ChunkPos::toLong),300);
- /** Without it every stage loaded (or generated) its chunks synchronously and let them unload again between stages. */
+ /** Sem isso, cada etapa carregava (ou gerava) os chunks de forma síncrona e os deixava descarregar de novo entre as etapas. */
  static void holdSite(ServerWorld w,int x,int z,int blocks){
   if(w.getTime()%100!=0&&w.getTime()>1)return;
   var center=new ChunkPos(x>>4,z>>4);w.getChunkManager().addTicket(BUILD,center,(blocks>>4)+2,center);
@@ -179,7 +179,7 @@ public final class CityGenerator {
   holdSite(j.w,j.r.x(),j.r.z(),90);
   if(!j.finished&&j.w.getTime()%20==0)for(var e:j.w.getEntitiesByClass(net.minecraft.entity.passive.PassiveEntity.class,cleanupBox(j),e->!(e instanceof net.minecraft.entity.passive.VillagerEntity)))e.discard();
   if(j.finished){
-   // Light and neighboring block states settle after terrain and templates, not before.
+   // Luz e estados dos blocos vizinhos se assentam depois do terreno e dos templates, não antes.
    cleanItems(j);
    if(++j.settle<80)return;
    int remaining=j.w.getEntitiesByClass(net.minecraft.entity.ItemEntity.class,cleanupBox(j),CityGenerator::unownedItem).size();
@@ -192,7 +192,7 @@ public final class CityGenerator {
    Aetheria.LOGGER.info("[City] complete id={} center={} {} {} buildings={} looseItems={} residents={}",j.b.id(),j.r.x(),j.r.y(),j.r.z(),j.b.pieces().size(),remaining,j.b.residents().stream().map(CityBlueprint.Resident::type).toList());return;
   }
   if(!j.terrain){
-   // The level town and an apron that runs back to the land around it (CityTerrain), forty shaped columns a tick.
+   // A cidade nivelada e uma rampa que volta até o terreno ao redor (CityTerrain), quarenta colunas moldadas por tick.
    if(j.site==null)j.site=new CityTerrain.Site(j.b.id(),j.r.x(),j.r.y(),j.r.z(),HALF,8,30,CityGenerator::reach);
    if(!j.site.sampleRim(j.w,8))return;
    for(int n=0,seen=0;n<40&&seen<2000&&j.column<size*size;seen++,j.column++){
@@ -203,19 +203,19 @@ public final class CityGenerator {
    }
    if(j.column<size*size)return;
    streets(j);wall(j);j.terrain=true;
-   // Every city chunk has now been loaded; remove only residents belonging to this rebuild.
+   // Todos os chunks da cidade já foram carregados; remove só os moradores que pertencem a esta reconstrução.
    for(var e:j.w.getEntitiesByClass(StoryNpcEntity.class,new Box(j.r.x()-radius,j.w.getBottomY(),j.r.z()-radius,j.r.x()+radius+1,j.w.getTopY(),j.r.z()+radius+1),e->e.getCommandTags().contains("aetheria_city_"+j.b.id())))e.discard();
    place(j,j.b.plaza(),-17,0,-17);return;
   }
   if(j.piece<j.b.pieces().size()){var p=j.b.pieces().get(j.piece++);place(j,p.template(),p.x(),p.y(),p.z());return;}
-  // The finishing passes used to share one tick (a long server stall); now each one takes its own, in the same order.
+  // As passadas de acabamento dividiam um único tick (um travamento longo do servidor); agora cada uma tem o seu, na mesma ordem.
   switch(j.finish){
    case 0->gardens(j);case 1->avenueGardens(j);case 2->approaches(j);case 3->streetDetails(j);case 4->districtDetails(j);
    case 5->CityStreets.pave(j.w,j.r,j.b,true);
-   case 6->{ // plants and a few small trees of the biome back on the apron
+   case 6->{ // plantas e algumas árvores pequenas do bioma de volta na rampa
     for(int n=0;n<12&&j.regrow<j.site.n;n++,j.regrow++)CityTerrain.regrow(j.w,j.site,j.regrow-j.site.half);
     if(j.regrow<j.site.n)return;}
-   case 7->{ // last: whatever the cut left hanging, a few chunks a tick
+   case 7->{ // por último: o que o corte deixou pendurado, alguns chunks por tick
     if(j.cleanup==null)j.cleanup=CityTerrain.cleanupOf(j.w,j.site,(x,z)->false,j.r);
     if(!j.cleanup.step())return;}
    default->{residents(j);j.finished=true;}
@@ -231,7 +231,7 @@ public final class CityGenerator {
    var r=state.cities.get(entry.getKey());if(r==null)continue;
    var due=entry.getValue();
    for(int i=0;i<due.length;i++)if(due[i]>0&&w.getTime()>=due[i]){
-    // Waits until the city's chunks are loaded anyway, instead of loading 121 chunks just to delete dropped items.
+    // Espera os chunks da cidade estarem carregados de qualquer forma, em vez de carregar 121 chunks só para apagar itens largados.
     boolean loaded=true;for(int x=(r.x()-80)>>4;x<=(r.x()+80)>>4&&loaded;x++)for(int z=(r.z()-80)>>4;z<=(r.z()+80)>>4;z++)if(!w.isChunkLoaded(x,z)){loaded=false;break;}
     if(!loaded)break;
     var items=w.getEntitiesByClass(net.minecraft.entity.ItemEntity.class,new Box(r.x()-80,r.y()-40,r.z()-80,r.x()+81,r.y()+41,r.z()+81),CityGenerator::unownedItem);
@@ -242,7 +242,7 @@ public final class CityGenerator {
  }
  private static void streetDetails(Job j){
   var color=switch(j.b.id()){case "limiar"->Blocks.RED_WOOL;case "forjaluto"->Blocks.ORANGE_WOOL;case "mare_vela"->Blocks.CYAN_WOOL;default->Blocks.PURPLE_WOOL;};
-  // Street corners and the market edge have assigned functions; keep the three-wide road free.
+  // Esquinas e a borda do mercado têm funções definidas; mantém livre a rua de três blocos de largura.
   for(int z:new int[]{-48,-16,16,48}){
    set(j,-62,1,z,Blocks.SPRUCE_STAIRS.getDefaultState());set(j,-62,1,z+1,Blocks.SPRUCE_STAIRS.getDefaultState());
    set(j,62,1,z,Blocks.BARREL.getDefaultState());set(j,62,1,z+1,Blocks.STRIPPED_OAK_LOG.getDefaultState());
@@ -257,14 +257,14 @@ public final class CityGenerator {
  }
  private static void districtDetails(Job j){
   if(j.b.id().equals("forjaluto")){
-   // East: charcoal depot alongside the forge, with a roofed loading lane.
+   // Leste: depósito de carvão ao lado da forja, com uma faixa de carga coberta.
    for(int x=35;x<=49;x++)for(int z=-31;z<=-25;z++)set(j,x,0,z,Blocks.POLISHED_BLACKSTONE_BRICKS.getDefaultState());
    for(int x:new int[]{36,44})for(int z=-30;z<=-27;z++){set(j,x,1,z,Blocks.COAL_BLOCK.getDefaultState());set(j,x+1,1,z,Blocks.COAL_BLOCK.getDefaultState());if(z%2==0)set(j,x,2,z,Blocks.COAL_BLOCK.getDefaultState());}
    for(int x:new int[]{34,50})for(int z:new int[]{-32,-24}){for(int y=1;y<=4;y++)set(j,x,y,z,Blocks.DARK_OAK_FENCE.getDefaultState());set(j,x,5,z,Blocks.LANTERN.getDefaultState());}
    for(int x=34;x<=50;x++)for(int z=-32;z<=-24;z++)if(z==-32||z==-24)set(j,x,4,z,Blocks.DARK_OAK_SLAB.getDefaultState());
    set(j,40,1,-29,Blocks.ANVIL.getDefaultState());set(j,41,1,-29,Blocks.BLAST_FURNACE.getDefaultState());
   }else if(j.b.id().equals("mare_vela")){
-   // Sheltered city quay: bounded water basin, crossing bridge and lantern bollards.
+   // Cais abrigado da cidade: bacia de água delimitada, ponte de travessia e frades de amarração com lanterna.
    for(int x=-20;x<=20;x++)for(int z=25;z<=33;z++){
     set(j,x,-2,z,Blocks.PRISMARINE_BRICKS.getDefaultState());
     set(j,x,-1,z,Blocks.WATER.getDefaultState());
@@ -287,7 +287,7 @@ public final class CityGenerator {
  }
  private static void streets(Job j){CityStreets.pave(j.w,j.r,j.b,false);}
  private static void avenueGardens(Job j){
-  // Assigned green strips beside the roads and outside the house footprints, not random trees.
+  // Faixas verdes definidas ao lado das ruas e fora da área das casas, não árvores aleatórias.
   for(int x:new int[]{-61,61})for(int z:new int[]{-40,-8,24,48}){
    for(int dx=-1;dx<=1;dx++)for(int dz=-2;dz<=2;dz++){
     set(j,x+dx,0,z+dz,Blocks.ROOTED_DIRT.getDefaultState());
@@ -306,16 +306,16 @@ public final class CityGenerator {
    for(int y=1;y<=j.b.wall().height();y++)if(!gate||y>3)set(j,x,y,z,Blocks.DEEPSLATE_BRICKS.getDefaultState());
    if((x+z)%4==0){set(j,x,5,z,Blocks.STONE_BRICK_WALL.getDefaultState());if((x+z)%8==0)set(j,x,6,z,Blocks.LANTERN.getDefaultState());}
   }
-  // Three-wide causeways continue through the gates and protect from adjacent water.
+  // Calçadas elevadas de três blocos de largura seguem pelos portões e protegem da água vizinha.
   for(int v=-3;v<=3;v++)for(int n=58;n<=64;n++){set(j,v,0,n,Blocks.POLISHED_ANDESITE.getDefaultState());set(j,v,0,-n,Blocks.POLISHED_ANDESITE.getDefaultState());set(j,n,0,v,Blocks.POLISHED_ANDESITE.getDefaultState());set(j,-n,0,v,Blocks.POLISHED_ANDESITE.getDefaultState());}
  }
  private static boolean insideWall(int x,int z,int r){return Math.hypot(Math.max(0,Math.abs(x)-(r-8)),Math.max(0,Math.abs(z)-(r-8)))<=8;}
  private static void approaches(Job j){
-  // Fixed descending causeways meet existing solid ground without height-map queries.
+  // Calçadas elevadas fixas em descida encontram o chão sólido existente sem consultas ao mapa de altura.
   for(int[] direction:new int[][]{{1,0},{-1,0},{0,1},{0,-1}}){
    for(int n=1;n<=Math.min(32,j.b.wall().approachLength());n++){
     int d=j.b.radius()+n,dy=-n;var center=new BlockPos(j.r.x()+direction[0]*d,j.r.y()+dy,j.r.z()+direction[1]*d);
-    if(meetsRoad(j.w,center.up()))break; // the apron already climbs to the road here
+    if(meetsRoad(j.w,center.up()))break; // a rampa já sobe até a estrada aqui
     boolean grounded=j.w.getBlockState(center).isFullCube(j.w,center);
     for(int side=-2;side<=2;side++){
      int x=direction[0]*d+direction[1]*side,z=direction[1]*d+direction[0]*side;
@@ -328,7 +328,7 @@ public final class CityGenerator {
    }
   }
  }
- /** Ground (not air, water or plants) at a step of a causeway: the land meets the road there. */
+ /** Chão (não ar, água nem plantas) num degrau de uma calçada elevada: ali o terreno encontra a estrada. */
  static boolean meetsRoad(ServerWorld w,BlockPos p){var s=w.getBlockState(p);return !s.isAir()&&!s.isReplaceable()&&s.getFluidState().isEmpty();}
  private static void gardens(Job j){for(var g:j.b.gardens())for(int x=-2;x<=2;x++)for(int z=-2;z<=2;z++){
    set(j,g.x()+x,0,g.z()+z,Blocks.MOSS_BLOCK.getDefaultState());if((x+z)%2==0)set(j,g.x()+x,1,g.z()+z,Blocks.AZALEA.getDefaultState());

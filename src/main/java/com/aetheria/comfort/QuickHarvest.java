@@ -23,15 +23,15 @@ import net.minecraft.world.event.GameEvent;
 import java.util.ArrayList;
 
 /**
- * Right-clicking a fully grown crop (wheat, carrots, potatoes, beetroot, nether wart, and any crop built on CropBlock)
- * with an empty hand or anything but bone meal harvests it and plants it again at age 0, one seed taken from its own
- * drops (no seed among them: the crop is just harvested). Sneaking keeps the vanilla click. The block's break sound
- * and particles play and the hand swings; protected spots (spawn, claims through the block-break event) are respected.
+ * Clicar com o botão direito numa plantação madura (trigo, cenoura, batata, beterraba, fungo do Nether e qualquer plantação baseada em CropBlock)
+ * com a mão vazia ou com qualquer coisa exceto farinha de osso a colhe e a planta de novo na idade 0, tirando uma semente dos próprios
+ * drops (sem semente entre eles: a plantação é só colhida). Agachar mantém o clique vanilla. O som de quebra do bloco
+ * e as partículas tocam e a mão balança; lugares protegidos (spawn, terrenos protegidos via evento de quebra de bloco) são respeitados.
  */
 public final class QuickHarvest {
     public static void init(){UseBlockCallback.EVENT.register(QuickHarvest::use);}
 
-    /** The crop replanted at age 0, or null when this is no fully grown crop. */
+    /** A plantação replantada na idade 0, ou null quando não é uma plantação madura. */
     public static BlockState replanted(BlockState s){
         if(s.getBlock() instanceof CropBlock c)return c.isMature(s)?c.withAge(0):null;
         if(s.getBlock() instanceof NetherWartBlock)return s.get(NetherWartBlock.AGE)>=NetherWartBlock.MAX_AGE?s.with(NetherWartBlock.AGE,0):null;

@@ -16,7 +16,7 @@ import java.util.*;
 import java.nio.file.*;
 import java.nio.charset.StandardCharsets;
 
-/** Two actual network clients in an explicitly isolated QA run. Never initialized in normal play. */
+/** Dois clientes de rede de verdade numa rodada de QA explicitamente isolada. Nunca inicializado no jogo normal. */
 public final class ArsenalMultiplayerTest {
     private static int tick,waiting,warmup;
     private static float health;
@@ -33,14 +33,14 @@ public final class ArsenalMultiplayerTest {
         if(done)return;
         var first=server.getPlayerManager().getPlayer("AetheriaArsenal");var second=server.getPlayerManager().getPlayer("AetheriaObserver");
         if(first==null||second==null)return;
-        // Freshly joined players have a vanilla damage grace period; measure ordinary combat afterwards.
+        // Jogadores recém-conectados têm um período de proteção contra dano vanilla; mede o combate comum depois disso.
         if(tick==0&&warmup++<150)return;
         try{
             var world=first.getServerWorld();
             switch(tick){
                 case 0->{
                     check(server.getCurrentPlayerCount()>=2,"two_real_network_clients");
-                    // Reset the previous display booth: otherwise its wall intersects the cast origin.
+                    // Reinicia o estande de exibição anterior: senão a parede dele cruza a origem do lançamento.
                     for(int x=-14;x<=14;x++)for(int z=-14;z<=14;z++)for(int y=101;y<=106;y++)world.setBlockState(new net.minecraft.util.math.BlockPos(x,y,z),net.minecraft.block.Blocks.AIR.getDefaultState(),3);
                     for(var p:List.of(first,second)){p.changeGameMode(GameMode.SURVIVAL);p.clearStatusEffects();p.getInventory().clear();for(var slot:List.of(EquipmentSlot.HEAD,EquipmentSlot.CHEST,EquipmentSlot.LEGS,EquipmentSlot.FEET))p.equipStack(slot,ItemStack.EMPTY);p.getHungerManager().setFoodLevel(12);}
                     if(!CharacterService.get(first).chosen())check(CharacterService.create(first,"mage","human"),"mage_creation");

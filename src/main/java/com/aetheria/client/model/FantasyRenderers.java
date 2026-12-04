@@ -16,7 +16,7 @@ import net.minecraft.util.math.MathHelper;
 import java.io.*;
 import java.util.*;
 
-/** Resource-pack replaceable, hierarchical imported models; no external renderer required. */
+/** Modelos importados hierárquicos, substituíveis por resource pack; nenhum renderer externo é necessário. */
 @Environment(EnvType.CLIENT)
 public final class FantasyRenderers {
     public static void init(){
@@ -26,7 +26,7 @@ public final class FantasyRenderers {
         }
         EntityModelLayerRegistry.registerModelLayer(layer("root_warden"),()->load("root_warden"));
         for(String id:List.of("astral_sentinel","cinder_archon","tide_warden","root_herald","void_echo"))EntityModelLayerRegistry.registerModelLayer(layer(id),()->load(id));
-        // Ready-made classic player rig, also used by the public-domain hbmod reference.
+        // Rig clássico de jogador já pronto, também usado pela referência hbmod de domínio público.
         EntityModelLayerRegistry.registerModelLayer(layer("herobrine"),()->TexturedModelData.of(BipedEntityModel.getModelData(Dilation.NONE,0),64,64));
         EntityRendererRegistry.register(com.aetheria.expansion.RealmBosses.HEROBRINE,c->new Renderer<com.aetheria.expansion.RealmBossEntity>(c,"herobrine",1.2F,.5F));
         EntityRendererRegistry.register(com.aetheria.expansion.RealmBosses.ASTRAL,c->new Renderer<com.aetheria.expansion.RealmBossEntity>(c,"astral_sentinel",fit("astral_sentinel",2.8F),.7F));
@@ -34,7 +34,7 @@ public final class FantasyRenderers {
         EntityRendererRegistry.register(com.aetheria.expansion.RealmBosses.ROOT,c->new Renderer<com.aetheria.expansion.RealmBossEntity>(c,"root_herald",fit("root_herald",3F),.8F));
         EntityRendererRegistry.register(com.aetheria.expansion.RealmBosses.VOID,c->new Renderer<com.aetheria.expansion.RealmBossEntity>(c,"void_echo",fit("void_echo",3.3F),.85F));
         EntityRendererRegistry.register(com.aetheria.expansion.RealmBosses.CINDER,c->new Renderer<com.aetheria.expansion.RealmBossEntity>(c,"cinder_archon",fit("cinder_archon",2.7F),.7F));
-        // The Underworld arc and the wanderers: original box rigs (tools/generate_underworld_models.py).
+        // O arco do Submundo e os andarilhos: rigs de caixas originais (tools/generate_underworld_models.py).
         for(String id:UnderworldAnimations.RIGS)EntityModelLayerRegistry.registerModelLayer(layer(id),()->load(id));
         EntityRendererRegistry.register(com.aetheria.underworld.UnderworldContent.HADES,c->new Renderer<com.aetheria.underworld.HadesEntity>(c,"hades",fit("hades",3.6F),.9F));
         EntityRendererRegistry.register(com.aetheria.underworld.UnderworldContent.CERBERUS,c->new Renderer<com.aetheria.underworld.MiniBosses.Cerberus>(c,"cerberus",fit("cerberus",2.4F),1.1F));
@@ -54,10 +54,10 @@ public final class FantasyRenderers {
         EntityRendererRegistry.register(com.aetheria.character.ClassCompanions.GROVE,c->new Renderer<com.aetheria.character.ClassCompanions.Companion>(c,"walking_sapling",fit("walking_sapling",1.1F),.35F));
         for(var id:com.aetheria.quests.StoryNpcs.IDS){
             String asset="npc_"+id;
-            // Painted player skins (tools/generate_story_npc_skins.py), not the old block figures.
+            // Skins de jogador pintadas (tools/generate_story_npc_skins.py), não as antigas figuras de blocos.
             EntityRendererRegistry.register(com.aetheria.quests.StoryNpcs.TYPES.get(id),StoryNpcRenderer::new);
         }
-        // Replace the two original vanilla silhouettes as well.
+        // Substitui também as duas silhuetas vanilla originais.
         EntityRendererRegistry.register(ModEntities.ROOT_STALKER,context->new Renderer<RootStalkerEntity>(context,"root_scuttler",fit("root_scuttler",1.1F),.4F));
         EntityRendererRegistry.register(ModEntities.CRYSTAL_DEER,context->new Renderer<CrystalDeerEntity>(context,"aurora_reindeer",fit("aurora_reindeer",1.4F),.5F));
     }
@@ -101,16 +101,16 @@ public final class FantasyRenderers {
             if(id.equals("herobrine")){overlay("herobrine_eyes",0xffffffff);radiantBody();}
             if(id.equals("void_echo")||id.equals("tide_warden")||id.equals("root_herald")||UnderworldAnimations.RIGS.contains(id))overlay(id+"_glow",0xffffffff);
             if(id.equals("guster"))overlay("guster_eye",0xffffffff);
-            // Eyes, cores, magma seams and bioluminescence cut from the creature's own texture (tools/generate_creature_glow.py).
+            // Olhos, núcleos, veios de magma e bioluminescência recortados da própria textura da criatura (tools/generate_creature_glow.py).
             if(com.aetheria.util.CreatureGlow.IDS.contains(id))overlay(id+"_glow",0xffffffff);
-            // The elemental champions: magma seams, living fire, sea-light and storm-light of their own (tools/generate_champion_models.py).
+            // Os campeões elementais: veios de magma, fogo vivo, luz do mar e luz de tempestade próprios (tools/generate_champion_models.py).
             if(champion)overlay(id+"_glow",0xffffffff);
         }
         private void overlay(String id,int color){
             var layerTexture=Identifier.of("aetheria","textures/entity/fantasy/"+id+".png");boolean emissive=id.equals("herobrine_eyes")||id.endsWith("_glow");
-            // The wildlife layers breathe a little; the bosses' authored glows stay as they were.
+            // As camadas da fauna respiram um pouco; os brilhos modelados dos chefes ficam como estavam.
             boolean breathing=id.endsWith("_glow")&&com.aetheria.util.CreatureGlow.IDS.contains(id.substring(0,id.length()-5));
-            // A champion's light swells through the warning of its signature blows.
+            // A luz de um campeão cresce durante o aviso dos seus golpes assinatura.
             String body=id.endsWith("_glow")?id.substring(0,id.length()-5):id;boolean swelling=id.endsWith("_glow")&&ChampionAnimations.RIGS.contains(body);
             addFeature(new net.minecraft.client.render.entity.feature.FeatureRenderer<T,ImportedModel<T>>(this){
                 @Override public void render(MatrixStack matrices,net.minecraft.client.render.VertexConsumerProvider vertices,int light,T entity,float limb,float amount,float delta,float age,float yaw,float pitch){
@@ -122,7 +122,7 @@ public final class FantasyRenderers {
                 }
             });
         }
-        /** Herobrine burns white from within while light pours out of him (see HerobrineRadiance). */
+        /** Herobrine arde em branco por dentro enquanto a luz jorra dele (veja HerobrineRadiance). */
         private void radiantBody(){
             addFeature(new net.minecraft.client.render.entity.feature.FeatureRenderer<T,ImportedModel<T>>(this){
                 @Override public void render(MatrixStack matrices,net.minecraft.client.render.VertexConsumerProvider vertices,int light,T entity,float limb,float amount,float delta,float age,float yaw,float pitch){
@@ -134,13 +134,13 @@ public final class FantasyRenderers {
         }
         @Override public void render(T entity,float yaw,float delta,MatrixStack matrices,net.minecraft.client.render.VertexConsumerProvider vertices,int light){
             super.render(entity,yaw,delta,matrices,vertices,light);
-            // Rays leave from his chest: 19 px above the feet plus however high the pose lifts the waist.
+            // Os raios saem do peito: 19 px acima dos pés, mais o quanto a pose levantar a cintura.
             if(entity instanceof com.aetheria.expansion.RealmBossEntity boss&&boss.finalBoss()&&!entity.isInvisible()&&entity.deathTime==0)
                 HerobrineRadiance.render(boss,delta,matrices,vertices,(19+12-getModel().getPart().pivotY)*scale/16F);
         }
         @Override protected void renderLabelIfPresent(T entity,net.minecraft.text.Text text,MatrixStack matrices,net.minecraft.client.render.VertexConsumerProvider vertices,int light,float delta){
             if(entity instanceof com.aetheria.entity.StoryNpcEntity npc){
-                // The quest marker is re-evaluated twice a second, not every frame.
+                // O marcador de quest é reavaliado duas vezes por segundo, não a cada frame.
                 long now=entity.getWorld().getTime()/10;var cached=LABELS.get(npc.getId());
                 if(cached!=null&&cached.time()==now)text=cached.label();
                 else {text=label(npc);LABELS.put(npc.getId(),new Label(now,text));}
@@ -178,7 +178,7 @@ public final class FantasyRenderers {
         }
         @Override protected void scale(T entity,MatrixStack matrices,float tickDelta){
             float s=scale*(entity.isBaby()?.5F:1);
-            // Realm bosses dissolve instead of toppling: they rise and shrink over the 20 death ticks.
+            // Os chefes dos reinos se dissolvem em vez de tombar: sobem e encolhem ao longo dos 20 ticks de morte.
             if((champion||entity instanceof com.aetheria.expansion.RealmBossEntity||entity instanceof com.aetheria.underworld.UnderworldBoss)&&entity.deathTime>0){float d=Math.min(1,(entity.deathTime+tickDelta)/20F);matrices.translate(0,d*1.2F,0);s*=1-.6F*d*d;}
             matrices.scale(s,s,s);
         }
@@ -188,7 +188,7 @@ public final class FantasyRenderers {
         private final ModelPart root;private final String id;private final Map<String,ModelPart> byName=new LinkedHashMap<>();private final List<Named> parts=new ArrayList<>();private final PoseTransitions transitions=new PoseTransitions();
         private static final java.util.regex.Pattern HEAD=java.util.regex.Pattern.compile("(?:head|headbase|headfront|head1|head_base)");
         private static final java.util.regex.Pattern ARM=java.util.regex.Pattern.compile("(?:arm[lr]|leftarm|rightarm|arm_left|arm_right|left_arm|right_arm|armr|arml)");
-        /** Bone roles are decided once per rig, never per frame. */
+        /** Os papéis dos ossos são decididos uma vez por rig, nunca por frame. */
         private record Named(String name,String base,ModelPart part,boolean head,boolean wing,float wingSign,boolean leg,float phase,boolean tail,boolean jaw,boolean arm,boolean body){
             static Named of(String name,ModelPart part){
                 String n=name.split("#")[0];
@@ -200,8 +200,8 @@ public final class FantasyRenderers {
         private final boolean tideSerpent,champion;
         ImportedModel(ModelPart root,String id){this.root=root;this.id=id;tideSerpent=id.equals("tide_serpent");champion=ChampionAnimations.RIGS.contains(id);collect(root);lifeParts=parts.stream().map(n->new LifeLayer.Part(n.base(),n.part())).toList();partList=parts.stream().map(Named::part).toList();allParts=root.traverse().toList();BossAnimations.invalidate();SeaAnimations.invalidate();}
         private void collect(ModelPart part){
-            // A ModelPart does not expose its name; walk in parallel with the baked hierarchy's children.
-            // See the accessor, scoped to the client, for name-based animation of imported rigs.
+            // Um ModelPart não expõe o próprio nome; percorrer em paralelo com os filhos da hierarquia pronta.
+            // Veja o accessor, restrito ao cliente, para a animação por nome dos rigs importados.
             var children=((com.aetheria.mixin.ModelPartAccessor)(Object)part).aetheria$children();
             children.forEach((name,child)->{String key=name.toLowerCase(Locale.ROOT);parts.add(Named.of(key,child));byName.put(key.split("#")[0],child);collect(child);});
         }
@@ -209,16 +209,16 @@ public final class FantasyRenderers {
         @Override public ModelPart getPart(){return root;}
         @Override public void setAngles(T e,float limb,float amount,float age,float yaw,float pitch){
             pose(e,limb,amount,age,yaw,pitch);
-            // Breathing, weight, banking, glances and hurt flinches on top of every pose (authored clips keep their own gait).
+            // Respiração, peso, inclinação nas curvas, olhadelas e recuos de dano por cima de toda pose (clipes modelados mantêm o próprio passo).
             boolean authored=e instanceof com.aetheria.expansion.RealmBossEntity||e instanceof com.aetheria.underworld.UnderworldBoss||e instanceof com.aetheria.ocean.LeviathanEntity||e instanceof AetherCreatureEntity c&&EcologyAnimations.hasRig(id)||WildAnimations.handles(e)||champion;
             LifeLayer.apply(root,lifeParts,e,limb,amount,age,authored);
-            // The pose state is packed into a number (kind in the top byte), so nothing is built per frame to compare.
+            // O estado da pose é empacotado num número (o tipo no byte mais alto), então nada é montado por frame para comparar.
             long state=e instanceof com.aetheria.expansion.RealmBossEntity b?(b.finalBoss()?1L<<56|(long)b.attack()<<16|b.flight()<<8|b.taunt():2L<<56|(long)b.attack()<<8|(amount>.05F?1:0)):e instanceof com.aetheria.ocean.LeviathanEntity b?3L<<56|b.attack():e instanceof RootWardenEntity b?4L<<56|b.visualAttack():e instanceof AetherCreatureEntity b?5L<<56|(champion?(long)b.action()<<8:0)|(b.casting()?2:0)|(b.resting()?1:0):e instanceof com.aetheria.underworld.UnderworldBoss b?6L<<56|b.move():0;
             transitions.apply(e,partList,state,age);
         }
         private void pose(T e,float limb,float amount,float age,float yaw,float pitch){
-            // A swimmer's pitch comes as 0..360 (nose up 25 degrees is 335): brought to -180..180, so that the poses that
-            // clamp it tilt the head the right way.
+            // A inclinação de um nadador vem como 0..360 (nariz 25 graus para cima é 335): trazida para -180..180, para que as poses que
+            // a limitam inclinem a cabeça para o lado certo.
             pitch=MathHelper.wrapDegrees(pitch);
             for(var p:allParts){p.resetTransform();p.xScale=p.yScale=p.zScale=1;}
             if(champion&&e instanceof AetherCreatureEntity c){ChampionAnimations.pose(id,byName,c,limb,amount,age,yaw,pitch,age-e.age);return;}
@@ -242,7 +242,7 @@ public final class FantasyRenderers {
                 else if(boss.attack()==2){clip=boss.magusRig()?"animation.magus.casting2":"animation.awakener.beam_large";time=boss.animationSeconds(age-e.age)*(boss.magusRig()?2F/4.5F:3F/4.5F);}
                 else if(boss.attack()==3){clip=boss.magusRig()?"animation.magus.intro":"animation.awakener.beam_1";time=boss.animationSeconds(age-e.age)*1.5F/3.25F;}
                 else if(boss.attack()>=4&&boss.attack()<=6){
-                    // Seekers, combo and summon get their own authored clips, stretched over the committed server timeline.
+                    // Perseguidoras, combo e invocação têm seus próprios clipes modelados, esticados sobre a linha do tempo comprometida do servidor.
                     int ph=com.aetheria.util.BossEncounterRules.phase(boss.getHealth(),boss.getMaxHealth());float ticks=boss.animationSeconds(age-e.age)*20,wind=com.aetheria.util.BossEncounterRules.windup(boss.attack(),Math.min(3,ph));
                     if(boss.attack()==4){clip=boss.magusRig()?"animation.magus.glovepull":"animation.awakener.beam_1";time=ticks/(wind+20)*(boss.magusRig()?3F:1.5F);}
                     else if(boss.attack()==6){clip=boss.magusRig()?"animation.magus.glovepull3":"animation.awakener.meteor_channel";time=ticks/(wind+20)*(boss.magusRig()?3F:6F);}

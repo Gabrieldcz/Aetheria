@@ -22,7 +22,7 @@ import net.minecraft.util.math.*;
 import java.nio.file.*;
 import java.util.*;
 
-/** Opt-in isolated-world integration checks; never registered in a release environment. */
+/** Checagens de integração opcionais em mundo isolado; nunca registradas num ambiente de release. */
 public final class WoodworkTestCommands {
     private static final String[] FAMILIES={"prism","moon","cinder"};
     private static final Map<String,String> RESULTS=new LinkedHashMap<>();
@@ -67,7 +67,7 @@ public final class WoodworkTestCommands {
             var wall=at(n,3,103,0);world.setBlockState(wall.south(),block(f,"planks").getDefaultState(),3);place(p,f,"wall_sign",wall.south(),Direction.NORTH,wall);
             var hanging=at(n,6,103,0);world.setBlockState(hanging.up(),block(f,"stripped_log").getDefaultState(),3);place(p,f,"hanging_sign",hanging.up(),Direction.DOWN,hanging);
             var wallHang=at(n,8,103,0);world.setBlockState(wallHang.south(),block(f,"planks").getDefaultState(),3);world.setBlockState(wallHang.east(),block(f,"planks").getDefaultState(),3);
-            // The same HangingSignItem selects the wall variant through its native placement rules.
+            // O mesmo HangingSignItem escolhe a variante de parede pelas suas regras nativas de colocação.
             p.setStackInHand(Hand.MAIN_HAND,new ItemStack(Registries.ITEM.get(Identifier.of("aetheria",f+"_hanging_sign"))));
             var hit=new BlockHitResult(Vec3d.ofCenter(wallHang.south()).add(0,0,-.5),Direction.NORTH,wallHang.south(),false);
             p.getMainHandStack().getItem().useOnBlock(new ItemUsageContext(p,Hand.MAIN_HAND,hit));check(world.getBlockState(wallHang).isOf(block(f,"wall_hanging_sign")),f+"_native_place_wall_hanging_sign");

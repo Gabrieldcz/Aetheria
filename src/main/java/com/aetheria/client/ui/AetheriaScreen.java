@@ -10,7 +10,7 @@ import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.text.Text;
 import org.lwjgl.glfw.GLFW;
 
-/** Shared responsive canvas. Rendering and hit testing use the same transform. */
+/** Canvas responsivo compartilhado. A renderização e o teste de clique usam a mesma transformação. */
 @Environment(EnvType.CLIENT)
 public abstract class AetheriaScreen extends Screen {
     protected static final int W = 600, H = 350;

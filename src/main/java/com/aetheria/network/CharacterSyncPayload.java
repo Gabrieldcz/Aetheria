@@ -6,7 +6,7 @@ import net.minecraft.util.Identifier;
 import java.util.*;
 public record CharacterSyncPayload(String vocation,String lineage,List<String> slots,Map<String,Long> cooldowns) implements CustomPayload {
     public CharacterSyncPayload(String c,String l,List<String> s){this(c,l,s,Map.of());}
-    /** Both ability sets travel together: see {@link com.aetheria.character.CharacterProfile#SLOTS}. */
+    /** Os dois conjuntos de habilidades viajam juntos: veja {@link com.aetheria.character.CharacterProfile#SLOTS}. */
     public static final int SLOTS=com.aetheria.character.CharacterProfile.SLOTS;
     public static final Id<CharacterSyncPayload> ID=new Id<>(Identifier.of("aetheria","character_sync"));
     public static final PacketCodec<RegistryByteBuf,CharacterSyncPayload> CODEC=PacketCodec.of((p,b)->{

@@ -13,16 +13,16 @@ import net.minecraft.util.math.random.Random;
 import org.joml.Quaternionf;
 
 /**
- * Light pouring out of Herobrine: shafts of light from his chest and a white-hot body while he descends from the sky
- * of the End, a blinding burst when he lands, a flare on every launch into the air and on each phase change.
+ * Luz jorrando do Herobrine: raios de luz saindo do peito e um corpo incandescente enquanto ele desce do céu
+ * do End, um clarão ofuscante quando pousa, um lampejo a cada lançamento ao ar e a cada troca de fase.
  */
 final class HerobrineRadiance {
     private static final float HALF_SQRT_3=(float)(Math.sqrt(3)/2);
     private static long lastQuake=Long.MIN_VALUE;
-    /** Render thread only: reused instead of allocated per frame. */
+    /** Só na thread de renderização: reutilizado em vez de alocado a cada frame. */
     private static final Random RANDOM=Random.create();private static final Quaternionf ROTATION=new Quaternionf();
 
-    /** Strength of the light this frame: 0 is none, 1 is full, the landing burst goes beyond. */
+    /** Intensidade da luz neste frame: 0 é nenhuma, 1 é total, o clarão do pouso passa disso. */
     static float intensity(RealmBossEntity b,float delta){
         float r=0;
         if(b.attack()==10){float p=b.descentProgress();r=.35F+.75F*p*p;}
@@ -38,19 +38,19 @@ final class HerobrineRadiance {
         return r;
     }
 
-    /** Shafts of light radiating from {@code chestY} above his feet, in the entity's world-aligned render space. */
+    /** Raios de luz irradiando de {@code chestY} acima dos pés, no espaço de renderização da entidade alinhado ao mundo. */
     static void render(RealmBossEntity b,float delta,MatrixStack m,VertexConsumerProvider v,float chestY){
         quake(b,delta);
         float r=intensity(b,delta);if(r<.03F)return;
         float time=b.age+delta,t=b.flightTicks(delta);
-        // The landing rays race outward along with the shockwave.
+        // Os raios do pouso disparam para fora junto com a onda de choque.
         float reach=b.flight()==RealmBossEntity.LANDING?1+1.8F*ramp(t,0,26):1;
-        // High in the sky he is a speck: the shafts reach much farther so the light reads from the island below.
-        if(b.attack()==10)reach*=b.descentProgress()<.55F?2F:1.4F; // on the summit the light floods the whole sanctuary
+        // Lá no alto do céu ele é um pontinho: os raios vão muito mais longe para a luz ser vista da ilha lá embaixo.
+        if(b.attack()==10)reach*=b.descentProgress()<.55F?2F:1.4F; // no topo a luz inunda o santuário inteiro
         int count=Math.min(56,(int)(8+r*30));
         VertexConsumer buffer=v.getBuffer(RenderLayer.getDragonRays());
-        Random random=RANDOM;random.setSeed(5813L+b.getId()); // same seed every frame: the rays hold still
-        int edge=0x00FFE2A0; // fades into a transparent warm gold
+        Random random=RANDOM;random.setSeed(5813L+b.getId()); // mesma semente em todo frame: os raios ficam parados
+        int edge=0x00FFE2A0; // desvanece num dourado quente transparente
         Quaternionf q=ROTATION;
         m.push();m.translate(0,chestY,0);m.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(time*.7F));
         for(int i=0;i<count;i++){
@@ -70,10 +70,10 @@ final class HerobrineRadiance {
         }
         m.pop();
     }
-    /** Alpha of the white-hot copy of his body drawn over the skin. */
+    /** Alfa da cópia incandescente do corpo dele desenhada por cima da skin. */
     static float bodyGlow(RealmBossEntity b,float delta){return Math.min(.85F,intensity(b,delta)*.6F);}
 
-    /** The ground shakes once when he lands, and briefly on each launch near the player. */
+    /** O chão treme uma vez quando ele pousa, e brevemente a cada lançamento perto do jogador. */
     private static void quake(RealmBossEntity b,float delta){
         var c=MinecraftClient.getInstance();if(c.player==null)return;
         int f=b.flight();float t=b.flightTicks(0);long start=b.getWorld().getTime()-(long)t;

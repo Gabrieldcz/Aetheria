@@ -11,7 +11,7 @@ class CityTerrainTest {
         for(double t=0;t<1;t+=0.01)assertTrue(CityTerrain.smooth(t+0.01)>=CityTerrain.smooth(t));
     }
     @Test void ringNoiseClosesRoundTheTown(){
-        // No seam where the angle wraps: the apron's width must join up all the way round.
+        // Nenhuma emenda onde o ângulo dá a volta: a largura da borda precisa se fechar por toda a volta.
         for(long seed:new long[]{1,42,-7})for(int cycles:new int[]{5,6}){
             assertEquals(CityTerrain.noiseRing(seed,0,cycles),CityTerrain.noiseRing(seed,1,cycles),1e-9);
             assertEquals(CityTerrain.noiseRing(seed,0.999999,cycles),CityTerrain.noiseRing(seed,0,cycles),1e-4);

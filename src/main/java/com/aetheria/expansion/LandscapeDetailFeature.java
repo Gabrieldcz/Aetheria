@@ -12,9 +12,9 @@ import net.minecraft.world.gen.feature.Feature;
 import net.minecraft.world.gen.feature.util.FeatureContext;
 
 /**
- * Small landmarks that make walking the land worth it: mossy boulders, fallen logs with mushrooms, fairy rings of
- * mushrooms or flowers, weathered standing stones, and rare stone cairns that mark a chest buried two blocks below.
- * The palette follows the biome (sand and sandstone in deserts, packed ice in the cold, mud in swamps).
+ * Pequenos marcos que fazem valer a pena andar pela terra: pedregulhos com musgo, troncos caídos com cogumelos, círculos de fadas de
+ * cogumelos ou flores, menires desgastados e raros marcos de pedra que indicam um baú enterrado dois blocos abaixo.
+ * A paleta segue o bioma (areia e arenito nos desertos, gelo compactado no frio, lama nos pântanos).
  */
 public final class LandscapeDetailFeature extends Feature<DefaultFeatureConfig> {
     public LandscapeDetailFeature(){super(DefaultFeatureConfig.CODEC);}
@@ -90,7 +90,7 @@ public final class LandscapeDetailFeature extends Feature<DefaultFeatureConfig> 
         return true;
     }
 
-    /** A cairn of stacked stones; two blocks beneath its center waits an old chest. */
+    /** Um marco de pedras empilhadas; dois blocos abaixo do centro espera um baú antigo. */
     private static boolean cairn(StructureWorldAccess w,BlockPos o,Random r,String b){
         BlockState stone=desert(b)?Blocks.SANDSTONE.getDefaultState():Blocks.COBBLESTONE.getDefaultState();
         BlockState top=desert(b)?Blocks.CHISELED_SANDSTONE.getDefaultState():Blocks.MOSSY_COBBLESTONE.getDefaultState();

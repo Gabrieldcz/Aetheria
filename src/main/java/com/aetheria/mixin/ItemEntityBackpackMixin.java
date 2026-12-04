@@ -15,9 +15,9 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import java.util.UUID;
 
 /**
- * Before the vanilla pickup: when the main inventory has no room for this item, as much as fits goes into the worn
- * backpack (BackpackSorting.storePickup), with the normal pickup animation and stat. Whatever is left is then offered
- * to vanilla as usual, which finds no room and leaves it on the ground.
+ * Antes da coleta vanilla: quando o inventário principal não tem espaço para este item, o quanto couber vai para a
+ * mochila equipada (BackpackSorting.storePickup), com a animação e a estatística normais de coleta. O que sobrar é então oferecido
+ * ao vanilla como de costume, que não acha espaço e deixa no chão.
  */
 @Mixin(ItemEntity.class)
 public abstract class ItemEntityBackpackMixin {

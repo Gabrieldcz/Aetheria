@@ -18,9 +18,9 @@ import net.minecraft.world.World;
 import java.util.EnumSet;
 
 /**
- * Small birds of the mod's woods. On top of the parrot's wandering they settle on a branch for a while, sing from it
- * (a note and their own call), hop to another perch, and burst away from anyone who runs at them. A flight that gets
- * nowhere is given up after a second, so they no longer hang against one block.
+ * Pequenos pássaros dos bosques do mod. Além do vagar do papagaio, eles pousam num galho por um tempo, cantam dali
+ * (uma nota e o próprio chamado), pulam para outro poleiro e disparam para longe de quem corre na direção deles. Um voo que não chega
+ * a lugar nenhum é abandonado depois de um segundo, para que não fiquem mais parados contra um bloco.
  */
 public final class SongbirdEntity extends ParrotEntity {
     private final Tactics.Stuck stuck = new Tactics.Stuck();
@@ -40,18 +40,18 @@ public final class SongbirdEntity extends ParrotEntity {
         if (!(getWorld() instanceof ServerWorld world)) return;
         if (getType() == ModEntities.GLOWFINCH && age % 30 == 0)
             world.spawnParticles(ParticleTypes.GLOW, getX(), getY()+.3, getZ(), 2, .2, .15, .2, .01);
-        // A flight that has gone nowhere for a second (a branch in the way, a path that cannot finish) is dropped, and
-        // the bird sinks to whatever is under it instead of fluttering against the same block.
+        // Um voo que não foi a lugar nenhum por um segundo (um galho no caminho, um caminho que não pode terminar) é descartado, e
+        // o pássaro desce até o que estiver embaixo dele em vez de ficar batendo asas contra o mesmo bloco.
         if ((age + getId()) % 5 == 0 && stuck.sample(getX(), getZ(), !getNavigation().isIdle() && !isOnGround(), Tactics.STUCK_SAMPLES)) {
             stuck.reset(); getNavigation().stop(); setVelocity(getVelocity().multiply(.4).add(0, -.12, 0));
         }
     }
     private void sing(ServerWorld world) {
         var call = getAmbientSound(); if (call != null) playSound(call, .9F, getSoundPitch());
-        // Count 0 makes the first offset the note's colour.
+        // Count 0 faz o primeiro offset ser a cor da nota.
         world.spawnParticles(ParticleTypes.NOTE, getX(), getY() + .75, getZ(), 0, random.nextInt(24) / 24.0, 0, 0, 1);
     }
-    /** A branch or a treetop within a short flight that the bird can actually stand on. */
+    /** Um galho ou copa de árvore a um voo curto em que o pássaro realmente consegue ficar. */
     private Vec3d findPerch(ServerWorld world) {
         for (int i = 0; i < 8; i++) {
             BlockPos column = getBlockPos().add(random.nextInt(17) - 8, 0, random.nextInt(17) - 8);
@@ -64,7 +64,7 @@ public final class SongbirdEntity extends ParrotEntity {
         }
         return null;
     }
-    /** Settle, sing once or twice, then fly to another perch; every stage has its own clock, so none can hang. */
+    /** Pousar, cantar uma ou duas vezes, depois voar para outro poleiro; cada etapa tem o próprio relógio, então nenhuma pode travar. */
     private final class PerchGoal extends Goal {
         private int rest, flight; private Vec3d perch;
         PerchGoal() { setControls(EnumSet.of(Control.MOVE)); }

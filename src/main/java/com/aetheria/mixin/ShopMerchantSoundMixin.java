@@ -11,8 +11,8 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 /**
- * Vanilla assumes every server-side merchant is an entity when it plays the "yes" sound after a
- * shift-click trade. The capital's shop counters are not: skip that cast (their own chime still plays).
+ * O vanilla assume que todo mercador do lado do servidor é uma entidade ao tocar o som de "sim" depois de uma
+ * troca com shift-clique. Os balcões das lojas da capital não são: pula esse cast (o sino próprio deles ainda toca).
  */
 @Mixin(MerchantScreenHandler.class)
 public abstract class ShopMerchantSoundMixin {

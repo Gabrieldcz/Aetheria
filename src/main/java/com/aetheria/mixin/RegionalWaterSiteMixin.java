@@ -18,11 +18,11 @@ public abstract class RegionalWaterSiteMixin {
             CallbackInfoReturnable<Optional<Structure.StructurePosition>> result) {
         var id=startPool.getKey().map(k->k.getValue()).orElse(null);
         if(!RegionalDrySite.applies(id)||result.getReturnValue().isEmpty())return;
-        // Development-only control process for paired fresh-chunk benchmarks.
+        // Processo de controle só para desenvolvimento, para benchmarks pareados de chunks novos.
         if(com.aetheria.util.DevelopmentChecks.enabled("aetheria.waterSiteControl"))return;
         var position=result.getReturnValue().get();var p=position.position();
-        // Vanilla checks this after getStructurePosition. Mirror that cheap check
-        // here so searches in unrelated biomes never calculate density columns.
+        // O vanilla verifica isto depois de getStructurePosition. Repete essa verificação barata
+        // aqui para que buscas em biomas sem relação nunca calculem colunas de densidade.
         var biome=context.biomeSource().getBiome(p.getX()>>2,p.getY()>>2,p.getZ()>>2,
                 context.noiseConfig().getMultiNoiseSampler());
         if(!context.biomePredicate().test(biome))return;

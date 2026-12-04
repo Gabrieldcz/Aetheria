@@ -37,10 +37,10 @@ import net.minecraft.util.math.Vec3d;
 import java.util.List;
 
 /**
- * {@code /elementalqa ...}: the server half of the isolated QA scenario for the elemental classes, the terrain
- * service, the new lineages and the creature AI. Registered only with {@code -Daetheria.isolatedQa=true
- * -Daetheria.elementalQa=true} in a development environment; every line it logs starts with {@code [ElementalQA]} and
- * says PASS or FAIL, so the run is judged from the log and not from memory.
+ * {@code /elementalqa ...}: a metade servidor do cenário de QA isolado para as classes elementais, o serviço de
+ * terreno, as novas linhagens e a IA das criaturas. Registrado só com {@code -Daetheria.isolatedQa=true
+ * -Daetheria.elementalQa=true} em ambiente de desenvolvimento; toda linha que ele registra começa com {@code [ElementalQA]} e
+ * diz PASS ou FAIL, para que a execução seja julgada pelo log e não pela memória.
  */
 public final class ElementalQaCommands {
     private static final int X0=-14,X1=14,Z0=-8,Z1=32,FLOOR=109;
@@ -50,14 +50,14 @@ public final class ElementalQaCommands {
         String text=what+(detail.length==0?"":" "+String.join(" ",java.util.Arrays.stream(detail).map(String::valueOf).toList()));
         if(ok){pass++;Aetheria.LOGGER.info("[ElementalQA] PASS {}",text);}else{fail++;Aetheria.LOGGER.error("[ElementalQA] FAIL {}",text);}
     }
-    /** Every block of the platform and of the air over it, in a fixed order. */
+    /** Todo bloco da plataforma e do ar acima dela, numa ordem fixa. */
     private static int[] capture(ServerWorld w){
         var out=new int[11*(X1-X0+1)*(Z1-Z0+1)];int i=0;var m=new BlockPos.Mutable();
         for(int y=FLOOR-2;y<=FLOOR+8;y++)for(int x=X0;x<=X1;x++)for(int z=Z0;z<=Z1;z++)out[i++]=net.minecraft.block.Block.getRawIdFromState(w.getBlockState(m.set(x,y,z)));
         return out;
     }
     private static String name(int raw){return net.minecraft.registry.Registries.BLOCK.getId(net.minecraft.block.Block.getStateFromRawId(raw).getBlock()).getPath();}
-    /** "3 changed: (0,109,3) grass_block→dirt ..." or an empty string when the platform is block for block what it was. */
+    /** "3 changed: (0,109,3) grass_block→dirt ..." ou uma string vazia quando a plataforma está bloco a bloco como era. */
     private static String differences(int[] before,int[] now){
         if(before.length!=now.length)return "no snapshot";
         int n=0,i=0;var text=new StringBuilder();
@@ -79,7 +79,7 @@ public final class ElementalQaCommands {
             p.teleport(w,.5,FLOOR+1,.5,0,0);pass=fail=0;QaCounters.clear();
             Aetheria.LOGGER.info("[ElementalQA] arena built {}x{} at y={}",X1-X0+1,Z1-Z0+1,FLOOR);return 1;}));
         root.then(CommandManager.literal("snapshot").executes(c->{snapshot=capture(c.getSource().getPlayerOrThrow().getServerWorld());return 1;}));
-        // Nothing an ability changed is left behind once its blocks have run out.
+        // Nada que uma habilidade mudou fica para trás depois que seus blocos acabam.
         root.then(CommandManager.literal("intact").then(CommandManager.argument("label",StringArgumentType.word()).executes(c->{
             var w=c.getSource().getPlayerOrThrow().getServerWorld();String changed=differences(snapshot,capture(w));
             ok(changed.isEmpty()&&ElementalTerrainService.active()==0,"terrainRestored",StringArgumentType.getString(c,"label"),"tracked="+ElementalTerrainService.active(),"sameBlocks="+changed.isEmpty(),changed);return 1;})));
@@ -88,14 +88,14 @@ public final class ElementalQaCommands {
             ok(n>=IntegerArgumentType.getInteger(c,"min"),"conjuredBlocks",StringArgumentType.getString(c,"label"),"standing="+n);return n;}))));
         root.then(CommandManager.literal("planks").executes(c->{var w=c.getSource().getPlayerOrThrow().getServerWorld();for(int x=-2;x<=2;x++)for(int z=-1;z<=4;z++)w.setBlockState(new BlockPos(x,FLOOR,z),Blocks.OAK_PLANKS.getDefaultState(),2);return 1;}));
         root.then(CommandManager.literal("grass").executes(c->{var w=c.getSource().getPlayerOrThrow().getServerWorld();for(int x=-2;x<=2;x++)for(int z=-1;z<=4;z++)w.setBlockState(new BlockPos(x,FLOOR,z),Blocks.GRASS_BLOCK.getDefaultState(),2);return 1;}));
-        // On a man-made floor the rock is a copy of the floor and the floor is not opened.
+        // Num piso feito pelo homem a rocha é uma cópia do piso e o piso não é aberto.
         root.then(CommandManager.literal("plankcheck").executes(c->{
             var p=c.getSource().getPlayerOrThrow();var w=p.getServerWorld();boolean whole=true;
             for(int x=-2;x<=2;x++)for(int z=-1;z<=4;z++)whole&=w.getBlockState(new BlockPos(x,FLOOR,z)).isOf(Blocks.OAK_PLANKS);
             var rocks=w.getEntitiesByClass(EarthBoulderEntity.class,new Box(X0,FLOOR,Z0,X1,FLOOR+12,Z1),v->true);
             boolean copy=!rocks.isEmpty()&&rocks.getFirst().blockState().isOf(Blocks.OAK_PLANKS);
             ok(whole&&copy&&ElementalTerrainService.active()==0,"rockOnPlanksIsACopy","floorWhole="+whole,"rockShowsPlanks="+copy,"rocks="+rocks.size());return 1;}));
-        // On natural ground the block is really taken (and tracked for restoration).
+        // Em terreno natural o bloco é tirado de verdade (e rastreado para restauração).
         root.then(CommandManager.literal("rockcheck").executes(c->{
             var p=c.getSource().getPlayerOrThrow();var w=p.getServerWorld();
             var rocks=w.getEntitiesByClass(EarthBoulderEntity.class,new Box(X0,FLOOR,Z0,X1,FLOOR+12,Z1),v->true);
@@ -103,18 +103,18 @@ public final class ElementalQaCommands {
             for(int x=-2;x<=2;x++)for(int z=-1;z<=4;z++){
                 var hole=new BlockPos(x,FLOOR,z);if(!w.getBlockState(hole).isAir())continue;
                 holes++;
-                // What the game does now and then while a hole stands open: grass creeps onto the earth at its bottom. Done
-                // here every time, so the check of the restored ground that follows always meets it.
+                // O que o jogo faz de vez em quando enquanto um buraco fica aberto: a grama avança sobre a terra do fundo. Feito
+                // aqui toda vez, para que a checagem do chão restaurado que vem depois sempre a encontre.
                 if(w.getBlockState(hole.down()).isOf(Blocks.DIRT)){w.setBlockState(hole.down(),Blocks.GRASS_BLOCK.getDefaultState(),2);crept++;}
             }
             boolean grass=!rocks.isEmpty()&&rocks.getFirst().blockState().isOf(Blocks.GRASS_BLOCK);
             ok(holes==1&&grass&&ElementalTerrainService.active()>=1,"rockTornFromTheGround","holes="+holes,"rockShowsGrass="+grass,"tracked="+ElementalTerrainService.active(),"grassCreptUnderTheHole="+crept);return 1;}));
-        // A skeleton's arrow at the caster, for the deflecting gust.
+        // Uma flecha de esqueleto em quem conjura, para a rajada que desvia.
         root.then(CommandManager.literal("arrow").executes(c->{
             var p=c.getSource().getPlayerOrThrow();var w=p.getServerWorld();
             var owner=w.getEntitiesByClass(ZombieEntity.class,new Box(X0,FLOOR,Z0,X1,FLOOR+12,Z1),v->v.getCommandTags().contains("classqa")).stream().findFirst().orElse(null);
-            // From the caster's front right, clear of the line of targets, slow and level so it is still in the air
-            // when the gust goes off.
+            // Vinda da frente-direita de quem conjura, longe da linha de alvos, lenta e reta para ainda estar no ar
+            // quando a rajada disparar.
             var arrow=new ArrowEntity(w,6.5,p.getEyeY(),5.5,new ItemStack(Items.ARROW),null);if(owner!=null)arrow.setOwner(owner);arrow.setNoGravity(true);
             Vec3d to=p.getEyePos().subtract(arrow.getPos()).normalize();arrow.setVelocity(to.x,to.y,to.z,.3F,0);arrow.addCommandTag("elementalqa");w.spawnEntity(arrow);return 1;}));
         root.then(CommandManager.literal("deflected").executes(c->{
@@ -125,8 +125,8 @@ public final class ElementalQaCommands {
         root.then(CommandManager.literal("counter").then(CommandManager.argument("key",StringArgumentType.word()).then(CommandManager.argument("min",IntegerArgumentType.integer(0)).executes(c->{
             String key=StringArgumentType.getString(c,"key");int n=QaCounters.get(key);ok(n>=IntegerArgumentType.getInteger(c,"min"),"counter",key+"="+n);return n;}))));
         root.then(CommandManager.literal("counters").executes(c->{Aetheria.LOGGER.info("[ElementalQA] counters {}",QaCounters.all());return 1;}));
-        // A conjured block is worth nothing and stays where it is: no drops by any road, no piston carries it off, and a
-        // player who mines it gets the ground back as it was, not an item. A plain dirt block beside it is the control.
+        // Um bloco conjurado não vale nada e fica onde está: nenhum drop por caminho algum, nenhum pistão o leva, e um
+        // jogador que o minera recebe o chão de volta como era, não um item. Um bloco de terra comum ao lado é o controle.
         root.then(CommandManager.literal("conjured").executes(c->{
             var p=c.getSource().getPlayerOrThrow();var w=p.getServerWorld();BlockPos wall=null;
             for(BlockPos at:BlockPos.iterate(-6,FLOOR+1,1,6,FLOOR+3,8))if(ElementalTerrainService.isTemp(w,at)){wall=at.toImmutable();break;}
@@ -145,7 +145,7 @@ public final class ElementalQaCommands {
             w.setBlockState(control,Blocks.AIR.getDefaultState(),2);
             ok(drops==0&&plainDrops>0&&!pushed&&plainPushed&&gone&&items==0,"conjuredBlockIsWorthless","block="+Registries.BLOCK.getId(state.getBlock()).getPath(),"drops="+drops+" (plain dirt "+plainDrops+")",
                 "pistonMoves="+pushed+" (plain dirt "+plainPushed+")","minedAway="+gone,"itemsOnTheGround="+items);return 1;}));
-        // A walled lane from the hunter to the player, exactly as wide as a wide earth wall: nothing can walk round.
+        // Um corredor murado do caçador até o jogador, exatamente da largura de uma parede de terra larga: nada consegue contornar.
         root.then(CommandManager.literal("corridor").then(CommandManager.argument("build",com.mojang.brigadier.arguments.BoolArgumentType.bool()).executes(c->{
             var w=c.getSource().getPlayerOrThrow().getServerWorld();var block=com.mojang.brigadier.arguments.BoolArgumentType.getBool(c,"build")?Blocks.STONE_BRICKS.getDefaultState():Blocks.AIR.getDefaultState();
             for(int y=FLOOR+1;y<=FLOOR+5;y++){
@@ -153,19 +153,19 @@ public final class ElementalQaCommands {
                 for(int x=-4;x<=4;x++){w.setBlockState(new BlockPos(x,y,-3),block,2);w.setBlockState(new BlockPos(x,y,21),block,2);}
             }
             return 1;})));
-        // The profile's two ability sets as the server holds them.
+        // Os dois conjuntos de habilidades do perfil como o servidor os guarda.
         root.then(CommandManager.literal("slot").then(CommandManager.argument("index",IntegerArgumentType.integer(0,CharacterProfile.SLOTS-1)).then(CommandManager.argument("ability",StringArgumentType.word()).executes(c->{
             var p=c.getSource().getPlayerOrThrow();int i=IntegerArgumentType.getInteger(c,"index");String want=StringArgumentType.getString(c,"ability"),have=CharacterService.get(p).slots().get(i);
             ok(have.equals(want)&&CharacterService.get(p).slots().size()==CharacterProfile.SLOTS,"abilitySlot","slot="+i,"holds="+(have.isEmpty()?"(empty)":have),"slots="+CharacterService.get(p).slots().size());return 1;}))));
-        // What the client driver saw with its own eyes (lock-on, floating numbers) is filed with everything else.
+        // O que o driver do cliente viu com os próprios olhos (trava de mira, números flutuantes) é registrado com todo o resto.
         root.then(CommandManager.literal("client").then(CommandManager.argument("label",StringArgumentType.word()).then(CommandManager.argument("ok",com.mojang.brigadier.arguments.BoolArgumentType.bool()).executes(c->{
             ok(com.mojang.brigadier.arguments.BoolArgumentType.getBool(c,"ok"),"client",StringArgumentType.getString(c,"label"));return 1;}))));
         root.then(CommandManager.literal("mark").executes(c->{mark=c.getSource().getPlayerOrThrow().getPos();return 1;}));
         root.then(CommandManager.literal("moved").then(CommandManager.argument("label",StringArgumentType.word()).then(CommandManager.argument("min",com.mojang.brigadier.arguments.DoubleArgumentType.doubleArg(0)).executes(c->{
             var p=c.getSource().getPlayerOrThrow();double gone=p.getPos().distanceTo(mark);
             ok(gone>=com.mojang.brigadier.arguments.DoubleArgumentType.getDouble(c,"min"),"playerMoved",StringArgumentType.getString(c,"label"),"distance="+Math.round(gone*100)/100.0);return 1;}))));
-        // The dodge through the real damage pipeline: a mob's blow inside the window passes through, a fall does not,
-        // and (hitnow, a second later) the same blow lands once the window is over. Needs survival mode.
+        // A esquiva passando pelo pipeline real de dano: o golpe de um mob dentro da janela atravessa, uma queda não,
+        // e (hitnow, um segundo depois) o mesmo golpe acerta quando a janela acaba. Precisa do modo sobrevivência.
         root.then(CommandManager.literal("dodgehit").executes(c->{
             var p=c.getSource().getPlayerOrThrow();var w=p.getServerWorld();
             var foe=net.minecraft.entity.EntityType.HUSK.create(w);if(foe==null)return 0;
@@ -182,7 +182,7 @@ public final class ElementalQaCommands {
             if(foe==null){ok(false,"dodgeWindowEnds","no foe");return 0;}
             p.timeUntilRegen=0;float before=p.getHealth();boolean struck=p.damage(p.getDamageSources().mobAttack(foe),4);
             ok(!Dodge.dodging(p)&&struck&&p.getHealth()<before,"dodgeWindowEnds","blowLanded="+struck,"health="+before+"→"+p.getHealth());foe.discard();return 1;}));
-        // For the aim lock: something of the player's own and a bystander (neither may be locked), then three foes in a row.
+        // Para a trava de mira: algo do próprio jogador e um espectador (nenhum dos dois pode ser travado), depois três inimigos em fila.
         root.then(CommandManager.literal("friends").executes(c->{
             var p=c.getSource().getPlayerOrThrow();var w=p.getServerWorld();
             var wolf=net.minecraft.entity.EntityType.WOLF.create(w);
@@ -195,7 +195,7 @@ public final class ElementalQaCommands {
             for(double x:new double[]{-3.5,.5,4.5}){var mob=net.minecraft.entity.EntityType.HUSK.create(w);if(mob==null)continue;
                 mob.getAttributeInstance(EntityAttributes.GENERIC_MAX_HEALTH).setBaseValue(500);mob.setHealth(500);mob.setAiDisabled(true);mob.setPersistent();mob.setSilent(true);mob.addCommandTag("classqa");mob.refreshPositionAndAngles(x,FLOOR+1,6.5,180,0);w.spawnEntity(mob);}
             return 1;}));
-        // A creature of the mod hunting the player: an ordinary brawler, or an elite heavy enough to break a wall.
+        // Uma criatura do mod caçando o jogador: um brigão comum, ou uma elite pesada o bastante para quebrar uma parede.
         root.then(CommandManager.literal("hunter").then(CommandManager.argument("kind",StringArgumentType.word()).executes(c->{
             var p=c.getSource().getPlayerOrThrow();var w=p.getServerWorld();String kind=StringArgumentType.getString(c,"kind");boolean elite=kind.equals("elite"),leaper=kind.equals("leaper"),flyer=kind.equals("flyer");
             var spec=CreatureCatalog.SPECS.stream().filter(s->flyer?s.movement().equals("fly")&&s.role().equals("hostile")&&s.ability().equals("sting")
@@ -206,7 +206,7 @@ public final class ElementalQaCommands {
             mob.refreshPositionAndAngles(.5,FLOOR+(flyer?6:1),14.5,180,0);mob.initialize(w,w.getLocalDifficulty(mob.getBlockPos()),SpawnReason.COMMAND,null);mob.setPersistent();mob.addCommandTag("elementalqa");
             w.spawnEntity(mob);mob.setTarget(p);
             Aetheria.LOGGER.info("[ElementalQA] hunter {} ({}, {} hp, ability {}) set on {}",spec.id(),spec.role(),spec.health(),spec.ability(),p.getName().getString());return 1;})));
-        // A pool that hurts to stand in, laid under the hunter exactly as a burning ability registers one.
+        // Uma poça que machuca quem fica nela, posta sob o caçador exatamente como uma habilidade de fogo registra uma.
         root.then(CommandManager.literal("hazard").executes(c->{
             var p=c.getSource().getPlayerOrThrow();var w=p.getServerWorld();
             var mob=w.getEntitiesByClass(AetherCreatureEntity.class,new Box(X0-8,FLOOR-2,Z0-8,X1+8,FLOOR+20,Z1+8),v->v.getCommandTags().contains("elementalqa")&&v.isAlive()).stream().findFirst().orElse(null);
@@ -220,13 +220,13 @@ public final class ElementalQaCommands {
         root.then(CommandManager.literal("health").then(CommandManager.argument("label",StringArgumentType.word()).executes(c->{
             var p=c.getSource().getPlayerOrThrow();
             Aetheria.LOGGER.info("[ElementalQA] health {} {}/{} absorption={}",StringArgumentType.getString(c,"label"),p.getHealth(),p.getMaxHealth(),p.getAbsorptionAmount());return 1;})));
-        // The absorption abilities promise is really granted (it was silently zero before the fix in ClassCombat.absorb).
+        // A absorção que as habilidades prometem é concedida de verdade (era silenciosamente zero antes da correção em ClassCombat.absorb).
         root.then(CommandManager.literal("absorption").then(CommandManager.argument("min",IntegerArgumentType.integer(1)).executes(c->{
             var p=c.getSource().getPlayerOrThrow();ok(p.getAbsorptionAmount()>=IntegerArgumentType.getInteger(c,"min"),"absorptionGranted","amount="+p.getAbsorptionAmount());return 1;})));
         root.then(CommandManager.literal("lineage").then(CommandManager.argument("id",StringArgumentType.word()).executes(c->{
             var p=c.getSource().getPlayerOrThrow();String id=StringArgumentType.getString(c,"id");clean(p);
             ok(CharacterService.create(p,"warrior",id),"lineageCreated",id);return 1;})));
-        // A character of a given class and lineage, made the way the creation screen makes it (for the story dialogues).
+        // Um personagem de uma dada classe e linhagem, feito do jeito que a tela de criação o faz (para os diálogos da história).
         root.then(CommandManager.literal("character").then(CommandManager.argument("vocation",StringArgumentType.word()).then(CommandManager.argument("lineage",StringArgumentType.word()).executes(c->{
             var p=c.getSource().getPlayerOrThrow();String vocation=StringArgumentType.getString(c,"vocation"),lineage=StringArgumentType.getString(c,"lineage");clean(p);
             ok(CharacterService.create(p,vocation,lineage),"characterCreated",vocation,lineage);return 1;}))));
@@ -241,7 +241,7 @@ public final class ElementalQaCommands {
                 case "zephyr" -> {var speed=p.getAttributeInstance(EntityAttributes.GENERIC_MOVEMENT_SPEED).getModifier(Identifier.of("aetheria","lineage/zephyr"));
                     ok(speed!=null&&p.getAttributeValue(EntityAttributes.GENERIC_JUMP_STRENGTH)>=.42+LineageRules.ZEPHYR_JUMP-1e-6,"lineage",id,"speedBonus="+(speed==null?0:speed.value()),"jump="+p.getAttributeValue(EntityAttributes.GENERIC_JUMP_STRENGTH));}
                 case "echoborn" -> {
-                    // Empty the mana, set off the return a reaction gives, and read it back.
+                    // Esvazia a mana, dispara o retorno que uma reação dá e o lê de volta.
                     double max=ResourceService.maxMana(p);var res=ResourcesAttachment.get(p);ResourcesAttachment.set(p,res.withMana(0,max));
                     Lineages.reacted(p,p.getServerWorld().getTime()+1000);double got=ResourcesAttachment.get(p).mana();
                     ok(Math.abs(got-max*LineageRules.ECHO_MANA)<.5,"lineage",id,"manaReturned="+got,"of="+max);}
@@ -250,7 +250,7 @@ public final class ElementalQaCommands {
                 default -> ok(false,"lineage",id,"unknown");
             }
             return 1;})));
-        // Every one of the 42 elemental abilities ran its own server execution during this run.
+        // Cada uma das 42 habilidades elementais rodou a própria execução no servidor durante esta execução.
         root.then(CommandManager.literal("finish").executes(c->{
             var executed=ClassCombat.debugExecuted();int done=0;var missing=new java.util.ArrayList<String>();
             for(var a:CharacterCatalog.abilities())if(AbilityMath.ELEMENTAL.contains(a.effect())){if(executed.contains(a.id()))done++;else missing.add(a.id());}

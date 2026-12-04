@@ -33,7 +33,7 @@ public final class QuestLoader implements SimpleSynchronousResourceReloadListene
             Quests.replaceData(definitions);
             Aetheria.LOGGER.info("[Aetheria] Catálogo: {} missões JSON + 25 legadas", definitions.size());
         } catch (Exception error) {
-            // Keep the previous complete catalog; do not activate half a dependency graph.
+            // Mantém o catálogo completo anterior; não ativa meio grafo de dependências.
             throw new IllegalArgumentException("Catálogo de missões inválido; anterior preservado", error);
         }
     }

@@ -2,7 +2,7 @@ package com.aetheria.character;
 import com.aetheria.stats.*;
 import java.util.*;
 
-/** Pure arithmetic and migration. Old investments above the legacy base survive class creation. */
+/** Aritmética pura e migração. Investimentos antigos acima da base legada sobrevivem à criação de classe. */
 public final class CharacterRules {
     public static List<Integer> initial(CharacterCatalog.Vocation c,CharacterCatalog.Lineage l){var out=new ArrayList<Integer>();for(int i=0;i<5;i++)out.add(c.stats().get(i)+l.stats().get(i));return List.copyOf(out);}
     public static PlayerStats migrate(PlayerStats old,CharacterCatalog.Vocation c,CharacterCatalog.Lineage l){
@@ -14,8 +14,8 @@ public final class CharacterRules {
     public static double vigor(CharacterCatalog.Vocation c,int dexterity,int vitality,int capacities){return Math.max(75,100+(c==null?0:c.vigor())+Math.max(0,dexterity-5)*1.2+Math.max(0,vitality-5)*.4+capacities*8);}
     public static double regen(CharacterCatalog.Vocation c,CharacterCatalog.Lineage l,boolean mana){
         double factor=1;
-        // Mana: casters recover fastest, the two vitality casters (paladin, geomancer) at the normal rate. Vigor: the
-        // classes that spend it on every blow recover it faster.
+        // Mana: conjuradores recuperam mais rápido, os dois conjuradores de vitalidade (paladino, geomante) na taxa normal. Vigor: as
+        // classes que o gastam a cada golpe o recuperam mais rápido.
         if(c!=null)factor=mana?(c.affinity().equals("arcane")?1.2:Set.of("paladin","geomancer").contains(c.id())?1:.85):(Set.of("warrior","berserker","monk","lancer","aeromancer","voidblade").contains(c.id())?1.15:c.id().equals("mage")?.9:1);
         if(l!=null){if(l.id().equals("human"))factor*=1.05;if(mana&&l.id().equals("astral"))factor*=1.1;}return factor;
     }

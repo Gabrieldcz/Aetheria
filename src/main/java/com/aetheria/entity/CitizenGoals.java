@@ -22,9 +22,9 @@ import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.RaycastContext;
 import net.minecraft.world.World;
 
-/** The guards' fighting: swordsmen close in (from the flank when a comrade is already on the foe), archers keep their distance. */
+/** O combate dos guardas: espadachins se aproximam (pelo flanco quando um companheiro já está no inimigo), arqueiros mantêm distância. */
 final class CitizenGoals {
-    /** A foe worth fighting: alive, within the walls (or right at the guard's side), and a player only while wanted. */
+    /** Um inimigo que vale a luta: vivo, dentro das muralhas (ou bem ao lado do guarda), e um jogador só enquanto procurado. */
     static boolean valid(CitizenEntity g,LivingEntity t){
         if(t==null||!t.isAlive()||t.isRemoved()||t instanceof CitizenEntity)return false;
         if(t instanceof PlayerEntity p&&(p.isCreative()||p.isSpectator()||!CityStreetLife.wanted(p,g.city())))return false;
@@ -32,19 +32,19 @@ final class CitizenGoals {
         return d2<48*48&&(d2<36||CityStreetLife.inside(g,t));
     }
     /**
-     * The line an arrow really takes from {@code from} to {@code to} at this speed (its arc, see {@link GuardTactics#flight})
-     * is free of blocks: a line of sight over a lintel, under a jetty or past a merlon is not yet a shot. Null when it
-     * is clear, else what it would hit.
+     * A linha que uma flecha realmente faz de {@code from} até {@code to} nesta velocidade (seu arco, veja {@link GuardTactics#flight})
+     * está livre de blocos: uma linha de visão por cima de uma verga, por baixo de um balanço ou passando por uma ameia ainda não é um tiro. Null quando
+     * está livre, senão o que ela atingiria.
      */
     static net.minecraft.util.math.BlockPos arcBlocked(World w,LivingEntity shooter,Vec3d from,Vec3d to,double speed){
         double dx=to.x-from.x,dy=to.y-from.y,dz=to.z-from.z,h=Math.hypot(dx,dz);
-        // Legs of two ticks of flight (three on a long shot): the arc bends too little within one to matter.
+        // Trechos de dois ticks de voo (três num tiro longo): o arco curva pouco demais dentro de um para fazer diferença.
         double[][] f=GuardTactics.flight(GuardTactics.launch(dx,dy,dz,speed),h,h>24?3:2);
         Vec3d a=from;
         for(int i=1;i<f.length;i++){
             Vec3d b=from.add(f[i][0],f[i][1],f[i][2]);
             var hit=w.raycast(new RaycastContext(a,b,RaycastContext.ShapeType.COLLIDER,RaycastContext.FluidHandling.NONE,shooter));
-            // The ground the mark stands on is not in the way.
+            // O chão em que o alvo está não conta como obstáculo.
             if(hit.getType()!=HitResult.Type.MISS&&hit.getPos().squaredDistanceTo(to)>1.6)return ((net.minecraft.util.hit.BlockHitResult)hit).getBlockPos();
             a=b;
         }
@@ -65,7 +65,7 @@ final class CitizenGoals {
             var t=g.getTarget();if(t==null)return;
             g.getLookControl().lookAt(t,30,30);
             if(cooldown>0)cooldown--;if(repath>0)repath--;if(backOff>0)backOff--;if(closeIn>0)closeIn--;if(detour>0)detour--;
-            // Wounded: fall back to heal and let the others hold (CitizenEntity.retreat).
+            // Ferido: recua para se curar e deixa os outros segurarem (CitizenEntity.retreat).
             if(g.getHealth()<g.getMaxHealth()*.35F){g.retreat(t);return;}
             if(g.age%20==0)allies=CityStreetLife.alliesOn(g,t);
             double d2=g.squaredDistanceTo(t);
@@ -73,9 +73,9 @@ final class CitizenGoals {
             if(g.archer())ranged(t,d2);else melee(t,d2);
         }
         /**
-         * Four times a second: a guard that is not fighting and is getting no nearer (a foe below the wall-walk, behind a
-         * fence, across a moat) reads what is in the way, hops it or walks round, and after four such failures leaves
-         * that foe to someone who can reach it instead of standing wedged in a corner. True when the foe was given up.
+         * Quatro vezes por segundo: um guarda que não está lutando e não está se aproximando (um inimigo abaixo do adarve, atrás de uma
+         * cerca, do outro lado de um fosso) lê o que está no caminho, pula ou contorna, e depois de quatro falhas assim deixa
+         * esse inimigo para quem consegue alcançá-lo em vez de ficar entalado num canto. True quando o inimigo foi abandonado.
          */
         private boolean progress(LivingEntity t,double d2){
             double d=Math.sqrt(d2);
@@ -85,7 +85,7 @@ final class CitizenGoals {
             if(!stuck.sample(g.getX(),g.getZ(),true,com.aetheria.util.Tactics.STUCK_SAMPLES))return false;
             stuck.reset();chase.reset();failures++;
             if(GuardTactics.givesUp(failures)){g.shun(t,GuardTactics.SHUN_TICKS);g.getNavigation().stop();g.setTarget(null);return true;}
-            // Walk-only recovery: a guard never throws itself off the wall after a monster.
+            // Recuperação só andando: um guarda nunca se joga da muralha atrás de um monstro.
             Vec3d to=t.getPos().subtract(g.getPos());
             if(MobSense.ahead(g,to.x,to.z)==MobSense.Obstacle.STEP&&g.isOnGround()&&MobSense.headroom(g,1.25))g.getJumpControl().setActive();
             else if(MobSense.detour(g,t.getX(),t.getZ(),side,1.15)){detour=25;repath=25;}
@@ -94,14 +94,14 @@ final class CitizenGoals {
         }
 
         private void melee(LivingEntity t,double d2){
-            // A creeper about to burst: one blow, then step back and let it go off alone.
+            // Um creeper prestes a explodir: um golpe, depois um passo para trás e deixa ele explodir sozinho.
             if(t instanceof CreeperEntity c&&c.getFuseSpeed()>0||backOff>0){if(repath<=0){away(t,6,1.2);repath=8;}shield(true);return;}
             boolean ranged=t instanceof net.minecraft.entity.mob.AbstractSkeletonEntity||t instanceof net.minecraft.entity.ai.RangedAttackMob;
-            // Closing on an archer behind the shield; against the rest the shield comes down to strike.
+            // Avançando sobre um arqueiro atrás do escudo; contra os demais o escudo abaixa para golpear.
             shield(ranged&&d2>12);
-            if(detour>0&&!g.getNavigation().isIdle()){/* walking round whatever was in the way */}
+            if(detour>0&&!g.getNavigation().isIdle()){/* contornando o que estava no caminho */}
             else if(allies>0&&d2>9){
-                // Someone is already on it: come round the side instead of queueing behind them.
+                // Alguém já está nele: vem pelo lado em vez de fazer fila atrás.
                 if(repath<=0){var flank=flank(t,2.5,(g.getUuid().hashCode()&1)==0?1:-1);g.getNavigation().startMovingTo(flank.x,flank.y,flank.z,1.15);repath=10;}
             }else chase.chase(g,t,1.15);
             if(cooldown<=0&&g.isInAttackRange(t)&&g.getVisibilityCache().canSee(t)){
@@ -111,17 +111,17 @@ final class CitizenGoals {
         }
         private void ranged(LivingEntity t,double d2){
             boolean sees=g.getVisibilityCache().canSee(t);
-            if(detour>0&&!g.getNavigation().isIdle()){/* walking round whatever was in the way */}
+            if(detour>0&&!g.getNavigation().isIdle()){/* contornando o que estava no caminho */}
             else if(d2<36||t instanceof CreeperEntity&&d2<64){if(repath<=0){away(t,7,1.1);repath=12;}}
-            // No line from here after several tries: close the distance to change the angle (never nearer than six blocks).
+            // Sem linha daqui depois de várias tentativas: encurta a distância para mudar o ângulo (nunca a menos de seis blocos).
             else if(d2>14*14||!sees||closeIn>0&&d2>49)chase.chase(g,t,1);
             else if(repath<=0){g.getNavigation().stop();chase.reset();}
             if(--shot>0||!sees||d2>20*20)return;
             var w=(ServerWorld)g.getWorld();
-            // Where the arrow leaves (as ArrowEntity places it) and the mark it is loosed at.
+            // De onde a flecha sai (como ArrowEntity a posiciona) e o alvo para o qual é disparada.
             Vec3d from=new Vec3d(g.getX(),g.getEyeY()-.1,g.getZ()),mark=new Vec3d(t.getX(),t.getBodyY(1/3D),t.getZ());
-            // The shot must be clear along the arrow's own arc (a lintel, a jetty or a parapet over the line of sight
-            // catches it) and of friends; otherwise step to one side, then the other, and in the end move in.
+            // O tiro tem que estar livre ao longo do próprio arco da flecha (uma verga, um balanço ou um parapeito sobre a linha de visão
+            // a pega) e de amigos; senão dá um passo para um lado, depois para o outro, e no fim se aproxima.
             if(!clear(w,t)||arcBlocked(w,g,from,mark,1.6)!=null){
                 if(repath<=0){
                     var step=flank(t,Math.clamp(Math.sqrt(d2),6,12),GuardTactics.lineSide(noLine,side));
@@ -138,7 +138,7 @@ final class CitizenGoals {
             g.swingHand(Hand.MAIN_HAND);g.playSound(SoundEvents.ENTITY_ARROW_SHOOT,1,1/(g.getRandom().nextFloat()*.4F+.8F));
             w.spawnEntity(arrow);shot=28+g.getRandom().nextInt(12);
         }
-        /** Nobody of the town or a peaceful player on the line of fire. */
+        /** Ninguém da cidade nem um jogador pacífico na linha de tiro. */
         private boolean clear(ServerWorld w,LivingEntity t){
             var a=g.getEyePos();var b=t.getBoundingBox().getCenter();var seg=b.subtract(a);double len2=seg.lengthSquared();
             for(var e:w.getEntitiesByClass(LivingEntity.class,new Box(a,b).expand(1.2),e->e!=g&&e!=t&&(e instanceof CitizenEntity||e instanceof PlayerEntity p&&!CityStreetLife.wanted(p,g.city())))){
@@ -147,16 +147,16 @@ final class CitizenGoals {
             }
             return true;
         }
-        /** A point beside the target, about seventy degrees round from this guard to the given side (so two guards come at it from two sides). */
+        /** Um ponto ao lado do alvo, cerca de setenta graus girado a partir deste guarda para o lado dado (para que dois guardas venham por dois lados). */
         private Vec3d flank(LivingEntity t,double r,int s){
             double ax=g.getX()-t.getX(),az=g.getZ()-t.getZ(),d=Math.max(.1,Math.hypot(ax,az));ax/=d;az/=d;
             double cos=.34,sin=.94*s;
             return new Vec3d(t.getX()+(ax*cos-az*sin)*r,t.getY(),t.getZ()+(ax*sin+az*cos)*r);
         }
         /**
-         * Backs off from the foe onto ground that is really there: straight back if there is floor, else slanting to one
-         * side and then the other, at full and at half the distance; never a step off the wall-walk or into a pit.
-         * Cornered, the guard simply stands and fights.
+         * Recua do inimigo para um chão que realmente existe: direto para trás se houver piso, senão em diagonal para um
+         * lado e depois para o outro, na distância inteira e na metade; nunca um passo para fora do adarve ou para dentro de um buraco.
+         * Encurralado, o guarda simplesmente fica e luta.
          */
         private void away(LivingEntity t,double r,double speed){
             double base=Math.atan2(g.getZ()-t.getZ(),g.getX()-t.getX());World w=g.getWorld();chase.reset();
@@ -173,19 +173,19 @@ final class CitizenGoals {
     }
 
     /**
-     * Opens the door in a citizen's way and shuts it again - behind the last of the people coming through, not on the
-     * heels of the first. Vanilla's door goal closes the door as soon as its own mob is past, which at dusk slams it on
-     * everyone walking home behind them (each then has to bump it open again): a knot of people and a flapping door.
+     * Abre a porta no caminho de um cidadão e a fecha de novo - atrás do último do povo que está passando, não nos
+     * calcanhares do primeiro. O goal de porta do vanilla fecha a porta assim que o próprio mob passou, o que ao anoitecer a bate na cara de
+     * todos que voltam para casa atrás dele (cada um então tem que abri-la de novo): um bolo de gente e uma porta batendo.
      */
     static final class Doorway extends DoorInteractGoal {
         private int ticks;
         Doorway(CitizenEntity c){super(c);}
-        // A second open, as vanilla's long door goal gives its own mob; after that only while the doorway is in use.
+        // Um segundo aberta, como o goal de porta longo do vanilla dá ao próprio mob; depois disso só enquanto a passagem está em uso.
         @Override public boolean shouldContinue(){return ticks<20||ticks<GuardTactics.DOOR_HOLD&&busy();}
         @Override public void start(){ticks=0;setDoorOpen(true);}
         @Override public void stop(){setDoorOpen(false);}
         @Override public void tick(){ticks++;}
-        /** Anyone of the town (this one included) in the doorway or right at it; {@code doorPos} is the door's upper half. */
+        /** Qualquer um da cidade (incluindo este) na porta ou bem junto dela; {@code doorPos} é a metade de cima da porta. */
         private boolean busy(){
             return !mob.getWorld().getEntitiesByClass(CitizenEntity.class,new Box(doorPos).expand(.9,0,.9).stretch(0,-1,0),LivingEntity::isAlive).isEmpty();
         }

@@ -2,8 +2,8 @@ package com.aetheria.util;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.mob.MobEntity;
 /**
- * Chasing without searching a new path every tick: like vanilla's melee goal, a mob re-paths when its navigation is idle,
- * when the target has moved a block and a half since the last search, or every ten ticks at most.
+ * Perseguir sem buscar um caminho novo a cada tick: como o goal corpo a corpo do vanilla, um mob refaz o caminho quando a navegação está ociosa,
+ * quando o alvo se moveu um bloco e meio desde a última busca, ou no máximo a cada dez ticks.
  */
 public final class PathThrottle {
     private int countdown;private double x,y,z;private Entity last;
@@ -12,6 +12,6 @@ public final class PathThrottle {
         mob.getNavigation().startMovingTo(target,speed);
         countdown=10;last=target;x=target.getX();y=target.getY();z=target.getZ();
     }
-    /** After stop() the next chase must search again at once. */
+    /** Depois de stop(), a próxima perseguição precisa buscar de novo na hora. */
     public void reset(){countdown=0;last=null;}
 }

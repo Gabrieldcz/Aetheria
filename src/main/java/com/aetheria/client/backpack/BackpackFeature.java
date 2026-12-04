@@ -23,17 +23,17 @@ import java.util.EnumMap;
 import java.util.Map;
 
 /**
- * The worn backpack on the player's back: a boxy pack (body, a flap over the top, a pouch on each side and one on the
- * outside) with two straps over the shoulders, textured per tier from textures/entity/backpack/<tier>.png (64x32,
- * laid out by tools/gen_backpack_art.py to match the boxes below). It turns and bends with the body (sneaking
- * included) and stands one pixel further out, straps too, over a chestplate.
+ * A mochila nas costas do jogador: uma mochila quadrada (corpo, uma aba sobre o topo, um bolso de cada lado e um do
+ * lado de fora) com duas alças sobre os ombros, com textura por nível de textures/entity/backpack/<tier>.png (64x32,
+ * organizada por tools/gen_backpack_art.py para casar com as caixas abaixo). Ela gira e se curva com o corpo (agachado
+ * inclusive) e fica um pixel mais para fora, alças também, sobre um peitoral.
  */
 public final class BackpackFeature extends FeatureRenderer<AbstractClientPlayerEntity,PlayerEntityModel<AbstractClientPlayerEntity>> {
     private static final ModelPart BARE=model(0),ARMORED=model(1);
     private static final Map<BackpackTier,Identifier> TEX=new EnumMap<>(BackpackTier.class);
     public BackpackFeature(FeatureRendererContext<AbstractClientPlayerEntity,PlayerEntityModel<AbstractClientPlayerEntity>> context){super(context);}
 
-    /** Boxes in body space (pixels; the body spans x -4..4, y 0..12, z -2..2), pushed out by {@code d} over armour. */
+    /** Caixas no espaço do corpo (pixels; o corpo vai de x -4..4, y 0..12, z -2..2), empurradas para fora em {@code d} sobre a armadura. */
     static ModelPart model(int d){
         var data=new ModelData();var root=data.getRoot();float z=2.05F+d;
         root.addChild("pack",ModelPartBuilder.create()

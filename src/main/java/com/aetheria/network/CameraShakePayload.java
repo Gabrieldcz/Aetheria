@@ -4,7 +4,7 @@ import net.minecraft.network.codec.PacketCodec;
 import net.minecraft.network.packet.CustomPayload;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.util.Identifier;
-/** The ground trembles under the player for a few ticks (the pillar of the End rising); reduced motion still wins. */
+/** O chão treme sob o jogador por alguns ticks (o pilar do End se erguendo); o movimento reduzido ainda prevalece. */
 public record CameraShakePayload(int ticks,float strength) implements CustomPayload {
     public static final Id<CameraShakePayload> ID=new Id<>(Identifier.of("aetheria","camera_shake"));
     public static final PacketCodec<RegistryByteBuf,CameraShakePayload> CODEC=PacketCodec.of((p,b)->{b.writeVarInt(p.ticks);b.writeFloat(p.strength);},b->new CameraShakePayload(b.readVarInt(),b.readFloat()));

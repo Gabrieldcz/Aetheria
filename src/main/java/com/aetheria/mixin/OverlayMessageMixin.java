@@ -9,7 +9,7 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-/** The action-bar message (boss warnings, combo names) is drawn above the ability slots instead of across them. */
+/** A mensagem da barra de ação (avisos de chefe, nomes de combo) é desenhada acima dos espaços de habilidade em vez de por cima deles. */
 @Mixin(InGameHud.class)
 public abstract class OverlayMessageMixin {
     private boolean aetheria$lifted;

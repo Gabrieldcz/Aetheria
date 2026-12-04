@@ -20,12 +20,12 @@ import net.minecraft.world.World;
 import java.util.*;
 import static com.aetheria.util.UnderworldRules.*;
 
-/** The gate's hound, the ferryman, and the two wanderers of the surface. All moves are warned on the ground first. */
+/** O cão do portão, o barqueiro e os dois errantes da superfície. Todo golpe é avisado no chão antes. */
 public final class MiniBosses {
     static void sound(ServerWorld w,LivingEntity e,SoundEvent s,float v,float p){w.playSound(null,e.getX(),e.getY(),e.getZ(),s,SoundCategory.HOSTILE,v,p);}
     static Vec3d rotate(Vec3d v,double angle){double c=Math.cos(angle),s=Math.sin(angle);return new Vec3d(v.x*c-v.z*s,0,v.x*s+v.z*c);}
 
-    /** A leap along a warned lane, striking whatever it crosses once. */
+    /** Um salto ao longo de uma faixa avisada, atingindo uma vez o que cruzar. */
     abstract static class Leaper extends UnderworldBoss {
         protected Vec3d aim=new Vec3d(0,0,1);
         protected final Set<UUID> struck=new HashSet<>();
@@ -37,7 +37,7 @@ public final class MiniBosses {
             if(t==warn){setVelocity(aim.x*1.55,.42,aim.z*1.55);velocityModified=true;}
             if(t>=warn&&t<warn+14)for(var e:victims(w,getPos(),2.2))if(struck.add(e.getUuid())&&strike(e,damage,false,0,null))knock(e,getPos(),force,.4);
         }
-        /** A plain bite when someone stands at its jaws between moves. */
+        /** Uma mordida simples quando alguém fica diante das mandíbulas entre um golpe e outro. */
         @Override protected void between(ServerWorld w,PlayerEntity target,double d){
             if(biteCooldown>0)biteCooldown--;
             if(d<2.8&&biteCooldown<=0){face(target);swingHand(net.minecraft.util.Hand.MAIN_HAND);strike(target,5,false,0,null);biteCooldown=26;}
@@ -65,7 +65,7 @@ public final class MiniBosses {
                 case C_BREATH->{
                     if(t==0){face(target);aim=toward(target);BossEffects.wedge(w,feet,feet.add(aim),8,.55,BossEffects.FIRE,12);sound(w,this,SoundEvents.ENTITY_WOLF_GROWL,2,.6F);}
                     if(t>=12&&t<50){
-                        // The three heads sweep after the target, but slowly: run across the stream, not along it.
+                        // As três cabeças varrem atrás do alvo, mas devagar: corra atravessando o jato, não ao longo dele.
                         Vec3d want=toward(target);double turn=Math.atan2(aim.x*want.z-aim.z*want.x,aim.dotProduct(want));aim=rotate(aim,Math.clamp(turn,-.06,.06));
                         float yaw=(float)(Math.toDegrees(Math.atan2(aim.z,aim.x))-90);setYaw(yaw);setBodyYaw(yaw);setHeadYaw(yaw);
                         Vec3d mouth=getPos().add(aim.multiply(1.8)).add(0,1.3,0);
@@ -157,7 +157,7 @@ public final class MiniBosses {
                 default->{}
             }
         }
-        /** An obol in the inventory pays the ferryman: one is taken and the mark passes. */
+        /** Um óbolo no inventário paga o barqueiro: um é cobrado e a marca passa. */
         private static boolean payToll(PlayerEntity p){
             var inv=p.getInventory();
             for(int i=0;i<inv.size();i++){var s=inv.getStack(i);if(s.isOf(UnderworldContent.OBOL)){if(!p.isCreative())s.decrement(1);return true;}}

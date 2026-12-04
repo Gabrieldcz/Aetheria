@@ -16,8 +16,8 @@ import net.minecraft.client.gui.widget.TextFieldWidget;
 import net.minecraft.text.Text;
 
 /**
- * Clans 2.0 management screen: create a clan, accept/decline invites, customize motto and crest color,
- * view member class/level/dimension/online status, invite online players, promote, kick, or leave.
+ * Tela de gestão de Clãs 2.0: criar um clã, aceitar/recusar convites, personalizar lema e cor do brasão,
+ * ver classe/nível/dimensão/status online dos membros, convidar jogadores online, promover, expulsar ou sair.
  */
 @Environment(EnvType.CLIENT)
 public final class ClanScreen extends Screen {
@@ -49,7 +49,7 @@ public final class ClanScreen extends Screen {
     protected void init() {
         int x = px(), y = py(), w = pw(), h = ph();
         if (data.clanName().isEmpty()) {
-            // No clan yet: show invite accept/decline if pending + clan creation box.
+            // Ainda sem clã: mostra aceitar/recusar convite se houver um pendente + caixa de criação de clã.
             if (!data.pendingClan().isEmpty()) {
                 addDrawableChild(ButtonWidget.builder(Text.translatable("ui.aetheria.clan.accept"),
                         b -> ClientPlayNetworking.send(new ClanActionPayload("accept", "")))
@@ -68,7 +68,7 @@ public final class ClanScreen extends Screen {
                 if (!name.isEmpty()) ClientPlayNetworking.send(new ClanActionPayload("create", name));
             }).dimensions(x + w - 118, formY, 96, 20).build());
         } else {
-            // Active clan: leader controls (motto + color), member list, invite bar, leave button.
+            // Clã ativo: controles do líder (lema + cor), lista de membros, barra de convite, botão de sair.
             if (data.leader()) {
                 inputField = new TextFieldWidget(textRenderer, x + 16, y + 72, w - 196, 18, Text.translatable("ui.aetheria.clan.motto_hint"));
                 inputField.setMaxLength(Clans.MAX_MOTTO_LEN);
@@ -82,7 +82,7 @@ public final class ClanScreen extends Screen {
                         ClientPlayNetworking.send(new ClanActionPayload("color", "")))
                         .dimensions(x + w - 92, y + 71, 76, 20).build());
 
-                // 1-click invite pills for up to 3 online clanless players
+                // Pílulas de convite com 1 clique para até 3 jogadores online sem clã
                 int ix = x + 16, iy = y + h - 54;
                 int shown = 0;
                 for (String cand : data.inviteCandidates()) {

@@ -11,11 +11,11 @@ import net.minecraft.registry.Registries;
 import net.minecraft.text.Text;
 import net.minecraft.util.Identifier;
 import java.util.*;
-/** The guild's boards: the village one (three daily offers) and, in Valcoroa, the crown's harder board. */
+/** Os quadros da guilda: o da vila (três ofertas diárias) e, em Valcoroa, o quadro mais difícil da coroa. */
 @Environment(EnvType.CLIENT)
 public final class GuildContractScreen extends AetheriaScreen {
     private static ContractSyncPayload state=ContractSyncPayload.empty();
-    /** A sync with {@code open} set comes from a capital citizen's dialogue: show that board now. */
+    /** Uma sincronização com {@code open} ligado vem do diálogo de um cidadão da capital: mostrar aquele quadro agora. */
     public static void update(ContractSyncPayload p){state=p.opening("");if(!p.open().isEmpty())MinecraftClient.getInstance().setScreen(new GuildContractScreen(p.open()));}
     public static void reset(){state=ContractSyncPayload.empty();}
     private boolean capital;
@@ -24,7 +24,7 @@ public final class GuildContractScreen extends AetheriaScreen {
     private static boolean activeCapital(){var o=ContractBoard.offer(state.active());return o!=null&&o.board()==ContractBoard.Board.CAPITAL;}
     private static boolean capitalReachable(){return state.capitalOpen()||activeCapital();}
     private List<ContractBoard.Offer> offers(){return (capital?state.capital():state.village()).stream().map(ContractBoard::offer).filter(Objects::nonNull).limit(ContractBoard.SIZE).toList();}
-    /** Capital contracts are taken and handed in only inside Valcoroa; cancelling works anywhere. */
+    /** Contratos da capital só são aceitos e entregues dentro de Valcoroa; cancelar funciona em qualquer lugar. */
     private boolean locked(){return capital&&!state.capitalOpen();}
     private static String tr(String key,Object... args){return Text.translatable(key,args).getString();}
     @Override protected void init(){super.init();ClientPlayNetworking.send(new ContractActionPayload("refresh",""));}

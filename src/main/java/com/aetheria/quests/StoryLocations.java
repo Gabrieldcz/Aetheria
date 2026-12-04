@@ -5,7 +5,7 @@ import net.minecraft.server.MinecraftServer;
 import net.minecraft.util.math.Vec3d;
 import java.util.*;
 
-/** Named anchors resolve persisted sites only. No biome/structure lookup. */
+/** Âncoras nomeadas resolvem apenas locais persistidos. Nenhuma busca por bioma/estrutura. */
 public final class StoryLocations {
     public record Anchor(String dimension,double x,double y,double z){public Vec3d position(){return new Vec3d(x,y,z);}}
     public static Map<String,Anchor> anchors(MinecraftServer s){

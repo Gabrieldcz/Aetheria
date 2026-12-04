@@ -2,22 +2,22 @@ package com.aetheria.exploration;
 import java.util.*;
 
 /**
- * The guild's contract pool and the daily boards drawn from it. Pure rules (no world access): the server and the
- * client both read offers from here, and the daily draw depends only on (world seed, day, player), so a board is
- * stable for the whole Minecraft day and identical on both sides.
+ * O acervo de contratos da guilda e os quadros diários sorteados dele. Regras puras (sem acesso ao mundo): o servidor e o
+ * cliente leem as ofertas daqui, e o sorteio diário depende só de (semente do mundo, dia, jogador), então um quadro fica
+ * estável durante todo o dia do Minecraft e idêntico dos dois lados.
  */
 public final class ContractBoard {
     public enum Board{VILLAGE,CAPITAL}
     /**
-     * HUNT: any hostile; SLAY: one entity id (vanilla or aetheria:creature); ROLE: a mod creature role (elite); DELIVER:
-     * items handed in; RAID: marchers of a horde attacking a city (city/CityRaids); DEFEND: a city held to the last wave.
+     * HUNT: qualquer hostil; SLAY: um id de entidade (vanilla ou aetheria:creature); ROLE: um papel de criatura do mod (elite); DELIVER:
+     * itens entregues; RAID: marchadores de uma horda atacando uma cidade (city/CityRaids); DEFEND: uma cidade mantida até a última onda.
      */
     public enum Kind{HUNT,SLAY,ROLE,DELIVER,RAID,DEFEND}
     public record Offer(String id,Board board,Kind kind,String title,String description,String target,int count,int xp,String reward,int rewardCount){
         public boolean kill(){return kind!=Kind.DELIVER;}
-        /** The item drawn on the card: the goods, the quarry's spawn egg, or a weapon for open hunts. */
+        /** O item desenhado no cartão: as mercadorias, o ovo de spawn da presa ou uma arma para caçadas abertas. */
         public String icon(){return switch(kind){case DELIVER->target;case SLAY->target+"_spawn_egg";case ROLE->"minecraft:netherite_sword";case HUNT->board==Board.CAPITAL?"minecraft:diamond_sword":"minecraft:iron_sword";case RAID->"minecraft:bow";case DEFEND->"minecraft:bell";};}
-        /** Defence of a city: the guard brings a horde to the walls the next night the player stands by them. */
+        /** Defesa de uma cidade: o guarda traz uma horda até as muralhas na próxima noite em que o jogador estiver perto delas. */
         public boolean defence(){return kind==Kind.RAID||kind==Kind.DEFEND;}
     }
     public static final int SIZE=3;
@@ -63,7 +63,7 @@ public final class ContractBoard {
     public static Offer offer(String id){return id==null?null:BY_ID.get(id);}
     public static List<Offer> pool(Board b){return b==Board.CAPITAL?CAPITAL:VILLAGE;}
 
-    /** Today's three offers for this player: one kill, one delivery, and one more of any kind, all distinct. */
+    /** As três ofertas de hoje para este jogador: uma de abate, uma de entrega e mais uma de qualquer tipo, todas distintas. */
     public static List<Offer> daily(Board b,long worldSeed,long day,UUID player){
         var rng=new Random(mix(worldSeed,day,player,b.ordinal()));var pool=new ArrayList<>(pool(b));Collections.shuffle(pool,rng);
         var out=new ArrayList<Offer>(SIZE);
@@ -79,14 +79,14 @@ public final class ContractBoard {
         h^=h>>>33;h*=0xFF51AFD7ED558CCDL;h^=h>>>33;return h;
     }
 
-    /** Whether a kill counts for the active contract: entity id as registered, mod creature role ("" for vanilla). */
+    /** Se um abate conta para o contrato ativo: id da entidade como registrado, papel de criatura do mod ("" para vanilla). */
     public static boolean credits(Offer o,String entityId,String role,boolean hostile){return credits(o,entityId,role,hostile,false);}
-    /** `raider`: the kill was one of a horde attacking a city (city/CityRaids); a DEFEND contract is never credited by a kill. */
+    /** `raider`: o abate foi de alguém de uma horda atacando uma cidade (city/CityRaids); um contrato DEFEND nunca é creditado por abate. */
     public static boolean credits(Offer o,String entityId,String role,boolean hostile,boolean raider){
         if(o==null)return false;
         return switch(o.kind()){case HUNT->hostile;case SLAY->o.target().equals(entityId);case ROLE->o.target().equals(role);case RAID->raider;case DELIVER,DEFEND->false;};
     }
-    /** Inside a city's walls on the map (a little slack past the radius so gate-side guards still count). */
+    /** Dentro das muralhas de uma cidade no mapa (com uma pequena folga além do raio para que os guardas junto ao portão ainda contem). */
     public static boolean inside(double x,double z,int cx,int cz,int radius){double dx=x-cx,dz=z-cz;double r=radius+16;return dx*dx+dz*dz<=r*r;}
     private ContractBoard(){}
 }

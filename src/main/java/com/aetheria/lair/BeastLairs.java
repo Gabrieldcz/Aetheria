@@ -25,9 +25,9 @@ import static net.minecraft.server.command.CommandManager.argument;
 import static net.minecraft.server.command.CommandManager.literal;
 
 /**
- * The Minotaur's arena (Mata Fechada), the Naja's labyrinth (Bosque da Serpente) and the Bell Hall at the bottom of the
- * Forgotten Crypt (generate_crypts.py). When a player walks into a lair
- * whose master was never beaten, the master appears at its heart; once beaten, the lair stays quiet for good.
+ * A arena do Minotauro (Mata Fechada), o labirinto da Naja (Bosque da Serpente) e o Salão do Sino no fundo da
+ * Cripta Esquecida (generate_crypts.py). Quando um jogador entra num covil
+ * cujo senhor nunca foi derrotado, o senhor aparece no coração dele; depois de derrotado, o covil fica quieto para sempre.
  */
 public final class BeastLairs {
     public static final EntityType<BeastBossEntity> BEAST=Registry.register(Registries.ENTITY_TYPE,Identifier.of("aetheria","forest_beast"),
@@ -36,7 +36,7 @@ public final class BeastLairs {
     public static final class State extends PersistentState {
         private static final Type<State> TYPE=new Type<>(State::new,State::read,null);
         final Set<Long> beaten=new HashSet<>();
-        /** Roots grown over a labyrinth's entrance while someone is held inside (LabyrinthLock), by lair. */
+        /** Raízes crescidas sobre a entrada de um labirinto enquanto alguém está preso lá dentro (LabyrinthLock), por covil. */
         final java.util.Map<Long,java.util.List<BlockPos>> roots=new java.util.HashMap<>();
         static State get(ServerWorld w){return w.getPersistentStateManager().getOrCreate(TYPE,"aetheria_lairs");}
         private static State read(NbtCompound n,RegistryWrapper.WrapperLookup l){var s=new State();for(long v:n.getLongArray("beaten"))s.beaten.add(v);
@@ -53,7 +53,7 @@ public final class BeastLairs {
         AbyssQa.init();
         CommandRegistrationCallback.EVENT.register((d,r,e)->d.register(literal("aetheria").requires(s->s.hasPermissionLevel(2))
             .then(literal("treasure").executes(c->{
-                // QA: step beside the nearest lair treasure chest (lairs may be rotated when placed).
+                // QA: fica ao lado do baú de tesouro de covil mais próximo (covis podem ser girados ao serem posicionados).
                 var p=c.getSource().getPlayerOrThrow();var w=c.getSource().getWorld();int cx=p.getBlockX()>>4,cz=p.getBlockZ()>>4;
                 for(int x=cx-6;x<=cx+6;x++)for(int z=cz-6;z<=cz+6;z++){if(!w.isChunkLoaded(x,z))continue;
                     for(var be:w.getChunk(x,z).getBlockEntities().values())if(be instanceof net.minecraft.block.entity.ChestBlockEntity chest&&chest.getCustomName()!=null&&java.util.Arrays.asList(TREASURES).contains(chest.getCustomName().getString())){
@@ -67,7 +67,7 @@ public final class BeastLairs {
 
     static void defeated(ServerWorld w,long lair){if(lair==0)return;var s=State.get(w);s.beaten.add(lair);s.markDirty();com.aetheria.Aetheria.LOGGER.info("[Lair] beaten {}",BlockPos.fromLong(lair));}
 
-    /** Each lair's treasure chest carries its name; the master wakes when someone comes near a chest of an unbeaten lair. */
+    /** O baú de tesouro de cada covil leva o nome dele; o senhor desperta quando alguém se aproxima de um baú de um covil não derrotado. */
     private static final String[] TREASURES={"Tesouro do Minotauro","Tesouro da Naja","Tesouro da Cripta","Tesouro do Abismo"};
     private static void tick(MinecraftServer server){
         if(server.getTicks()%40!=0)return;
@@ -75,7 +75,7 @@ public final class BeastLairs {
         for(var p:w.getPlayers()){
             if(p.isSpectator()||p.isCreative())continue;
             int cx=p.getBlockX()>>4,cz=p.getBlockZ()>>4;
-            // Four chunks around: the labyrinth is 80 blocks wide and must be known from its entrance.
+            // Quatro chunks em volta: o labirinto tem 80 blocos de largura e precisa ser reconhecido pela entrada.
             for(int x=cx-4;x<=cx+4;x++)for(int z=cz-4;z<=cz+4;z++){
                 if(!w.isChunkLoaded(x,z))continue;
                 for(var be:w.getChunk(x,z).getBlockEntities().values()){
@@ -86,7 +86,7 @@ public final class BeastLairs {
                     long key=chest.getPos().asLong();
                     if(State.get(w).beaten.contains(key))continue;
                     if(!w.getEntitiesByClass(BeastBossEntity.class,new net.minecraft.util.math.Box(chest.getPos()).expand(40),b->b.lair()==key).isEmpty())continue;
-                    // The master rises a few steps in front of its treasure, toward the middle of the lair.
+                    // O senhor surge alguns passos à frente do seu tesouro, em direção ao meio do covil.
                     var heart=k>=1?chest.getPos().offset(chest.getCachedState().get(net.minecraft.block.ChestBlock.FACING),6):chest.getPos().add(-3,0,5);
                     var b=spawn(w,heart,k,key);
                     if(b!=null)p.sendMessage(Text.translatable(k==0?"message.aetheria.lair.wake_minotaur":k==1?"message.aetheria.lair.wake_naja":k==3?"message.aetheria.lair.wake_abyss":"message.aetheria.lair.wake_bell").formatted(k==0?net.minecraft.util.Formatting.RED:k==1?net.minecraft.util.Formatting.GREEN:k==3?net.minecraft.util.Formatting.DARK_AQUA:net.minecraft.util.Formatting.DARK_PURPLE),true);

@@ -6,9 +6,9 @@ import net.minecraft.util.Identifier;
 import java.util.ArrayList;
 import java.util.List;
 /**
- * One page of a conversation: who speaks (name and voice pitch), what they say and the answers the player may pick.
- * Tags name each answer's action so tests can pick "accept" without matching wording; quest/state describe the
- * conversation's main quest. An empty choice list ends the conversation after the text.
+ * Uma página de conversa: quem fala (nome e tom de voz), o que diz e as respostas que o jogador pode escolher.
+ * As tags nomeiam a ação de cada resposta para que os testes possam escolher "accept" sem depender do texto; quest/state descrevem a
+ * missão principal da conversa. Uma lista de escolhas vazia encerra a conversa depois do texto.
  */
 public record DialoguePayload(int entity,String name,float voice,String text,List<String> choices,List<String> tags,String quest,String state) implements CustomPayload {
     public static final Id<DialoguePayload> ID=new Id<>(Identifier.of("aetheria","dialogue"));

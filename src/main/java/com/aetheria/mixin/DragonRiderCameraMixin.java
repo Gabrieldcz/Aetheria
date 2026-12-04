@@ -3,7 +3,7 @@ import net.minecraft.client.render.Camera;
 import net.minecraft.entity.Entity;
 import org.spongepowered.asm.mixin.*;
 import org.spongepowered.asm.mixin.injection.*;
-/** Riding a dragon, the third-person camera pulls back far enough to clear its body and wings. */
+/** Montando um dragão, a câmera em terceira pessoa recua o bastante para ficar livre do corpo e das asas. */
 @Mixin(Camera.class)
 public abstract class DragonRiderCameraMixin {
     @Shadow private Entity focusedEntity;

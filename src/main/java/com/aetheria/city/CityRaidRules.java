@@ -5,24 +5,24 @@ import java.util.List;
 import java.util.Random;
 
 /**
- * The rules of a night attack on a city, without the world (CityRaidRulesTest): when one may come, how many waves,
- * who marches in each, and what the defenders earn. city/CityRaids plays them out.
+ * As regras de um ataque noturno a uma cidade, sem o mundo (CityRaidRulesTest): quando pode vir, quantas ondas,
+ * quem marcha em cada uma e o que os defensores ganham. city/CityRaids as coloca em prática.
  */
 public final class CityRaidRules {
-    /** Night by the day's clock: raids start between dusk and the small hours, and fade at dawn. */
+    /** Noite pelo relógio do dia: os ataques começam entre o anoitecer e a madrugada, e se dissipam ao amanhecer. */
     public static boolean startHours(long time){long t=Math.floorMod(time,24000L);return t>=13000&&t<20000;}
     public static boolean dawn(long time){long t=Math.floorMod(time,24000L);return t>=23000||t<12500;}
-    /** Nights between two attacks on one city after a victory, or after one that faded. */
+    /** Noites entre dois ataques a uma mesma cidade depois de uma vitória, ou depois de um que se dissipou. */
     public static final int REST_AFTER_VICTORY=3,REST_AFTER_FADE=2;
-    /** One chance in this many per ten-second check, at night with someone near: about half the nights the city is open to one. */
+    /** Uma chance em tantas a cada checagem de dez segundos, à noite e com alguém por perto: em cerca de metade das noites a cidade fica sujeita a um. */
     public static final int CHANCE=60;
     public static int waves(boolean capital){return capital?4:3;}
-    /** How many come in a wave: more each wave, a couple more for each extra defender and in the capital; never past 16. */
+    /** Quantos vêm numa onda: mais a cada onda, alguns a mais para cada defensor extra e na capital; nunca passa de 16. */
     public static int size(int wave,int waves,int players,boolean capital){
         int n=4+2*wave+2*Math.max(0,Math.min(players,4)-1)+(capital?2:0);
         return Math.min(16,n);
     }
-    /** The marchers of a wave, by entity id; the last wave brings the horde's captain. */
+    /** Os atacantes de uma onda, por id de entidade; a última onda traz o capitão da horda. */
     public static List<String> wave(int wave,int waves,int players,boolean capital,long seed){
         var rnd=new Random(seed*31+wave);int n=size(wave,waves,players,capital);var out=new ArrayList<String>(n);
         if(wave==waves)out.add(CAPTAIN);
@@ -37,9 +37,9 @@ public final class CityRaidRules {
         }
         return out;
     }
-    /** Stands for the captain in a wave list: a big zombie in iron, named, glowing. */
+    /** Representa o capitão numa lista de onda: um zumbi grande de ferro, com nome, brilhando. */
     public static final String CAPTAIN="captain";
-    /** What a defender earns for a victory: XP, emeralds, gems and the city's gratitude (more for their own kills). */
+    /** O que um defensor ganha por uma vitória: XP, esmeraldas, gemas e a gratidão da cidade (mais pelos próprios abates). */
     public record Reward(int xp,int emeralds,int gems,int gratitude){}
     public static Reward reward(int waves,int kills,boolean capital){
         int xp=150+90*waves+15*Math.min(kills,20)+(capital?150:0);

@@ -16,7 +16,7 @@ import java.io.*;
 import java.nio.charset.StandardCharsets;
 import java.util.*;
 
-/** The same catalog drives spawning, eggs, server behavior and client geometry. */
+/** O mesmo catálogo comanda o spawn, os ovos, o comportamento no servidor e a geometria no cliente. */
 public final class CreatureCatalog {
     public record Spec(String id,String name,String habitat,String movement,String role,String ability,
                        float width,float height,float scale,float health,float damage,float speed,String license,String source) {
@@ -49,8 +49,8 @@ public final class CreatureCatalog {
                 .add(EntityAttributes.GENERIC_FOLLOW_RANGE,s.elite()?30:20).add(EntityAttributes.GENERIC_KNOCKBACK_RESISTANCE,s.elite()?.65:0));
             SpawnRestriction.register(type,s.flying()||profile.medium().equals("lava")||profile.amphibious()?SpawnLocationTypes.UNRESTRICTED:s.aquatic()?SpawnLocationTypes.IN_WATER:SpawnLocationTypes.ON_GROUND,
                 Heightmap.Type.MOTION_BLOCKING_NO_LEAVES,AetherCreatureEntity::canSpawn);
-            // A biome lists ten or more species; at full weight they drowned out cows, rabbits and bats in the shared caps.
-            // Peaceful fauna spawns naturally at a quarter weight and EcologyPopulation tops up visited habitats.
+            // Um bioma lista dez ou mais espécies; com peso cheio elas abafavam vacas, coelhos e morcegos nos limites compartilhados.
+            // A fauna pacífica faz spawn natural com um quarto do peso, e o EcologyPopulation completa os habitats visitados.
             int weight=s.hostile()?profile.weight():Math.max(1,profile.weight()/4);
             BiomeModifications.addSpawn(context -> EcologyCatalog.matches(s.id(),context.getBiomeKey().getValue()),group,type,weight,profile.groupMin(),profile.groupMax());
             var egg=Registry.register(Registries.ITEM,Identifier.of("aetheria",s.id()+"_spawn_egg"),new SpawnEggItem(type,0x273548,(s.id().hashCode()&0x7f7f7f)|0x606060,new Item.Settings()));

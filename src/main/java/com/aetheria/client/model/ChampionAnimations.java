@@ -8,14 +8,14 @@ import java.util.Map;
 import java.util.Set;
 
 /**
- * Puts the poses of the four elemental champions (com.aetheria.util.ChampionPoses, held against their geometry by the
- * unit tests) on the original box rigs of tools/generate_champion_models.py. The action shown, and how far into it the
- * body is, come from the creature's own synced action, so the anticipation of a signature blow runs through the very
- * ticks the server draws its warning on the ground.
+ * Aplica as poses dos quatro campeões elementais (com.aetheria.util.ChampionPoses, conferidas contra a geometria deles pelos
+ * testes unitários) nos rigs de caixas originais de tools/generate_champion_models.py. A ação mostrada, e o quanto o
+ * corpo já avançou nela, vêm da própria ação sincronizada da criatura, então a antecipação de um golpe assinatura ocorre exatamente
+ * nos ticks em que o servidor desenha o aviso no chão.
  */
 final class ChampionAnimations {
     static final Set<String> RIGS=Set.copyOf(ChampionPoses.RIGS);
-    /** One adapter and one frame for every champion drawn: the render thread reuses them, so a frame allocates nothing. */
+    /** Um adaptador e um frame para todos os campeões desenhados: a thread de renderização os reutiliza, então um frame não aloca nada. */
     private static final class Adapter implements ChampionPoses.Rig {
         Map<String,ModelPart> parts=Map.of();
         @Override public void turn(String bone,float pitch,float yaw,float roll){var p=parts.get(bone);if(p!=null){p.pitch+=pitch;p.yaw+=yaw;p.roll+=roll;}}
@@ -37,7 +37,7 @@ final class ChampionAnimations {
         ChampionPoses.pose(id,RIG,f);
         RIG.parts=Map.of();
     }
-    /** The alpha of the glow layer this frame: it swells through the warning of a signature blow (see ChampionPoses.glow). */
+    /** O alfa da camada de brilho neste frame: ele cresce durante o aviso de um golpe assinatura (veja ChampionPoses.glow). */
     static int glow(String id,AetherCreatureEntity e,float age,float delta){
         return ChampionPoses.glow(id,e.action(),e.actionAge(delta),age,seed(e),ClientPreferences.get().reducedMotion);
     }

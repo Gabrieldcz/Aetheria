@@ -59,7 +59,7 @@ public final class QuestCommand {
                                 .then(argument("id", StringArgumentType.word())
                                         .suggests((context, builder) -> CommandSource.suggestMatching(questIds(), builder))
                                         .executes(QuestCommand::grant)))
-                        // Isolated QA only: the six newer objective types as six one-step quests around the player.
+                        // Só para QA isolado: os seis tipos de objetivo mais novos como seis quests de um passo ao redor do jogador.
                         .then(literal("qa")
                                 .requires(source -> com.aetheria.util.DevelopmentChecks.enabled("aetheria.isolatedQa"))
                                 .then(literal("setup").executes(QuestCommand::qaSetup))
@@ -147,7 +147,7 @@ public final class QuestCommand {
     }
 
     /** Marca uma missao como resgatada sem passar pelo fluxo. Uso administrativo/teste. */
-    /** Isolated QA only: marks a quest active without its giver NPC, to reach a step in a disposable world. */
+    /** Só para QA isolado: marca uma quest como ativa sem o NPC que a entrega, para alcançar um passo num mundo descartável. */
     private static int activate(CommandContext<ServerCommandSource> context) throws CommandSyntaxException {
         ServerPlayerEntity player = player(context);
         var q = Quests.byId(StringArgumentType.getString(context, "id")).orElse(null);
@@ -191,7 +191,7 @@ public final class QuestCommand {
         data = data.withActive(id);
         for (int i = 0; i < q.objectives().size(); i++) data = data.withProgress(id, i, q.objectives().get(i).count());
         QuestDataAttachment.set(p, data);
-        // Administrative completion bypasses prerequisites/objectives, rewards remain idempotent.
+        // A conclusão administrativa ignora pré-requisitos/objetivos; as recompensas continuam idempotentes.
         return QuestService.claim(p, id, false) == QuestRules.ClaimResult.OK ? 1 : 0;
     }
 
@@ -210,13 +210,13 @@ public final class QuestCommand {
         return value;
     }
 
-    // ------------------------------------------------------------------ isolated QA of the newer objective types
+    // ------------------------------------------------------------------ QA isolado dos tipos de objetivo mais novos
     private static final String QA = "qa_f6_";
     private static QuestDefinition qaQuest(String name, QuestObjectiveType type, String target, int count, String npc) {
         return new QuestDefinition(QA + name, "story", 0, List.of(), List.of(new QuestObjective(type, target, count, npc, "QA " + name)), 10, "minecraft:book", 1,
                 "QA " + name, "QA " + name, 0, List.of(new QuestDefinition.ItemReward("minecraft:book", 1)), List.of("qa"), true, "");
     }
-    /** Adds the given QA quests to the live catalogue (replacing older QA ones) and activates them, clean, for the player. */
+    /** Adiciona as quests de QA dadas ao catálogo ativo (substituindo as de QA mais antigas) e as ativa, limpas, para o jogador. */
     private static void qaInstall(ServerPlayerEntity p, List<QuestDefinition> quests, boolean replaceAll) {
         var all = new java.util.ArrayList<>(Quests.dataDefinitions());
         all.removeIf(q -> q.id().startsWith(QA) && (replaceAll || quests.stream().anyMatch(n -> n.id().equals(q.id()))));
@@ -239,7 +239,7 @@ public final class QuestCommand {
                 qaQuest("rite", QuestObjectiveType.INTERACT_RITUAL, here(p, 6), 1, ""),
                 qaQuest("observe", QuestObjectiveType.OBSERVE_CREATURE, "aetheria:crystal_deer", 1, ""),
                 qaQuest("craft", QuestObjectiveType.CRAFT_ITEM, "minecraft:stick", 2, "")), true);
-        // The crafting baseline is taken by the next periodic check; take it now so "qa craft" counts at once.
+        // A linha de base de criação é tomada pela próxima verificação periódica; toma agora para que "qa craft" conte de imediato.
         QuestService.checkPeriodic(p);
         Aetheria.LOGGER.info("[QuestQA] setup at {} for {}", here(p, 6), p.getName().getString());
         return 1;
@@ -256,13 +256,13 @@ public final class QuestCommand {
         Aetheria.LOGGER.info("[QuestQA] journal now holds crystal_deer={}", com.aetheria.wildlife.FieldJournal.get(p).discovered().contains("crystal_deer"));
         return 1;
     }
-    /** Stands in for the crafting grid: raises the same vanilla statistic the grid raises (two sticks). */
+    /** Faz as vezes da grade de criação: aumenta a mesma estatística vanilla que a grade aumenta (dois gravetos). */
     private static int qaCraft(CommandContext<ServerCommandSource> context) throws CommandSyntaxException {
         var p = player(context);
         p.increaseStat(net.minecraft.stat.Stats.CRAFTED.getOrCreateStat(net.minecraft.item.Items.STICK), 2);
         return 1;
     }
-    /** The same entry point a right click on the block underfoot reaches (for a client that cannot aim a click). */
+    /** O mesmo ponto de entrada a que chega um clique direito no bloco sob os pés (para um cliente que não consegue mirar um clique). */
     private static int qaTouch(CommandContext<ServerCommandSource> context) throws CommandSyntaxException {
         var p = player(context);
         boolean started = QuestEncounters.touch(p, p.getBlockPos().down());

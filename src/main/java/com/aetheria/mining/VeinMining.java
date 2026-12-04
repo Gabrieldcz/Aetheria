@@ -25,11 +25,11 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Breaking an ore with a pickaxe that can harvest it, without sneaking, breaks the rest of its vein at once (stone and
- * deepslate variants alike, at most 64 blocks: see {@link VeinRules}). Survival only. The drops of the whole vein
- * (Fortune and Silk Touch apply, through the normal loot of each block with that tool) and its experience land on the
- * first block; each extra block costs the pickaxe 1 durability and 0.005 exhaustion, and the vein stops before the
- * pickaxe would break. Gamerule {@code aetheriaVeinMining} (default on).
+ * Quebrar um minério com uma picareta capaz de coletá-lo, sem estar agachado, quebra o resto do veio de uma vez (variantes de pedra e
+ * de deepslate igualmente, no máximo 64 blocos: veja {@link VeinRules}). Só no sobrevivência. Os drops do veio inteiro
+ * (Fortuna e Toque Suave se aplicam, pelo loot normal de cada bloco com aquela ferramenta) e a experiência dele caem no
+ * primeiro bloco; cada bloco extra custa 1 de durabilidade da picareta e 0,005 de exaustão, e o veio para antes de a
+ * picareta quebrar. Gamerule {@code aetheriaVeinMining} (ligada por padrão).
  */
 public final class VeinMining {
     public static final GameRules.Key<GameRules.BooleanRule> ENABLED=GameRuleRegistry.register("aetheriaVeinMining",GameRules.Category.PLAYER,GameRuleFactory.createBooleanRule(true));
@@ -38,14 +38,14 @@ public final class VeinMining {
     public static void init(){PlayerBlockBreakEvents.AFTER.register(VeinMining::broken);}
 
     public static boolean pickaxe(ItemStack s){return !s.isEmpty()&&(s.getItem() instanceof PickaxeItem||s.isIn(ItemTags.PICKAXES));}
-    /** The vein kind of this block, or null when it is no ore. */
+    /** O tipo de veio deste bloco, ou null quando não é minério. */
     public static String kindOf(BlockState s){
         if(s.isAir())return null;
         var id=Registries.BLOCK.getId(s.getBlock());
         return VeinRules.ore(id.getPath(),s.isIn(ConventionalBlockTags.ORES))?VeinRules.kind(id.toString()):null;
     }
 
-    // AFTER fires once the broken ore is gone and before the pickaxe takes its own wear and drops its loot.
+    // AFTER dispara quando o minério quebrado já sumiu e antes de a picareta sofrer o próprio desgaste e soltar o loot.
     private static void broken(World world,PlayerEntity player,BlockPos pos,BlockState state,BlockEntity be){
         if(busy||!(world instanceof ServerWorld w)||!(player instanceof ServerPlayerEntity p)||p.isSneaking()
                 ||p.interactionManager.getGameMode()!=GameMode.SURVIVAL||!w.getGameRules().getBoolean(ENABLED))return;
@@ -68,7 +68,7 @@ public final class VeinMining {
                 var other=w.getBlockEntity(bp);
                 if(!PlayerBlockBreakEvents.BEFORE.invoker().beforeBlockBreak(w,p,bp,s,other))continue;
                 drops.addAll(Block.getDroppedStacks(s,w,bp,other,p,tool));
-                // Experience (and any other "on dropped" effect) at the first block, with the drops.
+                // A experiência (e qualquer outro efeito "ao soltar") no primeiro bloco, junto com os drops.
                 s.onStacksDropped(w,pos,tool,true);
                 w.breakBlock(bp,false,p);
                 p.incrementStat(Stats.MINED.getOrCreateStat(s.getBlock()));p.addExhaustion(.005F);

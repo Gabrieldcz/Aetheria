@@ -28,38 +28,38 @@ import net.minecraft.util.Identifier;
 import java.util.List;
 
 /**
- * Elemental Equipment Infusion (+1 / +2 / +3):
- * Allows players at any city Blacksmith (via {@link CityServices#setInfusionHandler}) to reinforce elemental weapons,
- * elemental rings, and the Mask of Convergence using Elemental Essences, Aetheria gems, Echo Shards, and emeralds.
- * Stored as an optional integer in {@link DataComponentTypes#CUSTOM_DATA} ({@code aetheria_infusion}), so pre-existing
- * items and saves remain 100% compatible.
+ * Infusão de Equipamento Elemental (+1 / +2 / +3):
+ * Permite que os jogadores, com o Ferreiro de qualquer cidade (via {@link CityServices#setInfusionHandler}), reforcem armas elementais,
+ * anéis elementais e a Máscara da Convergência usando Essências Elementais, gemas de Aetheria, Fragmentos de Eco e esmeraldas.
+ * Guardada como um inteiro opcional em {@link DataComponentTypes#CUSTOM_DATA} ({@code aetheria_infusion}), para que itens
+ * e saves já existentes continuem 100% compatíveis.
  */
 public final class ElementalInfusion {
     public static final int MAX_LEVEL = 3;
     public static final String NBT_KEY = "aetheria_infusion";
-    /** Global safety cap on total elemental ability multiplier (base gear cap 1.40 + bounded infusion headroom). */
+    /** Teto global de segurança para o multiplicador elemental total de habilidades (teto base do equipamento 1,40 + margem limitada da infusão). */
     public static final double GLOBAL_ABILITY_CAP = 1.48;
 
     public record Cost(String element, int nextLevel, int essences, String gemId, int gems, int echoShards, int emeralds) {
     }
 
-    // ---------------------------------------------------------------- pure rules (unit-tested)
+    // ---------------------------------------------------------------- regras puras (com teste unitário)
 
     public static int clampLevel(int level) {
         return Math.clamp(level, 0, MAX_LEVEL);
     }
 
-    /** Damage multiplier on elemental weapon passives and actives: +6% / +12% / +18%. */
+    /** Multiplicador de dano nas passivas e ativas das armas elementais: +6% / +12% / +18%. */
     public static float weaponDamageMultiplier(int level) {
         return 1.0F + 0.06F * clampLevel(level);
     }
 
-    /** Extra elemental ability multiplier contributed by an infused elemental weapon: +2% / +4% / +6%. */
+    /** Multiplicador extra de habilidade elemental dado por uma arma elemental infundida: +2% / +4% / +6%. */
     public static double weaponAbilityBonus(int level) {
         return 0.02 * clampLevel(level);
     }
 
-    /** Extra elemental ability multiplier contributed by an infused elemental ring or Convergence Mask: +1.5% / +3% / +4.5%. */
+    /** Multiplicador extra de habilidade elemental dado por um anel elemental infundido ou pela Máscara da Convergência: +1,5% / +3% / +4,5%. */
     public static double accessoryAbilityBonus(int level) {
         return 0.015 * clampLevel(level);
     }
@@ -79,7 +79,7 @@ public final class ElementalInfusion {
         };
     }
 
-    /** Pure upgrade cost for advancing from {@code currentLevel} to {@code currentLevel + 1}. */
+    /** Custo puro de melhoria para avançar de {@code currentLevel} para {@code currentLevel + 1}. */
     public static Cost costFor(String element, int currentLevel, CityReputation.Rank rank, boolean creative) {
         int next = currentLevel + 1;
         if (element == null || element.isEmpty() || next < 1 || next > MAX_LEVEL) return null;
@@ -91,7 +91,7 @@ public final class ElementalInfusion {
         return new Cost(element, next, essences, gemIdForElement(element), gems, echoes, emeralds);
     }
 
-    // ---------------------------------------------------------------- stack helpers
+    // ---------------------------------------------------------------- auxiliares de pilha
 
     public static int level(ItemStack stack) {
         if (stack == null || stack.isEmpty()) return 0;
@@ -111,7 +111,7 @@ public final class ElementalInfusion {
         else stack.remove(DataComponentTypes.ENCHANTMENT_GLINT_OVERRIDE);
     }
 
-    /** Returns the element key ("earth"/"fire"/"water"/"air"/"convergence") if infusible, else null. */
+    /** Devolve a chave do elemento ("earth"/"fire"/"water"/"air"/"convergence") se puder receber infusão; senão, null. */
     public static String elementOf(ItemStack stack) {
         if (stack == null || stack.isEmpty()) return null;
         Item item = stack.getItem();
@@ -138,7 +138,7 @@ public final class ElementalInfusion {
                 stars(lv), lv, pct).formatted(Formatting.GOLD));
     }
 
-    // ---------------------------------------------------------------- blacksmith action
+    // ---------------------------------------------------------------- ação do ferreiro
 
     private static Item gemItem(String gemId) {
         String id = ("sapphire".equals(gemId) || "topaz".equals(gemId)) ? gemId : "ruby";
@@ -191,7 +191,7 @@ public final class ElementalInfusion {
         };
     }
 
-    /** Blacksmith infusion entry point wired into {@link CityServices#setInfusionHandler}. */
+    /** Ponto de entrada da infusão no Ferreiro, ligado em {@link CityServices#setInfusionHandler}. */
     public static boolean infuseHeld(ServerPlayerEntity player, String cityId) {
         ItemStack held = player.getMainHandStack();
         String element = elementOf(held);

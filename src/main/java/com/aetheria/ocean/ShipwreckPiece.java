@@ -22,15 +22,15 @@ import com.aetheria.ocean.ShipwreckLayout.Spec;
 import static com.aetheria.ocean.ShipwreckLayout.*;
 
 /**
- * A wreck is built from implicit hull shapes: each world voxel is mapped back into the ship's own frame and asked what it
- * holds. That keeps a listing, nose-down or broken hull solid at any angle, and lets every chunk rebuild its share alone.
- * Only the layout seed and the sampled seabed heights are saved.
+ * Um naufrágio é construído a partir de formas implícitas de casco: cada voxel do mundo é levado de volta ao referencial do próprio navio e consultado sobre o que
+ * contém. Isso mantém sólido um casco adernado, de proa enterrada ou partido em qualquer ângulo, e deixa cada chunk reconstruir sozinho a sua parte.
+ * Só a seed do layout e as alturas amostradas do fundo do mar são salvas.
  */
 public final class ShipwreckPiece extends StructurePiece {
     private record Debris(int dx,int dz,int type,int dir,int size){}
     public static final int COLD=0,TEMPERATE=1,WARM=2;
     private final Kind kind;private final long seed;private final int cx,cz,climate;private final int[] floors;
-    // Chunks of one site generate on several worker threads: the plan is published whole, debris before hulls.
+    // Os chunks de um local são gerados em várias threads de trabalho: o plano é publicado inteiro, destroços antes dos cascos.
     private volatile List<Hull> hulls;private volatile List<Debris> debris;
 
     public ShipwreckPiece(Kind kind,long seed,int cx,int cz,int climate,int[] floors){
@@ -66,7 +66,7 @@ public final class ShipwreckPiece extends StructurePiece {
     }
 
     // ---------------------------------------------------------------- hull
-    /** A ship's palette and shape, sampled through one or two rigid parts (bow and stern drift apart when it broke). */
+    /** A paleta e a forma de um navio, amostradas por uma ou duas partes rígidas (proa e popa se afastam quando ele se partiu). */
     public static final class Hull {
         final Spec spec;final List<Part> parts=new ArrayList<>();final int index;final boolean beached;
         final int[] mastX,mastH;final boolean[] fallen;final int castle,castleH,fore,foreH,lower,gunY;final double[][] holes;
@@ -91,12 +91,12 @@ public final class ShipwreckPiece extends StructurePiece {
             lower=s.kind()==Kind.GALLEON||s.kind()==Kind.WARSHIP?d-3:-9;gunY=lower+1;
             int nh=s.kind()==Kind.FISHING_BOAT?1:2+r.nextInt(3);holes=new double[nh][];
             for(int i=0;i<nh;i++)holes[i]=new double[]{2+r.nextInt(Math.max(1,len-4)),1+r.nextInt(Math.max(1,d)),(r.nextBoolean()?1:-1)*s.beam()*.45,1.5+r.nextDouble()*(s.kind()==Kind.FISHING_BOAT?.6:1.8)};
-            // Seat the hull so its lowest point rests `bury` blocks into the seabed, whatever the tilt.
+            // Assenta o casco de modo que seu ponto mais baixo fique `bury` blocos dentro do fundo do mar, qualquer que seja a inclinação.
             double[] rot=rot(s.yaw(),s.pitch(),s.roll());double ox=x+.5,oz=z+.5;
             double oy=floor+1-s.bury()-lowest(rot,len/2.0,s.broken()>0?s.broken():len);
             parts.add(new Part(0,s.broken()>0?s.broken():len+6,len/2.0,ox,oy,oz,rot,false));
             if(s.broken()>0){
-                // The bow tore off, slid on and settled deeper, nose down and turned.
+                // A proa se soltou, deslizou adiante e assentou mais fundo, de nariz para baixo e virada.
                 double[] rotB=rot(s.yaw()+(r.nextBoolean()?1:-1)*(12+r.nextInt(20)),s.pitch()-6-r.nextInt(10),s.roll()+(r.nextBoolean()?1:-1)*(10+r.nextInt(25)));
                 var hinge=parts.getFirst().world(s.broken(),0,0);var ahead=new Vec3d(-Math.sin(Math.toRadians(s.yaw())),0,Math.cos(Math.toRadians(s.yaw())));
                 double gap=2+r.nextInt(3);
@@ -121,7 +121,7 @@ public final class ShipwreckPiece extends StructurePiece {
         }
         boolean gun(int x,int y){return lower>0&&y==gunY&&x>castle&&x<spec.len()-fore-1&&(x-castle)%3==1;}
         int top(){int t=0;for(int i=0;i<mastH.length;i++)t=Math.max(t,deckY(mastX[i])+mastH[i]);return Math.max(t,spec.depth()+castleH+1);}
-        /** What a ship-frame voxel holds; null leaves the world (seabed, water, air) untouched. */
+        /** O que um voxel no referencial do navio contém; null deixa o mundo (fundo do mar, água, ar) intocado. */
         BlockState at(Part part,int x,int y,int z,int climate,boolean deepSite){
             var s=spec;int len=s.len();
             if(x<-1||x>=len+5||y<0||y>top())return null;
@@ -160,7 +160,7 @@ public final class ShipwreckPiece extends StructurePiece {
             if((y==deck&&!hatch||y==roof&&roof!=deck||y==lower&&!(x%7==3&&az<=1))&&pct>=18)return pct<30?alt:plank;
             if(x==castle-1&&castle>0&&y>deck&&y<roof&&!(az==0&&y<=deck+2))return plank;
             if(x==len-fore&&fore>0&&y>deck&&y<roof&&!(az<=1&&y<=deck+1))return plank;
-            // Cargo in the hold, sand drifted over the floor.
+            // Carga no porão, areia acumulada sobre o piso.
             if(y==1&&az<w-1){
                 if(s.kind()==Kind.COG&&pct<45&&x>castle&&x<len-fore-1)return pct<30?Blocks.BARREL.getDefaultState().with(Properties.FACING,Direction.UP):Blocks.HAY_BLOCK.getDefaultState().with(Properties.AXIS,part.axisY);
                 if(pct<12&&!deepSite)return Blocks.BARREL.getDefaultState().with(Properties.FACING,Direction.UP);
@@ -170,7 +170,7 @@ public final class ShipwreckPiece extends StructurePiece {
             return null;
         }
         private BlockState log(Direction.Axis a){return log.getDefaultState().with(Properties.AXIS,a);}
-        /** Fixed fittings, placed exactly once through the forward transform. */
+        /** Acessórios fixos, colocados exatamente uma vez pela transformação direta. */
         List<Fitting> fittings(){
             var out=new ArrayList<Fitting>();var s=spec;int len=s.len(),d=s.depth();String k=s.kind().id();
             switch(s.kind()){
@@ -187,7 +187,7 @@ public final class ShipwreckPiece extends StructurePiece {
         }
     }
     record Fitting(int x,int y,int z,String what){}
-    /** One rigid section: ship-frame range [from,to) and the transform that carries it to the world. */
+    /** Uma seção rígida: intervalo [from,to) no referencial do navio e a transformação que a leva ao mundo. */
     public static final class Part {
         final int from,to;final double pivot,ox,oy,oz;final double[] r;final boolean bow;final Direction.Axis axisX,axisY,axisZ;
         Part(int from,int to,double pivot,double ox,double oy,double oz,double[] r,boolean bow){
@@ -196,7 +196,7 @@ public final class ShipwreckPiece extends StructurePiece {
         }
         private static Direction.Axis axis(double x,double y,double z){double ax=Math.abs(x),ay=Math.abs(y),az=Math.abs(z);return ay>=ax&&ay>=az?Direction.Axis.Y:ax>=az?Direction.Axis.X:Direction.Axis.Z;}
         Vec3d world(double x,double y,double z){double lx=x-pivot;return new Vec3d(ox+r[0]*lx+r[1]*y+r[2]*z,oy+r[3]*lx+r[4]*y+r[5]*z,oz+r[6]*lx+r[7]*y+r[8]*z);}
-        /** World voxel centre to ship-frame voxel, via the transpose of the rotation. */
+        /** Centro do voxel do mundo para voxel no referencial do navio, pela transposta da rotação. */
         int[] local(int wx,int wy,int wz){
             double dx=wx+.5-ox,dy=wy+.5-oy,dz=wz+.5-oz;
             double lx=r[0]*dx+r[3]*dy+r[6]*dz+pivot,ly=r[1]*dx+r[4]*dy+r[7]*dz,lz=r[2]*dx+r[5]*dy+r[8]*dz;
@@ -207,13 +207,13 @@ public final class ShipwreckPiece extends StructurePiece {
             for(double x:new double[]{from-1,Math.min(to,h.spec.len()+5)})for(double y:new double[]{-1,top})for(double z:new double[]{-b,b}){
                 var p=world(x,y,z);minX=Math.min(minX,p.x);minY=Math.min(minY,p.y);minZ=Math.min(minZ,p.z);maxX=Math.max(maxX,p.x);maxY=Math.max(maxY,p.y);maxZ=Math.max(maxZ,p.z);
             }
-            // Headroom for kelp grown from the deck.
+            // Folga para a alga (kelp) que cresce do convés.
             return new BlockBox(MathHelper.floor(minX)-1,MathHelper.floor(minY)-1,MathHelper.floor(minZ)-1,MathHelper.ceil(maxX)+1,MathHelper.ceil(maxY)+(h.beached?1:9),MathHelper.ceil(maxZ)+1);
         }
     }
 
     // ---------------------------------------------------------------- generation
-    /** A failure here must never take chunk generation (and with it the server thread) down: the wreck is just left partial. */
+    /** Uma falha aqui nunca pode derrubar a geração de chunks (e com ela a thread do servidor): o naufrágio apenas fica parcial. */
     @Override public void generate(StructureWorldAccess w,StructureAccessor sa,ChunkGenerator gen,Random random,BlockBox box,ChunkPos cp,BlockPos pivot){
         try{place(w,gen,box);}catch(RuntimeException e){com.aetheria.Aetheria.LOGGER.error("[Aetheria] wreck {} at {},{} failed in chunk {}",kind.id(),cx,cz,cp,e);}
     }
@@ -224,7 +224,7 @@ public final class ShipwreckPiece extends StructurePiece {
         int y0=Math.max(box.getMinY(),boundingBox.getMinY()),y1=Math.min(box.getMaxY(),boundingBox.getMaxY());
         int z0=Math.max(box.getMinZ(),boundingBox.getMinZ()),z1=Math.min(box.getMaxZ(),boundingBox.getMaxZ());
         if(x0>x1||y0>y1||z0>z1)return;
-        // Sample once with a one-voxel margin so decoration can ask about neighbours across the chunk edge.
+        // Amostra uma vez com margem de um voxel para que a decoração possa consultar vizinhos do outro lado da borda do chunk.
         int nx=x1-x0+3,ny=y1-y0+3,nz=z1-z0+3;var grid=new BlockState[nx*ny*nz];
         for(var hull:hulls)for(var part:hull.parts){
             var pb=part.bounds(hull,climate);
@@ -258,14 +258,14 @@ public final class ShipwreckPiece extends StructurePiece {
         scatter(w,box,sea);
         crew(w,box);
     }
-    /** Places a state, waterlogging it when the spot already holds water. */
+    /** Coloca um estado, deixando-o alagado quando o local já contém água. */
     private static void put(StructureWorldAccess w,BlockPos p,BlockState s){
         if(w.getBlockState(p).isOf(Blocks.BEDROCK))return;
         if(s.contains(Properties.WATERLOGGED))s=s.with(Properties.WATERLOGGED,w.getFluidState(p).isIn(net.minecraft.registry.tag.FluidTags.WATER));
         w.setBlockState(p,s,2);
     }
     private static boolean solidShip(BlockState s){return s!=null&&s.isOpaque()&&!s.isOf(Blocks.SAND)&&!s.isOf(Blocks.GRAVEL);}
-    /** Sea life on the wreck: kelp, coral and pickles on top, lichen and fans on the sides. Decided per voxel from a hash, so chunks agree. */
+    /** Vida marinha no naufrágio: alga, coral e pepinos-do-mar em cima, líquen e leques nas laterais. Decidido por voxel a partir de um hash, para que os chunks concordem. */
     private void decorate(StructureWorldAccess w,BlockState[] grid,int x0,int y0,int z0,int x1,int y1,int z1,int ny,int nz,int sea,boolean deep){
         var m=new BlockPos.Mutable();
         for(int x=x0;x<=x1;x++)for(int z=z0;z<=z1;z++)for(int y=y0;y<=y1;y++){
@@ -307,7 +307,7 @@ public final class ShipwreckPiece extends StructurePiece {
         Block[] fans={Blocks.TUBE_CORAL_WALL_FAN,Blocks.BRAIN_CORAL_WALL_FAN,Blocks.BUBBLE_CORAL_WALL_FAN,Blocks.FIRE_CORAL_WALL_FAN,Blocks.HORN_CORAL_WALL_FAN};
         return fans[pct%fans.length].getDefaultState().with(Properties.HORIZONTAL_FACING,facing);
     }
-    /** Debris on the seabed around the hull: barrels, planks, a fallen mast, an anchor, skulls. */
+    /** Destroços no fundo do mar ao redor do casco: barris, tábuas, um mastro caído, uma âncora, caveiras. */
     private void scatter(StructureWorldAccess w,BlockBox box,int sea){
         var hull=hulls.getFirst();
         for(var d:debris){
@@ -329,7 +329,7 @@ public final class ShipwreckPiece extends StructurePiece {
             }
         }
     }
-    /** Guards for the richer wrecks: a drowned crew, and on the ghost warship its captain with skeletal swordfish. */
+    /** Guardas dos naufrágios mais ricos: uma tripulação de afogados e, no navio de guerra fantasma, seu capitão com peixes-espada esqueléticos. */
     private void crew(StructureWorldAccess w,BlockBox box){
         if(kind==Kind.FISHING_BOAT||kind==Kind.CARAVEL)return;
         var world=w.toServerWorld();

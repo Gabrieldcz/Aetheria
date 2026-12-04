@@ -15,8 +15,8 @@ import net.minecraft.text.Text;
 import net.minecraft.util.math.*;
 import net.minecraft.world.*;
 
-/** Aquatic encounter with committed aim, readable windups and wall-clipped magic. It circles its prey and picks the jet,
- *  the charge or the whirlpool by range, by whether the prey is in the water and by whether it camps (Tactics.leviathanAttack). */
+/** Encontro aquático com mira fixada, preparações legíveis e magia cortada pelas paredes. Ele circula a presa e escolhe o jato,
+ *  a investida ou o redemoinho pela distância, por a presa estar ou não na água e por ela ficar parada ou não (Tactics.leviathanAttack). */
 public final class LeviathanEntity extends HostileEntity {
     @Override protected net.minecraft.sound.SoundEvent getAmbientSound(){return com.aetheria.registry.ModSounds.creature("leviathan","ambient");}
     @Override protected net.minecraft.sound.SoundEvent getHurtSound(net.minecraft.entity.damage.DamageSource source){return com.aetheria.registry.ModSounds.creature("leviathan","hurt");}
@@ -50,7 +50,7 @@ public final class LeviathanEntity extends HostileEntity {
             setTarget(null);dataTracker.set(ATTACK,0);setVelocity(getVelocity().multiply(.7));if(++empty>600){heal(2);phase=CombatRules.phase(getHealth(),getMaxHealth());}return;
         }empty=0;getLookControl().lookAt(target,12,10);
         if(attack()==0){
-            // Circles its prey at nine blocks, rising and sinking, instead of parking in front of it; turns back off walls.
+            // Circula a presa a nove blocos, subindo e descendo, em vez de estacionar na frente dela; dá meia-volta nas paredes.
             Vec3d delta=target.getPos().add(0,1,0).subtract(getPos());double d=delta.length();
             double bearing=Math.atan2(getZ()-target.getZ(),getX()-target.getX())+.35*orbitDir;
             Vec3d want=d>15?target.getPos().add(0,1,0):target.getPos().add(Math.cos(bearing)*9,1+Math.sin(age*.03)*2,Math.sin(bearing)*9);
@@ -85,7 +85,7 @@ public final class LeviathanEntity extends HostileEntity {
         trail(w,aim,length,ParticleTypes.SPLASH);
         for(var p:w.getPlayers(this::eligible)){Vec3d d=p.getBoundingBox().getCenter().subtract(from);double t=d.dotProduct(aim);if(t>0&&t<length&&d.subtract(aim.multiply(t)).lengthSquared()<1.7&&canSee(p))hit(p,4+phase);}
     }
-    /** Each attack shows where it will land: the jet's lane once the aim is locked, the charge's path, the whirlpool. */
+    /** Cada ataque mostra onde vai cair: a faixa do jato quando a mira trava, o caminho da investida, o redemoinho. */
     private void telegraph(ServerWorld w,int time){
         if(attack()==1&&time>=20){Vec3d from=getEyePos(),to=from.add(aim.multiply(25));var hit=w.raycast(new RaycastContext(from,to,RaycastContext.ShapeType.COLLIDER,RaycastContext.FluidHandling.NONE,this));com.aetheria.expansion.BossEffects.laser(w,from,hit.getPos(),com.aetheria.expansion.BossEffects.TIDE,40-time);}
         if(attack()==2){Vec3d dir=mark.add(0,1,0).subtract(chargeFrom).normalize();double reach=isTouchingWater()?13:4.5;Vec3d floor=chargeFrom.add(0,Math.min(0,mark.y-chargeFrom.y),0);com.aetheria.expansion.BossEffects.lane(w,floor,floor.add(dir.multiply(1,0,1).normalize().multiply(reach)),1.3,com.aetheria.expansion.BossEffects.TIDE,35-time);}

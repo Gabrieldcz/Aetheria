@@ -14,13 +14,13 @@ import org.lwjgl.glfw.GLFW;
 import java.util.*;
 
 /**
- * Character creation: every class and every lineage on a scrolling 3-column grid behind group tabs, with lore, traits
- * and the class kit. The grid scrolls with the wheel, the bar on its right or the arrow keys, so the catalogue can
- * keep growing without the cards ever leaving the panel.
+ * Criação de personagem: todas as classes e todas as linhagens numa grade rolável de 3 colunas atrás de abas de grupo, com história, traços
+ * e o kit da classe. A grade rola com a roda do mouse, com a barra à direita ou com as setas, então o catálogo pode
+ * continuar crescendo sem que os cartões saiam do painel.
  */
 @Environment(EnvType.CLIENT)
 public final class CharacterScreen extends AetheriaScreen {
-    /** The scrolling viewport of the cards and the bar beside it, in canvas pixels. */
+    /** A janela rolável dos cartões e a barra ao lado, em pixels do canvas. */
     private static final int GX=18,GY=97,GW=354,GH=205,BAR=375,TABS_Y=79,TABS_H=14;
     private static final int CLASS_H=40,CLASS_PITCH=44,LINEAGE_H=70,LINEAGE_PITCH=74;
     private CharacterCatalog.Vocation selected=CharacterCatalog.vocation(ClientCharacter.get().vocation())!=null?CharacterCatalog.vocation(ClientCharacter.get().vocation()):CharacterCatalog.classes().getFirst();
@@ -30,28 +30,28 @@ public final class CharacterScreen extends AetheriaScreen {
     private CharacterGroups.LineageGroup lineageGroup=CharacterGroups.LineageGroup.ALL;
     private List<CharacterCatalog.Vocation> classes=CharacterCatalog.classes();
     private List<CharacterCatalog.Lineage> lineages=CharacterCatalog.lineages();
-    /** Wanted and drawn scroll of each step: [0] classes, [1] lineages. */
+    /** Rolagem desejada e desenhada de cada etapa: [0] classes, [1] linhagens. */
     private final int[] scroll=new int[2];private final float[] shown=new float[2];
     private static final String[] STATS={"strength","vitality","dexterity","arcane","luck"};
     private static final Map<String,ItemStack> ICONS=new HashMap<>();
     public CharacterScreen(){super("screen.aetheria.character_creation",4);reveal();}
-    /** Opens on a given pair, each card scrolled into view. */
+    /** Abre com um par definido, cada cartão rolado até ficar à vista. */
     public void preview(String vocation,String lineage){selected=CharacterCatalog.vocation(vocation);this.lineage=CharacterCatalog.lineage(lineage);reveal();}
-    /** Which step and which group tab to show (ordinal of the step's group enum); used by the QA captures. */
+    /** Qual etapa e qual aba de grupo mostrar (ordinal do enum de grupo da etapa); usado pelas capturas de QA. */
     public void show(boolean lineageStep,int group){
         ancestry=lineageStep;
         if(lineageStep)lineageGroup=CharacterGroups.LineageGroup.values()[Math.floorMod(group,CharacterGroups.LineageGroup.values().length)];
         else classGroup=CharacterGroups.ClassGroup.values()[Math.floorMod(group,CharacterGroups.ClassGroup.values().length)];
         filter();
     }
-    /** Jumps the current step to the end of its list (QA captures of the last rows). */
+    /** Leva a etapa atual ao fim da sua lista (capturas de QA das últimas fileiras). */
     public void scrollToEnd(){int m=ancestry?1:0;scroll[m]=max(m);shown[m]=scroll[m];}
     private ItemStack icon(String id){return ICONS.computeIfAbsent(id,k->new ItemStack(Registries.ITEM.get(Identifier.of(k))));}
     private static String tr(String key,Object... args){return Text.translatable(key,args).getString();}
     private void small(DrawContext c,String text,int x,int y,int width,int color,float scale,int maxLines){
         var m=c.getMatrices();int line=0;for(var l:textRenderer.wrapLines(Text.literal(text),(int)(width/scale))){if(line>=maxLines)break;m.push();m.translate(x,y+line*Math.round(10*scale)+line,0);m.scale(scale,scale,1);c.drawText(textRenderer,l,0,0,color,false);m.pop();line++;}
     }
-    /** One line centred on cx, shrunk only as far as it must to fit the width. */
+    /** Uma linha centrada em cx, encolhida só o necessário para caber na largura. */
     private void fitted(DrawContext c,String text,int cx,int y,int width,int color,float scale){
         int w=textRenderer.getWidth(text);float s=Math.min(scale,width/(float)Math.max(1,w));var m=c.getMatrices();m.push();m.translate(cx-w*s/2F,y,0);m.scale(s,s,1);c.drawText(textRenderer,text,0,0,color,false);m.pop();
     }
@@ -65,7 +65,7 @@ public final class CharacterScreen extends AetheriaScreen {
         scroll[0]=0;scroll[1]=0;reveal();shown[0]=scroll[0];shown[1]=scroll[1];
     }
     private static int into(int scroll,int top,int height,int max){if(top<scroll)scroll=top;if(top+height>scroll+GH)scroll=top+height-GH;return Math.clamp(scroll,0,max);}
-    /** Scrolls each step just far enough for its chosen card to be whole inside the viewport. */
+    /** Rola cada etapa só o suficiente para o cartão escolhido ficar inteiro dentro da janela. */
     private void reveal(){
         int i=classes.indexOf(selected);if(i>=0)scroll[0]=into(scroll[0],(i/3)*CLASS_PITCH,CLASS_H,max(0));
         int j=lineages.indexOf(lineage);if(j>=0)scroll[1]=into(scroll[1],(j/3)*LINEAGE_PITCH,LINEAGE_H,max(1));
@@ -79,7 +79,7 @@ public final class CharacterScreen extends AetheriaScreen {
         int off=Math.round(shown[step]);
         UiKit.button(c,18,54,172,22,Text.translatable("ui.aetheria.character.step_class",CharacterCatalog.classes().size()),!ancestry||UiKit.inside(mx,my,18,54,172,22),true);
         UiKit.button(c,198,54,172,22,Text.translatable("ui.aetheria.character.step_lineage",CharacterCatalog.lineages().size()),ancestry||UiKit.inside(mx,my,198,54,172,22),true);
-        // Group tabs: a name and how many cards it holds.
+        // Abas de grupo: um nome e quantos cartões contém.
         int n=tabs(),tw=tabWidth();
         for(int i=0;i<n;i++){
             int x=GX+i*(tw+2);boolean on=i==(ancestry?lineageGroup.ordinal():classGroup.ordinal()),hover=UiKit.inside(mx,my,x,TABS_Y,tw,TABS_H);
@@ -109,14 +109,14 @@ public final class CharacterScreen extends AetheriaScreen {
         }
         c.disableScissor();
         if(max>0){
-            // Soft edges where cards continue past the viewport, and the bar that says how far.
+            // Bordas suaves onde os cartões continuam além da janela, e a barra que mostra o quanto.
             if(off>0)c.fillGradient(GX,GY,GX+GW,GY+9,0xe0101826,0x00101826);
             if(off<max)c.fillGradient(GX,GY+GH-9,GX+GW,GY+GH,0x00101826,0xe0101826);
             int thumb=thumb(max),ty=GY+Math.round((GH-thumb)*shown[step]/max);boolean hot=dragging||UiKit.inside(mx,my,BAR-3,GY,9,GH);
             c.fill(BAR,GY,BAR+3,GY+GH,0x60000000);c.fill(BAR,ty,BAR+3,ty+thumb,hot?UiKit.TEXT_GOLD:UiKit.BORDER);
         }
         small(c,tr(ClientCharacter.chosen()?"ui.aetheria.character.saved":"ui.aetheria.character.pending")+(max>0?"  ·  "+tr("ui.aetheria.character.scroll_hint"):""),20,308,352,UiKit.TEXT_MUTED,.8F,1);
-        // Summary panel: lore on the left, the live model on the right, then numbers and the kit.
+        // Painel de resumo: história à esquerda, o modelo ao vivo à direita, depois os números e o kit.
         int color=0xff000000|selected.color(),lcol=0xff000000|lineage.color();UiKit.card(c,384,54,198,264,ancestry?lcol:color);
         UiKit.text(c,textRenderer,selected.name(),396,62,color);UiKit.text(c,textRenderer,lineage.name(),396,73,lcol);
         String tag=tr(ancestry?CharacterGroups.ofLineage(lineage.id()).key():CharacterGroups.ofClass(selected.id()).key());
@@ -147,7 +147,7 @@ public final class CharacterScreen extends AetheriaScreen {
         if(ClientCharacter.chosen()||waiting)return;
         if(!ancestry)ancestry=true;else{ClientPlayNetworking.send(new CharacterActionPayload("create",selected.id(),lineage.id()));waiting=true;}
     }
-    /** Arrow keys walk the cards of the open tab: ±1 along the row, ±3 between rows. */
+    /** As setas percorrem os cartões da aba aberta: ±1 ao longo da fileira, ±3 entre fileiras. */
     private void move(int by){
         if(!ancestry){if(classes.isEmpty())return;int i=classes.indexOf(selected);selected=classes.get(i<0?0:Math.clamp(i+by,0,classes.size()-1));}
         else{if(lineages.isEmpty())return;int i=lineages.indexOf(lineage);lineage=lineages.get(i<0?0:Math.clamp(i+by,0,lineages.size()-1));}

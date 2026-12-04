@@ -6,8 +6,8 @@ import net.minecraft.network.packet.CustomPayload;
 import net.minecraft.util.Identifier;
 
 /**
- * One number to float above an entity, sent only to the player who caused it. {@code flags}: bits 0-3 the element
- * (see {@link #element}), bit 4 a critical hit, bit 5 an elemental reaction, bit 6 healing instead of damage.
+ * Um número para flutuar acima de uma entidade, enviado só ao jogador que o causou. {@code flags}: bits 0-3 o elemento
+ * (veja {@link #element}), bit 4 um acerto crítico, bit 5 uma reação elemental, bit 6 cura em vez de dano.
  */
 public record DamageNumberPayload(int entity,float amount,int flags) implements CustomPayload {
     public static final Id<DamageNumberPayload> ID=new Id<>(Identifier.of("aetheria","damage_number"));

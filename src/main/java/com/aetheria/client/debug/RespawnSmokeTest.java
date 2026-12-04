@@ -1,6 +1,6 @@
 package com.aetheria.client.debug;
 import net.minecraft.client.MinecraftClient;
-/** Requests actual client respawns; never repairs attributes. */
+/** Pede respawns reais do cliente; nunca conserta atributos. */
 public final class RespawnSmokeTest {
     private int tick, deaths, wait; private boolean dying;
     public void tick(MinecraftClient c) {

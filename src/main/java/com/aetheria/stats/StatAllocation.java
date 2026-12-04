@@ -1,6 +1,6 @@
 package com.aetheria.stats;
 
-/** Atomic allocation shared by the GUI handler and unit tests. */
+/** Alocação atômica compartilhada pelo handler da GUI e pelos testes de unidade. */
 public final class StatAllocation {
     public static PlayerStats allocate(PlayerStats current, int... amounts) {
         if (amounts.length != StatType.values().length) return current;

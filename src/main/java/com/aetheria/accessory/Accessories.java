@@ -37,16 +37,16 @@ import net.minecraft.util.Rarity;
 import java.util.*;
 
 /**
- * Rings and masks. Every player has ten ring slots and one mask slot of their own, opened with the accessory key held
- * while pressing the inventory key (or the ring button on the inventory). Each kind of ring counts once however many
- * are worn, so ten different rings make the strongest hand; a mask gives a bigger power and is drawn over the face.
- * The same engine applies the set bonus of a full suit of gem armour (gear/GemGear). A twelfth slot holds a backpack
- * on the back (backpack/Backpacks), worn over any chestplate, kept through death like the rings and drawn on the back.
+ * Anéis e máscaras. Todo jogador tem dez espaços de anel e um espaço de máscara próprios, abertos segurando a tecla de
+ * acessórios enquanto aperta a tecla do inventário (ou pelo botão de anel no inventário). Cada tipo de anel conta uma vez só,
+ * não importa quantos estejam equipados, então dez anéis diferentes fazem a mão mais forte; a máscara dá um poder maior e aparece no rosto.
+ * O mesmo mecanismo aplica o bônus de conjunto de uma armadura de gemas completa (gear/GemGear). Um décimo segundo espaço guarda uma mochila
+ * nas costas (backpack/Backpacks), usada por cima de qualquer peitoral, mantida após a morte como os anéis e desenhada nas costas.
  */
 public final class Accessories {
     public static final int RINGS=10,SIZE=RINGS+2,MASK=RINGS,BACK=RINGS+1;
 
-    /** One power: attribute modifiers, an effect kept on, and a factor on hunger. */
+    /** Um poder: modificadores de atributo, um efeito mantido ativo e um fator sobre a fome. */
     public record Power(String id,List<Mod> mods,RegistryEntry<StatusEffect> effect,float hunger,boolean mending){
         Power(String id,List<Mod> mods){this(id,mods,null,1,false);}
     }
@@ -71,8 +71,8 @@ public final class Accessories {
         ring(new Power("ember",List.of(),StatusEffects.FIRE_RESISTANCE,1,false));
         ring(new Power("tide",List.of(add(EntityAttributes.GENERIC_OXYGEN_BONUS,2),add(EntityAttributes.GENERIC_WATER_MOVEMENT_EFFICIENCY,.35))));
         ring(new Power("bulwark",List.of(add(EntityAttributes.GENERIC_KNOCKBACK_RESISTANCE,.3),add(EntityAttributes.GENERIC_EXPLOSION_KNOCKBACK_RESISTANCE,.3))));
-        // The four elemental rings (forged from the champions' essences, never sold): a small gift of their element here,
-        // and +12% to abilities of that element through gear/ElementalGear.
+        // Os quatro anéis elementais (forjados com as essências dos campeões, nunca vendidos): um pequeno dom do seu elemento aqui,
+        // e +12% nas habilidades desse elemento via gear/ElementalGear.
         ring(new Power("living_earth",List.of(add(EntityAttributes.GENERIC_ARMOR,1),add(EntityAttributes.GENERIC_KNOCKBACK_RESISTANCE,.15))));
         ring(new Power("eternal_flame",List.of(add(EntityAttributes.GENERIC_ATTACK_DAMAGE,1),new Mod(EntityAttributes.GENERIC_BURNING_TIME,-.5,EntityAttributeModifier.Operation.ADD_MULTIPLIED_TOTAL))));
         ring(new Power("deep_tide",List.of(add(EntityAttributes.GENERIC_OXYGEN_BONUS,1),add(EntityAttributes.GENERIC_WATER_MOVEMENT_EFFICIENCY,.2))));
@@ -83,7 +83,7 @@ public final class Accessories {
         mask(new Power("fox",List.of(add(EntityAttributes.GENERIC_LUCK,3),add(EntityAttributes.PLAYER_SNEAKING_SPEED,.3)),null,.5F,false));
         mask(new Power("dragon",List.of(add(EntityAttributes.GENERIC_ATTACK_DAMAGE,2),add(EntityAttributes.GENERIC_ARMOR,2)),StatusEffects.FIRE_RESISTANCE,1,false));
         mask(new Power("kraken",List.of(add(EntityAttributes.GENERIC_WATER_MOVEMENT_EFFICIENCY,.6),pct(EntityAttributes.PLAYER_SUBMERGED_MINING_SPEED,2)),StatusEffects.WATER_BREATHING,1,false));
-        // The Mask of Convergence: +5% to abilities of every element, and +2% more for each different elemental ring worn.
+        // A Máscara da Convergência: +5% nas habilidades de todos os elementos, e mais +2% para cada anel elemental diferente equipado.
         mask(new Power("convergence",List.of(add(EntityAttributes.GENERIC_MAX_HEALTH,2),add(EntityAttributes.GENERIC_LUCK,1))));
         set(new Power("copper",List.of(pct(EntityAttributes.PLAYER_BLOCK_BREAK_SPEED,.15))));
         set(new Power("amethyst",List.of(pct(EntityAttributes.GENERIC_ATTACK_SPEED,.15))));
@@ -97,12 +97,12 @@ public final class Accessories {
     private static void mask(Power p){MASK_POWERS.put(p.id(),p);}
     private static void set(Power p){SET_POWERS.put(p.id(),p);}
 
-    /** Ring and mask items, by id ("ring_strength", "mask_wolf"). */
+    /** Itens de anel e máscara, por id ("ring_strength", "mask_wolf"). */
     public static final Map<String,Item> ITEMS=new LinkedHashMap<>();
     private static final Map<Item,Power> POWER_OF=new IdentityHashMap<>();
     static{
-        // The elemental rings and the Mask of Convergence are registered after everything else and under ids of their own
-        // ("gale_ring", "convergence_mask"): the shops sell whatever is called "ring_*" or "mask_*", and these are only forged.
+        // Os anéis elementais e a Máscara da Convergência são registrados depois de todo o resto e com ids próprios
+        // ("gale_ring", "convergence_mask"): as lojas vendem tudo que se chama "ring_*" ou "mask_*", e estes só são forjados.
         for(var p:RING_POWERS.values())if(!elemental(p))register("ring_"+p.id(),new AccessoryItem(false,p.id(),new Item.Settings().maxCount(1).rarity(Rarity.UNCOMMON)),p);
         for(var p:MASK_POWERS.values())if(!elemental(p))register("mask_"+p.id(),new AccessoryItem(true,p.id(),new Item.Settings().maxCount(1).rarity(Rarity.RARE)),p);
         for(var p:RING_POWERS.values())if(elemental(p))register(p.id()+"_ring",new AccessoryItem(false,p.id(),new Item.Settings().maxCount(1).rarity(Rarity.RARE)),p);
@@ -114,14 +114,14 @@ public final class Accessories {
     public static boolean mask(ItemStack s){return s.getItem() instanceof AccessoryItem a&&a.mask();}
     public static boolean back(ItemStack s){return s.getItem() instanceof com.aetheria.backpack.BackpackItem;}
 
-    /** Ten rings, a mask and a backpack, saved with the player and kept through death. */
+    /** Dez anéis, uma máscara e uma mochila, salvos com o jogador e mantidos após a morte. */
     public static final AttachmentType<List<ItemStack>> SLOTS=AttachmentRegistry.<List<ItemStack>>create(Identifier.of(Aetheria.MOD_ID,"accessories"),
         b->b.persistent(Codec.list(ItemStack.OPTIONAL_CODEC)).copyOnDeath().initializer(()->List.of()));
 
     public static final ScreenHandlerType<AccessoryScreenHandler> SCREEN=Registry.register(Registries.SCREEN_HANDLER,Identifier.of(Aetheria.MOD_ID,"accessories"),
         new ScreenHandlerType<>(AccessoryScreenHandler::new,FeatureFlags.VANILLA_FEATURES));
 
-    /** A live copy of a player's slots; every change is written straight back to the player. */
+    /** Uma cópia viva dos espaços de um jogador; toda mudança é gravada direto de volta no jogador. */
     public static SimpleInventory inventory(ServerPlayerEntity p){
         var inv=new SimpleInventory(SIZE);var saved=p.getAttachedOrCreate(SLOTS);
         for(int i=0;i<Math.min(SIZE,saved.size());i++)inv.setStack(i,saved.get(i).copy());
@@ -137,14 +137,14 @@ public final class Accessories {
     }
     public static ItemStack stack(PlayerEntity p,int slot){var saved=p.getAttachedOrCreate(SLOTS);return slot<saved.size()?saved.get(slot):ItemStack.EMPTY;}
 
-    /** Replaces the backpack on the back (EMPTY takes it off); the stack is stored as given, not copied. */
+    /** Troca a mochila das costas (EMPTY a retira); a pilha é guardada como veio, sem cópia. */
     public static void setBack(ServerPlayerEntity p,ItemStack pack){
         var saved=p.getAttachedOrCreate(SLOTS);var list=new ArrayList<ItemStack>(SIZE);
         for(int i=0;i<SIZE;i++)list.add(i<saved.size()?saved.get(i):ItemStack.EMPTY);
         list.set(BACK,pack);p.setAttached(SLOTS,List.copyOf(list));syncBack(p);
     }
 
-    /** Puts a ring or mask from the hand into the first free slot; false when there is none. */
+    /** Põe um anel ou máscara da mão no primeiro espaço livre; false quando não há nenhum. */
     static boolean equip(ServerPlayerEntity p,ItemStack held){
         var inv=inventory(p);int from=mask(held)?MASK:0,to=mask(held)?MASK:RINGS-1;
         for(int i=from;i<=to;i++)if(inv.getStack(i).isEmpty()){inv.setStack(i,held.split(1));return true;}
@@ -158,7 +158,7 @@ public final class Accessories {
 
     // ---------------------------------------------------------------- powers
 
-    /** The powers a player has now: each ring kind once, the mask, the gem armour set. */
+    /** Os poderes que o jogador tem agora: cada tipo de anel uma vez, a máscara, o conjunto de armadura de gemas. */
     public static List<Power> active(PlayerEntity p){
         var out=new ArrayList<Power>();var seen=new HashSet<Power>();
         for(int i=0;i<SIZE;i++){var pw=POWER_OF.get(stack(p,i).getItem());if(pw!=null&&seen.add(pw))out.add(pw);}
@@ -172,16 +172,16 @@ public final class Accessories {
             var g=GemGear.material(s.getItem());if(g==null||gem!=null&&g!=gem)return null;gem=g;}
         return gem;
     }
-    /** Modifier ids per power, built once instead of twice a second per player. */
+    /** Ids de modificador por poder, montados uma vez em vez de duas por segundo por jogador. */
     private static final Map<Power,Identifier[]> MOD_IDS=new java.util.concurrent.ConcurrentHashMap<>();
     private static Identifier modId(String group,Power p,int i){
         return MOD_IDS.computeIfAbsent(p,pw->{var ids=new Identifier[pw.mods().size()];for(int n=0;n<ids.length;n++)ids[n]=Identifier.of(Aetheria.MOD_ID,"accessory/"+group+"_"+pw.id()+"_"+n);return ids;})[i];
     }
-    /** Hunger multiplier per player, refreshed by apply(); addExhaustion runs every tick while sprinting or swimming. */
+    /** Multiplicador de fome por jogador, renovado por apply(); addExhaustion roda a cada tick enquanto se corre ou nada. */
     private static final Map<PlayerEntity,Float> HUNGER=java.util.Collections.synchronizedMap(new WeakHashMap<>());
     private static final Map<Power,String> GROUPS=new java.util.IdentityHashMap<>();
     private static String group(Power p){synchronized(GROUPS){return GROUPS.computeIfAbsent(p,pw->RING_POWERS.containsValue(pw)?"ring":MASK_POWERS.containsValue(pw)?"mask":"set");}}
-    /** Brings the player's attribute modifiers in line with what they wear now. */
+    /** Ajusta os modificadores de atributo do jogador ao que ele está usando agora. */
     public static void apply(ServerPlayerEntity p){
         var on=new HashSet<>(active(p));
         for(var all:List.of(RING_POWERS,MASK_POWERS,SET_POWERS))for(var pw:all.values()){
@@ -194,7 +194,7 @@ public final class Accessories {
         if(p.getHealth()>p.getMaxHealth())p.setHealth(p.getMaxHealth());
         float f=1;for(var pw:on)f=Math.min(f,pw.hunger());HUNGER.put(p,f);
     }
-    /** Hunger drawn by a player is multiplied by this (rings of satiety, the fox mask); never stacks below the strongest. */
+    /** A fome gasta por um jogador é multiplicada por isto (anéis de saciedade, a máscara de raposa); nunca acumula abaixo do mais forte. */
     public static float hunger(PlayerEntity p){var cached=HUNGER.get(p);if(cached!=null)return cached;float f=1;for(var pw:active(p))f=Math.min(f,pw.hunger());return f;}
 
     private static void tick(net.minecraft.server.MinecraftServer s){
@@ -204,14 +204,14 @@ public final class Accessories {
             apply(p);
             for(var pw:active(p)){
                 if(pw.effect()!=null){var cur=p.getStatusEffect(pw.effect());
-                    // Night vision flickers under ten seconds left; keep it well above that.
+                    // A visão noturna pisca com menos de dez segundos restantes; mantém bem acima disso.
                     if(cur==null||cur.getDuration()<240)p.addStatusEffect(new StatusEffectInstance(pw.effect(),pw.effect()==StatusEffects.NIGHT_VISION?400:120,0,true,false,true));}
                 if(pw.mending()&&s.getTicks()%80==0&&p.getHealth()<p.getMaxHealth()&&p.getHungerManager().getFoodLevel()>6)p.heal(1);
             }
         }
     }
 
-    // ---------------------------------------------------------------- the worn mask, seen by everyone near
+    // ---------------------------------------------------------------- a máscara equipada, vista por todos por perto
 
     private static void syncMask(ServerPlayerEntity p){
         var payload=new MaskPayload(p.getId(),stack(p,MASK).copy());
@@ -219,7 +219,7 @@ public final class Accessories {
         for(var other:PlayerLookup.tracking(p))if(other!=p)ServerPlayNetworking.send(other,payload);
     }
 
-    /** Only the item goes out, never what is inside the pack. */
+    /** Só o item é enviado, nunca o que está dentro da mochila. */
     private static BackPayload backPayload(ServerPlayerEntity p){var s=stack(p,BACK);return new BackPayload(p.getId(),s.isEmpty()?ItemStack.EMPTY:new ItemStack(s.getItem()));}
     private static void syncBack(ServerPlayerEntity p){
         var payload=backPayload(p);
@@ -238,7 +238,7 @@ public final class Accessories {
             if(entity instanceof ServerPlayerEntity worn&&!stack(worn,BACK).isEmpty())ServerPlayNetworking.send(player,backPayload(worn));});
         ServerPlayConnectionEvents.JOIN.register((h,sender,server)->server.execute(()->{syncMask(h.player);syncBack(h.player);apply(h.player);}));
         ServerPlayerEvents.AFTER_RESPAWN.register((old,now,alive)->{syncMask(now);syncBack(now);apply(now);});
-        // QA: level = active powers + 100 x worn slots; the attributes in the log.
+        // QA: nível = poderes ativos + 100 x espaços ocupados; os atributos no log.
         net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback.EVENT.register((d,r,e)->d.register(net.minecraft.server.command.CommandManager.literal("aetheria").requires(src->src.hasPermissionLevel(2))
             .then(net.minecraft.server.command.CommandManager.literal("accessories").executes(c->{var p=c.getSource().getPlayerOrThrow();int worn=0;for(int i=0;i<SIZE;i++)if(!stack(p,i).isEmpty())worn++;
                 p.addExperienceLevels(active(p).size()+worn*100-p.experienceLevel);

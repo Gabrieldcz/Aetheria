@@ -17,18 +17,18 @@ public final class RealmBosses {
     public static final EntityType<RealmBossEntity> HEROBRINE=type("herobrine",2.4F);
     public static final EntityType<RealmBossEntity> ASTRAL=type("astral_sentinel",2.8F);
     public static final EntityType<RealmBossEntity> CINDER=type("cinder_archon",2.7F);
-    // Seal guardians of Maré, Raiz and Vazio share the committed-pattern encounter with their own arena mechanics.
+    // Os guardiões dos selos de Maré, Raiz e Vazio compartilham o encontro de padrões comprometidos, com mecânicas de arena próprias.
     public static final EntityType<RealmBossEntity> TIDE=type("tide_warden",2.9F);
     public static final EntityType<RealmBossEntity> ROOT=type("root_herald",3F);
     public static final EntityType<RealmBossEntity> VOID=type("void_echo",3.3F);
     public static final Item ASTRAL_SIGIL=item("astral_sigil",new Item(new Item.Settings().rarity(Rarity.EPIC)));
     public static final Item CINDER_SIGIL=item("cinder_sigil",new Item(new Item.Settings().rarity(Rarity.EPIC).fireproof()));
     public static final Item MOONBLADE=item("moonblade",new RelicSword(false));
-    /** Herobrine's own blade: dropped by him, carries his Shadow Step. */
+    /** A lâmina do próprio Herobrine: dropada por ele, traz o seu Passo Sombrio. */
     public static final Item UNWRITTEN_BLADE=item("unwritten_blade",new UnwrittenBlade());
     public static final Item SUNBLADE=item("sunblade",new RelicSword(true));
     private static EntityType<RealmBossEntity> type(String id,float height){
-        return Registry.register(Registries.ENTITY_TYPE,Identifier.of("aetheria",id),EntityType.Builder.create(RealmBossEntity::new,SpawnGroup.MONSTER).dimensions(1.1F,height).eyeHeight(height*.88F).maxTrackingRange(8).trackingTickInterval(id.equals("herobrine")?1:2).build()); // the server flies Herobrine: every tick reaches the client
+        return Registry.register(Registries.ENTITY_TYPE,Identifier.of("aetheria",id),EntityType.Builder.create(RealmBossEntity::new,SpawnGroup.MONSTER).dimensions(1.1F,height).eyeHeight(height*.88F).maxTrackingRange(8).trackingTickInterval(id.equals("herobrine")?1:2).build()); // o servidor faz Herobrine voar: todo tick chega ao cliente
     }
     private static Item item(String id,Item item){return Registry.register(Registries.ITEM,Identifier.of("aetheria",id),item);}
     public static void init(){

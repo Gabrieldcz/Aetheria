@@ -15,11 +15,11 @@ class CampaignTest {
     @AfterEach void restore(){Quests.replaceData(List.of());}
     @Test void sevenChaptersUnlockExactlyTheirSideQuestsAndSurviveCodec() throws Exception {
         var all=catalog();assertEquals(58,all.size());Quests.replaceData(all);
-        // 8 chapters + 18 story side quests + 10 village errands + 6 traveler errands + 5 Underworld chapters + the Thunder Temple + the raid one
-        // + the five elemental trials (elem_01..05), the two Atlantis quests, Valcoroa and the dragon pact; errands are open from the start.
+        // 8 capítulos + 18 missões secundárias da história + 10 tarefas de vila + 6 tarefas de viajante + 5 capítulos do Submundo + o Templo do Trovão + a da invasão
+        // + as cinco provações elementais (elem_01..05), as duas missões de Atlântida, Valcoroa e o pacto do dragão; as tarefas ficam abertas desde o início.
         assertEquals(5,all.stream().filter(q->q.id().startsWith("elem_")).count());assertEquals(2,all.stream().filter(q->q.id().startsWith("atl_")).count());
         assertEquals(1,all.stream().filter(q->q.id().startsWith("val_")).count());assertEquals(1,all.stream().filter(q->q.id().startsWith("drg_")).count());
-        // The 49 quests that existed before keep their ids.
+        // As 49 missões que já existiam mantêm seus ids.
         var ids=new java.util.HashSet<String>();for(var q:all)ids.add(q.id());
         for(String old:List.of("hist_01_despertar","hist_08_herobrine","side_01_pao_vigilia","side_18_medusa","sub_01_brasas","sub_05_cronos","sky_01_trovao","def_01_cerco_noturno","err_pao_quente","err_zumbis_cerca","trv_ametista","trv_esqueletos"))assertTrue(ids.contains(old),old);
         assertEquals(49,all.stream().filter(q->q.id().matches("(hist|side|sub|sky|def|err|trv)_.*")).count());
@@ -34,7 +34,7 @@ class CampaignTest {
             data=data.withActive(chapter.id());
             for(int i=0;i<chapter.objectives().size();i++){assertTrue(QuestRules.stepOpen(chapter,data,i));data=data.withProgress(chapter.id(),i,chapter.objectives().get(i).count());}
             assertEquals(QuestRules.ClaimResult.OK,QuestRules.checkClaim(chapter,data));
-            // Completing objectives alone never opens the next chapter or a new side quest.
+            // Só cumprir objetivos nunca abre o próximo capítulo nem uma nova missão secundária.
             final var complete=data;assertEquals(available[n],all.stream().filter(q->q.id().startsWith("side_")&&QuestRules.state(q,complete)==QuestRules.State.AVAILABLE).count());
             data=data.withClaimed(chapter.id()).withoutActive(chapter.id()).withMaterialDelivered(chapter.id());
             var encoded=PlayerQuestData.CODEC.encodeStart(JsonOps.INSTANCE,data).getOrThrow();data=PlayerQuestData.CODEC.parse(JsonOps.INSTANCE,encoded).getOrThrow();assertTrue(data.isClaimed(chapter.id()));

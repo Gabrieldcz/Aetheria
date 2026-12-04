@@ -14,8 +14,8 @@ import java.util.ArrayList;
 import java.util.LinkedHashSet;
 
 /**
- * The second inventory: the player's figure, the mask slot, the backpack slot (top right) and ten ring slots on a velvet jeweller's tray, the bag
- * below, and beside it the powers worn right now (each ring kind once, the mask, a full gem-armour set).
+ * O segundo inventário: a figura do jogador, o slot da máscara, o slot da mochila (canto superior direito) e dez slots de anel numa bandeja de veludo de joalheiro, a bolsa
+ * embaixo e, ao lado, os poderes em uso agora (cada tipo de anel uma vez, a máscara, um conjunto completo de armadura de gema).
  */
 public final class AccessoryScreen extends HandledScreen<AccessoryScreenHandler> {
     private static final int PANEL=0xFFC6C6C6,LIGHT=0xFFFFFFFF,SHADE=0xFF555555,EDGE=0xFF000000;
@@ -26,20 +26,20 @@ public final class AccessoryScreen extends HandledScreen<AccessoryScreenHandler>
     public AccessoryScreen(AccessoryScreenHandler handler,PlayerInventory inv,Text title){
         super(handler,inv,title);backgroundWidth=PANEL_W+4+POWERS_W;backgroundHeight=190;playerInventoryTitleY=AccessoryScreenHandler.INV_Y-11;titleY=6;
     }
-    /** The screen's bounds take in the powers list too, so recipe viewers (EMI) keep their item grid off it. */
+    /** Os limites da tela incluem também a lista de poderes, para que visualizadores de receitas (EMI) mantenham a grade de itens fora dela. */
     private static final int PANEL_W=176;
     @Override public void render(DrawContext c,int mx,int my,float delta){
         mouseX=mx;mouseY=my;super.render(c,mx,my,delta);drawMouseoverTooltip(c,mx,my);
-        // The empty back slot says what it is for (rings and the mask have their ghosts and the tray's label).
+        // O slot das costas vazio diz para que serve (os anéis e a máscara têm seus fantasmas e o rótulo da bandeja).
         if(focusedSlot!=null&&!focusedSlot.hasStack()&&focusedSlot.inventory!=client.player.getInventory()&&focusedSlot.getIndex()==Accessories.BACK&&handler.getCursorStack().isEmpty())
             c.drawTooltip(textRenderer,Text.translatable("screen.aetheria.accessories.back"),mx,my);
     }
     @Override protected void drawBackground(DrawContext c,float delta,int mx,int my){
         panel(c,x,y,PANEL_W,backgroundHeight);
-        // The figure, in a dark window.
+        // A figura, numa janela escura.
         inset(c,x+7,y+17,46,82,0xFF1E1A22);
         InventoryScreen.drawEntity(c,x+8,y+18,x+52,y+98,33,.0625F,mouseX,mouseY,client.player);
-        // Velvet tray with a gilt rim under the jewellery.
+        // Bandeja de veludo com borda dourada sob as joias.
         int tx=x+AccessoryScreenHandler.RING_X-6,ty=y+AccessoryScreenHandler.MASK_Y-6,tw=5*18+11,th=AccessoryScreenHandler.RING_Y+38+6-AccessoryScreenHandler.MASK_Y+6;
         c.fill(tx-1,ty-1,tx+tw+1,ty+th+1,GOLD_DARK);c.fill(tx,ty,tx+tw,ty+th,GOLD);c.fill(tx+1,ty+1,tx+tw-1,ty+th-1,VELVET);
         for(int i=0;i<tw-4;i+=2)c.fill(tx+2+i,ty+2,tx+3+i,ty+3,VELVET_LIGHT);
@@ -47,7 +47,7 @@ public final class AccessoryScreen extends HandledScreen<AccessoryScreenHandler>
         for(var s:handler.slots){
             if(s.inventory==client.player.getInventory()){slot(c,x+s.x-1,y+s.y-1);continue;}
             jewelSlot(c,x+s.x-1,y+s.y-1);
-            if(!s.hasStack()){ // a faint ghost of what goes there
+            if(!s.hasStack()){ // um fantasma fraco do que vai ali
                 var ghost=s.getIndex()==Accessories.BACK?new ItemStack(com.aetheria.backpack.Backpacks.item(com.aetheria.backpack.BackpackTier.LEATHER))
                     :new ItemStack(Accessories.ITEMS.get(s.getIndex()==Accessories.MASK?"mask_owl":"ring_fortune"));
                 c.drawItem(ghost,x+s.x,y+s.y);
@@ -59,7 +59,7 @@ public final class AccessoryScreen extends HandledScreen<AccessoryScreenHandler>
     @Override protected void drawForeground(DrawContext c,int mx,int my){
         c.drawText(textRenderer,title,titleX,titleY,0x404040,false);
         c.drawText(textRenderer,playerInventoryTitle,playerInventoryTitleX,playerInventoryTitleY,0x404040,false);
-        // Mask slot on the left of the tray with its name beside it; the rings' label at the right end of the row.
+        // Slot da máscara à esquerda da bandeja, com o nome ao lado; o rótulo dos anéis na ponta direita da fileira.
         c.drawText(textRenderer,Text.translatable("screen.aetheria.accessories.mask"),AccessoryScreenHandler.MASK_X+21,AccessoryScreenHandler.MASK_Y+5,0xF0D9A0,false);
     }
     private void powers(DrawContext c,int px,int py){
@@ -79,7 +79,7 @@ public final class AccessoryScreen extends HandledScreen<AccessoryScreenHandler>
         if(lines.isEmpty()){c.drawTextWrapped(textRenderer,Text.translatable("screen.aetheria.accessories.none"),px+6,ly,w-12,0x7A6A50);return;}
         for(var l:lines){for(var part:textRenderer.wrapLines(l.text(),w-12)){c.drawText(textRenderer,part,px+6,ly,l.color(),false);ly+=9;}ly+=1;}
     }
-    // Vanilla-like bevelled panel and slots, drawn instead of a texture.
+    // Painel e slots chanfrados no estilo vanilla, desenhados no lugar de uma textura.
     static void panel(DrawContext c,int x,int y,int w,int h){
         c.fill(x+1,y,x+w-1,y+h,EDGE);c.fill(x,y+1,x+w,y+h-1,EDGE);
         c.fill(x+1,y+1,x+w-1,y+h-1,PANEL);c.fill(x+1,y+1,x+w-3,y+3,LIGHT);c.fill(x+1,y+1,x+3,y+h-3,LIGHT);

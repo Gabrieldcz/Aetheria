@@ -6,9 +6,9 @@ import net.minecraft.util.Identifier;
 import java.io.*;
 import java.util.*;
 
-/** Authored Tabula poses, interpolated by matching bone names and shortest angular paths. */
+/** Poses modeladas no Tabula, interpoladas casando nomes de ossos e pelos caminhos angulares mais curtos. */
 public final class SeaAnimations {
-    /** Per clip, per frame, per bone: {pitch, yaw, roll, pivotX, pivotY, pivotZ}. */
+    /** Por clipe, por frame, por osso: {pitch, yaw, roll, pivotX, pivotY, pivotZ}. */
     private static Map<String,List<Map<String,float[]>>> poses;
     public static void invalidate(){poses=null;}
     public static void apply(String bone,ModelPart p,String clip,float seconds){

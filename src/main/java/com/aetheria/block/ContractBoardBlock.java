@@ -24,9 +24,9 @@ import net.minecraft.util.math.Direction;
 import net.minecraft.world.World;
 
 /**
- * Physical Contract Board placed in every city plaza.
- * Right-clicking opens the guild contract screen (or Crown contracts in Valcoroa)
- * and shows the player's current gratitude/reputation in that city.
+ * Quadro de Contratos físico colocado na praça de toda cidade.
+ * Clicar com o botão direito abre a tela de contratos da guilda (ou contratos da Coroa em Valcoroa)
+ * e mostra a gratidão/reputação atual do jogador naquela cidade.
  */
 public final class ContractBoardBlock extends HorizontalFacingBlock {
     public static final MapCodec<ContractBoardBlock> CODEC = createCodec(ContractBoardBlock::new);

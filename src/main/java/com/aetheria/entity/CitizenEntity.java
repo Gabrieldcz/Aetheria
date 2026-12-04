@@ -32,38 +32,38 @@ import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.World;
 
 /**
- * City folk (city/CityStreetLife keeps each city peopled and tells them where to go). Guards keep a watch - a gate, the
- * inner or outer rounds, the plaza, or rest at the inn - and change it at dawn and dusk; they fight together (archers
- * hold back, swordsmen come round the flanks, the wounded fall back to heal), defend the people and the player, and
- * turn on a player who keeps striking the townsfolk until a fine is paid or time forgives. Townsfolk and merchants live
- * by the day (city/CitizenSchedule): work, lunch, the plaza, the temple, home behind a shut door at night; they flee
- * monsters toward the guards, greet the player, chat with each other and cry their wares. Players cannot hurt them.
- * The thinking runs in mobTick, so util/AiActivation lets it doze when nobody is looking; every check is staggered.
+ * Moradores da cidade (city/CityStreetLife mantém cada cidade povoada e diz a eles para onde ir). Guardas fazem a vigia - um portão, as
+ * rondas internas ou externas, a praça, ou descanso na estalagem - e trocam de turno ao amanhecer e ao anoitecer; lutam juntos (arqueiros
+ * ficam atrás, espadachins contornam pelos flancos, os feridos recuam para se curar), defendem o povo e o jogador, e
+ * se voltam contra um jogador que insiste em golpear os moradores até uma multa ser paga ou o tempo perdoar. Moradores e mercadores vivem
+ * conforme o dia (city/CitizenSchedule): trabalho, almoço, a praça, o templo, em casa atrás de uma porta fechada à noite; fogem
+ * de monstros em direção aos guardas, cumprimentam o jogador, conversam entre si e anunciam suas mercadorias. Jogadores não podem feri-los.
+ * O raciocínio roda em mobTick, então util/AiActivation o deixa cochilar quando ninguém está olhando; toda checagem é escalonada.
  */
 public final class CitizenEntity extends PathAwareEntity {
     public static final String[] KINDS={"guard","merchant","townsfolk_a","townsfolk_b","townsfolk_c","townsfolk_d"};
     private static final TrackedData<Integer> KIND=DataTracker.registerData(CitizenEntity.class,TrackedDataHandlerRegistry.INTEGER);
-    /** Index into CitizenLooks: skin, accessories, voice and what they carry; -1 until chosen. */
+    /** Índice em CitizenLooks: pele, acessórios, voz e o que carregam; -1 até ser escolhido. */
     private static final TrackedData<Integer> VARIANT=DataTracker.registerData(CitizenEntity.class,TrackedDataHandlerRegistry.INTEGER);
     private String city="";private BlockPos home,door;
-    /** The shop this keeper minds (city/Shops), or null: keepers stay behind their counter and trade at a word. */
+    /** A loja de que este lojista cuida (city/Shops), ou null: lojistas ficam atrás do balcão e negociam com uma palavra. */
     private String shop;private int leg,wait,talkTicks,slot=-1;
-    // The moment, not saved: where they are headed, how the walk goes, who they talk to, whom they flee or fight.
+    // O momento, não salvo: para onde estão indo, como vai a caminhada, com quem conversam, de quem fogem ou contra quem lutam.
     private BlockPos dest;private double lastX,lastZ;private int stuck,tries,chatTicks,chatWith=-1,fleeTicks,retreatTicks;
     private String reply;private boolean replyLoud;private java.util.UUID greeted;
     private long greetedAt=-99999,shoutAt,cryAt,homeSearchAt;private CitizenSchedule.Persona persona;
-    /** A sentinel's tower (city/CityDefense): where they stand at rest, which tower, its centre on the platform and its radius. */
+    /** A torre de uma sentinela (city/CityDefense): onde fica em repouso, qual torre, seu centro na plataforma e seu raio. */
     private BlockPos post,towerCentre;private int tower=-1,towerRad=2;private SentinelWatch watch;
-    // Getting along: a moment's wait for someone coming the other way, the next small talk, where a leg was last given
-    // up (twice from one spot means the body is wedged), a run to an alarmed gate, and a foe left to someone who can reach it.
+    // Convivência: uma breve espera por alguém vindo no sentido contrário, a próxima conversa fiada, onde um trecho foi abandonado
+    // pela última vez (duas vezes no mesmo ponto significa que o corpo está entalado), uma corrida até um portão em alarme, e um inimigo deixado para quem consegue alcançá-lo.
     private int yieldTicks,chatUpIn=-1,wedged;private double wedgeX,wedgeZ;private boolean hurry;
-    /** Unreachable foes temporarily skipped by this guard (foe UUID -> overworld expiry tick), supporting multiple simultaneous shuns. */
+    /** Inimigos inalcançáveis ignorados temporariamente por este guarda (UUID do inimigo -> tick de expiração no overworld), permitindo vários ao mesmo tempo. */
     private final java.util.Map<java.util.UUID,Long> shunned=new java.util.HashMap<>();
 
     public CitizenEntity(EntityType<? extends PathAwareEntity> type,World world){super(type,world);setPersistent();
-        // Through doorways: home at night, and a monster that slipped into a house is still inside the walls.
+        // Através de portas: em casa à noite, e um monstro que entrou escondido numa casa continua dentro das muralhas.
         if(getNavigation() instanceof net.minecraft.entity.ai.pathing.MobNavigation nav){nav.setCanPathThroughDoors(true);nav.setCanEnterOpenDoors(true);}
-        // Round the fountains and along the quays, not through them.
+        // Contornando as fontes e ao longo dos cais, não por dentro deles.
         setPathfindingPenalty(PathNodeType.WATER,16);setPathfindingPenalty(PathNodeType.WATER_BORDER,4);}
     public static DefaultAttributeContainer.Builder createAttributes(){
         return MobEntity.createMobAttributes().add(EntityAttributes.GENERIC_MAX_HEALTH,40).add(EntityAttributes.GENERIC_MOVEMENT_SPEED,.5)
@@ -73,12 +73,12 @@ public final class CitizenEntity extends PathAwareEntity {
     @Override protected void initGoals(){
         goalSelector.add(0,new SwimGoal(this));
         goalSelector.add(1,new CitizenGoals.GuardCombat(this));
-        // Everyone opens doors now (they go home at night) and shuts them behind - behind the last one through, so the
-        // door is not slammed on whoever follows (CitizenGoals.Doorway).
+        // Todos abrem portas agora (vão para casa à noite) e as fecham atrás de si - atrás do último que passou, para que a
+        // porta não seja batida na cara de quem vem atrás (CitizenGoals.Doorway).
         goalSelector.add(2,new CitizenGoals.Doorway(this));
         goalSelector.add(5,new LookAtEntityGoal(this,PlayerEntity.class,8){@Override public boolean canStart(){return chatTicks<=0&&super.canStart();}});
         goalSelector.add(6,new LookAroundGoal(this){@Override public boolean canStart(){return chatTicks<=0&&super.canStart();}});
-        // Struck by a monster, a guard answers; the rest of the targeting is CityStreetLife.pickTarget (mobTick).
+        // Atingido por um monstro, um guarda responde; o resto da escolha de alvo é CityStreetLife.pickTarget (mobTick).
         targetSelector.add(1,new RevengeGoal(this){@Override public boolean canStart(){return guard()&&!(getAttacker() instanceof PlayerEntity)&&!(getAttacker() instanceof CitizenEntity)&&super.canStart();}});
     }
 
@@ -87,25 +87,25 @@ public final class CitizenEntity extends PathAwareEntity {
     public boolean guard(){return kind()==0;}
     public boolean merchant(){return kind()==1;}
     public String city(){return city;}
-    /** A guard's place in the watch roster (CitizenSchedule.guard); older guards take one from their UUID. */
+    /** O lugar de um guarda na escala da vigia (CitizenSchedule.guard); guardas antigos tiram um do seu UUID. */
     public int slot(){return slot>=0?slot:Math.floorMod(getUuid().hashCode(),8);}
     public void setSlot(int slot){this.slot=slot;var v=looks();
         equipStack(EquipmentSlot.MAINHAND,archer()?new ItemStack(Items.BOW):v.main()!=null?new ItemStack(net.minecraft.registry.Registries.ITEM.get(net.minecraft.util.Identifier.of(v.main()))):ItemStack.EMPTY);}
-    /** Three guards in eight carry a bow and fight from a distance; so does every sentinel on a tower. */
+    /** Três guardas em cada oito carregam arco e lutam à distância; assim como toda sentinela numa torre. */
     public boolean archer(){int s=Math.floorMod(slot(),8);return guard()&&(post!=null||s==3||s==5||s==7);}
-    /** An archer posted on a watch tower's platform (city/CityDefense): stays up there and shoots what comes near the walls. */
+    /** Um arqueiro posicionado na plataforma de uma torre de vigia (city/CityDefense): fica lá em cima e atira no que chega perto das muralhas. */
     public boolean sentinel(){return post!=null&&guard();}
     public BlockPos post(){return post;}
     public int towerIndex(){return tower;}
     public BlockPos towerCentre(){return towerCentre;}
     public int towerRadius(){return towerRad;}
-    /** Posts this guard on a tower: no knockback (nobody is pushed off the walk), the tower title, a bow. */
+    /** Posiciona este guarda numa torre: sem repulsão (ninguém é empurrado do adarve), o título da torre, um arco. */
     public void station(BlockPos post,int tower,BlockPos centre,int rad){
         this.post=post.toImmutable();this.tower=tower;this.towerCentre=centre.toImmutable();this.towerRad=rad;addCommandTag(com.aetheria.city.CityDefense.SENTINEL_TAG);
         var kb=getAttributeInstance(EntityAttributes.GENERIC_KNOCKBACK_RESISTANCE);if(kb!=null)kb.setBaseValue(1);
         equipStack(EquipmentSlot.MAINHAND,new ItemStack(Items.BOW));name();
     }
-    /** The tower is gone: down to the ordinary watch. */
+    /** A torre se foi: de volta à vigia comum. */
     public void relieve(){post=null;towerCentre=null;tower=-1;watch=null;removeCommandTag(com.aetheria.city.CityDefense.SENTINEL_TAG);name();}
     private void name(){
         var v=looks();var keeper=shop==null?null:com.aetheria.city.Shops.Kind.of(shop);
@@ -121,28 +121,28 @@ public final class CitizenEntity extends PathAwareEntity {
     public boolean talking(){return talkTicks>0;}
     public boolean retreating(){return retreatTicks>0;}
     /**
-     * Business that does not wait for someone to be looking (util/AiActivation never lets it doze): running from a
-     * monster, falling back wounded, running to a gate whose bell rings, a shield raised or a bow drawn, a talk under way.
+     * Tarefas que não esperam alguém estar olhando (util/AiActivation nunca as deixa cochilar): fugir de um
+     * monstro, recuar ferido, correr até um portão cujo sino toca, um escudo erguido ou um arco puxado, uma conversa em andamento.
      */
     public boolean urgent(){return fleeTicks>0||retreatTicks>0||hurry||chatTicks>0||talkTicks>0||isUsingItem();}
-    /** A foe this guard could not get at (CitizenGoals.GuardCombat): left to the others for a while, unless it strikes the guard. */
+    /** Um inimigo que este guarda não conseguiu alcançar (CitizenGoals.GuardCombat): deixado para os outros por um tempo, a menos que golpeie o guarda. */
     void shun(LivingEntity foe,int ticks){
         long now=getWorld().getTime();
         if(shunned.size()>=16)shunned.entrySet().removeIf(e->now>=e.getValue());
         shunned.put(foe.getUuid(),now+ticks);
     }
     /**
-     * The tracked variant; until it arrives (or if a save points past the table) a stand-in of the same role, chosen
-     * from the UUID - never null, so the renderer always has a real skin for the player model.
+     * A variante registrada; até ela chegar (ou se um save apontar além da tabela) um substituto do mesmo papel, escolhido
+     * pelo UUID - nunca null, para que o renderer sempre tenha uma pele real para o modelo de jogador.
      */
     public CitizenLooks.Variant looks(){var v=CitizenLooks.get(dataTracker.get(VARIANT));return v!=null?v:CitizenLooks.pick(role(),city,getUuid().getLeastSignificantBits()^getUuid().getMostSignificantBits());}
-    /** True when the tracked look is missing or belongs to another role (a table regenerated under an old save). */
+    /** True quando a aparência registrada falta ou pertence a outro papel (uma tabela regenerada sob um save antigo). */
     private boolean undressed(){var v=CitizenLooks.get(dataTracker.get(VARIANT));if(v==null||!v.role().equals(role()))return true;
-        // A guard of another city's colours, unless this city has none of its own (the capital borrows them).
+        // Um guarda com as cores de outra cidade, a menos que esta cidade não tenha as próprias (a capital as empresta).
         return v.city()!=null&&!v.city().equals(city)&&CitizenLooks.all().stream().anyMatch(o->o.role().equals(v.role())&&city.equals(o.city()));}
     public boolean female(){var v=looks();return v!=null&&v.female();}
     private String role(){return guard()?"guard":merchant()?"merchant":"townsfolk";}
-    /** Chooses this citizen's look (once) and dresses them: no borrowed armour, the city's arms on a guard's shield. */
+    /** Escolhe a aparência deste cidadão (uma vez) e o veste: nada de armadura emprestada, o brasão da cidade no escudo de um guarda. */
     private void dress(){
         var v=CitizenLooks.pick(role(),city,getUuid().getLeastSignificantBits()^getUuid().getMostSignificantBits());
         dataTracker.set(VARIANT,v.index());
@@ -162,9 +162,9 @@ public final class CitizenEntity extends PathAwareEntity {
         shield.set(net.minecraft.component.DataComponentTypes.BANNER_PATTERNS,layers.build());
         return shield;
     }
-    /** Into a fight: the night lantern goes away and the shield comes back. */
+    /** Entrando numa luta: a lanterna noturna sai e o escudo volta. */
     void armUp(){if(getOffHandStack().isOf(Items.LANTERN)&&"shield".equals(looks().off()))equipStack(EquipmentSlot.OFFHAND,shield());}
-    /** On the night rounds a guard carries a lantern; by day, at rest and in a fight, the shield. */
+    /** Nas rondas noturnas um guarda carrega uma lanterna; de dia, em repouso e em combate, o escudo. */
     private void gear(ServerWorld w){
         if(!"shield".equals(looks().off()))return;
         var d=CityStreetLife.duty(w,this);
@@ -174,10 +174,10 @@ public final class CitizenEntity extends PathAwareEntity {
     }
     public BlockPos home(){return home;}
     public String shop(){return shop;}
-    /** The front door of the house this citizen sleeps in (CityStreetLife.homeSpot finds it), or null. */
+    /** A porta da frente da casa em que este cidadão dorme (CityStreetLife.homeSpot a encontra), ou null. */
     public BlockPos homeDoor(){return door;}
     public void setHomeDoor(BlockPos door){this.door=door;}
-    /** When the next search for a home may run: a city without houses is not scanned every leg. */
+    /** Quando a próxima busca por uma casa pode rodar: uma cidade sem casas não é varrida a cada trecho. */
     public long homeSearchAt(){return homeSearchAt;}
     public void searchHomeLater(long at){homeSearchAt=at;}
     public void keepShop(String shop){this.shop=shop;addCommandTag("aetheria_shop_"+shop);dress();}
@@ -188,18 +188,18 @@ public final class CitizenEntity extends PathAwareEntity {
 
     @Override public boolean isInvulnerableTo(DamageSource s){
         if(s.isOf(net.minecraft.entity.damage.DamageTypes.GENERIC_KILL)||s.isOf(net.minecraft.entity.damage.DamageTypes.OUT_OF_WORLD))return false;
-        if(s.getAttacker() instanceof CitizenEntity)return true; // a stray arrow from the watch
-        // Guards can be wounded by monsters (and heal between fights); nobody else can be hurt.
+        if(s.getAttacker() instanceof CitizenEntity)return true; // uma flecha perdida da vigia
+        // Guardas podem ser feridos por monstros (e se curam entre lutas); ninguém mais pode ser ferido.
         return !guard()||s.getAttacker() instanceof PlayerEntity||super.isInvulnerableTo(s);
     }
-    /** A blow from a player hurts nobody, but the town remembers it (CityStreetLife.crime: warnings, then the guards). */
+    /** O golpe de um jogador não fere ninguém, mas a cidade se lembra dele (CityStreetLife.crime: avisos, depois os guardas). */
     @Override public boolean damage(DamageSource s,float amount){
         if(s.getAttacker() instanceof LivingEntity attacker)shunned.remove(attacker.getUuid());
         if(getWorld() instanceof ServerWorld&&isAlive()&&s.getAttacker() instanceof ServerPlayerEntity p&&!p.isSpectator())CityStreetLife.crime(p,this);
         return super.damage(s,amount);
     }
     @Override public boolean canImmediatelyDespawn(double d){return false;}
-    // Their own voices (tools/generate_creature_voices.py): a guard's, a man's or a woman's; a soft murmur now and then.
+    // As vozes próprias deles (tools/generate_creature_voices.py): a de um guarda, de um homem ou de uma mulher; um murmúrio suave de vez em quando.
     private String voice(){return guard()?"guard":female()?"citizen_woman":"citizen_man";}
     @Override protected net.minecraft.sound.SoundEvent getAmbientSound(){return talkTicks>0||chatTicks>0||random.nextInt(3)>0||asleep()?null:com.aetheria.registry.ModSounds.creature(voice(),"ambient");}
     @Override protected net.minecraft.sound.SoundEvent getHurtSound(DamageSource s){return com.aetheria.registry.ModSounds.creature(voice(),"hurt");}
@@ -207,9 +207,9 @@ public final class CitizenEntity extends PathAwareEntity {
     @Override public int getMinAmbientSoundDelay(){return 600;}
     @Override protected float getSoundVolume(){return .55F;}
     @Override public float getSoundPitch(){return super.getSoundPitch()*(.92F+Math.floorMod(getUuid().hashCode(),17)/100F);}
-    /** A line said aloud: the voice that goes with the words on screen. */
+    /** Uma fala dita em voz alta: a voz que acompanha as palavras na tela. */
     public void speak(float volume){var s=com.aetheria.registry.ModSounds.creature(voice(),"ambient");if(s!=null)playSound(s,volume,getSoundPitch());}
-    /** In bed for the night: at home, behind the door, at an hour for sleep. */
+    /** Na cama durante a noite: em casa, atrás da porta, numa hora de dormir. */
     private boolean asleep(){
         if(guard()||door==null||!(getWorld() instanceof ServerWorld w))return false;
         var a=CityStreetLife.activity(w,this);return (a==Activity.SLEEP||a==Activity.HOME)&&door.getSquaredDistance(getPos())<9;
@@ -218,7 +218,7 @@ public final class CitizenEntity extends PathAwareEntity {
     @Override public ActionResult interactMob(PlayerEntity player,Hand hand){
         if(hand!=Hand.MAIN_HAND)return ActionResult.PASS;
         if(player instanceof ServerPlayerEntity p){
-            // A wanted player gets nothing from the people; a guard listens (Shift+right-click empty-handed pays bail immediately).
+            // Um jogador procurado não recebe nada do povo; um guarda escuta (Shift+clique direito de mãos vazias paga a fiança na hora).
             if(!guard()&&CityStreetLife.wanted(p,city)){p.sendMessage(Text.translatable("message.aetheria.city.flee",Text.literal(CityStreetLife.name(getUuid(),kind(),female())).formatted(net.minecraft.util.Formatting.YELLOW)),true);speak(.7F);fleeFrom(p);return ActionResult.SUCCESS;}
             if(guard()&&CityStreetLife.wanted(p,city)){
                 if(p.isSneaking()&&p.getMainHandStack().isEmpty()){CityStreetLife.surrenderBail(p,this);return ActionResult.SUCCESS;}
@@ -236,10 +236,10 @@ public final class CitizenEntity extends PathAwareEntity {
     @Override public void tick(){
         super.tick();
         if(!(getWorld() instanceof ServerWorld w))return;
-        // Citizens from before the new looks get theirs on their first tick; guards made archers get their bows.
+        // Cidadãos de antes das novas aparências recebem a sua no primeiro tick; guardas que viraram arqueiros recebem seus arcos.
         if(age%20==1){if(undressed())dress();else if(archer()&&!getMainHandStack().isOf(Items.BOW))equipStack(EquipmentSlot.MAINHAND,new ItemStack(Items.BOW));}
         if(talkTicks>0){talkTicks--;getNavigation().stop();var l=w.getClosestPlayer(this,6);if(l!=null)getLookControl().lookAt(l,30,30);}
-        // Guards mend between fights, faster when they have fallen back to do it.
+        // Guardas se recuperam entre lutas, mais rápido quando recuaram para isso.
         if(guard()&&age%20==0&&getHealth()<getMaxHealth()&&(getTarget()==null||retreatTicks>0))heal(retreatTicks>0?2:1);
     }
 
@@ -251,8 +251,8 @@ public final class CitizenEntity extends PathAwareEntity {
         if(sentinel()){if(watch==null)watch=new SentinelWatch(this);watch.tick(w,phase);return;}
         if(guard()){if(guardThink(w,phase))return;}
         else if(fleeTicks>0||phase%10==0){if(fleeTicks>0)fleeTicks--;if(phase%10==0&&watchOut(w))return;if(fleeTicks>0)return;}
-        // Every phase test here is on a multiple of four (or halves cleanly, like the tens): a dozing citizen only thinks
-        // when phase%4==0 (util/AiActivation), and a test such as phase%100==50 would then never come true.
+        // Todo teste de fase aqui é num múltiplo de quatro (ou se divide bem, como as dezenas): um cidadão cochilando só pensa
+        // quando phase%4==0 (util/AiActivation), e um teste como phase%100==50 então nunca seria verdadeiro.
         if(phase%20==0)unstick(w);
         if(phase%20==0&&greet(w))return;
         if(phase%100==0&&(merchant()||shop!=null))cry(w);
@@ -261,9 +261,9 @@ public final class CitizenEntity extends PathAwareEntity {
         walk(w);
     }
 
-    // ---------------------------------------------------------------- the guard's watch
+    // ---------------------------------------------------------------- a vigia do guarda
 
-    /** True while fighting or falling back (nothing else to do this tick). */
+    /** True enquanto luta ou recua (nada mais a fazer neste tick). */
     private boolean guardThink(ServerWorld w,int phase){
         var t=getTarget();
         if(t!=null&&!CitizenGoals.valid(this,t)){setTarget(null);t=null;}
@@ -272,11 +272,11 @@ public final class CitizenEntity extends PathAwareEntity {
             else{if(phase%40==0||getNavigation().isIdle())fallBack(w);return true;}
         }
         if(phase%10==0){
-            // Any foes this guard could not reach recently are skipped so reachable threats are never masked behind them.
+            // Inimigos que este guarda não conseguiu alcançar recentemente são ignorados para que ameaças alcançáveis nunca fiquem escondidas atrás deles.
             long now=w.getTime();
             if(!shunned.isEmpty())shunned.entrySet().removeIf(e->now>=e.getValue());
             var best=CityStreetLife.pickTarget(w,this,shunned.keySet());
-            // A new foe, or one that is attacking someone while the current one is not.
+            // Um inimigo novo, ou um que está atacando alguém enquanto o atual não está.
             if(best!=null&&best!=t&&(t==null||CityStreetLife.attacking(best)&&!CityStreetLife.attacking(t))){
                 setTarget(best);dest=null;
                 if(t==null&&!(best instanceof PlayerEntity))CityStreetLife.rally(w,this,best,2);
@@ -287,7 +287,7 @@ public final class CitizenEntity extends PathAwareEntity {
         if(phase%20==0)holdGate(w);
         return false;
     }
-    /** Badly hurt: drink, shout for cover, and fall back on the nearest comrade (CitizenGoals.GuardCombat calls it). */
+    /** Muito ferido: bebe, grita por cobertura e recua para o companheiro mais próximo (CitizenGoals.GuardCombat o chama). */
     void retreat(LivingEntity from){
         if(!(getWorld() instanceof ServerWorld w)||retreatTicks>0)return;
         retreatTicks=400;setTarget(null);clearActiveItem();heal(6);
@@ -299,7 +299,7 @@ public final class CitizenEntity extends PathAwareEntity {
         var g=CityStreetLife.nearestGuard(w,this,32);var to=g!=null?g.getBlockPos():CityStreetLife.plaza(w,this);
         if(to!=null)getNavigation().startMovingTo(to.getX()+.5,to.getY(),to.getZ()+.5,.8);
     }
-    /** A gate guard with monsters outside: hold the gateway behind the shield, facing them, rather than run out. */
+    /** Um guarda de portão com monstros do lado de fora: segura a passagem atrás do escudo, de frente para eles, em vez de sair correndo. */
     private void holdGate(ServerWorld w){
         if(CityStreetLife.duty(w,this)!=Duty.GATE||!getNavigation().isIdle())return;
         var m=CityStreetLife.nearThreat(w,this,12);
@@ -307,9 +307,9 @@ public final class CitizenEntity extends PathAwareEntity {
         else if(isUsingItem())clearActiveItem();
     }
 
-    // ---------------------------------------------------------------- the people's day
+    // ---------------------------------------------------------------- o dia do povo
 
-    /** Monsters (or a wanted player) close by: run - to a guard, indoors, or just away. True when fleeing. */
+    /** Monstros (ou um jogador procurado) por perto: corre - até um guarda, para dentro de casa, ou só para longe. True quando está fugindo. */
     private boolean watchOut(ServerWorld w){
         LivingEntity from=CityStreetLife.nearThreat(w,this,9);boolean monster=from!=null;
         if(from==null){var p=w.getClosestPlayer(this,6);if(p!=null&&!p.isSpectator()&&CityStreetLife.wanted(p,city))from=p;}
@@ -325,12 +325,12 @@ public final class CitizenEntity extends PathAwareEntity {
         }
         if(to==null){var in=CityStreetLife.homeSpot(w,this,true);
             if(in!=null&&in.getSquaredDistance(getPos())<28*28&&in.getSquaredDistance(from.getPos())>squaredDistanceTo(from))to=in;}
-        // Just away, but onto ground that is there: not off a quay, a wall-walk or into the moat.
+        // Só para longe, mas para um chão que existe: não para fora de um cais, de um adarve ou para dentro do fosso.
         for(int i=0;i<3&&to==null;i++){var v=net.minecraft.entity.ai.NoPenaltyTargeting.findFrom(this,12,5,from.getPos());
             if(v!=null&&com.aetheria.util.MobSense.footing(w,v.x,v.y,v.z,2,true)!=null)to=BlockPos.ofFloored(v);}
         if(to!=null)getNavigation().startMovingTo(to.getX()+.5,to.getY(),to.getZ()+.5,.75);
     }
-    /** A player close by, not greeted lately: stop, turn and say hello (a guard salutes). */
+    /** Um jogador por perto, não cumprimentado há pouco: para, vira e diz olá (um guarda presta continência). */
     private boolean greet(ServerWorld w){
         var p=w.getClosestPlayer(this,5);
         if(p==null||p.isSpectator()||asleep()||CityStreetLife.wanted(p,city))return false;
@@ -349,14 +349,14 @@ public final class CitizenEntity extends PathAwareEntity {
         getNavigation().stop();wait=Math.max(wait,30);getLookControl().lookAt(p,30,30);
         return true;
     }
-    /** A merchant at the stall calls out the wares when someone walks by. */
+    /** Um mercador na barraca anuncia as mercadorias quando alguém passa. */
     private void cry(ServerWorld w){
         long now=w.getTime();if(now<cryAt||CityStreetLife.activity(w,this)!=Activity.WORK)return;
         if(home!=null&&home.getSquaredDistance(getPos())>36||w.getClosestPlayer(this,12)==null)return;
         cryAt=now+400+random.nextInt(400);
         if(CityStreetLife.say(w,this,CitizenTalk.merchantCall(city,now+getId()),12,false))swingHand(Hand.MAIN_HAND);
     }
-    /** Two idle townsfolk side by side strike up a little talk (only where someone could overhear it). */
+    /** Dois moradores ociosos lado a lado puxam uma conversinha (só onde alguém poderia ouvir). */
     private void chatUp(ServerWorld w){
         if(random.nextInt(3)>0||!getNavigation().isIdle()||fleeTicks>0)return;
         var a=CityStreetLife.activity(w,this);
@@ -372,28 +372,28 @@ public final class CitizenEntity extends PathAwareEntity {
         if(!(o instanceof CitizenEntity c)||!c.isAlive()||c.chatTicks<=0&&chatTicks>10){chatTicks=0;reply=null;return;}
         getLookControl().lookAt(o,30,30);
         if(reply!=null&&chatTicks<=65){if(replyLoud)CityStreetLife.say(w,this,reply,10,true);speak(.5F);reply=null;}
-        if(chatTicks%25==0&&random.nextInt(3)==0)swingHand(Hand.MAIN_HAND); // talking with the hands
+        if(chatTicks%25==0&&random.nextInt(3)==0)swingHand(Hand.MAIN_HAND); // conversando com as mãos
         if(chatTicks<=0)wait=20+random.nextInt(40);
     }
 
-    // ---------------------------------------------------------------- walking
+    // ---------------------------------------------------------------- caminhada
 
     private void walk(ServerWorld w){
         if(!getNavigation().isIdle())return;
         boolean alarm=guard()&&CityStreetLife.alarmed(w,this);hurry=alarm;
-        // Letting someone by in a narrow way (readWay): a moment's pause, then on.
+        // Deixando alguém passar num caminho estreito (readWay): uma breve pausa, depois segue.
         if(yieldTicks>0){yieldTicks--;return;}
-        // A path that fell short (too far to plan in one go, a door in the way): carry on before pausing.
+        // Um caminho que ficou curto (longe demais para planejar de uma vez, uma porta no caminho): continua antes de pausar.
         if(dest!=null&&tries<4&&dest.getSquaredDistance(getPos())>9){tries++;go(w,dest,speed(w,alarm));return;}
         if(wait>0&&!alarm){wait--;settle(w);return;}
         var next=CityStreetLife.next(w,this,leg++);
         if(next==null)return;
-        // Indoors by their own door (the night, a bell): those who share a house each take a corner of the room, not
-        // the one cell behind the door, where they used to heap up and hold the doorway.
+        // Dentro de casa pela própria porta (a noite, um sino): quem divide uma casa pega cada um um canto do cômodo, não
+        // a única célula atrás da porta, onde antes se amontoavam e bloqueavam a passagem.
         if(!guard()&&door!=null&&next.getSquaredDistance(door)<=9&&w.isChunkLoaded(next)&&!w.isSkyVisible(next))next=restCell(w,next);
         dest=next;tries=0;stuck=0;go(w,next,speed(w,alarm));
         var a=guard()?null:CityStreetLife.activity(w,this);
-        // A pause between legs: a post is held, a round has short stops; townsfolk linger, merchants mind the stall.
+        // Uma pausa entre trechos: um posto é mantido, uma ronda tem paradas curtas; moradores se demoram, mercadores cuidam da barraca.
         wait=guard()?switch(CityStreetLife.duty(w,this)){case GATE->120+random.nextInt(120);case PLAZA->60+random.nextInt(80);case REST->80+random.nextInt(160);default->30+random.nextInt(40);}
             :a==Activity.SLEEP||a==Activity.HOME?200:merchant()&&a==Activity.WORK?60+random.nextInt(120):40+random.nextInt(160);
     }
@@ -402,20 +402,20 @@ public final class CitizenEntity extends PathAwareEntity {
         var a=CityStreetLife.activity(w,this);return a==Activity.ERRAND||a==Activity.HOME&&CitizenSchedule.night(w.getTimeOfDay())?.52:.45;
     }
     private void go(ServerWorld w,BlockPos to,double speed){
-        if(isUsingItem())clearActiveItem(); // the shield comes down to walk
-        // Far off and nobody watching: be there, instead of planning a long path no one will see walked.
+        if(isUsingItem())clearActiveItem(); // o escudo abaixa para andar
+        // Longe e ninguém olhando: estar lá, em vez de planejar um caminho longo que ninguém vai ver percorrido.
         if(to.getSquaredDistance(getPos())>40*40&&w.isChunkLoaded(to)&&unseen(w)){requestTeleport(to.getX()+.5,to.getY(),to.getZ()+.5);return;}
         if(to.getSquaredDistance(getPos())>2.25)getNavigation().startMovingTo(to.getX()+.5,to.getY(),to.getZ()+.5,speed);
     }
-    /** Standing about: make room when crowded, a gate guard faces out, folk in the evening plaza face its middle. */
+    /** Parado por aí: abre espaço quando está cheio, um guarda de portão olha para fora, o povo na praça à noite olha para o meio dela. */
     private void settle(ServerWorld w){
         if((age+getId())%40!=0)return;
-        // Nobody stands about in a doorway: the door would be shut on them and the next one could not pass.
+        // Ninguém fica parado numa porta: a porta seria fechada em cima dele e o próximo não conseguiria passar.
         if(doorAt(w,getBlockPos())&&leaveDoorway(w))return;
         var crowd=w.getEntitiesByClass(CitizenEntity.class,getBoundingBox().expand(.5,0,.5),o->o!=this&&o.chatTicks<=0);
         if(!crowd.isEmpty()){var o=crowd.get(0);double dx=getX()-o.getX(),dz=getZ()-o.getZ(),d=Math.hypot(dx,dz);
             if(d<.05){dx=random.nextGaussian();dz=random.nextGaussian();d=Math.max(.1,Math.hypot(dx,dz));}
-            // Making room, but not by backing into the doorway.
+            // Abrindo espaço, mas não recuando para dentro da porta.
             if(doorAt(w,BlockPos.ofFloored(getX()+dx/d*1.8,getY(),getZ()+dz/d*1.8))){double t=dx;dx=-dz;dz=t;}
             getNavigation().startMovingTo(getX()+dx/d*1.8,getY(),getZ()+dz/d*1.8,.4);return;}
         var c=CityStreetLife.plaza(w,this);if(c==null||random.nextInt(2)==0)return;
@@ -424,12 +424,12 @@ public final class CitizenEntity extends PathAwareEntity {
     }
     private void face(double x,double z){float yaw=(float)(Math.atan2(z-getZ(),x-getX())*180/Math.PI)-90;setYaw(yaw);setBodyYaw(yaw);setHeadYaw(yaw);}
     private static boolean doorAt(ServerWorld w,BlockPos p){return w.getBlockState(p).getBlock() instanceof net.minecraft.block.DoorBlock;}
-    /** A cell to stand in: two blocks of room on a solid floor, not a doorway. */
+    /** Uma célula para ficar de pé: dois blocos de espaço sobre um piso sólido, não uma porta. */
     private static boolean standable(ServerWorld w,BlockPos p){
         return w.isChunkLoaded(p)&&w.getBlockState(p).getCollisionShape(w,p).isEmpty()&&w.getBlockState(p.up()).getCollisionShape(w,p.up()).isEmpty()
             &&!w.getBlockState(p.down()).getCollisionShape(w,p.down()).isEmpty()&&w.getFluidState(p).isEmpty()&&!doorAt(w,p);
     }
-    /** Out of the doorway to the cell beside it that lies toward where this citizen was going (or any free one). */
+    /** Sai da porta para a célula ao lado que fica na direção para onde este cidadão ia (ou qualquer uma livre). */
     private boolean leaveDoorway(ServerWorld w){
         BlockPos here=getBlockPos(),best=null;double bd=Double.MAX_VALUE;
         for(var d:net.minecraft.util.math.Direction.Type.HORIZONTAL){
@@ -439,9 +439,9 @@ public final class CitizenEntity extends PathAwareEntity {
         return best!=null&&getNavigation().startMovingTo(best.getX()+.5,best.getY(),best.getZ()+.5,.45);
     }
     /**
-     * This citizen's own place in the room behind their door: the free floor reached from {@code in} without leaving
-     * the roof (at most three blocks off), sorted the same way for everyone, and one cell of it picked by UUID, the
-     * next free one if somebody already stands there. The cells against the door itself are left as the way in.
+     * O lugar próprio deste cidadão no cômodo atrás da sua porta: o piso livre alcançado a partir de {@code in} sem sair de
+     * baixo do teto (no máximo três blocos de distância), ordenado do mesmo jeito para todos, e uma célula dele escolhida pelo UUID, a
+     * próxima livre se alguém já estiver ali. As células encostadas na própria porta ficam livres como entrada.
      */
     private BlockPos restCell(ServerWorld w,BlockPos in){
         if(!standable(w,in))return in;
@@ -466,9 +466,9 @@ public final class CitizenEntity extends PathAwareEntity {
         return room.get(first);
     }
     /**
-     * Once a second on the move (GuardTactics.wedge): the first second without progress the way is read (someone coming
-     * the other way, a step to hop, something to walk round); then the leg is planned afresh; still stuck with nobody
-     * watching, a step to the goal; watched, the leg is given up after eight seconds instead of pushing at the wall.
+     * Uma vez por segundo em movimento (GuardTactics.wedge): no primeiro segundo sem progresso o caminho é lido (alguém vindo
+     * no sentido contrário, um degrau para pular, algo para contornar); depois o trecho é replanejado; ainda preso sem ninguém
+     * olhando, um passo até o objetivo; sendo observado, o trecho é abandonado depois de oito segundos em vez de forçar contra a parede.
      */
     private void unstick(ServerWorld w){
         if(getNavigation().isIdle()||dest==null){stuck=0;lastX=getX();lastZ=getZ();return;}
@@ -483,15 +483,15 @@ public final class CitizenEntity extends PathAwareEntity {
             default -> {}
         }
     }
-    /** What is in the way of a citizen who has stopped making progress, and the plain answer to it. */
+    /** O que está no caminho de um cidadão que parou de progredir, e a resposta simples para isso. */
     private void readWay(ServerWorld w){
         var path=getNavigation().getCurrentPath();
         Vec3d to=path!=null&&!path.isFinished()?path.getNodePosition(this):Vec3d.ofBottomCenter(dest);
         double dx=to.x-getX(),dz=to.z-getZ(),l=Math.hypot(dx,dz);
         if(l<.05){dx=dest.getX()+.5-getX();dz=dest.getZ()+.5-getZ();l=Math.max(.05,Math.hypot(dx,dz));}
         final double fx=dx/l,fz=dz/l;double pace=guard()?.6:.5;int side=(getId()&1)==0?1:-1;
-        // Someone of the town right ahead: round one who is standing still; face to face with one who is walking, the
-        // one with the higher id waits a moment and lets the other by.
+        // Alguém da cidade logo à frente: contorna quem está parado; cara a cara com alguém que está andando, o
+        // de id maior espera um momento e deixa o outro passar.
         var ahead=w.getEntitiesByClass(CitizenEntity.class,getBoundingBox().expand(1.1,.5,1.1),o->o!=this&&o.isAlive()&&(o.getX()-getX())*fx+(o.getZ()-getZ())*fz>.2);
         if(!ahead.isEmpty()){
             var o=ahead.get(0);
@@ -505,7 +505,7 @@ public final class CitizenEntity extends PathAwareEntity {
             default -> com.aetheria.util.MobSense.detour(this,dest.getX()+.5,dest.getZ()+.5,side,pace);
         }
     }
-    /** The leg is given up. Twice from one spot means the body itself is wedged (a stair corner, behind a parapet): it is set on the nearest free floor a step away. */
+    /** O trecho é abandonado. Duas vezes no mesmo ponto significa que o próprio corpo está entalado (um canto de escada, atrás de um parapeito): ele é posto no piso livre mais próximo a um passo de distância. */
     private void abandon(ServerWorld w){
         getNavigation().stop();dest=null;wait=0;stuck=0;
         double dx=getX()-wedgeX,dz=getZ()-wedgeZ;
@@ -520,7 +520,7 @@ public final class CitizenEntity extends PathAwareEntity {
             if(w.isSpaceEmpty(this,getBoundingBox().offset(free.subtract(getPos())))){requestTeleport(free.x,free.y,free.z);return;}
         }
     }
-    /** No player near, nor looking this way: a jump to the goal is not seen. */
+    /** Nenhum jogador perto, nem olhando para cá: um salto até o objetivo não é visto. */
     private boolean unseen(ServerWorld w){
         for(var p:w.getPlayers()){
             if(p.isSpectator())continue;double d2=p.squaredDistanceTo(this);
@@ -536,7 +536,7 @@ public final class CitizenEntity extends PathAwareEntity {
         if(post!=null){n.putLong("SentinelPost",post.asLong());n.putInt("SentinelTower",tower);n.putLong("SentinelCentre",towerCentre.asLong());n.putInt("SentinelRadius",towerRad);}}
     @Override public void readCustomDataFromNbt(NbtCompound n){super.readCustomDataFromNbt(n);dataTracker.set(KIND,n.getInt("CitizenKind"));city=n.getString("CitizenCity");
         home=n.contains("CitizenHome")?BlockPos.fromLong(n.getLong("CitizenHome")):null;leg=n.getInt("CitizenLeg");
-        // The id wins over the index: indices shift whenever tools/generate_citizens.py adds variants.
+        // O id vence o índice: os índices mudam sempre que tools/generate_citizens.py adiciona variantes.
         var look=CitizenLooks.byId(n.getString("CitizenLook"));
         if(look!=null)dataTracker.set(VARIANT,look.index());else if(n.contains("CitizenVariant"))dataTracker.set(VARIANT,n.getInt("CitizenVariant"));
         shop=n.contains("CitizenShop")?n.getString("CitizenShop"):null;

@@ -38,7 +38,7 @@ public record QuestDefinition(
         }
     }
 
-    /** Preserve all existing definitions and save identifiers. */
+    /** Preserva todas as definições e identificadores de save existentes. */
     public QuestDefinition(String id, String region, int tier, List<String> prerequisites,
                            List<QuestObjective> objectives, int rewardXp, String rewardItem, int rewardCount) {
         this(id, region, tier, prerequisites, objectives, rewardXp, rewardItem, rewardCount,

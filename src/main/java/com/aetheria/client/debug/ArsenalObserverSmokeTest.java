@@ -8,7 +8,7 @@ import java.util.*;
 import java.nio.file.*;
 import java.nio.charset.StandardCharsets;
 
-/** Independent real client: receives health/resources, sees the same world and requests a real respawn. */
+/** Cliente real independente: recebe vida/recursos, vê o mesmo mundo e pede um respawn real. */
 public final class ArsenalObserverSmokeTest {
     private int tick,respawns;private final Set<Float> health=new TreeSet<>();private final List<Integer> fps=new ArrayList<>();
     public void tick(MinecraftClient c){

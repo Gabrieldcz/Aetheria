@@ -7,13 +7,13 @@ import net.minecraft.util.math.MathHelper;
 import java.util.List;
 
 /**
- * Secondary motion added on top of every authored or procedural pose, so no mob of the mod ever looks frozen:
- * breathing, a weight-carrying bounce when walking, banking and pitching when flying, an undulating body when
- * swimming, idle glances, and a sharp flinch with a slower settle when hurt. Small amplitudes; additive only.
+ * Movimento secundário somado por cima de toda pose modelada ou procedural, para nenhum mob do mod parecer congelado:
+ * respiração, um quique de quem carrega peso ao andar, inclinação lateral e frontal ao voar, um corpo ondulante ao
+ * nadar, olhadelas quando parado, e um recuo brusco com uma acomodação mais lenta ao levar dano. Amplitudes pequenas; só aditivo.
  */
 final class LifeLayer {
     private static final java.util.regex.Pattern HEAD=java.util.regex.Pattern.compile("(?:head|headbase|headfront|head1|head_base|neck)");
-    /** Bone roles are decided once per rig (by name); the per-frame loop only tests these flags. */
+    /** Os papéis dos ossos são decididos uma vez por rig (pelo nome); o loop por frame só testa estas flags. */
     record Part(ModelPart part,boolean body,boolean head,boolean tail,boolean ear,boolean wing,float wingSign){
         Part(String n,ModelPart part){
             this(part,n.startsWith("body")||n.startsWith("torso")||n.startsWith("chest")||n.startsWith("trunk"),HEAD.matcher(n).matches(),
@@ -30,7 +30,7 @@ final class LifeLayer {
         float move=Math.clamp(amount,0,1),still=1-move;
         float breath=MathHelper.sin(age*(resting?.045F:.08F)+seed);
 
-        // Hurt: a quick recoil away from the hit that eases back (hurtTime counts down from 10).
+        // Dano: um recuo rápido para longe do golpe que volta suavemente (hurtTime conta de 10 para baixo).
         float hurt=e.hurtTime>0?e.hurtTime/(float)Math.max(1,e.maxHurtTime):0;
         float flinch=hurt*hurt;
 
@@ -44,7 +44,7 @@ final class LifeLayer {
                 root.yaw+=MathHelper.sin(age*.15F+seed)*.06F*(.4F+move);
                 root.roll+=MathHelper.sin(age*.11F+seed)*.04F;
             }else{
-                // Each stride lifts the body a little and settles it, heavier when slow.
+                // Cada passada ergue um pouco o corpo e o assenta, mais pesada quando devagar.
                 root.pivotY-=Math.abs(MathHelper.sin(limb*.6662F))*move*1.1F;
                 root.roll+=MathHelper.sin(limb*.6662F)*move*.035F;
             }
@@ -52,7 +52,7 @@ final class LifeLayer {
         root.pitch-=flinch*.18F;
 
         float scale=1+breath*(resting?.03F:.018F);
-        // Idle glances: now and then the head turns and tilts toward something only it noticed.
+        // Olhadelas quando parado: de vez em quando a cabeça vira e se inclina para algo que só ela notou.
         float glance=still*Math.max(0,MathHelper.sin(age*.021F+seed))*Math.max(0,MathHelper.sin(age*.013F+seed*2));
         float tailSwing=MathHelper.sin(age*.09F+seed)*.05F*still+flinch*.3F,ear=MathHelper.sin(age*.3F+seed)*(MathHelper.sin(age*.04F)>.9F?.25F:.01F);
         for(var p:parts){

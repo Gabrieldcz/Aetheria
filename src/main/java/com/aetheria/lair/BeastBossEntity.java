@@ -24,19 +24,19 @@ import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.World;
 
 /**
- * The forest bosses. Minotaur (kind 0): a telegraphed charge in a straight line (it stuns itself on a wall), an axe
- * sweep in front, and a hoof stomp that sends a jumpable shockwave ring. Naja (kind 1): a cone of venom, a lunging
- * bite and a tail sweep around her coils. Crypt Bellringer (kind 2): tolls the bell on its back (a jumpable ring that
- * slows), swings its mallet, hooks and drags with its chain, and below 60% health raises crypt ghouls. All keep to their
- * lair and reset when nobody fights them. Moves are picked by the situation (Tactics.beastAttack): range, sight, a
- * target that camps in one spot, summons already up, and never the same move three times running.
+ * Os chefes da floresta. Minotauro (kind 0): uma investida anunciada em linha reta (ele se atordoa numa parede), um golpe
+ * de machado à frente e uma pisada de casco que solta um anel de onda de choque que dá para pular. Naja (kind 1): um cone de veneno, uma
+ * mordida com bote e uma varrida de cauda em volta dos anéis. Sineiro da Cripta (kind 2): toca o sino nas costas (um anel que dá para pular e que
+ * desacelera), brande a marreta, fisga e arrasta com a corrente e, abaixo de 60% de vida, levanta carniçais da cripta. Todos ficam no
+ * covil e se reiniciam quando ninguém luta com eles. Os golpes são escolhidos pela situação (Tactics.beastAttack): distância, visão, um
+ * alvo que fica parado num só lugar, invocações já em campo e nunca o mesmo golpe três vezes seguidas.
  */
 public final class BeastBossEntity extends HostileEntity {
     private final com.aetheria.util.PathThrottle chase=new com.aetheria.util.PathThrottle();
     public static final String[] KINDS={"minotaur","naja","bellringer","abyss"};
     public static final String[] NAMES={"Minotauro da Mata Fechada","Naja do Labirinto","Sineiro da Cripta","Vigia das Profundezas"};
     private static final TrackedData<Integer> KIND=DataTracker.registerData(BeastBossEntity.class,TrackedDataHandlerRegistry.INTEGER);
-    /** 0 idle, 1 charge/spit/toll, 2 sweep/bite/mallet, 3 stomp/tail/chain, 4 raise the dead (Bellringer). */
+    /** 0 parado, 1 investida/cuspida/badalada, 2 varrida/mordida/marreta, 3 pisada/cauda/corrente, 4 levantar os mortos (Sineiro). */
     private static final TrackedData<Integer> ATTACK=DataTracker.registerData(BeastBossEntity.class,TrackedDataHandlerRegistry.INTEGER);
     private static final TrackedData<Long> ATTACK_START=DataTracker.registerData(BeastBossEntity.class,TrackedDataHandlerRegistry.LONG);
     private final ServerBossBar bar=new ServerBossBar(Text.empty(),BossBar.Color.RED,BossBar.Style.NOTCHED_10);
@@ -66,16 +66,16 @@ public final class BeastBossEntity extends HostileEntity {
     @Override public Text getName(){return hasCustomName()?super.getName():Text.translatable("entity.aetheria.beast_"+KINDS[kind()]);}
     @Override protected void initGoals(){
         goalSelector.add(8,new net.minecraft.entity.ai.goal.LookAtEntityGoal(this,PlayerEntity.class,24));
-        // Only a player draws its wrath: the fight is with players alone (tick() stands down for anything else), so a
-        // companion, a tamed wolf or a golem that bit it used to become the "target", and the beast dropped its move and
-        // healed for as long as the pet lived. Their bites still hurt; they do not distract.
+        // Só um jogador atrai a ira dele: a luta é só com jogadores (tick() recua para qualquer outra coisa), então um
+        // companheiro, um lobo domado ou um golem que o mordesse virava o "alvo", e a fera largava o golpe e
+        // se curava enquanto o bicho vivesse. As mordidas deles ainda doem; só não distraem.
         targetSelector.add(1,new net.minecraft.entity.ai.goal.RevengeGoal(this){@Override public boolean canStart(){return getAttacker() instanceof PlayerEntity&&super.canStart();}});
         targetSelector.add(2,new net.minecraft.entity.ai.goal.ActiveTargetGoal<>(this,PlayerEntity.class,false));
     }
     @Override public boolean tryAttack(Entity e){return false;}
     @Override public boolean cannotDespawn(){return true;}
     @Override protected boolean isDisallowedInPeaceful(){return false;}
-    /** Spell palette per beast: the Minotaur's rage, the Naja's venom, the Bellringer's souls, the Watcher's deep water. */
+    /** Paleta de feitiços por fera: a fúria do Minotauro, o veneno da Naja, as almas do Sineiro, a água profunda do Vigia. */
     private int fx(){return switch(kind()){case 1->com.aetheria.expansion.BossEffects.SAP;case 2->com.aetheria.expansion.BossEffects.VOID;case 3->com.aetheria.expansion.BossEffects.TIDE;default->com.aetheria.expansion.BossEffects.FIRE;};}
     private Vec3d flat(Vec3d v){Vec3d f=v.multiply(1,0,1);return f.lengthSquared()<1e-6?new Vec3d(0,0,1):f.normalize();}
     private void begin(int a){dataTracker.set(ATTACK,a);dataTracker.set(ATTACK_START,getWorld().getTime());t=0;}
@@ -102,7 +102,7 @@ public final class BeastBossEntity extends HostileEntity {
         double d=Math.sqrt(squaredDistanceTo(p));float hp=getHealth()/getMaxHealth();
         int camp=still.ticks();
         boolean sees=getVisibilityCache().canSee(p);blind=sees?0:blind+1;
-        // In the last third a finished move is now and then chained straight into the next.
+        // No último terço, de vez em quando um golpe terminado é encadeado direto no próximo.
         if(chained){chained=false;if(hp<.33F&&random.nextFloat()<.35F)cooldown=Math.min(cooldown,8);}
         if(--think<=0){think=8;position(p,d);}
         if(--cooldown<=0){
@@ -115,12 +115,12 @@ public final class BeastBossEntity extends HostileEntity {
         }
     }
     /**
-     * Between moves a beast does not stand there: it closes in, and once in its range it paces around its prey (the
-     * Naja keeps her distance and backs off when crowded). Out of sight it moves to see again; going nowhere, it hops,
-     * leaps the gap or steps aside.
+     * Entre golpes, uma fera não fica parada: ela se aproxima e, uma vez no seu alcance, ronda a presa (a
+     * Naja mantém distância e recua quando cercada). Fora de vista, ela se move para voltar a ver; sem sair do lugar, ela pula,
+     * salta o vão ou dá um passo para o lado.
      */
     private void position(PlayerEntity p,double d){
-        // After a close move the Minotaur backs off to charging distance, so the charge has room to come.
+        // Depois de um golpe de perto, o Minotauro recua até a distância de investida, para que a investida tenha espaço.
         double keep=kind()==1?7.5:kind()==0?(lastPick==2||lastPick==3?7:3.8):3.2,reach=keep+1.5;
         boolean moving;
         if(blind>10||d>reach){chase.chase(this,p,1);moving=true;}
@@ -133,8 +133,8 @@ public final class BeastBossEntity extends HostileEntity {
         }else{getNavigation().stop();chase.reset();moving=false;}
         if(stuck.sample(getX(),getZ(),moving&&d>3,5)){
             stuck.reset();chase.reset();
-            // Reads what is in the way and goes round to the side it is already pacing; wedged against a pillar or in a
-            // corner with no way round, a few steps back toward the middle of the lair bring it off the stone.
+            // Lê o que está no caminho e contorna pelo lado que já está rondando; preso contra um pilar ou num
+            // canto sem saída, alguns passos de volta para o meio do covil o tiram da pedra.
             if(com.aetheria.util.MobSense.unstick(this,p,strafeSide)==com.aetheria.util.MobSense.Unstuck.BOXED&&home!=null){
                 double[] u=com.aetheria.util.GuardTactics.unwedge(getX(),getZ(),home.getX()+.5,home.getZ()+.5,p.getX(),p.getZ(),strafeSide);
                 com.aetheria.util.MobSense.walkTo(this,getX()+u[0]*4,getZ()+u[1]*4,1);
@@ -145,7 +145,7 @@ public final class BeastBossEntity extends HostileEntity {
     private void charge(ServerWorld w,PlayerEntity p){
         int k=t++;getNavigation().stop();
         if(k==0)com.aetheria.expansion.BossEffects.lane(w,getPos().add(dir.multiply(1.2)),getPos().add(dir.multiply(24)),1.1,fx(),22);
-        if(k<22){ // paws the ground, lowers the horns
+        if(k<22){ // raspa o chão, abaixa os chifres
             setYaw((float)(MathHelper.atan2(dir.z,dir.x)*180/Math.PI)-90);bodyYaw=headYaw=getYaw();
             if(k%4==0)w.spawnParticles(new BlockStateParticleEffect(ParticleTypes.BLOCK,w.getBlockState(getBlockPos().down())),getX(),getY()+.1,getZ(),8,.6,.1,.6,.1);
             return;
@@ -159,10 +159,10 @@ public final class BeastBossEntity extends HostileEntity {
         begin(0);
     }
 
-    /** Wind-up, then an arc of damage in front (Minotaur's axe). */
+    /** Preparação, depois um arco de dano à frente (machado do Minotauro). */
     private void sweep(ServerWorld w,PlayerEntity p,float reach,float damage){
         int k=t++;getNavigation().stop();getLookControl().lookAt(p,30,30);
-        // The arc is committed when the swing starts: the warned wedge is exactly where the blade lands.
+        // O arco é fixado quando o golpe começa: a cunha avisada é exatamente onde a lâmina cai.
         if(k==0){dir=flat(p.getPos().subtract(getPos()));com.aetheria.expansion.BossEffects.wedge(w,getPos(),getPos().add(dir),reach,Math.acos(.35),fx(),14);}
         if(k==14){
             Vec3d f=dir;
@@ -173,7 +173,7 @@ public final class BeastBossEntity extends HostileEntity {
         if(k>=26)begin(0);
     }
 
-    /** Stomp: a ring that expands along the ground; jump over it. */
+    /** Pisada: um anel que se expande pelo chão; pule por cima dele. */
     private void stomp(ServerWorld w){
         int k=t++;getNavigation().stop();
         if(k==0)com.aetheria.expansion.BossEffects.ripple(w,getPos(),1+.45*30,fx(),16,30);
@@ -189,13 +189,13 @@ public final class BeastBossEntity extends HostileEntity {
     private void spit(ServerWorld w,PlayerEntity p){
         int k=t++;getNavigation().stop();getLookControl().lookAt(p,30,30);
         Vec3d mouth=getPos().add(0,getHeight()*.85,0).add(getRotationVector().multiply(1.5));
-        // Aimed once, at the start: the spray covers the warned wedge and does not follow whoever steps out of it.
+        // Mirado uma vez, no início: o jato cobre a cunha avisada e não segue quem sai dela.
         if(k==0){dir=p.getEyePos().subtract(mouth).normalize();com.aetheria.expansion.BossEffects.wedge(w,getPos(),getPos().add(flat(dir)),13,Math.acos(.88),fx(),14);}
         Vec3d aim=dir;
         if(k>=14&&k<34&&(k-14)%4==0)com.aetheria.expansion.BossEffects.cone(w,mouth,mouth.add(aim.multiply(12)),2.6,fx(),6);
         if(k<14){if(k%3==0)w.spawnParticles(ParticleTypes.ITEM_SLIME,mouth.x,mouth.y,mouth.z,3,.2,.2,.2,.02);return;}
         if(k<34){
-            // Slime blobs only: spore motes live for half a minute and piled up by the hundred.
+            // Só bolhas de slime: os esporos duram meio minuto e se acumulavam às centenas.
             if(k%2==0)for(int i=1;i<=10;i++){Vec3d a=mouth.add(aim.multiply(i*1.2));w.spawnParticles(ParticleTypes.ITEM_SLIME,a.x,a.y,a.z,2,.08*i,.08*i,.08*i,.01);}
             if(k%5==0)for(var v:w.getPlayers(this::eligible)){Vec3d to=v.getEyePos().subtract(mouth);if(to.length()<13&&to.normalize().dotProduct(aim)>.88){v.damage(getDamageSources().mobAttack(this),4);v.addStatusEffect(new StatusEffectInstance(StatusEffects.POISON,100,1));}}
             if(k==14)com.aetheria.registry.ModSounds.play(w,mouth,"poison_hiss",SoundCategory.HOSTILE,2,.8F);
@@ -224,7 +224,7 @@ public final class BeastBossEntity extends HostileEntity {
         if(k>=28)begin(0);
     }
 
-    /** Bellringer: lifts the mallet over its shoulder and strikes the bell on its back; the toll runs along the floor. */
+    /** Sineiro: ergue a marreta sobre o ombro e bate no sino das costas; a badalada corre pelo chão. */
     private void toll(ServerWorld w){
         int k=t++;getNavigation().stop();
         if(k==0)com.aetheria.expansion.BossEffects.ripple(w,getPos(),1+.5*31,fx(),18,31);
@@ -241,7 +241,7 @@ public final class BeastBossEntity extends HostileEntity {
         if(k>=50)begin(0);
     }
 
-    /** Bellringer: swings the chain at whoever it sees, hooks them and drags them to its feet. Step out of the line. */
+    /** Sineiro: lança a corrente em quem vê, fisga e arrasta até seus pés. Saia da linha. */
     private void chain(ServerWorld w,PlayerEntity p){
         int k=t++;getNavigation().stop();
         if(k<=8){getLookControl().lookAt(p,30,30);dir=p.getEyePos().subtract(getEyePos()).normalize();}
@@ -261,7 +261,7 @@ public final class BeastBossEntity extends HostileEntity {
         if(k>=28)begin(0);
     }
 
-    /** Bellringer: both arms raised, the crypt's dead answer the bell. */
+    /** Sineiro: com os dois braços erguidos, os mortos da cripta respondem ao sino. */
     private void raise(ServerWorld w,PlayerEntity p){
         int k=t++;getNavigation().stop();
         if(k==0)com.aetheria.expansion.BossEffects.sigil(w,getPos(),3.5,fx(),30);
@@ -281,7 +281,7 @@ public final class BeastBossEntity extends HostileEntity {
         if(k>=40)begin(0);
     }
     // ---------------------------------------------------------------- Vigia das Profundezas
-    /** The lure flares: whoever is looking at it when it bursts is dazzled and drawn in. Look away. */
+    /** A isca brilha: quem estiver olhando para ela quando estoura fica ofuscado e é puxado. Desvie o olhar. */
     private void lure(ServerWorld w,PlayerEntity p){
         int k=t++;getNavigation().stop();getLookControl().lookAt(p,30,30);
         Vec3d bulb=getPos().add(0,getHeight()+.6,0).add(getRotationVector().multiply(1,0,1).normalize().multiply(1.4));
@@ -296,7 +296,7 @@ public final class BeastBossEntity extends HostileEntity {
         }
         if(k>=34)begin(0);
     }
-    /** A claw snaps shut in front of it: heavy damage, and a pinched leg slows you. */
+    /** Uma garra se fecha à frente dele: dano pesado, e uma perna presa deixa você lento. */
     private void crush(ServerWorld w,PlayerEntity p){
         int k=t++;getNavigation().stop();getLookControl().lookAt(p,30,30);
         if(k==0){dir=flat(p.getPos().subtract(getPos()));com.aetheria.expansion.BossEffects.wedge(w,getPos(),getPos().add(dir),4.6,Math.acos(.4),fx(),14);}
@@ -309,7 +309,7 @@ public final class BeastBossEntity extends HostileEntity {
         }
         if(k>=26)begin(0);
     }
-    /** It drinks in the sea it carries in its gills and spits it out in a torrent along a line: step aside. */
+    /** Ele bebe o mar que carrega nas guelras e o cospe numa torrente em linha: saia do caminho. */
     private void torrent(ServerWorld w,PlayerEntity p){
         int k=t++;getNavigation().stop();
         Vec3d mouth=getPos().add(0,getHeight()*.72,0).add(getRotationVector().multiply(1.6));
@@ -326,7 +326,7 @@ public final class BeastBossEntity extends HostileEntity {
         }
         begin(0);
     }
-    /** Below half health it calls the drowned keepers of the sanctuary out of the dark. */
+    /** Abaixo de metade da vida, ele chama os guardiões afogados do santuário para fora da escuridão. */
     private void callDeep(ServerWorld w,PlayerEntity p){
         int k=t++;getNavigation().stop();
         if(k==0)com.aetheria.expansion.BossEffects.vortex(w,getPos(),4,fx(),30,40);

@@ -3,10 +3,10 @@ import com.aetheria.tree.TreeRules;
 import java.util.*;
 import java.util.function.Function;
 
-/** Pure unlock rules of the class and shared trees, plus repair of saved node lists. */
+/** Regras puras de desbloqueio das árvores de classe e compartilhada, mais o reparo das listas de nós salvas. */
 public final class TalentRules {
     public enum State { UNLOCKED, AVAILABLE, EXCLUDED, NEEDS_LEVEL, NEEDS_PREREQUISITE, NEEDS_POINTS, FOREIGN }
-    /** Default refund for a saved node id the catalog no longer knows: its real cost is lost with the definition. */
+    /** Reembolso padrão para um id de nó salvo que o catálogo não conhece mais: o custo real se perdeu com a definição. */
     public static final int UNKNOWN_REFUND=1;
     public static boolean usable(CharacterCatalog.Talent t,String vocation){return t!=null&&(t.general()||t.owner().equals(vocation));}
     public static boolean excluded(CharacterCatalog.Talent t,Set<String> unlocked){for(var id:t.excludes())if(unlocked.contains(id))return true;return false;}
@@ -25,9 +25,9 @@ public final class TalentRules {
     }
     public record Repaired(List<String> nodes,int refund,List<String> dropped){}
     /**
-     * Keeps saved nodes that still exist, belong to this class (or the shared tree), have their prerequisites kept and
-     * do not collide with an exclusive sibling kept earlier. Everything else is dropped and refunded once; running it
-     * again on its own output changes nothing.
+     * Mantém os nós salvos que ainda existem, pertencem a esta classe (ou à árvore compartilhada), tiveram seus pré-requisitos mantidos e
+     * não colidem com um irmão exclusivo mantido antes. Todo o resto é removido e reembolsado uma vez; rodá-lo
+     * de novo sobre a própria saída não muda nada.
      */
     public static Repaired repair(List<String> saved,String vocation,Function<String,CharacterCatalog.Talent> lookup){
         var kept=new LinkedHashSet<String>();var dropped=new ArrayList<String>();int refund=0;String origin=vocation+"_origin";kept.add(origin);
@@ -35,19 +35,19 @@ public final class TalentRules {
         for(String id:new LinkedHashSet<>(saved)){
             if(id.equals(origin))continue;var t=lookup.apply(id);
             if(t==null){dropped.add(id);refund+=UNKNOWN_REFUND;continue;}
-            if(!usable(t,vocation)){dropped.add(id);continue;} // another class's node was never paid from this profile
+            if(!usable(t,vocation)){dropped.add(id);continue;} // o nó de outra classe nunca foi pago com este perfil
             pending.add(t);
         }
-        // Shallow rows first so a child is only kept once its parents are.
+        // Linhas rasas primeiro, para que um filho só seja mantido depois que os pais forem.
         pending.sort(Comparator.comparingInt(CharacterCatalog.Talent::row));
         for(var t:pending){
             if(kept.containsAll(t.requires())&&!excluded(t,kept))kept.add(t.id());else{dropped.add(t.id());refund+=t.cost();}
         }
-        // A parent dropped above can strand an already kept child of the same row order only through exclusion; re-check.
+        // Um pai removido acima só pode deixar órfão um filho já mantido da mesma ordem de linha por exclusão; checa de novo.
         boolean changed=true;while(changed){changed=false;for(var it=kept.iterator();it.hasNext();){String id=it.next();var t=lookup.apply(id);if(t!=null&&!kept.containsAll(t.requires())){it.remove();dropped.add(id);refund+=t.cost();changed=true;}}}
         return new Repaired(List.copyOf(kept),refund,List.copyOf(dropped));
     }
-    /** Points spent on every node of the list the catalog knows (origin is free). */
+    /** Pontos gastos em cada nó da lista que o catálogo conhece (a origem é grátis). */
     public static int spent(Collection<String> nodes){int n=0;for(var id:nodes){var t=CharacterCatalog.talent(id);if(t!=null)n+=t.cost();}return n;}
     private TalentRules(){}
 }

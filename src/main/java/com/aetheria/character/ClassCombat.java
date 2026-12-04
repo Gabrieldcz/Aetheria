@@ -28,7 +28,7 @@ import net.minecraft.world.RaycastContext;
 import net.minecraft.world.World;
 import java.util.*;
 
-/** Bounded server timelines. Each cast has windup, collision-aware execution and recovery. */
+/** Linhas do tempo limitadas no servidor. Cada lançamento tem preparação, execução com colisão e recuperação. */
 public final class ClassCombat {
     record Cast(UUID player,CharacterCatalog.Ability skill,Vec3d origin,Vec3d direction,long start,int delay,RegistryKey<World> world,boolean echo){}
     record Shot(UUID player,CharacterCatalog.Ability skill,Vec3d pos,Vec3d velocity,int age,Set<UUID> hit,RegistryKey<World> world,int fx,float scale,int life){}
@@ -72,13 +72,13 @@ public final class ClassCombat {
         if(!ResourceService.spend(p,type,cost,now))return SkillService.CastResult.NOT_ENOUGH_RESOURCE;
         if(catalyst)ClassAbilities.consumeCatalyst(p);
         int cooldown=Math.max(20,(int)(AbilityMath.cooldown(a.cooldown(),flow)*sum.cooldownFactor(a.branch())*(catalyst?.6:1)));d=d.withCooldown(a.id(),now+cooldown);
-        // Ápice: casting one ability of the branch hurries its sibling.
+        // Ápice: lançar uma habilidade do ramo apressa a sua irmã.
         if(sum.capstone(a.branch()))for(var other:CharacterService.vocation(p).skills())if(other.branch()==a.branch()&&!other.id().equals(a.id())&&d.cooldownEnd(other.id())>now)d=d.withCooldown(other.id(),Math.max(now,d.cooldownEnd(other.id())-40));
         SkillDataAttachment.set(p,d);RECOVERY.put(p.getUuid(),now+AbilityMath.recoveryTicks());COMBAT.put(p.getUuid(),now);
         int delay=AbilityMath.windupTicks(a.effect());ClassAbilities.remember(p,a,now);ElementalAbilities.begin(p,a,delay);
         CASTS.add(new Cast(p.getUuid(),a,p.getEyePos().add(0,-.18,0),p.getRotationVector().normalize(),now,delay,p.getWorld().getRegistryKey(),false));
         if(net.fabricmc.loader.api.FabricLoader.getInstance().isDevelopmentEnvironment())DEBUG_STARTS.put(p.getUuid(),new DebugStart(a.id(),now));
-        // The cast's own telegraph: a rune circle under the caster for the whole windup, larger for heavier spells.
+        // O aviso do próprio lançamento: um círculo de runas sob quem conjura durante toda a preparação, maior para magias mais pesadas.
         var w=p.getServerWorld();var style=CastMotion.style(a.effect());
         if(style!=CastMotion.Style.SLASH&&style!=CastMotion.Style.MARTIAL&&style!=CastMotion.Style.BOW)AbilityFx.sigil(w,p,p.getPos(),delay>=10?1.6:delay>=6?1.2:.9,color(a),motif(a),delay+8);
         if(style==CastMotion.Style.GUARD)AbilityFx.dome(w,p,p.getPos(),1.25,color(a),0,delay+50);
@@ -88,12 +88,12 @@ public final class ClassCombat {
         CombatFeed.cast(p,a);
         return SkillService.CastResult.OK;
     }
-    // ---------- shared helpers (ClassAbilities uses them too) ----------
+    // ---------- auxiliares compartilhados (ClassAbilities também os usa) ----------
     static ServerPlayerEntity player(net.minecraft.server.MinecraftServer s,UUID id){var p=s.getPlayerManager().getPlayer(id);return p!=null&&p.isAlive()&&!p.isSpectator()?p:null;}
-    /** Shared with the arsenal: monsters, animals and (with PvP) players; never pets, companions or townsfolk. */
+    /** Compartilhado com o arsenal: monstros, animais e (com PvP) jogadores; nunca pets, companheiros ou moradores. */
     static boolean enemy(ServerPlayerEntity p,LivingEntity e){return com.aetheria.util.AbilityTargets.valid(p,e);}
     static List<LivingEntity> targets(ServerPlayerEntity p,Vec3d center,double range){return p.getServerWorld().getEntitiesByClass(LivingEntity.class,new Box(center,center).expand(range),e->enemy(p,e)&&e.getBoundingBox().getCenter().squaredDistanceTo(center)<range*range&&p.canSee(e));}
-    /** Area hits measured from a point that need not be in the caster's sight (fields, bombs), only in the point's. */
+    /** Acertos em área medidos de um ponto que não precisa estar à vista de quem conjura (campos, bombas), só à vista do ponto. */
     static List<LivingEntity> around(ServerPlayerEntity p,Vec3d center,double range){var w=p.getServerWorld();return w.getEntitiesByClass(LivingEntity.class,new Box(center,center).expand(range),e->enemy(p,e)&&e.getBoundingBox().getCenter().squaredDistanceTo(center)<range*range&&w.raycast(new RaycastContext(center.add(0,.4,0),e.getEyePos(),RaycastContext.ShapeType.COLLIDER,RaycastContext.FluidHandling.NONE,p)).getType()==net.minecraft.util.hit.HitResult.Type.MISS);}
     static boolean ally(ServerPlayerEntity p,ServerPlayerEntity other){return other==p||com.aetheria.social.Clans.allied(p,other);}
     static List<ServerPlayerEntity> allies(ServerPlayerEntity p,Vec3d c,double r){return p.getServerWorld().getPlayers(v->ally(p,v)&&v.isAlive()&&v.getPos().squaredDistanceTo(c)<=r*r);}
@@ -107,21 +107,21 @@ public final class ClassCombat {
     static void status(ServerPlayerEntity p,CharacterCatalog.Ability a,LivingEntity e,net.minecraft.registry.entry.RegistryEntry<StatusEffect> type,int ticks,int amplifier){boolean technique=a.branch()>=0&&CharacterService.summary(p).count("technique",a.branch())>0;boolean boss=boss(e);ticks=AbilityMath.statusTicks(ticks,technique,boss);amplifier=AbilityMath.statusAmplifier(amplifier,boss);e.addStatusEffect(new StatusEffectInstance(type,ticks,amplifier,false,true));}
     static boolean boss(LivingEntity e){return e.getMaxHealth()>=AbilityMath.BOSS_HEALTH_THRESHOLD;}
     static void state(LivingEntity e,ComboRules.State s,long now){var m=STATES.computeIfAbsent(e.getUuid(),k->new EnumMap<>(ComboRules.State.class));Long before=m.put(s,now+ComboRules.STATE_TICKS);
-        // Zones re-apply every tick: tell watchers only when the state is new or its timer moved by a second or more.
+        // Zonas se reaplicam a cada tick: só avisa quem observa quando o estado é novo ou seu timer mudou um segundo ou mais.
         if(before==null||before<=now||now+ComboRules.STATE_TICKS-before>=20)syncStates(e,now);}
-    /** Sends the entity's whole state set (expired ones dropped) to everyone tracking it; clients expire them alone. */
+    /** Envia o conjunto inteiro de estados da entidade (sem os expirados) a todos que a acompanham; os clientes os expiram sozinhos. */
     private static void syncStates(LivingEntity e,long now){if(!(e.getWorld() instanceof ServerWorld))return;var m=STATES.get(e.getUuid());var enc=com.aetheria.util.ComboStateMask.encode(m==null?Map.of():m,now);var packet=new com.aetheria.network.ComboStatePayload(e.getId(),enc.mask(),enc.ticks());
         for(var observer:PlayerLookup.tracking(e))if(ServerPlayNetworking.canSend(observer,com.aetheria.network.ComboStatePayload.ID))ServerPlayNetworking.send(observer,packet);
         if(e instanceof ServerPlayerEntity self&&ServerPlayNetworking.canSend(self,com.aetheria.network.ComboStatePayload.ID))ServerPlayNetworking.send(self,packet);}
     private static Set<ComboRules.State> states(LivingEntity e,long now){var m=STATES.get(e.getUuid());if(m==null)return Set.of();m.values().removeIf(t->t<=now);return m.isEmpty()?Set.of():EnumSet.copyOf(m.keySet());}
     static Set<ComboRules.State> statesOf(LivingEntity e,long now){return states(e,now);}
     static boolean has(LivingEntity e,ComboRules.State s,long now){var m=STATES.get(e.getUuid());return m!=null&&m.getOrDefault(s,0L)>now;}
-    /** The live elemental states of anything, for the lock-on HUD and tests (server clock). */
+    /** Os estados elementais ativos de qualquer coisa, para o HUD de trava de mira e para os testes (relógio do servidor). */
     public static Set<ComboRules.State> statesFor(LivingEntity e){return e.getWorld() instanceof ServerWorld w?states(e,w.getTime()):Set.of();}
     /**
-     * Applies an elemental touch from an elemental weapon, elemental inscription, or Convergence Vial:
-     * triggers a genuine {@link ComboRules} reaction if a compatible state is already present (crediting
-     * {@link CombatFeed#reaction} and quests), or otherwise primes the element's state on the target.
+     * Aplica um toque elemental vindo de uma arma elemental, inscrição elemental ou Frasco de Convergência:
+     * dispara uma reação real de {@link ComboRules} se um estado compatível já estiver presente (creditando
+     * {@link CombatFeed#reaction} e as missões), ou senão prepara o estado do elemento no alvo.
      */
     public static ComboRules.Reaction applyElementalTouch(ServerPlayerEntity p, LivingEntity target, String element, float bonusDamage) {
         if (p == null || target == null || !target.isAlive() || !enemy(p, target)) return null;
@@ -176,7 +176,7 @@ public final class ClassCombat {
         if (own != null) state(target, own, now);
         return null;
     }
-    /** Raw ability damage with the class damage source; returns whether it landed. */
+    /** Dano bruto de habilidade com a fonte de dano da classe; retorna se acertou. */
     static boolean deal(ServerPlayerEntity p,LivingEntity e,CharacterCatalog.Ability a,float damage){
         RECURSION.add(e.getUuid());try{return e.damage(a.mana()?p.getDamageSources().indirectMagic(p,p):p.getDamageSources().playerAttack(p),damage);}finally{RECURSION.remove(e.getUuid());}
     }
@@ -199,14 +199,14 @@ public final class ClassCombat {
         if(lineage.equals("draconic")&&e.isOnFire())damage*=1.1F;
         if(lineage.equals("umbral")&&w.getLightLevel(p.getBlockPos())<=7)damage*=1.12F;
         damage*=Lineages.power(p,lineage,kind);
-        // Elemental rings, the mask, weapons and inscriptions, times an elemental storm blowing where the blow lands.
+        // Anéis elementais, a máscara, armas e inscrições, multiplicados por uma tempestade elemental soprando onde o golpe cai.
         damage*=(float)com.aetheria.gear.ElementalGear.abilityPower(p,e.getPos(),kind);
         if(AMBUSH.getOrDefault(p.getUuid(),0L)>now){damage*=1.3F;AMBUSH.remove(p.getUuid());}
         var style=CastMotion.style(kind);boolean melee=style==CastMotion.Style.SLASH||style==CastMotion.Style.HEAVY||style==CastMotion.Style.MARTIAL;
         var reaction=ComboRules.react(kind,melee,states(e,now));
         if(reaction!=null){if(net.fabricmc.loader.api.FabricLoader.getInstance().isDevelopmentEnvironment())DEBUG_REACTIONS.merge(reaction.name(),1,Integer::sum);damage*=reaction.multiplier();var m=STATES.get(e.getUuid());if(m!=null&&!reaction.consumed().isEmpty()){reaction.consumed().forEach(m::remove);syncStates(e,now);}
             AbilityFx.burst(w,e.getBoundingBox().getCenter(),reaction.splash()?2.2:1.3,reaction.color());
-            // The five original reactions keep their sound; the elemental ones bring their own with their mechanics.
+            // As cinco reações originais mantêm seu som; as elementais trazem o próprio junto com sua mecânica.
             if(reaction.kind().ordinal()<=ComboRules.Kind.ARC.ordinal())com.aetheria.registry.ModSounds.play(w,e.getPos(),reaction.splash()?"stun_crash":"frost_shatter",SoundCategory.PLAYERS,.8F,1.2F);
             ElementalAbilities.reaction(p,e,a,reaction,damage,now);Lineages.reacted(p,now);CombatFeed.reaction(p,reaction);
             p.sendMessage(Text.literal("✦ ").append(Text.translatable("combo.aetheria.reaction."+reaction.kind().name().toLowerCase(Locale.ROOT))).styled(t->t.withColor(reaction.color())),true);
@@ -239,7 +239,7 @@ public final class ClassCombat {
             if(a.owner().equals("bard"))for(var friend:allies(p,p.getPos(),6))friend.addStatusEffect(new StatusEffectInstance(StatusEffects.SPEED,40,0,false,true));
             if(a.owner().equals("chronomancer"))status(p,a,e,StatusEffects.SLOWNESS,30,1);
             if(a.owner().equals("alchemist"))status(p,a,e,StatusEffects.POISON,40,0);
-            // The elemental masteries. A state a reaction has just consumed is not put straight back by the same blow.
+            // As maestrias elementais. Um estado que uma reação acabou de consumir não é recolocado na hora pelo mesmo golpe.
             switch(a.owner()){
                 case "geomancer" -> {if(reaction==null)state(e,ComboRules.State.FRACTURED,now);absorb(p,Math.min(6,p.getAbsorptionAmount()+1),200);}
                 case "pyromancer" -> e.setOnFireFor(5);
@@ -260,10 +260,10 @@ public final class ClassCombat {
     static void cleanse(LivingEntity e){for(var effect:List.copyOf(e.getStatusEffects()))if(effect.getEffectType().value().getCategory()==StatusEffectCategory.HARMFUL)e.removeStatusEffect(effect.getEffectType());}
     static void absorb(LivingEntity e,float amount){absorb(e,amount,240);}
     /**
-     * Absorption hearts that really exist. Since 1.20.2 {@code setAbsorptionAmount} is clamped to the max-absorption
-     * attribute, which is 0 unless the Absorption effect raises it, so setting the amount alone (what this helper used to
-     * do) granted nothing at all. The effect is applied at the level that fits the amount, hidden, and the amount is
-     * then trimmed to exactly what the ability promises.
+     * Corações de absorção que existem de verdade. Desde a 1.20.2 {@code setAbsorptionAmount} é limitado pelo atributo de
+     * absorção máxima, que é 0 a menos que o efeito Absorção o aumente, então definir só a quantidade (o que este auxiliar
+     * fazia) não concedia nada. O efeito é aplicado no nível que comporta a quantidade, oculto, e a quantidade é
+     * então ajustada para exatamente o que a habilidade promete.
      */
     static void absorb(LivingEntity e,float amount,int ticks){
         if(amount<=0||e.getAbsorptionAmount()>=amount)return;
@@ -287,13 +287,13 @@ public final class ClassCombat {
         }
         return amount;
     }
-    // ---------- visuals ----------
-    /** One dust effect per ability, built once: rings and trails ask for it once per particle point. */
+    // ---------- visuais ----------
+    /** Um efeito de poeira por habilidade, criado uma vez: anéis e rastros o pedem uma vez por ponto de partícula. */
     private static final Map<String,ParticleEffect> DUST=new java.util.concurrent.ConcurrentHashMap<>();
     private static ParticleEffect dust(CharacterCatalog.Ability a){return DUST.computeIfAbsent(a.id(),id->buildDust(a));}
     private static ParticleEffect buildDust(CharacterCatalog.Ability a){int c=color(a);return new DustParticleEffect(new org.joml.Vector3f(((c>>16)&255)/255F,((c>>8)&255)/255F,(c&255)/255F),CastMotion.style(a.effect())==CastMotion.Style.BOW?.3F:.7F);}
     static void particles(ServerWorld w,Vec3d p,CharacterCatalog.Ability a,int count,double spread){w.spawnParticles(dust(a),p.x,p.y,p.z,count,spread,spread,spread,.01);}
-    /** Element colour of an ability's light, falling back to its class colour. */
+    /** Cor do elemento da luz de uma habilidade, recorrendo à cor da classe. */
     static int color(CharacterCatalog.Ability a){
         return switch(a.effect()){
             case "firebolt","meteor","flask","firepool","bigbomb","fury" -> 0xFF7A2E;
@@ -308,7 +308,7 @@ public final class ClassCombat {
             }
         };
     }
-    /** Sigil motif drawn by the client: 0 runes, 1 clock, 2 notes, 3 storm, 4 flame, 5 leaves. */
+    /** Motivo do sigilo desenhado pelo cliente: 0 runas, 1 relógio, 2 notas, 3 tempestade, 4 chama, 5 folhas. */
     static int motif(CharacterCatalog.Ability a){return switch(a.owner()){case "chronomancer"->1;case "bard"->2;case "stormcaller","aeromancer"->3;case "alchemist","berserker","pyromancer"->4;case "druid","ranger","geomancer"->5;default->0;};}
     private static void execute(ServerPlayerEntity p,Cast cast){
         var a=cast.skill();if(net.fabricmc.loader.api.FabricLoader.getInstance().isDevelopmentEnvironment()){
@@ -372,7 +372,7 @@ public final class ClassCombat {
             default->throw new IllegalStateException("Unimplemented class ability "+effect);
         }
     }
-    /** The jolt of a heavy blow landing at a point, felt by everyone near it in proportion to the ability's weight. */
+    /** O tranco de um golpe pesado caindo num ponto, sentido por todos perto dele na proporção do peso da habilidade. */
     static void shake(ServerWorld w,String effect,Vec3d at,double radius){float k=AbilityMath.shake(effect);if(k>0)AbilityFx.shake(w,at,radius+12,8,k);}
     static String impactSound(String effect){
         return switch(effect){
@@ -400,14 +400,14 @@ public final class ClassCombat {
         com.aetheria.registry.ModSounds.play(p.getServerWorld(),p.getPos().add(dir.multiply(Math.min(2,r))),impactSound(a.effect()),SoundCategory.PLAYERS,.85F,1);
     }
     static void healAllies(ServerPlayerEntity p,Vec3d center,double r,float health,boolean purify){for(var friend:p.getServerWorld().getPlayers(v->ally(p,v)&&v.getPos().squaredDistanceTo(center)<=r*r&&p.canSee(v))){friend.heal(health);if(purify)cleanse(friend);}}
-    /** Farthest free standing point along the look, stopping at walls and the world border. */
+    /** O ponto livre mais distante em que dá para ficar de pé ao longo do olhar, parando em paredes e na borda do mundo. */
     static Vec3d path(ServerPlayerEntity p,Vec3d dir,double r){var w=p.getServerWorld();Vec3d goal=p.getPos();for(double i=.5;i<=r;i+=.5){Vec3d next=p.getPos().add(dir.multiply(i));if(!w.isSpaceEmpty(p,p.getBoundingBox().offset(next.subtract(p.getPos())))||!w.getWorldBorder().contains(BlockPos.ofFloored(next)))break;goal=next;}return goal;}
     static boolean teleport(ServerPlayerEntity p,Vec3d goal){var core=com.aetheria.dungeon.DungeonService.find(p.getServerWorld(),p.getBlockPos()).orElse(null);if(core!=null&&!core.permitsTeleport(p,goal))return false;p.requestTeleport(goal.x,goal.y,goal.z);return true;}
-    /** Where the look meets the ground within range, snapped down onto the floor. */
+    /** Onde o olhar encontra o chão dentro do alcance, ajustado para baixo até o piso. */
     static Vec3d ground(ServerPlayerEntity p,Vec3d o,Vec3d dir,double r){var w=p.getServerWorld();
         var hit=w.raycast(new RaycastContext(o,o.add(dir.multiply(r)),RaycastContext.ShapeType.COLLIDER,RaycastContext.FluidHandling.NONE,p));Vec3d center=hit.getPos().add(0,.15,0);if(center.distanceTo(o)>r)center=o.add(dir.multiply(r));
         var floor=w.raycast(new RaycastContext(center.add(0,1,0),center.add(0,-8,0),RaycastContext.ShapeType.COLLIDER,RaycastContext.FluidHandling.NONE,p));if(floor.getType()!=net.minecraft.util.hit.HitResult.Type.MISS)center=floor.getPos().add(0,.1,0);return center;}
-    /** Starts a projectile and its client-simulated model. */
+    /** Inicia um projétil e seu modelo simulado no cliente. */
     static void launch(ServerPlayerEntity p,CharacterCatalog.Ability a,Vec3d from,Vec3d velocity,float scale,int bounces){
         var w=p.getServerWorld();String e=a.effect();boolean flask=AbilityMath.isFlask(e);double speed=Math.max(.05,velocity.length());
         int life=flask?60:(int)Math.ceil(range(p,a)/speed)+1;
@@ -418,7 +418,7 @@ public final class ClassCombat {
         SHOTS.add(new Shot(p.getUuid(),a,from,velocity,bounces,new HashSet<>(),w.getRegistryKey(),fx,scale,life));
     }
     private static void tick(net.minecraft.server.MinecraftServer server){
-        // Copy/drain due casts before executing: actions may enqueue later combo hits.
+        // Copia/esvazia os lançamentos devidos antes de executar: as ações podem enfileirar acertos de combo posteriores.
         var due=new ArrayList<Cast>();for(var it=CASTS.iterator();it.hasNext();){var c=it.next();var p=player(server,c.player());if(p==null||p.getWorld().getRegistryKey()!=c.world()){it.remove();continue;}long age=p.getServerWorld().getTime()-c.start();if(age>=c.delay()){due.add(c);it.remove();}}
         due.forEach(c->{var p=player(server,c.player());if(p!=null&&p.getWorld().getRegistryKey().equals(c.world())&&CharacterService.get(p).vocation().equals(c.skill().owner()))execute(p,c);});
         tickShots(server);tickZones(server);ClassAbilities.tick(server);ElementalAbilities.tick(server);Lineages.tick(server);
@@ -435,7 +435,7 @@ public final class ClassCombat {
             ambient(p,lineage);}
         ClassCompanions.tick(server);
     }
-    /** A faint, lineage-coloured motif around the player so ancestry reads at a glance (never while hidden). */
+    /** Um motivo discreto, na cor da linhagem, ao redor do jogador para que a ancestralidade seja lida num relance (nunca quando oculto). */
     private static void ambient(ServerPlayerEntity p,String lineage){
         if(p.isInvisible()||p.isSneaking()||p.isSpectator())return;var w=p.getServerWorld();var r=w.random;double x=p.getX()+(r.nextDouble()-.5)*.8,y=p.getY()+.4+r.nextDouble()*1.2,z=p.getZ()+(r.nextDouble()-.5)*.8;
         ParticleEffect particle=switch(lineage){case "draconic"->ParticleTypes.SMALL_FLAME;case "stoneborn"->ParticleTypes.WHITE_ASH;case "umbral"->ParticleTypes.SMOKE;case "fey"->ParticleTypes.GLOW;case "astral"->ParticleTypes.ENCHANT;case "sylvan"->ParticleTypes.SPORE_BLOSSOM_AIR;case "abyssal"->p.isTouchingWater()?ParticleTypes.BUBBLE:ParticleTypes.DRIPPING_WATER;default->null;};

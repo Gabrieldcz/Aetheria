@@ -2,7 +2,7 @@ package com.aetheria.util;
 
 import java.util.regex.Pattern;
 
-/** Anatomical joints, not baked sibling indices or decorative child cubes. */
+/** Articulações anatômicas, não índices de irmãos fixados nem cubos filhos decorativos. */
 public final class CreaturePoseRules {
     private static final Pattern WING=Pattern.compile("(?:wing[lr]|leftwing|rightwing|wing_left|wing_right|left_wing|right_wing|wingleft|wingright)");
     private static final Pattern LEG_DETAIL=Pattern.compile(".*(?:lower|bottom|mid|claw|armor).*?");

@@ -25,9 +25,9 @@ import java.util.Map;
 import java.util.UUID;
 
 /**
- * Where a player last fell. On respawn after a death the chat says "Você caiu em X, Y, Z (dimensão)" and, for five
- * minutes of game time or until the player is within 4 blocks of the spot, a small HUD hint shows the distance and an
- * arrow (client/comfort/DeathPointHud). Saved on the player, so the hint comes back after a relog.
+ * Onde o jogador caiu pela última vez. Ao renascer depois de uma morte o chat diz "Você caiu em X, Y, Z (dimensão)" e, por cinco
+ * minutos de tempo de jogo ou até o jogador chegar a 4 blocos do lugar, uma pequena dica no HUD mostra a distância e uma
+ * seta (client/comfort/DeathPointHud). Salvo no jogador, então a dica volta depois de reconectar.
  */
 public final class DeathPoint {
     public record Point(String dimension,int x,int y,int z,long until){
@@ -38,14 +38,14 @@ public final class DeathPoint {
     }
     public static final AttachmentType<Point> POINT=AttachmentRegistry.<Point>create(Identifier.of(Aetheria.MOD_ID,"death_point"),b->b.persistent(Point.CODEC));
 
-    /** Server to client: the point to show, {@code ticks} game ticks left; ticks 0 clears the hint. */
+    /** Servidor para cliente: o ponto a mostrar, com {@code ticks} ticks de jogo restantes; ticks 0 apaga a dica. */
     public record HintPayload(String dimension,int x,int y,int z,int ticks) implements CustomPayload {
         public static final Id<HintPayload> ID=new Id<>(Identifier.of(Aetheria.MOD_ID,"death_point"));
         public static final PacketCodec<RegistryByteBuf,HintPayload> CODEC=PacketCodec.tuple(PacketCodecs.STRING,HintPayload::dimension,
             PacketCodecs.VAR_INT,HintPayload::x,PacketCodecs.VAR_INT,HintPayload::y,PacketCodecs.VAR_INT,HintPayload::z,PacketCodecs.VAR_INT,HintPayload::ticks,HintPayload::new);
         @Override public Id<? extends CustomPayload> getId(){return ID;}
     }
-    /** The last death message sent to each player, as plain text (QA). */
+    /** A última mensagem de morte enviada a cada jogador, como texto puro (QA). */
     static final Map<UUID,String> LAST_MESSAGE=new HashMap<>();
 
     public static void init(){
@@ -64,7 +64,7 @@ public final class DeathPoint {
         else{dim=old.getWorld().getRegistryKey().getValue().toString();pos=old.getBlockPos();}
         record(now,dim,pos);
     }
-    /** Records a death at {@code pos} in {@code dim} for {@code p}, tells them, and starts the hint. */
+    /** Registra uma morte em {@code pos} na {@code dim} para {@code p}, avisa o jogador e inicia a dica. */
     public static void record(ServerPlayerEntity p,String dim,BlockPos pos){
         var pt=new Point(dim,pos.getX(),pos.getY(),pos.getZ(),now(p.server)+ComfortRules.DEATH_HINT_TICKS);
         p.setAttached(POINT,pt);

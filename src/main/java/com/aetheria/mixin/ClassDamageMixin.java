@@ -5,7 +5,7 @@ import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.*;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 import java.util.*;
-/** Modify before vanilla invulnerability frames; post-damage extra hits would be discarded. */
+/** Modifica antes dos frames de invulnerabilidade vanilla; acertos extras depois do dano seriam descartados. */
 @Mixin(LivingEntity.class)
 public abstract class ClassDamageMixin {
     private static final ThreadLocal<Set<UUID>> AETHERIA_ADJUSTING=ThreadLocal.withInitial(HashSet::new);

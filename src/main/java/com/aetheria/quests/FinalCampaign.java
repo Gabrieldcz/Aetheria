@@ -6,7 +6,7 @@ import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.network.packet.s2c.play.*;
 import net.minecraft.text.Text;
 import java.util.*;
-/** Persistent victory marker uses the existing copy-on-death quest attachment. */
+/** O marcador persistente de vitória usa o attachment de quest existente, copiado na morte. */
 public final class FinalCampaign {
  public static final String QUEST="hist_08_herobrine",MARKER="__campaign_complete";
  public static final List<String> EPILOGUE=List.of(

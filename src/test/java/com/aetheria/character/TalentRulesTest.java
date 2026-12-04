@@ -40,13 +40,13 @@ class TalentRulesTest {
         assertEquals(fixed,TalentRules.repair(fixed.nodes(),"warrior",CharacterCatalog::talent));
     }
     @Test void repairDropsUnknownForeignOrphanedAndConflictingNodesWithoutCrashing(){
-        // Out of order on purpose: a child before its parent must still be kept.
+        // Fora de ordem de propósito: um filho antes do pai ainda precisa ser mantido.
         var saved=List.of("warrior_b0_2","warrior_b0_1","removed_in_an_update","mage_b0_1","warrior_b1_3","bard_b0_5","general_vit_1");
         var fixed=TalentRules.repair(saved,"warrior",CharacterCatalog::talent);
         assertTrue(fixed.nodes().containsAll(List.of("warrior_origin","warrior_b0_1","warrior_b0_2","general_vit_1")));
         assertFalse(fixed.nodes().contains("warrior_b1_3"),"orphan without its parents");
         assertFalse(fixed.nodes().contains("mage_b0_1"));assertFalse(fixed.nodes().contains("removed_in_an_update"));
-        // unknown id refunds the default point, the orphan refunds its own cost, foreign nodes refund nothing.
+        // id desconhecido devolve o ponto padrão, o órfão devolve o próprio custo, nós de outra árvore não devolvem nada.
         assertEquals(TalentRules.UNKNOWN_REFUND+t("warrior_b1_3").cost(),fixed.refund());
         var both=List.of("lancer_origin","lancer_b0_1","lancer_b0_2","lancer_b0_3","lancer_b0_4","lancer_b0_5","lancer_b0_k1","lancer_b0_k2");
         var one=TalentRules.repair(both,"lancer",CharacterCatalog::talent);

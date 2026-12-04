@@ -46,7 +46,7 @@ public final class ModEntities {
 
     public static final EntityType<EchoBoltEntity> ECHO_BOLT = register("echo_bolt",
             EntityType.Builder.<EchoBoltEntity>create(EchoBoltEntity::new, SpawnGroup.MISC).dimensions(.3F,.3F).maxTrackingRange(5).trackingTickInterval(1).build());
-    /** The lump of ground a Geomancer throws; it carries the block state it was torn from. */
+    /** O torrão de terra que um Geomante arremessa; carrega o estado de bloco de onde foi arrancado. */
     public static final EntityType<EarthBoulderEntity> EARTH_BOULDER = register("earth_boulder",
             EntityType.Builder.<EarthBoulderEntity>create(EarthBoulderEntity::new, SpawnGroup.MISC).dimensions(.8F,.8F).maxTrackingRange(6).trackingTickInterval(1).build());
     public static final EntityType<SongbirdEntity> SONGBIRD = register("songbird",
@@ -56,15 +56,15 @@ public final class ModEntities {
     public static final EntityType<EchoGuideEntity> ECHO_GUIDE = register("echo_guide",
             EntityType.Builder.create(EchoGuideEntity::new, SpawnGroup.MISC).dimensions(.6F,1.95F).eyeHeight(1.62F).maxTrackingRange(5).build());
 
-    /** Road travelers (dialogue/TravelerTalk spawns them by day). */
+    /** Viajantes da estrada (dialogue/TravelerTalk os faz surgir de dia). */
     public static final EntityType<TravelerEntity> TRAVELER = register("traveler",
             EntityType.Builder.create(TravelerEntity::new, SpawnGroup.MISC).dimensions(.6F,1.8F).eyeHeight(1.62F).maxTrackingRange(8).build());
 
-    /** City folk: guards, merchants and townsfolk (city/CityStreetLife keeps each city peopled). */
+    /** Moradores da cidade: guardas, mercadores e moradores (city/CityStreetLife mantém cada cidade povoada). */
     public static final EntityType<CitizenEntity> CITIZEN = register("citizen",
             EntityType.Builder.create(CitizenEntity::new, SpawnGroup.MISC).dimensions(.6F,1.8F).eyeHeight(1.62F).maxTrackingRange(8).build());
 
-    /** Immortal guard-yard combat dummy for testing builds, class skills and elemental reactions. */
+    /** Boneco de treino imortal do pátio dos guardas para testar builds, habilidades de classe e reações elementais. */
     public static final EntityType<TrainingDummyEntity> TRAINING_DUMMY = register("training_dummy",
             EntityType.Builder.create(TrainingDummyEntity::new, SpawnGroup.MISC).dimensions(.7F,1.95F).eyeHeight(1.55F).maxTrackingRange(6).build());
 
@@ -87,7 +87,7 @@ public final class ModEntities {
         net.minecraft.entity.SpawnRestriction.register(GLOWFINCH, net.minecraft.entity.SpawnLocationTypes.ON_GROUND,
                 net.minecraft.world.Heightmap.Type.MOTION_BLOCKING_NO_LEAVES, net.minecraft.entity.passive.AnimalEntity::isValidNaturalSpawn);
 
-        // Root stalkers rise from dark forest floors like any night monster; crystal deer graze on grass in daylight.
+        // Espreitadores das raízes surgem do chão de florestas escuras como qualquer monstro noturno; cervos cristalinos pastam na grama de dia.
         net.minecraft.entity.SpawnRestriction.register(ROOT_STALKER, net.minecraft.entity.SpawnLocationTypes.ON_GROUND,
                 net.minecraft.world.Heightmap.Type.MOTION_BLOCKING_NO_LEAVES, net.minecraft.entity.mob.HostileEntity::canSpawnInDark);
         net.minecraft.entity.SpawnRestriction.register(CRYSTAL_DEER, net.minecraft.entity.SpawnLocationTypes.ON_GROUND,

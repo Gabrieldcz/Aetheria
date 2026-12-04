@@ -23,9 +23,9 @@ import java.util.*;
 import static com.aetheria.util.UnderworldRules.*;
 
 /**
- * Medusa, the gorgon of the shores. She keeps an archer's distance. Her signature is the gaze: a hiss and a warning,
- * then whoever is looking at her turns to stone for a moment (look away, or at the ground). Arrows along warned lanes,
- * a tail sweep close, venom pools on campers, and from phase 2 snakes of stone (silverfish) out of the rocks.
+ * Medusa, a górgona das praias. Ela mantém a distância de um arqueiro. Sua marca registrada é o olhar: um silvo e um aviso,
+ * e então quem estiver olhando para ela vira pedra por um momento (desvie o olhar ou olhe para o chão). Flechas em faixas avisadas,
+ * um golpe de cauda de perto, poças de veneno em quem fica parado e, a partir da fase 2, cobras de pedra (silverfish) saindo das rochas.
  */
 public final class MedusaEntity extends UnderworldBoss {
     private static final int VENOM=BossEffects.SAP;

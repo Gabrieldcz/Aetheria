@@ -10,9 +10,9 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * The look of every city folk variant (assets/aetheria/citizens.json, written by tools/generate_citizens.py): its skin,
- * whether it is a woman (slim arms, her own voice and name), the 3D accessories it wears with their tints, and what it
- * carries. Read from the mod jar, so the server (equipment, voice) and the client (model) agree on the same table.
+ * A aparência de cada variante de morador da cidade (assets/aetheria/citizens.json, escrito por tools/generate_citizens.py): sua pele,
+ * se é uma mulher (braços finos, voz e nome próprios), os acessórios 3D que usa com suas tonalidades, e o que
+ * carrega. Lido do jar do mod, para que o servidor (equipamento, voz) e o cliente (modelo) concordem sobre a mesma tabela.
  */
 public final class CitizenLooks {
     public record Variant(int index,String id,String role,String city,boolean female,boolean slim,List<String> accessories,Map<String,Integer> tint,String main,String off){}
@@ -40,11 +40,11 @@ public final class CitizenLooks {
         return variants;
     }
     public static Variant get(int index){var all=all();return index<0||index>=all.size()?null:all.get(index);}
-    /** By id: what a saved citizen keeps, so a regenerated table (new variants, new order) never hands it someone else's skin. */
+    /** Por id: o que um cidadão salvo guarda, para que uma tabela regenerada (variantes novas, ordem nova) nunca lhe dê a pele de outro. */
     public static Variant byId(String id){if(id==null||id.isEmpty())return null;for(var v:all())if(v.id().equals(id))return v;return null;}
-    /** The trade in a townsfolk id (townsfolk_<trade>_...), or null. */
+    /** O ofício num id de morador (townsfolk_<trade>_...), ou null. */
     public static String trade(Variant v){if(v==null||!v.role().equals("townsfolk"))return null;var parts=v.id().split("_");return parts.length>1?parts[1]:null;}
-    /** A variant for this role (guards: of this city), chosen by `seed`. */
+    /** Uma variante para este papel (guardas: desta cidade), escolhida por `seed`. */
     public static Variant pick(String role,String city,long seed){
         var pool=all().stream().filter(v->v.role().equals(role)&&(v.city()==null||v.city().equals(city))).toList();
         if(pool.isEmpty())pool=all().stream().filter(v->v.role().equals(role)).toList();

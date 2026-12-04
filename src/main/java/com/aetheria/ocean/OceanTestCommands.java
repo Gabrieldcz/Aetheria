@@ -13,7 +13,7 @@ import net.minecraft.util.hit.BlockHitResult;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.nbt.NbtCompound;
 
-/** Development-only integration probes, run solely in the disposable QA world. */
+/** Sondas de integração só para desenvolvimento, rodadas exclusivamente no mundo de QA descartável. */
 public final class OceanTestCommands {
     private static void require(boolean ok,String s){if(!ok){ Aetheria.LOGGER.error("[OceanQA] FAIL: {}",s);throw new IllegalStateException("OceanQA: "+s); }}
     private static int count(ServerPlayerEntity p,Item item){return p.getInventory().count(item);}
@@ -32,7 +32,7 @@ public final class OceanTestCommands {
             var old=QuestDataAttachment.get(p).withClaimed("cacador");QuestDataAttachment.set(p,old);int xp=StatsAttachment.get(p).xp();
             QuestService.checkPeriodic(p);QuestService.checkPeriodic(p);require(count(p,Items.IRON_INGOT)==6,"old reward delivered once");require(StatsAttachment.get(p).xp()==xp,"migration must not grant XP again");
             p.changeGameMode(net.minecraft.world.GameMode.SURVIVAL);
-            // A full inventory must preserve the reward as an item entity.
+            // Um inventário cheio precisa preservar a recompensa como entidade de item.
             QuestDataAttachment.set(p,QuestDataAttachment.get(p).withClaimed("primeiro_eco"));QuestService.start(p,"colecionador");
             for(int slot=0;slot<p.getInventory().size();slot++)p.getInventory().setStack(slot,new ItemStack(Items.COBBLESTONE,64));
             var metal=Registries.ITEM.get(Identifier.of("aetheria:aetherite_ingot"));p.getInventory().setStack(0,new ItemStack(metal,6));
@@ -75,7 +75,7 @@ public final class OceanTestCommands {
         root.then(CommandManager.literal("polish").executes(c->{
             var p=c.getSource().getPlayerOrThrow();var w=p.getServerWorld();
             for(var at:java.util.List.of(new BlockPos(505,89,522),new BlockPos(559,89,522),new BlockPos(532,89,565)))require(w.isAir(at)&&w.isAir(at.up()),"air bell flooded: "+at);
-            // Partial insertion must drop only the remainder, even when insertStack returns true.
+            // A inserção parcial precisa soltar só o restante, mesmo quando insertStack devolve true.
             p.changeGameMode(net.minecraft.world.GameMode.SURVIVAL);p.getInventory().clear();QuestService.reset(p);QuestService.start(p,"despertar");
             for(int slot=0;slot<p.getInventory().size();slot++)p.getInventory().setStack(slot,new ItemStack(Items.COBBLESTONE,64));
             p.getInventory().setStack(0,new ItemStack(Items.COOKED_BEEF,63));p.getInventory().setStack(40,new ItemStack(Items.CRAFTING_TABLE));
@@ -84,7 +84,7 @@ public final class OceanTestCommands {
             int dropped=w.getEntitiesByClass(net.minecraft.entity.ItemEntity.class,p.getBoundingBox().expand(8),i->i.getStack().isOf(Items.COOKED_BEEF)).stream().mapToInt(i->i.getStack().getCount()).sum();
             require(count(p,Items.COOKED_BEEF)==64&&dropped==7,"partial reward lost/duplicated: "+dropped);
             p.getInventory().clear();p.changeGameMode(net.minecraft.world.GameMode.CREATIVE);p.getAbilities().flying=true;p.sendAbilitiesUpdate();
-            // Real death event, not a synthetic quest callback, must award mod XP.
+            // Um evento de morte real, não um callback de missão sintético, precisa conceder XP do mod.
             var zombie=net.minecraft.entity.EntityType.ZOMBIE.create(w);zombie.refreshPositionAndAngles(p.getX()+3,p.getY(),p.getZ(),0,0);w.spawnEntity(zombie);int xp=StatsAttachment.get(p).xp();zombie.damage(w.getDamageSources().playerAttack(p),1000);require(StatsAttachment.get(p).xp()==xp+8,"natural combat XP");
             var leaves=com.aetheria.expansion.RealmNature.BLOCKS.get("prism_leaves").getDefaultState();var log=com.aetheria.expansion.RealmNature.BLOCKS.get("prism_log").getDefaultState();
             var soil=new BlockPos(532,122,505);w.setBlockState(soil.down(),leaves,3);w.setBlockState(soil,net.minecraft.block.Blocks.DIRT.getDefaultState(),3);w.setBlockState(soil.up(),log,3);

@@ -12,9 +12,9 @@ import net.minecraft.village.VillagerProfession;
 import java.util.*;
 
 /**
- * Every villager is a person: a name and a voice drawn from its UUID (stable without saving anything), a temperament,
- * lines about its trade and home, rumours, an errand of its own and, if it has a trade, the merchant screen.
- * Right click talks; sneaking + right click goes straight to trading.
+ * Todo aldeão é uma pessoa: um nome e uma voz tirados do UUID (estáveis sem salvar nada), um temperamento,
+ * falas sobre o ofício e o lar, boatos, uma tarefa própria e, se tiver ofício, a tela de comércio.
+ * Clique direito conversa; agachado + clique direito vai direto para o comércio.
  */
 public final class VillagerTalk {
     static final List<String> NAMES=List.of("Abel","Aurora","Bento","Brisa","Caio","Celeste","Dário","Dora","Elói","Estela","Fábio","Flora",
@@ -62,7 +62,7 @@ public final class VillagerTalk {
         "Ouvi que existe uma canção para cada conquista. Quem termina uma tarefa ouve a ocarina tocar.",
         "Os cervos de cristal deixam fragmentos onde dormem. Brilham como estrelas no chão.",
         "Dizem que um guardião antigo quis parar o mundo para ninguém mais sofrer. O mundo não aceitou.");
-    /** Villager errands, one per villager (by UUID) when several are available. */
+    /** Tarefas de aldeões, uma por aldeão (pelo UUID) quando há várias disponíveis. */
     public static final List<String> ERRANDS=List.of("err_pao_quente","err_la_tecelao","err_peixe_fresco","err_ferro_ferradura","err_mel_doce",
         "err_zumbis_cerca","err_aranhas_celeiro","err_flores_festival","err_abobora_lanterna","err_velas_capela");
 
@@ -85,7 +85,7 @@ public final class VillagerTalk {
         boolean trades=merchant instanceof VillagerEntity v?!v.isBaby()&&v.getVillagerData().getProfession()!=VillagerProfession.NONE&&v.getVillagerData().getProfession()!=VillagerProfession.NITWIT:true;
         var nodes=new LinkedHashMap<String,Node>();var root=new ArrayList<Choice>();
         var data=QuestDataAttachment.get(p);
-        // Hand-ins first: any villager receives the village's errands.
+        // Entregas primeiro: qualquer aldeão recebe as tarefas da vila.
         for(String qid:ERRANDS){
             var q=Quests.byId(qid).orElse(null);if(q==null)continue;
             if(QuestRules.state(q,data)==QuestRules.State.COMPLETED){
@@ -118,7 +118,7 @@ public final class VillagerTalk {
         return new DialogueService.Tree(name(id),voice(id),nodes,q==null?"":q.id(),q==null?"DEFAULT":QuestRules.state(q,data).name());
     }
 
-    /** This villager's errand: its own pick if still open for the player, else none (one active errand at a time). */
+    /** A tarefa deste aldeão: a escolha dele se ainda estiver aberta para o jogador; senão, nenhuma (uma tarefa ativa por vez). */
     static String errand(ServerPlayerEntity p,UUID id){
         var data=QuestDataAttachment.get(p);
         for(String e:ERRANDS)if(data.isActive(e))return e;

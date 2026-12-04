@@ -8,7 +8,7 @@ import net.minecraft.server.world.ServerWorld;
 import net.minecraft.sound.*;
 import net.minecraft.util.math.Vec3d;
 
-/** All particles and sounds originate on the server, so nearby players see the cast. */
+/** Todas as partículas e sons se originam no servidor, para que os jogadores próximos vejam o uso. */
 public final class SkillVisuals {
     public static void cast(ServerWorld world, ServerPlayerEntity player, String id) {
         Vec3d origin=player.getEyePos(),look=player.getRotationVector().normalize();

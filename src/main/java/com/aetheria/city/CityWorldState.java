@@ -10,21 +10,21 @@ public final class CityWorldState extends PersistentState {
     public final Map<String,CityRegion> cities=new LinkedHashMap<>();
     public final Map<String,CityRegion> seals=new LinkedHashMap<>();
     public final Map<String,UUID> guardians=new LinkedHashMap<>();
-    /** City id -> centre of its catacombs' entrance (CityCatacombs). */
+    /** Id da cidade -> centro da entrada das suas catacumbas (CityCatacombs). */
     public final Map<String,Long> catacombs=new LinkedHashMap<>();
-    /** City id -> version of its paved streets (CityStreets.VERSION). */
+    /** Id da cidade -> versão das suas ruas calçadas (CityStreets.VERSION). */
     public final Map<String,Integer> streets=new LinkedHashMap<>();
-    /** City id -> version of its town-house quarters, towers and banners (CityQuarters.VERSION). */
+    /** Id da cidade -> versão dos seus bairros de sobrados, torres e estandartes (CityQuarters.VERSION). */
     public final Map<String,Integer> quarters=new LinkedHashMap<>();
-    /** City id -> version of its outer districts and second wall (CityOutskirts.VERSION). */
+    /** Id da cidade -> versão dos seus distritos externos e da segunda muralha (CityOutskirts.VERSION). */
     public final Map<String,Integer> outskirts=new LinkedHashMap<>();
-    /** "city/player uuid" -> what that city holds against the player (CityStreetLife crimes), kept across restarts. */
+    /** "cidade/uuid do jogador" -> o que aquela cidade tem contra o jogador (crimes de CityStreetLife), mantido entre reinícios. */
     public final Map<String,CitizenSchedule.Ledger> ledgers=new HashMap<>();
-    /** City id -> version of its watch-tower platforms (CityDefense.VERSION). */
+    /** Id da cidade -> versão das plataformas das suas torres de vigia (CityDefense.VERSION). */
     public final Map<String,Integer> defense=new LinkedHashMap<>();
-    /** "city/player uuid" -> the city's gratitude for its defenders (CityRaids victories, defence contracts). */
+    /** "cidade/uuid do jogador" -> a gratidão da cidade aos seus defensores (vitórias em CityRaids, contratos de defesa). */
     public final Map<String,Integer> gratitude=new HashMap<>();
-    /** City id -> version of its architectural embellishments and interactive plaza fixtures (CityEmbellishment.VERSION). */
+    /** Id da cidade -> versão dos seus ornamentos arquitetônicos e elementos interativos da praça (CityEmbellishment.VERSION). */
     public final Map<String,Integer> embellish=new LinkedHashMap<>();
     public Integer storySpawnX,storySpawnZ;
     public boolean finalDefeated,endDefeated;

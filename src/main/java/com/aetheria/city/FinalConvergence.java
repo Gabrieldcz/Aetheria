@@ -7,7 +7,7 @@ import net.minecraft.text.Text;
 import net.minecraft.util.math.*;
 import java.util.*;
 import static net.minecraft.server.command.CommandManager.*;
-/** The fixed final site shares the existing bounded arena generator. */
+/** O local final fixo usa o gerador de arena delimitada já existente. */
 public final class FinalConvergence {
  private static int missing;
  public static void init(){
@@ -30,8 +30,8 @@ public final class FinalConvergence {
   if(site==null||!site.built()){if(s.getPlayerManager().getPlayerList().stream().anyMatch(p->FinalEncounterRules.access(QuestDataAttachment.get(p).claimed())))SealSanctuaries.start(s,6);return;}
   boolean needed=s.getOverworld().getPlayers().stream().anyMatch(p->p.isAlive()&&!p.isSpectator()&&p.squaredDistanceTo(Vec3d.ofCenter(new BlockPos(site.x(),site.y(),site.z())))<22*22);
   if(!needed){missing=0;return;}
-  // Load only the fixed arena chunks before looking up its persisted guardian UUID.
-  // The guardian without a world no longer waits here: the Convergence only points beyond the End portal.
+  // Carrega só os chunks fixos da arena antes de procurar o UUID persistido do guardião.
+  // O guardião sem mundo não espera mais aqui: a Convergência só aponta para além do portal do End.
   if(++missing%10==1)for(var p:s.getOverworld().getPlayers(p->p.squaredDistanceTo(Vec3d.ofCenter(new BlockPos(site.x(),site.y(),site.z())))<22*22))
    p.sendMessage(Text.translatable("message.aetheria.convergence.empty_throne",Text.translatable("message.aetheria.convergence.voice").formatted(net.minecraft.util.Formatting.DARK_PURPLE)).formatted(net.minecraft.util.Formatting.GRAY),true);
  }

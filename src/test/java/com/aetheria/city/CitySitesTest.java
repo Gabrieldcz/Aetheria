@@ -20,7 +20,7 @@ class CitySitesTest {
     }
     @Test void cityCentresAndTheirWaterStepsAreReserved(){
         assertTrue(CitySites.reserved(224,0,CitySites.LINES));
-        assertTrue(CitySites.reserved(224+48,0,CitySites.LINES)); // moved off water
+        assertTrue(CitySites.reserved(224+48,0,CitySites.LINES)); // saiu de cima da água
         assertTrue(CitySites.reserved(0,960+96+150,CitySites.LINES));
         assertTrue(CitySites.reserved(-480,0,CitySites.LINES));
         assertTrue(CitySites.reserved(-656,-176,CitySites.LINES));

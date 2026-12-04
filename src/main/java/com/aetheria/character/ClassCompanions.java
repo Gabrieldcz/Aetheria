@@ -11,7 +11,7 @@ import net.minecraft.text.Text;
 import net.minecraft.util.Identifier;
 import java.util.*;
 
-/** Summoned allies are capped and temporary; persisted leftovers are removed on load. */
+/** Aliados invocados são limitados e temporários; sobras persistidas são removidas ao carregar. */
 public final class ClassCompanions {
     public static final EntityType<Companion> ECHO=type("echo_familiar");
     public static final EntityType<Companion> GROVE=type("grove_companion");
@@ -23,25 +23,25 @@ public final class ClassCompanions {
         @Override public boolean canBreedWith(net.minecraft.entity.passive.AnimalEntity other){return false;}
         @Override public boolean isBreedingItem(net.minecraft.item.ItemStack stack){return false;}
         @Override public boolean canImmediatelyDespawn(double distance){return false;}
-        // A spectral familiar or a little walking sapling, never a dog: their own calls, no barks, whines or pants.
+        // Um familiar espectral ou uma pequena muda andante, nunca um cachorro: sons próprios, sem latidos, ganidos ou ofegos.
         private String voice(){return getType()==ECHO?"echo_familiar":"grove_companion";}
         @Override protected net.minecraft.sound.SoundEvent getAmbientSound(){return com.aetheria.registry.ModSounds.creature(voice(),"ambient");}
         @Override protected net.minecraft.sound.SoundEvent getHurtSound(net.minecraft.entity.damage.DamageSource s){return com.aetheria.registry.ModSounds.creature(voice(),"hurt");}
         @Override protected net.minecraft.sound.SoundEvent getDeathSound(){return com.aetheria.registry.ModSounds.creature(voice(),"death");}
         @Override protected void playStepSound(net.minecraft.util.math.BlockPos pos,net.minecraft.block.BlockState state){}
-        /** Not a pet: a click neither sits it down (a seated summon just watches its owner die), feeds it nor dyes a collar. */
+        /** Não é um pet: um clique não o faz sentar (uma invocação sentada só assiste o dono morrer), não o alimenta nem tinge uma coleira. */
         @Override public net.minecraft.util.ActionResult interactMob(net.minecraft.entity.player.PlayerEntity player,net.minecraft.util.Hand hand){return net.minecraft.util.ActionResult.PASS;}
     }
     private record Focus(int entity,long tick){}
-    /** Owner -> the last thing one of the owner's abilities hit: what the companions go for first. */
+    /** Dono -> a última coisa que uma das habilidades do dono atingiu: o que os companheiros atacam primeiro. */
     private static final Map<UUID,Focus> FOCUS=new HashMap<>();
     private static final Map<UUID,com.aetheria.util.Tactics.Stuck> STUCK=new HashMap<>();
     static void focus(ServerPlayerEntity owner,LivingEntity target){if(!ACTIVE.isEmpty())FOCUS.put(owner.getUuid(),new Focus(target.getId(),owner.getServerWorld().getTime()));}
     /**
-     * Twice a second a companion picks its fight the way a good hound does: what its owner is striking, then whoever
-     * struck its owner, then whoever is hunting either of them, then the nearest hostile, and only something it can
-     * see or path to. With nothing to fight it walks at heel, steps out from under its owner's feet and crosshair, and
-     * is brought back to safe ground beside them when it is stranded more than 22 blocks away or stuck on the way.
+     * Duas vezes por segundo um companheiro escolhe sua luta como um bom cão de caça: o que o dono está golpeando, depois quem
+     * golpeou o dono, depois quem está caçando algum dos dois, depois o hostil mais próximo, e só algo que ele consiga
+     * ver ou alcançar por caminho. Sem nada para lutar ele anda junto, sai de baixo dos pés e da mira do dono, e
+     * é trazido de volta para um chão seguro ao lado dele quando fica isolado a mais de 22 blocos ou preso no caminho.
      */
     private static void think(ServerWorld w,ServerPlayerEntity p,Companion e){
         long now=w.getTime();var focus=FOCUS.get(p.getUuid());
@@ -79,7 +79,7 @@ public final class ClassCompanions {
                 w.spawnParticles(net.minecraft.particle.ParticleTypes.POOF,spot.x,spot.y+.5,spot.z,8,.3,.3,.3,.02);
             }
             case ASIDE -> {
-                // Behind the owner and off to one side: out of the crosshair and out from under the feet.
+                // Atrás do dono e um pouco para o lado: fora da mira e fora de baixo dos pés.
                 var f=look.lengthSquared()<1e-6?new net.minecraft.util.math.Vec3d(0,0,1):look.normalize();
                 var spot=p.getPos().subtract(f.multiply(1.8)).add(new net.minecraft.util.math.Vec3d(-f.z,0,f.x).multiply(e.getId()%2==0?1.6:-1.6));
                 com.aetheria.util.MobSense.walkTo(e,spot.x,spot.z,1.25);
@@ -89,7 +89,7 @@ public final class ClassCompanions {
         }
     }
     public static void summon(ServerPlayerEntity p,CharacterCatalog.Ability a,int count){summon(p,a,count,400,0);}
-    /** duration in ticks; bonus adds to the companion's bite ("Elo Profundo"). */
+    /** duração em ticks; bonus soma à mordida do companheiro ("Elo Profundo"). */
     public static void summon(ServerPlayerEntity p,CharacterCatalog.Ability a,int count,int duration,int bonus){
         long current=ACTIVE.values().stream().filter(v->v.owner().equals(p.getUuid())).count();
         for(int i=0;i<count&&current<2;i++,current++){

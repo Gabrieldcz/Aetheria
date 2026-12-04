@@ -6,7 +6,7 @@ import java.io.*;
 import java.nio.charset.StandardCharsets;
 import java.util.*;
 
-/** Habitat, behavior, sounds and useful loot share a single server/client definition. */
+/** Habitat, comportamento, sons e loot útil compartilham uma única definição entre servidor e cliente. */
 public final class EcologyCatalog {
     public record Profile(String id,String ecology,String activity,String medium,boolean mundane,boolean fireImmune,
                           boolean amphibious,String food,String drop,String utility,String recipe,String ambientSound,
@@ -43,7 +43,7 @@ public final class EcologyCatalog {
         return Collections.unmodifiableMap(out);
     }
     public static Profile profile(String id){return PROFILES.get(id);}
-    /** Keyed by Identifier so the spawn path never builds a string per lookup. */
+    /** Indexado por Identifier para que o caminho de spawn nunca monte uma string a cada consulta. */
     private static final Map<Identifier,BiomePlan> BY_ID=byIdentifier();
     private static Map<Identifier,BiomePlan> byIdentifier(){var out=new HashMap<Identifier,BiomePlan>();BIOMES.forEach((k,v)->out.put(Identifier.of(k),v));return Map.copyOf(out);}
     public static BiomePlan biome(Identifier id){return BY_ID.get(id);}

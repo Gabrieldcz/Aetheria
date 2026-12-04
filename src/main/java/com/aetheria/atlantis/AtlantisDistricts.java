@@ -9,9 +9,9 @@ import static com.aetheria.atlantis.AtlantisLayout.*;
 import static net.minecraft.block.Blocks.*;
 
 /**
- * What stands inside each dome, in coordinates from the dome's centre. interior() is asked only for cells of the air
- * (null leaves air); floor() for the dome's floor and the layer below it (null leaves the default paving). Water placed
- * here (canal, basins, the heart's globe) is always walled on every side and below, and air above does not draw it.
+ * O que fica dentro de cada cúpula, em coordenadas a partir do centro da cúpula. interior() só é consultado para células de ar
+ * (null mantém o ar); floor() para o piso da cúpula e a camada abaixo dele (null mantém o calçamento padrão). A água colocada
+ * aqui (canal, bacias, o globo do coração) é sempre murada por todos os lados e por baixo, e o ar acima não a puxa.
  */
 final class AtlantisDistricts {
  static BlockState interior(Dome d,int lx,int y,int lz){
@@ -20,7 +20,7 @@ final class AtlantisDistricts {
  static BlockState floor(Dome d,int lx,int y,int lz){
   return switch(d.id()){case "core"->coreFloor(lx,y,lz);case "academy"->academyFloor(lx,y,lz);case "market"->marketFloor(lx,y,lz);case "homes"->homesFloor(lx,y,lz);default->harborFloor(lx,y,lz);};
  }
- /** Within `half` blocks of the line from the dome's centre through (dx,dz), on that side. */
+ /** A até `half` blocos da linha que sai do centro da cúpula passando por (dx,dz), daquele lado. */
  static boolean toward(int lx,int lz,double dx,double dz,double half){double len=Math.sqrt(dx*dx+dz*dz),ux=dx/len,uz=dz/len;return lx*ux+lz*uz>0&&Math.abs(-lx*uz+lz*ux)<=half;}
  static boolean opening(Dome d,int lx,int lz){
   return toward(lx,lz,d.door().getOffsetX(),d.door().getOffsetZ(),2.6)||d!=CORE&&toward(lx,lz,-d.x(),-d.z(),3.6);
@@ -31,7 +31,7 @@ final class AtlantisDistricts {
  static final int[][] BASINS={{11,0},{-11,0},{0,11},{0,-11}};
  static final int[][] COLUMNS=new int[12][];
  static {for(int k=0;k<12;k++)COLUMNS[k]=spot(15+30*k,26);}
- /** Distance from the nearest of the eight spokes (cardinal and diagonal), and how far along it. */
+ /** Distância até o mais próximo dos oito raios (cardeais e diagonais), e o quanto se avança ao longo dele. */
  static double[] spoke(int lx,int lz){
   double ang=Math.atan2(lz,lx),k=Math.round(ang/(Math.PI/4))*(Math.PI/4),c=Math.cos(k),s=Math.sin(k);
   return new double[]{Math.abs(-lx*s+lz*c),lx*c+lz*s};
@@ -41,7 +41,7 @@ final class AtlantisDistricts {
   if(y==1&&r<7.5)return r<2?s(CHISELED_QUARTZ_BLOCK):s(QUARTZ_BLOCK);
   if(y==2&&r<5.5)return s(SMOOTH_QUARTZ);
   if(ax<=1&&az<=1&&(y==3||y==4))return s(QUARTZ_PILLAR);
-  // The Heart of Atlantis: a living conduit in a globe of water and glass, held above the dais.
+  // O Coração de Atlântida: um conduíte vivo num globo de água e vidro, suspenso acima do estrado.
   int j=y-7;
   if(ax<=2&&az<=2&&Math.abs(j)<=2){
    int m=Math.abs(j);
@@ -51,17 +51,17 @@ final class AtlantisDistricts {
   }
   if(y==10&&Math.max(ax,az)==2)return (lx+lz)%2==0?s(GOLD_BLOCK):null;
   if(lx==0&&lz==0&&y>=10)return s(CHAIN);
-  // Falls of light: a beam over each basin of glowing pearls.
+  // Cascatas de luz: um feixe sobre cada bacia de pérolas brilhantes.
   for(int[] b:BASINS){int dx=lx-b[0],dz=lz-b[1],ch=Math.max(Math.abs(dx),Math.abs(dz));
    if(y==1&&ch==2)return s(PRISMARINE_BRICKS);
    if(y==1&&ch<=1)return dx==0&&dz==0?s(SEA_PICKLE).with(SeaPickleBlock.PICKLES,4).with(Properties.WATERLOGGED,true):s(WATER);
    if(dx==0&&dz==0&&y>=2&&y<=20)return s(END_ROD);}
-  // Arched bridges over the canal, on every spoke.
+  // Pontes em arco sobre o canal, em todos os raios.
   var sp=spoke(lx,lz);
   if(Math.abs(sp[1]-19.5)<.7){if(Math.abs(sp[0]-2.4)<.6&&y<=4)return s(QUARTZ_PILLAR);if(y==5&&sp[0]<3)return sp[0]<.6?s(SEA_LANTERN):s(CHISELED_QUARTZ_BLOCK);}
   if(y==1&&r>=18&&r<21&&sp[0]>=1.6&&sp[0]<2.4)return s(PRISMARINE_WALL);
   for(int[] c:COLUMNS)if(lx==c[0]&&lz==c[1])return y%6==0?s(SEA_LANTERN):s(QUARTZ_PILLAR);
-  // The queen's throne, facing the heart from the south.
+  // O trono da rainha, de frente para o coração, a partir do sul.
   if(lz>=22&&lz<=26&&ax<=3){
    if(y==1)return s(SMOOTH_QUARTZ);
    if(lz==25&&lx==0&&y==2)return s(QUARTZ_STAIRS).with(StairsBlock.FACING,Direction.SOUTH);
@@ -73,7 +73,7 @@ final class AtlantisDistricts {
    if(lz==26&&ax==3&&(y==2||y==3))return s(PRISMARINE_BRICKS);
    if(lz==26&&ax==3&&y==4)return s(SEA_LANTERN);
   }
-  // Atlantean Waystone on the north ceremonial spoke, linking Atlantis to the land fast-travel network.
+  // Pedra de Passagem Atlante no raio cerimonial norte, ligando Atlântida à rede de viagem rápida da superfície.
   if(lx==0&&lz==-14&&y==1)return com.aetheria.registry.ModBlocks.CITY_WAYSTONE.getDefaultState();
   return null;
  }
@@ -101,9 +101,9 @@ final class AtlantisDistricts {
   if(y==7&&r>=9.5&&r<10.5)return s(PRISMARINE_WALL);
   if(lx==0&&lz==0&&y==1)return s(ENCHANTING_TABLE);
   if(y==1&&(Math.abs(lx)==3&&lz==0||Math.abs(lz)==3&&lx==0))return s(LECTERN).with(LecternBlock.FACING,lx>0?Direction.EAST:lx<0?Direction.WEST:lz>0?Direction.SOUTH:Direction.NORTH);
-  // Study desks with violet candles; the one toward the palace tube is left out.
+  // Mesas de estudo com velas violeta; a que fica voltada para o tubo do palácio fica de fora.
   for(int[] k:new int[][]{{6,-6},{-6,6},{-6,-6}}){if(lx==k[0]&&lz==k[1]&&y==1)return s(SMOOTH_QUARTZ_SLAB).with(SlabBlock.TYPE,SlabType.TOP);if(lx==k[0]&&lz==k[1]&&y==2)return s(PURPLE_CANDLE).with(CandleBlock.CANDLES,3).with(CandleBlock.LIT,true);}
-  // The floating ring of the arcane orrery.
+  // O anel flutuante do planetário arcano.
   if(y==9&&r>=4&&r<5)return (int)Math.floor((Math.atan2(lz,lx)+Math.PI)*8/Math.PI)%2==0?s(AMETHYST_BLOCK):s(PURPLE_STAINED_GLASS);
   if(lx==0&&lz==0&&y==12)return s(SEA_LANTERN);
   if(lx==0&&lz==0&&y>12)return s(CHAIN);
@@ -141,7 +141,7 @@ final class AtlantisDistricts {
   return (lx+lz&1)==0?s(QUARTZ_BRICKS):s(PRISMARINE_BRICKS);
  }
 
- // ---------------------------------------------------------------- Jardins Suspensos (homes and hanging gardens)
+ // ---------------------------------------------------------------- Jardins Suspensos (casas e jardins suspensos)
  static final double[] HOUSES={30,90,150,225,270};
  static BlockState homes(int lx,int y,int lz){
   for(double a:HOUSES){
@@ -167,12 +167,12 @@ final class AtlantisDistricts {
   if(lx==0&&lz==0&&y==14)return s(AMETHYST_CLUSTER);
   var tier=tier(lx,y,lz,5,4.5);if(tier!=null)return tier;
   tier=tier(lx,y,lz,10,3);if(tier!=null)return tier;
-  // Flowers in the moss, never on the paths.
+  // Flores no musgo, nunca nos caminhos.
   if(y==1&&r>=3&&!homePath(lx,lz)&&!opening(HOMES,lx,lz)){int h=hash(lx,1,lz)%100;
    if(h<3)return s(ALLIUM);if(h<6)return s(CORNFLOWER);if(h<8)return s(LILY_OF_THE_VALLEY);if(h<10)return s(BLUE_ORCHID);}
   return null;
  }
- /** A ring planter of moss at height `t`: azaleas on top, glow berries and spore blossoms hanging underneath. */
+ /** Um canteiro em anel de musgo na altura `t`: azaleias em cima, bagas brilhantes e flores de esporos penduradas embaixo. */
  static BlockState tier(int lx,int y,int lz,int t,double radius){
   double r=Math.sqrt(lx*lx+lz*lz);if(r>=radius||lx==0&&lz==0)return null;
   boolean rim=r>=radius-1;int h=hash(lx,t,lz);

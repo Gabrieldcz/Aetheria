@@ -19,7 +19,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
-/** Read-only, bounded walking/jumping audit using the game's actual collision shapes. */
+/** Auditoria somente leitura e limitada de caminhar/pular usando as formas de colisão reais do jogo. */
 final class StructureAccessAudit {
     private static final int MAX_NODES = 30_000;
     private static final int[][] DIRECTIONS = {{1,0},{-1,0},{0,1},{0,-1}};
@@ -54,8 +54,8 @@ final class StructureAccessAudit {
     }
 
     private static boolean transition(ServerWorld world, BlockPos from, BlockPos to) {
-        // Lift before a one-block jump, then cross, then descend. A low ceiling
-        // or a wall between otherwise valid cells must prevent the connection.
+        // Subir antes de um pulo de um bloco, depois atravessar, depois descer. Um teto baixo
+        // ou uma parede entre células válidas de resto precisa impedir a conexão.
         int top = Math.max(from.getY(),to.getY());
         var raisedFrom = new BlockPos(from.getX(),top,from.getZ());
         var raisedTo = new BlockPos(to.getX(),top,to.getZ());

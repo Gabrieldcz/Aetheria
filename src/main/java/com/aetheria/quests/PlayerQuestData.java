@@ -44,18 +44,18 @@ public record PlayerQuestData(
         return questId + "#" + objectiveIndex;
     }
 
-    /** The marker survives death and old saves, without changing the attachment schema. */
+    /** O marcador sobrevive à morte e a saves antigos, sem mudar o esquema do attachment. */
     public boolean materialDelivered(String id) { return progress("__material_" + id, 0) > 0; }
     public PlayerQuestData withMaterialDelivered(String id) { return withProgress("__material_" + id, 0, 1); }
 
     /**
-     * An answer the player gave in conversation (0 = never asked or never answered). Kept beside the quest progress,
-     * so it survives death, and a save from before the choices existed simply reads as "not answered".
+     * Uma resposta que o jogador deu em conversa (0 = nunca perguntado ou nunca respondido). Guardada ao lado do progresso da quest,
+     * então sobrevive à morte, e um save de antes de as escolhas existirem é lido simplesmente como "não respondido".
      */
     public int choice(String id) { return progress("__choice_" + id, 0); }
     public PlayerQuestData withChoice(String id, int value) { return withProgress("__choice_" + id, 0, Math.max(1, value)); }
 
-    /** Where the crafting statistic stood when a CRAFT_ITEM step opened (stored as value + 1; 0 = not stored). */
+    /** Onde a estatística de criação estava quando um passo CRAFT_ITEM abriu (guardada como valor + 1; 0 = não guardada). */
     public int craftBaseline(String questId, int objectiveIndex) { return progress("__craft_" + questId, objectiveIndex); }
     public PlayerQuestData withCraftBaseline(String questId, int objectiveIndex, int stored) { return withProgress("__craft_" + questId, objectiveIndex, stored); }
 

@@ -3,33 +3,33 @@ package com.aetheria.util;
 import java.util.Set;
 
 /**
- * The numbers behind the six elemental lineages, with no Minecraft types so they are unit-tested as they are:
- * {@code character.Lineages} feeds the world's facts in (is the player standing on stone, is this damage fire) and
- * acts on what comes out. The descriptions in the catalog quote exactly these values.
+ * Os números por trás das seis linhagens elementais, sem tipos do Minecraft, para serem testados como estão:
+ * {@code character.Lineages} fornece os fatos do mundo (o jogador está sobre pedra, este dano é de fogo) e
+ * age sobre o resultado. As descrições do catálogo citam exatamente estes valores.
  */
 public final class LineageRules {
     public static final Set<String> NEW=Set.of("cinderborn","terran","atlantean","zephyr","echoborn","titanborn");
-    /** Cinderborn: chance of a weapon blow or a fire ability to leave its target Em Chamas. */
+    /** Cinderborn: chance de um golpe de arma ou de uma habilidade de fogo deixar o alvo Em Chamas. */
     public static final float BURN_CHANCE=.25F;
-    /** Echoborn: share of maximum mana a reaction returns, and the ticks before it can happen again. */
+    /** Echoborn: fração da mana máxima que uma reação devolve, e os ticks até ela poder acontecer de novo. */
     public static final double ECHO_MANA=.12;
     public static final int ECHO_COOLDOWN=60;
-    /** Echoborn: what is left of a fresh Wither, Darkness or Slowness. */
+    /** Echoborn: o que sobra de um Wither, Escuridão ou Lentidão recém-aplicados. */
     public static final float CURSE_KEPT=.67F;
-    /** Terran, with its feet on earth: armour and knockback resistance. */
+    /** Terran, com os pés na terra: armadura e resistência a repulsão. */
     public static final double TERRAN_ARMOR=2,TERRAN_FOOTING=.25;
-    /** Titanborn: maximum health and knockback resistance. */
+    /** Titanborn: vida máxima e resistência a repulsão. */
     public static final double TITAN_HEALTH=4,TITAN_FOOTING=.15;
-    /** Zephyr: movement speed (the player's base is .1, so this is +10%) and jump strength (base .42). */
+    /** Zephyr: velocidade de movimento (a base do jogador é .1, então isto é +10%) e força do pulo (base .42). */
     public static final double ZEPHYR_SPEED=.01,ZEPHYR_JUMP=.06;
-    /** Atlantean: water movement efficiency (0 to 1), oxygen bonus (as levels of Respiration) and the health mended every two seconds in water or rain. */
+    /** Atlantean: eficiência de movimento na água (0 a 1), bônus de oxigênio (em níveis de Respiração) e a vida recuperada a cada dois segundos na água ou na chuva. */
     public static final double ATLANTEAN_SWIM=.6,ATLANTEAN_BREATH=3;
     public static final float ATLANTEAN_MEND=.5F;
 
     private static boolean heavy(String effect){
         return ComboRules.crusher(effect)||AbilityMath.EFFECTS.contains(effect)&&CastMotion.style(effect)==CastMotion.Style.HEAVY;
     }
-    /** Multiplier on what an ability deals. {@code grounded}: the caster stands on earth, stone or sand. */
+    /** Multiplicador sobre o que uma habilidade causa. {@code grounded}: o conjurador está sobre terra, pedra ou areia. */
     public static float power(String lineage,String effect,boolean grounded){
         return switch(lineage){
             case "terran" -> grounded&&(AbilityMath.element(effect).equals("earth")||ComboRules.crusher(effect))?1.1F:1F;
@@ -38,18 +38,18 @@ public final class LineageRules {
             default -> 1F;
         };
     }
-    /** Zephyr: air and mobility abilities reach a tenth farther. */
+    /** Zephyr: habilidades de ar e de mobilidade alcançam um décimo mais longe. */
     public static double range(String lineage,String effect,double base){
         return lineage.equals("zephyr")&&(AbilityMath.element(effect).equals("air")||AbilityMath.augment(effect)==AbilityMath.Augment.MOBILITY)?base*1.1:base;
     }
-    /** Multiplier on damage taken. */
+    /** Multiplicador sobre o dano recebido. */
     public static float taken(String lineage,boolean fire,boolean fall,boolean nether){
         float k=1;
         if(lineage.equals("cinderborn")){if(fire)k*=.5F;if(nether)k*=.9F;}
         else if(lineage.equals("zephyr")&&fall)k*=.35F;
         return k;
     }
-    /** Whether a fire ability counts for the Cinderborn's chance to burn. */
+    /** Se uma habilidade de fogo conta para a chance de queimar do Cinderborn. */
     public static boolean kindles(String lineage,String effect){return lineage.equals("cinderborn")&&AbilityMath.element(effect).equals("fire");}
     private LineageRules(){}
 }

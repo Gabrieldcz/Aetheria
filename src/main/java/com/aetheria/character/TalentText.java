@@ -2,7 +2,7 @@ package com.aetheria.character;
 import com.aetheria.util.AbilityMath;
 import java.util.*;
 
-/** pt-BR wording of what a talent does, with the exact numbers combat uses. Shared by the tree screen and tests. */
+/** Redação em pt-BR do que um talento faz, com os números exatos que o combate usa. Compartilhado pela tela da árvore e pelos testes. */
 public final class TalentText {
     public static String kind(CharacterCatalog.Talent t){
         return switch(t.kind()){
@@ -11,7 +11,7 @@ public final class TalentText {
             default->t.general()?"Caminho comum":"Talento";
         };
     }
-    /** Lines describing the effect; numbers match TalentSummary, AbilityMath and ClassCombat. */
+    /** Linhas que descrevem o efeito; os números batem com TalentSummary, AbilityMath e ClassCombat. */
     public static List<String> effect(CharacterCatalog.Talent t){
         var out=new ArrayList<String>();
         switch(t.kind()){

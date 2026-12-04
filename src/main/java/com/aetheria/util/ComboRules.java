@@ -2,9 +2,9 @@ package com.aetheria.util;
 import java.util.*;
 
 /**
- * Elemental states left by class abilities and the reactions that consume them. Pure, so tooltips, tests and the
- * server read the same table. The first five states are the original ones and keep their ordinals (the wire mask
- * depends on them); water, earth and air were added with the elemental classes.
+ * Estados elementais deixados pelas habilidades de classe e as reações que os consomem. Puro, para que tooltips, testes e o
+ * servidor leiam a mesma tabela. Os cinco primeiros estados são os originais e mantêm seus ordinais (a máscara de rede
+ * depende deles); água, terra e ar foram adicionados com as classes elementais.
  */
 public final class ComboRules {
     public enum State {
@@ -14,15 +14,15 @@ public final class ComboRules {
         State(String label,int color){this.label=label;this.color=color;}
     }
     public static final int STATE_TICKS=100;
-    /** Damage taken while Exposed, from any player source. */
+    /** Dano recebido enquanto Exposto, de qualquer fonte que seja jogador. */
     public static final float EXPOSE_BONUS=1.15F;
-    /** What a reaction does beyond its damage; the server switches on this, never on the display name. */
+    /** O que uma reação faz além do dano; o servidor decide por isto, nunca pelo nome exibido. */
     public enum Kind { OVERLOAD, THERMAL, SHATTER, FINISHER, ARC, VAPORIZE, CONDUCT, DEEP_FREEZE, MAGMA, MUD, SWIRL, COLLAPSE }
-    /** {@code spread} is the state a Swirl carries to everything around the target (null for every other reaction). */
+    /** {@code spread} é o estado que um Swirl leva a tudo ao redor do alvo (null para todas as outras reações). */
     public record Reaction(String name,float multiplier,Set<State> consumed,boolean splash,int color,Kind kind,State spread){
         public Reaction(String name,float multiplier,Set<State> consumed,boolean splash,int color,Kind kind){this(name,multiplier,consumed,splash,color,kind,null);}
     }
-    /** Radius within which a Swirl spreads its state, and the number of wet targets a Conductivity arc reaches. */
+    /** Raio dentro do qual um Swirl espalha seu estado, e o número de alvos molhados que um arco de Conductivity alcança. */
     public static final double SWIRL_RADIUS=4.5;
     public static final int CONDUCT_JUMPS=3;
     public static State applies(String effect){
@@ -42,17 +42,17 @@ public final class ComboRules {
             default -> null;
         };
     }
-    /** Effects that finish staggered prey. */
+    /** Efeitos que finalizam presas atordoadas. */
     private static final Set<String> FINISHERS=Set.of("execute","impale","skydive","smite","harvest","delayedblast","whirl","voidrend","icelance");
-    /** Blows heavy enough to bring cracked stone down: hammers, slams, thrown rock, quakes. */
+    /** Golpes pesados o bastante para derrubar pedra rachada: martelos, impactos, rochas arremessadas, tremores. */
     private static final Set<String> CRUSHERS=Set.of("smash","jumpslam","skydive","wave","rockthrow","earthquake","pillar","rockprison","frozentomb");
-    /** The new stone and ice blows that shatter a frozen target like a weapon would (the older crushers keep their old rules). */
+    /** Os novos golpes de pedra e gelo que estilhaçam um alvo congelado como uma arma faria (os esmagadores mais antigos mantêm as regras antigas). */
     private static final Set<String> ROCK=Set.of("rockthrow","earthquake","pillar","rockprison","frozentomb","icelance","absolutezero");
-    /** Elements an air current can pick up from one enemy and carry to its neighbours, in the order they are preferred. */
+    /** Elementos que uma corrente de ar pode tirar de um inimigo e levar aos vizinhos, na ordem de preferência. */
     private static final List<State> CARRIED=List.of(State.BURN,State.SHOCK,State.CHILL,State.SOAKED);
     public static boolean crusher(String effect){return CRUSHERS.contains(effect);}
     private static boolean pair(Set<State> present,State own,State a,State b){return present.contains(a)&&own==b||present.contains(b)&&own==a;}
-    /** @param melee whether the hit is a weapon blow (slash, heavy or martial choreography) */
+    /** @param melee se o golpe é de arma (coreografia de corte, pesada ou marcial) */
     public static Reaction react(String effect,boolean melee,Set<State> present){
         State own=applies(effect);
         if(pair(present,own,State.BURN,State.SHOCK))return new Reaction("Sobrecarga",1.4F,EnumSet.of(State.BURN,State.SHOCK),true,0xFFD36A,Kind.OVERLOAD);
@@ -63,8 +63,8 @@ public final class ComboRules {
         if(pair(present,own,State.BURN,State.FRACTURED))return new Reaction("Escória",1.4F,EnumSet.of(State.FRACTURED),true,0xFF8A2A,Kind.MAGMA);
         if(pair(present,own,State.SOAKED,State.FRACTURED))return new Reaction("Atolamento",1.2F,EnumSet.of(State.SOAKED,State.FRACTURED),false,0x8A6A45,Kind.MUD);
         if(present.contains(State.FRACTURED)&&(CRUSHERS.contains(effect)||melee&&CastMotion.style(effect)==CastMotion.Style.HEAVY))return new Reaction("Desmoronamento",1.4F,EnumSet.of(State.FRACTURED),false,State.FRACTURED.color,Kind.COLLAPSE);
-        // Air picks an element up from its target and carries it to the neighbours; an elemental blow on a target already
-        // caught in a gale does the same with its own element.
+        // O ar tira um elemento do alvo e o leva aos vizinhos; um golpe elemental num alvo já
+        // preso numa ventania faz o mesmo com o seu próprio elemento.
         if(own==State.WINDSWEPT)for(State s:CARRIED)if(present.contains(s))return new Reaction("Dispersão",1.25F,EnumSet.noneOf(State.class),false,s.color,Kind.SWIRL,s);
         if(present.contains(State.WINDSWEPT)&&own!=null&&CARRIED.contains(own))return new Reaction("Dispersão",1.25F,EnumSet.of(State.WINDSWEPT),false,own.color,Kind.SWIRL,own);
         if(present.contains(State.CHILL)&&melee)return new Reaction("Estilhaço",1.5F,EnumSet.of(State.CHILL),false,State.CHILL.color,Kind.SHATTER);
@@ -73,7 +73,7 @@ public final class ComboRules {
         if(present.contains(State.SHOCK)&&own==State.SHOCK&&!present.contains(State.CHILL))return new Reaction("Arco Voltaico",1.2F,EnumSet.noneOf(State.class),true,State.SHOCK.color,Kind.ARC);
         return null;
     }
-    /** pt-BR lines for the ability inspector. */
+    /** Linhas em pt-BR para o inspetor de habilidades. */
     public static List<String> describe(String effect,boolean melee){
         var out=new ArrayList<String>();State own=applies(effect);
         if(own!=null)out.add("Deixa o alvo "+own.label+" por "+STATE_TICKS/20+" s.");

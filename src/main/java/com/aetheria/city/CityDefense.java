@@ -27,24 +27,24 @@ import static net.minecraft.server.command.CommandManager.argument;
 import static net.minecraft.server.command.CommandManager.literal;
 
 /**
- * The cities' watch towers and the archers on them. Every wall, gate and corner tower ends in an open fighting
- * platform: a plank floor, a crenellated parapet (merlons with a cap, a stone slab in each crenel), four posts holding
- * the conical roof up over the walk, a lantern on a chain under it, and a ladder and trapdoor up from inside (a door at
- * the foot where the ground beside the tower is open). Towers built before the platforms get them once, a tower a
- * tick, when a player first comes by. The outermost gate and corner towers are manned by sentinel archers
- * (CitizenEntity.station, entity/SentinelWatch) who keep to their platform, look about, and shoot monsters within
- * {@link #REACH} blocks of the walls; a fallen sentinel is replaced on the next street-life pass, one or two at a time.
+ * As torres de vigia das cidades e os arqueiros nelas. Toda torre de muralha, de portão e de canto termina numa plataforma
+ * de combate aberta: piso de tábuas, parapeito ameado (merlões com capa, uma laje de pedra em cada ameia), quatro postes sustentando
+ * o telhado cônico sobre o adarve, uma lanterna numa corrente embaixo dele, e uma escada de mão e um alçapão subindo por dentro (uma porta
+ * na base onde o chão ao lado da torre é aberto). Torres construídas antes das plataformas as recebem uma vez, uma torre
+ * por tick, quando um jogador passa por perto pela primeira vez. As torres de portão e de canto mais externas são guarnecidas por arqueiros sentinelas
+ * (CitizenEntity.station, entity/SentinelWatch) que ficam na sua plataforma, olham em volta e atiram nos monstros a até
+ * {@link #REACH} blocos das muralhas; uma sentinela caída é substituída na próxima passada da vida nas ruas, uma ou duas por vez.
  */
 public final class CityDefense {
-    /** Bumped when the platform changes: older towers are rebuilt to it once. */
+    /** Incrementado quando a plataforma muda: torres mais antigas são reconstruídas com ela uma vez. */
     public static final int VERSION=1;
     static final int FLAGS=Block.NOTIFY_LISTENERS|Block.SKIP_DROPS|Block.FORCE_STATE;
-    /** How far past the walls the sentinels shoot. */
+    /** Até onde, além das muralhas, as sentinelas atiram. */
     public static final double REACH=32;
     public static final String SENTINEL_TAG="aetheria_sentinel",ARROW_TAG="aetheria_watch_arrow";
-    /** A tower: centre offset from the city's centre, radius, height of its platform floor over the town floor, and whether an archer holds it. */
+    /** Uma torre: deslocamento do centro em relação ao centro da cidade, raio, altura do piso da plataforma sobre o piso da cidade e se um arqueiro a ocupa. */
     public record Tower(int x,int z,int rad,int height,boolean manned){}
-    /** What a platform is built of: merlon stone and its cap, the crenel slab, the roof's stairs and tip, the posts, a gilded finial. */
+    /** Do que a plataforma é feita: pedra do merlão e sua capa, a laje da ameia, as escadas e a ponta do telhado, os postes, um remate dourado. */
     record Look(BlockState shell,BlockState cap,BlockState slab,Block stairs,BlockState tip,BlockState post,boolean crown){}
     static final Look CITY=new Look(Blocks.DEEPSLATE_BRICKS.getDefaultState(),Blocks.DEEPSLATE_BRICK_WALL.getDefaultState(),Blocks.DEEPSLATE_BRICK_SLAB.getDefaultState(),null,null,Blocks.SPRUCE_FENCE.getDefaultState(),false);
     static final Look CAPITAL=new Look(Blocks.STONE_BRICKS.getDefaultState(),Blocks.STONE_BRICK_WALL.getDefaultState(),Blocks.STONE_BRICK_SLAB.getDefaultState(),Blocks.DARK_PRISMARINE_STAIRS,Blocks.DARK_PRISMARINE.getDefaultState(),Blocks.DARK_OAK_FENCE.getDefaultState(),true);
@@ -53,7 +53,7 @@ public final class CityDefense {
     public static void init(){
         ServerTickEvents.END_SERVER_TICK.register(CityDefense::tick);
         ServerLifecycleEvents.SERVER_STOPPED.register(s->{PENDING.clear();ARROWS.clear();});
-        // The watch's arrows hurt monsters only: never a player, a citizen, a story character or the animals.
+        // As flechas da guarda só ferem monstros: nunca um jogador, um cidadão, um personagem da história ou os animais.
         ServerLivingEntityEvents.ALLOW_DAMAGE.register((e,source,amount)->!(source.getSource() instanceof PersistentProjectileEntity a&&a.getCommandTags().contains(ARROW_TAG))||e instanceof Monster||CityStreetLife.threat(e));
         CommandRegistrationCallback.EVENT.register((d,reg,env)->d.register(literal("aetheria").requires(s->s.hasPermissionLevel(2)).then(literal("defense")
             .then(literal("report").then(argument("city",com.mojang.brigadier.arguments.StringArgumentType.word()).executes(c->report(c.getSource().getPlayerOrThrow(),com.mojang.brigadier.arguments.StringArgumentType.getString(c,"city")))))
@@ -63,9 +63,9 @@ public final class CityDefense {
                 .executes(c->tp(c.getSource().getPlayerOrThrow(),com.mojang.brigadier.arguments.StringArgumentType.getString(c,"city"),com.mojang.brigadier.arguments.IntegerArgumentType.getInteger(c,"n")))))))));
     }
 
-    // ---------------------------------------------------------------- the towers of each city
+    // ---------------------------------------------------------------- as torres de cada cidade
 
-    /** The first wall's towers (CityQuarters): four round corner towers and a pair beside each gate. */
+    /** As torres da primeira muralha (CityQuarters): quatro torres de canto redondas e um par ao lado de cada portão. */
     static List<int[]> innerTowers(int wallRadius){
         var l=new ArrayList<int[]>();int corner=(int)Math.round((wallRadius-8)+8/Math.sqrt(2));
         for(int sx:new int[]{-1,1})for(int sz:new int[]{-1,1})l.add(new int[]{sx*corner,sz*corner,3,12});
@@ -73,7 +73,7 @@ public final class CityDefense {
             l.add(new int[]{g[0]==0?side*8:g[0],g[1]==0?side*8:g[1],2,9});
         return l;
     }
-    /** The outer wall's towers (CityOutskirts): a pair beside each gate, then the eight corners of the octagon. */
+    /** As torres da muralha externa (CityOutskirts): um par ao lado de cada portão, depois os oito cantos do octógono. */
     static List<int[]> outerTowers(){
         int E=CityOutskirts.E,C=CityOutskirts.CUT;var l=new ArrayList<int[]>();
         for(int[] c:new int[][]{{8,-E},{-8,-E},{8,E},{-8,E},{E,8},{E,-8},{-E,8},{-E,-8}})l.add(new int[]{c[0],c[1],2,10});
@@ -81,9 +81,9 @@ public final class CityDefense {
         return l;
     }
     /**
-     * Every tower a city may have, the manned ones first: in a city within its first wall the four corners and one
-     * tower at each gate; in a grown one the outer gates' towers and four of the octagon's corners; in Valcoroa the
-     * gate towers and the four great corners.
+     * Todas as torres que uma cidade pode ter, as guarnecidas primeiro: numa cidade ainda dentro da primeira muralha, os quatro cantos e uma
+     * torre em cada portão; numa cidade crescida, as torres dos portões externos e quatro dos cantos do octógono; em Valcoroa, as
+     * torres dos portões e os quatro grandes cantos.
      */
     public static List<Tower> towers(ServerWorld w,CityRegion r){
         var out=new ArrayList<Tower>();
@@ -97,24 +97,24 @@ public final class CityDefense {
         out.sort(Comparator.comparing(t->!t.manned()));
         return out;
     }
-    /** A tower that was actually raised (the lantern at its foot and its platform floor are there); false while its chunk is not loaded. */
+    /** Uma torre que foi de fato erguida (a lanterna na base e o piso da plataforma estão lá); false enquanto o chunk dela não estiver carregado. */
     static boolean standing(ServerWorld w,CityRegion r,Tower t){
         int x=r.x()+t.x(),z=r.z()+t.z();if(!w.isChunkLoaded(x>>4,z>>4))return false;
         return w.getBlockState(new BlockPos(x,r.y()+1,z)).isOf(Blocks.LANTERN)&&w.getBlockState(new BlockPos(x,r.y()+t.height(),z)).isOf(Blocks.SPRUCE_PLANKS);
     }
-    /** Toward the city's centre from a tower at this offset (the larger of the two axes). */
+    /** Em direção ao centro da cidade a partir de uma torre neste deslocamento (o maior dos dois eixos). */
     public static Direction inward(int cx,int cz){return Math.abs(cx)>=Math.abs(cz)?(cx>0?Direction.WEST:Direction.EAST):(cz>0?Direction.NORTH:Direction.SOUTH);}
-    /** Where the tower's sentinel stands at rest: on the platform, on the side that looks out over the land. */
+    /** Onde a sentinela da torre fica em repouso: na plataforma, do lado que olha para o terreno lá fora. */
     public static BlockPos post(CityRegion r,Tower t){return new BlockPos(r.x()+t.x(),r.y()+t.height()+1,r.z()+t.z()).offset(inward(t.x(),t.z()).getOpposite(),t.rad()-1);}
-    /** The side of the tower the ladder climbs (and so no window there). */
+    /** O lado da torre por onde sobe a escada de mão (e, portanto, sem janela ali). */
     static Direction ladderSide(Direction in){return in.rotateYClockwise();}
 
-    // ---------------------------------------------------------------- the platform
+    // ---------------------------------------------------------------- a plataforma
 
     private static void put(ServerWorld w,BlockPos p,BlockState s){if(!w.getBlockState(p).equals(s))w.setBlockState(p,s,FLAGS);}
     /**
-     * The top of a tower whose platform floor lies `height` above `base` (its centre on the town floor): parapet,
-     * posts, the roof lifted on them, the lantern under it. The tower's body (shell, floors) is the caller's.
+     * O topo de uma torre cujo piso da plataforma fica `height` acima de `base` (com o centro no piso da cidade): parapeito,
+     * postes, o telhado erguido sobre eles, a lanterna embaixo. O corpo da torre (casca, pisos) fica por conta de quem chama.
      */
     static void watchTop(ServerWorld w,BlockPos base,int rad,int height,Look look,Direction in){
         int top=base.getY()+height;
@@ -122,7 +122,7 @@ public final class CityDefense {
         for(int dx=-rad-2;dx<=rad+2;dx++)for(int dz=-rad-2;dz<=rad+2;dz++){
             double d=Math.hypot(dx,dz);if(d>rad+1.5)continue;
             var col=base.add(dx,0,dz);
-            // Whatever stood over the old platform (the roof that sat right on the parapet) goes first.
+            // O que estiver sobre a plataforma antiga (o telhado que ficava direto sobre o parapeito) sai primeiro.
             for(int y=top+1;y<=top+rad+9;y++)put(w,col.withY(y),air);
             if(d>rad+.5)continue;
             boolean shell=d>rad-.5;
@@ -133,7 +133,7 @@ public final class CityDefense {
             if(merlon)put(w,col.withY(top+2),post?look.shell():look.cap());
             if(post)for(int y=top+3;y<=top+5;y++)put(w,col.withY(y),look.post());
         }
-        // The roof, lifted three blocks over the merlons: its eave overhangs the parapet by one.
+        // O telhado, erguido três blocos acima dos merlões: o beiral avança um bloco além do parapeito.
         int eave=top+5,tipY=eave+rad+1;
         for(int layer=0;layer<=rad+1;layer++){
             int rr=rad+1-layer,y=eave+layer;
@@ -148,11 +148,11 @@ public final class CityDefense {
         var tip=base.withY(tipY+1);
         if(look.crown()){put(w,tip,Blocks.GOLD_BLOCK.getDefaultState());tip=tip.up();}
         put(w,tip,Blocks.LIGHTNING_ROD.getDefaultState());
-        // A lantern on a chain under the roof: the walk is lit, and nothing spawns on it.
+        // Uma lanterna numa corrente sob o telhado: o adarve fica iluminado e nada spawna nele.
         for(int y=eave;y<tipY;y++)put(w,base.withY(y),Blocks.CHAIN.getDefaultState());
         put(w,base.withY(eave-1),Blocks.LANTERN.getDefaultState().with(LanternBlock.HANGING,true));
     }
-    /** The parapet cells that carry the roof's posts: the four axis merlons of a small tower, the cells nearest the diagonals of a big one. */
+    /** As células do parapeito que levam os postes do telhado: os quatro merlões dos eixos numa torre pequena, as células mais próximas das diagonais numa grande. */
     private static Set<Integer> posts(int rad){
         var out=new HashSet<Integer>();
         if(rad<=2){for(int[] a:new int[][]{{rad,0},{-rad,0},{0,rad},{0,-rad}})out.add(a[0]*1000+a[1]);return out;}
@@ -164,7 +164,7 @@ public final class CityDefense {
         }
         return out;
     }
-    /** The way up from inside: a ladder against the wall on one side, a trapdoor in the platform, a door at the foot when the ground beside the tower is open. */
+    /** O caminho de subida por dentro: uma escada de mão contra a parede de um lado, um alçapão na plataforma, uma porta na base quando o chão ao lado da torre é aberto. */
     static void access(ServerWorld w,BlockPos base,int rad,int height,Direction in,BlockState door,BlockState trapdoor){
         var side=ladderSide(in);var cell=base.offset(side,rad-1);
         var ladder=Blocks.LADDER.getDefaultState().with(LadderBlock.FACING,side.getOpposite());
@@ -177,23 +177,23 @@ public final class CityDefense {
         }
     }
     private static boolean open(ServerWorld w,BlockPos p){var s=w.getBlockState(p);return s.getCollisionShape(w,p).isEmpty()&&s.getFluidState().isEmpty()||s.getBlock() instanceof DoorBlock;}
-    /** Rebuilds one existing tower with the platform (its body is rebuilt the same as before). */
+    /** Reconstrói uma torre existente com a plataforma (o corpo é reconstruído igual ao de antes). */
     private static void rebuild(ServerWorld w,CityRegion r,Tower t){
         if(r.id().equals(CapitalCity.ID))CapitalLandmarks.tower(w,r,t.x(),t.z(),t.rad(),t.height());
         else CityQuarters.tower(w,r,CityQuarters.style(r.id()),t.x(),t.z(),t.rad(),t.height());
     }
 
-    // ---------------------------------------------------------------- old towers get their platforms
+    // ---------------------------------------------------------------- torres antigas ganham suas plataformas
 
-    /** City id -> the next tower to rebuild; any tower not loaded when its turn came keeps the city pending. */
+    /** Id da cidade -> a próxima torre a reconstruir; qualquer torre não carregada quando chegou sua vez mantém a cidade pendente. */
     private static final Map<String,Integer> PENDING=new LinkedHashMap<>();
     private static final Set<String> SKIPPED=new HashSet<>();
-    /** Called by the street-life pass (and the capital's): queue the platforms for a city whose towers predate them. */
+    /** Chamado pela passada da vida nas ruas (e pela da capital): enfileira as plataformas de uma cidade cujas torres são anteriores a elas. */
     public static void prepare(ServerWorld w,CityRegion r){
         if(CityWorldState.get(w).defense.getOrDefault(r.id(),0)>=VERSION||PENDING.containsKey(r.id())||CityGenerator.busy(w)||CapitalCity.busy())return;
         PENDING.put(r.id(),0);Aetheria.LOGGER.info("[Defense] {}: raising the watch platforms on its towers",r.id());
     }
-    /** Marks a city whose towers were just built with the platforms (a fresh city, a fresh capital). */
+    /** Marca uma cidade cujas torres acabaram de ser construídas já com as plataformas (uma cidade nova, uma capital nova). */
     static void done(ServerWorld w,String id){CityWorldState.get(w).defense.put(id,VERSION);CityWorldState.get(w).markDirty();}
     private static void tick(MinecraftServer s){
         if(s.getTicks()%20==3)arrows();
@@ -211,27 +211,27 @@ public final class CityDefense {
         e.setValue(i+1);var t=list.get(i);
         int x=r.x()+t.x(),z=r.z()+t.z(),reach=t.rad()+2;
         if(!w.isChunkLoaded(x-reach>>4,z-reach>>4)||!w.isChunkLoaded(x+reach>>4,z+reach>>4)||!w.isChunkLoaded(x-reach>>4,z+reach>>4)||!w.isChunkLoaded(x+reach>>4,z-reach>>4)){SKIPPED.add(r.id());return;}
-        if(!standing(w,r,t))return; // never raised here (a graveyard, another landmark in the way)
+        if(!standing(w,r,t))return; // nunca erguida aqui (um cemitério ou outro marco no caminho)
         long t0=System.nanoTime();
         try{rebuild(w,r,t);}catch(RuntimeException ex){Aetheria.LOGGER.error("[Defense] tower {} of {} failed",t,r.id(),ex);}
         CityTerrain.slow("defense tower "+r.id(),t0);
     }
-    // ---------------------------------------------------------------- the sentinels
+    // ---------------------------------------------------------------- as sentinelas
 
-    /** The manned towers that stand, by index into {@link #towers}. */
+    /** As torres guarnecidas que estão de pé, por índice em {@link #towers}. */
     static List<Integer> manned(ServerWorld w,CityRegion r,List<Tower> list){
         var out=new ArrayList<Integer>();
         for(int i=0;i<list.size();i++)if(list.get(i).manned()&&standing(w,r,list.get(i)))out.add(i);
         return out;
     }
-    /** Every street-life pass: an archer on each manned tower; the fallen are replaced one or two at a time. */
+    /** A cada passada da vida nas ruas: um arqueiro em cada torre guarnecida; os caídos são substituídos um ou dois por vez. */
     public static void staff(ServerWorld w,CityRegion r,Box area){
-        if(CityWorldState.get(w).defense.getOrDefault(r.id(),0)<VERSION)return; // platforms first
+        if(CityWorldState.get(w).defense.getOrDefault(r.id(),0)<VERSION)return; // plataformas primeiro
         var list=towers(w,r);var posts=manned(w,r,list);if(posts.isEmpty())return;
         var held=new HashMap<Integer,CitizenEntity>();
         for(var c:w.getEntitiesByClass(CitizenEntity.class,area,c->c.isAlive()&&c.sentinel()&&c.city().equals(r.id()))){
-            // Two on one tower (a reload, a race), or a tower no longer there: the extra one is gone.
-            // The list changes when the city grows: a sentinel whose post is no longer its tower's goes too.
+            // Dois na mesma torre (uma recarga, uma corrida) ou uma torre que não existe mais: o excedente some.
+            // A lista muda quando a cidade cresce: uma sentinela cujo posto não é mais o da sua torre também sai.
             boolean placed=posts.contains(c.towerIndex())&&post(r,list.get(c.towerIndex())).equals(c.post());
             if(!placed||held.putIfAbsent(c.towerIndex(),c)!=null){Aetheria.LOGGER.info("[Defense] {} sentinel at {} stood down (tower {} {})",r.id(),c.post(),c.towerIndex(),placed?"held twice":"moved");c.discard();}
         }
@@ -253,19 +253,19 @@ public final class CityDefense {
         w.spawnEntity(c);
         Aetheria.LOGGER.info("[Defense] {} sentinel on tower {} at {}",r.id(),index,at);
     }
-    /** True when a point lies within {@link #REACH} of the city's walls (or inside them). */
+    /** True quando um ponto fica a até {@link #REACH} das muralhas da cidade (ou dentro delas). */
     public static boolean covered(CityRegion r,double x,double z){return Math.max(Math.abs(x-r.x()-.5),Math.abs(z-r.z()-.5))-r.radius()<=REACH;}
 
-    // ---------------------------------------------------------------- the arrows
+    // ---------------------------------------------------------------- as flechas
 
-    /** The watch's arrows in flight: they are gone a few seconds after they land, so a long siege leaves no carpet of them. */
+    /** As flechas da guarda em voo: somem alguns segundos depois de cair, para um cerco longo não deixar um tapete delas. */
     private static final List<PersistentProjectileEntity> ARROWS=new ArrayList<>();
     public static void fired(PersistentProjectileEntity a){a.addCommandTag(ARROW_TAG);ARROWS.add(a);}
     private static void arrows(){ARROWS.removeIf(a->{if(a.isRemoved())return true;if(a.age>80){a.discard();return true;}return false;});}
 
-    // ---------------------------------------------------------------- gratitude
+    // ---------------------------------------------------------------- gratidão
 
-    /** Adds to a city's gratitude toward a player; returns the new total. */
+    /** Soma à gratidão de uma cidade por um jogador; devolve o novo total. */
     public static int thank(ServerWorld w,String city,ServerPlayerEntity p,int points){
         var s=CityWorldState.get(w);int total=s.gratitude.merge(city+"/"+p.getUuid(),points,Integer::sum);s.markDirty();return total;
     }
@@ -273,7 +273,7 @@ public final class CityDefense {
 
     // ---------------------------------------------------------------- QA
 
-    /** Level read back by QA: platforms done (+1000), towers standing, sentinels on their posts * 100. */
+    /** Nível lido de volta pelo QA: plataformas prontas (+1000), torres de pé, sentinelas nos postos * 100. */
     private static int report(ServerPlayerEntity p,String id){
         var w=p.getServerWorld();var r=CityWorldState.get(w).cities.get(id);if(r==null){p.addExperienceLevels(-p.experienceLevel);return 0;}
         var list=towers(w,r);int standing=0,platforms=0;
@@ -288,7 +288,7 @@ public final class CityDefense {
         Aetheria.LOGGER.info("[Defense] report {} done={} towers={} standing={} platforms={} manned={} sentinelsOnPost={}",id,done,list.size(),standing,platforms,posts.size(),on);
         return on;
     }
-    /** QA: stands outside the n-th manned tower, looking up at its platform. */
+    /** QA: fica do lado de fora da n-ésima torre guarnecida, olhando para a plataforma. */
     private static int tp(ServerPlayerEntity p,String id,int n){
         var w=p.getServerWorld();var r=CityWorldState.get(w).cities.get(id);if(r==null)return 0;
         var list=towers(w,r);var posts=manned(w,r,list);if(posts.isEmpty())return 0;

@@ -21,35 +21,35 @@ import net.minecraft.world.biome.BiomeKeys;
 import java.util.*;
 
 /**
- * Where Atlantis lies: one site per world, chosen from the seed among deep oceans 2400 to 6000 blocks from spawn, with
- * a floor at least 30 blocks below the sea, as flat as can be found and clear of ocean monuments. Candidates are read
- * from the world generator (biome source and noise heights), so no chunk is loaded or generated to find it; the search
- * is spread over ticks, and a caller that needs the answer at once (a command, a compass) finishes it there.
+ * Onde fica Atlântida: um local por mundo, escolhido pela seed entre oceanos profundos de 2400 a 6000 blocos do spawn, com
+ * fundo pelo menos 30 blocos abaixo do nível do mar, o mais plano que se encontrar e longe de monumentos oceânicos. Os candidatos são lidos
+ * do gerador do mundo (fonte de biomas e alturas de ruído), então nenhum chunk é carregado ou gerado para encontrá-lo; a busca
+ * é distribuída ao longo dos ticks, e quem precisa da resposta na hora (um comando, uma bússola) a termina ali mesmo.
  *
- * <p>Public for other content: {@link #locate}, {@link #compass}, {@link #map} and {@link #inside}.</p>
+ * <p>Público para outros conteúdos: {@link #locate}, {@link #compass}, {@link #map} e {@link #inside}.</p>
  */
 public final class AtlantisSite {
  static final int MIN_DEPTH=30,FLOOR_DEPTH=32;
  private static Search search;
  private static ItemStack mapTemplate;
- /** The whole search ran and found no sea deep enough (a superflat or ocean-less world): do not run it again this session. */
+ /** A busca inteira rodou e não achou mar profundo o bastante (um mundo superplano ou sem oceano): não roda de novo nesta sessão. */
  private static boolean exhausted;
  static void reset(){search=null;mapTemplate=null;exhausted=false;}
 
- /** Centre of Atlantis (top of the plaza floor), choosing it now if this world has none yet; null if no ocean exists. */
+ /** Centro de Atlântida (topo do piso da praça), escolhendo-o agora se este mundo ainda não tiver um; null se não existir oceano. */
  public static BlockPos locate(MinecraftServer server){
   var w=server.getOverworld();var st=AtlantisState.get(w);
   if(st.center==null&&!exhausted){if(search==null)search=new Search(w);while(!search.step(Long.MAX_VALUE));}
   return st.center;
  }
- /** The centre if it was already chosen; never searches. */
+ /** O centro, se já foi escolhido; nunca faz busca. */
  public static BlockPos known(MinecraftServer server){return AtlantisState.get(server.getOverworld()).center;}
- /** True inside the city's cylinder: within its plinth, from just under the floor to the sea's surface. */
+ /** True dentro do cilindro da cidade: dentro do seu pedestal, de logo abaixo do piso até a superfície do mar. */
  public static boolean inside(ServerWorld w,double x,double y,double z){
   if(w.getRegistryKey()!=World.OVERWORLD)return false;var c=AtlantisState.get(w).center;if(c==null)return false;
   double dx=x-c.getX(),dz=z-c.getZ();return dx*dx+dz*dz<=AtlantisLayout.PLATFORM*AtlantisLayout.PLATFORM&&y>=c.getY()-3&&y<=w.getSeaLevel()+4;
  }
- /** A compass that points to Atlantis (a lodestone needle), or an empty stack. */
+ /** Uma bússola que aponta para Atlântida (uma agulha de magnetita), ou uma pilha vazia. */
  public static ItemStack compass(ServerWorld w){
   var c=locate(w.getServer());if(c==null)return ItemStack.EMPTY;
   var stack=new ItemStack(Items.COMPASS);
@@ -58,7 +58,7 @@ public final class AtlantisSite {
   stack.set(DataComponentTypes.LORE,new LoreComponent(List.of(Text.translatable("item.aetheria.atlantis_compass.lore1").formatted(Formatting.GRAY),Text.translatable("item.aetheria.atlantis_compass.lore2").formatted(Formatting.GRAY))));
   return stack;
  }
- /** An explorer's map of the waters around Atlantis with the city marked, or an empty stack. One map per session. */
+ /** Um mapa de explorador das águas em volta de Atlântida com a cidade marcada, ou uma pilha vazia. Um mapa por sessão. */
  public static ItemStack map(ServerWorld w){
   var c=locate(w.getServer());if(c==null)return ItemStack.EMPTY;
   if(mapTemplate==null){
@@ -70,8 +70,8 @@ public final class AtlantisSite {
   }
   return mapTemplate.copy();
  }
- /** "3.240 blocos a nordeste" from `from`, for messages. */
- /** The same bearing as a sentence each player reads in their own language ("1.240 blocos a nordeste" / "1.240 blocks northeast"). */
+ /** "3.240 blocos a nordeste" a partir de `from`, para mensagens. */
+ /** A mesma direção como uma frase que cada jogador lê no próprio idioma ("1.240 blocos a nordeste" / "1.240 blocks northeast"). */
  public static Text bearingText(BlockPos from,BlockPos to){
   double dx=to.getX()-from.getX(),dz=to.getZ()-from.getZ();
   return Text.translatable("message.aetheria.atlantis.bearing."+Math.floorMod((int)Math.round(Math.atan2(dz,dx)/(Math.PI/4)),8),String.format(Locale.ROOT,"%,d",(int)Math.sqrt(dx*dx+dz*dz)).replace(',','.'));
@@ -88,7 +88,7 @@ public final class AtlantisSite {
   search.step(System.nanoTime()+3_000_000L);
  }
 
- /** Ring by ring outward from spawn; the best strict site of the first ring that has one wins. */
+ /** Anel por anel, do spawn para fora; vence o melhor local estrito do primeiro anel que tiver um. */
  private static final class Search {
   final ServerWorld w;final int sea,sx,sz;final double start;int ring,index,best=Integer.MIN_VALUE,relaxedScore=Integer.MIN_VALUE;long checked;
   BlockPos found,relaxed;
@@ -118,7 +118,7 @@ public final class AtlantisSite {
    var center=gen.getBiomeSource().getBiome(x>>2,(sea-20)>>2,z>>2,noise.getMultiNoiseSampler());
    if(!center.isIn(BiomeTags.IS_OCEAN))return;
    boolean strict=deep(x,z)&&deep(x+80,z)&&deep(x-80,z)&&deep(x,z+80)&&deep(x,z-80);
-   if(!strict&&relaxed!=null)return; // relaxed sites only matter until any is known
+   if(!strict&&relaxed!=null)return; // locais relaxados só importam enquanto nenhum for conhecido
    int max=Integer.MIN_VALUE,min=Integer.MAX_VALUE,sum=0,count=0;
    for(int[] o:new int[][]{{0,0},{45,0},{-45,0},{0,45},{0,-45},{70,70},{-70,70},{70,-70},{-70,-70}}){
     int floor=gen.getHeight(x+o[0],z+o[1],Heightmap.Type.OCEAN_FLOOR_WG,w,noise)-1;

@@ -9,13 +9,13 @@ import net.minecraft.text.Text;
 import net.minecraft.util.math.BlockPos;
 
 /**
- * Shared Lore Steles and Rematch Tier preview helpers for Asphodel Citadel, Tartarus Pit, and Mount Olympus.
+ * Auxiliares compartilhados das Estelas de Lore e da prévia do Nível de Revanche para a Cidadela de Asfódelo, o Tártaro e o Monte Olimpo.
  */
 public final class UnderworldSteles {
     public record RematchPreview(int tier, int hpBonusPct, int dmgBonusPct, int bonusRolls, boolean hasTierCache) {
     }
 
-    /** Pure calculation of the next rematch tier (1..5), boss strength scaling, and reward tier preview. */
+    /** Cálculo puro do próximo nível de revanche (1..5), do escalonamento da força do boss e da prévia do nível da recompensa. */
     public static RematchPreview preview(int defeats) {
         int tier = Math.clamp(Math.max(1, defeats), 1, 5);
         int hpPct = (int) Math.round((UnderworldRules.rematchHealth(tier) - 1.0) * 100.0);
@@ -24,7 +24,7 @@ public final class UnderworldSteles {
         return new RematchPreview(tier, hpPct, dmgPct, rolls, tier >= 3);
     }
 
-    /** Places an idempotent waxed lore stele with translated 4-line text (skips if chunk unloaded or sign already present). */
+    /** Coloca uma estela de lore encerada de forma idempotente, com texto traduzido de 4 linhas (pula se o chunk não estiver carregado ou a placa já existir). */
     public static void ensureStele(ServerWorld w, BlockPos pos, Block signBlock, int rotation, String keyPrefix) {
         if (w == null || pos == null || !w.isChunkLoaded(pos)) return;
         if (w.getBlockState(pos).getBlock() instanceof AbstractSignBlock) return;

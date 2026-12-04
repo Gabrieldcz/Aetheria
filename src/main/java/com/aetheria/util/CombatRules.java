@@ -1,6 +1,6 @@
 package com.aetheria.util;
 
-/** Shared boss thresholds and damage limits, independent of Minecraft. */
+/** Limiares de chefes e limites de dano compartilhados, independentes do Minecraft. */
 public final class CombatRules {
     public static int phase(float health, float maxHealth) {
         if (!(maxHealth > 0) || !Float.isFinite(health) || !Float.isFinite(maxHealth)) throw new IllegalArgumentException("Invalid boss health");

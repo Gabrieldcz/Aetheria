@@ -9,9 +9,9 @@ import java.util.List;
 import java.util.UUID;
 
 /**
- * The receiving player's clanmates (never the player itself), sent on joining and whenever a clan changes. The client
- * only uses it to keep friends out of its own aim lock and to mark them; who may hurt whom is still decided by the
- * server alone.
+ * Os colegas de clã do jogador que recebe (nunca o próprio jogador), enviados ao entrar e sempre que um clã muda. O cliente
+ * só usa isso para manter os amigos fora da própria trava de mira e para marcá-los; quem pode ferir quem continua sendo decidido
+ * apenas pelo servidor.
  */
 public record AlliesPayload(List<UUID> mates) implements CustomPayload {
     public static final Id<AlliesPayload> ID=new Id<>(Identifier.of("aetheria","allies"));

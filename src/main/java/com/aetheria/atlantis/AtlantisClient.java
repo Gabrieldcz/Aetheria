@@ -11,14 +11,14 @@ import net.minecraft.particle.ParticleTypes;
 import net.minecraft.util.math.BlockPos;
 
 /**
- * Client side of Atlantis: the Atlantean renderer, and the city's ambience once the server has told where it is -
- * glowing motes drifting up inside the domes, bubbles rising around a swimmer, falls of light over the four basins of
- * the palace and a shimmer at every airlock. A handful of particles a tick, only within 120 blocks of the city.
+ * Lado do cliente de Atlântida: o renderizador dos atlantes e a ambientação da cidade assim que o servidor diz onde ela fica -
+ * partículas luminosas subindo dentro das cúpulas, bolhas em volta de quem nada, cascatas de luz sobre as quatro bacias do
+ * palácio e um brilho em cada eclusa. Um punhado de partículas por tick, só a até 120 blocos da cidade.
  */
 @Environment(EnvType.CLIENT)
 public final class AtlantisClient {
  private static AtlantisSitePayload site;
- /** The last word from the server about Atlantis, or null (QA reads it). */
+ /** O último aviso do servidor sobre Atlântida, ou null (o QA lê). */
  public static AtlantisSitePayload site(){return site;}
  public static void init(){
   EntityRendererRegistry.register(Atlantis.ATLANTEAN,AtlanteanRenderer::new);
@@ -26,7 +26,7 @@ public final class AtlantisClient {
   ClientPlayConnectionEvents.DISCONNECT.register((h,c)->site=null);
   ClientTickEvents.END_CLIENT_TICK.register(AtlantisClient::tick);
  }
- /** True when the camera is inside one of the domes' air (QA). */
+ /** True quando a câmera está dentro do ar de uma das cúpulas (QA). */
  public static boolean insideDome(BlockPos p){
   if(site==null)return false;var c=site.center();return AtlantisLayout.inside(p.getX()-c.getX(),p.getY()-c.getY(),p.getZ()-c.getZ());
  }

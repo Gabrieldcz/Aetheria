@@ -1,51 +1,51 @@
 package com.aetheria.util;
 
 /**
- * Which air a place has and how much of it is drawn. Pure (biome ids as text, no game types), so the unit tests can
- * prove that every biome of the mod has an atmosphere of its own and that the particle budget stays small.
+ * Que ar um lugar tem e quanto dele é desenhado. Puro (ids de bioma como texto, sem tipos do jogo), para que os testes de unidade possam
+ * provar que todo bioma do mod tem uma atmosfera própria e que o orçamento de partículas continua pequeno.
  */
 public final class AmbienceRules {
     public enum Mood {
-        /** Anywhere else: the faint motes in the dark the mod always had. */
+        /** Em qualquer outro lugar: as partículas tênues no escuro que o mod sempre teve. */
         PLAIN(.2F),
         /** Bosque Prismático: iridescent motes and soft bright petals. */
         PRISM(1.3F),
-        /** Floresta Lunar: silver-blue fireflies and low mist, at night. */
+        /** Floresta Lunar: vaga-lumes azul-prateados e névoa baixa, à noite. */
         MOON(1.1F),
-        /** Floresta de Cinzas: embers rising slowly and drifting ash. */
+        /** Floresta de Cinzas: brasas subindo devagar e cinzas à deriva. */
         CINDER(1.4F),
-        /** Céu do Olimpo: sparse golden sparks and thin cloud on the wind. */
+        /** Céu do Olimpo: faíscas douradas esparsas e nuvem fina ao vento. */
         OLYMPUS(.9F),
-        /** The Nether and the halls under it: ash and sparks of soul. */
+        /** O Nether e os salões abaixo dele: cinzas e faíscas de alma. */
         NETHER(.8F),
         END(.35F),
-        /** Open sea, Atlântida, Maré-Vela: streams of bubbles and, in the deep dark, glowing plankton. */
+        /** Mar aberto, Atlântida, Maré-Vela: correntes de bolhas e, no escuro profundo, plâncton luminoso. */
         SEA(.6F),
-        /** Deserts and dunes: sand lifted by the wind. */
+        /** Desertos e dunas: areia levantada pelo vento. */
         DESERT(.8F),
-        /** Desfiladeiro Rubro: red dust. */
+        /** Desfiladeiro Rubro: poeira vermelha. */
         CANYON(.8F),
         /** Dunas de Ossos: pale bone dust. */
         BONE(.7F),
-        /** Swamps and the Charco Profundo: spores, and will-o'-the-wisps at night. */
+        /** Pântanos e o Charco Profundo: esporos e, à noite, fogos-fátuos. */
         SWAMP(.9F),
-        /** Snowy mountains and the Cume Glacial: a few flakes on the air. */
+        /** Montanhas nevadas e o Cume Glacial: alguns flocos no ar. */
         SNOW(.9F),
-        /** Jungles and deep woods: pollen by day, fireflies by night. */
+        /** Selvas e matas fechadas: pólen de dia, vaga-lumes à noite. */
         JUNGLE(.8F),
         /** Pico das Tempestades: static in the air. */
         STORM(.7F);
 
-        /** Particles per tick at full intensity. */
+        /** Partículas por tick na intensidade máxima. */
         public final float rate;
         Mood(float rate){this.rate=rate;}
     }
-    /** Never more than this many particles in one tick, whatever the carry-over. */
+    /** Nunca mais do que este número de partículas num tick, qualquer que seja o acumulado. */
     public static final int MAX_PER_TICK=5;
-    /** With reduced motion the air is kept, thinned to this share. */
+    /** Com movimento reduzido o ar é mantido, rarefeito até esta fração. */
     public static final float CALM=.4F;
 
-    /** The atmosphere of a biome by its id path ("prism_forest", "desert", ...); dimensions are decided by the caller. */
+    /** A atmosfera de um bioma pelo caminho do seu id ("prism_forest", "desert", ...); as dimensões são decididas por quem chama. */
     public static Mood ofBiome(String path){
         if(path==null)return Mood.PLAIN;
         switch(path){
@@ -68,14 +68,14 @@ public final class AmbienceRules {
         if(path.contains("jungle"))return Mood.JUNGLE;
         return Mood.PLAIN;
     }
-    /** The share of the full rate drawn for the player's settings: the intensity slider, thinned by reduced motion. */
+    /** A fração da taxa cheia desenhada para as configurações do jogador: o controle de intensidade, reduzido pelo movimento reduzido. */
     public static float level(float intensity,boolean reducedMotion){
         if(!Float.isFinite(intensity))return 0;
         return Math.max(0,Math.min(1,intensity))*(reducedMotion?CALM:1F);
     }
     /**
-     * How many particles to draw this tick. {@code carry[0]} holds the fraction left over from earlier ticks and is
-     * updated, so a rate of 0.2 gives one particle every five ticks instead of none.
+     * Quantas partículas desenhar neste tick. {@code carry[0]} guarda a fração que sobrou dos ticks anteriores e é
+     * atualizado, para que uma taxa de 0,2 dê uma partícula a cada cinco ticks em vez de nenhuma.
      */
     public static int spawn(Mood mood,float level,float[] carry){
         if(level<=0){carry[0]=0;return 0;}
@@ -83,7 +83,7 @@ public final class AmbienceRules {
         carry[0]=Math.min(1F,total-n);
         return n;
     }
-    /** Night as the eye sees it: from dusk to dawn of the day's 24000 ticks. */
+    /** A noite como o olho a vê: do anoitecer ao amanhecer, nos 24000 ticks do dia. */
     public static boolean night(long timeOfDay){long t=Math.floorMod(timeOfDay,24000L);return t>=12800&&t<23200;}
 
     private AmbienceRules(){}

@@ -6,7 +6,7 @@ import net.minecraft.sound.*;
 import net.minecraft.util.Identifier;
 import java.util.*;
 
-/** Two-second crossfade; never writes user volume preferences. */
+/** Transição cruzada de dois segundos; nunca grava as preferências de volume do usuário. */
 public final class BossMusic {
     private record Encounter(String event,long lastSeen){}
     private static final Map<UUID,Encounter> ACTIVE=new LinkedHashMap<>();
@@ -17,15 +17,15 @@ public final class BossMusic {
     public static float mixAmbient(float volume){if(gain>0&&volume>0)duckedSamples++;return volume*ambientGain();}
     public static float ambientGain(){return 1-.92F*gain;}
     public static float gain(){return gain;}
-    /** A realm boss is engaging this player, or its music is still fading. */
+    /** Um chefe de reino está enfrentando este jogador, ou a música dele ainda está sumindo. */
     public static boolean engaged(){return !ACTIVE.isEmpty()||gain>0;}
     private static float appliedGain=-1;
     public static long starts(){return starts;}
     public static long stops(){return stops;}
     public static boolean playing(){return loop!=null&&MinecraftClient.getInstance().getSoundManager().isPlaying(loop);}
     public static void receive(BossMusicPayload p){if(p.active())ACTIVE.put(p.boss(),new Encounter(p.event(),clock));else ACTIVE.remove(p.boss());}
-    /** Entering a city starts that city's own entrance theme through the vanilla music tracker, never over a boss fight
-     *  or itself; an unknown city falls back to the shared waltz. */
+    /** Entrar numa cidade começa o tema de entrada daquela cidade pelo music tracker vanilla, nunca por cima de uma luta de chefe
+     *  nem de si mesmo; uma cidade desconhecida cai na valsa compartilhada. */
     public static void cityTheme(MinecraftClient c,String city){
         var entry=net.minecraft.registry.Registries.SOUND_EVENT.getEntry(Identifier.of("aetheria","music.city_"+city));
         if(entry.isEmpty())entry=net.minecraft.registry.Registries.SOUND_EVENT.getEntry(Identifier.of("aetheria","music.city_theme"));
@@ -40,7 +40,7 @@ public final class BossMusic {
         if(!c.player.isAlive())ACTIVE.clear();ACTIVE.entrySet().removeIf(e->clock-e.getValue().lastSeen>60);
         String requested=ACTIVE.isEmpty()?null:ACTIVE.values().iterator().next().event;
         if(requested!=null){var id=Identifier.tryParse(requested);if(id==null||c.getSoundManager().get(id)==null)requested="aetheria:music.boss_battle";}
-        // One track at a time even with two bosses. Switch only after fading the old track.
+        // Uma faixa por vez mesmo com dois chefes. Só troca depois de a faixa antiga sumir.
         boolean matching=loop!=null&&requested!=null&&loop.getId().toString().equals(requested);
         if(loop==null&&requested!=null){
             Identifier id=Identifier.tryParse(requested);if(id==null||c.getSoundManager().get(id)==null)id=Identifier.of("aetheria","music.boss_battle");
@@ -49,8 +49,8 @@ public final class BossMusic {
         }
         gain=Math.clamp(gain+(requested!=null&&matching?.025F:-.025F),0,1);
         if(loop!=null){loop.level(Math.max(.001F,gain));if(gain<=0){c.getSoundManager().stop(loop);loop=null;stops++;com.aetheria.Aetheria.LOGGER.info("[BossMusic] fade complete; ambient restored");}}
-        // Refresh active channels using the existing category preference and the mixin gain.
-        // Only when the duck actually moved: idle ticks no longer touch every playing channel.
+        // Atualiza os canais ativos usando a preferência de categoria existente e o ganho do mixin.
+        // Só quando o abaixamento de volume realmente mudou: ticks parados não mexem mais em todos os canais tocando.
         if(gain!=appliedGain){appliedGain=gain;c.getSoundManager().updateSoundVolume(SoundCategory.MUSIC,c.options.getSoundVolume(SoundCategory.MUSIC));}
     }
     public static final class BattleLoop extends MovingSoundInstance {

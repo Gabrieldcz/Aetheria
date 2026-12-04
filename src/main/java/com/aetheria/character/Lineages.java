@@ -22,44 +22,44 @@ import net.minecraft.world.World;
 import java.util.*;
 
 /**
- * The passives of the six lineages that arrived with the elemental classes. Every line of their descriptions is code
- * here (or an attribute set in {@link #refresh}): nothing is flavour text.
+ * Os passivos das seis linhagens que chegaram com as classes elementais. Cada linha das suas descrições é código
+ * aqui (ou um atributo definido em {@link #refresh}): nada é só texto decorativo.
  *
  * <ul>
- * <li><b>cinderborn</b> Forjado nas Cinzas: half damage from fire and lava, burns for half as long, 10% less damage
- *     of every kind in the Nether; a weapon blow or a fire ability has one chance in four to leave the target Em Chamas.</li>
- * <li><b>terran</b> Terrígeno: with its feet on earth, stone or sand: +2 armour, +25% knockback resistance and +10% power
- *     on earth abilities and crushing blows.</li>
- * <li><b>atlantean</b> Atlante: swims much faster, holds its breath far longer, mends slowly in water or rain, +10%
- *     power on water abilities.</li>
- * <li><b>zephyr</b> Zéfiro: +10% movement speed, a higher jump, 65% less fall damage, +10% reach on air and
- *     mobility abilities.</li>
- * <li><b>echoborn</b> Eco-Nascido: setting off any elemental reaction returns 12% of maximum mana (once every 3 s);
- *     Wither, Darkness and Slowness last a third less.</li>
- * <li><b>titanborn</b> Titânico: +4 maximum health, +15% knockback resistance, +12% damage on heavy and crushing blows.</li>
+ * <li><b>cinderborn</b> Forjado nas Cinzas: metade do dano de fogo e lava, queima pela metade do tempo, 10% menos dano
+ *     de todo tipo no Nether; um golpe de arma ou uma habilidade de fogo tem uma chance em quatro de deixar o alvo Em Chamas.</li>
+ * <li><b>terran</b> Terrígeno: com os pés em terra, pedra ou areia: +2 de armadura, +25% de resistência a repulsão e +10% de poder
+ *     em habilidades de terra e golpes esmagadores.</li>
+ * <li><b>atlantean</b> Atlante: nada muito mais rápido, prende a respiração por muito mais tempo, se recupera devagar na água ou na chuva, +10%
+ *     de poder em habilidades de água.</li>
+ * <li><b>zephyr</b> Zéfiro: +10% de velocidade de movimento, pulo mais alto, 65% menos dano de queda, +10% de alcance em habilidades de ar e
+ *     de mobilidade.</li>
+ * <li><b>echoborn</b> Eco-Nascido: disparar qualquer reação elemental devolve 12% da mana máxima (uma vez a cada 3 s);
+ *     Wither, Escuridão e Lentidão duram um terço a menos.</li>
+ * <li><b>titanborn</b> Titânico: +4 de vida máxima, +15% de resistência a repulsão, +12% de dano em golpes pesados e esmagadores.</li>
  * </ul>
  */
 final class Lineages {
     private static final Map<UUID,Long> ECHO=new HashMap<>();
-    /** Echoborn: the longest remaining duration already shortened, per debuff, so each application is cut once. */
+    /** Eco-Nascido: a maior duração restante já encurtada, por debuff, para que cada aplicação seja cortada uma vez. */
     private static final Map<UUID,int[]> SHORTENED=new HashMap<>();
     private static final Set<UUID> GROUNDED=new HashSet<>();
     private static final List<RegistryEntry<StatusEffect>> DEBUFFS=List.of(StatusEffects.WITHER,StatusEffects.DARKNESS,StatusEffects.SLOWNESS);
     private static Identifier id(String path){return Identifier.of("aetheria","lineage/"+path);}
-    /** Feet on dirt, stone, deepslate, basalt, sand and their kin. */
+    /** Pés em terra, pedra, ardósia profunda, basalto, areia e afins. */
     static boolean grounded(ServerPlayerEntity p){
         return p.isOnGround()&&ElementalTerrainService.earthen(p.getWorld().getBlockState(p.getSteppingPos()));
     }
-    /** Multiplier on what an ability deals. */
+    /** Multiplicador sobre o que uma habilidade causa. */
     static float power(ServerPlayerEntity p,String lineage,String effect){
         return LineageRules.NEW.contains(lineage)?LineageRules.power(lineage,effect,lineage.equals("terran")&&grounded(p)):1F;
     }
     static double range(String lineage,String effect,double base){return LineageRules.range(lineage,effect,base);}
-    /** After an ability landed. */
+    /** Depois que uma habilidade acertou. */
     static void struck(ServerPlayerEntity p,String lineage,String effect,LivingEntity e,long now){
         if(LineageRules.kindles(lineage,effect)&&p.getRandom().nextFloat()<LineageRules.BURN_CHANCE){ClassCombat.state(e,ComboRules.State.BURN,now);e.setOnFireFor(4);}
     }
-    /** After a plain weapon blow landed. */
+    /** Depois que um golpe de arma simples acertou. */
     static void weapon(ServerPlayerEntity p,LivingEntity e){
         if(!"cinderborn".equals(CharacterService.get(p).lineage())||p.getRandom().nextFloat()>=LineageRules.BURN_CHANCE||!ClassCombat.enemy(p,e))return;
         ClassCombat.state(e,ComboRules.State.BURN,p.getServerWorld().getTime());e.setOnFireFor(3);
@@ -68,7 +68,7 @@ final class Lineages {
         if(!LineageRules.NEW.contains(lineage))return amount;
         return amount*LineageRules.taken(lineage,source.isIn(DamageTypeTags.IS_FIRE),source.isIn(DamageTypeTags.IS_FALL),p.getWorld().getRegistryKey()==World.NETHER);
     }
-    /** A reaction was set off by this player. */
+    /** Uma reação foi disparada por este jogador. */
     static void reacted(ServerPlayerEntity p,long now){
         UUID uuid=p.getUuid();
         if(!"echoborn".equals(CharacterService.get(p).lineage())||now<ECHO.getOrDefault(uuid,0L))return;
@@ -77,7 +77,7 @@ final class Lineages {
         ResourcesAttachment.set(p,res.withMana(res.mana()+max*LineageRules.ECHO_MANA,max));
         AbilityFx.burst(p.getServerWorld(),p.getPos().add(0,1,0),.7,0xC9A2FF);
     }
-    /** The attributes a lineage carries all the time; called with the rest of the character's modifiers. */
+    /** Os atributos que uma linhagem carrega o tempo todo; chamado junto com o resto dos modificadores do personagem. */
     static void refresh(ServerPlayerEntity p,String lineage){
         StatsService.setModifier(p,EntityAttributes.GENERIC_MOVEMENT_SPEED,id("zephyr"),lineage.equals("zephyr")?LineageRules.ZEPHYR_SPEED:0);
         StatsService.setModifier(p,EntityAttributes.GENERIC_JUMP_STRENGTH,id("zephyr_leap"),lineage.equals("zephyr")?LineageRules.ZEPHYR_JUMP:0);
@@ -100,7 +100,7 @@ final class Lineages {
         var inst=p.getAttributeInstance(attribute);if(inst==null)return;
         inst.removeModifier(id);inst.addTemporaryModifier(new EntityAttributeModifier(id,value,EntityAttributeModifier.Operation.ADD_VALUE));
     }
-    /** Twice a second per player: the Terran's footing, the Atlantean's mending and the Echoborn's shortened curses. */
+    /** Duas vezes por segundo por jogador: o apoio do Terrígeno, a recuperação do Atlante e as maldições encurtadas do Eco-Nascido. */
     static void tick(MinecraftServer server){
         if(server.getTicks()%10!=0)return;
         for(var p:server.getPlayerManager().getPlayerList()){
@@ -119,7 +119,7 @@ final class Lineages {
             var effect=p.getStatusEffect(DEBUFFS.get(i));
             if(effect==null||effect.isInfinite()){seen[i]=0;continue;}
             int left=effect.getDuration();
-            // A duration longer than the one last seen is a fresh application: cut it by a third, once.
+            // Uma duração maior que a última vista é uma aplicação nova: corta um terço dela, uma vez.
             if(left>seen[i]+12&&left>30){
                 int cut=Math.round(left*LineageRules.CURSE_KEPT);
                 p.removeStatusEffect(DEBUFFS.get(i));

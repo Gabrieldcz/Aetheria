@@ -21,18 +21,18 @@ import org.joml.Vector3f;
 import java.util.LinkedHashMap;
 
 /**
- * The textured half of the player-ability effects: everything the elemental classes draw (cracks running along the
- * ground, a rolling wall of water, crescents of wind, funnels, jets, the flash of each elemental reaction, tears in
- * the air) and the textured layers added on top of the older classes' arcs, rings and bursts.
+ * A metade texturizada dos efeitos das habilidades do jogador: tudo o que as classes elementais desenham (rachaduras correndo pelo
+ * chão, uma parede de água rolando, crescentes de vento, funis, jatos, o clarão de cada reação elemental, rasgos
+ * no ar) e as camadas texturizadas somadas por cima dos arcos, anéis e explosões das classes mais antigas.
  *
- * <p>Additive light with the procedural textures of {@code tools/generate_elemental_fx_textures.py} (intensity on black,
- * tinted by vertex colour). One buffer per texture, all drawn together at the end of the frame, so switching effect
- * never flushes; nothing here is an entity and nothing allocates per vertex. {@link AbilityEffects} owns the list, its
- * cap, the distance cut and the reduced-motion setting, and calls in here per effect.</p>
+ * <p>Luz aditiva com as texturas procedurais de {@code tools/generate_elemental_fx_textures.py} (intensidade sobre preto,
+ * tingida pela cor do vértice). Um buffer por textura, todos desenhados juntos no fim do frame, então trocar de efeito
+ * nunca força um flush; nada aqui é entidade e nada aloca por vértice. {@link AbilityEffects} é dono da lista, do seu
+ * limite, do corte por distância e da opção de movimento reduzido, e chama aqui para cada efeito.</p>
  */
 @Environment(EnvType.CLIENT)
 final class ElementFx {
-    /** The world's up, shared: the columns, rings and swirls drawn every frame all stand on it. */
+    /** O "para cima" do mundo, compartilhado: as colunas, anéis e redemoinhos desenhados a cada frame se apoiam nele. */
     private static final Vec3d UP=new Vec3d(0,1,0);
     private static RenderLayer layer(String name){
         return RenderLayer.of("aetheria_element_"+name,VertexFormats.POSITION_COLOR_TEXTURE_OVERLAY_LIGHT_NORMAL,VertexFormat.DrawMode.QUADS,1536,false,true,
@@ -56,43 +56,43 @@ final class ElementFx {
     static void end(){if(used)BUFFERS.draw();}
     static int argb(float alpha,int rgb){return (Math.clamp((int)(alpha*255),0,255)<<24)|(rgb&0xFFFFFF);}
     private static int white(float alpha){return argb(alpha,0xFFFFFF);}
-    /** A colour pulled a little toward white: the bright core of an effect in its own hue. */
+    /** Uma cor puxada um pouco para o branco: o núcleo brilhante de um efeito no seu próprio tom. */
     static int core(int rgb){int r=(rgb>>16)&255,g=(rgb>>8)&255,b=rgb&255;return ((r+255*2)/3<<16)|((g+255*2)/3<<8)|(b+255*2)/3;}
 
-    // ---------------------------------------------------------------- primitives (world positions in, camera-relative out)
+    // ---------------------------------------------------------------- primitivas (entram posições no mundo, saem relativas à câmera)
     private static void v(VertexConsumer vc,double x,double y,double z,float u,float t,int c){
         vc.vertex((float)(x-cam.x),(float)(y-cam.y),(float)(z-cam.z)).color(c).texture(u,t).overlay(OverlayTexture.DEFAULT_UV).light(LightmapTextureManager.MAX_LIGHT_COORDINATE).normal(0,1,0);
     }
-    /** A parallelogram: centre, half-vector along U, half-vector along V. */
+    /** Um paralelogramo: centro, meio-vetor ao longo de U, meio-vetor ao longo de V. */
     static void plane(RenderLayer l,Vec3d c,Vec3d hu,Vec3d hv,float u0,float v0,float u1,float v1,int c0,int c1){
         if((c0>>>24)<3&&(c1>>>24)<3)return;used=true;var vc=BUFFERS.getBuffer(l);
         v(vc,c.x-hu.x-hv.x,c.y-hu.y-hv.y,c.z-hu.z-hv.z,u0,v0,c0);v(vc,c.x+hu.x-hv.x,c.y+hu.y-hv.y,c.z+hu.z-hv.z,u1,v0,c1);
         v(vc,c.x+hu.x+hv.x,c.y+hu.y+hv.y,c.z+hu.z+hv.z,u1,v1,c1);v(vc,c.x-hu.x+hv.x,c.y-hu.y+hv.y,c.z-hu.z+hv.z,u0,v1,c0);
     }
-    /** A flat square on the ground, turned by {@code angle}. */
+    /** Um quadrado plano no chão, girado por {@code angle}. */
     static void decal(RenderLayer l,Vec3d o,double lift,double half,double angle,int c){
         if(half<=.01||(c>>>24)<3)return;double cs=Math.cos(angle)*half,sn=Math.sin(angle)*half;
         plane(l,o.add(0,lift,0),new Vec3d(cs,0,sn),new Vec3d(-sn,0,cs),0,0,1,1,c,c);
     }
-    /** A camera-facing square, turned in the screen plane. */
+    /** Um quadrado virado para a câmera, girado no plano da tela. */
     static void billboard(RenderLayer l,Vec3d o,double half,double angle,int c){
         if(half<=.01||(c>>>24)<3)return;double cs=Math.cos(angle)*half,sn=Math.sin(angle)*half;
         Vec3d a=new Vec3d(left.x()*cs+up.x()*sn,left.y()*cs+up.y()*sn,left.z()*cs+up.z()*sn),b=new Vec3d(-left.x()*sn+up.x()*cs,-left.y()*sn+up.y()*cs,-left.z()*sn+up.z()*cs);
         plane(l,o,a,b.multiply(-1),0,0,1,1,c,c);
     }
-    /** A strip from a to b that turns to face the camera: u along it, v across it. */
+    /** Uma faixa de a até b que se vira para a câmera: u ao longo dela, v atravessando. */
     static void ribbon(RenderLayer l,Vec3d a,Vec3d b,double half,float u0,float u1,float v0,float v1,int ca,int cb){
         if(half<=.005)return;Vec3d dir=b.subtract(a),side=dir.crossProduct(a.add(b).multiply(.5).subtract(cam));if(side.lengthSquared()<1e-8)return;
         plane(l,a.add(b).multiply(.5),dir.multiply(.5),side.normalize().multiply(half),u0,v0,u1,v1,ca,cb);
     }
-    /** A strip lying on the ground from a to b: u along it, v across it. */
+    /** Uma faixa deitada no chão de a até b: u ao longo dela, v atravessando. */
     static void ground(RenderLayer l,Vec3d a,Vec3d b,double lift,double half,float u0,float u1,int ca,int cb){
         Vec3d dir=b.subtract(a).multiply(1,0,1);if(dir.lengthSquared()<1e-6)return;
         plane(l,a.add(b).multiply(.5).add(0,lift,0),b.subtract(a).multiply(.5),new Vec3d(-dir.z,0,dir.x).normalize().multiply(half),u0,0,u1,1,ca,cb);
     }
     /**
-     * A band round an axis (a tube, a cone or one storey of a funnel): {@code repeat} times the texture round it, scrolled
-     * by {@code scroll}; v runs from {@code vBase} at the base to {@code vTop} at the top.
+     * Uma faixa em volta de um eixo (um tubo, um cone ou um andar de um funil): {@code repeat} vezes a textura em volta, deslocada
+     * por {@code scroll}; v vai de {@code vBase} na base até {@code vTop} no topo.
      */
     static void tube(RenderLayer l,Vec3d base,Vec3d axis,double r0,double r1,double length,int seg,float scroll,float repeat,float vBase,float vTop,int c0,int c1){
         if(length<=.01||(c0>>>24)<3&&(c1>>>24)<3)return;used=true;
@@ -111,8 +111,8 @@ final class ElementFx {
     private static float ease(float k){float t=1-k;return 1-t*t*t;}
     private static Vec3d flat(Vec3d d){Vec3d h=new Vec3d(d.x,0,d.z);return h.lengthSquared()<1e-8?new Vec3d(0,0,1):h.normalize();}
 
-    // ---------------------------------------------------------------- the elemental kinds
-    /** A crack running along the ground (style 0, with rubble thrown up at its head) or a line of ice stakes (style 1). */
+    // ---------------------------------------------------------------- os tipos elementais
+    /** Uma rachadura correndo pelo chão (estilo 0, com entulho lançado na ponta) ou uma fileira de estacas de gelo (estilo 1). */
     static void fissure(Vec3d from,Vec3d to,double width,int rgb,int style,double run,double age,float k,double now){
         Vec3d d=to.subtract(from);double len=d.length();if(len<.2)return;
         float front=(float)Math.clamp(age/Math.max(1,run),0,1);float fade=age<=run?1:(float)Math.pow(Math.max(0,1-(age-run)/Math.max(1,(run/Math.max(.01F,k))*(1-k))),1.4);
@@ -121,7 +121,7 @@ final class ElementFx {
         ground(CRACK,from,head,.045,width*.9,0,reps,argb(.95F*fade,rgb),argb(.95F*fade,rgb));
         ground(CRACK,from,head,.05,width*.55,.13F,reps+.13F,argb(.8F*fade,core),argb(.9F*fade,core));
         if(style==1){
-            // Stakes stand where the front has passed: each one shoots up in three ticks and then thins away.
+            // As estacas ficam onde a frente já passou: cada uma sobe em três ticks e depois vai afinando até sumir.
             Vec3d step=d.multiply(1/len);int n=(int)Math.floor(len*front);
             for(int i=1;i<=n;i++){
                 double born=i/len*run,life=age-born;float grow=(float)Math.clamp(life/3,0,1),a=fade*(float)Math.clamp(1.6-life/14,0,1);if(a<=.02F)continue;
@@ -134,14 +134,14 @@ final class ElementFx {
             billboard(GLOW,head.add(0,.3,0),width*1.6,0,argb(.5F,rgb));
         }
     }
-    /** A wall of water rolling along its velocity (style 0) or the crest a surfer rides (style 1). */
+    /** Uma parede de água rolando conforme sua velocidade (estilo 0) ou a crista em que um surfista anda (estilo 1). */
     static void wave(Vec3d centre,Vec3d velocity,double half,int rgb,int style,double age,float k,double now,double life){
         Vec3d f=flat(velocity),side=new Vec3d(-f.z,0,f.x);int core=core(rgb);
         float a=(float)(Math.min(1,age/3)*Math.min(1,(life-age)/4));if(a<=.02F)return;
         double height=style==1?1.0:2.5;int segs=style==1?6:10;float scroll=(float)(now*.045);
         for(int i=0;i<segs;i++){
             double t0=-1+2.0*i/segs,t1=-1+2.0*(i+1)/segs,tm=(t0+t1)/2;
-            // An arc: the middle leads, the ends trail and stand lower.
+            // Um arco: o meio vai na frente, as pontas ficam para trás e mais baixas.
             Vec3d p0=centre.add(side.multiply(t0*half)).subtract(f.multiply(t0*t0*half*.4)),p1=centre.add(side.multiply(t1*half)).subtract(f.multiply(t1*t1*half*.4));
             double h=height*(1-.4*tm*tm);Vec3d mid=p0.add(p1).multiply(.5),lean=f.multiply(h*.28);
             float u0=scroll+(float)(i*.9/segs),u1=scroll+(float)((i+1)*.9/segs);float edge=(float)(1-.5*tm*tm);
@@ -150,16 +150,16 @@ final class ElementFx {
             plane(WAVE,c,hu,hv,u0,.04F,u1,.9F,argb(.85F*a*edge,rgb),argb(.85F*a*edge,rgb));
             plane(WAVE,c.add(f.multiply(.12)),hu,hv.multiply(.55).add(0,h*.2,0),u0+.31F,.08F,u1+.31F,.42F,argb(.6F*a*edge,core),argb(.6F*a*edge,core));
         }
-        // Foam where it meets the ground, and a wake behind it.
+        // Espuma onde encontra o chão, e um rastro atrás.
         Vec3d l=centre.subtract(side.multiply(half)),r=centre.add(side.multiply(half));
         plane(FOAM,centre.add(0,.06,0).subtract(f.multiply(.5)),side.multiply(half),f.multiply(1.1),scroll*2,0,scroll*2+(float)half*.5F,.6F,white(.5F*a),white(.5F*a));
         if(style==0)plane(GLOW,centre.add(0,.04,0).subtract(f.multiply(1.6)),side.multiply(half*.9),f.multiply(2.2),0,0,1,1,argb(.22F*a,rgb),argb(.22F*a,rgb));
         billboard(FOAM,l.add(0,.5,0),.6,now*.1,white(.35F*a));billboard(FOAM,r.add(0,.5,0),.6,-now*.1,white(.35F*a));
     }
-    /** A crescent swept out in front of the caster: a whip of water, a cut of wind (wider with each stage), a cut that opens the void. */
+    /** Um crescente varrido à frente de quem lança: um chicote de água, um corte de vento (mais largo a cada estágio), um corte que abre o vazio. */
     static void arc(Vec3d origin,Vec3d dir,double reach,int rgb,int style,int stage,float k,double age,double now){
         Vec3d f=dir.lengthSquared()<1e-8?new Vec3d(0,0,1):dir.normalize(),flatF=flat(f),side=new Vec3d(-flatF.z,0,flatF.x);
-        // The lit crescent of the texture spans u .37-.63 and v .07-.93 and bulges toward +U: +U is forward here.
+        // O crescente aceso da textura ocupa u .37-.63 e v .07-.93 e se curva para +U: aqui +U é para a frente.
         double tilt=style==AbilityFx.ARC_WIND?(stage%2==0?.35:-.35):style==AbilityFx.ARC_WATER?.5:.15;
         Vec3d lateral=side.multiply(Math.cos(tilt)).add(new Vec3d(0,Math.sin(tilt),0));
         float e=ease(Math.min(1,k/.55F)),a=k<.45F?1:Math.max(0,1-(k-.45F)/.55F);
@@ -173,7 +173,7 @@ final class ElementFx {
         else if(style==AbilityFx.ARC_VOID){ribbon(RIFT,origin.add(f.multiply(.6)).add(0,-.9,0),origin.add(f.multiply(.6)).add(0,.9,0),.5*a,.04F,.96F,.3F,.7F,argb(.7F*a,rgb),argb(.7F*a,core));billboard(GLOW,tip,reach*.2,0,argb(.6F*a,rgb));}
         else billboard(GLOW,tip,reach*.16,0,argb(.4F*a,core));
     }
-    /** A funnel of wind: storeys turning against each other, wider with height; style 1 is worn by its caster, style 2 is a whirlpool lying on the ground. */
+    /** Um funil de vento: andares girando uns contra os outros, mais largos com a altura; o estilo 1 é vestido por quem lança, o estilo 2 é um redemoinho deitado no chão. */
     static void tornado(Vec3d base,double radius,int rgb,int style,double age,double now,double life,boolean calm){
         float a=(float)(Math.min(1,age/5)*Math.min(1,(life-age)/8));if(a<=.02F)return;int core=core(rgb);
         float spin=calm?0:(float)now;
@@ -188,7 +188,7 @@ final class ElementFx {
         for(int i=0;i<storeys;i++){
             double y0=height*i/storeys,y1=height*(i+1)/storeys;
             double r0=radius*(.22+.78*Math.pow((double)i/storeys,.8)),r1=radius*(.22+.78*Math.pow((double)(i+1)/storeys,.8));
-            // The funnel leans and writhes a little as it goes.
+            // O funil se inclina e se contorce um pouco enquanto anda.
             double sway=calm?0:.12*radius*Math.sin(now*.11+i*.9);Vec3d b=base.add(sway*i/storeys,y0,sway*.6*i/storeys);
             float dirn=i%2==0?1:-1;float fadeTop=1-.55F*i/storeys;
             tube(SPIRAL,b,new Vec3d(sway*.15,1,0),r0,r1,y1-y0,14,dirn*spin*(.05F+.012F*i),2,1,0,argb(.7F*a*strength*fadeTop,rgb),argb(.6F*a*strength*fadeTop,rgb));
@@ -196,7 +196,7 @@ final class ElementFx {
         }
         decal(SPIRAL,base,.05,radius*1.2,-spin*.07,argb(.5F*a,rgb));decal(GLOW,base,.04,radius*1.3,0,argb(.25F*a,rgb));
     }
-    /** A stream from {@code origin} along {@code axis}: a roaring cone with a white-hot core. */
+    /** Um jato saindo de {@code origin} ao longo de {@code axis}: um cone rugindo com núcleo incandescente. */
     static void jet(Vec3d origin,Vec3d axis,double range,int rgb,int style,double age,double now,double life){
         float a=(float)(Math.min(1,age/3)*Math.min(1,(life-age)/4));if(a<=.02F)return;int core=core(rgb);float scroll=(float)(now*-.11);
         tube(FLAME,origin,axis,.14,range*.3,range,16,scroll,3,.998F,.03F,argb(.95F*a,rgb),argb(.35F*a,rgb));
@@ -205,14 +205,14 @@ final class ElementFx {
         billboard(EMBER,origin,.75,now*.3,argb(a,core));billboard(GLOW,origin.add(axis.normalize().multiply(range*.5)),range*.34,0,argb(.3F*a,rgb));
     }
     /**
-     * The flash of an elemental reaction, different for each: steam for Vaporização, a burst of molten rock for Escória, a
-     * turning gust for Dispersão, crystals for the frost ones, rubble for the stone ones, a tear for the void.
+     * O clarão de uma reação elemental, diferente para cada uma: vapor para Vaporização, uma explosão de rocha derretida para Escória, uma
+     * rajada girando para Dispersão, cristais para as de gelo, entulho para as de pedra, um rasgo para o vazio.
      */
     static void reaction(Vec3d at,double r,int rgb,int kind,float k,double now){
         float e=ease(k),a=(1-k)*(1-k);int core=core(rgb);
-        // A wide blast must not white out the screen of whoever stands inside it: the light hanging in the air stops
-        // growing with the radius and thins as it widens (the mark on the ground still covers the true radius), and with
-        // reduced motion there is no flash at all.
+        // Uma explosão larga não pode deixar branca a tela de quem está dentro dela: a luz suspensa no ar para
+        // de crescer com o raio e fica mais rala conforme se alarga (a marca no chão ainda cobre o raio verdadeiro), e com
+        // movimento reduzido não há clarão nenhum.
         double rr=Math.min(r,3.5+r*.3),grow=rr*(.35+.75*e);float big=(float)Math.clamp(3.2/Math.max(.1,r),.3,1);
         if(!com.aetheria.client.config.ClientPreferences.get().reducedMotion)billboard(FLASH,at,rr*.9*(1-k*.4),now*.06,argb(Math.min(1,a*1.3F)*big,core));
         decal(IMPACT,at.add(0,-.35,0),0,r*1.25*e,now*.02,argb(a*.9F,rgb));
@@ -233,14 +233,14 @@ final class ElementFx {
             decal(RIPPLE,at.add(0,-.3,0),0,r*1.1*e,0,argb(a,rgb));billboard(FOAM,at,grow*.9,now*.1,white(a*.6F));
         }else billboard(GLOW,at,grow,0,argb(a*.6F,rgb));
     }
-    /** A tear in the air between two points: it opens in three ticks, flickers, and closes. */
+    /** Um rasgo no ar entre dois pontos: abre em três ticks, tremeluz e fecha. */
     static void rift(Vec3d from,Vec3d to,double width,int rgb,float k,double age,double now,boolean calm){
         float open=(float)Math.min(1,age/3),a=open*(1-k*k);if(a<=.02F)return;float flicker=calm?1:.85F+.15F*MathHelper.sin((float)now*1.7F);int core=core(rgb);
         ribbon(RIFT,from,to,width*open*flicker,.04F,.96F,.28F,.72F,argb(a,rgb),argb(a,rgb));
         ribbon(RIFT,from,to,width*.55*open,.06F,.94F,.36F,.64F,argb(a*.9F,core),argb(a*.9F,core));
         ribbon(GLOW,from,to,width*1.4*open,.5F,.5F,0,1,argb(a*.35F,rgb),argb(a*.35F,rgb));
     }
-    /** The elemental projectiles: a crescent of wind lying flat along its flight, a turning ice crystal, a lance of flame. */
+    /** Os projéteis elementais: um crescente de vento deitado ao longo do voo, um cristal de gelo girando, uma lança de chamas. */
     static void orb(Vec3d at,Vec3d velocity,double size,int rgb,int style,double now){
         Vec3d f=velocity.lengthSquared()<1e-8?new Vec3d(0,0,1):velocity.normalize();int core=core(rgb);
         if(style==AbilityFx.ORB_WINDBLADE){
@@ -257,7 +257,7 @@ final class ElementFx {
             billboard(EMBER,at,size*1.7,now*.5,argb(1,core));billboard(GLOW,at,size*2,0,argb(.4F,rgb));
         }
     }
-    /** Pillars of the elements: style 3 an eruption of flame, style 4 a geyser of water. */
+    /** Pilares dos elementos: estilo 3 uma erupção de chamas, estilo 4 um gêiser de água. */
     static void pillar(Vec3d at,double radius,int rgb,int style,double age,float k,double now){
         float rise=(float)Math.min(1,age/3),a=(float)Math.pow(1-k,1.2);int core=core(rgb);
         if(style==3){
@@ -272,7 +272,7 @@ final class ElementFx {
             billboard(FOAM,at.add(0,h,0),radius*1.7,now*.1,white(a*.8F));decal(RIPPLE,at,.05,radius*(1.3+k*.6),0,argb(a,rgb));decal(FOAM,at,.06,radius*1.4,now*.02,white(a*.4F));
         }
     }
-    /** Things that circle a body: plates of rock (6), crystals of ice (7), slivers of the void (8). */
+    /** Coisas que circulam um corpo: placas de rocha (6), cristais de gelo (7), lascas do vazio (8). */
     static void orbiters(Vec3d centre,double r,int rgb,int style,float a,double now){
         if(a<=.02F)return;RenderLayer l=style==6?SHARD:style==7?ICE:RIFT;int n=style==8?4:5;int core=core(rgb);
         for(int i=0;i<n;i++){
@@ -283,11 +283,11 @@ final class ElementFx {
         decal(style==6?RUNE:IMPACT,centre,.05,r*.95,now*(style==6?.01:-.02),argb(.5F*a,rgb));
     }
 
-    // ---------------------------------------------------------------- textured extras for the older effects
-    /** A textured shock ring under any expanding ring, and a star of light in any burst. */
+    // ---------------------------------------------------------------- extras texturizados para os efeitos mais antigos
+    /** Um anel de choque texturizado sob qualquer anel que se expande, e uma estrela de luz em qualquer explosão. */
     static void ringExtra(Vec3d at,double r,int rgb,float alpha,double now){decal(IMPACT,at,.03,r*1.22,now*.01,argb(alpha*.7F,rgb));}
     static void burstExtra(Vec3d at,double r,int rgb,float alpha,double now){billboard(FLASH,at,r*.8,now*.04,argb(alpha*.8F,core(rgb)));}
-    /** The bright edge of a weapon arc: the crescent texture laid along the sweep's leading quarter. */
+    /** A borda brilhante de um arco de arma: a textura do crescente estendida ao longo do quarto dianteiro do golpe. */
     static void slashExtra(Vec3d centre,Vec3d forward,Vec3d lateral,double reach,int rgb,float alpha){
         if(alpha<=.02F)return;
         plane(BLADE,centre.add(forward.multiply(reach*.42)),forward.multiply(reach*.62),lateral.multiply(reach*.95),0,0,1,1,argb(alpha*.6F,rgb),argb(alpha*.6F,core(rgb)));

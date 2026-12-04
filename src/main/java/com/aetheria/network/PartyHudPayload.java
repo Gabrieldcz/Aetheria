@@ -9,7 +9,7 @@ import net.minecraft.util.Identifier;
 import java.util.ArrayList;
 import java.util.List;
 
-/** Server -> Client compact party/clan HUD snapshot (sent every 10 ticks only when online same-dimension allies exist). */
+/** Retrato compacto Servidor -> Cliente do HUD do grupo/clã (enviado a cada 10 ticks só quando há aliados online na mesma dimensão). */
 public record PartyHudPayload(String clanName, int clanColor, List<Ally> allies) implements CustomPayload {
     public record Ally(String name, String vocation, int classColor, float hp, float maxHp, int distance) {}
 

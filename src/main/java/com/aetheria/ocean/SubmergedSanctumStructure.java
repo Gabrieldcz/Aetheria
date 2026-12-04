@@ -16,7 +16,7 @@ import net.minecraft.world.gen.heightprovider.ConstantHeightProvider;
 import net.minecraft.world.gen.structure.*;
 import java.util.Optional;
 
-/** Generate the existing authored sanctuary only where it is submerged and accessible. */
+/** Gera o santuário autoral já existente apenas onde ele estiver submerso e acessível. */
 public final class SubmergedSanctumStructure extends Structure {
     public static final MapCodec<SubmergedSanctumStructure> CODEC=RecordCodecBuilder.mapCodec(i->i.group(
             configCodecBuilder(i),
@@ -44,7 +44,7 @@ public final class SubmergedSanctumStructure extends Structure {
         var bounds=pieces.getBoundingBox();int sea=context.chunkGenerator().getSeaLevel();
         int shift=Math.min(0,sea-cover-bounds.getMaxY());
         if(shift<0){pieces.shift(shift);bounds=pieces.getBoundingBox();}
-        // Includes empty template margins: the test is deliberately conservative.
+        // Inclui as margens vazias do template: o teste é conservador de propósito.
         if(bounds.getMaxY()>sea-cover||bounds.getMinY()<context.world().getBottomY()+2)return reject("insufficient_water_cover");
         int[] xs={bounds.getMinX(),bounds.getCenter().getX(),bounds.getMaxX()};
         int[] zs={bounds.getMinZ(),bounds.getCenter().getZ(),bounds.getMaxZ()};

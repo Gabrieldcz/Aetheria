@@ -11,20 +11,20 @@ import java.util.Map;
 import java.util.function.Consumer;
 
 /**
- * One moderate-weight region that swaps vanilla biomes for the realm's own on the vanilla climate points, so each
- * realm biome is exactly as large as the biome it replaces and borders the same neighbours. BiomeScaleTest measures it.
+ * Uma região de peso moderado que troca biomas vanilla pelos do próprio reino nos pontos climáticos vanilla, de modo que cada
+ * bioma do reino tenha exatamente o tamanho do bioma que substitui e faça divisa com os mesmos vizinhos. BiomeScaleTest mede isso.
  */
 public final class EnchantedBiomes implements TerraBlenderApi {
-    /** Region weight against TerraBlender's vanilla weight of 10: about a fifth of the overworld is realm land. */
+    /** Peso da região contra o peso vanilla 10 do TerraBlender: cerca de um quinto do overworld é terra do reino. */
     public static final int WEIGHT=3;
-    /** Vanilla biome -> realm biome (path under aetheria:) inside the realm region. */
+    /** Bioma vanilla -> bioma do reino (caminho sob aetheria:) dentro da região do reino. */
     public static final Map<RegistryKey<Biome>,String> REPLACEMENTS=new LinkedHashMap<>();
     static{
         REPLACEMENTS.put(BiomeKeys.FLOWER_FOREST,"prism_forest");
         REPLACEMENTS.put(BiomeKeys.BIRCH_FOREST,"prism_forest");
         REPLACEMENTS.put(BiomeKeys.DARK_FOREST,"moonlit_forest");
         REPLACEMENTS.put(BiomeKeys.SAVANNA,"cinder_forest");
-        // Lands of the elemental dragons and of the forest bosses.
+        // Terras dos dragões elementais e dos bosses da floresta.
         REPLACEMENTS.put(BiomeKeys.FROZEN_PEAKS,"cume_glacial");
         REPLACEMENTS.put(BiomeKeys.DESERT,"dunas_de_ossos");
         REPLACEMENTS.put(BiomeKeys.SWAMP,"charco_profundo");

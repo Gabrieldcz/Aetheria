@@ -19,13 +19,13 @@ import net.minecraft.util.math.Direction;
 import java.util.*;
 
 /**
- * The Naja's labyrinth keeps whoever walks in. Entering wakes her at the heart and roots grow over the entrance; a player
- * who leaves the maze in any way (over the walls, through them, an ender pearl) is drawn back to where they last stood,
- * until the Naja falls. Death, leaving the world or the server ends the hold; the roots part once nobody is held.
- * The maze is found from its named chest, whose lid faces the heart (tools/generate_lairs.py), so it works rotated.
+ * O labirinto da Naja prende quem entra. Entrar a desperta no coração e raízes crescem sobre a entrada; um jogador
+ * que sai do labirinto de qualquer jeito (por cima das paredes, através delas, com uma pérola do ender) é puxado de volta para onde estava por último,
+ * até a Naja cair. Morrer, sair do mundo ou do servidor encerra a prisão; as raízes se abrem quando ninguém mais está preso.
+ * O labirinto é encontrado pelo baú nomeado, cuja tampa fica voltada para o coração (tools/generate_lairs.py), então funciona girado.
  */
 public final class LabyrinthLock {
-    /** Geometry of tools/generate_lairs.py's maze: side, wall thickness, wall height, chest position in the template. */
+    /** Geometria do labirinto de tools/generate_lairs.py: lado, espessura da parede, altura da parede, posição do baú no modelo. */
     static final int SIZE=80,WALL=2,HEIGHT=9,CHEST_X=39,CHEST_Z=33,HEART=6;
     static final String TREASURE="Tesouro da Naja";
 
@@ -37,7 +37,7 @@ public final class LabyrinthLock {
 
     private static final Map<Long,Maze> MAZES=new HashMap<>();
     private static final Map<UUID,Hold> HELD=new HashMap<>();
-    /** Root blocks grown over each maze's entrance, so they are cleared even after a restart. */
+    /** Blocos de raiz crescidos sobre a entrada de cada labirinto, para que sejam removidos mesmo depois de um reinício. */
     private static final Map<Long,List<BlockPos>> ROOTS=new HashMap<>();
 
     static void init(){
@@ -52,7 +52,7 @@ public final class LabyrinthLock {
                     .executes(c->go(c.getSource().getPlayerOrThrow(),com.mojang.brigadier.arguments.IntegerArgumentType.getInteger(c,"steps"))))))));
     }
 
-    /** QA: the nearest labyrinth, found from its chest in the loaded chunks around the player. */
+    /** QA: o labirinto mais próximo, encontrado pelo baú nos chunks carregados em volta do jogador. */
     private static Maze nearest(ServerPlayerEntity p){
         var w=p.getServerWorld();int cx=p.getBlockX()>>4,cz=p.getBlockZ()>>4;
         for(int x=cx-7;x<=cx+7;x++)for(int z=cz-7;z<=cz+7;z++){if(!w.isChunkLoaded(x,z))continue;
@@ -60,7 +60,7 @@ public final class LabyrinthLock {
                 found(w,chest);return maze(chest);}}
         return null;
     }
-    /** The middle of the entrance gap (open, or closed by roots) and the direction into the maze. */
+    /** O meio da abertura da entrada (aberta ou fechada por raízes) e a direção para dentro do labirinto. */
     private static BlockPos[] entrance(ServerWorld w,Maze m){
         var b=m.box;int y=b.getMinY()+2,n=0;long sx=0,sz=0;
         for(int x=b.getMinX();x<=b.getMaxX();x++)for(int z=b.getMinZ();z<=b.getMaxZ();z++){
@@ -71,7 +71,7 @@ public final class LabyrinthLock {
         var in=Math.abs(dx)>Math.abs(dz)?(dx>0?Direction.EAST:Direction.WEST):(dz>0?Direction.SOUTH:Direction.NORTH);
         return new BlockPos[]{at,new BlockPos(in.getVector())};
     }
-    /** Level bits: 1 maze 80 wide, 2 outer wall at least 9 high, 4 player held, 8 entrance rooted, 16 Naja alive, 32 entrance open, 64 player inside the maze. */
+    /** Bits do nível: 1 labirinto com 80 de largura, 2 parede externa com pelo menos 9 de altura, 4 jogador preso, 8 entrada com raízes, 16 Naja viva, 32 entrada aberta, 64 jogador dentro do labirinto. */
     private static int info(ServerPlayerEntity p){
         var w=p.getServerWorld();var m=nearest(p);if(m==null){com.aetheria.Aetheria.LOGGER.info("[LabyrinthQA] no labyrinth near {}",p.getBlockPos());p.addExperienceLevels(-p.experienceLevel);return 0;}
         var b=m.box;int h=0;for(int y=b.getMinY()+2;y<=b.getMaxY();y++)if(!w.getBlockState(new BlockPos(b.getMinX(),y,b.getMinZ())).isAir())h++;
@@ -81,7 +81,7 @@ public final class LabyrinthLock {
         com.aetheria.Aetheria.LOGGER.info("[LabyrinthQA] box={} size={}x{} wallHeight={} entrance={} held={} roots={} naja={} player={} bits={}",b,b.getBlockCountX(),b.getBlockCountZ(),h,gate==null?null:gate[0],held(p.getUuid()),roots(),naja,p.getBlockPos(),bits);
         p.addExperienceLevels(bits-p.experienceLevel);return bits;
     }
-    /** QA: stand in the entrance, the given number of steps inward (negative: outside), facing the maze. */
+    /** QA: fica na entrada, o número dado de passos para dentro (negativo: do lado de fora), de frente para o labirinto. */
     private static int go(ServerPlayerEntity p,int steps){
         var w=p.getServerWorld();var m=nearest(p);if(m==null)return 0;var gate=entrance(w,m);if(gate==null)return 0;
         var at=gate[0].add(gate[1].multiply(steps));if(steps<0)at=at.withY(w.getTopY(net.minecraft.world.Heightmap.Type.MOTION_BLOCKING,at.getX(),at.getZ()));
@@ -90,11 +90,11 @@ public final class LabyrinthLock {
         com.aetheria.Aetheria.LOGGER.info("[LabyrinthQA] go {} -> {}",steps,at);return 1;
     }
 
-    /** QA: whether a player is held, and how many root blocks close the entrances. */
+    /** QA: se há um jogador preso, e quantos blocos de raiz fecham as entradas. */
     public static boolean held(UUID player){return HELD.containsKey(player);}
     public static int roots(){return ROOTS.values().stream().mapToInt(List::size).sum();}
 
-    /** Called by BeastLairs' chest scan: the maze around a Naja treasure chest. */
+    /** Chamado pela varredura de baús de BeastLairs: o labirinto em volta de um baú de tesouro da Naja. */
     static void found(ServerWorld w,ChestBlockEntity chest){
         long key=chest.getPos().asLong();
         if(MAZES.containsKey(key)||BeastLairs.State.get(w).beaten.contains(key))return;
@@ -125,11 +125,11 @@ public final class LabyrinthLock {
             BlockPos at=p.getBlockPos();
             if(p.getServerWorld()!=w||!m.within(at)){pullBack(w,p,hold);continue;}
             if(m.inside(at)&&p.isOnGround()&&at.getY()<=m.box.getMinY()+3)hold.safe=at;
-            // She cannot be gone while someone is held: if she was lost (unloaded, removed), she returns to the heart.
+            // Ela não pode sumir enquanto alguém está preso: se ela se perdeu (descarregada, removida), volta para o coração.
             if(server.getTicks()%40==0&&w.getEntitiesByClass(BeastBossEntity.class,new net.minecraft.util.math.Box(m.box.getMinX(),m.box.getMinY()-8,m.box.getMinZ(),m.box.getMaxX()+1,m.box.getMaxY()+8,m.box.getMaxZ()+1),e->e.lair()==m.key&&e.isAlive()).isEmpty())
                 BeastLairs.spawn(w,m.heart,1,m.key);
         }
-        // Mazes nobody is held in open their entrance again and are forgotten once no player is near.
+        // Labirintos sem ninguém preso reabrem a entrada e são esquecidos quando não há jogador por perto.
         for(var it=MAZES.values().iterator();it.hasNext();){
             var m=it.next();boolean holding=HELD.values().stream().anyMatch(h->h.maze.key==m.key);
             if(!holding&&ROOTS.containsKey(m.key)&&w.isChunkLoaded(m.heart.getX()>>4,m.heart.getZ()>>4))open(w,m.key);
@@ -156,7 +156,7 @@ public final class LabyrinthLock {
         p.sendMessage(Text.translatable("message.aetheria.labyrinth.pulled_back").formatted(net.minecraft.util.Formatting.DARK_GREEN),true);
     }
 
-    /** Grows mangrove roots over every opening in the outer wall (the entrance, and any hole dug through it). */
+    /** Faz crescer raízes de mangue sobre cada abertura na parede externa (a entrada e qualquer buraco cavado nela). */
     private static void close(ServerWorld w,Maze m){
         var placed=new ArrayList<BlockPos>();var b=m.box;var cur=new BlockPos.Mutable();
         for(int y=b.getMinY()+2;y<b.getMinY()+2+HEIGHT;y++)for(int x=b.getMinX();x<=b.getMaxX();x++)for(int z=b.getMinZ();z<=b.getMaxZ();z++){

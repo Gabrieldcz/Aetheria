@@ -8,7 +8,7 @@ import net.minecraft.util.*;
 import net.minecraft.world.World;
 import net.minecraft.text.Text;
 
-/** Residents are placed explicitly; no world generation or natural spawn hook. */
+/** Os residentes são colocados explicitamente; nenhum gancho de geração de mundo ou spawn natural. */
 public final class StoryNpcEntity extends VillagerEntity {
     public StoryNpcEntity(EntityType<? extends VillagerEntity> type, World world) {
         super(type, world);
@@ -21,7 +21,7 @@ public final class StoryNpcEntity extends VillagerEntity {
     @Override public boolean isInvulnerableTo(net.minecraft.entity.damage.DamageSource source) {
         return source.getAttacker() instanceof PlayerEntity || super.isInvulnerableTo(source);
     }
-    // Story folk speak with a human murmur of their own, never a villager's grunt.
+    // O povo da história fala com um murmúrio humano próprio, nunca o grunhido de um aldeão.
     @Override protected net.minecraft.sound.SoundEvent getAmbientSound(){return com.aetheria.registry.ModSounds.creature("story_npc","ambient");}
     @Override protected net.minecraft.sound.SoundEvent getHurtSound(net.minecraft.entity.damage.DamageSource s){return com.aetheria.registry.ModSounds.creature("story_npc","hurt");}
     @Override protected net.minecraft.sound.SoundEvent getDeathSound(){return com.aetheria.registry.ModSounds.creature("story_npc","death");}

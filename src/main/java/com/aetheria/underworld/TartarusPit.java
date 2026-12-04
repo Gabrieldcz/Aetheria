@@ -17,15 +17,15 @@ import java.util.*;
 import static net.minecraft.server.command.CommandManager.*;
 
 /**
- * The Tártaro: Cronos's prison, a round vault south of the Asphodel citadel, reached by a corridor that carries on from
- * the citadel's south tunnel. The floor is a clock: twelve hour stones ring it (cover from the comets), gold marks the
- * dial, chains hang from the dome, and a great hourglass stands to the south. Built a few columns a tick once the
- * citadel stands and its chunks are in (never generated on the server thread), only after someone has opened the last
- * chapter or a QA command asks. Cronos wakes when Perséfone's last chapter reaches him; afterwards a clock offered on
- * the gold at the centre calls him again.
+ * O Tártaro: a prisão de Cronos, uma câmara redonda ao sul da cidadela de Asfódelo, alcançada por um corredor que continua
+ * o túnel sul da cidadela. O piso é um relógio: doze pedras das horas o circundam (cobertura contra os cometas), o ouro marca o
+ * mostrador, correntes pendem da cúpula e uma grande ampulheta fica ao sul. Construído algumas colunas por tick assim que a
+ * cidadela está de pé e seus chunks carregaram (nunca gerado na thread do servidor), só depois que alguém abriu o último
+ * capítulo ou um comando de QA pede. Cronos desperta quando o último capítulo de Perséfone chega até ele; depois disso, um relógio oferecido sobre
+ * o ouro no centro o chama de novo.
  */
 public final class TartarusPit {
-    /** Centre relative to the citadel's centre; the corridor runs north from the vault to the citadel's south tunnel. */
+    /** Centro relativo ao centro da cidadela; o corredor vai da câmara para o norte até o túnel sul da cidadela. */
     public static final int OFFSET_Z=112,R=24,CORRIDOR_END=-(OFFSET_Z-AsphodelCitadel.TUNNEL);
     public static final String QUEST="sub_05_cronos";
 
@@ -38,7 +38,7 @@ public final class TartarusPit {
     }
     private static int column=-1,absent;private static boolean failed,requested;
 
-    /** Centre of the vault's floor (block Y is the floor), or null until it is built. */
+    /** Centro do piso da câmara (o Y do bloco é o piso), ou null até ela ser construída. */
     public static BlockPos center(MinecraftServer s){var hall=AsphodelCitadel.center(s);return hall!=null&&State.get(s).built?hall.add(0,0,OFFSET_Z):null;}
     public static boolean cronosDefeated(MinecraftServer s){return State.get(s).defeats>0;}
     private static BlockPos site(MinecraftServer s){var hall=AsphodelCitadel.center(s);return hall==null?null:hall.add(0,0,OFFSET_Z);}
@@ -62,24 +62,24 @@ public final class TartarusPit {
             var w=s.getWorld(World.NETHER);var hall=AsphodelCitadel.center(s);if(w==null||hall==null)return;
             var st=State.get(s);
             if(!st.built){
-                // Raised only once somebody is headed there (the last chapter open, or a QA build): a vault nobody needs costs nothing.
+                // Erguida só quando alguém está a caminho (o último capítulo aberto ou um build de QA): uma câmara que ninguém precisa não custa nada.
                 if(column<0){if(!requested&&!wanted(s))return;column=0;}
                 build(s,w,st,hall.add(0,0,OFFSET_Z));return;
             }
             wake(w,st,hall.add(0,0,OFFSET_Z));
         }catch(Exception e){failed=true;Aetheria.LOGGER.error("[Tartarus] failed",e);}
     }
-    /** Someone has the last chapter active (or already claimed it, for a world made before the vault existed). */
+    /** Alguém está com o último capítulo ativo (ou já o concluiu, num mundo criado antes de a câmara existir). */
     private static boolean wanted(MinecraftServer s){
         for(var p:s.getPlayerManager().getPlayerList()){var d=QuestDataAttachment.get(p);if(d.isActive(QUEST)||d.isClaimed(QUEST))return true;}
         return false;
     }
 
-    // ---------------------------------------------------------------- building
+    // ---------------------------------------------------------------- construção
     private static void set(ServerWorld w,BlockPos c,int x,int y,int z,BlockState b){w.setBlockState(c.add(x,y,z),b,Block.NOTIFY_LISTENERS|Block.SKIP_DROPS);}
     private static final int SIDE=2*(R+3)+1,VAULT=SIDE*SIDE,CORRIDOR=(-CORRIDOR_END-R+2)*3;
     private static void build(MinecraftServer s,ServerWorld w,State st,BlockPos c){
-        // The vault and the corridor north to the citadel's tunnel: their chunks first, then a budget of columns a tick.
+        // A câmara e o corredor para o norte até o túnel da cidadela: primeiro os chunks, depois uma cota de colunas por tick.
         if(!com.aetheria.util.ChunkPrefetch.area(w,c.getX(),c.getZ(),R+4)||!com.aetheria.util.ChunkPrefetch.area(w,c.getX(),c.getZ()+(CORRIDOR_END-R)/2,(-CORRIDOR_END-R)/2+3))return;
         for(int work=0;work<20&&column<VAULT+CORRIDOR;column++){
             if(column<VAULT){
@@ -99,14 +99,14 @@ public final class TartarusPit {
         for(int y=dome+1;y<=dome+2;y++){var b=w.getBlockState(c.add(x,y,z));if(b.isAir()||!b.getFluidState().isEmpty())set(w,c,x,y,z,Blocks.DEEPSLATE_TILES.getDefaultState());}
         for(int y=-5;y<0;y++)set(w,c,x,y,z,Blocks.DEEPSLATE.getDefaultState());
         int ring=(int)r;
-        // The dial: gold on its rim and at the centre, the hour lines in chiseled stone, deepslate tiles between.
+        // O mostrador: ouro na borda e no centro, as linhas das horas em pedra lavrada e ladrilhos de deepslate entre elas.
         BlockState floor=ring==21?Blocks.GOLD_BLOCK.getDefaultState():ring==10?Blocks.GILDED_BLACKSTONE.getDefaultState()
             :ring<=1?Blocks.GOLD_BLOCK.getDefaultState():ring<=3?Blocks.CHISELED_DEEPSLATE.getDefaultState()
             :hourLine(x,z)&&ring>3?Blocks.POLISHED_BLACKSTONE_BRICKS.getDefaultState():(x+z&1)==0?Blocks.DEEPSLATE_TILES.getDefaultState():Blocks.POLISHED_DEEPSLATE.getDefaultState();
         set(w,c,x,0,z,floor);
         if(r>R-1)for(int y=1;y<=5;y++)set(w,c,x,y,z,(Math.abs(x)<=1&&z<0&&y<=3)?Blocks.AIR.getDefaultState():Blocks.DEEPSLATE_BRICKS.getDefaultState());
     }
-    /** On one of the twelve hour lines of the dial (within half a block). */
+    /** Sobre uma das doze linhas das horas do mostrador (a até meio bloco). */
     private static boolean hourLine(int x,int z){
         double a=Math.atan2(z,x),step=Math.PI/6,off=Math.abs(a-Math.round(a/step)*step);
         return off*Math.hypot(x,z)<.55;
@@ -121,33 +121,33 @@ public final class TartarusPit {
         if(Math.abs(x)==1){int ox=Integer.signum(x);
             for(int y=1;y<=4;y++){var b=w.getBlockState(c.add(x+ox,y,z));if(!b.getFluidState().isEmpty()||b.isAir())set(w,c,x+ox,y,z,Blocks.DEEPSLATE_BRICKS.getDefaultState());}
             if(z%7==0)set(w,c,x,3,z,Blocks.SOUL_LANTERN.getDefaultState());}
-        // Lava above or below the corridor stays out.
+        // Lava acima ou abaixo do corredor fica do lado de fora.
         for(int y:new int[]{-2,6}){var b=w.getBlockState(c.add(x,y,z));if(!b.getFluidState().isEmpty())set(w,c,x,y,z,Blocks.BLACKSTONE.getDefaultState());}
     }
     private static void ornaments(ServerWorld w,BlockPos c){
-        // Twelve hour stones at radius 17 (cover from the falling comets), each crowned with soul fire.
+        // Doze pedras das horas no raio 17 (cobertura contra os cometas que caem), cada uma coroada com fogo das almas.
         for(int h=0;h<12;h++){double a=h*Math.PI/6;int x=(int)Math.round(Math.cos(a)*17),z=(int)Math.round(Math.sin(a)*17);
             int top=h%3==0?6:4;for(int y=1;y<=top;y++)set(w,c,x,y,z,(y==top?Blocks.CHISELED_DEEPSLATE:Blocks.POLISHED_DEEPSLATE).getDefaultState());
             set(w,c,x,top+1,z,Blocks.SOUL_CAMPFIRE.getDefaultState());}
-        // Chains of the Titan hanging from the dome.
+        // Correntes do Titã pendendo da cúpula.
         for(int i=0;i<8;i++){double a=i*Math.PI/4+Math.PI/8;int x=(int)Math.round(Math.cos(a)*11),z=(int)Math.round(Math.sin(a)*11);
             for(int y=8;y<=15;y++){var p=c.add(x,y,z);if(!w.getBlockState(p).isAir())break;set(w,c,x,y,z,Blocks.CHAIN.getDefaultState());}}
-        // The great hourglass to the south: gold caps, glass sides, sand above, a thin waist.
+        // A grande ampulheta ao sul: tampas de ouro, laterais de vidro, areia em cima e uma cintura fina.
         int hz=R-5;
         for(int dx=-2;dx<=2;dx++)for(int dz=-2;dz<=2;dz++){set(w,c,dx,1,hz+dz,Blocks.GOLD_BLOCK.getDefaultState());set(w,c,dx,9,hz+dz,Blocks.GOLD_BLOCK.getDefaultState());}
         for(int y=2;y<=8;y++){int half=y==5?0:y==4||y==6?1:2;
             for(int dx=-half;dx<=half;dx++)for(int dz=-half;dz<=half;dz++){boolean rim=Math.abs(dx)==half||Math.abs(dz)==half;
                 set(w,c,dx,y,hz+dz,rim&&half>0?Blocks.TINTED_GLASS.getDefaultState():y>5||half==0?Blocks.SMOOTH_SANDSTONE.getDefaultState():y<=3?Blocks.SMOOTH_SANDSTONE.getDefaultState():Blocks.AIR.getDefaultState());}}
-        // Shroomlights under the dial's hours give the vault its dim gold light.
+        // Shroomlights sob as horas do mostrador dão à câmara sua luz dourada e fraca.
         for(int h=0;h<12;h++){double a=h*Math.PI/6;int x=(int)Math.round(Math.cos(a)*21.5),z=(int)Math.round(Math.sin(a)*21.5);set(w,c,x,-1,z,Blocks.SHROOMLIGHT.getDefaultState());set(w,c,x,0,z,Blocks.SHROOMLIGHT.getDefaultState());}
         set(w,c,0,-1,0,Blocks.SHROOMLIGHT.getDefaultState());
-        // A chest for whoever outlasts time.
+        // Um baú para quem sobreviver ao tempo.
         var chest=c.add(3,1,hz);w.setBlockState(chest,Blocks.CHEST.getDefaultState().with(ChestBlock.FACING,Direction.NORTH),Block.NOTIFY_ALL);
         if(w.getBlockEntity(chest) instanceof net.minecraft.block.entity.ChestBlockEntity box)box.setLootTable(net.minecraft.registry.RegistryKey.of(net.minecraft.registry.RegistryKeys.LOOT_TABLE,net.minecraft.util.Identifier.of("aetheria","chests/asphodel")),w.getRandom().nextLong());
         UnderworldSteles.ensureStele(w,c.add(3,1,-20),Blocks.DARK_OAK_SIGN,0,"stele.aetheria.tartarus");
     }
 
-    // ---------------------------------------------------------------- the story in the vault
+    // ---------------------------------------------------------------- a história na câmara
     private static void wake(ServerWorld w,State st,BlockPos c){
         if(!w.isChunkLoaded(c))return;
         UnderworldSteles.ensureStele(w,c.add(3,1,-20),Blocks.DARK_OAK_SIGN,0,"stele.aetheria.tartarus");
@@ -174,7 +174,7 @@ public final class TartarusPit {
         return true;
     }
     static boolean summon(MinecraftServer s,int level){var st=State.get(s);var c=center(s);return c!=null&&!alive(s.getWorld(World.NETHER),st)&&spawn(s.getWorld(World.NETHER),st,c,level);}
-    /** Revanche: a clock offered on the gold at the centre calls Cronos again once his chapter is done. */
+    /** Revanche: um relógio oferecido sobre o ouro no centro chama Cronos de novo depois que o capítulo dele termina. */
     private static net.minecraft.util.ActionResult offering(PlayerEntity p,World world,net.minecraft.util.Hand hand,net.minecraft.util.hit.BlockHitResult hit){
         if(world.isClient||world.getRegistryKey()!=World.NETHER||hand!=net.minecraft.util.Hand.MAIN_HAND)return net.minecraft.util.ActionResult.PASS;
         var s=world.getServer();var c=center(s);if(c==null)return net.minecraft.util.ActionResult.PASS;

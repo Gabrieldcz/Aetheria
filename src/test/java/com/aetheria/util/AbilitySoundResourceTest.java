@@ -7,7 +7,7 @@ import java.nio.charset.StandardCharsets;
 import java.util.List;
 import static org.junit.jupiter.api.Assertions.*;
 class AbilitySoundResourceTest {
-    // Every effect CastMotion choreographs: a class ability can never resolve to a missing sound.
+    // Todo efeito que o CastMotion coreografa: uma habilidade de classe nunca pode resolver para um som inexistente.
     private static final List<String> EFFECTS=List.of("strike","sweep","smite","execute","smash","fury","rally","aspect","arrow","pierce","volley",
         "bolt","firebolt","frostbolt","poisonbolt","holybolt","drainbolt","thornbolt","sparkbolt","chain","mark","curse","drain",
         "meteor","nova","wave","holywave","runeburst","curseburst","harvest","roots","trap","runetrap","thorns","poisoncloud",
@@ -52,7 +52,7 @@ class AbilitySoundResourceTest {
                 assertNotNull(ogg,name+v);byte[] data=ogg.readAllBytes();assertTrue(data.length>2000,name);
                 byte[] signature={1,'v','o','r','b','i','s'};int found=-1;
                 outer:for(int i=0;i<Math.min(256,data.length-signature.length);i++){for(int j=0;j<signature.length;j++)if(data[i+j]!=signature[j])continue outer;found=i;break;}
-                // Mono, or Minecraft cannot place the sound in the world.
+                // Mono, ou o Minecraft não consegue posicionar o som no mundo.
                 assertTrue(found>=0,name);assertEquals(1,data[found+11],name);assertEquals(44100,ByteBuffer.wrap(data,found+12,4).order(ByteOrder.LITTLE_ENDIAN).getInt());
             }
         }

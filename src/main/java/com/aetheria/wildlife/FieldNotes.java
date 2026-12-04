@@ -4,7 +4,7 @@ import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.*;
 
-/** Immutable, death-safe observations and sampling cooldowns. World age cannot be reset with /time. */
+/** Observações imutáveis e que sobrevivem à morte, e cooldowns de amostragem. A idade do mundo não pode ser zerada com /time. */
 public record FieldNotes(Set<String> discovered,Set<String> defeated,Map<String,Long> sampled,int rewards){
     public static final Codec<FieldNotes> CODEC=RecordCodecBuilder.create(i->i.group(
         Codec.INT.optionalFieldOf("schema_version",0).forGetter(v->1),

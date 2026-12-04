@@ -48,7 +48,7 @@ public final class AetheriaClient implements ClientModInitializer {
     private static KeyBinding setKey;
     private static KeyBinding dodgeKey;
     private static KeyBinding clanKey;
-    /** World tick the next dodge may be asked for: the client's own guess, so the key does not flood the server. */
+    /** Tick do mundo em que a próxima esquiva pode ser pedida: a estimativa do próprio cliente, para a tecla não inundar o servidor. */
     private static long dodgeReady;
 
     @Override
@@ -196,14 +196,14 @@ public final class AetheriaClient implements ClientModInitializer {
     }
 
     public static net.minecraft.text.Text questKeyLabel() { return questKey.getBoundKeyLocalizedText(); }
-    /** The key currently bound to ability key 0-3, short enough for a slot corner. */
+    /** A tecla atualmente associada à tecla de habilidade 0-3, curta o bastante para o canto de um slot. */
     public static String skillKeyLabel(int key) { return shortLabel(BINDINGS[key]); }
     public static String setKeyLabel() { return shortLabel(setKey); }
     public static String dodgeKeyLabel() { return shortLabel(dodgeKey); }
     public static boolean dodgeBound() { return dodgeKey != null && !dodgeKey.isUnbound(); }
-    /** 0 just dodged .. 1 ready, as the client last saw it, for the HUD. */
+    /** 0 acabou de esquivar .. 1 pronto, como o cliente viu por último, para o HUD. */
     public static float dodgeRecovered(long now) { return com.aetheria.util.DodgeRules.recovered(now, dodgeReady); }
-    /** Asks the server for a dodge with the movement keys held right now; the server decides. */
+    /** Pede ao servidor uma esquiva com as teclas de movimento pressionadas agora; o servidor decide. */
     public static boolean dodge(MinecraftClient client) {
         if (client.player == null || client.world == null || !ClientCharacter.chosen()) return false;
         long now = client.world.getTime();
@@ -213,7 +213,7 @@ public final class AetheriaClient implements ClientModInitializer {
         dodgeReady = now + com.aetheria.util.DodgeRules.COOLDOWN;
         return true;
     }
-    /** Labels are drawn every frame by the HUD: each is built once per bound key and reused until the key is remapped. */
+    /** Os rótulos são desenhados a cada frame pelo HUD: cada um é montado uma vez por tecla associada e reaproveitado até a tecla ser trocada. */
     private static final java.util.Map<KeyBinding, String[]> LABELS = new java.util.IdentityHashMap<>();
     private static String shortLabel(KeyBinding binding) {
         if (binding == null) return "?";

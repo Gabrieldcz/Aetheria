@@ -12,7 +12,7 @@ class BossMusicResourceTest {
             assertNotNull(json);assertNotNull(ogg,track);
             var event=JsonParser.parseString(new String(json.readAllBytes(),StandardCharsets.UTF_8)).getAsJsonObject().getAsJsonObject("music."+track).getAsJsonArray("sounds").get(0).getAsJsonObject();
             assertEquals("aetheria:music/"+track,event.get("name").getAsString());assertTrue(event.get("stream").getAsBoolean());
-            // Composed pieces run 17-120 s; over 100 KiB rules out empty/header-only placeholders.
+            // As peças compostas duram 17-120 s; acima de 100 KiB descarta placeholders vazios ou só com cabeçalho.
             byte[] data=ogg.readAllBytes();assertTrue(data.length>100_000,"Reject empty/short placeholders");assertEquals("OggS",new String(data,0,4,StandardCharsets.US_ASCII));
             byte[] signature={1,'v','o','r','b','i','s'};int found=-1;
             outer:for(int i=0;i<Math.min(256,data.length-signature.length);i++){for(int j=0;j<signature.length;j++)if(data[i+j]!=signature[j])continue outer;found=i;break;}

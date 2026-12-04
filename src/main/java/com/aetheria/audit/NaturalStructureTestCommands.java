@@ -30,7 +30,7 @@ import java.util.Map;
 import java.util.HashSet;
 import java.util.Set;
 
-/** Loads natural starts for inspection; does not place templates or modify terrain. */
+/** Carrega starts naturais para inspeção; não coloca templates nem modifica o terreno. */
 public final class NaturalStructureTestCommands {
     private static final List<Map<String,Object>> RECORDS = new ArrayList<>();
     private static final Deque<String> QUEUED_INSPECTIONS = new ArrayDeque<>();
@@ -102,8 +102,8 @@ public final class NaturalStructureTestCommands {
                                                         source.sendError(Text.literal(message));
                                                         return 0;
                                                     }
-                                                    // Jigsaw's terrain-adaptation envelope extends twelve blocks
-                                                    // beyond the actual building and may include unrelated chests.
+                                                    // O envelope de adaptação ao terreno do jigsaw se estende doze blocos
+                                                    // além da construção em si e pode incluir baús sem relação.
                                                     var bounds = net.minecraft.util.math.BlockBox.encompass(start.getChildren().stream()
                                                             .map(net.minecraft.structure.StructurePiece::getBoundingBox).toList()).orElseThrow();
                                                     for(int cx=(bounds.getMinX()-2)>>4;cx<=(bounds.getMaxX()+2)>>4;cx++)

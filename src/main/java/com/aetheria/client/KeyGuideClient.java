@@ -11,7 +11,7 @@ import net.minecraft.text.Text;
 import net.minecraft.util.Formatting;
 import org.lwjgl.glfw.GLFW;
 
-/** The key guide (Y) and a one-time hint about it the first time a world is joined. */
+/** O guia de teclas (Y) e uma dica única sobre ele na primeira vez que se entra num mundo. */
 @Environment(EnvType.CLIENT)
 public final class KeyGuideClient {
     private static KeyBinding key;private static int hintIn=-1;

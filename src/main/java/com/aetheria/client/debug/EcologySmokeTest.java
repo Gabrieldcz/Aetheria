@@ -4,7 +4,7 @@ import com.aetheria.client.BestiaryScreen;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.util.ScreenshotRecorder;
 
-/** Each entry must render in a real client, including the original bosses after the catalog grows. */
+/** Cada entrada precisa renderizar num cliente real, incluindo os chefes originais depois que o catálogo cresce. */
 public final class EcologySmokeTest {
     private int tick,shotAt,disconnectedTicks;private String pending;
     private void shot(String file){pending=file;shotAt=tick+2;}

@@ -9,7 +9,7 @@ import net.minecraft.world.Heightmap;
 import net.minecraft.world.gen.feature.*;
 import net.minecraft.world.gen.feature.util.FeatureContext;
 
-/** Low-density, small-footprint encounters adapt to the ground instead of flattening it. */
+/** Encontros de baixa densidade e pegada pequena se adaptam ao terreno em vez de aplainá-lo. */
 public final class LivingLandmarkFeature extends Feature<DefaultFeatureConfig> {
     public LivingLandmarkFeature(){super(DefaultFeatureConfig.CODEC);}
     @Override public boolean generate(FeatureContext<DefaultFeatureConfig> c){
@@ -21,14 +21,14 @@ public final class LivingLandmarkFeature extends Feature<DefaultFeatureConfig> {
         var ground=w.getBlockState(o.down());boolean wet=w.getFluidState(o).isOf(net.minecraft.fluid.Fluids.WATER);
         if(!ground.isSolidBlock(w,o.down())||ground.isIn(BlockTags.LOGS)||ground.isIn(BlockTags.LEAVES)||ground.isOf(Blocks.BEDROCK))return false;
         if(!wet&&!w.isAir(o))return false;
-        // Reject terrain, existing trees and buildings that would overlap the landmark.
+        // Rejeita terreno, árvores e construções existentes que se sobreporiam ao marco.
         for(int dx=-2;dx<=2;dx++)for(int dz=-2;dz<=2;dz++){
             var p=o.add(dx,0,dz);if(!w.getBlockState(p.down()).isSolidBlock(w,p.down()))return false;
             for(int y=0;y<5;y++){var s=w.getBlockState(p.up(y));if(wet?!s.isOf(Blocks.WATER):!s.isAir()&&!s.isReplaceable()&&!(y>=3&&s.isIn(BlockTags.LEAVES)))return false;}
         }
         boolean desert=biome.contains("desert")||biome.contains("badlands")||biome.equals("desfiladeiro_rubro");boolean end=biome.contains("end")||biome.equals("small_end_islands");boolean cold=biome.contains("frozen")||biome.contains("snow")||biome.contains("ice");
         Block stone=wet?Blocks.PRISMARINE_BRICKS:nether?Blocks.POLISHED_BLACKSTONE_BRICKS:end?Blocks.PURPUR_BLOCK:desert?Blocks.CUT_SANDSTONE:cold?Blocks.STONE_BRICKS:Blocks.MOSSY_STONE_BRICKS;
-        // One of three silhouettes: broken arch, traveler camp or an old cairn.
+        // Uma de três silhuetas: arco quebrado, acampamento de viajante ou um marco de pedras antigo.
         int kind=random.nextInt(5);
         if(kind==0){
             for(int x:new int[]{-2,2})for(int y=0;y<3;y++)w.setBlockState(o.add(x,y,1),stone.getDefaultState(),2);
@@ -39,7 +39,7 @@ public final class LivingLandmarkFeature extends Feature<DefaultFeatureConfig> {
             w.setBlockState(o.add(1,0,1),Blocks.BARREL.getDefaultState(),2);
             w.setBlockState(o.add(2,0,-1),Blocks.OAK_LOG.getDefaultState(),2);
         }else if(kind>=3&&!wet&&!nether&&!end){
-            // Shelters and wayside shrines give forest exploration distinct useful stops.
+            // Abrigos e santuários de beira de estrada dão à exploração da floresta paradas úteis e distintas.
             Block wood=biome.equals("moonlit_forest")?RealmNature.BLOCKS.get("moon_planks"):biome.equals("cinder_forest")?RealmNature.BLOCKS.get("cinder_planks"):biome.equals("prism_forest")?RealmNature.BLOCKS.get("prism_planks"):Blocks.SPRUCE_PLANKS;
             for(int x=-2;x<=2;x++)for(int z=0;z<=2;z++)w.setBlockState(o.add(x,-1,z),stone.getDefaultState(),2);
             for(int x:new int[]{-2,2})for(int y=0;y<3;y++)w.setBlockState(o.add(x,y,2),stone.getDefaultState(),2);
@@ -52,7 +52,7 @@ public final class LivingLandmarkFeature extends Feature<DefaultFeatureConfig> {
         }
         var cache=o.add(0,0,-1);w.setBlockState(cache,Blocks.CHEST.getDefaultState().with(net.minecraft.state.property.Properties.WATERLOGGED,wet),2);
         if(w.getBlockEntity(cache) instanceof ChestBlockEntity chest){chest.setLootTable(RegistryKey.of(RegistryKeys.LOOT_TABLE,Identifier.of("aetheria",wet?"chests/tidal_cache":"chests/traveler_cache")));chest.setLootTableSeed(random.nextLong());}
-        // Local flora uses real placement rules: no grass underwater or coral in snow.
+        // A flora local usa regras de posicionamento reais: nada de grama debaixo d'água ou coral na neve.
         for(int i=0;i<10;i++){
             int dx=random.nextInt(11)-5,dz=random.nextInt(11)-5;var p=w.getTopPosition(Heightmap.Type.OCEAN_FLOOR_WG,o.add(dx,0,dz));if(Math.abs(p.getY()-o.getY())>3)continue;
             Block plant=wet?Blocks.SEAGRASS:nether?(biome.contains("warped")?Blocks.WARPED_ROOTS:Blocks.CRIMSON_ROOTS):end?Blocks.CHORUS_FLOWER:desert?Blocks.DEAD_BUSH:cold?Blocks.FERN:biome.contains("swamp")?Blocks.BROWN_MUSHROOM:Blocks.AZURE_BLUET;

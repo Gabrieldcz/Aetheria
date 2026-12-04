@@ -21,20 +21,20 @@ import java.util.Map;
 import java.util.UUID;
 
 /**
- * The dodge every class has: a short slide in the direction of the movement keys (a step back with none held), paid in
- * vigor, with a brief moment in which blows, shots and blasts pass through. The server decides everything: the client
- * only says which keys were held. Falls, fire, drowning and the void are not dodged.
+ * A esquiva que toda classe tem: um deslize curto na direção das teclas de movimento (um passo para trás se nenhuma estiver
+ * pressionada), pago em vigor, com um breve momento em que golpes, tiros e explosões atravessam. O servidor decide tudo: o cliente
+ * só diz quais teclas estavam pressionadas. Quedas, fogo, afogamento e o vazio não são esquivados.
  */
 public final class Dodge {
-    /** World tick the next dodge is allowed, and the tick the last one began, per player. */
+    /** Tick do mundo em que a próxima esquiva é permitida, e o tick em que a última começou, por jogador. */
     private static final Map<UUID,Long> READY=new HashMap<>(),BEGAN=new HashMap<>();
-    /** Dodgers still shedding their trail: who, and in which manner. */
+    /** Quem ainda está soltando o rastro da esquiva: quem, e de que jeito. */
     private static final Map<UUID,DodgeRules.Trail> TRAILS=new HashMap<>();
 
     public static boolean dodging(ServerPlayerEntity p){
         Long at=BEGAN.get(p.getUuid());return at!=null&&DodgeRules.untouchable(p.getServerWorld().getTime(),at);
     }
-    /** What a dodge slips past: anything someone or something aimed, never the world itself. */
+    /** O que uma esquiva evita: qualquer coisa que alguém ou algo mirou, nunca o próprio mundo. */
     private static boolean avoidable(DamageSource s){
         if(s.isIn(DamageTypeTags.BYPASSES_INVULNERABILITY))return false;
         return s.getAttacker()!=null||s.getSource()!=null||s.isIn(DamageTypeTags.IS_EXPLOSION)||s.isIn(DamageTypeTags.IS_PROJECTILE)||s.isOf(DamageTypes.MAGIC)||s.isOf(DamageTypes.INDIRECT_MAGIC);
@@ -49,7 +49,7 @@ public final class Dodge {
         double[] d=DodgeRules.direction(forward,strafe,p.getYaw());double speed=DodgeRules.SPEED*(wet?DodgeRules.WATER:1);
         p.setVelocity(d[0]*speed,wet?p.getVelocity().y*.5:DodgeRules.HOP,d[1]*speed);p.velocityModified=true;p.fallDistance=0;
         READY.put(id,now+DodgeRules.COOLDOWN);BEGAN.put(id,now);
-        // The trail takes the colour of the dodger's class.
+        // O rastro assume a cor da classe de quem esquiva.
         var vocation=CharacterCatalog.vocation(CharacterService.get(p).vocation());int color=vocation==null?0xE8E0D0:vocation.color();
         Vec3d from=p.getPos().add(0,p.getHeight()*.5,0),to=from.add(d[0]*3.1,0,d[1]*3.1);
         AbilityFx.streak(w,from,to,.55,color,false,7);
@@ -58,7 +58,7 @@ public final class Dodge {
         ResourceService.syncToClient(p);
         com.aetheria.util.QaCounters.bump("dodge");
     }
-    /** While the slide lasts the dodger sheds a few particles of the class: embers, stone chips, foam, wind, smoke, light. */
+    /** Enquanto o deslize dura, quem esquiva solta algumas partículas da classe: brasas, lascas de pedra, espuma, vento, fumaça, luz. */
     private static void tick(net.minecraft.server.MinecraftServer server){
         if(TRAILS.isEmpty())return;
         for(var it=TRAILS.entrySet().iterator();it.hasNext();){

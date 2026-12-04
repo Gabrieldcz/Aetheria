@@ -18,12 +18,12 @@ import java.util.*;
 import static net.minecraft.server.command.CommandManager.*;
 
 /**
- * The Templo do Trovão: an open-roofed temple of white stone on a stepped platform, at a fixed place relative to the
- * story spawn (+1800, +200), raised above the highest ground it covers. Built a few columns a tick once its chunks are
- * in. Columns ring the floor (cover from the bolts), an altar with a lightning rod stands to the north. This temple is
- * the gate: its altar lifts the chapter's walkers to Mount Olympus in the sky ({@link OlympusSky}), where the same
- * temple crowns the summit and Zeus comes down when Nilo's chapter reaches him; afterwards a feather on the summit
- * altar calls him again.
+ * O Templo do Trovão: um templo de pedra branca sem teto sobre uma plataforma em degraus, num ponto fixo em relação ao
+ * spawn da história (+1800, +200), erguido acima do ponto mais alto do terreno que cobre. Construído algumas colunas por tick assim que seus chunks
+ * carregam. Colunas circundam o piso (cobertura contra os raios), e um altar com para-raios fica ao norte. Este templo é
+ * o portão: seu altar leva quem está no capítulo ao Monte Olimpo no céu ({@link OlympusSky}), onde o mesmo
+ * templo coroa o cume e Zeus desce quando o capítulo de Nilo chega até ele; depois disso, uma pena no altar do cume
+ * o chama de novo.
  */
 public final class OlympusTemple {
     public static final int OFFSET_X=1800,OFFSET_Z=200,HX=24,HZ=18,CLEAR=26;
@@ -71,7 +71,7 @@ public final class OlympusTemple {
             int sx=cities.storySpawnX!=null?cities.storySpawnX:w.getSpawnPos().getX(),sz=cities.storySpawnZ!=null?cities.storySpawnZ:w.getSpawnPos().getZ();
             int x=sx+OFFSET_X,z=sz+OFFSET_Z;
             if(!com.aetheria.util.ChunkPrefetch.area(w,x,z,CLEAR))return;
-            // Raised above the highest ground under its footprint, never below the sea.
+            // Erguido acima do ponto mais alto do terreno sob sua área, nunca abaixo do nível do mar.
             int y=w.getSeaLevel()+2;
             for(int dx=-HX;dx<=HX;dx+=6)for(int dz=-HZ;dz<=HZ;dz+=6)y=Math.max(y,w.getTopY(Heightmap.Type.MOTION_BLOCKING_NO_LEAVES,x+dx,z+dz));
             st.x=x;st.y=Math.min(w.getTopY()-40,y+1);st.z=z;st.markDirty();
@@ -91,13 +91,13 @@ public final class OlympusTemple {
         Aetheria.LOGGER.info("[Olympus] complete {} {} {}",st.x,st.y,st.z);
         for(var p:s.getPlayerManager().getPlayerList())QuestService.syncToClient(p);
     }
-    /** One column: clear the sky above, the stepped platform, its foundation down to the ground. */
+    /** Uma coluna: limpa o céu acima, a plataforma em degraus e a fundação até o chão. */
     static void column(ServerWorld w,BlockPos c,int x,int z){
         int ax=Math.abs(x),az=Math.abs(z);
         int step=Math.max(ax-HX,az-HZ);
         for(int y=1;y<=30;y++)set(w,c,x,y,z,Blocks.AIR.getDefaultState());
         int top=step<=0?0:-step;
-        // Foundation of stone bricks down to the ground (at most 24 below), so nothing floats.
+        // Fundação de tijolos de pedra até o chão (no máximo 24 abaixo), para que nada fique flutuando.
         for(int y=top-1;y>=top-24;y--){var p=c.add(x,y,z);var b=w.getBlockState(p);if(!b.isAir()&&b.getFluidState().isEmpty()&&!b.isIn(net.minecraft.registry.tag.BlockTags.LEAVES)&&!b.isIn(net.minecraft.registry.tag.BlockTags.LOGS))break;set(w,c,x,y,z,Blocks.STONE_BRICKS.getDefaultState());}
         BlockState floor;
         if(step>0)floor=Blocks.SMOOTH_QUARTZ.getDefaultState();
@@ -110,14 +110,14 @@ public final class OlympusTemple {
         for(int y=top+1;y<=0;y++)set(w,c,x,y,z,Blocks.AIR.getDefaultState());
     }
     static void ornaments(ServerWorld w,BlockPos c){
-        // A ring of columns (cover from the bolts), capitals and a broken architrave on top; the sky stays open.
+        // Um anel de colunas (cobertura contra os raios), capitéis e uma arquitrave quebrada no topo; o céu fica aberto.
         for(int x=-HX+2;x<=HX-2;x+=4)for(int z:new int[]{-HZ+2,HZ-2})pillar(w,c,x,z,(x/4)%3==0);
         for(int z=-HZ+6;z<=HZ-6;z+=4)for(int x:new int[]{-HX+2,HX-2})pillar(w,c,x,z,(z/4)%3==0);
-        // The altar to the north: steps, a gold block and the lightning rod.
+        // O altar ao norte: degraus, um bloco de ouro e o para-raios.
         for(int x=-3;x<=3;x++)for(int z=-HZ+3;z<=-HZ+6;z++){int h=z<=-HZ+4?2:1;for(int y=1;y<=h;y++)set(w,c,x,y,z,(Math.abs(x)==3?Blocks.CHISELED_QUARTZ_BLOCK:Blocks.QUARTZ_BRICKS).getDefaultState());}
         set(w,c,0,3,-HZ+4,Blocks.GOLD_BLOCK.getDefaultState());set(w,c,0,4,-HZ+4,Blocks.LIGHTNING_ROD.getDefaultState());
         for(int x:new int[]{-2,2}){set(w,c,x,3,-HZ+4,Blocks.QUARTZ_PILLAR.getDefaultState());set(w,c,x,4,-HZ+4,Blocks.SOUL_LANTERN.getDefaultState().with(LanternBlock.HANGING,false));}
-        // Braziers at the corners and the steps.
+        // Braseiros nos cantos e nos degraus.
         for(int[] b:new int[][]{{-HX+1,-HZ+1},{HX-1,-HZ+1},{-HX+1,HZ-1},{HX-1,HZ-1}}){set(w,c,b[0],1,b[1],Blocks.QUARTZ_PILLAR.getDefaultState());set(w,c,b[0],2,b[1],Blocks.CAMPFIRE.getDefaultState());}
         UnderworldSteles.ensureStele(w,c.add(4,1,HZ-4),Blocks.BIRCH_SIGN,0,"stele.aetheria.olympus");
     }
@@ -129,10 +129,10 @@ public final class OlympusTemple {
         if(!broken)for(Direction d:Direction.Type.HORIZONTAL)if(w.getBlockState(c.add(x,h,z).offset(d)).isAir()&&(d.getAxis()==Direction.Axis.X?Math.abs(z)==HZ-2:Math.abs(x)==HX-2))set(w,c,x+d.getOffsetX(),h,z+d.getOffsetZ(),Blocks.SMOOTH_QUARTZ_SLAB.getDefaultState());
     }
 
-    // ---------------------------------------------------------------- the story at the temple
+    // ---------------------------------------------------------------- a história no templo
     private static void wake(MinecraftServer s,ServerWorld gate,State st){
         var q=Quests.byId(QUEST).orElse(null);if(q==null)return;
-        // At the gate the altar calls the chapter's walkers up; Zeus himself waits on the summit.
+        // No portão, o altar chama para cima quem está no capítulo; o próprio Zeus espera no cume.
         if(s.getTicks()%100==5)for(var p:gate.getPlayers(p->p.squaredDistanceTo(st.x+.5,st.y+1,st.z+.5)<30*30)){
             var data=QuestDataAttachment.get(p);if(!data.isActive(QUEST))continue;
             for(int i=0;i<q.objectives().size();i++)if(q.objectives().get(i).type()==QuestObjectiveType.DEFEAT_BOSS&&QuestRules.stepOpen(q,data,i)&&data.progress(QUEST,i)==0){
@@ -165,11 +165,11 @@ public final class OlympusTemple {
         return true;
     }
     static boolean summon(MinecraftServer s){var st=State.get(s);var w=OlympusSky.world(s);return w!=null&&OlympusSky.ready(s)&&spawn(w,OlympusSky.SUMMIT,st);}
-    /** Revanche: a feather on the altar's gold calls Zeus again once his chapter is done. */
+    /** Revanche: uma pena sobre o ouro do altar chama Zeus de novo depois que o capítulo dele termina. */
     private static net.minecraft.util.ActionResult offering(PlayerEntity p,World world,net.minecraft.util.Hand hand,net.minecraft.util.hit.BlockHitResult hit){
         if(world.isClient||hand!=net.minecraft.util.Hand.MAIN_HAND)return net.minecraft.util.ActionResult.PASS;
         var s=world.getServer();var sp=(net.minecraft.server.network.ServerPlayerEntity)p;
-        // The gate: the gold of the overworld altar lifts the chapter's walkers (and those who finished it) to the summit.
+        // O portão: o ouro do altar do overworld leva quem está no capítulo (e quem já o terminou) até o cume.
         if(world.getRegistryKey()==World.OVERWORLD){
             var at=center(s);if(at==null||!hit.getBlockPos().equals(at.add(0,3,-HZ+4)))return net.minecraft.util.ActionResult.PASS;
             var d=QuestDataAttachment.get(sp);
@@ -177,7 +177,7 @@ public final class OlympusTemple {
             OlympusSky.ascend(sp);return net.minecraft.util.ActionResult.SUCCESS;
         }
         if(world.getRegistryKey()!=OlympusSky.KEY||!hit.getBlockPos().equals(OlympusSky.SUMMIT.add(0,3,-HZ+4)))return net.minecraft.util.ActionResult.PASS;
-        // The summit: sneaking empty-handed previews the Zeus rematch tier; a feather calls Zeus again; empty hand descends.
+        // O cume: agachar de mãos vazias mostra a prévia do nível da revanche contra Zeus; uma pena chama Zeus de novo; mão vazia desce.
         var stack=p.getStackInHand(hand);
         if(stack.isEmpty()&&p.isSneaking()){
             var info=UnderworldSteles.preview(State.get(s).defeats);

@@ -26,10 +26,10 @@ import net.minecraft.world.World;
 import java.util.*;
 
 /**
- * Shared engine of the Underworld bosses and the wandering mini bosses: one committed, telegraphed move at a time
- * (every danger is drawn on the ground before it lands), three phases, a leash to where it woke, health scaled by the
- * players present, the realm's 12% cap on any single blow it takes, and the 45% cap on any blow it deals.
- * Subclasses choose the move from the fight and run it tick by tick.
+ * Motor compartilhado dos bosses do Submundo e dos mini bosses errantes: um golpe comprometido e telegrafado de cada vez
+ * (todo perigo é desenhado no chão antes de acertar), três fases, uma coleira até onde ele despertou, vida escalada pelos
+ * jogadores presentes, o teto de 12% do reino para qualquer golpe isolado que ele recebe e o teto de 45% para qualquer golpe que ele causa.
+ * As subclasses escolhem o golpe de acordo com a luta e o executam tick a tick.
  */
 public abstract class UnderworldBoss extends HostileEntity {
     private static final TrackedData<Integer> MOVE=DataTracker.registerData(UnderworldBoss.class,TrackedDataHandlerRegistry.INTEGER);
@@ -42,9 +42,9 @@ public abstract class UnderworldBoss extends HostileEntity {
     protected BlockPos home;
     protected int cooldown=60,moveTick,combatTicks,participants=1,lastMove,repeats,still,hidden,transition;
     protected boolean engaged;
-    /** Extra pause added once after the current move (a broken cast leaves the boss open). */
+    /** Pausa extra somada uma vez depois do golpe atual (um conjuro interrompido deixa o boss exposto). */
     protected int stagger;
-    /** How many times this boss had already been beaten when it was called again (0 for the first fight). */
+    /** Quantas vezes este boss já tinha sido derrotado quando foi chamado de novo (0 na primeira luta). */
     protected int rematch;
     public void setRematch(int level){rematch=Math.clamp(level,0,5);}
     public int rematch(){return rematch;}
@@ -52,7 +52,7 @@ public abstract class UnderworldBoss extends HostileEntity {
     private int idle;
     private record Later(int at,Runnable run){}
     private final List<Later> later=new ArrayList<>();
-    /** Runs {@code run} after {@code ticks} (falling comets, bombs, eruptions); dropped if the fight resets. */
+    /** Executa {@code run} depois de {@code ticks} (cometas caindo, bombas, erupções); descartado se a luta reiniciar. */
     protected void later(int ticks,Runnable run){later.add(new Later(age+Math.max(1,ticks),run));}
     private void runLater(){
         if(later.isEmpty())return;
@@ -66,21 +66,21 @@ public abstract class UnderworldBoss extends HostileEntity {
         bar=new ServerBossBar(Text.empty(),color,BossBar.Style.NOTCHED_10);this.music=new BossMusicLink(music);
     }
     private String id;private Boolean mini;
-    /** Registry path (hades, cerberus, ...), looked up once: it is read several times a tick by the rules. */
+    /** Caminho no registro (hades, cerberus, ...), consultado uma vez: as regras o leem várias vezes por tick. */
     public final String bossId(){if(id==null)id=net.minecraft.registry.Registries.ENTITY_TYPE.getId(getType()).getPath();return id;}
-    /** Everything but the arc's finales (Hades, Zeus, Cronos) is a mini boss. */
+    /** Tudo, exceto os finais do arco (Hades, Zeus, Cronos), é mini boss. */
     public boolean mini(){if(mini==null)mini=!UnderworldRules.finale(bossId());return mini;}
-    /** How far from home it follows before it walks back and heals. */
+    /** Até que distância de casa ele persegue antes de voltar andando e se curar. */
     protected int leash(){return 30;}
     protected abstract int chooseMove(ServerWorld w,PlayerEntity target,double distance);
     protected abstract void runMove(ServerWorld w,int move,int t,PlayerEntity target);
-    /** Effect palette for this boss's shapes (BossEffects). */
+    /** Paleta de efeitos para as formas deste boss (BossEffects). */
     protected abstract int palette();
-    /** Called when the phase rises (2, then 3). */
+    /** Chamado quando a fase sobe (2, depois 3). */
     protected void onPhase(ServerWorld w,int phase){}
-    /** Called once when the fight starts. */
+    /** Chamado uma vez quando a luta começa. */
     protected void onEngage(ServerWorld w,PlayerEntity target){}
-    /** Between moves: approach and circle. Default: chase beyond {@code far()}, circle at {@code near()}. */
+    /** Entre golpes: aproximar e circular. Padrão: perseguir além de {@code far()}, circular em {@code near()}. */
     protected void between(ServerWorld w,PlayerEntity target,double d){
         if(age%5!=0)return;
         if(d>far()){chase.chase(this,target,speed());recover(target);return;}
@@ -92,10 +92,10 @@ public abstract class UnderworldBoss extends HostileEntity {
     }
     private final com.aetheria.util.Tactics.Stuck stuck=new com.aetheria.util.Tactics.Stuck();
     /**
-     * Chasing and going nowhere for a second and a half (a column between them, a corner of the hall, the lip of the
-     * moat): it reads what is in the way, hops a step or walks round, and boxed in it takes a few steps back toward the
-     * middle of its arena to come off the stone. Footing only, on foot: no move, timing or blow depends on it, and it
-     * crosses nothing it could not already walk across.
+     * Perseguindo sem sair do lugar por um segundo e meio (uma coluna entre os dois, um canto do salão, a beira do
+     * fosso): ele lê o que está no caminho, sobe um degrau ou contorna e, se estiver encurralado, dá alguns passos de volta para o
+     * meio da arena para sair da pedra. Só apoio dos pés, a pé: nenhum golpe, tempo ou dano depende disso, e ele
+     * não atravessa nada que já não pudesse atravessar andando.
      */
     private void recover(PlayerEntity target){
         if(!stuck.sample(getX(),getZ(),true,com.aetheria.util.GuardTactics.BOSS_STUCK_SAMPLES))return;
@@ -114,20 +114,20 @@ public abstract class UnderworldBoss extends HostileEntity {
 
     public int move(){return dataTracker.get(MOVE);}
     public int bossPhase(){return dataTracker.get(PHASE);}
-    /** Seconds since the current move began (client and server read the same clock). */
+    /** Segundos desde o início do golpe atual (cliente e servidor leem o mesmo relógio). */
     public float moveSeconds(float delta){return (getWorld().getTime()-dataTracker.get(MOVE_START)+delta)/20F;}
     public boolean engaged(){return engaged;}
     @Override protected void initDataTracker(DataTracker.Builder b){super.initDataTracker(b);b.add(MOVE,0);b.add(MOVE_START,0L);b.add(PHASE,1);}
     @Override protected void initGoals(){
         goalSelector.add(0,new SwimGoal(this));
         goalSelector.add(5,new LookAtEntityGoal(this,PlayerEntity.class,32));goalSelector.add(6,new LookAroundGoal(this));
-        // Only a player draws its wrath. The fight is with players alone (tick() stands down for anything else), so a
-        // summoned companion, a tamed wolf or a golem that bit it used to become the "target" and reset the whole
-        // encounter for as long as the pet lived: the boss just stood there. Their bites still hurt; they do not distract.
+        // Só um jogador atrai a sua ira. A luta é só com jogadores (tick() recua para qualquer outra coisa), então um
+        // companheiro invocado, um lobo domado ou um golem que o mordesse virava o "alvo" e reiniciava todo o
+        // encontro enquanto o bicho vivesse: o boss simplesmente ficava parado. As mordidas deles ainda machucam; só não distraem.
         targetSelector.add(1,new RevengeGoal(this){@Override public boolean canStart(){return getAttacker() instanceof PlayerEntity&&super.canStart();}});
         targetSelector.add(2,new ActiveTargetGoal<>(this,PlayerEntity.class,false));
     }
-    @Override public boolean tryAttack(Entity target){return false;} // every blow is a warned move
+    @Override public boolean tryAttack(Entity target){return false;} // todo golpe é um movimento avisado
     @Override protected boolean isDisallowedInPeaceful(){return false;}
     @Override public boolean cannotDespawn(){return true;}
     @Override public boolean canImmediatelyDespawn(double distance){return false;}
@@ -195,15 +195,15 @@ public abstract class UnderworldBoss extends HostileEntity {
     protected Vec3d flat(Vec3d v){Vec3d f=new Vec3d(v.x,0,v.z);return f.lengthSquared()<1e-6?new Vec3d(0,0,1):f.normalize();}
     protected Vec3d toward(Entity e){return flat(e.getPos().subtract(getPos()));}
     protected void face(Entity e){double dx=e.getX()-getX(),dz=e.getZ()-getZ();float yaw=(float)(Math.toDegrees(Math.atan2(dz,dx))-90);setYaw(yaw);setBodyYaw(yaw);setHeadYaw(yaw);}
-    /** Ground under a point (the highest solid block within 6 below), for effects and minions. */
+    /** Chão sob um ponto (o bloco sólido mais alto até 6 abaixo), para efeitos e lacaios. */
     protected Vec3d ground(ServerWorld w,Vec3d at){
         var pos=BlockPos.ofFloored(at.x,at.y+2,at.z);
         for(int i=0;i<10;i++){if(!w.getBlockState(pos.down()).getCollisionShape(w,pos.down()).isEmpty()&&w.getBlockState(pos).getCollisionShape(w,pos).isEmpty())return new Vec3d(at.x,pos.getY()+.05,at.z);pos=pos.down();}
         return new Vec3d(at.x,at.y+.05,at.z);
     }
 
-    // ---------------------------------------------------------------- damage helpers
-    /** Who a move can strike: players in the fight, and any creature that is not on the boss's side. */
+    // ---------------------------------------------------------------- auxiliares de dano
+    /** Quem um golpe pode atingir: os jogadores na luta e qualquer criatura que não esteja do lado do boss. */
     protected boolean victim(LivingEntity e){
         if(e==this||!e.isAlive()||owned.contains(e)||e instanceof UnderworldBoss||e instanceof com.aetheria.entity.StoryNpcEntity||e.isInvulnerable())return false;
         if(e instanceof PlayerEntity p)return eligible(p);
@@ -212,9 +212,9 @@ public abstract class UnderworldBoss extends HostileEntity {
     protected List<LivingEntity> victims(ServerWorld w,Vec3d center,double radius){
         return w.getEntitiesByClass(LivingEntity.class,new Box(center,center).expand(radius,4,radius),e->victim(e)&&e.getPos().squaredDistanceTo(center.x,e.getY(),center.z)<=radius*radius&&Math.abs(e.getY()-center.y)<4);
     }
-    /** One scaled, capped blow. Fire seconds and a short effect ride along when given. */
+    /** Um golpe escalado e limitado. Segundos de fogo e um efeito curto vão junto quando informados. */
     protected boolean strike(LivingEntity e,float base,boolean magic,int fireSeconds,StatusEffectInstance rider){
-        // Physical blows are mostly eaten by armour (magic is not): they hit harder so a geared player still feels them.
+        // Golpes físicos são em grande parte absorvidos pela armadura (magia não): batem mais forte para que um jogador equipado ainda os sinta.
         float damage=base*BossEncounterRules.damageScale(participants,combatTicks)*UnderworldRules.rematchDamage(rematch)*UnderworldRules.blowScale(magic,mini());
         if(e instanceof PlayerEntity p)damage=Math.min(damage,p.getMaxHealth()*.45F);
         boolean took=e.damage(magic?getDamageSources().indirectMagic(this,this):getDamageSources().mobAttack(this),damage);
@@ -225,13 +225,13 @@ public abstract class UnderworldBoss extends HostileEntity {
     protected int strikeArea(ServerWorld w,Vec3d center,double radius,float base,boolean magic,int fire,StatusEffectInstance rider){
         int n=0;for(var e:victims(w,center,radius))if(strike(e,base,magic,fire,rider))n++;return n;
     }
-    /** Strikes along a ground lane a..b within {@code half} blocks of its axis. */
+    /** Atinge ao longo de uma faixa no chão a..b, a até {@code half} blocos do eixo. */
     protected int strikeLane(ServerWorld w,Vec3d a,Vec3d b,double half,float base,boolean magic,int fire,StatusEffectInstance rider){
         Vec3d mid=a.add(b).multiply(.5);double len=a.distanceTo(b);int n=0;
         for(var e:victims(w,mid,len/2+half+1))if(segment(e.getPos(),a,b)<=half+e.getWidth()/2&&strike(e,base,magic,fire,rider))n++;
         return n;
     }
-    /** Strikes inside a ground sector from the boss toward {@code dir}. */
+    /** Atinge dentro de um setor no chão, do boss em direção a {@code dir}. */
     protected int strikeCone(ServerWorld w,Vec3d apex,Vec3d dir,double reach,double halfAngle,float base,boolean magic,int fire,StatusEffectInstance rider){
         Vec3d f=flat(dir);int n=0;double cos=Math.cos(halfAngle);
         for(var e:victims(w,apex,reach+1)){Vec3d to=e.getPos().subtract(apex);Vec3d h=new Vec3d(to.x,0,to.z);double len=h.length();
@@ -246,8 +246,8 @@ public abstract class UnderworldBoss extends HostileEntity {
         Vec3d d=flat(e.getPos().subtract(from)).multiply(strength);e.addVelocity(d.x,up,d.z);e.velocityModified=true;
     }
 
-    // ---------------------------------------------------------------- minions
-    /** Summons a minion it owns: it fights for the boss, drops nothing, and fades after {@code lifetime} ticks or with it. */
+    // ---------------------------------------------------------------- lacaios
+    /** Invoca um lacaio seu: ele luta pelo boss, não dropa nada e some depois de {@code lifetime} ticks ou junto com o boss. */
     protected MobEntity summon(ServerWorld w,EntityType<? extends MobEntity> type,Vec3d at,int lifetime,PlayerEntity target){
         var e=type.create(w);if(e==null)return null;
         Vec3d g=ground(w,at);e.refreshPositionAndAngles(g.x,g.y,g.z,random.nextFloat()*360,0);
@@ -273,7 +273,7 @@ public abstract class UnderworldBoss extends HostileEntity {
     }
     private void cleanup(){for(var e:owned)if(e.isAlive())e.discard();owned.clear();ownedUntil.clear();}
     protected void reset(ServerWorld w){engaged=false;stagger=0;later.clear();setMove(0);moveTick=0;cooldown=60;transition=0;setInvisible(false);music.stop(w,this,false);cleanup();getNavigation().stop();}
-    /** Lines spoken to everyone in the fight (chat and the action bar). */
+    /** Falas ditas a todos na luta (chat e barra de ação). */
     protected void say(ServerWorld w,String key){
         var line=Text.translatable("boss.aetheria."+bossId()+"."+key);
         for(var p:w.getPlayers(this::eligible))p.sendMessage(getDisplayName().copy().formatted(Formatting.DARK_RED).append(Text.literal(": ").formatted(Formatting.GRAY)).append(line.copy().formatted(Formatting.GRAY)),false);
@@ -286,12 +286,12 @@ public abstract class UnderworldBoss extends HostileEntity {
         }
     }
     @Override public void onDeath(DamageSource s){
-        // The victory (lines, titles, story) only for a real defeat in a fight, never for a /kill in an empty hall.
+        // A vitória (falas, títulos, história) só numa derrota de verdade em luta, nunca por um /kill num salão vazio.
         if(getWorld() instanceof ServerWorld w){boolean won=engaged||s.getAttacker() instanceof PlayerEntity;music.stop(w,this,won);if(won)onDefeat(w);}
         cleanup();bar.clearPlayers();super.onDeath(s);
     }
     protected void onDefeat(ServerWorld w){}
-    /** A rematch won pays more: extra rolls of the same loot table plus a guaranteed high-tier bonus cache at rematch >= 3. */
+    /** Uma revanche vencida paga mais: rolagens extras da mesma loot table, mais um baú bônus garantido de nível alto na revanche >= 3. */
     @Override protected void dropLoot(net.minecraft.entity.damage.DamageSource source,boolean causedByPlayer){
         super.dropLoot(source,causedByPlayer);
         if(causedByPlayer){

@@ -16,9 +16,9 @@ import java.util.*;
 import static net.minecraft.server.command.CommandManager.*;
 
 /**
- * The two wanderers of the surface. The Cavaleiro Sem Cabeça rides the night (more often under a full moon); the
- * Matriarca Aracnídea waits in the dark below. Rarely by chance, at most once a day per player, and always when a
- * quest sends someone after them. They leave if nobody comes near, and the knight fades at dawn.
+ * Os dois errantes da superfície. O Cavaleiro Sem Cabeça cavalga à noite (mais vezes sob lua cheia); a
+ * Matriarca Aracnídea espera no escuro lá embaixo. Raramente por acaso, no máximo uma vez por dia por jogador, e sempre quando uma
+ * quest manda alguém atrás deles. Eles vão embora se ninguém chegar perto, e o cavaleiro some ao amanhecer.
  */
 public final class WanderingBosses {
     private static final Map<UUID,Long> lastSeen=new HashMap<>();
@@ -28,7 +28,7 @@ public final class WanderingBosses {
     private static final Map<UUID,Integer> lonely=new HashMap<>();
     public static void init(){
         net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents.END_SERVER_TICK.register(WanderingBosses::tick);
-        // Wanderers saved with the world are tended again when their chunk loads.
+        // Errantes salvos com o mundo voltam a ser cuidados quando o chunk deles carrega.
         net.fabricmc.fabric.api.event.lifecycle.v1.ServerEntityEvents.ENTITY_LOAD.register((e,w)->{if(e instanceof UnderworldBoss&&e.getCommandTags().contains("aetheria_wanderer")&&active.stream().noneMatch(a->a.id().equals(e.getUuid())))active.add(new Wanderer(new RegistryKeyHolder(w.getRegistryKey()),e.getUuid()));});
         net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents.SERVER_STOPPED.register(s->{lastSeen.clear();active.clear();lonely.clear();});
         net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback.EVENT.register((d,r,e)->d.register(literal("aetheria").requires(c->c.hasPermissionLevel(2)).then(literal("wanderer")
@@ -48,19 +48,19 @@ public final class WanderingBosses {
         for(var p:w.getPlayers()){
             if(p.isSpectator()||p.isCreative())continue;
             boolean underground=!w.isSkyVisible(p.getBlockPos())&&p.getY()<w.getSeaLevel()-8;
-            // One pass over the player's quests for every hunt (it used to be one pass per wanderer).
+            // Uma passada pelas quests do jogador para todas as caçadas (antes era uma passada por errante).
             var hunts=hunting(p);
             boolean wantKnight=hunts.contains("aetheria:headless_knight"),wantBrood=hunts.contains("aetheria:brood_mother"),wantScorpion=hunts.contains("aetheria:scorpion_king"),wantWendigo=hunts.contains("aetheria:wendigo"),wantHag=hunts.contains("aetheria:swamp_hag"),wantMedusa=hunts.contains("aetheria:medusa");
             long seen=lastSeen.getOrDefault(p.getUuid(),-UnderworldRules.WANDER_COOLDOWN*2L);
-            // A quest hunt calls them every few minutes until it is done; chance alone, once in a long while.
+            // Uma caçada de quest os chama a cada poucos minutos até terminar; só por acaso, uma vez a cada muito tempo.
             boolean questTurn=now-seen>2400;
-            // The desert's king, by day or night, on the sand and the badlands.
+            // O rei do deserto, de dia ou de noite, na areia e nas badlands.
             var biome=w.getBiome(p.getBlockPos());
             boolean sand=!underground&&(biome.matchesKey(net.minecraft.world.biome.BiomeKeys.DESERT)||biome.isIn(net.minecraft.registry.tag.BiomeTags.IS_BADLANDS));
-            // The wendigo stalks the snows at night; the hag keeps to the swamps, day or night.
+            // O wendigo ronda as neves à noite; a bruxa fica nos pântanos, de dia ou de noite.
             boolean snow=!underground&&biome.value().getPrecipitation(p.getBlockPos())==net.minecraft.world.biome.Biome.Precipitation.SNOW;
             boolean swamp=!underground&&(biome.matchesKey(net.minecraft.world.biome.BiomeKeys.SWAMP)||biome.matchesKey(net.minecraft.world.biome.BiomeKeys.MANGROVE_SWAMP));
-            // Medusa keeps to the shores: beaches and stony coasts, day or night.
+            // Medusa fica nas praias: praias de areia e costas pedregosas, de dia ou de noite.
             boolean shore=!underground&&(biome.isIn(net.minecraft.registry.tag.BiomeTags.IS_BEACH)||biome.matchesKey(net.minecraft.world.biome.BiomeKeys.STONY_SHORE));
             if(shore&&(wantMedusa&&questTurn||UnderworldRules.wanderSpawn(now,seen,w.random.nextDouble(),false))&&!near(w,p,UnderworldContent.MEDUSA)){
                 if(spawnNear(p,UnderworldContent.MEDUSA,true)){lastSeen.put(p.getUuid(),now);p.sendMessage(Text.translatable("boss.aetheria.medusa.omen").formatted(Formatting.DARK_GREEN),false);}
@@ -83,12 +83,12 @@ public final class WanderingBosses {
             }else if(underground&&(wantBrood&&questTurn||UnderworldRules.wanderSpawn(now,seen,w.random.nextDouble(),false))&&!near(w,p,UnderworldContent.BROOD_MOTHER)){
                 if(spawnNear(p,UnderworldContent.BROOD_MOTHER,false)){lastSeen.put(p.getUuid(),now);p.sendMessage(Text.translatable("boss.aetheria.brood_mother.omen").formatted(Formatting.DARK_GREEN),false);}
             }else if(night&&wantBrood&&questTurn&&!near(w,p,UnderworldContent.BROOD_MOTHER)){
-                // A quest hunt for the Matriarch above ground: she comes out at night.
+                // Uma caçada de quest à Matriarca na superfície: ela sai à noite.
                 if(spawnNear(p,UnderworldContent.BROOD_MOTHER,true)){lastSeen.put(p.getUuid(),now);p.sendMessage(Text.translatable("boss.aetheria.brood_mother.omen").formatted(Formatting.DARK_GREEN),false);}
             }
         }
     }
-    /** Caronte, between crossings, sometimes rows through a soul sand valley (never near the hall, where he has his post). */
+    /** Caronte, entre uma travessia e outra, às vezes rema por um vale de areia das almas (nunca perto do salão, onde fica o posto dele). */
     private static void nether(MinecraftServer s){
         var w=s.getWorld(World.NETHER);if(w==null)return;long now=s.getOverworld().getTime();var hall=AsphodelCitadel.center(s);
         for(var p:w.getPlayers()){
@@ -99,7 +99,7 @@ public final class WanderingBosses {
             if(spawnNear(p,UnderworldContent.CHARON,false)){lastSeen.put(p.getUuid(),now);p.sendMessage(Text.translatable("boss.aetheria.charon.omen").formatted(Formatting.AQUA),false);}
         }
     }
-    /** Every kill an active quest of this player still asks for (open step, count not reached). */
+    /** Cada abate que uma quest ativa deste jogador ainda pede (etapa aberta, contagem não atingida). */
     private static Set<String> hunting(ServerPlayerEntity p){
         var data=QuestDataAttachment.get(p);Set<String> out=null;
         for(var q:Quests.dataDefinitions()){
@@ -131,7 +131,7 @@ public final class WanderingBosses {
         }
         return false;
     }
-    /** Lone wanderers leave after a minute with nobody near; the knight leaves at dawn when not fighting. */
+    /** Errantes solitários vão embora depois de um minuto sem ninguém por perto; o cavaleiro vai embora ao amanhecer se não estiver lutando. */
     private static void tend(MinecraftServer s){
         active.removeIf(wd->{
             var w=s.getWorld(wd.world().key());if(w==null)return true;

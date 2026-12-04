@@ -6,8 +6,8 @@ import net.minecraft.util.math.MathHelper;
 import java.util.Map;
 
 /**
- * Procedural motion for the original Eco do Vazio construct (tools/generate_void_echo_model.py): it hovers, its halos
- * counter-rotate, six shards orbit and swing open while a pattern charges, then burst outward on release; the spine sways.
+ * Movimento procedural para o construto original Eco do Vazio (tools/generate_void_echo_model.py): ele flutua, seus halos
+ * giram em sentidos opostos, seis fragmentos orbitam e se abrem enquanto um padrão carrega, e explodem para fora na liberação; a espinha balança.
  */
 final class VoidEchoAnimations {
     static void pose(Map<String,ModelPart> parts,RealmBossEntity boss,float age,float delta){

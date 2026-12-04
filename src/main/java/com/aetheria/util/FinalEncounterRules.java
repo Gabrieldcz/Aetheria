@@ -1,6 +1,6 @@
 package com.aetheria.util;
 import java.util.*;
-/** Final encounter only. Twenty ticks = one second. */
+/** Só o encontro final. Vinte ticks = um segundo. */
 public final class FinalEncounterRules {
  public static final List<String> CHAPTERS=List.of("hist_01_despertar","hist_02_mapa_partido","hist_03_selo_memoria","hist_04_selo_cinza","hist_05_selo_mare","hist_06_selo_raiz","hist_07_selo_vazio");
  public static int phase(float hp,float max){return hp>max*.75?1:hp>max*.5?2:hp>max*.25?3:4;}
@@ -15,15 +15,15 @@ public final class FinalEncounterRules {
  public static double refugeOffset(int phase){return (phase-1)*3;}
  public static double enrage(int ticks,boolean voidSeal){return 1+Math.clamp((ticks-(voidSeal?6000:2400))/4800.0,0,.35);}
  public static boolean access(Collection<String> claimed){return claimed.containsAll(CHAPTERS);}
- /** Aerial cycle: he rises, casts from the air while drifting (untouchable), sinks slowly and stays grounded and hittable. */
+ /** Ciclo aéreo: ele sobe, conjura do ar enquanto flutua (intocável), desce devagar e fica no chão, vulnerável. */
  public static final int RISE_TICKS=30,FALL_TICKS=70,LANDING_TICKS=48,TAUNT_TICKS=56;
  public static int airCasts(int phase){return phase>=3?3:2;}
  public static int groundWindow(int phase){return 160-15*(phase-1);}
  public static double airHeight(int phase){return 5.5+.5*Math.min(phase,3);}
  public static double orbitRadius(int phase){return 9.5-.5*phase;}
- /** Rise: a crouch on the ground, then an eased launch with a little overshoot; 0..1 of the climb. */
+ /** Subida: um agachamento no chão, depois um impulso suavizado com uma leve passada do ponto; 0..1 da escalada. */
  public static double riseLift(int tick){if(tick<8)return 0;double x=Math.min(1,(tick-8)/(double)(RISE_TICKS-8))-1;return 1+2.2*x*x*x+1.2*x*x;}
- /** Fall: slow ease-in-out from the air to the floor; 0..1 of the way down. */
+ /** Queda: suavização lenta de entrada e saída do ar até o chão; 0..1 da descida. */
  public static double fallProgress(int tick){double x=Math.clamp(tick/(double)FALL_TICKS,0,1);return x*x*(3-2*x);}
  private FinalEncounterRules(){}
 }

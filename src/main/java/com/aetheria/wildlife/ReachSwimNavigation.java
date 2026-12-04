@@ -7,14 +7,14 @@ import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.World;
 
 /**
- * Water paths for bodies a block or more wide. The game steers such a body at the middle of the two-by-two (or wider)
- * footprint of each node of its path, but decides it has arrived by the distance to the node's corner block: for a
- * shark 1.2 wide the two points lie 0.7 apart and "arrived" asks for 0.6, so a node is never reached by swimming to
- * it (the same holds for the hippocampus, the skelewag, the hammerhead, the orca and the whale; see
- * {@link Tactics#wideBodyMissesNodes}). In open water the game hides this by skipping ahead to any later node it can
- * see in a straight line; round a ledge, a wreck or a pool's wall there is none, and the swimmer hung where it was with
- * its path still "moving" (measured in the QA tank: a frilled shark 1.4 blocks in 15 s). Here arrival is measured
- * where the body is sent.
+ * Caminhos na água para corpos com um bloco ou mais de largura. O jogo guia um corpo assim pelo meio da área de dois por dois (ou maior)
+ * ocupada por cada nó do caminho, mas decide que ele chegou pela distância até o bloco do canto do nó: para um
+ * tubarão de 1,2 de largura os dois pontos ficam a 0,7 um do outro e "chegou" exige 0,6, então um nó nunca é alcançado nadando até
+ * ele (o mesmo vale para o hipocampo, o skelewag, o tubarão-martelo, a orca e a baleia; ver
+ * {@link Tactics#wideBodyMissesNodes}). Em águas abertas o jogo esconde isso pulando para qualquer nó posterior que consiga
+ * ver em linha reta; contornando uma saliência, um naufrágio ou a parede de uma poça não há nenhum, e o nadador ficava parado onde estava com
+ * o caminho ainda "em movimento" (medido no tanque de QA: um tubarão-cobra andou 1,4 bloco em 15 s). Aqui a chegada é medida
+ * no ponto para onde o corpo é enviado.
  */
 class ReachSwimNavigation extends SwimNavigation {
     ReachSwimNavigation(MobEntity entity,World world){super(entity,world);}

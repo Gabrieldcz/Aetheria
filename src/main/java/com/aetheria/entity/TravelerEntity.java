@@ -19,8 +19,8 @@ import net.minecraft.util.Hand;
 import net.minecraft.world.World;
 
 /**
- * A wandering traveler met on the roads: bard, knight, scholar, ranger, pilgrim or peddler. They stroll, stop to talk,
- * offer travelers' errands and leave again after a while if nobody is around. They cannot be hurt.
+ * Um viajante errante encontrado nas estradas: bardo, cavaleiro, estudioso, patrulheiro, peregrino ou mascate. Eles passeiam, param para conversar,
+ * oferecem tarefas de viajantes e vão embora depois de um tempo se não houver ninguém por perto. Não podem ser feridos.
  */
 public final class TravelerEntity extends PathAwareEntity {
     public static final String[] KINDS={"bard","knight","scholar","ranger","pilgrim","peddler","herbalist","hermit"};
@@ -53,13 +53,13 @@ public final class TravelerEntity extends PathAwareEntity {
     public String kindId(){return KINDS[kind()];}
     public void setKind(int kind){dataTracker.set(KIND,Math.floorMod(kind,KINDS.length));refreshName();}
     public String personalName(){return com.aetheria.dialogue.TravelerTalk.name(getUuid(),kind());}
-    /** The name shows when looked at directly (no floating tags crowding the road); the dialogue box names them too. */
+    /** O nome aparece quando se olha diretamente (sem plaquinhas flutuantes lotando a estrada); a caixa de diálogo também os nomeia. */
     private void refreshName(){setCustomName(Text.literal(personalName()+" · "+TITLES[kind()]));setCustomNameVisible(false);}
 
-    /** Placed by the road spawner; a traveler someone met stays a little longer. */
+    /** Colocado pelo spawner da estrada; um viajante que alguém encontrou fica um pouco mais. */
     public void settle(){settled=true;}
 
-    /** Players and mobs cannot hurt them; /kill and the void still can. */
+    /** Jogadores e mobs não podem feri-los; /kill e o vazio ainda podem. */
     @Override public boolean isInvulnerableTo(DamageSource source){return !source.isOf(net.minecraft.entity.damage.DamageTypes.GENERIC_KILL)&&!source.isOf(net.minecraft.entity.damage.DamageTypes.OUT_OF_WORLD);}
     @Override public boolean canImmediatelyDespawn(double distance){return false;}
 
@@ -78,14 +78,14 @@ public final class TravelerEntity extends PathAwareEntity {
         if(getWorld().isClient)return;
         if(talkTicks>0){
             talkTicks--;getNavigation().stop();
-            // Face whoever is talking, without relying on the look goal having picked a target.
+            // Olha para quem estiver falando, sem depender de o goal de olhar ter escolhido um alvo.
             var listener=getWorld().getClosestPlayer(this,6);
             if(listener!=null)getLookControl().lookAt(listener,30,30);
         }
         if(age%20==0){
             boolean near=getWorld().getClosestPlayer(this,48)!=null;
             lonely=near?0:lonely+20;
-            // Travelers move on: one nobody is near for two minutes (or eight hours of world time) leaves the road.
+            // Viajantes seguem viagem: um de quem ninguém se aproxima por dois minutos (ou oito horas do tempo do mundo) sai da estrada.
             if(lonely>2400||!settled&&age>20*60*20)discard();
         }
     }

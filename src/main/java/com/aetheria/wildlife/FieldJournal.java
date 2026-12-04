@@ -12,7 +12,7 @@ import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.util.Identifier;
 import java.util.*;
 
-/** Observing living creatures is a complete peaceful path to the field journal. */
+/** Observar criaturas vivas é um caminho pacífico completo para o diário de campo. */
 public final class FieldJournal {
     public static final AttachmentType<FieldNotes> NOTES=AttachmentRegistry.<FieldNotes>create(Identifier.of("aetheria","field_notes"),b->b.persistent(FieldNotes.CODEC).copyOnDeath().initializer(FieldNotes::empty));
     private static final Map<UUID,Map<String,Integer>> WATCHING=new HashMap<>();
@@ -21,7 +21,7 @@ public final class FieldJournal {
         for(String el:com.aetheria.dragon.ElementalDragonEntity.ELEMENTS)ids.add("dragon_"+el);
         for(String kind:com.aetheria.lair.BeastBossEntity.KINDS)ids.add("beast_"+kind);
         return Set.copyOf(ids);}
-    /** The bestiary page of an entity: its type, or its variant for the elemental dragons and the lair beasts. */
+    /** A página do bestiário de uma entidade: o tipo dela, ou a variante, no caso dos dragões elementais e das feras de covil. */
     public static String noteId(net.minecraft.entity.Entity e){
         if(e instanceof com.aetheria.dragon.ElementalDragonEntity d)return "dragon_"+d.elementId();
         if(e instanceof com.aetheria.lair.BeastBossEntity b)return "beast_"+b.kindId();
@@ -34,7 +34,7 @@ public final class FieldJournal {
         var old=get(p);if(old.discovered().contains(id)&&(!won||old.defeated().contains(id)))return;
         var data=old.observe(id,won);int[] milestones={5,15,30,60,100};int tier=0;for(int m:milestones)if(data.discovered().size()>=m)tier++;
         int claimed=old.rewards();
-        p.setAttached(NOTES,data.reward(tier)); // Persist the claim before delivery, then award only newly reached tiers.
+        p.setAttached(NOTES,data.reward(tier)); // Persiste o resgate antes da entrega, e então concede só os níveis recém-alcançados.
         for(int t=claimed;t<tier;t++)deliverMilestone(p,t);
         sync(p);
     }

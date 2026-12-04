@@ -99,7 +99,7 @@ public final class ResourceService {
         if (mana > maxM) {
             mana = maxM;
         }
-        // Full and resting: nothing to write.
+        // Cheio e em repouso: nada a gravar.
         if (vigor == resources.vigor() && mana == resources.mana()) {
             return;
         }

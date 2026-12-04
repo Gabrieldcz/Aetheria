@@ -11,8 +11,8 @@ import net.minecraft.client.render.RenderTickCounter;
 import java.util.List;
 
 /**
- * Compact same-dimension Clan / Party HUD rendered below {@link ResourceHud} when allied clanmates are online.
- * Displays up to 5 allies with class color stripe, live HP bar, and distance in blocks.
+ * HUD compacto de Clã / Grupo da mesma dimensão, renderizado abaixo de {@link ResourceHud} quando há companheiros de clã aliados online.
+ * Mostra até 5 aliados com faixa da cor da classe, barra de vida em tempo real e distância em blocos.
  */
 @Environment(EnvType.CLIENT)
 public final class PartyHud {

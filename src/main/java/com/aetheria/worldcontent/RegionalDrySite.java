@@ -8,7 +8,7 @@ import net.minecraft.world.gen.structure.Structure;
 import java.util.List;
 import java.util.function.IntPredicate;
 
-/** Constant five-column water sampling, before terrain adaptation or placement. */
+/** Amostragem de água constante em cinco colunas, antes da adaptação ao terreno ou da colocação. */
 public final class RegionalDrySite {
     private static final java.util.regex.Pattern WET=java.util.regex.Pattern.compile("regional/(?:ocean|caves|nether|end)_.*");
     public static boolean applies(Identifier pool) {
@@ -17,8 +17,8 @@ public final class RegionalDrySite {
                 && !WET.matcher(pool.getPath()).matches();
     }
     public static List<BlockPos> samplePoints(BlockBox b) {
-        // A fixed budget, independent of footprint area. Do not add a perimeter
-        // scan: the previous unbounded density scan regressed locate performance.
+        // Um orçamento fixo, independente da área ocupada. Não acrescente uma
+        // varredura de perímetro: a varredura de densidade anterior, sem limite, piorou o desempenho do locate.
         return List.of(new BlockPos(b.getMinX(),0,b.getMinZ()),new BlockPos(b.getMinX(),0,b.getMaxZ()),
                 new BlockPos(b.getMaxX(),0,b.getMinZ()),new BlockPos(b.getMaxX(),0,b.getMaxZ()),
                 new BlockPos(b.getCenter().getX(),0,b.getCenter().getZ()));

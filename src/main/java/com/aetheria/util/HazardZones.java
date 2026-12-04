@@ -7,13 +7,13 @@ import net.minecraft.world.World;
 import java.util.*;
 
 /**
- * Where it currently hurts to stand because of a player's ability: burning pools, acid, thorn beds, storm clouds, a
- * meteor's warned circle. The casting code registers a circle with a lifetime; creature AI asks whether it stands in one
- * and walks out (see {@link Tactics#leavesHazard}). A short list scanned linearly: abilities keep it tiny, it is pruned as
- * it is read, and nothing here ever touches the world.
+ * Onde, no momento, dói ficar parado por causa da habilidade de um jogador: poças em chamas, ácido, leitos de espinhos, nuvens de
+ * tempestade, o círculo avisado de um meteoro. O código de conjuração registra um círculo com tempo de vida; a IA das criaturas pergunta
+ * se está dentro de um e sai andando (veja {@link Tactics#leavesHazard}). Uma lista curta percorrida linearmente: as habilidades a mantêm
+ * minúscula, ela é podada enquanto é lida e nada aqui toca no mundo.
  */
 public final class HazardZones {
-    /** {@code telegraph}: a warned strike that has not landed yet (only the clever read those), as opposed to a pool. */
+    /** {@code telegraph}: um golpe avisado que ainda não caiu (só os espertos leem esses), ao contrário de uma poça. */
     public record Zone(int id,RegistryKey<World> world,double x,double y,double z,double radius,long until,UUID owner,boolean telegraph){
         public boolean covers(double px,double py,double pz,double margin){
             double dx=px-x,dz=pz-z,r=radius+margin;
@@ -28,7 +28,7 @@ public final class HazardZones {
         if(ZONES.size()>=CAP)ZONES.removeFirst();
         ZONES.add(new Zone(++next,w.getRegistryKey(),c.x,c.y,c.z,radius,w.getTime()+ticks,owner,telegraph));
     }
-    /** The zone covering a point (the body's half width as margin), or null; expired zones are dropped on the way. */
+    /** A zona que cobre um ponto (com meia largura do corpo como margem), ou null; zonas expiradas são descartadas no caminho. */
     public static Zone at(World w,double x,double y,double z,double margin){
         if(ZONES.isEmpty())return null;
         long now=w.getTime();var key=w.getRegistryKey();Zone found=null;

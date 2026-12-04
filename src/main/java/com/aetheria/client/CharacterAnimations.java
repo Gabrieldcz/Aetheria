@@ -56,10 +56,10 @@ public final class CharacterAnimations {
         float lean=pose.torso().pitch()*weight,twist=pose.torso().yaw()*weight*mirror;
         m.body.pitch+=lean;m.body.yaw+=twist;m.body.roll+=pose.torso().roll()*weight*mirror;
         shoulder(m.rightArm,m.body,lean,twist);shoulder(m.leftArm,m.body,lean,twist);
-        // Legs: stance, lunges and the tucked jump, additive to the walk cycle.
+        // Pernas: postura, investidas e o salto encolhido, somados ao ciclo de caminhada.
         var legs=pose.legs();float right=left?legs.yaw():legs.pitch(),other=left?legs.pitch():legs.yaw();
         m.rightLeg.pitch+=right*weight;m.leftLeg.pitch+=other*weight;m.rightLeg.roll+=legs.roll()*weight;m.leftLeg.roll-=legs.roll()*weight;
-        // PlayerEntityModel copies clothing before this tail injection; keep every overlay on its limb.
+        // O PlayerEntityModel copia as roupas antes desta injeção no fim; mantenha cada camada sobre o seu membro.
         m.rightSleeve.copyTransform(m.rightArm);m.leftSleeve.copyTransform(m.leftArm);m.jacket.copyTransform(m.body);m.rightPants.copyTransform(m.rightLeg);m.leftPants.copyTransform(m.leftLeg);
     }
     private static void arm(net.minecraft.client.model.ModelPart arm,com.aetheria.util.CastMotion.Rotation target,float mirror,float weight,float aim){
@@ -73,10 +73,10 @@ public final class CharacterAnimations {
         arm.pivotY=body.pivotY+MathHelper.cos(lean)*y-MathHelper.sin(lean)*rotatedZ;
         arm.pivotZ=body.pivotZ+MathHelper.sin(lean)*y+MathHelper.cos(lean)*rotatedZ;
     }
-    /** Skill icons, one stack per icon id instead of a new stack and identifier parse per slot per frame. */
+    /** Ícones de habilidade, um stack por id de ícone, em vez de um novo stack e um parse de identificador por slot por frame. */
     private static final String[] SLOT_KEYS={"R","F","V","G"};
     private static final java.util.Map<String,net.minecraft.item.ItemStack> ICONS=new java.util.HashMap<>();
-    /** Whether the ability slots are drawn above the hotbar (the action-bar message then moves up over them: OverlayMessageMixin). */
+    /** Se os slots de habilidade são desenhados acima da hotbar (a mensagem da barra de ação então sobe por cima deles: OverlayMessageMixin). */
     public static boolean skillBarShown(MinecraftClient client){return client.player!=null&&client.world!=null&&!client.player.isSpectator()&&!client.options.hudHidden&&ClientCharacter.chosen()&&com.aetheria.client.config.ClientPreferences.get().skillBar&&!(client.currentScreen instanceof com.aetheria.client.ui.AetheriaScreen);}
     public static void hud(net.minecraft.client.gui.DrawContext c,net.minecraft.client.render.RenderTickCounter counter){
         var client=MinecraftClient.getInstance();if(!skillBarShown(client))return;int left=c.getScaledWindowWidth()/2-86,y=c.getScaledWindowHeight()-76;
@@ -88,30 +88,30 @@ public final class CharacterAnimations {
                 int cd=ClientCharacter.cooldown(a.id(),now);float frac=ClientCharacter.cooldownFraction(a.id(),now);
                 boolean poor=(a.mana()?res.mana():res.vigor())<a.cost()*.9;
                 c.drawItem(ICONS.computeIfAbsent(a.icon(),icon->new net.minecraft.item.ItemStack(net.minecraft.registry.Registries.ITEM.get(net.minecraft.util.Identifier.of(icon)))),x+3,y+4);
-                // Cooldown sweep: a dark curtain that drains upward as the ability recovers.
+                // Varredura do cooldown: uma cortina escura que escoa para cima conforme a habilidade se recupera.
                 if(cd>0){int h=Math.round(24*frac);c.fill(x,y+24-h,x+40,y+24,0xb0050a12);c.drawText(client.textRenderer,cd>=200?Integer.toString((cd+19)/20):String.format(java.util.Locale.ROOT,"%.1f",cd/20F),x+21,y+13,0xffdadfe6,true);}
                 else if(poor)c.fill(x+1,y+1,x+39,y+23,a.mana()?0x553050c0:0x5530a070);
                 int ready=READY.getOrDefault(slot,0L).intValue();if(cd>0)READY.put(slot,now+1);else if(ready>0&&now-ready<8){int alpha=(int)(200*(1-(now-ready)/8F));c.fill(x,y,x+40,y+24,(alpha<<24)|(col&0xffffff));}
             }
             c.drawBorder(x,y,40,24,a!=null&&ClientCharacter.cooldown(a.id(),now)==0?col:0xff435063);
             String key=AetheriaClient.skillKeyLabel(i);c.drawText(client.textRenderer,key,x+38-client.textRenderer.getWidth(key),y+3,0xffdec591,true);
-            // The same key in the other set: a thin pip over the slot, lit while that ability is ready.
+            // A mesma tecla no outro conjunto: um pontinho fino sobre o slot, aceso enquanto aquela habilidade está pronta.
             var b=pair?CharacterCatalog.ability(ClientCharacter.slot(other*CharacterProfile.SET+i)):null;
             if(b!=null)c.fill(x+13,y-3,x+27,y-1,ClientCharacter.cooldown(b.id(),now)==0?0xff000000|CharacterCatalog.vocation(b.owner()).color():0xff39424f);
         }
         if(AetheriaClient.dodgeBound()){
-            // Dodge: a narrow slot that fills again as the cooldown runs, dim when the vigor is not there.
+            // Esquiva: um slot estreito que volta a encher conforme o cooldown corre, apagado quando falta vigor.
             int dx=left+176;float back=AetheriaClient.dodgeRecovered(now);boolean poor=res.vigor()<com.aetheria.util.DodgeRules.COST;
             c.fill(dx,y,dx+13,y+24,0xc9101721);
             if(back<1){int h=Math.round(22*(1-back));c.fill(dx+1,y+1,dx+12,y+1+h,0xb0050a12);}
             c.drawBorder(dx,y,13,24,back>=1&&!poor?0xff7be8b0:0xff435063);
             int tint=back>=1&&!poor?0xff7be8b0:0xff5f6b7a;
-            // Two chevrons: the slide.
+            // Duas setas: o deslize.
             for(int i=0;i<2;i++){int cx=dx+3+i*4,cy=y+5;c.fill(cx,cy,cx+1,cy+1,tint);c.fill(cx+1,cy+1,cx+2,cy+2,tint);c.fill(cx+2,cy+2,cx+3,cy+3,tint);c.fill(cx+1,cy+3,cx+2,cy+4,tint);c.fill(cx,cy+4,cx+1,cy+5,tint);}
             var m=c.getMatrices();String key=AetheriaClient.dodgeKeyLabel();m.push();m.translate(dx+6.5F,y+15,0);m.scale(.6F,.6F,1);c.drawText(client.textRenderer,key,-client.textRenderer.getWidth(key)/2,0,0xff93a3b9,false);m.pop();
         }
         if(pair){
-            // Set tag: which set the four keys cast, and the key that swaps it. It flashes for a moment after a swap.
+            // Etiqueta do conjunto: qual conjunto as quatro teclas lançam e a tecla que o troca. Pisca por um instante depois de uma troca.
             int tx=left-17;long since=now-ClientCharacter.swappedAt();
             c.fill(tx,y,tx+13,y+24,0xc9101721);c.drawBorder(tx,y,13,24,since>=0&&since<8?0xffe8c46a:0xff435063);
             if(since>=0&&since<8)c.fill(tx+1,y+1,tx+12,y+23,((int)(120*(1-since/8F))<<24)|0xe8c46a);

@@ -7,7 +7,7 @@ import net.minecraft.util.math.RotationAxis;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.*;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
-/** A dragon rider leans with the climb and the dive, pivoting on the seat, so it stays glued to the tilted saddle. */
+/** Quem monta um dragão se inclina com a subida e o mergulho, girando no assento, para ficar colado à sela inclinada. */
 @Mixin(LivingEntityRenderer.class)
 public abstract class DragonRiderPoseMixin {
     @Inject(method="setupTransforms",at=@At("TAIL"))

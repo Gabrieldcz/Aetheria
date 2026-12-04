@@ -6,7 +6,7 @@ import net.minecraft.network.packet.CustomPayload;
 import net.minecraft.util.Identifier;
 import java.util.*;
 
-/** Only observations are synchronized. Sampling and rewards remain authoritative on the server. */
+/** Só as observações são sincronizadas. A amostragem e as recompensas continuam autoritativas no servidor. */
 public record FieldNotesPayload(Set<String> discovered,Set<String> defeated) implements CustomPayload {
     public static final Id<FieldNotesPayload> ID=new Id<>(Identifier.of("aetheria","field_notes"));
     public static final PacketCodec<RegistryByteBuf,FieldNotesPayload> CODEC=PacketCodec.of((p,b)->{write(b,p.discovered());write(b,p.defeated());},b->new FieldNotesPayload(read(b),read(b)));

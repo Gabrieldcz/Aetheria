@@ -28,11 +28,11 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 
 /**
- * Development-only felling QA. {@code /treeqa build} lays out, east of the player, a natural oak, a second oak (to be
- * cut sneaking), a 2x2 dark oak, a log cabin wall with player leaves and a Wildwood tree (persistent crown), and
- * gives a fresh iron axe. {@code /treeqa break x y z sneak} breaks a block through the real survival path;
- * {@code /treeqa run} builds, cuts every stump and checks by itself 10 seconds later; {@code /treeqa check} logs
- * "[TreeQA] PASS/FAIL ..." lines.
+ * QA de derrubada só para desenvolvimento. {@code /treeqa build} monta, a leste do jogador, um carvalho natural, um segundo carvalho (para ser
+ * cortado agachado), um carvalho-escuro 2x2, uma parede de cabana de troncos com folhas do jogador e uma árvore de Wildwood (copa persistente), e
+ * entrega um machado de ferro novo. {@code /treeqa break x y z sneak} quebra um bloco pelo caminho real do sobrevivência;
+ * {@code /treeqa run} monta, corta cada toco e confere sozinho 10 segundos depois; {@code /treeqa check} registra
+ * linhas "[TreeQA] PASS/FAIL ...".
  */
 public final class TreeFellingTestCommands {
     private record Site(BlockPos base,Block log,int logs,Box box){}
@@ -43,7 +43,7 @@ public final class TreeFellingTestCommands {
         CommandRegistrationCallback.EVENT.register((d,r,e)->d.register(CommandManager.literal("treeqa").requires(s->s.hasPermissionLevel(2))
             .then(CommandManager.literal("build").executes(c->build(c.getSource().getPlayerOrThrow())?1:0))
             .then(CommandManager.literal("check").executes(c->check()))
-            // A tree of the generated world: the nearest natural trunk is cut at its base, and every log of it must be gone 10 s later.
+            // Uma árvore do mundo gerado: o tronco natural mais próximo é cortado na base, e todos os troncos dela devem ter sumido 10 s depois.
             .then(CommandManager.literal("natural").executes(c->natural(c.getSource().getPlayerOrThrow())?1:0))
             .then(CommandManager.literal("run").executes(c->{var p=c.getSource().getPlayerOrThrow();if(!build(p))return 0;cut(p);checkIn=200;return 1;}))
             .then(CommandManager.literal("break").then(CommandManager.argument("pos",BlockPosArgumentType.blockPos()).then(CommandManager.argument("sneak",BoolArgumentType.bool())
@@ -86,7 +86,7 @@ public final class TreeFellingTestCommands {
         ok&=feature(w,"oakSneak",o.add(22,0,0),4,pos->oak.generate(w,gen,Random.create(12),pos));
         ok&=feature(w,"darkOak",o.add(32,0,0),6,pos->dark.generate(w,gen,Random.create(13),pos));
         ok&=feature(w,"wildwood",o.add(54,0,0),7,pos->com.aetheria.expansion.WildwoodTreeFeature.grow(w,pos,Random.create(14),"medium"));
-        // A cabin wall: upright corner posts, sideways logs between them, a window, and a planter of player leaves on top.
+        // Uma parede de cabana: postes de canto em pé, troncos deitados entre eles, uma janela e uma jardineira de folhas do jogador em cima.
         var cabin=o.add(43,0,0);
         for(int dy=0;dy<4;dy++)for(int dz=-2;dz<=2;dz++){var at=cabin.add(0,dy,dz);boolean post=Math.abs(dz)==2;
             w.setBlockState(at,dy==1&&dz==0?Blocks.GLASS_PANE.getDefaultState():Blocks.OAK_LOG.getDefaultState().with(PillarBlock.AXIS,post?Direction.Axis.Y:Direction.Axis.Z),Block.NOTIFY_ALL);}

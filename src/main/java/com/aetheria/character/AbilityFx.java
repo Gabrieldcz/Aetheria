@@ -6,22 +6,22 @@ import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.math.Vec3d;
 
 /**
- * Server side of the player-ability visuals: tells nearby clients which effect model to animate. Kinds are shared
- * with client.AbilityEffects; delay and duration are ticks.
+ * Lado servidor dos visuais das habilidades do jogador: diz aos clientes próximos qual modelo de efeito animar. Os tipos são
+ * compartilhados com client.AbilityEffects; delay e duração são em ticks.
  */
 public final class AbilityFx {
     public static final int RING=0,TELEGRAPH=1,SLASH=2,ORB=3,BEAM=4,PILLAR=5,DOME=6,STREAK=7,SIGIL=8,AURA=9,BURST=10,END=11,VORTEX=12;
     /**
-     * The elemental kinds (drawn textured by client.ElementFx): a crack running along the ground, a rolling wall of
-     * water, a crescent swept in front of the caster, a funnel of wind, a jet that follows the caster's aim, the flash
-     * of an elemental reaction, a tear in the air, and a message that only changes the colour of a live effect.
+     * Os tipos elementais (desenhados com textura por client.ElementFx): uma rachadura correndo pelo chão, uma parede de
+     * água rolando, um crescente varrido à frente de quem conjura, um funil de vento, um jato que segue a mira, o clarão
+     * de uma reação elemental, um rasgo no ar e uma mensagem que só muda a cor de um efeito ativo.
      */
     public static final int FISSURE=13,WAVE=14,ARC=15,TORNADO=16,JET=17,REACTION=18,RIFT=19,RECOLOR=20;
-    /** ARC styles: a whip of water, a cut of wind (delay 0-2 widens the fan), a cut that opens the void. */
+    /** Estilos de ARC: um chicote de água, um corte de vento (delay 0-2 abre o leque), um corte que abre o vazio. */
     public static final int ARC_WATER=0,ARC_WIND=1,ARC_VOID=2;
-    /** SLASH styles. */
+    /** Estilos de SLASH. */
     public static final int SWEEP_RIGHT=0,SWEEP_LEFT=1,OVERHEAD=2,SPIN=3,SOUND_CONE=4,THRUST=5;
-    /** ORB styles: 0 glowing orb, 1 arrow/needle, 2 thrown flask (gravity), 3 crackling sphere, 4 spear. BEAM/PILLAR style 1 = jagged lightning. */
+    /** Estilos de ORB: 0 orbe brilhante, 1 flecha/agulha, 2 frasco arremessado (gravidade), 3 esfera crepitante, 4 lança. BEAM/PILLAR estilo 1 = raio irregular. */
     public static final int ORB_GLOW=0,ORB_NEEDLE=1,ORB_FLASK=2,ORB_STORM=3,ORB_SPEAR=4,ORB_WINDBLADE=5,ORB_SHARD=6,ORB_EMBER=7;
     private static int next=1;
     public static int id(){next=next==Integer.MAX_VALUE?1:next+1;return next;}
@@ -42,20 +42,20 @@ public final class AbilityFx {
     public static void burst(ServerWorld w,Vec3d at,double r,int color){send(w,BURST,0,-1,at,at,r,color,0,0,10);}
     public static void end(ServerWorld w,int id,Vec3d at,double r,int color){if(id!=0)send(w,END,id,-1,at,at,r,color,0,0,10);}
     public static void vortex(ServerWorld w,Vec3d c,double r,int color,int style,int duration){send(w,VORTEX,0,-1,c,c,r,color,style,0,duration);}
-    /** style 0 cracked earth, 1 ice stakes; the crack front takes {@code run} ticks to reach {@code to}, then lingers. */
+    /** estilo 0 terra rachada, 1 estacas de gelo; a frente da rachadura leva {@code run} ticks para chegar a {@code to} e depois permanece. */
     public static void fissure(ServerWorld w,Vec3d from,Vec3d to,double width,int color,int style,int run,int linger){send(w,FISSURE,0,-1,from,to,width,color,style,Math.max(1,run),run+linger);}
-    /** style 0 a wall rolling along {@code velocity} (blocks per tick), 1 a crest carried under {@code follow}'s feet. */
+    /** estilo 0 uma parede rolando ao longo de {@code velocity} (blocos por tick), 1 uma crista levada sob os pés de {@code follow}. */
     public static int wave(ServerWorld w,Entity follow,Vec3d from,Vec3d velocity,double halfWidth,int color,int style,int life){int id=id();send(w,WAVE,id,follow==null?-1:follow.getId(),from,velocity,halfWidth,color,style,0,life);return id;}
     public static void arc(ServerWorld w,Entity caster,Vec3d dir,double reach,int color,int style,int stage,int duration){var o=caster.getPos().add(0,caster.getHeight()*.55,0);send(w,ARC,0,caster.getId(),o,o.add(dir),reach,color,style,stage,duration);}
-    /** style 0 a funnel travelling along {@code velocity}, 1 a cyclone worn by {@code follow}, 2 a whirlpool on the ground. */
+    /** estilo 0 um funil viajando ao longo de {@code velocity}, 1 um ciclone vestido por {@code follow}, 2 um redemoinho no chão. */
     public static int tornado(ServerWorld w,Entity follow,Vec3d from,Vec3d velocity,double radius,int color,int style,int life){int id=id();send(w,TORNADO,id,follow==null?-1:follow.getId(),from,velocity,radius,color,style,0,life);return id;}
     public static void recolor(ServerWorld w,int id,Vec3d at,int color){if(id!=0)send(w,RECOLOR,id,-1,at,at,0,color,0,0,1);}
-    /** A stream from the caster's eyes along wherever they look, re-read every frame on the client. */
+    /** Um jorro saindo dos olhos de quem conjura para onde quer que olhe, relido a cada frame no cliente. */
     public static void jet(ServerWorld w,Entity caster,double range,int color,int style,int duration){send(w,JET,0,caster.getId(),caster.getEyePos(),caster.getEyePos().add(caster.getRotationVector()),range,color,style,0,duration);}
-    /** {@code kind}: a ComboRules.Kind ordinal, or one of ElementalAbilities.FX_* for a plain elemental burst. */
+    /** {@code kind}: um ordinal de ComboRules.Kind, ou um dos ElementalAbilities.FX_* para uma explosão elemental simples. */
     public static void reaction(ServerWorld w,Vec3d at,double r,int color,int kind){send(w,REACTION,0,-1,at,at,r,color,kind,0,14);}
     public static void rift(ServerWorld w,Vec3d from,Vec3d to,double width,int color,int duration){send(w,RIFT,0,-1,from,to,width,color,0,0,duration);}
-    /** Camera shake for everyone near a heavy impact, fading with distance; the client's own setting can switch it off. */
+    /** Tremor de câmera para todos perto de um impacto pesado, diminuindo com a distância; a configuração do próprio cliente pode desligá-lo. */
     public static void shake(ServerWorld w,Vec3d at,double reach,int ticks,float strength){
         for(var p:w.getPlayers(p->p.squaredDistanceTo(at)<reach*reach)){float k=(float)Math.max(.25,1-Math.sqrt(p.squaredDistanceTo(at))/reach);com.aetheria.network.CameraShakePayload.send(p,ticks,strength*k);}
     }

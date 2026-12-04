@@ -1,24 +1,24 @@
 package com.aetheria.comfort;
 
 /**
- * Death-point arithmetic with no Minecraft types, so it is unit-tested: how long the hint lasts, when the player is
- * close enough for it to go, and which way the HUD arrow points.
+ * Contas do ponto de morte sem tipos do Minecraft, para ter teste unitário: quanto tempo a dica dura, quando o jogador está
+ * perto o bastante para ela sumir, e para onde aponta a seta do HUD.
  */
 public final class ComfortRules {
-    /** The death-point hint lasts five minutes of game time. */
+    /** A dica do ponto de morte dura cinco minutos de tempo de jogo. */
     public static final int DEATH_HINT_TICKS=5*60*20;
-    /** Within this many blocks of the point the hint is done. */
+    /** A esta distância do ponto, em blocos, a dica termina. */
     public static final double NEAR=4;
 
     public static boolean near(double dx,double dy,double dz){return dx*dx+dy*dy+dz*dz<=NEAR*NEAR;}
     public static boolean expired(long now,long until){return now>=until;}
     public static int ticksLeft(long now,long until){return (int)Math.max(0,Math.min(Integer.MAX_VALUE,until-now));}
-    /** Whole blocks to the point, on the ground plane. */
+    /** Blocos inteiros até o ponto, no plano do chão. */
     public static int metres(double dx,double dz){return (int)Math.round(Math.sqrt(dx*dx+dz*dz));}
 
     /**
-     * Degrees the arrow turns clockwise from "straight ahead" to point at a target {@code (dx,dz)} away from a player
-     * looking at {@code yaw} (Minecraft yaw: 0 faces +Z, 90 faces -X), in (-180, 180].
+     * Graus que a seta gira no sentido horário a partir de "em frente" para apontar a um alvo a {@code (dx,dz)} de um jogador
+     * olhando para {@code yaw} (yaw do Minecraft: 0 olha para +Z, 90 olha para -X), em (-180, 180].
      */
     public static float arrow(double dx,double dz,float yaw){
         float toward=(float)Math.toDegrees(Math.atan2(-dx,dz));

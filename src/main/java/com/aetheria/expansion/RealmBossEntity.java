@@ -20,19 +20,19 @@ import net.minecraft.util.math.*;
 import net.minecraft.world.*;
 import java.util.*;
 
-/** Committed, telegraphed patterns with a bounded, encounter-owned lifecycle. */
+/** Padrões comprometidos e avisados, com ciclo de vida limitado e pertencente ao encontro. */
 public final class RealmBossEntity extends HostileEntity {
     private static final TrackedData<Integer> ATTACK=DataTracker.registerData(RealmBossEntity.class,TrackedDataHandlerRegistry.INTEGER);
     private static final TrackedData<Long> START=DataTracker.registerData(RealmBossEntity.class,TrackedDataHandlerRegistry.LONG);
-    /** Herobrine's aerial cycle (GROUND, RISE, AIR, FALL, LANDING) and his taunt gesture, each with its start tick. */
+    /** O ciclo aéreo de Herobrine (GROUND, RISE, AIR, FALL, LANDING) e seu gesto de provocação, cada um com seu tick de início. */
     private static final TrackedData<Integer> FLIGHT=DataTracker.registerData(RealmBossEntity.class,TrackedDataHandlerRegistry.INTEGER);
     private static final TrackedData<Long> FLIGHT_START=DataTracker.registerData(RealmBossEntity.class,TrackedDataHandlerRegistry.LONG);
     private static final TrackedData<Integer> TAUNT=DataTracker.registerData(RealmBossEntity.class,TrackedDataHandlerRegistry.INTEGER);
     private static final TrackedData<Long> TAUNT_START=DataTracker.registerData(RealmBossEntity.class,TrackedDataHandlerRegistry.LONG);
-    /** The entrance lands on the End's pillar first (the client poses the summit and the leap from it). */
+    /** A entrada pousa primeiro no pilar do End (o cliente posiciona o cume e o salto a partir dele). */
     private static final TrackedData<Boolean> PILLAR=DataTracker.registerData(RealmBossEntity.class,TrackedDataHandlerRegistry.BOOLEAN);
     public static final int GROUND=0,RISE=1,AIR=2,FALL=3,LANDING=4;
-    /** Taunt gestures: arms crossed, beckoning finger, laugh, shrug, back turned, brushing the shoulder. */
+    /** Gestos de provocação: braços cruzados, dedo chamando, risada, dar de ombros, costas viradas, limpar o ombro. */
     public static final int TAUNT_CROSS=1,TAUNT_BECKON=2,TAUNT_LAUGH=3,TAUNT_SHRUG=4,TAUNT_BACK=5,TAUNT_BRUSH=6;
     private final ServerBossBar bar=new ServerBossBar(Text.empty(),BossBar.Color.PURPLE,BossBar.Style.NOTCHED_10);
     private final BossEncounterRules.Deck deck=new BossEncounterRules.Deck();
@@ -58,35 +58,35 @@ public final class RealmBossEntity extends HostileEntity {
     private final com.aetheria.util.PathThrottle chase=new com.aetheria.util.PathThrottle();
     private static final BossBar.Color[] BAR_COLORS={BossBar.Color.PURPLE,BossBar.Color.RED,BossBar.Color.BLUE,BossBar.Color.GREEN,BossBar.Color.PINK};
     private boolean idleReset;
-    /** Ticks left of the descent from the sky of the End (0 = on the ground). */
+    /** Ticks restantes da descida pelo céu do End (0 = no chão). */
     private int descent;
     private Vec3d landing=Vec3d.ZERO;
-    /** Where the entrance starts when the End's pillar carries him up (null: he descends from the sky instead). */
+    /** Onde a entrada começa quando o pilar do End o leva para cima (null: ele desce do céu em vez disso). */
     private Vec3d perch;
     public static final int DESCENT=600,DESCENT_HEIGHT=72,PERCH_DROP=34;
-    /** Pillar entrance, as fractions of the descent: on the summit, crouched at its edge, leaping down into the sanctuary. */
+    /** Entrada pelo pilar, como frações da descida: no cume, agachado na borda, saltando para dentro do santuário. */
     public static final float PERCH_ARRIVE=.40F,PERCH_CROUCH=.86F,PERCH_LEAP=.94F;
     public boolean pillarEntrance(){return dataTracker.get(PILLAR);}
     public boolean descending(){return descent>0;}
-    /** 0..1 progress of the descent, for the renderer and the music. */
+    /** Progresso 0..1 da descida, para o renderer e a música. */
     public float descentProgress(){
-        // The client never sees the descent counter; it reads the same clock from the attack start instead.
+        // O cliente nunca vê o contador da descida; em vez disso, lê o mesmo relógio a partir do início do ataque.
         if(getWorld().isClient())return attack()==10?Math.clamp(animationSeconds(0)*20F/DESCENT,0,1):1;
         return descent<=0?1:1-descent/(float)DESCENT;
     }
-    /** The light around Herobrine reaches far past his body; keep drawing him while any of it is on screen. */
+    /** A luz em volta de Herobrine vai muito além do corpo; continue desenhando-o enquanto qualquer parte dela estiver na tela. */
     @Override public Box getVisibilityBoundingBox(){return finalBoss()?getBoundingBox().expand(9):super.getVisibilityBoundingBox();}
     public boolean finalBoss(){return getType()==RealmBosses.HEROBRINE;}
     private int currentPhase(){return finalBoss()?com.aetheria.util.FinalEncounterRules.phase(getHealth(),getMaxHealth()):BossEncounterRules.phase(getHealth(),getMaxHealth());}
     private boolean seal(int n){return stable.contains(com.aetheria.util.FinalEncounterRules.CHAPTERS.get(n+1));}
     private void speak(ServerWorld w,String line){for(var p:w.getPlayers(this::eligible)){p.sendMessage(Text.literal("Herobrine: "+line));p.networkHandler.sendPacket(new net.minecraft.network.packet.s2c.play.TitleFadeS2CPacket(5,40,15));p.networkHandler.sendPacket(new net.minecraft.network.packet.s2c.play.TitleS2CPacket(Text.translatable("message.aetheria.herobrine.phase",phase)));p.networkHandler.sendPacket(new net.minecraft.network.packet.s2c.play.SubtitleS2CPacket(Text.literal(line)));}com.aetheria.Aetheria.LOGGER.info("[Final] phase={} line={}",phase,line);}
-    /** Guardians introduce themselves once per engagement: name as title, their seal's epithet as subtitle. */
+    /** Os guardiões se apresentam uma vez por combate: o nome como título, o epíteto do selo como subtítulo. */
     private void announce(ServerWorld w){
         String epithet=new String[]{"O céu que não esquece","A forja que não se apaga","A maré que não devolve","A raiz que não solta","O eco que não termina"}[element()];
         for(var p:w.getPlayers(this::eligible)){p.networkHandler.sendPacket(new net.minecraft.network.packet.s2c.play.TitleFadeS2CPacket(10,50,20));p.networkHandler.sendPacket(new net.minecraft.network.packet.s2c.play.TitleS2CPacket(getDisplayName().copy().formatted(net.minecraft.util.Formatting.GOLD)));p.networkHandler.sendPacket(new net.minecraft.network.packet.s2c.play.SubtitleS2CPacket(Text.literal(epithet)));}
     }
-    /** He reads the fight (distance, a camper, an archer, someone hiding, who is weak) instead of drawing at random; the
-     *  phase's signature still comes round every third cast when it fits. */
+    /** Ele lê a luta (distância, alguém parado, um arqueiro, alguém escondido, quem está fraco) em vez de sortear; a
+     *  assinatura da fase ainda volta a cada terceiro lançamento quando couber. */
     private int finalAttack(PlayerEntity p){
         boolean signatureTurn=finalCasts++%3==0;
         int minions=(int)owned.stream().filter(e->e instanceof MobEntity&&e.isAlive()).count();
@@ -99,24 +99,24 @@ public final class RealmBossEntity extends HostileEntity {
     private Vec3d airVel=Vec3d.ZERO;
 
     private int damagePattern;
-    /** Bosses always remain hittable while casting powers (including arena patterns and Herobrine's aerial casts). */
+    /** Os bosses sempre podem ser atingidos enquanto lançam poderes (inclusive padrões de arena e lançamentos aéreos de Herobrine). */
     public boolean guarded(){return false;}
     private String musicEvent=defaultMusic();
-    /** Each guardian has its own theme; RealmMusic NBT can still override it. */
+    /** Cada guardião tem seu próprio tema; o NBT RealmMusic ainda pode sobrescrevê-lo. */
     private String defaultMusic(){return finalBoss()?"aetheria:music.final_1":"aetheria:music."+new String[]{"sentinel_battle","archon_battle","tide_battle","root_battle","void_battle"}[element()];}
     private final Set<UUID> musicAudience=new HashSet<>();
     public RealmBossEntity(EntityType<? extends HostileEntity> type,World world){super(type,world);experiencePoints=100;setPersistent();}
     public boolean fire(){return getType()==RealmBosses.CINDER;}
-    /** 0 Sentinel, 1 Archon, 2 Maré, 3 Raiz, 4 Vazio (final boss reports 0). */
+    /** 0 Sentinela, 1 Arconte, 2 Maré, 3 Raiz, 4 Vazio (o boss final informa 0). */
     public int element(){var t=getType();return t==RealmBosses.CINDER?1:t==RealmBosses.TIDE?2:t==RealmBosses.ROOT?3:t==RealmBosses.VOID?4:0;}
-    /** Effect palette: 0 arcane, 1 fire, 2 tide, 3 sap; Vazio reuses arcane violet. */
+    /** Paleta de efeitos: 0 arcano, 1 fogo, 2 maré, 3 seiva; Vazio reaproveita o violeta arcano. */
     public int palette(){int e=element();return e==4?0:e;}
-    /** Frame-rendered palette (SpellFx): the Sentinel's sky gold, the Archon's fire, Maré's tide, Raiz's sap, Vazio's void. */
+    /** Paleta renderizada por frame (SpellFx): o dourado celeste da Sentinela, o fogo do Arconte, a maré de Maré, a seiva de Raiz, o vazio de Vazio. */
     public int fxPalette(){if(finalBoss())return BossEffects.VOID;return switch(element()){case 1->BossEffects.FIRE;case 2->BossEffects.TIDE;case 3->BossEffects.SAP;case 4->BossEffects.VOID;default->BossEffects.STORM;};}
-    /** A warned danger circle: Herobrine keeps his planar rings, the guardians draw their element's rune circle. */
+    /** Um círculo de perigo avisado: Herobrine mantém seus anéis planos, os guardiões desenham o círculo rúnico do seu elemento. */
     private void zone(ServerWorld w,Vec3d at,double radius,int warning){BossEffects.sigil(w,at,radius,fxPalette(),warning);}
     private int laserPalette(){return fxPalette();}
-    /** Only the Archon uses the licensed magus rig and clips; the Sentinel uses the awakener; the seal guardians have original models. */
+    /** Só o Arconte usa o rig e os clipes licenciados de mago; a Sentinela usa o do despertador; os guardiões dos selos têm modelos originais. */
     public boolean magusRig(){return fire();}
     public int attack(){return dataTracker.get(ATTACK);}
     public float animationSeconds(float delta){return (getWorld().getTime()-dataTracker.get(START)+delta)/20F;}
@@ -127,7 +127,7 @@ public final class RealmBossEntity extends HostileEntity {
     public int combatTicks(){return combatTicks;}
     @Override protected void initDataTracker(DataTracker.Builder b){super.initDataTracker(b);b.add(ATTACK,0);b.add(START,0L);b.add(FLIGHT,GROUND);b.add(FLIGHT_START,0L);b.add(TAUNT,0);b.add(TAUNT_START,0L);b.add(PILLAR,false);}
     public int flight(){return dataTracker.get(FLIGHT);}
-    /** Ticks (with the partial tick) since the current flight state began. */
+    /** Ticks (com o tick parcial) desde que o estado de voo atual começou. */
     public float flightTicks(float delta){return getWorld().getTime()-dataTracker.get(FLIGHT_START)+delta;}
     public int taunt(){return dataTracker.get(TAUNT);}
     public float tauntTicks(float delta){return getWorld().getTime()-dataTracker.get(TAUNT_START)+delta;}
@@ -135,9 +135,9 @@ public final class RealmBossEntity extends HostileEntity {
     @Override protected void initGoals(){
         goalSelector.add(0,new SwimGoal(this));
         goalSelector.add(5,new LookAtEntityGoal(this,PlayerEntity.class,32));goalSelector.add(6,new LookAroundGoal(this));
-        // Only a player draws its wrath: the fight is with players alone (tick() resets the encounter for anything else),
-        // so a companion, a tamed wolf or a golem that struck it used to become the "target" and reset the whole fight
-        // for as long as the pet lived. Their blows still land; they do not distract.
+        // Só um jogador atrai sua ira: a luta é só com jogadores (tick() reinicia o encontro para qualquer outra coisa),
+        // então um companheiro, um lobo domado ou um golem que o atingisse virava o "alvo" e reiniciava a luta inteira
+        // enquanto o bicho vivesse. Os golpes deles ainda acertam; só não o distraem.
         targetSelector.add(1,new RevengeGoal(this){@Override public boolean canStart(){return getAttacker() instanceof PlayerEntity&&super.canStart();}});
         targetSelector.add(2,new ActiveTargetGoal<>(this,PlayerEntity.class,false));
     }
@@ -148,7 +148,7 @@ public final class RealmBossEntity extends HostileEntity {
     @Override public int getMinAmbientSoundDelay(){return 240;}
     @Override public boolean isFireImmune(){return fire()||super.isFireImmune();}
     @Override protected boolean isDisallowedInPeaceful(){return false;}
-    @Override public boolean tryAttack(Entity target){return false;} // All strikes belong to the warned combo.
+    @Override public boolean tryAttack(Entity target){return false;} // Todos os golpes pertencem ao combo avisado.
     @Override public boolean damage(DamageSource source,float amount){
         boolean forced=source.isOf(net.minecraft.entity.damage.DamageTypes.GENERIC_KILL)||source.isOf(net.minecraft.entity.damage.DamageTypes.OUT_OF_WORLD);
         if(!forced&&descent>0)return false;
@@ -158,7 +158,7 @@ public final class RealmBossEntity extends HostileEntity {
         }
         boolean took=super.damage(source,BossEncounterRules.incomingDamage(amount,getMaxHealth(),forced));
         if(took&&finalBoss()&&!forced&&flight()==GROUND&&source.getAttacker() instanceof PlayerEntity){if(combatTicks-lastHitAt>50)recentHits=0;recentHits++;lastHitAt=combatTicks;}
-        // On the ground he lets them hit, and answers with contempt: a brush of the shoulder, a line about the blow.
+        // No chão ele deixa que o acertem e responde com desprezo: limpa o ombro, solta uma fala sobre o golpe.
         if(took&&finalBoss()&&!forced&&flight()==GROUND&&attack()==0&&source.getAttacker() instanceof PlayerEntity p&&getWorld() instanceof ServerWorld w&&random.nextFloat()<.22F){
             if(taunt()==0)gesture(TAUNT_BRUSH);
             if(mockCooldown<=0)mock(w,"hit",p);
@@ -171,7 +171,7 @@ public final class RealmBossEntity extends HostileEntity {
         if(!isAlive()){cleanup();bar.clearPlayers();return;}
         if(descent>0){descend(w);return;}
         if(home==null){home=getBlockPos();if(finalBoss()&&getCommandTags().contains("aetheria_final")){var site=com.aetheria.city.SealSanctuaries.region(getServer(),6);if(site!=null)home=new BlockPos(site.x(),site.y()+1,site.z());}}
-        // The name and colour rarely change and the audience is refreshed four times a second: no per-tick Text or raycasts.
+        // O nome e a cor raramente mudam e o público é atualizado quatro vezes por segundo: nada de Text ou raycasts por tick.
         if(age%20==0){bar.setName(getDisplayName());bar.setColor(BAR_COLORS[element()]);}
         bar.setPercent(Math.clamp(getHealth()/getMaxHealth(),0,1));
         if(age%5==0)for(var p:w.getPlayers())if(eligible(p)&&getVisibilityCache().canSee(p))bar.addPlayer(p);else bar.removePlayer(p);
@@ -180,7 +180,7 @@ public final class RealmBossEntity extends HostileEntity {
         if(squaredDistanceTo(Vec3d.ofCenter(home))>28*28){if(finalBoss())land();refreshPositionAndAngles(home.getX()+.5,home.getY(),home.getZ()+.5,getYaw(),0);setTarget(null);resetEncounter();return;}
         var target=getTarget();
         if(!(target instanceof PlayerEntity p)||!eligible(p)){
-            // Reset once on losing the target, not on every idle tick (the reset walks every player for the music).
+            // Reinicia uma vez ao perder o alvo, não a cada tick ocioso (o reinício percorre todos os jogadores por causa da música).
             setTarget(null);if(!idleReset||airborne()){resetEncounter();idleReset=true;}
             if(++resetTicks>600){heal(4);phase=currentPhase();}
             return;
@@ -194,7 +194,7 @@ public final class RealmBossEntity extends HostileEntity {
             getAttributeInstance(EntityAttributes.GENERIC_MAX_HEALTH).setBaseValue((finalBoss()?840:BossEncounterRules.guardianHealth(element()))*BossEncounterRules.healthScale(participants));
             setHealth(getMaxHealth()*fraction);
             if(finalBoss()){stable.clear();for(var player:w.getPlayers(this::eligible))for(String chapter:com.aetheria.util.FinalEncounterRules.CHAPTERS)if(com.aetheria.quests.QuestDataAttachment.get(player).isClaimed(chapter))stable.add(chapter);speak(w,"Eu lhes ofereci um mundo sem perda.");
-                // A short look at them first, arms crossed, before he takes to the air.
+                // Primeiro um breve olhar para eles, de braços cruzados, antes de alçar voo.
                 groundTicks=com.aetheria.util.FinalEncounterRules.groundWindow(phase)-70;if(flight()==GROUND)gesture(TAUNT_CROSS);}
             else announce(w);
         }
@@ -204,7 +204,7 @@ public final class RealmBossEntity extends HostileEntity {
         if(finalBoss()){
             if(combatTicks%5==0)w.spawnParticles(ParticleTypes.SMOKE,getX(),getY()+.1,getZ(),2,.25,.05,.25,.01);
             if(blinkCooldown>0)blinkCooldown--;
-            // Passo Sombrio: a warned, harmless teleport that closes distance instead of a long walk.
+            // Passo Sombrio: um teleporte avisado e inofensivo que encurta a distância em vez de uma longa caminhada.
             if(blinkTicks>0&&flight()!=GROUND)blinkTicks=0;
             if(blinkTicks>0){getNavigation().stop();w.spawnParticles(ParticleTypes.LARGE_SMOKE,blinkTo.x,blinkTo.y+.6,blinkTo.z,4,.3,.6,.3,.01);
                 if(--blinkTicks==0){w.spawnParticles(ParticleTypes.LARGE_SMOKE,getX(),getY()+1,getZ(),24,.4,.9,.4,.02);refreshPositionAndAngles(blinkTo.x,blinkTo.y,blinkTo.z,getYaw(),getPitch());com.aetheria.registry.ModSounds.play(w,getPos(),"boss_blink",SoundCategory.HOSTILE,1.4F,.8F);}
@@ -215,7 +215,7 @@ public final class RealmBossEntity extends HostileEntity {
         for(var it=owned.iterator();it.hasNext();){var e=it.next();if(!e.isAlive()||minionExpiry.containsKey(e.getUuid())&&combatTicks>=minionExpiry.get(e.getUuid())){e.discard();minionExpiry.remove(e.getUuid());it.remove();}}
         int next=currentPhase();
         if(next>phase){phase=next;if(finalBoss()){dataTracker.set(ATTACK,9);dataTracker.set(START,w.getTime());arenaTicks=0;transition=40;blinkTicks=0;phaseOmen(w);cooldown=24;musicEvent="aetheria:music.final_"+phase;syncMusic(w);speak(w,switch(phase){case 2->"Memória recusa meu silêncio.";case 3->"Os vivos ainda escolhem a maré.";default->"Então carreguem o peso do amanhã.";});return;}com.aetheria.registry.ModSounds.play(w,getPos(),"boss_roar",SoundCategory.HOSTILE,1.4F,.85F);BossEffects.nova(w,getPos(),7,fxPalette());BossEffects.shockwave(w,getPos(),7,palette());}
-        // Arena pulses are serialized between patterns, never superimposed on a combo.
+        // Os pulsos de arena são enfileirados entre os padrões, nunca sobrepostos a um combo.
         if(attack()!=0){
             getNavigation().stop();setVelocity(getVelocity().multiply(.15,1,.15));
             getLookControl().lookAt(mark.x,mark.y+1,mark.z,15,15);
@@ -237,7 +237,7 @@ public final class RealmBossEntity extends HostileEntity {
         if(finalBoss()&&cycle(w,p))return;
         if(combatTicks>=nextArena){nextArena=BossEncounterRules.nextArenaTick(combatTicks)+120;if(finalBoss())airCastsLeft--;beginArena(w);return;}
         if(!finalBoss()){guardianTick(w,p);return;}
-        // A hidden target is still hunted: after a moment out of sight he throws what needs no line (seekers, the meteor, vex).
+        // Um alvo escondido continua sendo caçado: depois de um tempo fora de vista ele lança o que não precisa de linha (teleguiados, o meteoro, vex).
         if(--cooldown<=0&&(canSee(target)||hiddenTicks>30)&&squaredDistanceTo(target)<32*32){airCastsLeft--;begin(w,finalAttack(p),target);}
         else if(flight()==GROUND&&blinkCooldown<=0&&squaredDistanceTo(target)>12*12&&blinkSpot(w,target))shadowStep(w);
         else if(!airborne()&&(!canSee(target)||squaredDistanceTo(target)>16))chase.chase(this,target,.9);
@@ -246,9 +246,9 @@ public final class RealmBossEntity extends HostileEntity {
     private final com.aetheria.util.Tactics.Stuck stuck=new com.aetheria.util.Tactics.Stuck();
     private int strafeSide=1,think;
     /**
-     * Seal guardians between patterns: the bag still deals every pattern, but in the order the moment suits (no combo
-     * at range, no beam without a line, the meteor for a target that camps). A camper also gets the next pattern
-     * sooner. Out of sight the guardian moves to see again; in sight it paces around its foe instead of standing.
+     * Guardiões dos selos entre os padrões: o saco ainda distribui todos os padrões, mas na ordem que convém ao momento (nada de combo
+     * à distância, nada de feixe sem linha, o meteoro para um alvo que fica parado). Quem fica parado também recebe o próximo padrão
+     * mais cedo. Fora de vista, o guardião se move para voltar a ver; à vista, ele ronda o inimigo em vez de ficar parado.
      */
     private void guardianTick(ServerWorld w,PlayerEntity target){
         int camp=still.update(target.getX(),target.getY(),target.getZ(),1);
@@ -268,8 +268,8 @@ public final class RealmBossEntity extends HostileEntity {
         }
         if(stuck.sample(getX(),getZ(),moving&&d>3,5)){
             stuck.reset();chase.reset();
-            // Reads what is in the way and goes round to the side it is already pacing; wedged against a pillar or in a
-            // corner of the sanctuary with no way round, a few steps back toward its middle bring it off the stone.
+            // Lê o que está no caminho e contorna pelo lado para onde já está rondando; preso contra um pilar ou num
+            // canto do santuário sem como contornar, alguns passos para trás rumo ao meio o tiram da pedra.
             if(com.aetheria.util.MobSense.unstick(this,target,strafeSide)==com.aetheria.util.MobSense.Unstuck.BOXED&&home!=null){
                 double[] u=com.aetheria.util.GuardTactics.unwedge(getX(),getZ(),home.getX()+.5,home.getZ()+.5,target.getX(),target.getZ(),strafeSide);
                 com.aetheria.util.MobSense.walkTo(this,getX()+u[0]*4,getZ()+u[1]*4,.9);
@@ -277,21 +277,21 @@ public final class RealmBossEntity extends HostileEntity {
             strafeSide=-strafeSide;
         }
     }
-    // ---------------------------------------------------------------- Herobrine's aerial cycle
+    // ---------------------------------------------------------------- o ciclo aéreo de Herobrine
     private void shadowStep(ServerWorld w){blinkTicks=14;blinkCooldown=160;com.aetheria.registry.ModSounds.play(w,blinkTo,"cave_omen",SoundCategory.HOSTILE,1.1F,1.4F);com.aetheria.registry.ModSounds.play(w,blinkTo,"boss_charge_void",SoundCategory.HOSTILE,1.1F,1.3F);}
     private void setFlight(int f){dataTracker.set(FLIGHT,f);dataTracker.set(FLIGHT_START,getWorld().getTime());}
     private void gesture(int g){dataTracker.set(TAUNT,g);dataTracker.set(TAUNT_START,getWorld().getTime());tauntCooldown=com.aetheria.util.FinalEncounterRules.TAUNT_TICKS+120+random.nextInt(100);}
     private int tauntLength(){return taunt()==TAUNT_BACK?com.aetheria.util.FinalEncounterRules.TAUNT_TICKS+24:com.aetheria.util.FinalEncounterRules.TAUNT_TICKS;}
-    /** Back on his feet: gravity on, and the ground window (the players' chance) counts from {@code into}. */
+    /** De volta aos pés: gravidade ligada, e a janela no chão (a chance dos jogadores) conta a partir de {@code into}. */
     private void land(int into){setFlight(GROUND);setNoGravity(false);groundTicks=into;fallDistance=0;counters=0;recentHits=0;airVel=Vec3d.ZERO;stuck.reset();}
     private void land(){land(0);}
-    /** Where ground-bound shapes (wave, combo arcs, rings) start: under him while he flies. */
+    /** Onde começam as formas presas ao chão (onda, arcos do combo, anéis): debaixo dele enquanto voa. */
     private Vec3d floorPos(){int f=flight();return f==GROUND||f==LANDING?getPos():new Vec3d(getX(),floorY,getZ());}
     private double floorUnder(ServerWorld w,Vec3d at){
         var hit=w.raycast(new RaycastContext(at.add(0,.5,0),at.add(0,-24,0),RaycastContext.ShapeType.COLLIDER,RaycastContext.FluidHandling.NONE,this));
         return hit.getType()==HitResult.Type.MISS?floorY:hit.getPos().y;
     }
-    /** Turns toward the target by at most {@code max} degrees a tick: he turns, he does not snap. */
+    /** Vira na direção do alvo no máximo {@code max} graus por tick: ele gira, não estala. */
     private void turnTo(Entity target,float max){
         float want=(float)(Math.toDegrees(Math.atan2(target.getZ()-getZ(),target.getX()-getX()))-90);
         float yaw=com.aetheria.util.Tactics.turn(getYaw(),want,max);setYaw(yaw);setBodyYaw(yaw);setHeadYaw(yaw);
@@ -300,38 +300,38 @@ public final class RealmBossEntity extends HostileEntity {
         float yaw=(float)(Math.toDegrees(Math.atan2(target.getZ()-getZ(),target.getX()-getX()))-90);
         setYaw(yaw);setBodyYaw(yaw);setHeadYaw(yaw);
     }
-    /** Herobrine's rhythm: grounded and hittable, up into the air to cast while drifting, then a slow way down. */
+    /** O ritmo de Herobrine: no chão e vulnerável, sobe ao ar para lançar enquanto plana, depois uma descida lenta. */
     private boolean cycle(ServerWorld w,PlayerEntity target){
         int f=flight();
         if(tauntCooldown>0)tauntCooldown--;
         if(taunt()!=0&&tauntTicks(0)>=tauntLength())dataTracker.set(TAUNT,0);
         if(f==LANDING||f==RISE||f==FALL){getNavigation().stop();return true;}
         if(f==AIR){
-            // Never stranded up there: if the casts cannot be thrown (no line of sight), he comes down anyway.
+            // Nunca fica preso lá em cima: se os lançamentos não puderem ser feitos (sem linha de visão), ele desce mesmo assim.
             if((flightTicks(0)>300||hiddenTicks>80)&&attack()==0&&arenaTicks==0)airCastsLeft=0;
-            // Done casting: one scornful line, then the slow descent that finally lets them strike back.
+            // Terminou de lançar: uma fala de desdém e depois a descida lenta que finalmente deixa que revidem.
             if(airCastsLeft<=0&&attack()==0){if(--cooldown<=0){beginFall();mock(w,"fall",target);}return true;}
             return false;
         }
         if(++groundTicks>=com.aetheria.util.FinalEncounterRules.groundWindow(phase)&&taunt()==0){beginRise(w,target);return true;}
         if(taunt()!=0){getNavigation().stop();if(taunt()!=TAUNT_BACK)turnTo(target,12);return true;}
-        // Taunts only when the players give him room: never while someone is on top of him.
+        // Só provoca quando os jogadores lhe dão espaço: nunca enquanto alguém está colado nele.
         if(tauntCooldown<=0&&groundTicks>24&&squaredDistanceTo(target)>4.5*4.5&&squaredDistanceTo(target)<14*14&&canSee(target)){
             gesture(pickTaunt());if(random.nextFloat()<.75F)mock(w,"ground",target);getNavigation().stop();return true;
         }
         if(mockCooldown<=0&&target.getHealth()<target.getMaxHealth()*.3F&&random.nextFloat()<.03F)mock(w,"weak",target);
         double d=Math.sqrt(horizontalDistance(target));
-        // Pressed on the ground, he answers: a few quick blows and he counters with the combo (close) or the wave,
-        // warned as always. Once a ground window (twice from phase 3), so the window stays the players' chance.
+        // Pressionado no chão, ele responde: alguns golpes rápidos e ele contra-ataca com o combo (de perto) ou a onda,
+        // avisados como sempre. Uma vez por janela no chão (duas a partir da fase 3), para que a janela continue sendo a chance dos jogadores.
         if(combatTicks-lastHitAt>50)recentHits=0;
         if(recentHits>=com.aetheria.util.Tactics.HEROBRINE_PUNISH_HITS&&counters<(phase>=3?2:1)&&d<10){
             recentHits=0;counters++;if(mockCooldown<=0)mock(w,"hit",target);
             if(com.aetheria.util.DevelopmentChecks.enabled("aetheria.bossBattleQa"))com.aetheria.Aetheria.LOGGER.info("[BossQA] herobrine counter d={} attack={}",String.format("%.1f",d),d<5.5?5:3);begin(w,d<5.5?5:3,target);return true;}
-        // Out of sight for a while, or far: he steps through the shadows to where he can see them again.
+        // Fora de vista por um tempo, ou longe: ele atravessa as sombras até onde possa vê-los de novo.
         if(blinkCooldown<=0&&(hiddenTicks>40||d>12)&&blinkSpot(w,target)){shadowStep(w);return true;}
         if(--groundThink>0)return true;
         groundThink=6;
-        // Arrows and drawn bows are read and sidestepped; then he keeps a duelist's distance, circling instead of standing.
+        // Flechas e arcos puxados são lidos e esquivados; depois ele mantém distância de duelista, rondando em vez de ficar parado.
         if(com.aetheria.util.MobSense.dodge(this,target))return true;
         if(d>7){chase.chase(this,target,.85);}
         else if(d<2.6){Vec3d back=getPos().subtract(target.getPos()).multiply(1,0,1);if(back.lengthSquared()>1e-4){back=back.normalize().multiply(3);com.aetheria.util.MobSense.walkTo(this,getX()+back.x,getZ()+back.z,.9);}chase.reset();}
@@ -341,7 +341,7 @@ public final class RealmBossEntity extends HostileEntity {
             if(Vec3d.ofBottomCenter(home).squaredDistanceTo(at[0],home.getY(),at[1])>20*20||!com.aetheria.util.MobSense.walkTo(this,at[0],at[1],.75))strafeSide=-strafeSide;
             getLookControl().lookAt(target,30,30);chase.reset();
         }
-        // Ground-chase unstick: if blocked by sanctuary pillars or steps while chasing/dueling on foot, shadow-step or detour out.
+        // Desencalhe na perseguição a pé: se bloqueado por pilares ou degraus do santuário ao perseguir/duelar a pé, passo sombrio ou desvio para sair.
         if(stuck.sample(getX(),getZ(),d>3.5,4)){
             stuck.reset();chase.reset();
             if(blinkCooldown<=0&&blinkSpot(w,target)){shadowStep(w);return true;}
@@ -367,7 +367,7 @@ public final class RealmBossEntity extends HostileEntity {
         com.aetheria.registry.ModSounds.play(w,getPos(),"ominous_wake",SoundCategory.HOSTILE,1.3F,.6F);
         if(random.nextFloat()<.6F)mock(w,"rise",target);
     }
-    /** The launch, eight ticks into the rise: a ring of light along the ground and a shove that does not hurt. */
+    /** A decolagem, oito ticks depois do início da subida: um anel de luz pelo chão e um empurrão que não machuca. */
     private void launch(ServerWorld w){
         for(int k=0;k<32;k++){double a=k*Math.PI*2/32;w.spawnParticles(ParticleTypes.END_ROD,getX(),getY()+.2,getZ(),0,Math.cos(a),.05,Math.sin(a),.55);}
         w.spawnParticles(ParticleTypes.FLASH,getX(),getY()+1,getZ(),1,0,0,0,0);
@@ -388,7 +388,7 @@ public final class RealmBossEntity extends HostileEntity {
         BossEffects.ripple(w,getPos(),6,BossEffects.VOID,0,10);
         gesture(random.nextBoolean()?TAUNT_CROSS:TAUNT_BECKON);
     }
-    /** Server owns his flight: position is set every tick and the client interpolates, as in the descent. */
+    /** O servidor controla o voo dele: a posição é definida a cada tick e o cliente interpola, como na descida. */
     private void glide(ServerWorld w){
         int f=flight();if(f==GROUND)return;
         int t=(int)flightTicks(0);
@@ -409,8 +409,8 @@ public final class RealmBossEntity extends HostileEntity {
             if(t>=com.aetheria.util.FinalEncounterRules.FALL_TICKS){land();touchdown(w);}
             return;
         }
-        // AIR: glides round the target at height with a steady speed and a turn rate, so the eye can follow him;
-        // almost still while a cast winds up, and quite still for the beam lanes.
+        // AIR: plana em volta do alvo, no alto, com velocidade e taxa de giro constantes, para o olho poder acompanhá-lo;
+        // quase parado enquanto prepara um lançamento, e bem parado para as faixas de feixe.
         var target=getTarget();
         double lead=attack()==2?0:attack()!=0?.05:.22,maxStep=attack()!=0?.1:.3;
         Vec3d want;
@@ -422,11 +422,11 @@ public final class RealmBossEntity extends HostileEntity {
         Vec3d h=Vec3d.ofBottomCenter(home),off=want.subtract(h).multiply(1,0,1);
         if(off.length()>18){Vec3d in=h.add(off.normalize().multiply(18));want=new Vec3d(in.x,want.y,in.z);}
         double[] step=com.aetheria.util.Tactics.stepToward(getX(),getY(),getZ(),want.x,want.y,want.z,maxStep);
-        // Eased: the flight velocity leans toward the wanted step, so starts, stops and the recoil all curve.
+        // Suavizado: a velocidade de voo pende para o passo desejado, então partidas, paradas e o recuo fazem curva.
         airVel=airVel.lerp(new Vec3d(step[0]-getX(),step[1]-getY(),step[2]-getZ()),.18);
         Vec3d next=getPos().add(airVel);
         if(!w.isSpaceEmpty(this,getBoundingBox().offset(airVel))){
-            // Something in the way: rise over it first; only if that fails turn back, and not again for a while.
+            // Algo no caminho: primeiro sobe por cima; só se isso falhar dá meia-volta, e não de novo por um tempo.
             Vec3d up=new Vec3d(airVel.x*.3,.25,airVel.z*.3);
             if(w.isSpaceEmpty(this,getBoundingBox().offset(up)))next=getPos().add(up);
             else{next=getPos();airVel=Vec3d.ZERO;if(flipCooldown<=0){orbitDir=-orbitDir;flipCooldown=40;}}
@@ -435,14 +435,14 @@ public final class RealmBossEntity extends HostileEntity {
         if(target!=null)turnTo(target,attack()!=0?18:10);
         if(t%4==0)w.spawnParticles(ParticleTypes.END_ROD,getX(),getY()-.1,getZ(),1,.2,.1,.2,.01);
     }
-    /** Every cast thrown from the air kicks him back a little: an impulse on his flight, which then carries him on. */
+    /** Cada lançamento feito do ar o empurra um pouco para trás: um impulso no voo, que depois o leva adiante. */
     private void recoil(ServerWorld w){
         var target=getTarget();if(target==null)return;
         Vec3d away=getPos().subtract(target.getPos()).multiply(1,0,1);if(away.lengthSquared()<1e-3)return;
         airVel=airVel.add(away.normalize().multiply(.32)).add(0,.08,0);
         w.spawnParticles(ParticleTypes.END_ROD,getX(),getY()+1.1,getZ(),10,.3,.4,.3,.12);
     }
-    /** Contempt, by occasion. {nome} is the player he is looking down on. */
+    /** Desprezo, conforme a ocasião. {nome} é o jogador que ele está desdenhando. */
     private static final Map<String,String[]> MOCKERY=Map.of(
         "rise",new String[]{"Olhem para cima. É onde eu sempre estive.","Subo para enxergar melhor o quão pequenos vocês são.","De joelhos já seria um bom começo, {nome}.","O céu é meu. O chão, eu empresto."},
         "fall",new String[]{"Vou descer. Considerem isso caridade.","Venham. Eu deixo vocês tentarem.","Desço até vocês, já que vocês não sobem até mim.","Tomem fôlego. Vão precisar.","Vou ficar parado. Mesmo assim vão errar."},
@@ -461,10 +461,10 @@ public final class RealmBossEntity extends HostileEntity {
         com.aetheria.registry.ModSounds.play(w,getPos(),"creature.herobrine.ambient",SoundCategory.HOSTILE,1.2F,kind.equals("kill")?.6F:.75F);
         mockCooldown=kind.equals("kill")?40:90;
     }
-    /** Starts high above {@code at}; the server owns the whole entrance, the client only reads ATTACK=10 and the bar. */
+    /** Começa bem acima de {@code at}; o servidor controla a entrada toda, o cliente só lê ATTACK=10 e a barra. */
     public void beginDescent(Vec3d at){beginDescent(null,at);}
-    /** Onto the summit of the pillar {@code from}: he comes down from the sky onto it, stands there while the light
-     *  gathers, crouches at the edge and leaps down to {@code at}. */
+    /** Para o cume do pilar {@code from}: ele desce do céu sobre ele, fica ali enquanto a luz
+     *  se concentra, agacha na borda e salta até {@code at}. */
     public void beginDescent(Vec3d from,Vec3d at){
         landing=at;perch=from;home=BlockPos.ofFloored(at);descent=DESCENT;musicEvent="aetheria:music.herobrine_descent";
         setNoGravity(true);setAiDisabled(true);setGlowing(true);dataTracker.set(PILLAR,from!=null);
@@ -474,13 +474,13 @@ public final class RealmBossEntity extends HostileEntity {
     private static final int[] BOLTS={80,170,240,300,350,392,428,458,484,506,526,542,556,568,578,586,592};
     private void descend(ServerWorld w){
         int t=DESCENT-descent;float prog=t/(float)DESCENT;
-        // Hangs as a far silhouette first, then sinks with a slow ease, braking above the ground.
+        // Primeiro paira como uma silhueta distante, depois afunda suavemente, freando acima do chão.
         double s=prog<.18?prog/.18*.04:.04+.96*(1-Math.cos((prog-.18)/.82*Math.PI))/2;
         double y=landing.y+DESCENT_HEIGHT*(1-s),x=landing.x,z=landing.z;
         int arriveT=(int)(DESCENT*PERCH_ARRIVE),crouchT=(int)(DESCENT*PERCH_CROUCH),leapT=(int)(DESCENT*PERCH_LEAP);
         if(perch!=null){
-            // Down from the sky onto the summit (braking hard at the end), the revelation up there, then one leap:
-            // a real arc, straight from the pillar's edge down into the sanctuary.
+            // Desce do céu até o cume (freando forte no fim), a revelação lá em cima, depois um salto:
+            // um arco de verdade, direto da borda do pilar para dentro do santuário.
             Vec3d at;
             if(t<arriveT){double k=t/(double)arriveT;k=1-(1-k)*(1-k)*(1-k);at=perch.add(0,PERCH_DROP*(1-k),0);}
             else if(t<leapT)at=perch;
@@ -491,17 +491,17 @@ public final class RealmBossEntity extends HostileEntity {
         var near=w.getClosestPlayer(landing.x,landing.y,landing.z,96,false);
         float yaw=near==null?getYaw():(float)(Math.toDegrees(Math.atan2(near.getZ()-z,near.getX()-x))-90);
         refreshPositionAndAngles(x,y,z,yaw,0);setHeadYaw(yaw);setBodyYaw(yaw);
-        // Revealing name: the letters settle one by one while the sky opens.
+        // Nome revelado: as letras assentam uma a uma enquanto o céu se abre.
         String name="Herobrine";int shown=Math.min(name.length(),(int)(prog*prog*(name.length()+1)));
         var title=Text.literal(name.substring(0,shown)).formatted(net.minecraft.util.Formatting.DARK_RED).append(Text.literal(name.substring(shown)).formatted(net.minecraft.util.Formatting.OBFUSCATED,net.minecraft.util.Formatting.DARK_GRAY));
         bar.setName(title);bar.setPercent(Math.clamp(prog,0,1));bar.setColor(BossBar.Color.RED);bar.setDarkenSky(true);bar.setThickenFog(prog>.5F);
         for(var p:w.getPlayers())if(p.squaredDistanceTo(landing)<160*160)bar.addPlayer(p);else bar.removePlayer(p);
-        // A pillar of light marks where he is coming down (the summit, or the landing); the ash thickens as he nears.
+        // Um pilar de luz marca onde ele vai descer (o cume ou o pouso); a cinza engrossa conforme ele se aproxima.
         Vec3d glow=perch!=null?perch:landing;
         if(t%3==0&&(perch==null||t<arriveT))for(double h=0;h<y-glow.y;h+=1.5)w.spawnParticles(ParticleTypes.END_ROD,glow.x,glow.y+h,glow.z,1,.05,.2,.05,.0);
         if(perch!=null)perchBeats(w,t,arriveT,crouchT,leapT);
         w.spawnParticles(ParticleTypes.REVERSE_PORTAL,getX(),getY()+1.2,getZ(),2+(int)(prog*10),.5+prog,1.2,.5+prog,.06);
-        // A turning halo of light around him, so the silhouette reads against the black sky from far below.
+        // Um halo de luz girando em volta dele, para a silhueta se destacar contra o céu negro lá de baixo.
         for(int k=0;k<8;k++){double a=t*.08+k*Math.PI/4,r=1.6+.4*Math.sin(t*.1);w.spawnParticles(ParticleTypes.END_ROD,getX()+Math.cos(a)*r,getY()+1.2+Math.sin(a*2)*.3,getZ()+Math.sin(a)*r,1,0,0,0,0);}
         if(t%4==0)w.spawnParticles(ParticleTypes.FLASH,getX(),getY()+1.2,getZ(),1,0,0,0,0);
         if(prog>.3F&&t%2==0)w.spawnParticles(ParticleTypes.LARGE_SMOKE,getX(),getY()+.2,getZ(),1+(int)(prog*4),.4,.2,.4,.01);
@@ -516,10 +516,10 @@ public final class RealmBossEntity extends HostileEntity {
         if(t==(perch!=null?arriveT+12:200))line(w,"",perch!=null?"Ele pousa no topo. A luz obedece.":"Uma silhueta desce em silêncio.");
         if(t==(perch!=null?arriveT+150:380))line(w,"","Olhos sem pupila se abrem.");
         if(--descent>0)return;
-        // Landing: a shockwave that shoves without hurting, the full name, and the fight's own theme.
+        // Pouso: uma onda de choque que empurra sem machucar, o nome completo e o tema próprio da luta.
         refreshPositionAndAngles(landing.x,landing.y,landing.z,yaw,0);setNoGravity(false);setAiDisabled(false);setGlowing(false);
         dataTracker.set(ATTACK,0);musicEvent="aetheria:music.final_1";setFlight(LANDING);
-        // The light he carried down bursts outward along the ground.
+        // A luz que ele trouxe na descida explode para fora pelo chão.
         for(int k=0;k<48;k++){double a=k*Math.PI*2/48;w.spawnParticles(ParticleTypes.END_ROD,getX()+Math.cos(a)*.6,getY()+.3,getZ()+Math.sin(a)*.6,0,Math.cos(a),.04,Math.sin(a),.9);}
         w.spawnParticles(ParticleTypes.FLASH,getX(),getY()+1,getZ(),3,.2,.2,.2,0);
         BossEffects.nova(w,getPos(),14,BossEffects.VOID);BossEffects.ripple(w,getPos(),14,BossEffects.VOID,0,12);
@@ -537,7 +537,7 @@ public final class RealmBossEntity extends HostileEntity {
         }
         com.aetheria.Aetheria.LOGGER.info("[EndDescent] landed at {}",getBlockPos());
     }
-    /** The pillar entrance's beats: the touchdown on the summit, the gathering crouch, the push-off of the leap. */
+    /** Os tempos da entrada pelo pilar: o toque no cume, o agachamento acumulando força, o impulso do salto. */
     private void perchBeats(ServerWorld w,int t,int arriveT,int crouchT,int leapT){
         if(t==arriveT){
             for(int k=0;k<32;k++){double a=k*Math.PI*2/32;w.spawnParticles(ParticleTypes.END_ROD,perch.x,perch.y+.15,perch.z,0,Math.cos(a),.02,Math.sin(a),.35);}
@@ -578,7 +578,7 @@ public final class RealmBossEntity extends HostileEntity {
         if(finalBoss()&&attack()==7){for(int i=0;i<4;i++){Vec3d dir=new Vec3d(Math.cos(i*Math.PI/2),0,Math.sin(i*Math.PI/2));BossEffects.lane(w,mark,mark.add(dir.multiply(14)),2,BossEffects.VOID,windup-elapsed);}BossEffects.sigil(w,mark,2.2,BossEffects.VOID,windup-elapsed);return;}
         if(finalBoss()&&attack()==8){BossEffects.sigil(w,mark,com.aetheria.util.FinalEncounterRules.silenceRadius(phase,seal(1)),BossEffects.VOID,Math.max(1,windup-elapsed));return;}
         if(attack()==1&&elapsed==0){
-            // A comet per marked circle; each lands exactly as its circle fills (Herobrine's only one under the Memory seal).
+            // Um cometa por círculo marcado; cada um cai exatamente quando seu círculo se enche (o único de Herobrine sob o selo da Memória).
             for(int i=0;i<(finalBoss()&&seal(1)?1:pattern.meteorCount());i++){Vec3d at=mark.add(i==0?0:i==1?6:-6,0,0);BossEffects.comet(w,at.add(i==0?-4:i==1?3:-3,finalBoss()?22:16,i==0?3:-2),at,i==0?(finalBoss()?1.6:1.2):.9,fxPalette(),Math.max(0,windup-14),14);}
         }
         if(attack()==1){zone(w,mark,4.6,windup-elapsed);if(pattern.meteorCount()>=2&&(!finalBoss()||!seal(1)))zone(w,mark.add(6,0,0),3.2,windup-elapsed);if(pattern.meteorCount()>=3&&(!finalBoss()||!seal(1)))zone(w,mark.add(-6,0,0),3.2,windup-elapsed);}
@@ -595,7 +595,7 @@ public final class RealmBossEntity extends HostileEntity {
             case 3->{wave(w,false);zone(w,floorPos(),11,22);com.aetheria.registry.ModSounds.play(w,getPos(),com.aetheria.registry.ModSounds.bossImpact(element()),SoundCategory.HOSTILE,1.6F,.8F);com.aetheria.registry.ModSounds.play(w,getPos(),"earth_quake",SoundCategory.HOSTILE,1.2F,1);}
             case 4->{com.aetheria.registry.ModSounds.play(w,getPos(),com.aetheria.registry.ModSounds.creature(fire()?"fire":element()==2?"frost":"arcane"),SoundCategory.HOSTILE,1.3F,.8F);for(int i=0;i<2;i++){var b=ModEntities.ECHO_BOLT.create(w);if(b!=null){b.setOwner(this);b.configureSchool(fire()?"fire":element()==2?"frost":"arcane");if(!finalBoss())b.setPalette(fxPalette());b.setPosition(getX()+(i==0?-3:3),getEyeY(),getZ());b.configureSeeker(getTarget().getUuid(),pattern.phase(),i*20);w.spawnEntity(b);owned.add(b);}}}
             case 5->{combo(w,0);
-                // Every later arc of the combo is warned now, each filling until its own swing.
+                // Todo arco seguinte do combo é avisado agora, cada um se enchendo até o próprio golpe.
                 {int gap=pattern.phase()>=3?14:18;for(int i=1;i<pattern.comboHits();i++)BossEffects.wedge(w,floorPos(),floorPos().add(comboAim(i)),6,COMBO_HALF,fxPalette(),gap*i);}}
             case 6->{summon(w);com.aetheria.registry.ModSounds.play(w,getPos(),"summon_appear",SoundCategory.HOSTILE,1.4F,.7F);}
             case 7->{cross(w,false);for(int i=0;i<4;i++){Vec3d dir=new Vec3d(Math.cos(i*Math.PI/2),0,Math.sin(i*Math.PI/2));BossEffects.lane(w,mark,mark.add(dir.multiply(14)),2,BossEffects.VOID,20);}}
@@ -603,7 +603,7 @@ public final class RealmBossEntity extends HostileEntity {
 
         }
     }
-    /** Distinct preparation sound per pattern, so each warning is readable by ear as well as by sight. */
+    /** Som de preparação distinto por padrão, para cada aviso ser legível pelo ouvido e também pela visão. */
     private void cue(ServerWorld w,int chosen){
         String sound=switch(chosen){
             case 1->"cue_meteor";case 2->"cue_beam";case 3->"cue_wave";case 4->"cue_mirror";
@@ -612,14 +612,14 @@ public final class RealmBossEntity extends HostileEntity {
         com.aetheria.registry.ModSounds.play(w,getPos(),sound,SoundCategory.HOSTILE,chosen==7?.8F:1.1F,fire()?.8F:finalBoss()?.7F:1F);
         com.aetheria.registry.ModSounds.play(w,getPos(),chosen==2?"boss_beam":com.aetheria.registry.ModSounds.bossCharge(finalBoss()?4:element()),SoundCategory.HOSTILE,1.4F,chosen==2?.6F:1);
     }
-    /** Phase change omen: cosmetic lightning (no fire, no damage), cave ambience and a burst of portal particles. */
+    /** Presságio de troca de fase: raio cosmético (sem fogo, sem dano), ambiência de caverna e uma explosão de partículas de portal. */
     private void phaseOmen(ServerWorld w){
         var bolt=EntityType.LIGHTNING_BOLT.create(w);if(bolt!=null){bolt.setCosmetic(true);bolt.refreshPositionAfterTeleport(getPos());w.spawnEntity(bolt);}
         com.aetheria.registry.ModSounds.play(w,getPos(),"cave_omen",SoundCategory.HOSTILE,1.6F,.7F);
         w.spawnParticles(ParticleTypes.REVERSE_PORTAL,getX(),getY()+1,getZ(),80,1.2,1.5,1.2,.15);
         if(finalBoss()){BossEffects.vortex(w,getPos(),9,BossEffects.VOID,0,40);BossEffects.pillar(w,getPos(),1.6,14,BossEffects.VOID,20);BossEffects.quake(w,getPos(),24,30,.8F);}
     }
-    /** Lands between the player and Herobrine, 4 blocks from the player, on solid ground inside the arena. */
+    /** Pousa entre o jogador e Herobrine, a 4 blocos do jogador, em chão firme dentro da arena. */
     private boolean blinkSpot(ServerWorld w,LivingEntity target){
         Vec3d away=getPos().subtract(target.getPos()).multiply(1,0,1);if(away.lengthSquared()<1e-4||home==null)return false;
         Vec3d base=target.getPos().add(away.normalize().multiply(4));
@@ -657,19 +657,19 @@ public final class RealmBossEntity extends HostileEntity {
     }
     private void combo(ServerWorld w,int index){
         Vec3d aim=comboAim(index);
-        // The guardians' arcs were warned as wedges that swing on their own; Herobrine keeps his line.
+        // Os arcos dos guardiões eram avisados como cunhas que giram sozinhas; Herobrine mantém sua linha.
         Vec3d base=floorPos();if(finalBoss()){w.spawnParticles(ParticleTypes.SWEEP_ATTACK,base.x+aim.x*2.5,base.y+1.2,base.z+aim.z*2.5,2,.6,.2,.6,0);BossEffects.quake(w,base,10,5,.35F);}
         for(var p:w.getPlayers(this::eligible)){Vec3d v=p.getPos().subtract(base);if(v.lengthSquared()<36&&Math.abs(v.y)<3&&v.normalize().dotProduct(aim)>.3&&canSee(p))hit(p,6,index==pattern.comboHits()-1);}
         com.aetheria.registry.ModSounds.play(w,getPos(),"cast_heavy",SoundCategory.HOSTILE,1.2F,.8F+index*.08F);
         if(index==pattern.comboHits()-1)com.aetheria.registry.ModSounds.play(w,getPos(),"hit_heavy",SoundCategory.HOSTILE,1.4F,.8F);
     }
-    /** Combo arc {@code index}: a swing to alternating sides of the committed aim; hits land within acos(.3) of it. */
+    /** Arco {@code index} do combo: um golpe alternando de lado em relação à mira comprometida; acerta dentro de acos(.3) dela. */
     private Vec3d comboAim(int index){return beam.multiply(1,0,1).normalize().rotateY((float)((index*.9-.65)*(fire()?1:-1)));}
     private static final double COMBO_HALF=Math.acos(.3);
     private void summon(ServerWorld w){
         int live=(int)owned.stream().filter(e->e instanceof MobEntity&&e.isAlive()).count();
         for(int i=live;i<(finalBoss()&&seal(4)?1:Math.min(3,pattern.phase()+1));i++){
-            // Existing vanilla mobs only. Vex never edits terrain and has a finite lifetime.
+            // Só mobs vanilla existentes. Vex nunca altera o terreno e tem vida limitada.
             var mob=EntityType.VEX.create(w);if(mob==null)continue;double a=i*Math.PI*2/3;
             mob.setPosition(getX()+Math.cos(a)*2,getY()+1,getZ()+Math.sin(a)*2);mob.setOwner(this);mob.setBounds(home);mob.setLifeTicks(400);
             mob.setTarget(getTarget());mob.setPersistent();w.spawnEntity(mob);if(!finalBoss())BossEffects.pillar(w,mob.getPos().subtract(0,1,0),.9,3.5,fxPalette(),0);owned.add(mob);minionExpiry.put(mob.getUuid(),combatTicks+400);
@@ -679,14 +679,14 @@ public final class RealmBossEntity extends HostileEntity {
         if(com.aetheria.util.DevelopmentChecks.enabled("aetheria.bossBattleQa"))com.aetheria.Aetheria.LOGGER.info("[BossQA] arena boss={} phase={} combatTicks={}",getType(),phase,combatTicks);
         arenaPhase=phase;arenaTicks=1;
         if(element()>=2){rootMarks.clear();tideAngle=shuffle.nextDouble()*Math.PI*2;
-            // Vazio's well turns under the whole arena for the length of the pattern, dim until the first pull.
+            // O poço de Vazio gira sob a arena inteira durante o padrão, fraco até o primeiro puxão.
             if(element()==BossEncounterRules.VOID)BossEffects.vortex(w,getPos(),18,BossEffects.VOID,30,BossEncounterRules.ELEMENT_ARENA_END);
             com.aetheria.registry.ModSounds.play(w,getPos(),new String[]{"","","cue_wave","thorn_crack","portal_rise"}[element()],SoundCategory.HOSTILE,element()==4?.9F:1.5F,.8F);return;}
         if(finalBoss()){double angle=finalCasts*1.7+arenaPhase;double offset=com.aetheria.util.FinalEncounterRules.refugeOffset(arenaPhase);safe=Vec3d.ofBottomCenter(home).add(Math.cos(angle)*offset,0,Math.sin(angle)*offset);com.aetheria.registry.ModSounds.play(w,getPos(),"ominous_wake",SoundCategory.HOSTILE,1.4F,.8F);BossEffects.refuge(w,safe,com.aetheria.util.FinalEncounterRules.safeRadius(phase,seal(3)),BossEffects.FROST,30);BossEffects.vortex(w,Vec3d.ofBottomCenter(home),20,BossEffects.VOID,30,112);return;}double a=shuffle.nextDouble()*Math.PI*2;safe=Vec3d.ofBottomCenter(home).add(Math.cos(a)*5,0,Math.sin(a)*5);
         com.aetheria.registry.ModSounds.play(w,getPos(),"boss_arena",SoundCategory.HOSTILE,1.5F,fire()?.85F:1);
         arenaWarn(w,30);
     }
-    /** Sentinel and Archon arena telegraphs: the Archon's blast circle, or the Sentinel's refuge inside a sky-wide circle. */
+    /** Avisos de arena da Sentinela e do Arconte: o círculo de explosão do Arconte, ou o refúgio da Sentinela dentro de um círculo do tamanho do céu. */
     private void arenaWarn(ServerWorld w,int warning){
         Vec3d c=Vec3d.ofBottomCenter(home);
         if(fire()){BossEffects.sigil(w,c,7+arenaPhase,BossEffects.FIRE,warning);return;}
@@ -696,12 +696,12 @@ public final class RealmBossEntity extends HostileEntity {
         getNavigation().stop();int t=arenaTicks++;
         if(element()>=2){guardianArena(w,t);if(t>=BossEncounterRules.ELEMENT_ARENA_END){arenaTicks=0;nextArena=BossEncounterRules.nextArenaTick(combatTicks);rootMarks.clear();cooldown=Math.max(cooldown,24);}return;}
         if(finalBoss()){double radius=com.aetheria.util.FinalEncounterRules.safeRadius(arenaPhase,seal(3));if(t%6==0&&t<84)BossEffects.refuge(w,safe,radius,BossEffects.FROST,Math.max(0,(t<30?30:30+18*((t-30+17)/18))-t));if(t>=30&&t<=84&&(t-30)%18==0){
-                // The blast is everywhere but the refuge: a flash of light sweeping out across the sanctuary.
+                // A explosão está em todo lugar menos no refúgio: um clarão de luz varrendo o santuário.
                 Vec3d c=Vec3d.ofBottomCenter(home);BossEffects.nova(w,c,20,BossEffects.VOID);BossEffects.shockwave(w,c,20,0);BossEffects.quake(w,c,26,10,.9F);
                 com.aetheria.registry.ModSounds.play(w,c,"boss_impact_void",SoundCategory.HOSTILE,2,.7F);
                 for(var p:w.getPlayers(this::eligible))if(p.getPos().squaredDistanceTo(safe)>radius*radius&&canSee(p)){hit(p,seal(3)?7:9,true);w.spawnParticles(ParticleTypes.SOUL_FIRE_FLAME,p.getX(),p.getY()+1,p.getZ(),14,.35,.6,.35,.04);}
             }if(t>=112){arenaTicks=0;nextArena=BossEncounterRules.nextArenaTick(combatTicks);cooldown=24;}return;}
-        // Each pulse is warned on its own: the circle refills between pulses instead of flashing at a steady beat.
+        // Cada pulso é avisado por si só: o círculo se enche de novo entre os pulsos em vez de piscar num ritmo fixo.
         int next=t<=30?30:30+18*((t-30+17)/18);
         if(t%6==0&&next>t&&next<=(fire()?66:102))arenaWarn(w,next-t);
         if(BossEncounterRules.arenaPulse(t,fire())){
@@ -714,10 +714,10 @@ public final class RealmBossEntity extends HostileEntity {
         Vec3d center=Vec3d.ofBottomCenter(home);
         switch(element()){
             case BossEncounterRules.TIDE->{
-                // Maré Partida: a seam splits the arena; one half floods twice, then the other half. Cross the seam in time.
+                // Maré Partida: uma fenda divide a arena; uma metade inunda duas vezes, depois a outra metade. Atravesse a fenda a tempo.
                 Vec3d n=new Vec3d(Math.cos(tideAngle),0,Math.sin(tideAngle)),seam=new Vec3d(-n.z,0,n.x);
                 int side=t<48?1:-1,next=t<30?30:t<48?48:t<66?66:84;
-                // The flooding half is a half-disc wedge that fills toward the surge; the dry seam is a pale lane across it.
+                // A metade que inunda é uma cunha de meio disco que se enche rumo à onda; a fenda seca é uma faixa clara atravessando-a.
                 if(t%6==0&&t<=84&&next>t){BossEffects.lane(w,center.add(seam.multiply(-18)),center.add(seam.multiply(18)),.5,BossEffects.FROST,next-t);BossEffects.wedge(w,center.add(n.multiply(side*.5)),center.add(n.multiply(side*19)),19,Math.PI/2,BossEffects.TIDE,next-t);}
                 int pulse=BossEncounterRules.tideSide(t);
                 if(pulse!=0){
@@ -728,7 +728,7 @@ public final class RealmBossEntity extends HostileEntity {
                 }
             }
             case BossEncounterRules.ROOT->{
-                // Raízes Famintas: each player's position is committed, warned for 26 ticks, then roots erupt there.
+                // Raízes Famintas: a posição de cada jogador é comprometida, avisada por 26 ticks, e então raízes irrompem ali.
                 if(BossEncounterRules.rootMark(t))for(var p:w.getPlayers(this::eligible))if(p.squaredDistanceTo(center)<19*19){rootMarks.add(new RootMark(p.getPos(),t+BossEncounterRules.ROOT_DELAY));BossEffects.pillar(w,p.getPos(),BossEncounterRules.ROOT_RADIUS,4.5,BossEffects.SAP,BossEncounterRules.ROOT_DELAY);}
                 for(var m:rootMarks){
                     if(t<m.erupt()&&(m.erupt()-t)%5==0)w.spawnParticles(new net.minecraft.particle.BlockStateParticleEffect(ParticleTypes.BLOCK,net.minecraft.block.Blocks.ROOTED_DIRT.getDefaultState()),m.at().x,m.at().y+.1,m.at().z,6,.8,.05,.8,0);
@@ -740,7 +740,7 @@ public final class RealmBossEntity extends HostileEntity {
                 }
             }
             default->{
-                // Poço do Vazio: four pulls toward the core; anyone caught inside it is struck. Run outward between pulls.
+                // Poço do Vazio: quatro puxões rumo ao núcleo; quem estiver dentro dele é atingido. Corra para fora entre os puxões.
                 double core=BossEncounterRules.voidCore(arenaPhase);
                 if(t%6==0&&t<=84){int strike=t<=48?48:84;if(strike>t)BossEffects.sigil(w,getPos(),core,BossEffects.VOID,strike-t);}
                 if(BossEncounterRules.voidStrike(t))BossEffects.nova(w,getPos(),core,BossEffects.VOID);
@@ -762,7 +762,7 @@ public final class RealmBossEntity extends HostileEntity {
         boolean took=p.damage(magic?getDamageSources().indirectMagic(this,this):getDamageSources().mobAttack(this),damage);
         if(com.aetheria.util.DevelopmentChecks.enabled("aetheria.bossBattleQa")&&before>p.getHealth()+p.getAbsorptionAmount())com.aetheria.Aetheria.LOGGER.info("[BossLoop] hit boss={} attack={} hp={} loss={}",net.minecraft.registry.Registries.ENTITY_TYPE.getId(getType()).getPath(),damagePattern!=0?damagePattern:arenaTicks>0?(finalBoss()?9:7):attack(),p.getHealth(),before-p.getHealth()-p.getAbsorptionAmount());
         if(took&&(fire()||finalBoss()&&!seal(2))&&magic)p.setOnFireFor(2);
-        // Element riders are short and never stack beyond level I: water drags, roots bind, the void dims the eyes.
+        // Efeitos extras de elemento são curtos e nunca passam do nível I: a água arrasta, as raízes prendem, o vazio escurece a vista.
         if(took&&magic&&element()>=2)p.addStatusEffect(new net.minecraft.entity.effect.StatusEffectInstance(element()==4?net.minecraft.entity.effect.StatusEffects.DARKNESS:net.minecraft.entity.effect.StatusEffects.SLOWNESS,element()==4?60:40,0));
     }
     private void syncMusic(ServerWorld w){
@@ -792,5 +792,5 @@ public final class RealmBossEntity extends HostileEntity {
     @Override public void writeCustomDataToNbt(NbtCompound n){super.writeCustomDataToNbt(n);if(home!=null)n.putLong("RealmHome",home.asLong());n.putInt("RealmPhase",phase);n.putInt("RealmCasts",casts);n.putString("RealmMusic",musicEvent);if(descent>0){n.putInt("RealmDescent",descent);n.putDouble("RealmLandX",landing.x);n.putDouble("RealmLandY",landing.y);n.putDouble("RealmLandZ",landing.z);if(perch!=null){n.putDouble("RealmPerchX",perch.x);n.putDouble("RealmPerchY",perch.y);n.putDouble("RealmPerchZ",perch.z);}}}
     @Override public void readCustomDataFromNbt(NbtCompound n){super.readCustomDataFromNbt(n);home=n.contains("RealmHome")?BlockPos.fromLong(n.getLong("RealmHome")):null;phase=Math.max(1,n.getInt("RealmPhase"));casts=n.getInt("RealmCasts");String event=n.getString("RealmMusic");musicEvent=!event.isEmpty()&&net.minecraft.util.Identifier.tryParse(event)!=null?event:defaultMusic();resetEncounter();
         descent=n.getInt("RealmDescent");if(descent>0){landing=new Vec3d(n.getDouble("RealmLandX"),n.getDouble("RealmLandY"),n.getDouble("RealmLandZ"));dataTracker.set(ATTACK,10);if(n.contains("RealmPerchY")){perch=new Vec3d(n.getDouble("RealmPerchX"),n.getDouble("RealmPerchY"),n.getDouble("RealmPerchZ"));dataTracker.set(PILLAR,true);}}
-        else if(finalBoss())setNoGravity(false);} // a save taken mid-flight must not leave him floating on the ground state
+        else if(finalBoss())setNoGravity(false);} // um save feito no meio do voo não pode deixá-lo flutuando no estado de chão
 }

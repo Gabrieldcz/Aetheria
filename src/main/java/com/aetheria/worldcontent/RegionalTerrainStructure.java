@@ -30,7 +30,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
-/** Reserve dry cave volumes or supported island sites, rather than trusting a surface heightmap. */
+/** Reserva volumes de caverna secos ou locais de ilha com apoio, em vez de confiar num heightmap de superfície. */
 public final class RegionalTerrainStructure extends Structure {
     public enum Terrain implements net.minecraft.util.StringIdentifiable {
         NETHER, CAVES, END;
@@ -44,7 +44,7 @@ public final class RegionalTerrainStructure extends Structure {
             Codec.BOOL.optionalFieldOf("buried_vault", false).forGetter(s -> s.vault),
             net.minecraft.util.StringIdentifiable.createCodec(Terrain::values).optionalFieldOf("terrain",Terrain.NETHER).forGetter(s -> s.terrain)
     ).apply(i, RegionalTerrainStructure::new));
-    // Keep the original codec identifier readable for the disposable 0.12 development worlds.
+    // Mantém legível o identificador original do codec para os mundos descartáveis de desenvolvimento da 0.12.
     public static final StructureType<RegionalTerrainStructure> LEGACY_NETHER_TYPE = () -> CODEC;
     public static final StructureType<RegionalTerrainStructure> TYPE = () -> CODEC;
     private final RegistryEntry<StructurePool> pool;
@@ -112,7 +112,7 @@ public final class RegionalTerrainStructure extends Structure {
         var habitat = context.biomeSource().getBiome(context.chunkPos().getStartX() >> 2,12,
                 context.chunkPos().getStartZ() >> 2,context.noiseConfig().getMultiNoiseSampler());
         if (terrain != Terrain.CAVES && !getValidBiomes().contains(habitat)) return Optional.empty();
-        // A fixed provisional height prevents WORLD_SURFACE_WG from choosing Y=127.
+        // Uma altura provisória fixa impede que o WORLD_SURFACE_WG escolha Y=127.
         var delegate = new JigsawStructure(config, pool, 1,
                 ConstantHeightProvider.create(YOffset.fixed(48)), false);
         var located = delegate.getStructurePosition(context);
@@ -126,7 +126,7 @@ public final class RegionalTerrainStructure extends Structure {
         var entrance = transformed(piece, entranceX, vault ? 9 : 1, vault ? 12 : entranceZ-1);
         var exit = vault ? transformed(piece,entranceX,9,13) : transformed(piece,entranceX,1,-1);
         if(terrain==Terrain.CAVES) {
-            // Biome noise is far cheaper than constructing a full vertical density
+            // O ruído de bioma é muito mais barato do que montar uma densidade vertical completa
             // column. Do not request columns where no underground habitat exists.
             boolean caveHabitat=false;
             for(int y=Math.max(-52,context.world().getBottomY()+4);y<=48;y+=4) {
@@ -140,16 +140,16 @@ public final class RegionalTerrainStructure extends Structure {
         java.util.function.BiFunction<Integer,Integer,VerticalBlockSample> sampleAt=(x,z) ->
                 samples.computeIfAbsent(BlockPos.asLong(x,0,z),key -> column(context,x,z));
         var center = sampleAt.apply(bounds.getCenter().getX(),bounds.getCenter().getZ());
-        // Check the biome at the actual cavern height, not the roof or a fixed noise Y.
+        // Verifica o bioma na altura real da caverna, não no teto nem num Y de ruído fixo.
         int clearance = vault ? Math.max(3,height-8) : height;
         int minFloor=terrain==Terrain.CAVES ? Math.max(-52,context.world().getBottomY()+4) : CavernSiteRules.MIN_FLOOR;
         int maxTop=terrain==Terrain.CAVES ? 48 : CavernSiteRules.MAX_TOP;
         for (int ground = maxTop - clearance; ground >= minFloor; ground--) {
             int floor = vault ? ground - 8 : ground;
             if (floor < Math.max(minFloor,context.world().getBottomY() + 4) || floor + height > maxTop) continue;
-            // Reject implausible columns and wrong-height biomes before requesting
-            // the ten additional noise columns of the full footprint. In caves,
-            // native locate otherwise spends most of its time on impossible sites.
+            // Rejeita colunas implausíveis e biomas na altura errada antes de pedir
+            // as dez colunas de ruído adicionais da área completa. Em cavernas,
+            // o locate nativo, de outro modo, gasta a maior parte do tempo em locais impossíveis.
             if (!CavernSiteRules.supportedDrySpace(ground,terrain==Terrain.CAVES?3:clearance,minFloor,maxTop,
                     y -> solid(center,y),y -> center.getState(y).isAir()))continue;
             var biome = context.biomeSource().getBiome(entrance.getX() >> 2,(ground+1) >> 2,
@@ -207,7 +207,7 @@ public final class RegionalTerrainStructure extends Structure {
         boolean lookout=pool.getKey().map(key->key.getValue().getPath().endsWith("_lookout")).orElse(false);
         if(terrain==Terrain.NETHER&&lookout)for(var piece:pieces.pieces())
             if(piece instanceof PoolStructurePiece tower)clearNetherLookoutStairClearance(world,tower,chunkBox,2);
-        // Finish short foundations where the cavern floor varies by up to three blocks.
+        // Completa fundações baixas onde o chão da caverna varia em até três blocos.
         for (var piece : pieces.pieces()) {
             var box = piece.getBoundingBox();
             for (int x = Math.max(box.getMinX(),chunkBox.getMinX()); x <= Math.min(box.getMaxX(),chunkBox.getMaxX()); x++)

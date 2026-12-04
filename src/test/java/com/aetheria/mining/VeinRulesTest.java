@@ -8,7 +8,7 @@ import java.util.*;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-/** Vein geometry on a fake grid of kinds. The broken block is already gone, as in game. */
+/** Geometria do veio numa grade falsa de tipos. O bloco quebrado já sumiu, como no jogo. */
 class VeinRulesTest {
     private static final String IRON="minecraft:iron_ore",COAL="minecraft:coal_ore";
     private static final class Fake implements VeinRules.Grid {
@@ -69,7 +69,7 @@ class VeinRulesTest {
         assertEquals(0,VeinRules.affordable(30,true,248,250));
         assertEquals(0,VeinRules.affordable(30,true,249,250));
         assertEquals(30,VeinRules.affordable(30,false,0,0));
-        // After the vein and the broken block's own wear the tool sits at max-1, never broken.
+        // Depois do veio e do desgaste do próprio bloco quebrado, a ferramenta fica em max-1, nunca quebrada.
         int damage=245,extra=VeinRules.affordable(30,true,damage,250);assertEquals(249,damage+extra+1);
     }
 }

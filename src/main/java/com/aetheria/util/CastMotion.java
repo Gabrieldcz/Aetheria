@@ -1,9 +1,9 @@
 package com.aetheria.util;
 
-/** Model-independent cast choreography. The release lands on the server's execution tick. */
+/** Coreografia de uso independente do modelo. A liberação cai no tick de execução do servidor. */
 public final class CastMotion {
     public enum Style { SLASH, HEAVY, BOW, BOLT, RITUAL, GUARD, RESTORE, SUMMON, MOBILITY, MARTIAL }
-    /** Finer body language than a Style: same sound and server family, a different silhouette. */
+    /** Linguagem corporal mais fina que um Style: mesmo som e mesma família no servidor, uma silhueta diferente. */
     public enum Gesture { NONE, THROW, CONDUCT, CHANNEL, SHOUT, LEAP, SPIN, THRUST, REWIND, HURL, RAISE, FLOW, CUT, STOMP }
     public record Rotation(float pitch, float yaw, float roll) {
         private Rotation mix(Rotation to, float amount) {
@@ -11,8 +11,8 @@ public final class CastMotion {
         }
     }
     /**
-     * Arms are main/support, independent of the player's handedness. Torso rotations are additive. Legs: pitch is the
-     * right leg, yaw the left leg (both additive pitch), roll spreads them apart.
+     * Os braços são principal/apoio, independentemente da mão dominante do jogador. As rotações do tronco são aditivas. Pernas: pitch é a
+     * perna direita, yaw a perna esquerda (ambas como pitch aditivo), roll as afasta.
      */
     public record Pose(Rotation main, Rotation support, Rotation torso, Rotation legs, float weight) {
         public Pose(Rotation main,Rotation support,Rotation torso,float weight){this(main,support,torso,new Rotation(0,0,0),weight);}
@@ -57,8 +57,8 @@ public final class CastMotion {
             case "whirl","stormeye","voidrend" -> Gesture.SPIN;
             case "impale" -> Gesture.THRUST;
             case "rewind","recast","paradox","haste","voidstep","gravitywell","vacuum" -> Gesture.REWIND;
-            // The benders' own body language: tearing a rock loose and hurling it, lifting the ground with both palms,
-            // a flowing two-handed push, an open-handed cut through the air, both fists driven into the earth.
+            // A linguagem corporal própria dos dobradores: arrancar uma rocha e arremessá-la, erguer o chão com as duas palmas,
+            // um empurrão fluido com as duas mãos, um corte de mão aberta no ar, os dois punhos cravados na terra.
             case "rockthrow" -> Gesture.HURL;
             case "earthwall","pillar","rockprison","geyser","magmaeruption","glacialprison","frostspikes","frozentomb" -> Gesture.RAISE;
             case "flametorrent","tidalwave","waterwhip","maelstrom" -> Gesture.FLOW;
@@ -68,7 +68,7 @@ public final class CastMotion {
         };
     }
     private static final Key SLASH_READY=key(-1.8F,-.65F,.35F,-.65F,.25F,-.2F,0,-.22F,0).legs(.2F,-.2F,0),SLASH_RELEASE=key(-.65F,.65F,-.18F,-.85F,.1F,-.18F,.08F,.28F,0).legs(-.3F,.2F,0);
-    /** Ready and release keys of an effect. */
+    /** Chaves de preparação e de liberação de um efeito. */
     private static Key[] keys(String effect){
         Key ready,release;
         switch(gesture(effect)){
@@ -108,7 +108,7 @@ public final class CastMotion {
         var k=keys(effect);Key ready=k[0],release=k[1];
         float weight=smooth(Math.min(1,elapsed/Math.max(1,windup*.6F)));
         Key pose=ready.mix(release,smooth((elapsed-windup*.6F)/(windup*.4F)));
-        // Long charges tremble while the energy builds, fading to nothing exactly on the release tick.
+        // Cargas longas tremem enquanto a energia se acumula, sumindo por completo exatamente no tick da liberação.
         if(windup>=8&&elapsed<windup){float shake=MathTremble.of(elapsed)*.06F*(1-elapsed/windup);pose=new Key(r(pose.main.pitch+shake,pose.main.yaw,pose.main.roll),r(pose.support.pitch-shake,pose.support.yaw,pose.support.roll),pose.torso,pose.legs);}
         float lastHit=windup;Key previous=release;int index=0;
         boolean repeats=gesture(effect)!=Gesture.NONE;
@@ -125,11 +125,11 @@ public final class CastMotion {
         if(elapsed>lastHit){pose=previous;weight*=1-smooth((elapsed-lastHit)/AbilityMath.recoveryTicks());}
         return new Pose(pose.main,pose.support,pose.torso,pose.legs,weight);
     }
-    /** Deterministic, smooth jitter (two incommensurate sines). */
+    /** Tremor determinístico e suave (dois senos incomensuráveis). */
     private static final class MathTremble{static float of(float t){return (float)(Math.sin(t*2.3)*.6+Math.sin(t*3.7+1)*.4);}}
     private static Rotation mirror(Rotation rotation) { return r(rotation.pitch,-rotation.yaw,-rotation.roll); }
     private static Key swap(Key key) { return new Key(mirror(key.support),mirror(key.main),mirror(key.torso),r(key.legs.yaw,key.legs.pitch,key.legs.roll)); }
-    /** Small hand/item offsets only: never transforms the camera, crosshair or HUD. */
+    /** Apenas pequenos deslocamentos de mão/item: nunca transforma a câmera, a mira ou o HUD. */
     public static View view(String effect,float elapsed,boolean main) {
         var pose=sample(effect,elapsed);var arm=main?pose.main:pose.support;float w=pose.weight;
         float x=arm.yaw*.065F*w,y=-arm.pitch*.04F*w,z=-.1F*w;

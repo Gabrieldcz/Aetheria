@@ -6,7 +6,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 
-/** Survival journey, exploration, hunts and the ocean expedition. Stable save ids. */
+/** Jornada de sobrevivência, exploração, caçadas e a expedição oceânica. Ids de save estáveis. */
 public final class Quests {
     private static final List<QuestDefinition> ALL = List.of(
             new QuestDefinition("despertar", "core", 0, List.of(), List.of(QuestObjective.collectItem("minecraft:crafting_table", 1)), 60, "minecraft:cooked_beef", 8),
@@ -36,7 +36,7 @@ public final class Quests {
             new QuestDefinition("senhor_mares", "ocean", 4, List.of("santuario_abissal"), List.of(QuestObjective.clearTrial("abyssal_leviathan")), 650, "aetheria:tide_spear", 1)
     );
     private static final Map<String, QuestDefinition> BY_ID = new LinkedHashMap<>();
-    /** References to planned campaign milestones only; no chapter definition or progression is created here. */
+    /** Apenas referências a marcos planejados da campanha; nenhuma definição de capítulo ou progressão é criada aqui. */
     public static final java.util.Set<String> CAMPAIGN_GATES=java.util.Set.of("hist_01_despertar","hist_02_mapa_partido","hist_03_selo_memoria","hist_04_selo_cinza","hist_05_selo_mare","hist_06_selo_raiz","hist_07_selo_vazio","hist_08_herobrine");
     private static volatile Map<String, QuestDefinition> data = Map.of();
 

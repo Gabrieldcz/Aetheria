@@ -16,7 +16,7 @@ import net.minecraft.structure.StructurePieceType;
 import net.minecraft.world.gen.GenerationStep;
 import java.util.*;
 
-/** Living seas: wrecks, seabed detail, sea creatures and the director that keeps them within a budget. */
+/** Mares vivos: naufrágios, detalhes do fundo do mar, criaturas marinhas e o diretor que as mantém dentro de um orçamento. */
 public final class OceanLife {
     public static final Block GLOW_ALGAE=block("glow_algae",new SeaPlantBlock(AbstractBlock.Settings.copy(Blocks.SEAGRASS).luminance(s->10).sounds(BlockSoundGroup.WET_GRASS)));
     public static final Block SEA_ANEMONE=block("sea_anemone",new SeaPlantBlock(AbstractBlock.Settings.copy(Blocks.SEAGRASS).luminance(s->5).sounds(BlockSoundGroup.CORAL)));
@@ -45,13 +45,13 @@ public final class OceanLife {
             var egg=Registry.register(Registries.ITEM,OceanContent.id(k.id+"_spawn_egg"),new SpawnEggItem(e.getValue(),k.egg,k.eggSpots,new Item.Settings()));
             ItemGroupEvents.modifyEntriesEvent(ItemGroups.SPAWN_EGGS).register(entries->entries.add(egg));
         }
-        // Vegetal step, alongside vanilla kelp and seagrass: detail grows on the seabed those features left.
+        // Etapa vegetal, junto com o kelp e as ervas marinhas vanilla: o detalhe cresce no fundo do mar que essas features deixaram.
         BiomeModifications.addFeature(BiomeSelectors.tag(OCEANS),GenerationStep.Feature.VEGETAL_DECORATION,RegistryKey.of(RegistryKeys.PLACED_FEATURE,OceanContent.id("seafloor_detail")));
         BiomeModifications.addFeature(BiomeSelectors.tag(OCEANS),GenerationStep.Feature.TOP_LAYER_MODIFICATION,RegistryKey.of(RegistryKeys.PLACED_FEATURE,OceanContent.id("sea_flotsam")));
         ItemGroupEvents.modifyEntriesEvent(RegistryKey.of(RegistryKeys.ITEM_GROUP,OceanContent.id("general"))).register(e->{e.add(GLOW_ALGAE);e.add(SEA_ANEMONE);e.add(GIANT_CLAM);e.add(PEARL);});
         SeaLifeDirector.init();
-        // Atlantis picks its site at runtime; wrecks keep ~200 blocks clear of it once it is known. Looked up
-        // reflectively so the two packages stay independent.
+        // Atlântida escolhe o local em tempo de execução; os naufrágios ficam a ~200 blocos dela quando ela é conhecida. Buscado
+        // por reflexão para que os dois pacotes continuem independentes.
         net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents.END_SERVER_TICK.register(s->{if(s.getTicks()%200==3&&ShipwreckStructure.reserved==null)ShipwreckStructure.reserved=atlantis(s);});
         net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents.SERVER_STOPPED.register(s->ShipwreckStructure.reserved=null);
     }

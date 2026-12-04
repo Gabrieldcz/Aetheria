@@ -8,7 +8,7 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.screen.ScreenHandler;
 import net.minecraft.screen.slot.Slot;
 
-/** Ten ring slots in two rows under the mask and backpack slots, and the player's own inventory below. */
+/** Dez espaços de anel em duas fileiras abaixo dos espaços de máscara e mochila, e o inventário do jogador embaixo. */
 public final class AccessoryScreenHandler extends ScreenHandler {
     public static final int RING_X=62,RING_Y=50,MASK_X=62,MASK_Y=20,BACK_X=136,BACK_Y=20,INV_Y=108;
     private final Inventory accessories;
@@ -22,7 +22,7 @@ public final class AccessoryScreenHandler extends ScreenHandler {
         for(int r=0;r<3;r++)for(int c=0;c<9;c++)addSlot(new Slot(player,9+r*9+c,8+c*18,INV_Y+r*18));
         for(int c=0;c<9;c++)addSlot(new Slot(player,c,8+c*18,INV_Y+58));
     }
-    /** Holds one ring (or the mask, or the backpack) and nothing else. */
+    /** Guarda um anel (ou a máscara, ou a mochila) e nada mais. */
     static final class Holder extends Slot {
         final boolean mask;
         Holder(Inventory inv,int index,int x,int y,boolean mask){super(inv,index,x,y);this.mask=mask;}

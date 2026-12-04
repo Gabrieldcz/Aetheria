@@ -17,7 +17,7 @@ import org.joml.Vector3f;
 import org.joml.Quaternionf;
 import java.util.*;
 
-/** Finite client-local displays with original translucent planar spell meshes. */
+/** Exibições finitas locais do cliente com malhas de feitiço planas, translúcidas e originais. */
 public final class CombatEffects {
     private static final int LIMIT=192;
     private static final List<Effect> ACTIVE=new ArrayList<>();
@@ -25,7 +25,7 @@ public final class CombatEffects {
     private static int nextId=-1000000,shake;
     private static long received,created,removed;
     private record Effect(CombatEffectPayload p,long start,List<ItemDisplayEntity> models){}
-    /** Display meshes plus frame-rendered spells (SpellFx), so the QA counters see every live effect. */
+    /** Malhas de exibição mais feitiços renderizados por frame (SpellFx), para que os contadores de QA vejam todo efeito ativo. */
     public static int activeDisplays(){return ACTIVE.stream().mapToInt(e->e.models.size()).sum()+SpellFx.active();}
     private static int displayCount(){return ACTIVE.stream().mapToInt(e->e.models.size()).sum();}
     public static long received(){return received;}
@@ -58,7 +58,7 @@ public final class CombatEffects {
             var d=new ItemDisplayEntity(EntityType.ITEM_DISPLAY,c.world);d.setId(nextId--);
             d.setItemStack(spellStack(mesh(p,i,count),p.color(),0));
             d.setBrightness(new Brightness(15,15));d.setDisplayWidth(64);d.setDisplayHeight(32);d.setShadowRadius(0);d.setInvulnerable(true);d.noClip=true;
-            // Updated once a tick, drawn every frame: the client lerps both the shape and the position across the tick.
+            // Atualizado uma vez por tick, desenhado a cada frame: o cliente interpola a forma e a posição ao longo do tick.
             d.setInterpolationDuration(1);d.setTeleportDuration(1);
             if(p.shape()==3||p.shape()==4||p.shape()==5||p.shape()==11||p.shape()==1&&i==count-1)d.setBillboardMode(DisplayEntity.BillboardMode.CENTER);
             d.setTransformation(new AffineTransformation(new Vector3f(),new Quaternionf(),new Vector3f(),new Quaternionf()));d.setPosition(p.from());c.world.addEntity(d);models.add(d);created++;
@@ -67,11 +67,11 @@ public final class CombatEffects {
         if(p.shape()==2&&c.player!=null&&c.player.squaredDistanceTo(p.from())<144&&shakes()){shake=6;shakeScale=1;}
     }
     private static void dispose(Effect e){for(var d:e.models){d.discard();removed++;}}
-    /** A longer camera shake, for a boss landing; respects reduced motion like every other shake. */
+    /** Um tremor de câmera mais longo, para um chefe aterrissando; respeita o movimento reduzido como qualquer outro tremor. */
     public static void quake(int ticks){quake(ticks,1);}
-    /** A sustained tremor is a stream of short quakes; strength scales the swing. */
+    /** Um tremor contínuo é uma sequência de abalos curtos; a força escala a oscilação. */
     public static void quake(int ticks,float strength){if(shakes()){shake=Math.max(shake,ticks);shakeScale=strength;}}
-    /** Camera shake is its own option, and reduced motion silences it too. */
+    /** O tremor de câmera tem opção própria, e o movimento reduzido também o silencia. */
     private static boolean shakes(){var prefs=ClientPreferences.get();return prefs.cameraShake&&!prefs.reducedMotion;}
     private static float shakeScale=1;
     public static void reset(){ACTIVE.forEach(CombatEffects::dispose);ACTIVE.clear();world=null;shake=0;}
@@ -79,8 +79,8 @@ public final class CombatEffects {
         if(c.world==null||c.world!=world||c.player==null||!c.player.isAlive()){reset();return;}
         if(c.isPaused())return;
         if(shake>0)shake--;
-        // Mutate the client entity collection only in tick, never in a renderer.
-        // Boss bolts only exist during an encounter, so the wide scan waits for one.
+        // Só altera a coleção de entidades do cliente no tick, nunca num renderer.
+        // Projéteis de chefe só existem durante um encontro, então a varredura ampla espera por um.
         if(BossMusic.engaged())for(var orb:c.world.getEntitiesByClass(com.aetheria.entity.EchoBoltEntity.class,c.player.getBoundingBox().expand(64),e->e.isAlive()&&e.getOwner() instanceof com.aetheria.expansion.RealmBossEntity)){
             var r=c.world.random;
             c.world.addParticle(SpellFx.SPARK[orb.palette()],orb.getX()+(r.nextDouble()-.5)*.25,orb.getY()+(r.nextDouble()-.5)*.25,orb.getZ()+(r.nextDouble()-.5)*.25,0,.01,0);

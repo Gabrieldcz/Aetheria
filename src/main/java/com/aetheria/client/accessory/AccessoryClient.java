@@ -33,9 +33,9 @@ import java.util.HashMap;
 import java.util.Map;
 
 /**
- * Client side of rings and masks: holding the accessory key (Left Alt by default) while pressing the inventory key
- * opens the accessory screen; the inventory key alone still opens the normal inventory. A jewel button on the
- * inventory does the same. Masks others wear arrive by MaskPayload and are drawn over their faces.
+ * Lado cliente dos anéis e máscaras: segurar a tecla de acessórios (Alt esquerdo por padrão) enquanto aperta a tecla do inventário
+ * abre a tela de acessórios; a tecla do inventário sozinha continua abrindo o inventário normal. Um botão de joia no
+ * inventário faz o mesmo. As máscaras usadas pelos outros chegam por MaskPayload e são desenhadas sobre o rosto deles.
  */
 @Environment(EnvType.CLIENT)
 public final class AccessoryClient {
@@ -48,7 +48,7 @@ public final class AccessoryClient {
     public static void init(){
         HandledScreens.register(Accessories.SCREEN,AccessoryScreen::new);
         modifier=KeyBindingHelper.registerKeyBinding(new KeyBinding("key.aetheria.accessories",InputUtil.Type.KEYSYM,org.lwjgl.glfw.GLFW.GLFW_KEY_LEFT_ALT,"category.aetheria"));
-        // Runs before the game reads the inventory key this tick: with the modifier held, the press is ours.
+        // Roda antes de o jogo ler a tecla do inventário neste tick: com o modificador pressionado, o aperto é nosso.
         ClientTickEvents.START_CLIENT_TICK.register(c->{
             if(c.player==null||c.currentScreen!=null||!modifier.isPressed())return;
             boolean pressed=false;while(c.options.inventoryKey.wasPressed())pressed=true;
@@ -68,13 +68,13 @@ public final class AccessoryClient {
         });
     }
 
-    /** A small jewel button beside the crafting grid that opens the rings and mask. */
+    /** Um pequeno botão de joia ao lado da grade de crafting que abre os anéis e a máscara. */
     private static final class RingButton extends ClickableWidget {
         private final InventoryScreen screen;
         RingButton(InventoryScreen screen){super(0,0,18,18,Text.translatable("screen.aetheria.accessories"));this.screen=screen;
             setTooltip(net.minecraft.client.gui.tooltip.Tooltip.of(Text.translatable("screen.aetheria.accessories.button",modifier.getBoundKeyLocalizedText(),MinecraftClient.getInstance().options.inventoryKey.getBoundKeyLocalizedText())));}
         @Override protected void renderWidget(DrawContext c,int mx,int my,float delta){
-            // Follows the panel when the recipe book pushes it aside.
+            // Acompanha o painel quando o livro de receitas o empurra para o lado.
             var at=(HandledScreenAccessor)screen;setX(at.aetheria$x()+151);setY(at.aetheria$y()+61);
             int x=getX(),y=getY();boolean hover=isHovered();
             c.fill(x,y,x+18,y+18,0xFF8A6418);c.fill(x+1,y+1,x+18,y+18,0xFFD8A93A);c.fill(x+1,y+1,x+17,y+17,hover?0xFF5A2440:0xFF3A1428);

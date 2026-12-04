@@ -7,7 +7,7 @@ import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.rendering.v1.*;
 import net.minecraft.client.render.RenderLayer;
 
-/** Client wiring for the living-sea pass: creature renderers, plant render layers and the ambient shoals and gulls. */
+/** Ligações do cliente para a parte do mar vivo: renderers das criaturas, camadas de renderização das plantas e os cardumes e gaivotas do ambiente. */
 @Environment(EnvType.CLIENT)
 public final class SeaLifeClient {
     public static void init(){

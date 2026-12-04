@@ -13,10 +13,10 @@ import net.minecraft.world.gen.feature.*;
 import net.minecraft.world.gen.feature.util.FeatureContext;
 
 /**
- * Forests with every size of tree: bushes, saplings-grown-small, medium crowns, great trees with a 2x2 trunk and
- * root flares, and rare giants with a 3x3 trunk, buttress roots, two canopy tiers and a hollow at the base where
- * someone hid a chest. The wood follows the biome (oak, birch, spruce, dark oak, jungle, cherry, mangrove, acacia).
- * Every tree checks its envelope before the first write and never replaces anything but air, plants and leaves.
+ * Florestas com árvores de todos os tamanhos: arbustos, mudas crescidas pequenas, copas médias, grandes árvores com tronco 2x2 e
+ * raízes alargadas, e raras gigantes com tronco 3x3, raízes de contraforte, dois andares de copa e um oco na base onde
+ * alguém escondeu um baú. A madeira segue o bioma (carvalho, bétula, pinheiro, carvalho-escuro, selva, cerejeira, mangue, acácia).
+ * Toda árvore confere seu volume antes da primeira escrita e nunca substitui nada além de ar, plantas e folhas.
  */
 public final class WildwoodTreeFeature extends Feature<DefaultFeatureConfig> {
     public static final RegistryKey<net.minecraft.loot.LootTable> CACHE=RegistryKey.of(RegistryKeys.LOOT_TABLE,Identifier.of("aetheria","chests/hidden_cache"));
@@ -39,7 +39,7 @@ public final class WildwoodTreeFeature extends Feature<DefaultFeatureConfig> {
         if(!w.getBlockState(o.down()).isIn(BlockTags.DIRT)||!w.getFluidState(o).isEmpty())return false;
         var wood=wood(w.getBiome(o).getKey().map(k->k.getValue().getPath()).orElse("forest"));
         int roll=r.nextInt(100);
-        // Mostly small and medium trees, some great ones, and a rare giant per few chunks.
+        // Na maioria árvores pequenas e médias, algumas grandes e uma gigante rara a cada tantos chunks.
         if(roll<30)return bush(w,o,r,wood);
         if(roll<62)return small(w,o,r,wood);
         if(roll<88)return medium(w,o,r,wood);
@@ -47,7 +47,7 @@ public final class WildwoodTreeFeature extends Feature<DefaultFeatureConfig> {
         return great(w,o,r,wood,3,26+r.nextInt(12),true);
     }
 
-    /** Grows one tree of the given size class (bush, small, medium, great, giant), for commands and QA. */
+    /** Faz crescer uma árvore da classe de tamanho dada (bush, small, medium, great, giant), para comandos e QA. */
     public static boolean grow(StructureWorldAccess w,BlockPos o,Random r,String size){
         var wood=wood(w.getBiome(o).getKey().map(k->k.getValue().getPath()).orElse("forest"));
         return switch(size){case "bush"->bush(w,o,r,wood);case "small"->small(w,o,r,wood);case "medium"->medium(w,o,r,wood);case "great"->great(w,o,r,wood,2,20,false);default->great(w,o,r,wood,3,32,true);};
@@ -55,8 +55,8 @@ public final class WildwoodTreeFeature extends Feature<DefaultFeatureConfig> {
 
     private static boolean free(StructureWorldAccess w,BlockPos p){var s=w.getBlockState(p);return s.isAir()||s.isReplaceable()||s.isIn(BlockTags.LEAVES)||s.isIn(BlockTags.FLOWERS);}
     private static boolean clear(StructureWorldAccess w,BlockPos o,int radius,int height,int trunk){
-        // Same cells as before, cheapest rejections first: the trunk column, then the crown from the top down,
-        // where a neighbouring canopy is most likely to be in the way.
+        // As mesmas células de antes, rejeições mais baratas primeiro: a coluna do tronco, depois a copa de cima para baixo,
+        // onde uma copa vizinha tem mais chance de estar no caminho.
         var p=new BlockPos.Mutable();
         for(int y=0;y<=height;y++)for(int x=0;x<trunk;x++)for(int z=0;z<trunk;z++)if(!free(w,p.set(o,x,y,z)))return false;
         for(int y=height;y>=height*2/3;y--)for(int x=-radius;x<=radius;x++)for(int z=-radius;z<=radius;z++){
@@ -69,7 +69,7 @@ public final class WildwoodTreeFeature extends Feature<DefaultFeatureConfig> {
     private static void leaf(StructureWorldAccess w,BlockPos p,Block leaves){
         var s=w.getBlockState(p);if(s.isAir()||s.isReplaceable()&&!s.isIn(BlockTags.LEAVES))w.setBlockState(p,leaves.getDefaultState().with(LeavesBlock.DISTANCE,1).with(LeavesBlock.PERSISTENT,true),2);
     }
-    /** A blob of leaves, flattened by `flat`, with ragged edges. */
+    /** Uma bolha de folhas, achatada por `flat`, com bordas irregulares. */
     private static void crown(StructureWorldAccess w,BlockPos c,Random r,Block leaves,double radius,double flat){
         int R=(int)Math.ceil(radius);
         for(int x=-R;x<=R;x++)for(int y=-R;y<=R;y++)for(int z=-R;z<=R;z++){
@@ -108,13 +108,13 @@ public final class WildwoodTreeFeature extends Feature<DefaultFeatureConfig> {
         return true;
     }
 
-    /** trunk 2 (great tree) or 3 (giant): root flares, long limbs, layered crowns; giants hide a chest in a hollow. */
+    /** tronco 2 (grande árvore) ou 3 (gigante): raízes alargadas, galhos longos, copas em camadas; as gigantes escondem um baú num oco. */
     private static boolean great(StructureWorldAccess w,BlockPos o,Random r,Wood t,int trunk,int h,boolean giant){
         int spread=giant?10:7;
         for(int x=0;x<trunk;x++)for(int z=0;z<trunk;z++)if(!w.getBlockState(o.add(x,-1,z)).isSolidBlock(w,o.add(x,-1,z)))return false;
         if(!clear(w,o,spread,h+4,trunk))return false;
         for(int y=0;y<h;y++)for(int x=0;x<trunk;x++)for(int z=0;z<trunk;z++)log(w,o.add(x,y,z),t.log(),Direction.Axis.Y);
-        // Roots: wood blocks flaring out and down into the soil on every side.
+        // Raízes: blocos de madeira se abrindo para fora e para baixo no solo, de todos os lados.
         double cx=o.getX()+(trunk-1)/2.0,cz=o.getZ()+(trunk-1)/2.0;
         int roots=giant?7:5;
         for(int i=0;i<roots;i++){
@@ -126,7 +126,7 @@ public final class WildwoodTreeFeature extends Feature<DefaultFeatureConfig> {
                 if(free(w,p)||below.isIn(BlockTags.DIRT))w.setBlockState(p,t.wood().getDefaultState(),2);
             }
         }
-        // Limbs in two tiers, each ending in a crown.
+        // Galhos em dois andares, cada um terminando numa copa.
         int tiers=giant?3:2;
         for(int tier=0;tier<tiers;tier++){
             int limbs=giant?6-tier:5-tier,base=(int)(h*(.42+.2*tier));
@@ -146,7 +146,7 @@ public final class WildwoodTreeFeature extends Feature<DefaultFeatureConfig> {
         return true;
     }
 
-    /** A dark hollow carved into the giant's base, facing a random side, with an old chest inside. */
+    /** Um oco escuro escavado na base da gigante, virado para um lado aleatório, com um baú antigo dentro. */
     private static void hollow(StructureWorldAccess w,BlockPos o,Random r,int trunk){
         var face=Direction.Type.HORIZONTAL.random(r);
         BlockPos inner=o.add(1,0,1);

@@ -38,9 +38,9 @@ import net.minecraft.world.PersistentState;
 import java.util.*;
 
 /**
- * Clans 2.0: cooperative RPG groups with shared protection, UI management ({@code /cla menu} / ClanScreen),
- * editable motto and crest color, dedicated clan chat ({@code /c <msg>}), lightweight same-dimension Party HUD,
- * and shared cooperative credit in world events, elemental champions, and city raids.
+ * Clãs 2.0: grupos cooperativos de RPG com proteção compartilhada, gerenciamento por interface ({@code /cla menu} / ClanScreen),
+ * lema e cor de brasão editáveis, chat de clã dedicado ({@code /c <msg>}), HUD de grupo leve na mesma dimensão,
+ * e crédito cooperativo compartilhado em eventos do mundo, campeões elementais e invasões de cidades.
  */
 public final class Clans {
     public static final int MAX_MEMBERS = 12, INVITE_TICKS = 1200, MAX_MOTTO_LEN = 48, DEFAULT_COLOR = 0xE8C46A;
@@ -49,7 +49,7 @@ public final class Clans {
 
     record Invite(String clan, UUID from, long expires) {}
     private static final Map<UUID, Invite> INVITES = new HashMap<>();
-    /** Tracks which players currently have a non-empty PartyHud so we send a single clear packet when allies leave. */
+    /** Acompanha quais jogadores têm no momento um PartyHud não vazio, para enviarmos um único packet de limpeza quando os aliados saem. */
     private static final Set<UUID> PARTY_SHOWN = new HashSet<>();
     private static State cached;
 
@@ -57,9 +57,9 @@ public final class Clans {
         private static final Type<State> TYPE = new Type<>(State::new, State::read, null);
         /** Clan name (as typed) -> leader first, then members. */
         final Map<String, List<UUID>> clans = new LinkedHashMap<>();
-        /** Player -> clan name: O(1) lookup on every damage event. */
+        /** Jogador -> nome do clã: consulta O(1) em todo evento de dano. */
         final Map<UUID, String> member = new HashMap<>();
-        /** Optional clan motto & crest RGB color (backwards-compatible with older saves). */
+        /** Lema e cor RGB do brasão do clã, opcionais (compatíveis com saves mais antigos). */
         final Map<String, String> mottos = new HashMap<>();
         final Map<String, Integer> colors = new HashMap<>();
 
@@ -106,14 +106,14 @@ public final class Clans {
         return cached;
     }
 
-    /** Pure motto sanitizer: strips legacy formatting codes and bounds length cleanly. */
+    /** Sanitizador puro de lema: remove códigos de formatação legados e limita o tamanho de forma limpa. */
     public static String sanitizeMotto(String raw) {
         if (raw == null) return "";
         String cleaned = raw.replaceAll("§.", "").replace("§", "").replace('\n', ' ').replace('\r', ' ').trim();
         return cleaned.length() > MAX_MOTTO_LEN ? cleaned.substring(0, MAX_MOTTO_LEN).trim() : cleaned;
     }
 
-    /** Resolves a curated crest color by name (or cycles next if blank/unknown). */
+    /** Resolve uma cor de brasão da lista curada pelo nome (ou passa para a próxima se vazio/desconhecido). */
     public static int colorByName(String name) {
         if (name == null) return DEFAULT_COLOR;
         String key = name.trim().toLowerCase(Locale.ROOT);
@@ -128,12 +128,12 @@ public final class Clans {
         return CREST_COLORS[0];
     }
 
-    /** The clan of a player, or null. */
+    /** O clã de um jogador, ou null. */
     public static String clanOf(MinecraftServer s, UUID player) { return s == null ? null : state(s).member.get(player); }
     public static String mottoOf(MinecraftServer s, String clan) { return s == null || clan == null ? "" : state(s).mottos.getOrDefault(clan, ""); }
     public static int colorOf(MinecraftServer s, String clan) { return s == null || clan == null ? DEFAULT_COLOR : state(s).colors.getOrDefault(clan, DEFAULT_COLOR); }
 
-    /** True when both players share a clan (a player is always their own ally). */
+    /** Verdadeiro quando os dois jogadores compartilham um clã (um jogador é sempre aliado de si mesmo). */
     public static boolean allied(ServerPlayerEntity a, ServerPlayerEntity b) {
         if (a == b) return true;
         var s = a.getServer();
@@ -142,7 +142,7 @@ public final class Clans {
         return c != null && c.equals(state(s).member.get(b.getUuid()));
     }
 
-    /** Returns alive same-dimension clanmates within {@code radius} blocks of {@code origin} (always including {@code origin}). */
+    /** Retorna os colegas de clã vivos, na mesma dimensão, a até {@code radius} blocos de {@code origin} (sempre incluindo {@code origin}). */
     public static List<ServerPlayerEntity> alliesNear(ServerWorld w, ServerPlayerEntity origin, double radius) {
         if (origin == null || w == null) return List.of();
         var s = w.getServer();
@@ -161,14 +161,14 @@ public final class Clans {
         return out;
     }
 
-    /** The player behind a hit: the attacker itself, or the owner of the arrow, trident or spell that struck. */
+    /** O jogador por trás de um golpe: o próprio atacante, ou o dono da flecha, tridente ou feitiço que acertou. */
     static ServerPlayerEntity culprit(Entity attacker, Entity direct) {
         if (attacker instanceof ServerPlayerEntity p) return p;
         if (direct instanceof ProjectileEntity proj && proj.getOwner() instanceof ServerPlayerEntity p) return p;
         return null;
     }
 
-    /** Tells one player who their clanmates are (an empty list for someone with no clan). */
+    /** Informa a um jogador quem são seus colegas de clã (uma lista vazia para quem não tem clã). */
     public static void sync(ServerPlayerEntity p) {
         var s = p.getServer();
         if (s == null || !ServerPlayNetworking.canSend(p, com.aetheria.network.AlliesPayload.ID)) return;
@@ -179,7 +179,7 @@ public final class Clans {
         ServerPlayNetworking.send(p, new com.aetheria.network.AlliesPayload(mates));
     }
 
-    /** Sends the full ClanScreen snapshot to one player. */
+    /** Envia o snapshot completo da ClanScreen para um jogador. */
     public static void sendMenu(ServerPlayerEntity p) {
         var s = p.getServer();
         if (s == null || !ServerPlayNetworking.canSend(p, ClanSyncPayload.ID)) return;
@@ -219,12 +219,12 @@ public final class Clans {
         ServerPlayNetworking.send(p, new ClanSyncPayload(clan == null ? "" : clan, motto, color, isLeader, pendingClan, pendingFrom, members, candidates));
     }
 
-    /** After any change of membership: everyone online hears their own list again. */
+    /** Depois de qualquer mudança de membros: todos os que estão online recebem de novo a própria lista. */
     public static void syncAll(MinecraftServer s) {
         for (var p : s.getPlayerManager().getPlayerList()) sync(p);
     }
 
-    /** Lightweight Party HUD sync: runs every 10 ticks, zero packets sent to solo/clanless players. */
+    /** Sincronização leve do HUD de grupo: roda a cada 10 ticks, zero packets enviados a jogadores sozinhos/sem clã. */
     private static void tickPartyHud(MinecraftServer s) {
         if (s.getTicks() % 10 != 4) return;
         var st = state(s);
@@ -275,7 +275,7 @@ public final class Clans {
         ServerPlayConnectionEvents.JOIN.register((handler, sender, server) -> server.execute(() -> {
             if (!handler.player.isDisconnected()) sync(handler.player);
         }));
-        // Clanmates cannot kill each other: no blade, arrow or spell from one reaches the other.
+        // Colegas de clã não podem se matar: nenhuma lâmina, flecha ou feitiço de um atinge o outro.
         ServerLivingEntityEvents.ALLOW_DAMAGE.register((LivingEntity victim, net.minecraft.entity.damage.DamageSource source, float amount) -> {
             if (!(victim instanceof ServerPlayerEntity v)) return true;
             var by = culprit(source.getAttacker(), source.getSource());
@@ -542,7 +542,7 @@ public final class Clans {
         return true;
     }
 
-    /** Leaving (or being cast out); a leader who leaves hands the clan to the oldest member, an empty clan dissolves. */
+    /** Sair (ou ser expulso); um líder que sai passa o clã ao membro mais antigo, e um clã vazio se dissolve. */
     private static void remove(State st, String clan, UUID id) {
         var list = st.clans.get(clan);
         list.remove(id);
@@ -574,7 +574,7 @@ public final class Clans {
         return 1;
     }
 
-    /** For tests and QA: makes two players clanmates (or splits them) without the invite dance. */
+    /** Para testes e QA: torna dois jogadores colegas de clã (ou os separa) sem a dança dos convites. */
     public static void force(MinecraftServer s, String clan, ServerPlayerEntity... players) {
         var st = state(s);
         for (var p : players) {

@@ -31,21 +31,21 @@ import static net.minecraft.server.command.CommandManager.argument;
 import static net.minecraft.server.command.CommandManager.literal;
 
 /**
- * Real plaza festivals across all built cities on scheduled {@link CitizenSchedule#festa(long)} evenings
- * (ticks 12500..19500) or triggered manually via {@code /aetheria city festival <id>}.
- * Provides golden plaza ambience, damage-free cosmetic fireworks, festive town cheers,
- * a free daily innkeeper treat, and +15% city reputation gains via {@link CityReputation}.
+ * Festivais de verdade na praça de todas as cidades construídas, nas noites agendadas de {@link CitizenSchedule#festa(long)}
+ * (ticks 12500..19500) ou disparados à mão via {@code /aetheria city festival <id>}.
+ * Oferece um clima dourado na praça, fogos de artifício só cosméticos e sem dano, vivas festivos dos moradores,
+ * um agrado diário grátis do estalajadeiro e +15% nos ganhos de reputação da cidade via {@link CityReputation}.
  */
 public final class CityFestivals {
     public static final long FESTIVAL_START_TOD = 12_500L;
     public static final long FESTIVAL_END_TOD = 19_500L;
-    public static final long MANUAL_DURATION_TICKS = 2_400L; // 2 minutes real time
+    public static final long MANUAL_DURATION_TICKS = 2_400L; // 2 minutos de tempo real
 
-    /** City id -> overworld tick until a manually triggered festival ends. */
+    /** Id da cidade -> tick do overworld até o fim de um festival disparado à mão. */
     private static final Map<String, Long> FORCED_UNTIL = new HashMap<>();
-    /** City id -> announcement session id (day number or negative manual serial). */
+    /** Id da cidade -> id da sessão de anúncio (número do dia ou serial manual negativo). */
     private static final Map<String, Long> ANNOUNCED = new HashMap<>();
-    /** "city/playerUuid" -> festival session id where the player claimed the free innkeeper treat. */
+    /** "cidade/uuidDoJogador" -> id da sessão de festival em que o jogador pegou o agrado grátis do estalajadeiro. */
     private static final Map<String, Long> TREAT_CLAIMED = new HashMap<>();
     private static long manualSerial = 1L;
 
@@ -82,7 +82,7 @@ public final class CityFestivals {
                                         })))))));
     }
 
-    /** Pure calendar check: scheduled festival evening on the overworld day cycle. */
+    /** Checagem pura de calendário: noite de festival agendada no ciclo de dias do overworld. */
     public static boolean isScheduledFestival(long timeOfDay) {
         long day = Math.floorDiv(timeOfDay, 24_000L);
         long tod = Math.floorMod(timeOfDay, 24_000L);
@@ -105,7 +105,7 @@ public final class CityFestivals {
         return isForced(overworld, cityId) || isScheduledFestival(overworld.getTimeOfDay());
     }
 
-    /** Session key uniquely identifying the current festival instance (for announcements and free treat tracking). */
+    /** Chave de sessão que identifica de forma única a instância atual do festival (para anúncios e controle do agrado grátis). */
     public static long sessionKey(ServerWorld overworld, String cityId) {
         if (isForced(overworld, cityId)) {
             return -(FORCED_UNTIL.getOrDefault(cityId, 1L) / MANUAL_DURATION_TICKS + 1L);
@@ -119,7 +119,7 @@ public final class CityFestivals {
         long serial = ++manualSerial;
         FORCED_UNTIL.put(cityId, overworld.getTime() + MANUAL_DURATION_TICKS);
         ANNOUNCED.remove(cityId);
-        // Immediately nudge plaza celebrations and wake nearby citizens toward the plaza.
+        // Dá logo um empurrão nas comemorações da praça e acorda os cidadãos próximos rumo à praça.
         announceAndCelebrate(overworld, r, -serial);
         Aetheria.LOGGER.info("[Festivals] manual festival started in {} for {} ticks", cityId, MANUAL_DURATION_TICKS);
         return true;
@@ -138,7 +138,7 @@ public final class CityFestivals {
         return claimed == null || claimed != key;
     }
 
-    /** Grants a free festive stew & spiced cider once per festival at the city's Innkeeper. */
+    /** Dá um ensopado festivo e uma sidra temperada grátis, uma vez por festival, no Estalajadeiro da cidade. */
     public static boolean claimTreat(ServerPlayerEntity player, String cityId) {
         ServerWorld overworld = player.getServer().getOverworld();
         if (!canClaimTreat(overworld, cityId, player.getUuid())) return false;
@@ -194,14 +194,14 @@ public final class CityFestivals {
         }
         spawnCosmeticFirework(w, r);
         spawnCosmeticFirework(w, r);
-        // Nudge non-shop citizens in the city toward the plaza right away.
+        // Empurra já os cidadãos da cidade que não são lojistas rumo à praça.
         Box cityBox = new Box(r.x() - r.radius(), r.y() - 10, r.z() - r.radius(), r.x() + r.radius(), r.y() + 32, r.z() + r.radius());
         for (CitizenEntity c : w.getEntitiesByClass(CitizenEntity.class, cityBox, e -> e.isAlive() && e.city().equals(r.id()) && !e.guard() && e.shop() == null && !e.talking())) {
             c.getNavigation().stop();
         }
     }
 
-    /** Golden lantern sparks and musical notes around the central plaza. */
+    /** Faíscas douradas de lanterna e notas musicais em volta da praça central. */
     private static void spawnPlazaAmbience(ServerWorld w, CityRegion r, long now) {
         var rnd = w.random;
         int radius = CapitalCity.ID.equals(r.id()) ? 14 : 9;
@@ -223,17 +223,17 @@ public final class CityFestivals {
         }
     }
 
-    /** Safe particle-and-sound aerial firework burst high over the plaza (zero entity damage). */
+    /** Explosão de fogos no alto, sobre a praça, feita só de partículas e som e segura (zero dano a entidades). */
     private static void spawnCosmeticFirework(ServerWorld w, CityRegion r) {
         var rnd = w.random;
         double ox = r.x() + 0.5 + (rnd.nextDouble() - 0.5) * 14.0;
         double oz = r.z() + 0.5 + (rnd.nextDouble() - 0.5) * 14.0;
         double topY = r.y() + 14.0 + rnd.nextDouble() * 6.0;
-        // Rising trail
+        // Rastro subindo
         for (int step = 0; step < 6; step++) {
             w.spawnParticles(ParticleTypes.FIREWORK, ox, r.y() + 3.0 + step * 1.8, oz, 2, 0.08, 0.15, 0.08, 0.02);
         }
-        // Starburst at apex
+        // Estouro em estrela no ápice
         w.spawnParticles(ParticleTypes.FIREWORK, ox, topY, oz, 32, 0.6, 0.6, 0.6, 0.26);
         w.spawnParticles(ParticleTypes.END_ROD, ox, topY, oz, 14, 0.5, 0.5, 0.5, 0.18);
         w.spawnParticles(ParticleTypes.GLOW, ox, topY, oz, 12, 1.2, 1.0, 1.2, 0.02);
@@ -242,7 +242,7 @@ public final class CityFestivals {
         w.playSound(null, soundPos, SoundEvents.ENTITY_FIREWORK_ROCKET_TWINKLE, SoundCategory.AMBIENT, 0.9F, 1.0F + rnd.nextFloat() * 0.2F);
     }
 
-    /** Plaza townsfolk wave and share a festive cheer occasionally. */
+    /** Os moradores da praça acenam e de vez em quando soltam um viva festivo. */
     private static void cheerCrowd(ServerWorld w, CityRegion r, long now) {
         int rad = CapitalCity.ID.equals(r.id()) ? 20 : 14;
         Box plazaBox = new Box(r.x() - rad, r.y() - 2, r.z() - rad, r.x() + rad, r.y() + 8, r.z() + rad);

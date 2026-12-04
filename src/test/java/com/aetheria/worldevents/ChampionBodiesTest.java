@@ -23,8 +23,8 @@ import java.util.Set;
 import static org.junit.jupiter.api.Assertions.*;
 
 /**
- * The four elemental champions have bodies, voices and bestiary pages of their own, and the catalogue knows them only
- * as things that are woken: everything here is read from the files the game itself loads.
+ * Os quatro campeões elementais têm corpos, vozes e páginas de bestiário próprios, e o catálogo os conhece só
+ * como coisas que são despertadas: tudo aqui é lido dos arquivos que o próprio jogo carrega.
  */
 class ChampionBodiesTest {
     private static final List<String> ELEMENTS=List.of("earth","fire","water","air");
@@ -42,12 +42,12 @@ class ChampionBodiesTest {
     @Test void eachElementHasItsOwnBodyAndNoBorrowedOne(){
         assertEquals(Set.copyOf(ELEMENTS),WorldEventRules.CHAMPION_SPECIES.keySet());
         for(int i=0;i<ELEMENTS.size();i++)assertEquals(ChampionPoses.RIGS.get(i),species(ELEMENTS.get(i)));
-        // None of the species they used to grow from is a champion's body any more.
+        // Nenhuma das espécies a partir das quais eles cresciam é mais o corpo de um campeão.
         for(String old:List.of("moss_troll","straddler","crocodile","guster"))assertFalse(WorldEventRules.CHAMPION_SPECIES.containsValue(old));
         assertEquals(4,Set.copyOf(WorldEventRules.CHAMPION_SPECIES.values()).size());
     }
 
-    /** Walks the node tree: names, finite numbers, boxes that fit the atlas. Returns the number of boxes. */
+    /** Percorre a árvore de nós: nomes, números finitos, caixas que cabem no atlas. Retorna o número de caixas. */
     private static int walk(String id,JsonArray nodes,Set<String> names,int width,int height){
         int boxes=0;
         for(var element:nodes){
@@ -58,7 +58,7 @@ class ChampionBodiesTest {
                 JsonObject box=b.getAsJsonObject();var from=box.getAsJsonArray("from");var size=box.getAsJsonArray("size");var uv=box.getAsJsonArray("uv");
                 int w=(int)Math.ceil(f(size,0)),h=(int)Math.ceil(f(size,1)),d=(int)Math.ceil(f(size,2));
                 for(int i=0;i<3;i++){assertTrue(Float.isFinite(f(from,i)));assertTrue(f(size,i)>0,id+"/"+name+" has an empty box");}
-                // The box-UV island (2(d+w) by d+h) lies wholly inside the texture.
+                // A ilha de UV em caixa (2(d+w) por d+h) fica inteiramente dentro da textura.
                 assertTrue(f(uv,0)>=0&&f(uv,1)>=0&&f(uv,0)+2*(d+w)<=width&&f(uv,1)+d+h<=height,id+"/"+name+" box leaves the atlas");
                 boxes++;
             }
@@ -71,7 +71,7 @@ class ChampionBodiesTest {
         for(String element:ELEMENTS){
             String id=species(element);
             JsonObject geo=json("/assets/aetheria/geometry/"+id+".json").getAsJsonObject();
-            // The mod's own work, under the mod's own licence, built by the generator and by nothing else.
+            // Trabalho do próprio mod, sob a licença do próprio mod, feito pelo gerador e por nada mais.
             assertEquals("MIT",geo.get("license").getAsString());assertEquals("Aetheria",geo.get("source").getAsString());
             assertEquals("tools/generate_champion_models.py",geo.get("originalModel").getAsString());
             int width=geo.get("width").getAsInt(),height=geo.get("height").getAsInt();
@@ -79,7 +79,7 @@ class ChampionBodiesTest {
             assertTrue(boxes>=30,id+" is made of "+boxes+" boxes only");assertTrue(names.size()>=12,id+" has "+names.size()+" bones only");
             var bounds=geo.getAsJsonArray("bounds");float top=f(bounds,1),bottom=f(bounds,4);
             assertEquals(16/(24-top),geo.get("unitHeightScale").getAsFloat(),1e-4F);
-            // The two walkers and the fire stand on the ground; the storm hangs just over it.
+            // Os dois andarilhos e o fogo ficam no chão; a tempestade paira logo acima dele.
             if(element.equals("air"))assertTrue(bottom<24&&bottom>18,id+" floats at "+bottom);else assertEquals(24,bottom,.01F,id);
             assertTrue(24-top>=44,id+" is "+(24-top)+" px tall");
 
@@ -93,7 +93,7 @@ class ChampionBodiesTest {
                 if(g>0){lit++;assertTrue(t>0,id+" glows where nothing is painted at "+x+","+y);}
             }
             assertTrue(painted>4000,id+" has "+painted+" painted pixels");assertTrue(lit>=60,id+" has no light of its own");
-            // A body of fire is lit all over; stone and shell are lit only in their seams, eyes and barnacles.
+            // Um corpo de fogo é aceso por inteiro; pedra e carapaça só se acendem nas emendas, nos olhos e nas cracas.
             if(element.equals("fire"))assertTrue(lit>painted*.6,id+" is mostly dark");
             if(element.equals("earth")||element.equals("water"))assertTrue(lit<painted*.25,id+" glows like a lamp: "+lit+" of "+painted);
         }
@@ -107,15 +107,15 @@ class ChampionBodiesTest {
         for(String element:ELEMENTS){
             String id=species(element);JsonObject row=rows.get(id),profile=profiles.get(id);
             assertNotNull(row,id+" is not in the catalogue");assertNotNull(profile,id+" has no ecology profile");
-            // Hostile and not an elite: the champion's own boss bar is the only one it has.
+            // Hostil e não elite: a própria barra de chefe do campeão é a única que ele tem.
             assertEquals("hostile",row.get("role").getAsString());assertEquals(element.equals("air")?"fly":"ground",row.get("movement").getAsString());
             assertEquals(HEALTH.get(element),row.get("health").getAsFloat(),1e-6F);
             assertEquals("MIT",row.get("license").getAsString());assertEquals("Aetheria",row.get("source").getAsString());
-            // The body, top to bottom, is drawn as tall as the creature is (the rule every catalogue species keeps).
+            // O corpo, de cima a baixo, é desenhado tão alto quanto a criatura é (a regra que toda espécie do catálogo segue).
             var bounds=json("/assets/aetheria/geometry/"+id+".json").getAsJsonObject().getAsJsonArray("bounds");
             assertEquals(row.get("height").getAsFloat(),(f(bounds,4)-f(bounds,1))*row.get("scale").getAsFloat()/16,1e-3F,id);
             assertTrue(row.get("width").getAsFloat()<=2F&&row.get("height").getAsFloat()>=2.5F,id+" is the wrong size for a champion");
-            // Never in a spawn plan, and nothing to sample, feed or craft: a champion is fought, and leaves its essence.
+            // Nunca num plano de spawn, e nada para amostrar, alimentar ou fabricar: um campeão é combatido, e deixa sua essência.
             for(var biome:ecology.getAsJsonArray("biomes"))for(var s:biome.getAsJsonObject().getAsJsonArray("species"))
                 assertNotEquals(id,s.getAsString(),id+" is in the spawn plan of "+biome.getAsJsonObject().get("id").getAsString());
             for(String key:List.of("food","drop","utility","recipe","attackClip"))assertEquals("",profile.get(key).getAsString(),id+"."+key);
@@ -127,7 +127,7 @@ class ChampionBodiesTest {
             assertEquals("minecraft:item/template_spawn_egg",json("/assets/aetheria/models/item/"+id+"_spawn_egg.json").getAsJsonObject().get("parent").getAsString());
         }
         for(var m:json("/aetheria_ecology_materials.json").getAsJsonArray())assertFalse(WorldEventRules.CHAMPION_SPECIES.containsValue(m.getAsJsonObject().get("species").getAsString()));
-        // The fire does not burn and the storm is thin air; the tide's warden fights with its body alone.
+        // O fogo não queima e a tempestade é ar rarefeito; o guardião da maré luta só com o corpo.
         assertTrue(profiles.get(species("fire")).get("fireImmune").getAsBoolean());assertTrue(profiles.get(species("air")).get("translucent").getAsBoolean());
         assertEquals("air",profiles.get(species("air")).get("medium").getAsString());assertTrue(profiles.get(species("water")).get("mundane").getAsBoolean());
     }
@@ -136,7 +136,7 @@ class ChampionBodiesTest {
         byte[] data=bytes(path);assertTrue(data.length>2000,path);
         byte[] signature={1,'v','o','r','b','i','s'};int found=-1;
         outer:for(int i=0;i<Math.min(256,data.length-signature.length);i++){for(int j=0;j<signature.length;j++)if(data[i+j]!=signature[j])continue outer;found=i;break;}
-        // Mono, or the game cannot place the voice in the world.
+        // Mono, ou o jogo não consegue posicionar a voz no mundo.
         assertTrue(found>=0,path);assertEquals(1,data[found+11],path);assertEquals(44100,ByteBuffer.wrap(data,found+12,4).order(ByteOrder.LITTLE_ENDIAN).getInt(),path);
     }
 
@@ -153,19 +153,19 @@ class ChampionBodiesTest {
                 assertEquals(3,event.getAsJsonArray("sounds").size());
                 for(var s:event.getAsJsonArray("sounds")){
                     String name=s.getAsJsonObject().get("name").getAsString();
-                    // Its own takes, shared with no other creature.
+                    // Gravações próprias, não compartilhadas com nenhuma outra criatura.
                     assertTrue(name.startsWith("aetheria:creature/champion_"+element+"_"),name);assertTrue(files.add(name),name+" is used twice");
                     monoVorbis("/assets/aetheria/sounds/"+name.substring("aetheria:".length())+".ogg");
                 }
             }
-            // The call it gives when it wakes and before each signature blow.
+            // O chamado que ele dá ao despertar e antes de cada golpe próprio.
             String call="champion_"+element;assertTrue(ModSounds.NAMES.contains(call),call+" is not registered");
             assertEquals(call,ModSounds.first(call,"boss_roar"));
             JsonObject event=sounds.getAsJsonObject("sfx."+call);assertNotNull(event);
             assertTrue(pt.has(event.get("subtitle").getAsString())&&en.has(event.get("subtitle").getAsString()));
             for(int v=0;v<3;v++)monoVorbis("/assets/aetheria/sounds/sfx/"+call+"_"+v+".ogg");
         }
-        // No other event of the game plays a champion's takes.
+        // Nenhum outro evento do jogo toca as gravações de um campeão.
         for(var entry:sounds.entrySet())for(var s:entry.getValue().getAsJsonObject().getAsJsonArray("sounds")){
             String name=s.isJsonObject()?s.getAsJsonObject().get("name").getAsString():s.getAsString();
             if(name.contains("/champion_"))assertTrue(entry.getKey().startsWith("ecology.")&&WorldEventRules.CHAMPION_SPECIES.containsValue(entry.getKey().split("\\.")[1])||entry.getKey().startsWith("sfx.champion_"),entry.getKey()+" borrows "+name);
@@ -180,11 +180,11 @@ class ChampionBodiesTest {
             var pages=new HashSet<String>();
             for(String element:ELEMENTS){
                 String id=species(element);
-                // One name for the body and for the champion crowned on it.
+                // Um nome para o corpo e para o campeão coroado nele.
                 assertEquals(text.get("entity.aetheria.champion_"+element).getAsString(),text.get("entity.aetheria."+id).getAsString(),lang);
                 assertTrue(text.get("item.aetheria."+id+"_spawn_egg").getAsString().contains(text.get("entity.aetheria."+id).getAsString()),lang);
                 String page=text.get("bestiary.aetheria.champion."+id).getAsString();
-                // Long enough to say how both blows are read, short enough for the four lines the page gives it.
+                // Longo o bastante para dizer como os dois golpes são lidos, curto o bastante para as quatro linhas que a página lhe dá.
                 assertTrue(page.length()>=120&&page.length()<=196,lang+" page of "+id+" has "+page.length()+" characters");
                 assertTrue(pages.add(page));
                 assertTrue(text.has("item.aetheria.essence_"+element),"the page shows the essence it leaves");

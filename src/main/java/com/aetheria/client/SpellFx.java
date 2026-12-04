@@ -15,15 +15,15 @@ import org.joml.Vector3f;
 import java.util.*;
 
 /**
- * Spell shapes 14-22 of {@link CombatEffectPayload}, drawn every frame as additive light with original procedural
- * textures (textures/effect): element rune circles that fill toward the moment of impact, lanes, wedges, shockwaves,
- * cones, vortices, eruptions, comets and ground ripples that travel at the speed their damage does. Nothing here is an entity; the cost is a few quads per effect, the list is
- * capped and far effects are skipped. Palettes: 0 arcane, 1 fire, 2 tide, 3 sap, 4 void, 5 frost, 6 storm, 7 bone.
+ * Formas de feitiço 14-22 de {@link CombatEffectPayload}, desenhadas a cada frame como luz aditiva com texturas procedurais
+ * originais (textures/effect): círculos de runa do elemento que se enchem até o momento do impacto, faixas, cunhas, ondas de choque,
+ * cones, vórtices, erupções, cometas e ondulações no chão que viajam na mesma velocidade do dano. Nada aqui é entidade; o custo é de alguns quads por efeito, a lista tem
+ * limite e efeitos distantes são pulados. Paletas: 0 arcana, 1 fogo, 2 maré, 3 seiva, 4 vazio, 5 gelo, 6 tempestade, 7 osso.
  */
 public final class SpellFx {
     public static final int SIGIL=14,LANE=15,NOVA=16,CONE=17,VORTEX=18,PILLAR=19,COMET=20,WEDGE=21,REFUGE=22,RIPPLE=23;
     public static final int PALETTES=8;
-    /** Per palette: glow colour, core colour. LaserBeams uses the same table. */
+    /** Por paleta: cor do brilho, cor do núcleo. LaserBeams usa a mesma tabela. */
     public static final int[][] COLORS={{0xA35CFF,0xF6EEFF},{0xFF6A1A,0xFFF2C8},{0x2EC4FF,0xE4FBFF},{0x6FE03A,0xF2FFD8},{0xB13CFF,0xFFC8F4},{0x8FDFFF,0xFFFFFF},{0xFFC93A,0xFFFBE0},{0xD9D0BC,0xFFFFFF}};
     static final ParticleEffect[] SPARK={ParticleTypes.END_ROD,ParticleTypes.FLAME,ParticleTypes.SPLASH,ParticleTypes.COMPOSTER,ParticleTypes.REVERSE_PORTAL,ParticleTypes.SNOWFLAKE,ParticleTypes.ELECTRIC_SPARK,ParticleTypes.WHITE_ASH};
     private static final ParticleEffect[] MOTE={ParticleTypes.WITCH,ParticleTypes.SMALL_FLAME,ParticleTypes.BUBBLE_POP,ParticleTypes.HAPPY_VILLAGER,ParticleTypes.PORTAL,ParticleTypes.ITEM_SNOWBALL,ParticleTypes.END_ROD,ParticleTypes.POOF};
@@ -33,14 +33,14 @@ public final class SpellFx {
         final int shape,color;final long start;final float seed;
         Vec3d from,to,fromWas,toWas;float radius;long warnEnd,end;double moved=-100;
         Fx(int shape,int color,Vec3d from,Vec3d to,float radius,long start,long warnEnd,long end,float seed){this.shape=shape;this.color=color;this.from=fromWas=from;this.to=toWas=to;this.radius=radius;this.start=start;this.warnEnd=warnEnd;this.end=end;this.seed=seed;}
-        /** Streams (cones) glide to each new aim over four ticks instead of jumping. */
+        /** Jatos (cones) deslizam até cada nova mira ao longo de quatro ticks em vez de pular. */
         Vec3d from(double now){double k=Math.clamp((now-moved)/4,0,1);return fromWas.lerp(from,k);}
         Vec3d to(double now){double k=Math.clamp((now-moved)/4,0,1);return toWas.lerp(to,k);}
     }
     private static final List<Fx> ACTIVE=new ArrayList<>();
     private static net.minecraft.client.world.ClientWorld world;
 
-    // ---------------------------------------------------------------- layers
+    // ---------------------------------------------------------------- camadas
     private static RenderLayer layer(String name){
         return RenderLayer.of("aetheria_fx_"+name,VertexFormats.POSITION_COLOR_TEXTURE_OVERLAY_LIGHT_NORMAL,VertexFormat.DrawMode.QUADS,1536,false,true,
             RenderLayer.MultiPhaseParameters.builder().program(RenderPhase.EYES_PROGRAM).texture(new RenderPhase.Texture(Identifier.of("aetheria","textures/effect/"+name+".png"),true,false))
@@ -49,7 +49,7 @@ public final class SpellFx {
     public static final RenderLayer[] RING=new RenderLayer[PALETTES],INNER=new RenderLayer[PALETTES];
     public static final RenderLayer GLOW=layer("glow"),SHOCK=layer("shock"),FLARE=layer("flare"),SPIRAL=layer("spiral"),LANES=layer("lane"),STREAK=layer("streak");
     static{for(int i=0;i<PALETTES;i++){RING[i]=layer("sigil_"+i);INNER[i]=layer("inner_"+i);}}
-    /** One buffer per layer, drawn together at the end: no flush each time an effect switches texture. */
+    /** Um buffer por camada, desenhados juntos no fim: sem flush cada vez que um efeito troca de textura. */
     private static final VertexConsumerProvider.Immediate BUFFERS;
     static{
         var map=new LinkedHashMap<RenderLayer,BufferAllocator>();
@@ -60,23 +60,23 @@ public final class SpellFx {
     }
     public static int active(){return ACTIVE.size();}
 
-    // ---------------------------------------------------------------- lifecycle
+    // ---------------------------------------------------------------- ciclo de vida
     static void receive(CombatEffectPayload p){
         var c=MinecraftClient.getInstance();if(c.world==null)return;
         if(world!=c.world){ACTIVE.clear();world=c.world;}
         long now=c.world.getTime();int color=Math.clamp(p.color(),0,PALETTES-1);
         for(var f:ACTIVE){
             if(f.shape!=p.shape()||f.color!=color||now>=f.end)continue;
-            // A breath is re-aimed every few ticks: glide the same cone to the new aim and keep it alive.
+            // Um sopro é remirado a cada poucos ticks: deslizar o mesmo cone até a nova mira e mantê-lo vivo.
             if(p.shape()==CONE&&f.from.squaredDistanceTo(p.from())<36){f.fromWas=f.from(now);f.toWas=f.to(now);f.from=p.from();f.to=p.to();f.radius=p.radius();f.moved=now;f.end=Math.max(f.end,now+p.lifetime());return;}
-            // Telegraphs are re-sent while they are committed: keep the first one's clock, follow the new deadline.
+            // Os avisos são reenviados enquanto estão comprometidos: manter o relógio do primeiro, seguir o novo prazo.
             if(p.warning()>0&&now<f.warnEnd&&f.from.squaredDistanceTo(p.from())<.25&&f.to.squaredDistanceTo(p.to())<.25&&Math.abs(f.radius-p.radius())<.15){f.warnEnd=now+p.warning();f.end=now+Math.max(p.lifetime(),p.warning()+1);return;}
         }
         if(ACTIVE.size()>=CAP)ACTIVE.removeFirst();
         ACTIVE.add(new Fx(p.shape(),color,p.from(),p.to(),p.radius(),now,now+p.warning(),now+Math.max(p.lifetime(),p.warning()+1),c.world.random.nextFloat()*6.28F));
         if(p.shape()==NOVA&&p.warning()==0)shake(c,p.from(),p.radius());
     }
-    /** Heavy impacts shake the camera of whoever stands near them, less with distance. */
+    /** Impactos pesados sacodem a câmera de quem está perto deles, menos com a distância. */
     private static void shake(MinecraftClient c,Vec3d at,float radius){
         if(c.player==null||radius<2)return;
         double d=Math.sqrt(c.player.squaredDistanceTo(at)),reach=radius+8;
@@ -127,12 +127,12 @@ public final class SpellFx {
     private static void ring(net.minecraft.util.math.random.Random r,ParticleEffect spark,Vec3d o,double rad,int n,double speed){
         for(int i=0;i<n;i++){double a=i*6.283/n+r.nextDouble()*.2;world.addParticle(spark,o.x+Math.cos(a)*rad,o.y+.25,o.z+Math.sin(a)*rad,Math.cos(a)*speed,.03+r.nextDouble()*.05,Math.sin(a)*speed);}
     }
-    /** A ripple's front moves at a constant speed: it reaches {@code radius} exactly when its lifetime ends. */
+    /** A frente de uma ondulação anda a velocidade constante: ela chega a {@code radius} exatamente quando seu tempo de vida acaba. */
     private static double rippleAt(Fx f,double now){return f.radius*Math.clamp((now-f.warnEnd)/Math.max(1,f.end-f.warnEnd),0,1);}
-    /** A comet falls with gravity's ease-in: slow at first, fastest at the moment it lands. */
+    /** Um cometa cai acelerando como pela gravidade: devagar no começo, mais rápido no momento em que pousa. */
     private static Vec3d cometAt(Fx f,double now){double q=Math.clamp((now-f.warnEnd)/Math.max(1,f.end-f.warnEnd),0,1);return f.from.lerp(f.to,q*q*(.4+.6*q));}
 
-    // ---------------------------------------------------------------- frame rendering
+    // ---------------------------------------------------------------- renderização do frame
     private static Vector3f left,up;
     private static double nowT;
 
@@ -155,7 +155,7 @@ public final class SpellFx {
                 case SIGIL->{
                     float r=f.radius;
                     if(warn){
-                        // The circle is drawn, then filled from the centre outward; the last quarter blinks.
+                        // O círculo é desenhado e depois preenchido do centro para fora; o último quarto pisca.
                         float blink=k>.75&&!calm?.7F+.3F*MathHelper.sin((float)age*1.7F):1;
                         decal(RING[f.color],o,.05,r/.955F,spin*.6F+f.seed,argb(fadeIn*(.55F+.4F*(float)k)*blink,glow));
                         decal(RING[f.color],o,.055,r/.955F,spin*.6F+f.seed,argb(fadeIn*.35F*(float)k*blink,core));
@@ -171,7 +171,7 @@ public final class SpellFx {
                     }
                 }
                 case REFUGE->{
-                    // A safe circle reads differently from danger: an upright curtain of light and a slow calm ring.
+                    // Um círculo seguro se distingue do perigo: uma cortina de luz em pé e um anel calmo e lento.
                     float r=f.radius,e=warn?fadeIn*(.6F+.4F*(float)k):(float)Math.pow(1-q,1.4);
                     decal(RING[f.color],o,.05,r/.955F,-spin*.3F+f.seed,argb(e*.9F,core));
                     decal(GLOW,o,.04,r*1.1F,0,argb(e*.22F,glow));
@@ -248,7 +248,7 @@ public final class SpellFx {
                     ribbon(STREAK,at.subtract(dir.multiply(Math.min(3.5,travelled))),at,s*.4F,(float)now*-.4F+.3F,(float)now*-.4F+1.2F,argb(0,core),argb(.9F,core));
                     billboard(GLOW,at,s*2.6F,0,argb(.75F,glow));
                     billboard(FLARE,at,s*2F,spin*4+f.seed,argb(1,core));
-                    // Its shadow on the target grows as it falls.
+                    // A sombra dele no alvo cresce conforme ele cai.
                     decal(GLOW,f.to.subtract(cam),.05,s*(1+2*(float)q),0,argb(.25F+.35F*(float)q,glow));
                 }
                 default->{}
@@ -257,7 +257,7 @@ public final class SpellFx {
         BUFFERS.draw();
     }
 
-    /** Wedge (shape 21): a ground sector that fills toward the strike, then a crescent swept across it. */
+    /** Cunha (forma 21): um setor no chão que se enche até o golpe, depois um crescente varrido por ele. */
     private static void wedge(Fx f,Vec3d o,Vec3d cam,double age,double k,double q,boolean warn,float fadeIn,int glow,int core,boolean calm){
         Vec3d d=f.to.subtract(f.from).multiply(1,0,1);double reach=d.length();if(reach<.2)return;
         double base=Math.atan2(d.z,d.x),half=Math.clamp(f.radius,.1,Math.PI);int n=Math.max(6,(int)(half*10));
@@ -275,7 +275,7 @@ public final class SpellFx {
             if(half<Math.PI-.01){edge(v,o,y+.008F,base-half,reach,rim);edge(v,o,y+.008F,base+half,reach,rim);}
             return;
         }
-        // The swing crosses the wedge in five ticks, at chest height, trailing light behind its leading edge.
+        // O golpe atravessa a cunha em cinco ticks, na altura do peito, deixando luz atrás da borda dianteira.
         double rel=nowT-f.warnEnd,sweep=calm?1:Math.min(1,rel/5),lead=base-half+2*half*sweep;float e=(float)Math.pow(1-q,1.4);
         float yy=y+.95F;
         for(int i=0;i<n;i++){
@@ -300,14 +300,14 @@ public final class SpellFx {
         tv(v,x+px,y,z+pz,.5F,.5F,c);tv(v,x+cx*(float)r+px,y,z+sz*(float)r+pz,.5F,.5F,c);tv(v,x+cx*(float)r-px,y,z+sz*(float)r-pz,.5F,.5F,c);tv(v,x-px,y,z-pz,.5F,.5F,c);
     }
 
-    /** A flat textured square on the ground (centre {@code o}, camera-relative), turned by {@code angle}. */
+    /** Um quadrado plano texturizado no chão (centro {@code o}, relativo à câmera), girado por {@code angle}. */
     static void decal(RenderLayer layer,Vec3d o,double lift,float half,float angle,int c){
         if(half<=.01F||(c>>>24)<3)return;
         var v=BUFFERS.getBuffer(layer);
         float x=(float)o.x,y=(float)(o.y+lift),z=(float)o.z,cs=MathHelper.cos(angle)*half,sn=MathHelper.sin(angle)*half;
         tv(v,x-cs+sn,y,z-sn-cs,0,0,c);tv(v,x+cs+sn,y,z+sn-cs,1,0,c);tv(v,x+cs-sn,y,z+sn+cs,1,1,c);tv(v,x-cs-sn,y,z-sn+cs,0,1,c);
     }
-    /** A camera-facing square, turned in the screen plane. */
+    /** Um quadrado virado para a câmera, girado no plano da tela. */
     static void billboard(RenderLayer layer,Vec3d o,float half,float angle,int c){
         if(half<=.01F||(c>>>24)<3)return;
         var v=BUFFERS.getBuffer(layer);
@@ -317,20 +317,20 @@ public final class SpellFx {
         float x=(float)o.x,y=(float)o.y,z=(float)o.z;
         tv(v,x-ax-bx,y-ay-by,z-az-bz,0,1,c);tv(v,x+ax-bx,y+ay-by,z+az-bz,1,1,c);tv(v,x+ax+bx,y+ay+by,z+az+bz,1,0,c);tv(v,x-ax+bx,y-ay+by,z-az+bz,0,0,c);
     }
-    /** A strip from a to b that faces the camera (at the origin), u along it, v across it. */
+    /** Uma faixa de a até b virada para a câmera (na origem), u ao longo dela, v atravessando. */
     static void ribbon(RenderLayer layer,Vec3d a,Vec3d b,float half,float u0,float u1,int ca,int cb){
         if(half<=.005F)return;
         Vec3d dir=b.subtract(a),side=dir.crossProduct(a.add(b).multiply(.5));if(side.lengthSquared()<1e-8)return;
         side=side.normalize().multiply(half);var v=BUFFERS.getBuffer(layer);
         tv(v,a.add(side),u0,0,ca);tv(v,b.add(side),u1,0,cb);tv(v,b.subtract(side),u1,1,cb);tv(v,a.subtract(side),u0,1,ca);
     }
-    /** A strip lying flat on the ground from a to b. */
+    /** Uma faixa deitada no chão de a até b. */
     static void flat(RenderLayer layer,Vec3d a,Vec3d b,double lift,float half,float u0,float u1,int ca,int cb){
         Vec3d dir=b.subtract(a).multiply(1,0,1);if(dir.lengthSquared()<1e-6)return;
         Vec3d side=new Vec3d(-dir.z,0,dir.x).normalize().multiply(half),l=new Vec3d(0,lift,0);var v=BUFFERS.getBuffer(layer);
         tv(v,a.add(side).add(l),u0,0,ca);tv(v,b.add(side).add(l),u1,0,cb);tv(v,b.subtract(side).add(l),u1,1,cb);tv(v,a.subtract(side).add(l),u0,1,ca);
     }
-    /** An open tube (or cone) from {@code base} along {@code axis}, energy flowing along it as the texture scrolls. */
+    /** Um tubo aberto (ou cone) a partir de {@code base} ao longo de {@code axis}, com energia fluindo por ele enquanto a textura desliza. */
     static void tube(RenderLayer layer,Vec3d base,Vec3d axis,float r0,float r1,float length,int seg,float scroll,int c0,int c1){
         if(length<=.01F)return;
         Vec3d n=axis.normalize(),p=Math.abs(n.y)>.95?new Vec3d(1,0,0):n.crossProduct(new Vec3d(0,1,0)).normalize(),q=n.crossProduct(p);

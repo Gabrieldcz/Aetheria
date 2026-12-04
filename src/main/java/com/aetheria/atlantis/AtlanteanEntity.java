@@ -26,10 +26,10 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
 
 /**
- * A citizen of Atlantis. Walks the domes on a day/night round (AtlantisPeople), thinking at most twice a second and
- * not at all while nobody can see them (util/AiActivation); never paths into water or through the airlocks. Guards
- * fight anything hostile that gets into the city; nobody can be hurt by a player. Merchants trade at a word, the oracle
- * keeps an errand, the queen rewards it.
+ * Um cidadão de Atlântida. Percorre as cúpulas numa rotina de dia/noite (AtlantisPeople), pensando no máximo duas vezes por segundo e
+ * nem isso enquanto ninguém o vê (util/AiActivation); nunca traça caminho para a água nem pelas eclusas. Os guardas
+ * combatem qualquer hostil que entre na cidade; ninguém pode ser ferido por um jogador. Mercadores negociam com uma palavra, a oráculo
+ * guarda uma tarefa, a rainha a recompensa.
  */
 public final class AtlanteanEntity extends PathAwareEntity {
  public enum Role{GUARD,SCHOLAR,MERCHANT,CITIZEN,ORACLE,QUEEN}
@@ -40,7 +40,7 @@ public final class AtlanteanEntity extends PathAwareEntity {
  public AtlanteanEntity(EntityType<? extends PathAwareEntity> type,World world){
   super(type,world);setPersistent();
   setPathfindingPenalty(PathNodeType.WATER,-1);setPathfindingPenalty(PathNodeType.WATER_BORDER,8);
-  // The airlock doors stand open; walking through one would take them out into the sea.
+  // As portas das eclusas ficam abertas; atravessar uma o levaria para o mar.
   setPathfindingPenalty(PathNodeType.DOOR_OPEN,-1);setPathfindingPenalty(PathNodeType.WALKABLE_DOOR,-1);setPathfindingPenalty(PathNodeType.DOOR_WOOD_CLOSED,-1);setPathfindingPenalty(PathNodeType.DOOR_IRON_CLOSED,-1);
  }
  public static DefaultAttributeContainer.Builder createAttributes(){
@@ -87,7 +87,7 @@ public final class AtlanteanEntity extends PathAwareEntity {
  @Override protected net.minecraft.sound.SoundEvent getDeathSound(){return com.aetheria.registry.ModSounds.creature(voice(),"death");}
  @Override public int getMinAmbientSoundDelay(){return 700;}
  @Override protected float getSoundVolume(){return .5F;}
- // A touch higher and brighter than the folk of the surface.
+ // Um pouco mais alto e mais luminoso que o povo da superfície.
  @Override public float getSoundPitch(){return super.getSoundPitch()*(1.06F+Math.floorMod(getUuid().hashCode(),13)/100F);}
 
  @Override public ActionResult interactMob(PlayerEntity player,Hand hand){
@@ -104,13 +104,13 @@ public final class AtlanteanEntity extends PathAwareEntity {
  @Override public void tick(){
   super.tick();
   if(getWorld().isClient){
-   // The oracle and the queen shimmer; everyone trails a bubble now and then.
+   // A oráculo e a rainha cintilam; todos soltam uma bolha de vez em quando.
    if((role()==Role.ORACLE||role()==Role.QUEEN)&&age%3==0)getWorld().addParticle(role()==Role.ORACLE?ParticleTypes.GLOW:ParticleTypes.END_ROD,getParticleX(.6),getRandomBodyY(),getParticleZ(.6),0,.02,0);
    return;
   }
   if(!(getWorld() instanceof ServerWorld w))return;
   if(age%20==1&&AtlanteanLooks.get(dataTracker.get(VARIANT))==null)dress();
-  // Swept into a basin or out of an airlock: back to their spot, the way the city's magic would have it.
+  // Arrastado para uma bacia ou para fora de uma eclusa: de volta ao seu lugar, como a magia da cidade manda.
   if(age%20==7){wet=isSubmergedInWater()?wet+1:0;if(wet>=3&&spot!=null){refreshPositionAndAngles(spot.getX()+.5,spot.getY(),spot.getZ()+.5,getYaw(),0);getNavigation().stop();wet=0;}}
   if(talkTicks>0){talkTicks--;getNavigation().stop();if(talkTicks%10==0){var l=w.getClosestPlayer(this,6);if(l!=null)getLookControl().lookAt(l,30,30);}return;}
   if(guard()&&getTarget()==null&&age%20==0&&getHealth()<getMaxHealth())heal(1);

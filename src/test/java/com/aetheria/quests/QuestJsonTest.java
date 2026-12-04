@@ -74,7 +74,7 @@ class QuestJsonTest {
         try(var files=java.nio.file.Files.list(java.nio.file.Path.of("src/main/resources/data/aetheria/quests"))) {
             for(var file:files.sorted().toList())if(file.getFileName().toString().startsWith("side_"))definitions.add(QuestJson.parse(JsonParser.parseString(java.nio.file.Files.readString(file)).getAsJsonObject()));
         }
-        // Twelve story side quests plus the five wandering-boss hunts (Cavaleiro Sem Cabeça, Matriarca Aracnídea, Rei Escorpião, Wendigo, Bruxa do Pântano).
+        // Doze missões secundárias da história mais as cinco caçadas a chefes errantes (Cavaleiro Sem Cabeça, Matriarca Aracnídea, Rei Escorpião, Wendigo, Bruxa do Pântano).
         assertEquals(18,definitions.size());
         Quests.replaceData(definitions);
         assertEquals(definitions,QuestJson.decode(QuestJson.encode(definitions)));

@@ -16,9 +16,9 @@ import net.minecraft.util.Identifier;
 import java.util.*;
 
 /**
- * Server-side advancement tracker and granter for the "Ecos de Aetheria" advancement tree
- * ({@code data/aetheria/advancement/aetheria/*.json}): cities, reputation, elemental mastery,
- * exploration, dragons, and clans.
+ * Rastreador e concessor, no servidor, das conquistas da árvore "Ecos de Aetheria"
+ * ({@code data/aetheria/advancement/aetheria/*.json}): cidades, reputação, domínio elemental,
+ * exploração, dragões e clãs.
  */
 public final class AetheriaAdvancements {
     public static final List<String> SURFACE_CITIES = List.of("limiar", "vidral", "forjaluto", "mare_vela", "valcoroa");
@@ -51,7 +51,7 @@ public final class AetheriaAdvancements {
             b -> b.persistent(Progress.CODEC).copyOnDeath().initializer(() -> new Progress(List.of(), List.of()))
     );
 
-    // ---------------------------------------------------------------- pure rules (unit-tested)
+    // ---------------------------------------------------------------- regras puras (com teste unitário)
 
     public static boolean hasAllSurfaceCities(Collection<String> discovered) {
         return discovered != null && discovered.containsAll(SURFACE_CITIES);
@@ -65,7 +65,7 @@ public final class AetheriaAdvancements {
         return defeated != null && defeated.containsAll(FOUR_CHAMPIONS);
     }
 
-    // ---------------------------------------------------------------- granting helpers
+    // ---------------------------------------------------------------- auxiliares de concessão
 
     public static void init() {
         ServerPlayConnectionEvents.JOIN.register((handler, sender, server) ->

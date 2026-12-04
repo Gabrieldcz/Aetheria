@@ -1,6 +1,6 @@
 package com.aetheria.wildlife;
 
-/** Pure environmental rules, used both by native spawning and bounded replenishment. */
+/** Regras ambientais puras, usadas tanto pelo spawn nativo quanto pela reposição limitada. */
 public final class EcologyRules {
     public static boolean allowed(boolean hostile,boolean peaceful,String medium,boolean amphibious,boolean water,
                                   boolean lava,boolean supported,boolean free,boolean active,int light,int lightLimit){

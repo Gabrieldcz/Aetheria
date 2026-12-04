@@ -18,7 +18,7 @@ public final class EchoBoltEntity extends ThrownItemEntity {
     private int seekerAge,seekerPhase=1;
     public void configureSeeker(java.util.UUID target,int phase,int delay){configureSeeker(target,phase);seekerAge=-delay;}
     public void configureSeeker(java.util.UUID target,int phase){seekerTarget=target;seekerPhase=phase;}
-    /** Spell palette for the client (SpellFx: 0 arcane, 1 fire, 2 tide, 3 sap, 4 void, 5 frost, 6 storm, 7 bone). */
+    /** Paleta de magias para o cliente (SpellFx: 0 arcano, 1 fogo, 2 maré, 3 seiva, 4 vazio, 5 geada, 6 tempestade, 7 osso). */
     private static final net.minecraft.entity.data.TrackedData<Integer> PALETTE=net.minecraft.entity.data.DataTracker.registerData(EchoBoltEntity.class,net.minecraft.entity.data.TrackedDataHandlerRegistry.INTEGER);
     @Override protected void initDataTracker(net.minecraft.entity.data.DataTracker.Builder builder){super.initDataTracker(builder);builder.add(PALETTE,0);}
     public int palette(){return Math.clamp(dataTracker.get(PALETTE),0,7);}
@@ -39,8 +39,8 @@ public final class EchoBoltEntity extends ThrownItemEntity {
             if(!(getOwner() instanceof com.aetheria.expansion.RealmBossEntity boss)||!boss.isAlive()||!boss.engaged()){discard();return;}
             seekerAge++;
             var target=world.getEntity(seekerTarget);
-            // Three seconds of homing, then a committed location with 0.9 s to escape. It steers instead of snapping, and
-            // gathers speed; the velocity is sent along so the client carries it smoothly between updates.
+            // Três segundos de perseguição, depois um local fixo com 0,9 s para escapar. Ele vira em vez de mudar de direção de uma vez, e
+            // ganha velocidade; a velocidade é enviada junto para que o cliente o mova suavemente entre as atualizações.
             var velocity=net.minecraft.util.math.Vec3d.ZERO;
             if(seekerAge>=0&&seekerAge<60&&target!=null&&target.isAlive()){
                 double speed=.30+seekerPhase*.04+Math.min(1,seekerAge/20.0)*.14;

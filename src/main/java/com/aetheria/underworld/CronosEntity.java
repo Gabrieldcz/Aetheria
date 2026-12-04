@@ -21,17 +21,17 @@ import java.util.*;
 import static com.aetheria.util.UnderworldRules.*;
 
 /**
- * Cronos, the Titan of time, chained in the Tártaro under the Asphodel citadel. The last fight of the Greek arc.
- * He reads the fight (UnderworldRules.cronosMove): the scythe close, the devouring pull for the distant, sands of time on
- * whoever stands still, a stomp whose two waves must be jumped, the ages he devoured rising to fight, from phase 2 the
- * stopped clock (everyone slowed while comets fall) and the rewind (he winds back what he lost lately unless struck hard
- * enough to break it), and in phase 3 the dial: two opposite hands that jump an hour at a time across the arena.
+ * Cronos, o Titã do tempo, acorrentado no Tártaro sob a cidadela de Asfódelo. A última luta do arco grego.
+ * Ele lê a luta (UnderworldRules.cronosMove): a foice de perto, o puxão devorador para quem está longe, areias do tempo em
+ * quem fica parado, um pisão cujas duas ondas precisam ser puladas, as eras que ele devorou se erguendo para lutar, a partir da fase 2 o
+ * relógio parado (todos ficam lentos enquanto caem cometas) e o retrocesso (ele desfaz o que perdeu há pouco, a menos que leve um golpe forte
+ * o bastante para quebrá-lo) e, na fase 3, o mostrador: dois ponteiros opostos que saltam uma hora de cada vez pela arena.
  */
 public final class CronosEntity extends UnderworldBoss {
     public static final int TIME=BossEffects.ARCANE,SAND=BossEffects.BONE;
     private Vec3d aim=new Vec3d(0,0,1);
     private final Set<String> struck=new HashSet<>();
-    /** Health at each of the last ten seconds (a ring), for the rewind. */
+    /** Vida em cada um dos últimos dez segundos (um buffer circular), para o retrocesso. */
     private final float[] past=new float[10];
     private int pastAt,pastFilled,casts,nextDial;
     private float channelTaken,dialStart;
@@ -42,7 +42,7 @@ public final class CronosEntity extends UnderworldBoss {
     @Override protected double far(){return 8;}
     @Override protected double near(){return 5;}
     @Override protected double speed(){return .95;}
-    /** What he lost over the last ten seconds, as a share of his health. */
+    /** Quanto ele perdeu nos últimos dez segundos, como fração da vida. */
     float lostRecently(){
         if(pastFilled<10)return pastFilled==0?0:Math.max(0,past[0]-getHealth());
         return Math.max(0,past[pastAt%10]-getHealth());
@@ -73,7 +73,7 @@ public final class CronosEntity extends UnderworldBoss {
         if(!(getWorld() instanceof ServerWorld w)||!isAlive())return;
         if(engaged&&age%20==0){past[pastAt%10]=getHealth();pastAt++;pastFilled=Math.min(10,pastFilled+1);}
         if(age%4==0){
-            // Sand runs from the hourglass in his hand; glyphs of the hours turn about him.
+            // Areia escorre da ampulheta em sua mão; glifos das horas giram ao redor dele.
             Vec3d side=MiniBosses.rotate(flat(getRotationVec(1)),Math.PI/2).multiply(1.1);
             w.spawnParticles(ParticleTypes.WHITE_ASH,getX()+side.x,getY()+getHeight()*.45,getZ()+side.z,2,.08,.2,.08,.0);
             double a=age*.08;w.spawnParticles(ParticleTypes.ENCHANT,getX()+Math.cos(a)*1.6,getY()+getHeight()*.7,getZ()+Math.sin(a)*1.6,1,0,0,0,0);
@@ -110,7 +110,7 @@ public final class CronosEntity extends UnderworldBoss {
                 if(t==60){
                     if(rewindBroken(channelTaken,getMaxHealth())){
                         say(w,"rewind_broken");sound(w,SoundEvents.BLOCK_GLASS_BREAK,2,.5F);w.spawnParticles(ParticleTypes.CRIT,getX(),getY()+2,getZ(),40,1,1,1,.3);
-                        stagger=40; // he staggers: a free opening
+                        stagger=40; // ele cambaleia: uma abertura de graça
                     }else{
                         float heal=rewindHeal(lostRecently(),getMaxHealth(),channelTaken);heal(heal);
                         sound(w,SoundEvents.BLOCK_BELL_USE,2,1.4F);BossEffects.nova(w,feet,4,TIME);w.spawnParticles(ParticleTypes.REVERSE_PORTAL,getX(),getY()+2,getZ(),60,.8,1.4,.8,.05);
@@ -130,7 +130,7 @@ public final class CronosEntity extends UnderworldBoss {
                 }
             }
             case T_STOMP->{
-                // Two waves rolling out from his feet: jump each one as it passes (the second only once he is hurt).
+                // Duas ondas saindo dos pés dele: pule cada uma quando passar (a segunda só depois que ele estiver ferido).
                 if(t==0){struck.clear();BossEffects.sigil(w,feet,3.2,SAND,12);BossEffects.ripple(w,feet,16,SAND,12,28);sound(w,SoundEvents.ENTITY_IRON_GOLEM_ATTACK,2,.4F);}
                 if(t==12){strikeArea(w,feet,3.2,11,false,0,null);for(var e:victims(w,feet,3.8))knock(e,getPos(),1.3,.45);BossEffects.quake(w,feet,24,12,.9F);sound(w,SoundEvents.ENTITY_GENERIC_EXPLODE.value(),1.2F,.5F);}
                 if(t==26&&bossPhase()>=2){BossEffects.ripple(w,feet,16,SAND,4,28);sound(w,SoundEvents.ENTITY_IRON_GOLEM_ATTACK,2,.35F);}
@@ -147,7 +147,7 @@ public final class CronosEntity extends UnderworldBoss {
                     title(w,"stop");sound(w,SoundEvents.BLOCK_BELL_USE,2.5F,.3F);
                     for(var p:w.getPlayers(this::eligible)){p.addStatusEffect(new StatusEffectInstance(StatusEffects.SLOWNESS,50,2),this);p.addStatusEffect(new StatusEffectInstance(StatusEffects.MINING_FATIGUE,50,1),this);}
                 }
-                // Comets of frozen time fall where each of them stands, and where they were going.
+                // Cometas de tempo congelado caem onde cada um está e para onde estava indo.
                 if(t==6||t==18){
                     for(var p:w.getPlayers(this::eligible)){
                         Vec3d g=ground(w,t==6?p.getPos():p.getPos().add(p.getVelocity().multiply(10,0,10)).add(random.nextGaussian()*2,0,random.nextGaussian()*2));
@@ -173,7 +173,7 @@ public final class CronosEntity extends UnderworldBoss {
             default->{}
         }
     }
-    /** One stomp wave: the front of a 16-block ripple over 28 ticks from {@code start}; each creature is struck once. */
+    /** Uma onda do pisão: a frente de uma ondulação de 16 blocos ao longo de 28 ticks a partir de {@code start}; cada criatura é atingida uma vez. */
     private void wave(ServerWorld w,Vec3d feet,int t,int start,int tag){
         if(t<start)return;double front=front(t-start,16,28);
         for(var e:victims(w,feet,17))if(ripple(Math.sqrt(horizontal(e)),front,e.isOnGround())&&struck.add(tag+":"+e.getUuid()))strike(e,8,true,0,new StatusEffectInstance(StatusEffects.SLOWNESS,40,1));

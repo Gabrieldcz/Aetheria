@@ -17,22 +17,22 @@ import net.minecraft.world.Heightmap;
 import java.util.*;
 
 /**
- * The cities outgrow their first wall: each of the four gets a ring of outer districts (arrabaldes) and a second,
- * octagonal wall 104 blocks out with four gates, gate and corner towers and causeways down to the land. A ring road
- * hugs the old wall, a second runs inside the new one, and radial streets join them, all paved in the city's stone with
- * lamp posts. Every district has one landmark - temple, market square, inn with its beer garden and the city's own work
- * (Limiar's vigil tower, Vidral's glassworks, Forjaluto's foundry, Maré-Vela's lighthouse and fish market) - a park in
- * one, and narrow town houses (CityQuarters) on every street front; what is left becomes allotments, orchards, wells and
- * meadows. Benches, barrels, water troughs and banners line the verges, inside the old wall too, and the old town gets
- * another round of houses on its last free lawns.
+ * As cidades ultrapassam a primeira muralha: cada uma das quatro ganha um anel de distritos externos (arrabaldes) e uma segunda
+ * muralha, octogonal, a 104 blocos, com quatro portões, torres de portão e de canto e calçadas elevadas descendo até o terreno. Um anel viário
+ * contorna a muralha antiga, um segundo corre por dentro da nova, e ruas radiais os ligam, todas calçadas com a pedra da cidade e com
+ * postes de luz. Cada distrito tem um marco - templo, largo do mercado, estalagem com seu jardim de cerveja e a obra própria da cidade
+ * (a torre de vigília de Limiar, a vidraria de Vidral, a fundição de Forjaluto, o farol e a peixaria de Maré-Vela) - um parque em
+ * um deles, e sobrados estreitos (CityQuarters) em toda frente de rua; o que sobra vira hortas, pomares, poços e
+ * prados. Bancos, barris, bebedouros e estandartes enfeitam as margens, também dentro da muralha antiga, e a cidade velha ganha
+ * mais uma leva de casas nos seus últimos gramados livres.
  *
- * <p>Built once per city (also under worlds built before), as a job of many small ticks - terrain columns, rows of
- * paving, one building a tick - only after all five cities stand, and only while a player is near that city. The
- * graveyard (CityCatacombs) and any other site nearby are left untouched.
+ * <p>Construído uma vez por cidade (também em mundos construídos antes), como um job de muitos ticks pequenos - colunas de terreno, fileiras de
+ * calçamento, um prédio por tick - só depois que as cinco cidades estão de pé, e só enquanto um jogador está perto daquela cidade. O
+ * cemitério (CityCatacombs) e qualquer outro local por perto ficam intocados.
  */
 public final class CityOutskirts {
     public static final int VERSION=1;
-    /** The new wall: |x|,|z| <= E and |x|+|z| <= E+CUT (an octagon); the old one stands at 64. */
+    /** A muralha nova: |x|,|z| <= E e |x|+|z| <= E+CUT (um octógono); a antiga fica em 64. */
     static final int E=104,CUT=52,G=2*E+1;
     private static final int FLAGS=Block.NOTIFY_LISTENERS|Block.SKIP_DROPS;
     private static final List<String> IDS=List.of("limiar","vidral","forjaluto","mare_vela");
@@ -43,7 +43,7 @@ public final class CityOutskirts {
     public static boolean busy(){return job!=null;}
     static boolean expanded(CityRegion r){return r.radius()>=E;}
 
-    // ---------------------------------------------------------------- scheduling
+    // ---------------------------------------------------------------- agendamento
 
     static void init(){
         net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents.SERVER_STOPPED.register(s->{job=null;failed.clear();PLANS.clear();});
@@ -54,7 +54,7 @@ public final class CityOutskirts {
         if(job!=null){var j=job;long t0=System.nanoTime();try{int stage=j.stage;advance(j);CityTerrain.slow("outskirts "+j.r.id()+" stage="+stage,t0);}catch(Exception e){job=null;failed.add(j.r.id());Aetheria.LOGGER.error("[City] outskirts failed {}",j.r.id(),e);}return;}
         if(s.getTicks()%100!=50||CityGenerator.jobRunning(w)||CapitalCity.busy())return;
         var state=CityWorldState.get(w);
-        // After the first generation of all five cities (the capital first: QA and new worlds wait for it), never before.
+        // Depois da primeira geração das cinco cidades (a capital primeiro: o QA e os mundos novos esperam por ela), nunca antes.
         if(!IDS.stream().allMatch(id->state.cities.containsKey(id)&&state.cities.get(id).built()))return;
         var cap=state.cities.get(CapitalCity.ID);if((cap==null||!cap.built())&&!CapitalCity.gaveUp())return;
         CityRegion best=null;double bestD=224*224;
@@ -65,7 +65,7 @@ public final class CityOutskirts {
         }
         if(best!=null)start(w,best.id(),false);
     }
-    /** `/aetheria city outskirts <id>`: starts at once (rebuilding when `force`). */
+    /** `/aetheria city outskirts <id>`: começa na hora (reconstruindo quando `force`). */
     static boolean start(ServerWorld w,String id,boolean force){
         if(job!=null||CityGenerator.jobRunning(w)||CapitalCity.busy())return false;
         var state=CityWorldState.get(w);var r=state.cities.get(id);
@@ -77,29 +77,29 @@ public final class CityOutskirts {
         return true;
     }
 
-    // ---------------------------------------------------------------- the plan
+    // ---------------------------------------------------------------- a planta
 
     record Site(String kind,CityQuarters.Lot lot){}
     static final class Plan {
-        /** 0 outside, 1 the new districts, 2 the old town (and its towers), 3 kept out (graveyard, another site). */
+        /** 0 fora, 1 os distritos novos, 2 a cidade velha (e suas torres), 3 reservado (cemitério, outro local). */
         final byte[][] zone=new byte[G][G];
-        /** Chebyshev distance to the nearest street centre line, capped at 9. */
+        /** Distância de Chebyshev até o eixo de rua mais próximo, limitada a 9. */
         final byte[][] dist=new byte[G][G];
         final boolean[][] used=new boolean[G][G];
         final List<CityQuarters.Lot> houses=new ArrayList<>();
         final List<Site> sites=new ArrayList<>();
-        /** Offsets from the centre: merchants' stalls, places townsfolk keep to, and street crossings for walks and rounds. */
+        /** Deslocamentos a partir do centro: barracas dos mercadores, lugares que os moradores frequentam e cruzamentos para passeios e rondas. */
         final List<int[]> stalls=new ArrayList<>(),spots=new ArrayList<>(),waypoints=new ArrayList<>();
-        /** Block entities found out there before building: the apron leaves them alone as well. */
+        /** Block entities encontradas lá fora antes da construção: a rampa também as deixa em paz. */
         final List<BlockPos> kept=new ArrayList<>();
         int zone(int x,int z){return Math.abs(x)>E||Math.abs(z)>E?0:zone[x+E][z+E];}
         int dist(int x,int z){return Math.abs(x)>E||Math.abs(z)>E?9:dist[x+E][z+E];}
         boolean used(int x,int z){return Math.abs(x)>E||Math.abs(z)>E||used[x+E][z+E];}
         void use(int x,int z){if(Math.abs(x)<=E&&Math.abs(z)<=E)used[x+E][z+E]=true;}
-        /** A cell a building or garden may take. */
+        /** Uma célula que um prédio ou jardim pode ocupar. */
         boolean free(int x,int z){return zone(x,z)==1&&dist(x,z)>=4&&!used(x,z)&&oct(x,z,E-3);}
     }
-    /** How far outside the new wall's town floor (two blocks past the wall) a column lies; zero or less inside. */
+    /** A que distância fora do piso da cidade da muralha nova (dois blocos além da muralha) fica uma coluna; zero ou menos dentro. */
     static double outside(int x,int z){int ax=Math.abs(x),az=Math.abs(z);return Math.max(Math.max(ax-E,az-E),(ax+az-E-CUT)/Math.sqrt(2))-2;}
     static boolean oct(int x,int z,int R){int ax=Math.abs(x),az=Math.abs(z);return ax<=R&&az<=R&&ax+az<=R+CUT;}
     private static final int[][] OLD_TOWERS=oldTowers();
@@ -109,7 +109,7 @@ public final class CityOutskirts {
         for(int[] g:new int[][]{{0,-64},{64,0},{0,64},{-64,0}})for(int side:new int[]{-1,1})l.add(new int[]{g[0]==0?side*8:g[0],g[1]==0?side*8:g[1],4});
         return l.toArray(new int[0][]);
     }
-    /** The old town: inside its wall (and a step beyond), and the towers CityQuarters put on it. */
+    /** A cidade velha: dentro da sua muralha (e um passo além), e as torres que o CityQuarters pôs nela. */
     private static boolean old(int x,int z){
         if(Math.hypot(Math.max(0,Math.abs(x)-56),Math.max(0,Math.abs(z)-56))<=9)return true;
         for(var t:OLD_TOWERS)if(Math.hypot(x-t[0],z-t[1])<=t[2])return true;
@@ -117,14 +117,14 @@ public final class CityOutskirts {
     }
     private static boolean centre(int x,int z){
         int ax=Math.abs(x),az=Math.abs(z);
-        if(Math.max(ax,az)==70)return true;                                           // ring road along the old wall
-        if(ringB(x,z)&&(!ringB(x+1,z)||!ringB(x-1,z)||!ringB(x,z+1)||!ringB(x,z-1)))return true;   // ring road inside the new wall
-        if(x==0&&az>=64||z==0&&ax>=64)return true;                                     // the gate streets
-        return ax==40&&az>=70&&az<=100||az==40&&ax>=70&&ax<=100;                       // side streets
+        if(Math.max(ax,az)==70)return true;                                           // anel viário ao longo da muralha antiga
+        if(ringB(x,z)&&(!ringB(x+1,z)||!ringB(x-1,z)||!ringB(x,z+1)||!ringB(x,z-1)))return true;   // anel viário por dentro da muralha nova
+        if(x==0&&az>=64||z==0&&ax>=64)return true;                                     // as ruas dos portões
+        return ax==40&&az>=70&&az<=100||az==40&&ax>=70&&ax<=100;                       // ruas laterais
     }
-    /** The inner ring road's octagon: its diagonal sides cut deeper than the wall's, so a kerb never runs into the wall. */
+    /** O octógono do anel viário interno: os lados diagonais cortam mais fundo que os da muralha, para um meio-fio nunca bater na muralha. */
     private static boolean ringB(int x,int z){int ax=Math.abs(x),az=Math.abs(z);return ax<=100&&az<=100&&ax+az<=148;}
-    /** The plan street life reads (stalls, places, crossings); the job lays its own, which also looks for things built out there. */
+    /** A planta que a vida nas ruas lê (barracas, lugares, cruzamentos); o job monta a sua própria, que também procura coisas construídas lá fora. */
     static synchronized Plan plan(ServerWorld w,CityRegion r){return PLANS.computeIfAbsent(r.id(),id->layout(w,r,false));}
     private static Plan layout(ServerWorld w,CityRegion r,boolean scan){
         var p=new Plan();var state=CityWorldState.get(w);
@@ -132,8 +132,8 @@ public final class CityOutskirts {
         var others=new ArrayList<CityRegion>();
         for(var o:state.cities.values())if(!o.id().equals(r.id()))others.add(o);
         others.addAll(state.seals.values());
-        // Whatever someone built out there (a chest, a bed, a furnace, a sign: any block entity but a wild bee nest) is kept,
-        // with ten blocks around it: the districts grow round it instead of levelling it. Read from the chunks already loaded.
+        // O que alguém construiu lá fora (um baú, uma cama, uma fornalha, uma placa: qualquer block entity menos uma colmeia selvagem) é mantido,
+        // com dez blocos em volta: os distritos crescem ao redor em vez de arrasar. Lido dos chunks já carregados.
         var keep=new ArrayList<BlockPos>();
         if(scan)for(int cx=(r.x()-E-20)>>4;cx<=(r.x()+E+20)>>4;cx++)for(int cz=(r.z()-E-20)>>4;cz<=(r.z()+E+20)>>4;cz++){
             var chunk=w.getChunkManager().getWorldChunk(cx,cz);if(chunk==null)continue;
@@ -154,13 +154,13 @@ public final class CityOutskirts {
             }
             p.zone[x+E][z+E]=t;p.dist[x+E][z+E]=9;
         }
-        // Distance to the streets: a breadth-first sweep from the centre lines, eight neighbours, four steps.
+        // Distância até as ruas: uma varredura em largura a partir dos eixos, oito vizinhos, quatro passos.
         var queue=new ArrayDeque<int[]>();
         for(int x=-E;x<=E;x++)for(int z=-E;z<=E;z++)if(p.zone(x,z)==1&&centre(x,z)){p.dist[x+E][z+E]=0;queue.add(new int[]{x,z});}
         while(!queue.isEmpty()){var c=queue.poll();int d=p.dist(c[0],c[1]);if(d>=4)continue;
             for(int dx=-1;dx<=1;dx++)for(int dz=-1;dz<=1;dz++){int x=c[0]+dx,z=c[1]+dz;
                 if(Math.abs(x)>E||Math.abs(z)>E||p.dist[x+E][z+E]<=d+1)continue;p.dist[x+E][z+E]=(byte)(d+1);queue.add(new int[]{x,z});}}
-        // One landmark per district (the order turns from city to city), a park beside the market.
+        // Um marco por distrito (a ordem gira de cidade para cidade), um parque ao lado do mercado.
         int shift=Math.max(0,IDS.indexOf(r.id()));String[] kinds={"temple","market","special","tavern"};
         for(int k=0;k<4;k++){String kind=kinds[(k+shift)%4];
             for(int s:new int[]{1,-1}){var lot=block(k,s,r.id().hashCode()*31L+k);if(!take(p,lot))continue;
@@ -169,7 +169,7 @@ public final class CityOutskirts {
                 break;}
         }
         houses(p,new Random(r.id().hashCode()*53L+11));
-        // Where people go: in front of each landmark, its stalls; crossings on the new streets.
+        // Aonde as pessoas vão: em frente a cada marco, suas barracas; cruzamentos nas ruas novas.
         var origin=new CityRegion(r.id(),"","",0,0,0,64,true);
         for(var s:p.sites){var lot=s.lot();boolean z=lot.front().getAxis()==Direction.Axis.Z;int W=z?lot.w():lot.d(),D=z?lot.d():lot.w();
             var f=new CityQuarters.Frame(null,origin,lot,W,D);
@@ -183,7 +183,7 @@ public final class CityOutskirts {
         for(var wpt:ways)if(p.zone(wpt[0],wpt[1])==1&&p.dist(wpt[0],wpt[1])==0)p.waypoints.add(wpt);
         return p;
     }
-    /** The central block of district k (0 north, 1 east, 2 south, 3 west) on side s of its gate street, facing the old town. */
+    /** O quarteirão central do distrito k (0 norte, 1 leste, 2 sul, 3 oeste) no lado s da sua rua de portão, voltado para a cidade velha. */
     private static CityQuarters.Lot block(int k,int s,long seed){
         int t0=s>0?4:-36,t1=s>0?36:-4;
         return switch(k){
@@ -198,7 +198,7 @@ public final class CityOutskirts {
         for(int x=l.x()-1;x<=l.x()+l.w();x++)for(int z=l.z()-1;z<=l.z()+l.d();z++)p.use(x,z);
         return true;
     }
-    /** Town houses on every street front left, the front on the verge (or a few steps back, with a path). */
+    /** Sobrados em toda frente de rua que sobrou, com a fachada na margem (ou alguns passos para trás, com um caminho). */
     private static void houses(Plan p,Random rnd){
         int[][] sizes={{10,11},{9,11},{9,10},{8,10},{9,9},{8,9},{7,9},{8,8},{7,8},{7,7},{6,7}};
         for(int[] size:sizes)for(int z=-E;z<=E;z++)for(int x=-E;x<=E;x++){
@@ -217,7 +217,7 @@ public final class CityOutskirts {
                     if(clear)gap=g;
                 }
                 if(gap<0)continue;
-                // Only fronts on a verge get this far, so the full footprint test stays rare.
+                // Só as fachadas numa margem chegam até aqui, então o teste completo da área continua raro.
                 boolean fits=true;for(int a=x;a<x+lw&&fits;a++)for(int c=z;c<z+ld&&fits;c++)fits=p.free(a,c);
                 if(!fits)continue;
                 p.houses.add(new CityQuarters.Lot(x,z,lw,ld,f,gap,rnd.nextLong()));
@@ -230,7 +230,7 @@ public final class CityOutskirts {
         }
     }
 
-    // ---------------------------------------------------------------- building, in small steps
+    // ---------------------------------------------------------------- construção, em passos pequenos
 
     private static final class Job {
         final ServerWorld w;final CityRegion r;final CityBlueprint b;final Plan p;final CityQuarters.Style st;final CityStreets.Palette pal;
@@ -243,7 +243,7 @@ public final class CityOutskirts {
         int edge=E+28,size=2*edge+1;
         CityGenerator.holdSite(j.w,j.r.x(),j.r.z(),edge+8);
         switch(j.stage){
-            case 0->{ // terrain: 64 columns a tick (skipped columns are cheap and counted apart)
+            case 0->{ // terreno: 64 colunas por tick (colunas puladas são baratas e contadas à parte)
                 if(j.site==null)j.site=new CityTerrain.Site(j.r.id()+"_outskirts",j.r.x(),j.r.y(),j.r.z(),edge,8,28,CityOutskirts::outside);
                 if(!j.site.sampleRim(j.w,8))return;
                 for(int n=0,seen=0;n<64&&seen<1500&&j.step<size*size;j.step++,seen++){
@@ -252,21 +252,21 @@ public final class CityOutskirts {
             }
             case 1->{for(int n=0;n<6&&j.step<G;n++,j.step++)wallRow(j,j.step-E);if(j.step>=G)next(j);}
             case 2->{for(int n=0;n<6&&j.step<G;n++,j.step++)paveRow(j,j.step-E);if(j.step>=G)next(j);}
-            case 3->{ // landmarks, one a tick
+            case 3->{ // marcos, um por tick
                 if(j.step<j.p.sites.size()){var s=j.p.sites.get(j.step++);try{site(j,s);}catch(RuntimeException e){Aetheria.LOGGER.error("[City] outskirts site {} failed",s,e);}}
                 else next(j);
             }
-            case 4->{ // the new houses, one a tick
+            case 4->{ // as casas novas, uma por tick
                 if(j.step<j.p.houses.size()){var l=j.p.houses.get(j.step++);try{if(CityQuarters.house(j.w,j.r,j.st,l))j.built++;}catch(RuntimeException e){Aetheria.LOGGER.error("[City] outskirts house {} failed",l,e);}}
                 else next(j);
             }
-            case 5->{ // the old town's last lawns
+            case 5->{ // os últimos gramados da cidade velha
                 if(j.infill==null)j.infill=CityQuarters.infill(j.w,j.r,j.b,24);
                 if(j.step<j.infill.size()){var l=j.infill.get(j.step++);try{if(CityQuarters.house(j.w,j.r,j.st,l))j.built++;}catch(RuntimeException e){Aetheria.LOGGER.error("[City] infill house {} failed",l,e);}}
                 else next(j);
             }
-            case 6->{ // towers on the new wall: beside each gate and at the eight corners of the octagon
-                var t=CityDefense.outerTowers(); // with the watch platforms (CityDefense)
+            case 6->{ // torres na muralha nova: ao lado de cada portão e nos oito cantos do octógono
+                var t=CityDefense.outerTowers(); // com as plataformas de vigia (CityDefense)
                 if(j.step<t.size()){var c=t.get(j.step++);
                     if(j.p.zone(c[0],c[1])!=3&&j.p.zone(c[0]+3,c[1])!=3&&j.p.zone(c[0]-3,c[1])!=3&&j.p.zone(c[0],c[1]+3)!=3&&j.p.zone(c[0],c[1]-3)!=3)
                         CityQuarters.tower(j.w,j.r,j.st,c[0],c[1],c[2],c[3]);}
@@ -276,7 +276,7 @@ public final class CityOutskirts {
             case 8->{for(int n=0;n<10&&j.step<123;n++,j.step++)innerRow(j,j.step-61);if(j.step>=123)next(j);}
             case 9->{approaches(j);next(j);}
             case 10->{for(int n=0;n<12&&j.step<j.site.n;n++,j.step++)CityTerrain.regrow(j.w,j.site,j.step-j.site.half);if(j.step>=j.site.n)next(j);}
-            case 11->{ // last: whatever the cut left hanging
+            case 11->{ // por último: o que o corte deixou pendurado
                 if(j.cleanup==null)j.cleanup=CityTerrain.cleanupOf(j.w,j.site,(x,z)->j.p.zone(x-j.r.x(),z-j.r.z())==2,
                     new CityRegion(j.r.id(),j.r.name(),j.r.subtitle(),j.r.x(),j.r.y(),j.r.z(),E,true));
                 if(j.cleanup.step())next(j);
@@ -295,17 +295,17 @@ public final class CityOutskirts {
     private static void set(Job j,int x,int y,int z,BlockState s){var p=at(j,x,y,z);if(!j.w.getBlockState(p).equals(s))j.w.setBlockState(p,s,FLAGS);}
     private static void set(Job j,int x,int y,int z,Block b){set(j,x,y,z,b.getDefaultState());}
 
-    /** Levels one column of the new districts to the town floor, or shapes the apron beyond the wall back to the land (CityTerrain). */
+    /** Nivela uma coluna dos distritos novos até o piso da cidade, ou molda a rampa além da muralha de volta ao terreno (CityTerrain). */
     private static boolean terrain(Job j,int x,int z){
         int zone=j.p.zone(x,z);if(zone==2||zone==3)return false;
         if(zone==1){CityTerrain.town(j.w,j.site,x,z);return true;}
-        // The apron must not cut into the graveyard or a neighbour either.
+        // A rampa também não pode cortar o cemitério nem um vizinho.
         if(kept(j,x,z))return false;
         double d=outside(x,z);
         if(d<=0){CityTerrain.town(j.w,j.site,x,z);return true;}
         return CityTerrain.apron(j.w,j.site,x,z,d,true);
     }
-    /** Land the apron leaves alone: around the graveyard, things someone built out there, and the old town's own apron. */
+    /** Terreno que a rampa deixa em paz: em volta do cemitério, coisas que alguém construiu lá fora e a rampa da própria cidade velha. */
     private static boolean kept(Job j,int x,int z){
         if(j.p.zone(x,z)>=2)return true;
         var cat=CityCatacombs.entrance(j.w,j.r.id());if(cat!=null&&Math.hypot(j.r.x()+x-cat.getX(),j.r.z()+z-cat.getZ())<=30)return true;
@@ -313,14 +313,14 @@ public final class CityOutskirts {
         return Math.hypot(Math.max(0,Math.abs(x)-56),Math.max(0,Math.abs(z)-56))<=20&&j.p.zone(x,z)==0;
     }
 
-    /** Each city's outer wall stone. */
+    /** A pedra da muralha externa de cada cidade. */
     private static Block wallStone(String city){return switch(city){case "vidral"->Blocks.TUFF_BRICKS;case "forjaluto"->Blocks.POLISHED_BLACKSTONE_BRICKS;case "mare_vela"->Blocks.STONE_BRICKS;default->Blocks.STONE_BRICKS;};}
     private static Block wallCap(String city){return switch(city){case "vidral"->Blocks.TUFF_BRICK_WALL;case "forjaluto"->Blocks.POLISHED_BLACKSTONE_BRICK_WALL;case "mare_vela"->Blocks.SANDSTONE_WALL;default->Blocks.STONE_BRICK_WALL;};}
     private static void wallRow(Job j,int x){
         var stone=wallStone(j.r.id()).getDefaultState();var cap=wallCap(j.r.id()).getDefaultState();
         for(int z=-E;z<=E;z++){
             if(!oct(x,z,E)||oct(x+1,z,E)&&oct(x-1,z,E)&&oct(x,z+1,E)&&oct(x,z-1,E))continue;
-            if(j.p.zone(x,z)!=1)continue; // a gap where the graveyard or a neighbour lies
+            if(j.p.zone(x,z)!=1)continue; // uma abertura onde fica o cemitério ou um vizinho
             boolean gate=Math.min(Math.abs(x),Math.abs(z))<=3;
             for(int y=1;y<=5;y++)if(!gate||y>3)set(j,x,y,z,(y==1&&(x+z)%3==0)?Blocks.MOSSY_STONE_BRICKS.getDefaultState():stone);
             if(gate){for(int y=1;y<=3;y++)set(j,x,y,z,Blocks.AIR);set(j,x,0,z,Blocks.CHISELED_STONE_BRICKS);}
@@ -329,12 +329,12 @@ public final class CityOutskirts {
         }
     }
 
-    /** Setts on the streets, a kerb on each side with an iron drain now and then; the verges wait for the details. */
+    /** Paralelepípedos nas ruas, um meio-fio de cada lado com um ralo de ferro de vez em quando; as margens esperam pelos detalhes. */
     private static void paveRow(Job j,int x){
         for(int z=-E;z<=E;z++){
             if(j.p.zone(x,z)!=1)continue;int d=j.p.dist(x,z);if(d>2)continue;
             var ground=j.w.getBlockState(at(j,x,0,z)).getBlock();
-            if(!CityStreets.OPEN_GROUND.contains(ground)&&!CityStreets.ours(j.pal,ground))continue; // a building's floor stays
+            if(!CityStreets.OPEN_GROUND.contains(ground)&&!CityStreets.ours(j.pal,ground))continue; // o piso de um prédio fica
             if(d<=1)set(j,x,0,z,Math.min(Math.abs(x),Math.abs(z))<=1&&Math.max(Math.abs(x),Math.abs(z))>=E-2?j.pal.mosaic():CityStreets.sett(j.pal,j.r.x()+x,j.r.z()+z));
             else if(CityStreets.hash(x,z,7)%23==0){set(j,x,0,z,Blocks.IRON_TRAPDOOR.getDefaultState().with(TrapdoorBlock.HALF,BlockHalf.TOP));set(j,x,-1,z,Blocks.MUD);}
             else set(j,x,0,z,CityStreets.hash(x,z,3)%7==0?j.pal.kerbAlt():j.pal.kerb());
@@ -342,12 +342,12 @@ public final class CityOutskirts {
         }
     }
 
-    // ---------------------------------------------------------------- details: lamps, verges, gardens
+    // ---------------------------------------------------------------- detalhes: postes, margens, jardins
 
     private static void detailRow(Job j,int x){
         for(int z=-E;z<=E;z++){
             if(j.p.zone(x,z)!=1)continue;int d=j.p.dist(x,z);
-            if(d==2&&CityStreets.hash(x,z,5)%5==0&&farFromLamps(j,x,z)){ // lamp posts on the kerb, the arm over the street
+            if(d==2&&CityStreets.hash(x,z,5)%5==0&&farFromLamps(j,x,z)){ // postes de luz no meio-fio, o braço sobre a rua
                 for(var dir:Direction.Type.HORIZONTAL)if(j.p.dist(x+dir.getOffsetX(),z+dir.getOffsetZ())==1){
                     if(CityStreets.lamp(j.w,j.r,j.pal,x,z,dir)){j.lamps.add(new int[]{x,z});}break;}
             }else if(d==3){if(!furniture(j,x,z,j.p.dist(x,z)))CityStreets.verge(j.w,at(j,x,0,z),j.r.x()+x,j.r.z()+z);}
@@ -356,7 +356,7 @@ public final class CityOutskirts {
     }
     private static boolean farFromLamps(Job j,int x,int z){for(var l:j.lamps)if(Math.abs(l[0]-x)+Math.abs(l[1]-z)<11)return false;return true;}
 
-    /** Something on a bare verge now and then: a bench facing the street, barrels, a trough, a flowering bush, the city's banner. */
+    /** Algo numa margem vazia de vez em quando: um banco virado para a rua, barris, um bebedouro, um arbusto florido, o estandarte da cidade. */
     private static boolean furniture(Job j,int x,int z,int unused){
         var ground=at(j,x,0,z);var top=ground.up();
         if(!j.w.getBlockState(ground).isOf(Blocks.GRASS_BLOCK)||!j.w.getBlockState(top).isAir())return false;
@@ -380,7 +380,7 @@ public final class CityOutskirts {
     private static Block benchOf(Job j){return j.r.id().equals("forjaluto")||j.r.id().equals("vidral")?Blocks.DARK_OAK_STAIRS:Blocks.SPRUCE_STAIRS;}
     private static int rotation(Direction toward){return switch(toward){case SOUTH->0;case WEST->4;case NORTH->8;default->12;};}
 
-    /** The cells no house took: allotments with their water, orchard trees, wood and hay piles, wells and meadows - by 7x7 plots. */
+    /** As células que nenhuma casa ocupou: hortas com sua água, árvores de pomar, pilhas de lenha e feno, poços e prados - em lotes de 7x7. */
     private static void garden(Job j,int x,int z){
         var ground=at(j,x,0,z);
         if(!j.w.getBlockState(ground).isOf(Blocks.GRASS_BLOCK)||!j.w.getBlockState(ground.up()).isAir())return;
@@ -388,20 +388,20 @@ public final class CityOutskirts {
         boolean plot=true;for(int dx=-3;dx<=3&&plot;dx++)for(int dz=-3;dz<=3&&plot;dz++)plot=j.p.free(cx+dx,cz+dz);
         int h=CityStreets.hash(x,z,61)%100;
         if(plot)switch(kind){
-            case 0,1,2->{ // allotment: rows of crops, a water channel down the middle
+            case 0,1,2->{ // horta: fileiras de plantações, um canal de água no meio
                 if(Math.abs(x-cx)==3||Math.abs(z-cz)==3){if(h<30)set(j,x,1,z,Blocks.OAK_FENCE);return;}
                 if(z==cz){set(j,x,0,z,Blocks.WATER);return;}
                 set(j,x,0,z,Blocks.FARMLAND.getDefaultState().with(FarmlandBlock.MOISTURE,7));
                 Block crop=switch(Math.floorMod(gx*3+gz,4)){case 0->Blocks.WHEAT;case 1->Blocks.CARROTS;case 2->Blocks.POTATOES;default->Blocks.BEETROOTS;};
                 var cs=crop.getDefaultState();if(crop instanceof CropBlock cb)cs=cb.withAge(Math.min(cb.getMaxAge(),2+h%6));
                 set(j,x,1,z,cs);return;}
-            case 3,4->{ // an orchard tree in the middle
+            case 3,4->{ // uma árvore de pomar no meio
                 if(x==cx&&z==cz){for(int y=1;y<=4;y++)set(j,x,y,z,kind==3?Blocks.OAK_LOG:Blocks.BIRCH_LOG);
                     var leaves=(kind==3?Blocks.OAK_LEAVES:Blocks.BIRCH_LEAVES).getDefaultState().with(LeavesBlock.PERSISTENT,true);
                     for(int dx=-2;dx<=2;dx++)for(int dz=-2;dz<=2;dz++)for(int y=3;y<=6;y++)if(Math.abs(dx)+Math.abs(dz)+Math.abs(y-5)<=3&&!(dx==0&&dz==0&&y<=4))set(j,x+dx,y,z+dz,leaves);}
                 else if(h<8)set(j,x,1,z,List.of(Blocks.POPPY,Blocks.DANDELION,Blocks.OXEYE_DAISY).get(h%3));
                 return;}
-            case 5->{ // a well
+            case 5->{ // um poço
                 int dx=x-cx,dz=z-cz;
                 if(dx==0&&dz==0){set(j,x,-1,z,Blocks.STONE_BRICKS);set(j,x,0,z,Blocks.WATER);return;}
                 if(Math.abs(dx)<=1&&Math.abs(dz)<=1){set(j,x,0,z,Blocks.STONE_BRICKS);set(j,x,1,z,Blocks.STONE_BRICK_WALL);
@@ -410,19 +410,19 @@ public final class CityOutskirts {
                 if(Math.abs(dx)<=1&&Math.abs(dz)<=1){for(int ax=-1;ax<=1;ax++)for(int az=-1;az<=1;az++)set(j,cx+ax,4,cz+az,j.st.roofs()[0][1]);}
                 else if(h<12)set(j,x,1,z,Blocks.SHORT_GRASS);
                 return;}
-            case 6->{ // wood and hay piles
+            case 6->{ // pilhas de lenha e feno
                 int dx=x-cx,dz=z-cz;
                 if(dz==0&&Math.abs(dx)<=2){set(j,x,1,z,Blocks.STRIPPED_OAK_LOG.getDefaultState().with(PillarBlock.AXIS,Direction.Axis.X));if(Math.abs(dx)<=1)set(j,x,2,z,Blocks.OAK_LOG.getDefaultState().with(PillarBlock.AXIS,Direction.Axis.X));}
                 else if(dz==2&&Math.abs(dx)<=1)set(j,x,1,z,Blocks.HAY_BLOCK);
                 return;}
             default->{}
         }
-        // A meadow.
+        // Um prado.
         if(h<10)set(j,x,1,z,List.of(Blocks.POPPY,Blocks.CORNFLOWER,Blocks.AZURE_BLUET,Blocks.OXEYE_DAISY,Blocks.ALLIUM).get(h%5));
         else if(h<26)set(j,x,1,z,Blocks.SHORT_GRASS);
     }
 
-    /** The old town's verges get the same benches, barrels and banners (only on bare grass). */
+    /** As margens da cidade velha ganham os mesmos bancos, barris e estandartes (só na grama nua). */
     private static void innerRow(Job j,int x){
         var xs=j.b.streets().x();var zs=j.b.streets().z();
         for(int z=-61;z<=61;z++){
@@ -449,14 +449,14 @@ public final class CityOutskirts {
     private static int near(List<Integer> lines,int v){int d=Integer.MAX_VALUE;for(int l:lines)d=Math.min(d,Math.abs(v-l));return d;}
     private static int nearLine(List<Integer> lines,int v){int best=lines.get(0);for(int l:lines)if(Math.abs(v-l)<Math.abs(v-best))best=l;return best;}
 
-    /** Causeways down from the four new gates, like the old ones (CityGenerator.approaches), until they meet the ground. */
+    /** Calçadas descendo dos quatro portões novos, como as antigas (CityGenerator.approaches), até encontrarem o chão. */
     private static void approaches(Job j){
         for(int[] direction:new int[][]{{1,0},{-1,0},{0,1},{0,-1}}){
             if(j.p.zone(direction[0]*(E-1),direction[1]*(E-1))!=1)continue;
             var facing=direction[0]>0?Direction.WEST:direction[0]<0?Direction.EAST:direction[1]>0?Direction.NORTH:Direction.SOUTH;
             for(int n=1;n<=24;n++){
                 int d=E+n,dy=-n;var center=at(j,direction[0]*d,dy,direction[1]*d);
-                if(CityGenerator.meetsRoad(j.w,center.up()))break; // the apron already climbs to the road here
+                if(CityGenerator.meetsRoad(j.w,center.up()))break; // aqui a rampa já sobe até a estrada
                 boolean grounded=j.w.getBlockState(center).isFullCube(j.w,center);
                 for(int side=-2;side<=2;side++){
                     int x=direction[0]*d+direction[1]*side,z=direction[1]*d+direction[0]*side;
@@ -469,12 +469,12 @@ public final class CityOutskirts {
         }
     }
 
-    // ---------------------------------------------------------------- the landmarks
+    // ---------------------------------------------------------------- os marcos
 
     private static void site(Job j,Site s){
         var lot=s.lot();boolean alongX=lot.front().getAxis()==Direction.Axis.Z;int W=alongX?lot.w():lot.d(),D=alongX?lot.d():lot.w();
         var f=new CityQuarters.Frame(j.w,j.r,lot,W,D);var rnd=new Random(lot.seed());
-        // Clear the block and give it its ground.
+        // Limpa o quarteirão e lhe dá o chão.
         for(int x=0;x<W;x++)for(int z=0;z<D;z++){for(int y=1;y<=26;y++)if(!f.get(x,y,z).isAir())f.set(x,y,z,Blocks.AIR);f.set(x,0,z,Blocks.GRASS_BLOCK);}
         switch(s.kind()){
             case "temple"->temple(j,f,W,D);
@@ -492,14 +492,14 @@ public final class CityOutskirts {
     private static BlockState paneX(BlockState pane,boolean alongX){return pane.with(PaneBlock.EAST,alongX).with(PaneBlock.WEST,alongX).with(PaneBlock.NORTH,!alongX).with(PaneBlock.SOUTH,!alongX);}
     private static BlockState stairs(Block b,Direction facing){return b.getDefaultState().with(StairsBlock.FACING,facing);}
     private static BlockState hanging(){return Blocks.LANTERN.getDefaultState().with(LanternBlock.HANGING,true);}
-    /** A hanging sign on the front, its two lines in the city's tongue. */
+    /** Uma placa pendurada na fachada, com as duas linhas na língua da cidade. */
     private static void sign(CityQuarters.Frame f,int x,int y,int z,String a,String b){
         f.set(x,y,z,Blocks.SPRUCE_WALL_HANGING_SIGN.getDefaultState().with(WallHangingSignBlock.FACING,Direction.EAST));
         if(f.w.getBlockEntity(f.at(x,y,z)) instanceof HangingSignBlockEntity be){
             var text=be.getFrontText().withMessage(1,Text.literal(a));if(b!=null)text=text.withMessage(2,Text.literal(b));
             be.setText(text,true);be.setText(text,false);be.setWaxed(true);be.markDirty();}
     }
-    /** A gable over x0..x1, the ridge running from the front (z0) to the back (z1), the ends closed with `end`. */
+    /** Uma empena sobre x0..x1, com a cumeeira indo da frente (z0) até os fundos (z1) e as pontas fechadas com `end`. */
     private static void gable(CityQuarters.Frame f,Block[] roof,BlockState end,int x0,int x1,int z0,int z1,int y0){
         int half=(x1-x0+2)/2;
         for(int i=0;i<=half;i++){int y=y0+i,l=x0-1+i,r=x1+1-i;
@@ -516,7 +516,7 @@ public final class CityOutskirts {
     }
     private static void lampPost(CityQuarters.Frame f,Block fence,int x,int z){for(int y=1;y<=3;y++)f.set(x,y,z,fence);f.set(x,4,z,Blocks.LANTERN);}
 
-    /** The temple: a stone nave with stained glass in the city's colour, pews, an altar with candles, a belfry over the door. */
+    /** O templo: uma nave de pedra com vitrais na cor da cidade, bancos, um altar com velas e um campanário sobre a porta. */
     private static void temple(Job j,CityQuarters.Frame f,int W,int D){
         var st=j.st;int ox=(W-17)/2,x1=ox+16,z1=D-1,door=ox+8;
         var wall=st.base().getDefaultState();var pilaster=st.baseAlt().getDefaultState();var glass=stained(st.color());
@@ -530,16 +530,16 @@ public final class CityOutskirts {
                 f.set(x,y,z,side?paneX(glass,false):back?paneX(glass,true):post?pilaster:wall);
             }
         }
-        fill(f,ox+1,8,1,x1-1,8,z1-1,st.floor());                 // the ceiling
+        fill(f,ox+1,8,1,x1-1,8,z1-1,st.floor());                 // o teto
         gable(f,st.roofs()[0],wall,ox,x1,0,z1,8);
-        // The door, a rose window above it.
+        // A porta, com uma rosácea acima.
         fill(f,door-1,1,0,door+1,3,0,Blocks.AIR);
         f.set(door-1,1,0,st.door().getDefaultState().with(DoorBlock.FACING,Direction.NORTH).with(DoorBlock.HALF,DoubleBlockHalf.LOWER).with(DoorBlock.HINGE,DoorHinge.LEFT));
         f.set(door-1,2,0,st.door().getDefaultState().with(DoorBlock.FACING,Direction.NORTH).with(DoorBlock.HALF,DoubleBlockHalf.UPPER).with(DoorBlock.HINGE,DoorHinge.LEFT));
         f.set(door+1,1,0,st.door().getDefaultState().with(DoorBlock.FACING,Direction.NORTH).with(DoorBlock.HALF,DoubleBlockHalf.LOWER).with(DoorBlock.HINGE,DoorHinge.RIGHT));
         f.set(door+1,2,0,st.door().getDefaultState().with(DoorBlock.FACING,Direction.NORTH).with(DoorBlock.HALF,DoubleBlockHalf.UPPER).with(DoorBlock.HINGE,DoorHinge.RIGHT));
         for(int x=door-1;x<=door+1;x++)for(int y=5;y<=7;y++)f.set(x,y,0,Math.abs(x-door)+Math.abs(y-6)<=1?paneX(glass,true):wall);
-        // Pews facing the altar, a carpet up the aisle, the altar, banners and lamps.
+        // Bancos voltados para o altar, um tapete no corredor, o altar, estandartes e lâmpadas.
         for(int z=3;z<=z1-5;z+=2)for(int x=ox+2;x<=x1-2;x++)if(Math.abs(x-door)>1)f.set(x,1,z,stairs(benchOf(j),Direction.NORTH));
         for(int z=1;z<=z1-3;z++)f.set(door,1,z,st.carpet());
         fill(f,door-2,1,z1-2,door+2,1,z1-2,pilaster);
@@ -549,7 +549,7 @@ public final class CityOutskirts {
         f.set(door,1,z1-4,Blocks.LECTERN.getDefaultState().with(LecternBlock.FACING,Direction.NORTH));
         for(int x:new int[]{door-5,door+5}){var p=f.at(x,5,z1-1);CityQuarters.banner(j.w,p,st,f.dir(Direction.NORTH));}
         for(int z=4;z<z1;z+=5)f.set(door,7,z,hanging());
-        // The belfry over the door: a stone tower above the roof, open arches and a bell, a steep cap.
+        // O campanário sobre a porta: uma torre de pedra acima do telhado, arcos abertos e um sino, uma cobertura íngreme.
         int bx0=door-2,bx1=door+2,bz0=0,bz1=4;
         for(int x=bx0;x<=bx1;x++)for(int z=bz0;z<=bz1;z++)for(int y=8;y<=22;y++){
             boolean edge=x==bx0||x==bx1||z==bz0||z==bz1;
@@ -564,21 +564,21 @@ public final class CityOutskirts {
                 var face=x==l?Direction.EAST:x==r?Direction.WEST:z==bz0-1+i?Direction.SOUTH:Direction.NORTH;
                 f.set(x,y,z,l==r?st.roofs()[0][2].getDefaultState():stairs(st.roofs()[0][0],face));}}
         f.set(door,27,2,Blocks.LIGHTNING_ROD);
-        // The close: yews and benches on both sides, a stone path to the door.
+        // O adro: teixos e bancos dos dois lados, um caminho de pedra até a porta.
         for(int x:new int[]{ox/2,W-1-ox/2})for(int z:new int[]{4,12}){if(x>=1&&x<=W-2)tree(f,x,z,Blocks.SPRUCE_LOG,Blocks.SPRUCE_LEAVES,5);}
         for(int z=2;z<=D-3;z+=4){if(ox>=4){f.set(ox-2,1,z,stairs(benchOf(j),Direction.WEST));f.set(x1+2,1,z,stairs(benchOf(j),Direction.EAST));}}
         f.set(door,0,-1,Blocks.POLISHED_ANDESITE);
         sign(f,door-3,4,-1,"Templo",CityStreetLife.cityName(j.r.id()));
     }
 
-    /** Where a market's keepers stand: behind each stall's counter (local frame of a W x D market). */
+    /** Onde ficam os vendedores de um mercado: atrás do balcão de cada banca (referencial local de um mercado W x D). */
     static List<int[]> stallSpots(int W,int D){
         var out=new ArrayList<int[]>();
         for(int x=2;x+2<W-2;x+=6)out.add(new int[]{x+1,D-2});
         for(int z=4;z+2<D-4;z+=5){out.add(new int[]{1,z+1});out.add(new int[]{W-2,z+1});}
         return out;
     }
-    /** The market square: paved, a roofed well in the middle, stalls under striped awnings on three sides, benches and lamps. */
+    /** A praça do mercado: calçada, um poço coberto no meio, bancas sob toldos listrados em três lados, bancos e lâmpadas. */
     private static void market(Job j,CityQuarters.Frame f,int W,int D,Random rnd){
         var st=j.st;
         for(int x=0;x<W;x++)for(int z=0;z<D;z++)f.set(x,0,z,CityStreets.sett(j.pal,x*3+7,z*3+11).getDefaultState());
@@ -590,12 +590,12 @@ public final class CityOutskirts {
             f.set(cx+dx,4,cz+dz,st.roofs()[0][1]);}
         f.set(cx,4,cz,st.roofs()[0][2]);f.set(cx,3,cz,hanging());
         for(var d:Direction.Type.HORIZONTAL){int bx=cx+d.getOffsetX()*3,bz=cz+d.getOffsetZ()*3;f.set(bx,1,bz,stairs(benchOf(j),d));}
-        // Stalls: a counter of goods, posts, a striped awning; the keeper stands behind (stallSpots).
+        // Bancas: um balcão de mercadorias, postes, um toldo listrado; o vendedor fica atrás (stallSpots).
         Block[] goods={Blocks.HAY_BLOCK,Blocks.MELON,Blocks.PUMPKIN,Blocks.BARREL,Blocks.COMPOSTER,Blocks.DECORATED_POT,Blocks.BEE_NEST,Blocks.CAULDRON,Blocks.DRIED_KELP_BLOCK,Blocks.CARVED_PUMPKIN};
         var awnA=CityQuarters.wool(st.color()).getBlock();var awnB=Blocks.WHITE_WOOL;
         for(var spot:stallSpots(W,D)){
             int kx=spot[0],kz=spot[1];
-            // Counter cells sit one step toward the square from the keeper.
+            // As células do balcão ficam um passo à frente do vendedor, na direção da praça.
             int ix=kx==1?1:kx==W-2?-1:0,iz=ix==0?-1:0;
             for(int a=-1;a<=1;a++){int ax=ix==0?kx+a:kx+ix,az=ix==0?kz+iz:kz+a;
                 f.set(ax,1,az,goods[rnd.nextInt(goods.length)]);
@@ -604,7 +604,7 @@ public final class CityOutskirts {
             f.set(px,1,pz,st.fence());f.set(px,2,pz,st.fence());f.set(qx,1,qz,st.fence());f.set(qx,2,qz,st.fence());
         }
         lampPost(f,st.fence(),1,1);lampPost(f,st.fence(),W-2,1);lampPost(f,st.fence(),1,D-1);lampPost(f,st.fence(),W-2,D-1);
-        // A cart left by the entrance and the city's banners either side of it.
+        // Uma carroça deixada na entrada e os estandartes da cidade de cada lado dela.
         f.set(4,1,2,Blocks.HAY_BLOCK);f.set(5,1,2,Blocks.BARREL.getDefaultState().with(BarrelBlock.FACING,Direction.UP));
         f.set(4,1,1,Blocks.DARK_OAK_TRAPDOOR.getDefaultState().with(TrapdoorBlock.FACING,Direction.NORTH).with(TrapdoorBlock.OPEN,true));
         f.set(5,1,1,Blocks.DARK_OAK_TRAPDOOR.getDefaultState().with(TrapdoorBlock.FACING,Direction.NORTH).with(TrapdoorBlock.OPEN,true));
@@ -613,9 +613,9 @@ public final class CityOutskirts {
         f.set(cx-2,1,0,st.fence());sign(f,cx-2,3,-1,"Mercado",CityStreetLife.cityName(j.r.id()));
     }
 
-    /** The inn (a big town house with the tavern downstairs) and its beer garden: tables, lanterns on posts, barrels, a hedge. */
+    /** A estalagem (um sobrado grande com a taverna embaixo) e seu jardim de cerveja: mesas, lanternas em postes, barris, uma cerca viva. */
     private static void tavern(Job j,CityQuarters.Frame f,CityQuarters.Lot lot,int W,int D){
-        // The inn takes the left 13 x 11 of the block: its world corners from the frame.
+        // A estalagem ocupa os 13 x 11 da esquerda do quarteirão: seus cantos no mundo vêm do referencial.
         var a=f.at(0,0,0);var c=f.at(12,0,10);
         int minX=Math.min(a.getX(),c.getX())-j.r.x(),minZ=Math.min(a.getZ(),c.getZ())-j.r.z();
         var inn=new CityQuarters.Lot(minX,minZ,Math.abs(a.getX()-c.getX())+1,Math.abs(a.getZ()-c.getZ())+1,lot.front(),0,lot.seed()^0x7AB3L);
@@ -635,7 +635,7 @@ public final class CityOutskirts {
         f.set(15,0,0,Blocks.COBBLESTONE);sign(f,15,3,-1,"Jardim da","Estalagem");f.set(15,1,0,j.st.fence());f.set(15,2,0,j.st.fence());
     }
 
-    /** The park: gravel walks crossing at a fountain basin, trees, flower beds, benches and lamps. */
+    /** O parque: caminhos de cascalho que se cruzam numa fonte, árvores, canteiros de flores, bancos e lâmpadas. */
     private static void park(Job j,CityQuarters.Frame f,int W,int D,Random rnd){
         int cx=W/2,cz=D/2;
         for(int x=0;x<W;x++)for(int z=0;z<D;z++){
@@ -659,7 +659,7 @@ public final class CityOutskirts {
         f.set(cx-2,1,0,j.st.fence());f.set(cx-2,2,0,j.st.fence());sign(f,cx-2,3,-1,"Jardim",CityStreetLife.cityName(j.r.id()));
     }
 
-    /** Limiar: the Vigil Tower, a fire kept burning on top for travellers, in a small square of banners. */
+    /** Limiar: a Torre da Vigília, com um fogo sempre aceso no alto para os viajantes, numa pracinha de estandartes. */
     private static void vigil(Job j,CityQuarters.Frame f,int W,int D){
         var st=j.st;int cx=W/2,cz=D/2+1,h=22;
         for(int x=0;x<W;x++)for(int z=0;z<D;z++)f.set(x,0,z,CityStreets.sett(j.pal,x*5+3,z*5+1).getDefaultState());
@@ -674,7 +674,7 @@ public final class CityOutskirts {
         fill(f,cx,1,cz-3,cx,2,cz-3,Blocks.AIR);
         f.set(cx,1,cz-3,st.door().getDefaultState().with(DoorBlock.FACING,Direction.NORTH).with(DoorBlock.HALF,DoubleBlockHalf.LOWER));
         f.set(cx,2,cz-3,st.door().getDefaultState().with(DoorBlock.FACING,Direction.NORTH).with(DoorBlock.HALF,DoubleBlockHalf.UPPER));
-        // The top: a stone floor, battlements, the watch fire and four lanterns.
+        // O alto: piso de pedra, ameias, o fogo de vigia e quatro lanternas.
         for(int dx=-4;dx<=4;dx++)for(int dz=-4;dz<=4;dz++){f.set(cx+dx,h,cz+dz,Blocks.STONE_BRICKS);if(Math.max(Math.abs(dx),Math.abs(dz))==4&&(dx+dz)%2==0)f.set(cx+dx,h+1,cz+dz,Blocks.STONE_BRICK_WALL);}
         f.set(cx+2,h,cz+2,Blocks.LADDER.getDefaultState().with(LadderBlock.FACING,Direction.NORTH));
         f.set(cx,h+1,cz,Blocks.CAMPFIRE.getDefaultState().with(CampfireBlock.SIGNAL_FIRE,true));
@@ -686,7 +686,7 @@ public final class CityOutskirts {
         f.set(cx-2,1,0,st.fence());f.set(cx-2,2,0,st.fence());sign(f,cx-2,3,-1,"Torre da","Vigília");
     }
 
-    /** A hall (walls, a ceiling and a gable) shared by the workshops. */
+    /** Um galpão (paredes, teto e empena) compartilhado pelas oficinas. */
     private static void hall(CityQuarters.Frame f,CityQuarters.Style st,int x0,int x1,int z0,int z1,int h,BlockState wall,BlockState post,BlockState window){
         for(int x=x0;x<=x1;x++)for(int z=z0;z<=z1;z++){
             boolean edge=x==x0||x==x1||z==z0||z==z1;f.set(x,0,z,st.floor());
@@ -700,7 +700,7 @@ public final class CityOutskirts {
         for(int z=z0+2;z<z1;z+=4)f.set(door,h,z,hanging());
     }
 
-    /** Vidral: the glassworks, walls of stained glass in every colour, kilns with their chimneys, glass set out to sell. */
+    /** Vidral: a vidraria, paredes de vitral de todas as cores, fornos com suas chaminés, vidro exposto para venda. */
     private static void glassworks(Job j,CityQuarters.Frame f,int W,int D,Random rnd){
         var st=j.st;int x0=(W-21)/2,x1=x0+20,z1=D-3;
         hall(f,st,x0,x1,0,z1,6,Blocks.TUFF_BRICKS.getDefaultState(),Blocks.POLISHED_TUFF.getDefaultState(),Blocks.PURPLE_STAINED_GLASS_PANE.getDefaultState());
@@ -708,12 +708,12 @@ public final class CityOutskirts {
         for(int x=x0+1;x<x1;x++)for(int y=2;y<=5;y++)if(f.get(x,y,0).getBlock() instanceof PaneBlock)f.set(x,y,0,paneX(stained(colours[Math.floorMod(x+y,colours.length)]),true));
         for(int k=0;k<3;k++){int kx=x0+4+k*6;
             f.set(kx,1,z1-1,Blocks.BLAST_FURNACE.getDefaultState().with(AbstractFurnaceBlock.FACING,Direction.NORTH).with(AbstractFurnaceBlock.LIT,true));
-            for(int y=2;y<=19;y++)f.set(kx,y,z1-1,y<=6?Blocks.TUFF_BRICKS.getDefaultState():Blocks.POLISHED_TUFF.getDefaultState()); // clear of the ridge
+            for(int y=2;y<=19;y++)f.set(kx,y,z1-1,y<=6?Blocks.TUFF_BRICKS.getDefaultState():Blocks.POLISHED_TUFF.getDefaultState()); // longe da cumeeira
             f.set(kx,20,z1-1,Blocks.CAMPFIRE.getDefaultState().with(CampfireBlock.SIGNAL_FIRE,false));
             f.set(kx+1,1,z1-1,Blocks.CRAFTING_TABLE);f.set(kx-1,1,z1-1,Blocks.CAULDRON);
         }
         for(int x=x0+3;x<=x1-3;x+=4){f.set(x,1,z1/2,Blocks.TUFF_BRICK_SLAB);f.set(x,2,z1/2,rnd.nextBoolean()?Blocks.AMETHYST_CLUSTER:Blocks.TINTED_GLASS);}
-        // Racks of coloured glass outside the door, a glass lamp on each side.
+        // Prateleiras de vidro colorido do lado de fora da porta, uma lâmpada de vidro de cada lado.
         for(int x=0;x<W;x++)for(int z=z1+1;z<D;z++)f.set(x,0,z,Blocks.GRASS_BLOCK);
         for(int x=x0-3;x<=x0-1;x++)for(int y=1;y<=2;y++)if(x>=0)f.set(x,y,2,List.of(Blocks.PURPLE_STAINED_GLASS,Blocks.MAGENTA_STAINED_GLASS,Blocks.LIGHT_BLUE_STAINED_GLASS).get(Math.floorMod(x+y,3)));
         for(int x=x1+1;x<=x1+3;x++)for(int y=1;y<=2;y++)if(x<W)f.set(x,y,2,List.of(Blocks.WHITE_STAINED_GLASS,Blocks.CYAN_STAINED_GLASS,Blocks.PURPLE_STAINED_GLASS).get(Math.floorMod(x+y,3)));
@@ -721,7 +721,7 @@ public final class CityOutskirts {
         sign(f,(x0+x1)/2-3,4,-1,"Vidraria",CityStreetLife.cityName(j.r.id()));
     }
 
-    /** Forjaluto: the foundry, an open blackstone shed over blast furnaces and crucibles of lava, two tall smoking stacks. */
+    /** Forjaluto: a fundição, um galpão aberto de blackstone sobre altos-fornos e cadinhos de lava, duas chaminés altas fumegando. */
     private static void foundry(Job j,CityQuarters.Frame f,int W,int D,Random rnd){
         var st=j.st;int x0=(W-23)/2,x1=x0+22,z1=D-3;
         for(int x=x0;x<=x1;x++)for(int z=0;z<=z1;z++){
@@ -745,7 +745,7 @@ public final class CityOutskirts {
         sign(f,(x0+x1)/2-3,4,-1,"Fundição",CityStreetLife.cityName(j.r.id()));
     }
 
-    /** Maré-Vela: the lighthouse in white and sea colours, and the fish market under sail-cloth awnings beside it. */
+    /** Maré-Vela: o farol em branco e cores do mar, e ao lado o mercado de peixe sob toldos de lona de vela. */
     private static void harbour(Job j,CityQuarters.Frame f,int W,int D,Random rnd){
         var st=j.st;int cx=4,cz=D/2,h=24;
         for(int x=0;x<W;x++)for(int z=0;z<D;z++)f.set(x,0,z,(x+z)%4==0?Blocks.SPRUCE_PLANKS:CityStreets.sett(j.pal,x*7+1,z*7+5));
@@ -754,14 +754,14 @@ public final class CityOutskirts {
             for(int y=1;y<=h;y++)f.set(cx+dx,y,cz+dz,shell?((y/3)%2==0?Blocks.WHITE_TERRACOTTA:Blocks.CYAN_TERRACOTTA).getDefaultState():Blocks.AIR.getDefaultState());
             f.set(cx+dx,h+1,cz+dz,Blocks.SMOOTH_STONE);}
         for(int y=1;y<=h;y++)f.set(cx,y,cz,Blocks.LADDER.getDefaultState().with(LadderBlock.FACING,Direction.NORTH));
-        // The ladder climbs a white column in the middle of the tower; a doorway on the street side.
+        // A escada sobe por uma coluna branca no meio da torre; uma porta do lado da rua.
         for(int y=1;y<=h;y++)f.set(cx,y,cz+1,Blocks.WHITE_TERRACOTTA);
         f.set(cx,1,cz-3,Blocks.AIR);f.set(cx,2,cz-3,Blocks.AIR);f.set(cx,1,cz-2,Blocks.AIR);f.set(cx,2,cz-2,Blocks.AIR);
         for(int dx=-2;dx<=2;dx++)for(int dz=-2;dz<=2;dz++){if(Math.hypot(dx,dz)>2.5)continue;boolean ring=Math.hypot(dx,dz)>1.5;
             f.set(cx+dx,h+2,cz+dz,ring?Blocks.GLASS.getDefaultState():Blocks.SEA_LANTERN.getDefaultState());f.set(cx+dx,h+3,cz+dz,ring?Blocks.GLASS.getDefaultState():Blocks.SEA_LANTERN.getDefaultState());
             f.set(cx+dx,h+4,cz+dz,Blocks.DARK_PRISMARINE_SLAB.getDefaultState());}
         f.set(cx,h+5,cz,Blocks.LIGHTNING_ROD);
-        // The fish market: three stalls under white sail-cloth, barrels, water tubs, kelp drying on racks.
+        // O mercado de peixe: três bancas sob lona branca de vela, barris, tinas d'água, algas secando em varais.
         for(int i=0;i<3;i++){int kx=W-6-i*5,kz=D-3;
             for(int a=-1;a<=1;a++){f.set(kx+a,1,kz-1,i==1&&a==0?Blocks.WATER_CAULDRON.getDefaultState().with(LeveledCauldronBlock.LEVEL,3):Blocks.BARREL.getDefaultState().with(BarrelBlock.FACING,Direction.UP));
                 for(int b=-1;b<=0;b++)f.set(kx+a,3,kz+b,(a+b)%2==0?Blocks.WHITE_WOOL:Blocks.CYAN_WOOL);}
@@ -772,7 +772,7 @@ public final class CityOutskirts {
         f.set(9,0,0,Blocks.SPRUCE_PLANKS);sign(f,10,3,-1,"Farol e","Peixaria");f.set(10,1,0,st.fence());f.set(10,2,0,st.fence());
     }
 
-    /** Offsets of the stalls, places and crossings of an expanded city (empty for one not yet expanded). */
+    /** Deslocamentos das bancas, locais e cruzamentos de uma cidade expandida (vazio para uma ainda não expandida). */
     static List<int[]> stalls(ServerWorld w,CityRegion r){return expanded(r)?plan(w,r).stalls:List.of();}
     static List<int[]> spots(ServerWorld w,CityRegion r){return expanded(r)?plan(w,r).spots:List.of();}
     static List<int[]> waypoints(ServerWorld w,CityRegion r){return expanded(r)?plan(w,r).waypoints:List.of();}

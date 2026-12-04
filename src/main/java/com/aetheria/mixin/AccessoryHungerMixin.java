@@ -5,7 +5,7 @@ import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.ModifyVariable;
 
-/** Rings of satiety and the fox mask make every action draw less hunger (accessory/Accessories.hunger). */
+/** Anéis de saciedade e a máscara de raposa fazem toda ação gastar menos fome (accessory/Accessories.hunger). */
 @Mixin(PlayerEntity.class)
 abstract class AccessoryHungerMixin {
     @ModifyVariable(method="addExhaustion",at=@At("HEAD"),argsOnly=true)

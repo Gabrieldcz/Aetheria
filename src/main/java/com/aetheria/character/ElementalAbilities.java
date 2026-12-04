@@ -49,14 +49,14 @@ import java.util.function.BiConsumer;
 import java.util.function.Consumer;
 
 /**
- * The six elemental classes: Geomante (earth), Piromante (fire), Hidromante (water), Aeromante (air), Cavaleiro do
- * Vazio (void) and Criomante (ice). Each of their 42 abilities is a real mechanic executed here on the server; the
- * shared plumbing (costs, cooldowns, damage, combo states, clans) stays in {@link ClassCombat}, and every block an
- * ability touches goes through {@link ElementalTerrainService}, which puts it back.
+ * As seis classes elementais: Geomante (terra), Piromante (fogo), Hidromante (água), Aeromante (ar), Cavaleiro do
+ * Vazio (vazio) e Criomante (gelo). Cada uma das 42 habilidades é uma mecânica real executada aqui no servidor; a
+ * estrutura compartilhada (custos, cooldowns, dano, estados de combo, clãs) fica em {@link ClassCombat}, e todo bloco que uma
+ * habilidade toca passa por {@link ElementalTerrainService}, que o coloca de volta.
  *
- * <p>Three small engines carry the timelines: {@code later} for a delayed step, {@code field} for anything that pulses
- * or moves (a torrent that follows the aim, a wave that rolls forward, a tornado, a blizzard), and timed buffs. All of
- * it is per player, bounded, and dropped when the player leaves or changes class.</p>
+ * <p>Três pequenos motores carregam as linhas do tempo: {@code later} para um passo atrasado, {@code field} para tudo que pulsa
+ * ou se move (uma torrente que segue a mira, uma onda que rola para frente, um tornado, uma nevasca) e buffs temporizados. Tudo
+ * isso é por jogador, limitado e descartado quando o jogador sai ou troca de classe.</p>
  */
 final class ElementalAbilities {
     private record Task(UUID player,long due,RegistryKey<World> world,Consumer<ServerPlayerEntity> run){}
@@ -68,9 +68,9 @@ final class ElementalAbilities {
             player=p.getUuid();skill=a;world=p.getWorld().getRegistryKey();start=p.getServerWorld().getTime();this.center=center;this.follow=follow;this.duration=duration;this.interval=Math.max(1,interval);this.radius=radius;this.pulse=pulse;this.finish=finish;
         }
     }
-    /** A launched enemy that takes a second blow when it comes back down (the geyser's fall). */
+    /** Um inimigo lançado que leva um segundo golpe quando volta a cair (a queda do gêiser). */
     private record Fall(UUID owner,LivingEntity target,CharacterCatalog.Ability skill,long from,long until,RegistryKey<World> world){}
-    /** A temporary attribute change on any living thing (never saved; removed on its tick, on death and on shutdown). */
+    /** Uma mudança temporária de atributo em qualquer ser vivo (nunca salva; removida no seu tick, na morte e no desligamento). */
     private record Mod(LivingEntity entity,RegistryEntry<EntityAttribute> attribute,Identifier id,long until){}
     private static final List<Task> TASKS=new ArrayList<>();
     private static final List<Field> FIELDS=new ArrayList<>();
@@ -79,13 +79,13 @@ final class ElementalAbilities {
     private static final Map<UUID,Long> BASALT=new HashMap<>(),ASH=new HashMap<>(),STORM=new HashMap<>(),DRAIN=new HashMap<>(),CRYSTAL=new HashMap<>(),GLIDE=new HashMap<>(),SOFT_LANDING=new HashMap<>(),REFLECT=new HashMap<>();
     private static final List<Map<UUID,Long>> TIMERS=List.of(BASALT,ASH,STORM,DRAIN,CRYSTAL,GLIDE,SOFT_LANDING,REFLECT);
     private static final Map<UUID,Integer> HELD=new HashMap<>(),WALLS=new HashMap<>(),BARRAGE=new HashMap<>();
-    /** Effects whose blow comes from a point or an object, not from the caster's eyes: they need no line of sight to the caster. */
+    /** Efeitos cujo golpe vem de um ponto ou objeto, não dos olhos de quem conjura: não precisam de linha de visão até quem conjura. */
     static final Set<String> UNSEEN=Set.of("rockthrow","pillar","firedash","voidstep","shadowecho","frozentomb","voidrend","chaincombust","glacialprison","tidesurf");
     private static final String BLOWN="aetheria_blown";
-    /** Reaction-flash styles beyond the combo kinds (the client's ElementFx reads the same numbers). */
+    /** Estilos de clarão de reação além dos tipos de combo (o ElementFx do cliente lê os mesmos números). */
     static final int FX_ROCK=20,FX_ICE=21,FX_VOID=22,FX_WATER=23,FX_FIRE=24;
 
-    // ---------------------------------------------------------------- small helpers
+    // ---------------------------------------------------------------- pequenos auxiliares
     private static void later(ServerPlayerEntity p,int ticks,Consumer<ServerPlayerEntity> run){TASKS.add(new Task(p.getUuid(),p.getServerWorld().getTime()+ticks,p.getWorld().getRegistryKey(),run));}
     private static Field field(ServerPlayerEntity p,CharacterCatalog.Ability a,Vec3d center,boolean follow,int duration,int interval,double radius,Pulse pulse,BiConsumer<ServerPlayerEntity,Field> finish){
         if(AbilityMath.augment(a.effect())==AbilityMath.Augment.ZONE&&!follow&&interval>=10&&ClassCombat.augmented(p,a,AbilityMath.Augment.ZONE))duration+=interval;
@@ -98,7 +98,7 @@ final class ElementalAbilities {
     private static void push(LivingEntity e,Vec3d from,double strength,double up){if(ClassCombat.boss(e))return;Vec3d d=e.getPos().subtract(from);d=new Vec3d(d.x,0,d.z);d=d.lengthSquared()<1e-4?Vec3d.ZERO:d.normalize();e.setVelocity(e.getVelocity().add(d.multiply(strength)).add(0,up,0));e.velocityModified=true;}
     private static void pull(LivingEntity e,Vec3d to,double strength,double up){if(ClassCombat.boss(e))return;Vec3d d=to.subtract(e.getPos());d=new Vec3d(d.x,0,d.z);double l=d.length();if(l<.5)return;d=d.multiply(1/l);e.setVelocity(d.x*strength,Math.max(e.getVelocity().y,up),d.z*strength);e.velocityModified=true;}
     private static void lift(LivingEntity e,double up){if(ClassCombat.boss(e))return;e.setVelocity(e.getVelocity().x*.3,up,e.getVelocity().z*.3);e.velocityModified=true;}
-    /** Plays the first of these effects that exists: new sounds fall back to an older one of the same family. */
+    /** Toca o primeiro destes efeitos que existir: sons novos recorrem a um mais antigo da mesma família. */
     private static void sound(ServerWorld w,Vec3d at,float volume,float pitch,String... names){ModSounds.play(w,at,ModSounds.first(names),SoundCategory.PLAYERS,volume,pitch);}
     private static boolean active(Map<UUID,Long> timer,UUID id,long now){return timer.getOrDefault(id,0L)>now;}
     static boolean draining(ServerPlayerEntity p,long now){return active(DRAIN,p.getUuid(),now);}
@@ -113,7 +113,7 @@ final class ElementalAbilities {
         inst.removeModifier(id);inst.addTemporaryModifier(new EntityAttributeModifier(id,value,op));
         MODS.removeIf(m->m.entity()==e&&m.id().equals(id));MODS.add(new Mod(e,attribute,id,until));
     }
-    /** Someone else's shot that is not an ally's: what a torrent melts and a gust turns back. */
+    /** O tiro de outra pessoa que não é de um aliado: o que uma torrente derrete e uma rajada devolve. */
     private static boolean hostileShot(ServerPlayerEntity p,ProjectileEntity s){
         if(s instanceof EarthBoulderEntity||s instanceof TridentEntity||s.getOwner()==p)return false;
         return !(s.getOwner() instanceof ServerPlayerEntity other&&ClassCombat.ally(p,other));
@@ -122,14 +122,14 @@ final class ElementalAbilities {
         if(e instanceof com.aetheria.wildlife.AetherCreatureEntity creature)creature.interrupt();
         else if(e instanceof MobEntity mob&&!ClassCombat.boss(e))mob.getNavigation().stop();
     }
-    /** The solid block a column stands on near height y, with room above it for a conjured block. */
+    /** O bloco sólido em que uma coluna se apoia perto da altura y, com espaço acima para um bloco conjurado. */
     private static BlockPos floor(ServerWorld w,int x,int y,int z,int up,int down){
         var m=new BlockPos.Mutable();
         for(int dy=up;dy>=-down;dy--){m.set(x,y+dy,z);if(!w.getBlockState(m).getCollisionShape(w,m).isEmpty()&&ElementalTerrainService.canRaise(w,m.up()))return m.toImmutable();}
         return null;
     }
     private static BlockPos floor(ServerWorld w,Vec3d at,int up,int down){return floor(w,(int)Math.floor(at.x),(int)Math.floor(at.y+.2),(int)Math.floor(at.z),up,down);}
-    /** Water on fire: burning allies are put out and fire blocks along the stroke are quenched. */
+    /** Água no fogo: aliados em chamas são apagados e blocos de fogo ao longo do golpe são extintos. */
     private static void douse(ServerPlayerEntity p,Vec3d from,Vec3d dir,double reach,double half){
         var w=p.getServerWorld();Vec3d f=flat(dir),side=new Vec3d(-f.z,0,f.x);var m=new BlockPos.Mutable();
         for(var friend:ClassCombat.allies(p,from,reach))friend.extinguish();
@@ -143,8 +143,8 @@ final class ElementalAbilities {
         w.spawnParticles(new BlockStateParticleEffect(ParticleTypes.BLOCK,state),at.x,at.y+.15,at.z,count,spread,.1,spread,speed);
     }
 
-    // ---------------------------------------------------------------- the Geomancer's rock
-    /** Called when a cast starts (before its windup): the Geomancer's rock is torn loose now and rises to the hand. */
+    // ---------------------------------------------------------------- a rocha do Geomante
+    /** Chamado quando um lançamento começa (antes da preparação): a rocha do Geomante é arrancada agora e sobe até a mão. */
     static void begin(ServerPlayerEntity p,CharacterCatalog.Ability a,int delay){
         if(!a.effect().equals("rockthrow"))return;
         dropHeld(p);
@@ -159,9 +159,9 @@ final class ElementalAbilities {
         return p.getServerWorld().spawnEntity(e)?e:null;
     }
     /**
-     * Tears a lump out of the ground just ahead of the caster's feet and returns it as a rock lying where it was. The
-     * block under the caster is never removed (nobody is dropped into their own hole) and neither is anything in
-     * protected ground: there the rock is a copy of the floor.
+     * Arranca um torrão do chão logo à frente dos pés de quem conjura e o devolve como uma rocha caída onde estava. O
+     * bloco sob quem conjura nunca é removido (ninguém cai no próprio buraco) e nada em terreno protegido
+     * também: lá a rocha é uma cópia do piso.
      */
     private static EarthBoulderEntity tear(ServerPlayerEntity p,CharacterCatalog.Ability a,float size,float power,boolean shard){
         var w=p.getServerWorld();Vec3d f=flat(p.getRotationVector());
@@ -173,7 +173,7 @@ final class ElementalAbilities {
         else{state=ElementalTerrainService.material(w,p.getBlockPos().down());at=p.getPos().add(f.multiply(.9));}
         return rock(p,a,at,state,size,power,shard);
     }
-    /** What a rock does when it lands; registered with the entity at start-up. */
+    /** O que uma rocha faz quando cai; registrado com a entidade na inicialização. */
     private static final class RockImpact implements EarthBoulderEntity.Impact {
         @Override public boolean strikes(ServerPlayerEntity owner,LivingEntity target){return ClassCombat.enemy(owner,target);}
         @Override public void entity(ServerPlayerEntity owner,EarthBoulderEntity rock,LivingEntity target){
@@ -190,7 +190,7 @@ final class ElementalAbilities {
             burst(owner,a,rock,hit.getPos(),null);
         }
     }
-    /** The rock breaks: whatever stands close to the point is caught by the fragments. */
+    /** A rocha se quebra: o que estiver perto do ponto é pego pelos fragmentos. */
     private static void burst(ServerPlayerEntity p,CharacterCatalog.Ability a,EarthBoulderEntity rock,Vec3d at,LivingEntity struck){
         var w=p.getServerWorld();double radius=rock.shard()?1.4:ClassCombat.zoneRadius(p,a,1.9);
         for(var e:ClassCombat.around(p,at,radius))if(e!=struck)ClassCombat.hit(p,e,a,rock.power()*.4F);
@@ -198,7 +198,7 @@ final class ElementalAbilities {
         sound(w,at,rock.shard()?.6F:1F,rock.shard()?1.2F:.9F,"rock_impact","stun_crash");
         if(!rock.shard())AbilityFx.shake(w,at,10,5,.45F);
     }
-    /** A rock into the Geomancer's own wall breaks it forward: its blocks fly on as a cone of boulders. */
+    /** Uma rocha contra a própria parede do Geomante a quebra para frente: seus blocos seguem voando como um cone de pedregulhos. */
     private static void barrage(ServerPlayerEntity p,CharacterCatalog.Ability a,EarthBoulderEntity rock,int group){
         var w=p.getServerWorld();Vec3d v=rock.getVelocity().multiply(1,0,1);v=v.lengthSquared()<1e-6?flat(p.getRotationVector()):v.normalize();
         var blocks=new ArrayList<>(ElementalTerrainService.group(w,group));Collections.shuffle(blocks,new Random(group));
@@ -213,7 +213,7 @@ final class ElementalAbilities {
         AbilityFx.reaction(w,at,3,col(a),FX_ROCK);AbilityFx.ring(w,at.add(0,-.4,0),3.4,col(a),14);AbilityFx.shake(w,at,14,8,.75F);
         sound(w,at,1.2F,.8F,"react_collapse","earth_quake");sound(w,at,.9F,1,"rock_impact","stun_crash");
     }
-    /** Columns of a cage around a block: the four neighbours for a body one block wide, the whole ring for a bigger one. */
+    /** Colunas de uma jaula ao redor de um bloco: os quatro vizinhos para um corpo de um bloco de largura, o anel inteiro para um maior. */
     private static int cage(ServerPlayerEntity p,BlockPos centre,int radius,int height,BlockState state,int life,float hp,Kind kind){
         var w=p.getServerWorld();int group=ElementalTerrainService.group();
         for(int dx=-radius;dx<=radius;dx++)for(int dz=-radius;dz<=radius;dz++){
@@ -223,7 +223,7 @@ final class ElementalAbilities {
         }
         return group;
     }
-    /** A pillar erupting under a point: everything standing there is struck and thrown up, and the column stays. */
+    /** Um pilar irrompendo sob um ponto: tudo que estiver ali é atingido e jogado para cima, e a coluna fica. */
     private static void pillar(ServerPlayerEntity p,CharacterCatalog.Ability a,Vec3d at,float scale){
         var w=p.getServerWorld();int c=col(a);
         for(var e:ClassCombat.around(p,at.add(0,.5,0),1.6)){ClassCombat.hit(p,e,a,scale);lift(e,.95);}
@@ -232,7 +232,7 @@ final class ElementalAbilities {
         AbilityFx.pillar(w,at,.6,c,0,14);AbilityFx.ring(w,at.add(0,.05,0),1.8,c,12);dust(w,at,24,.5,.2);
         AbilityFx.shake(w,at,9,5,.4F);sound(w,at,1,1,"earth_wall","earth_quake");
     }
-    /** A line of eruptions running along the ground from the caster: {@code each} is called once per enemy it reaches. */
+    /** Uma linha de erupções correndo pelo chão a partir de quem conjura: {@code each} é chamado uma vez por inimigo que ela alcança. */
     private static void line(ServerPlayerEntity p,CharacterCatalog.Ability a,Vec3d dir,double reach,int style,boolean spikes,BiConsumer<ServerPlayerEntity,LivingEntity> each){
         var w=p.getServerWorld();Vec3d f=flat(dir),start=p.getPos();int steps=(int)Math.min(14,Math.round(reach));
         var points=new ArrayList<Vec3d>();Vec3d last=snap(p,start);
@@ -246,12 +246,12 @@ final class ElementalAbilities {
                 var qw=q.getServerWorld();
                 for(var e:ClassCombat.around(q,at.add(0,.5,0),1.3))if(struck.add(e.getUuid()))each.accept(q,e);
                 if(style==0)dust(qw,at,8,.3,.18);else qw.spawnParticles(ParticleTypes.SNOWFLAKE,at.x,at.y+.4,at.z,6,.3,.4,.3,.03);
-                // Stalagmites that stand for less than a second: real blocks, placed only into air and taken back.
+                // Estalagmites que ficam de pé por menos de um segundo: blocos reais, colocados só no ar e retirados depois.
                 if(spikes&&step%2==1){var ground=floor(qw,at,0,1);if(ground!=null)ElementalTerrainService.raise(q,ground.up(),Blocks.POINTED_DRIPSTONE.getDefaultState(),0,14,3,0,Kind.PILLAR);}
             });
         }
     }
-    /** Encases a target in ice: a blow, a cage of translucent ice round it and a lid when there is room. Returns the cage's group. */
+    /** Prende um alvo em gelo: um golpe, uma jaula de gelo translúcido ao redor e uma tampa quando há espaço. Retorna o grupo da jaula. */
     private static int encase(ServerPlayerEntity p,CharacterCatalog.Ability a,LivingEntity t,float scale,int life){
         var w=p.getServerWorld();ClassCombat.hit(p,t,a,scale);
         AbilityFx.reaction(w,t.getBoundingBox().getCenter(),Math.max(1.4,t.getWidth()+.6),col(a),FX_ICE);sound(w,t.getPos(),1,1,"ice_tomb","frost_shatter");
@@ -273,7 +273,7 @@ final class ElementalAbilities {
         if(depth==0)AbilityFx.shake(w,p.getPos(),12,6,.5F);
         if(depth<2&&!next.isEmpty())later(p,8,q->detonate(q,a,next,scale*.5F,depth+1));
     }
-    /** Every enemy standing on the ground (or just off it) inside a circle; no line of sight is asked for, only footing. */
+    /** Todo inimigo de pé no chão (ou logo acima dele) dentro de um círculo; não se exige linha de visão, só apoio no chão. */
     private static List<LivingEntity> shaken(ServerPlayerEntity p,Vec3d centre,double reach){
         return p.getServerWorld().getEntitiesByClass(LivingEntity.class,new Box(centre,centre).expand(reach,3,reach),e->{
             double dy=e.getY()-centre.y;
@@ -285,12 +285,12 @@ final class ElementalAbilities {
         Vec3d back=from!=null&&from.isAlive()&&from.getWorld()==s.getWorld()?from.getBoundingBox().getCenter().subtract(s.getPos()):v.multiply(-1);
         if(back.lengthSquared()<1e-6)back=p.getRotationVector();
         Vec3d out=back.normalize().multiply(speed);
-        // The Aeromancer becomes the shot's owner, so whatever it now hits is credited to them.
+        // O Aeromante vira o dono do tiro, então o que ele atingir agora é creditado a ele.
         s.deflect((shot,hit,random)->{shot.setVelocity(out);shot.velocityDirty=true;},p,p,true);
         s.velocityModified=true;com.aetheria.util.QaCounters.bump("deflected");if(s.getOwner()==p)com.aetheria.util.QaCounters.bump("deflected_owned");
     }
 
-    // ---------------------------------------------------------------- execution
+    // ---------------------------------------------------------------- execução
     static boolean execute(ServerPlayerEntity p,ClassCombat.Cast cast,Vec3d o,Vec3d dir,double r){
         var a=cast.skill();String effect=a.effect();
         if(!AbilityMath.ELEMENTAL.contains(effect)||AbilityMath.isProjectile(effect))return false;
@@ -311,7 +311,7 @@ final class ElementalAbilities {
             }
             case "earthwall"->{
                 if(p.isSneaking()){
-                    // Recall: the standing wall sinks back and half the cooldown comes back with it.
+                    // Recolher: a parede de pé afunda de volta e metade do cooldown volta junto.
                     Integer old=WALLS.remove(id);
                     if(old!=null&&!ElementalTerrainService.collapse(w,old).isEmpty()){
                         var d=SkillDataAttachment.get(p);long end=d.cooldownEnd(a.id());if(end>now)SkillDataAttachment.set(p,d.withCooldown(a.id(),now+(end-now)/2));CharacterService.sync(p);
@@ -326,7 +326,7 @@ final class ElementalAbilities {
                     BlockPos ground=floor(w,centre.add(side.multiply(i)),2,3);if(ground==null)continue;
                     BlockState body=ElementalTerrainService.material(w,ground),top=ElementalTerrainService.cap(w,ground);
                     for(int h=1;h<=3;h++)if(ElementalTerrainService.raise(p,ground.up(h),h==3?top:body,(h-1)*3+Math.abs(i),life,20,group,Kind.WALL))placed++;
-                    // Whoever stands on the line is struck by the rising ground and thrown clear of it.
+                    // Quem estiver na linha é atingido pelo chão que sobe e jogado para fora dela.
                     for(var e:w.getEntitiesByClass(LivingEntity.class,new Box(ground.up()).expand(.3,1.5,.3),e->ClassCombat.enemy(p,e))){ClassCombat.hit(p,e,a,.6F);lift(e,.45);push(e,p.getPos(),.5,0);}
                 }
                 if(placed==0){WALLS.remove(id,group);refundHalf(p,a,"message.aetheria.elemental.no_room");break;}
@@ -336,7 +336,7 @@ final class ElementalAbilities {
             }
             case "pillar"->{
                 if(p.isSneaking()||p.getPitch()>55){
-                    // Under the caster's own feet: a platform to reach high ground, or to get out of a bad place.
+                    // Sob os pés de quem conjura: uma plataforma para alcançar um lugar alto, ou para sair de uma situação ruim.
                     BlockPos ground=floor(w,p.getBlockX(),p.getBlockY(),p.getBlockZ(),1,3);
                     if(ground==null||p.getY()-ground.getY()>2.6){refundHalf(p,a,"message.aetheria.elemental.no_ground");break;}
                     var body=ElementalTerrainService.material(w,ground);int group=ElementalTerrainService.group();
@@ -364,7 +364,7 @@ final class ElementalAbilities {
                 LivingEntity target=SkillEffects.findTarget(w,p,o,dir,r,.93);boolean aimed=target!=null&&ClassCombat.enemy(p,target);
                 Vec3d at=aimed?target.getPos():ClassCombat.ground(p,o,dir,r);BlockPos centre=BlockPos.ofFloored(at.x,at.y+.2,at.z);
                 BlockPos under=floor(w,at,1,3);var body=ElementalTerrainService.material(w,under==null?centre.down():under);
-                // First the four outer pillars close the ground off, then the cage itself comes up and crushes.
+                // Primeiro os quatro pilares externos fecham o terreno, depois a própria jaula sobe e esmaga.
                 int outer=cage(p,centre,2,3,body,16,20,Kind.PRISON);
                 for(var e:ClassCombat.around(p,at.add(0,.5,0),2.8)){ClassCombat.hit(p,e,a,.4F);ClassCombat.status(p,a,e,StatusEffects.SLOWNESS,40,3);}
                 AbilityFx.telegraph(w,at,2.2,c,12,3);dust(w,at,20,1.4,.15);sound(w,at,1,1.1F,"earth_wall","earth_quake");
@@ -384,7 +384,7 @@ final class ElementalAbilities {
                     int wave=i;
                     later(p,i*10,q->{
                         var qw=q.getServerWorld();
-                        // A tremor runs through the ground: walls, pillars and the Geomancer's own prison shelter nobody from it.
+                        // Um tremor percorre o chão: paredes, pilares e a própria prisão do Geomante não protegem ninguém dele.
                         for(var e:shaken(q,centre,reach[wave])){ClassCombat.hit(q,e,a,scale[wave]);lift(e,.38+.08*wave);push(e,centre,.35,0);}
                         AbilityFx.ring(qw,centre.add(0,.05,0),reach[wave],c,14);
                         for(int k=0;k<10;k++){double ang=k*Math.PI/5+wave;Vec3d at=snap(q,centre.add(Math.cos(ang)*reach[wave],0,Math.sin(ang)*reach[wave]));dust(qw,at,7,.3,.35);}
@@ -398,7 +398,7 @@ final class ElementalAbilities {
                 field(p,a,p.getPos(),true,ticks,4,r,(q,f,age)->{
                     var qw=q.getServerWorld();Vec3d eye=q.getEyePos(),look=q.getRotationVector();
                     for(var e:ClassCombat.targets(q,eye,f.radius)){Vec3d to=e.getBoundingBox().getCenter().subtract(eye);if(to.lengthSquared()<.01||look.dotProduct(to.normalize())>.8)ClassCombat.hit(q,e,a,.45F);}
-                    // Light shots melt in the stream.
+                    // Tiros leves derretem no jorro.
                     for(var s:qw.getEntitiesByClass(ProjectileEntity.class,new Box(eye,eye.add(look.multiply(f.radius))).expand(1.2),s->s.isAlive()&&hostileShot(q,s))){
                         Vec3d to=s.getPos().subtract(eye);double l=to.length();if(l>f.radius||l>.3&&look.dotProduct(to.multiply(1/l))<.85)continue;
                         qw.spawnParticles(ParticleTypes.SMOKE,s.getX(),s.getY(),s.getZ(),6,.1,.1,.1,.02);s.discard();
@@ -417,7 +417,7 @@ final class ElementalAbilities {
                     AbilityFx.pillar(qw,at,radius*.5,c,3,18);AbilityFx.reaction(qw,at.add(0,.4,0),radius,c,ComboRules.Kind.MAGMA.ordinal());
                     qw.spawnParticles(ParticleTypes.LAVA,at.x,at.y+.3,at.z,14,radius*.3,.2,radius*.3,0);
                     AbilityFx.shake(qw,at,radius+10,8,.7F);sound(qw,at,1.1F,1,"magma_erupt","fire_burst");
-                    // The mouth of the eruption keeps burning for three seconds.
+                    // A boca da erupção continua queimando por três segundos.
                     field(q,a,at,false,60,20,radius,(qq,f,age)->{
                         var w2=qq.getServerWorld();for(var e:ClassCombat.around(qq,f.center.add(0,.5,0),f.radius))ClassCombat.hit(qq,e,a,.3F);
                         w2.spawnParticles(ParticleTypes.FLAME,f.center.x,f.center.y+.2,f.center.z,10,f.radius*.4,.05,f.radius*.4,.01);
@@ -486,7 +486,7 @@ final class ElementalAbilities {
                 int fx=AbilityFx.wave(w,null,start,f.multiply(speed),half,c,0,life);
                 field(p,a,start,false,life,1,half,(q,fl,age)->{
                     var qw=q.getServerWorld();long t=qw.getTime();Vec3d next=snap(q,fl.center.add(f.multiply(speed)));
-                    // A wave breaks on a wall or a ledge higher than itself.
+                    // Uma onda quebra numa parede ou num degrau mais alto que ela.
                     if(Math.abs(next.y-fl.center.y)>1.6){AbilityFx.end(qw,fx,fl.center,half,c);fl.duration=(int)age;return;}
                     fl.center=next;
                     for(var e:qw.getEntitiesByClass(LivingEntity.class,new Box(next,next).expand(half+1.5,3,half+1.5),e->ClassCombat.enemy(q,e))){
@@ -543,7 +543,7 @@ final class ElementalAbilities {
                     }
                     break;
                 }
-                // No drenched target under the crosshair: an arc of ice to stand behind instead.
+                // Nenhum alvo encharcado sob a mira: em vez disso, um arco de gelo para se abrigar atrás.
                 Vec3d f=flat(dir),side=new Vec3d(-f.z,0,f.x),centre=p.getPos().add(f.multiply(2.6));int group=ElementalTerrainService.group(),placed=0;
                 for(int i=-2;i<=2;i++){
                     BlockPos ground=floor(w,centre.add(side.multiply(i)).subtract(f.multiply(Math.abs(i)*.5)),2,3);if(ground==null)continue;
@@ -615,7 +615,7 @@ final class ElementalAbilities {
                     if(age%5!=0)return;
                     for(var e:ClassCombat.around(q,next.add(0,1,0),fl.radius+.6)){
                         if(age%10==0){
-                            // What the funnel swallows colours it: fire, lightning, frost or water picked up from a victim.
+                            // O que o funil engole o colore: fogo, raio, geada ou água recolhidos de uma vítima.
                             var before=ClassCombat.statesOf(e,t);
                             if(ClassCombat.hit(q,e,a,.35F)>0)for(State s:List.of(State.BURN,State.SHOCK,State.CHILL,State.SOAKED))if(before.contains(s)){if(tint[0]!=s.color){tint[0]=s.color;AbilityFx.recolor(qw,fx,next,s.color);}break;}
                         }
@@ -643,7 +643,7 @@ final class ElementalAbilities {
                 });
             }
             case "galebarrage"->{
-                // Three cuts, each a wider fan than the last; the follow-ups fall on the ticks the choreography alternates hands.
+                // Três cortes, cada um num leque mais largo que o anterior; os seguintes caem nos ticks em que a coreografia alterna as mãos.
                 int stage=cast.echo()?Math.min(2,BARRAGE.merge(id,1,Integer::sum)):0;if(!cast.echo())BARRAGE.put(id,0);
                 double[] dots={.6,.45,.3};float[] scale={.7F,.8F,1F};double reach=r*(.8+.1*stage);Vec3d eye=p.getEyePos(),look=p.getRotationVector();
                 for(var e:ClassCombat.targets(p,eye,reach)){Vec3d to=e.getBoundingBox().getCenter().subtract(eye);if(to.lengthSquared()<.01||look.dotProduct(to.normalize())>dots[stage])ClassCombat.hit(p,e,a,scale[stage]);}
@@ -665,7 +665,7 @@ final class ElementalAbilities {
                 Vec3d from=p.getEyePos().add(0,-.3,0),to=from.add(dir.multiply(r));
                 for(var e:ClassCombat.targets(p,from.add(dir.multiply(r/2)),r/2+1.5))if(toSegment(e.getBoundingBox().getCenter(),from,to)<1.2)ClassCombat.hit(p,e,a,1);
                 AbilityFx.arc(w,p,dir,r,c,AbilityFx.ARC_VOID,0,8);AbilityFx.rift(w,from.add(dir.multiply(1)),to,.9,c,14);sound(w,p.getPos(),.9F,1,"void_rift","shadow_step");
-                // The cut stays open for half a second and bites again whatever is still standing in it.
+                // O corte fica aberto por meio segundo e morde de novo o que ainda estiver dentro dele.
                 if(!cast.echo())later(p,10,q->{
                     for(var e:ClassCombat.around(q,from.add(dir.multiply(r/2)),r/2+1.5))if(toSegment(e.getBoundingBox().getCenter(),from,to)<1.3)ClassCombat.hit(q,e,a,.5F);
                     AbilityFx.burst(q.getServerWorld(),from.add(dir.multiply(r*.6)),.9,c);
@@ -675,7 +675,7 @@ final class ElementalAbilities {
                 Vec3d from=p.getPos(),goal=ClassCombat.path(p,dir,r);if(!ClassCombat.teleport(p,goal))break;
                 AbilityFx.rift(w,from.add(0,.1,0),from.add(0,2.2,0),.8,c,22);AbilityFx.streak(w,from.add(0,1,0),goal.add(0,1,0),.35,c,false,8);AbilityFx.burst(w,goal.add(0,1,0),1,c);
                 AbilityFx.sigil(w,null,from,1.2,c,0,20);ClassAbilities.warn(p,from,3,20);sound(w,from,.9F,1,"void_rift","blink");
-                // The echo left behind is real for one second, then it comes apart.
+                // O eco deixado para trás é real por um segundo, depois se desfaz.
                 later(p,20,q->{
                     var qw=q.getServerWorld();for(var e:ClassCombat.around(q,from.add(0,.8,0),3))ClassCombat.hit(q,e,a,1);
                     AbilityFx.reaction(qw,from.add(0,1,0),3,c,FX_VOID);AbilityFx.ring(qw,from.add(0,.05,0),3,c,12);sound(qw,from,1,1,"void_echo","stun_crash");
@@ -713,7 +713,7 @@ final class ElementalAbilities {
                     for(var e:ClassCombat.around(q,fl.center.add(0,.8,0),fl.radius)){
                         ClassCombat.state(e,State.EXPOSE,t);interrupt(e);
                         if(age%20==0)ClassCombat.hit(q,e,a,.3F);else ClassCombat.status(q,a,e,StatusEffects.WEAKNESS,30,0);
-                        // Inside the veil the caster makes no sound to hunt by.
+                        // Dentro do véu quem conjura não faz nenhum som pelo qual possa ser caçado.
                         if(inside&&e instanceof MobEntity mob&&mob.getTarget()==q&&!ClassCombat.boss(e))mob.setTarget(null);
                     }
                     if(inside)q.addStatusEffect(new StatusEffectInstance(StatusEffects.INVISIBILITY,15,0,false,false));
@@ -733,7 +733,7 @@ final class ElementalAbilities {
                     LivingEntity t=chain.get(i);
                     later(p,i*3,q->{
                         if(!t.isAlive()||t.getWorld()!=q.getWorld())return;var qw=q.getServerWorld();
-                        // Behind the victim when there is room to stand there; otherwise the cut is made from where the knight is.
+                        // Atrás da vítima quando há espaço para ficar ali; senão o corte é feito de onde o cavaleiro está.
                         Vec3d behind=t.getPos().subtract(flat(t.getRotationVector()).multiply(t.getWidth()/2+.9)),was=q.getPos();
                         if(qw.isSpaceEmpty(q,q.getBoundingBox().offset(behind.subtract(was)))&&ClassCombat.teleport(q,behind))AbilityFx.streak(qw,was.add(0,1,0),behind.add(0,1,0),.4,c,false,6);
                         ClassCombat.hit(q,t,a,.7F);
@@ -756,7 +756,7 @@ final class ElementalAbilities {
                     var qw=q.getServerWorld();
                     for(var e:ClassCombat.around(q,fl.center.add(0,.6,0),fl.radius)){
                         ClassCombat.hit(q,e,a,1);
-                        // The third gust that catches the same victim freezes it where it stands.
+                        // A terceira rajada que pega a mesma vítima a congela onde está.
                         if(stacks.merge(e.getUuid(),1,Integer::sum)==3){ClassCombat.status(q,a,e,StatusEffects.SLOWNESS,40,6);AbilityFx.reaction(qw,e.getBoundingBox().getCenter(),1.4,c,FX_ICE);sound(qw,e.getPos(),.8F,1,"ice_tomb","frost_shatter");}
                     }
                     qw.spawnParticles(ParticleTypes.SNOWFLAKE,fl.center.x,fl.center.y+2.5,fl.center.z,36,fl.radius*.5,1.2,fl.radius*.5,.03);
@@ -777,7 +777,7 @@ final class ElementalAbilities {
                 if(ClassCombat.augmented(p,a,AbilityMath.Augment.TARGETED)){var extra=ClassCombat.around(p,target.getPos().add(0,.5,0),6).stream().filter(e->e!=target).findFirst().orElse(null);if(extra!=null)victims.add(extra);}
                 for(int i=0;i<victims.size();i++){
                     LivingEntity t=victims.get(i);float scale=i==0?1:AbilityMath.TARGET_EXTRA_POWER;int group=encase(p,a,t,.5F*scale,60);
-                    // After three seconds the tomb bursts, and everything near it is caught by the ice.
+                    // Depois de três segundos a tumba explode, e tudo perto dela é pego pelo gelo.
                     later(p,60,q->{
                         var qw=q.getServerWorld();Vec3d at=t.getBoundingBox().getCenter();if(group!=0)ElementalTerrainService.collapse(qw,group);
                         for(var e:ClassCombat.around(q,at,3))ClassCombat.hit(q,e,a,scale);
@@ -798,8 +798,8 @@ final class ElementalAbilities {
         return true;
     }
 
-    // ---------------------------------------------------------------- reactions
-    /** What each of the newer reactions does beyond its damage; called by ClassCombat when a hit sets one off. */
+    // ---------------------------------------------------------------- reações
+    /** O que cada uma das reações mais novas faz além do dano; chamado por ClassCombat quando um acerto dispara uma. */
     static void reaction(ServerPlayerEntity p,LivingEntity e,CharacterCatalog.Ability a,ComboRules.Reaction r,float damage,long now){
         var w=p.getServerWorld();Vec3d at=e.getBoundingBox().getCenter();
         AbilityFx.reaction(w,at,r.splash()?2.4:1.5,r.color(),r.kind().ordinal());
@@ -826,7 +826,7 @@ final class ElementalAbilities {
             }
             case MUD->{
                 ClassCombat.status(p,a,e,StatusEffects.SLOWNESS,80,3);
-                // Stuck fast: no jumping out of it for four seconds (bosses shake it off).
+                // Preso no lugar: nada de pular para fora por quatro segundos (chefes se livram disso).
                 if(!ClassCombat.boss(e))tempMod(e,EntityAttributes.GENERIC_JUMP_STRENGTH,"mud",-1,EntityAttributeModifier.Operation.ADD_MULTIPLIED_TOTAL,now+80);
                 w.spawnParticles(new BlockStateParticleEffect(ParticleTypes.BLOCK,Blocks.MUD.getDefaultState()),at.x,e.getY()+.2,at.z,18,.5,.1,.5,.08);sound(w,at,1,1,"react_mud","water_splash");
             }
@@ -846,13 +846,13 @@ final class ElementalAbilities {
             default->{}
         }
     }
-    /** Whether a shot keeps flying through this target: an ember lance through what already burns, an ice shard through what is already frozen. */
+    /** Se um tiro continua voando através deste alvo: uma lança de brasa através do que já queima, um estilhaço de gelo através do que já está congelado. */
     static boolean pierces(String effect,LivingEntity target,long now){
         return switch(effect){case "emberlance"->target.isOnFire()||ClassCombat.has(target,State.BURN,now);case "iceshard"->ClassCombat.has(target,State.CHILL,now);default->true;};
     }
 
-    // ---------------------------------------------------------------- hooks from ClassCombat
-    /** Armour of basalt, ash and crystal answer whoever strikes their wearer. */
+    // ---------------------------------------------------------------- ganchos vindos de ClassCombat
+    /** Armaduras de basalto, cinza e cristal respondem a quem golpeia quem as veste. */
     static void damaged(LivingEntity victim,DamageSource source,float taken){
         if(!(victim instanceof ServerPlayerEntity p)||!(source.getAttacker() instanceof LivingEntity attacker)||attacker==p)return;
         UUID id=p.getUuid();long now=p.getServerWorld().getTime();
@@ -866,7 +866,7 @@ final class ElementalAbilities {
             REFLECT.put(id,now+10);ClassCombat.hit(p,attacker,a,1);ClassCombat.status(p,a,attacker,StatusEffects.SLOWNESS,40,2);AbilityFx.reaction(w,attacker.getBoundingBox().getCenter(),1.2,col(a),FX_ICE);sound(w,p.getPos(),.8F,1.2F,"frost_shatter");
         }
     }
-    /** A leap, a dash or a pillar under the feet does not end in fall damage. */
+    /** Um salto, uma investida ou um pilar sob os pés não termina em dano de queda. */
     static boolean softLanding(ServerPlayerEntity p){return active(SOFT_LANDING,p.getUuid(),p.getServerWorld().getTime());}
 
     static void tick(MinecraftServer server){
@@ -875,7 +875,7 @@ final class ElementalAbilities {
             for(var it=TASKS.iterator();it.hasNext();){var t=it.next();var p=ClassCombat.player(server,t.player());if(p==null||p.getWorld().getRegistryKey()!=t.world()){it.remove();continue;}if(p.getServerWorld().getTime()>=t.due()){due.add(t);it.remove();}}
             for(var t:due){var p=ClassCombat.player(server,t.player());if(p!=null&&p.getWorld().getRegistryKey()==t.world())t.run().accept(p);}
         }
-        // By index: a pulse may open another field, which then waits for the next tick.
+        // Por índice: um pulso pode abrir outro campo, que então espera o próximo tick.
         for(int i=0,n=FIELDS.size();i<n;i++){
             var f=FIELDS.get(i);var p=ClassCombat.player(server,f.player);
             if(p==null||p.getWorld().getRegistryKey()!=f.world||!CharacterService.get(p).vocation().equals(f.skill.owner())){f.dead=true;continue;}
@@ -899,13 +899,13 @@ final class ElementalAbilities {
         }
         for(var p:server.getPlayerManager().getPlayerList()){
             UUID id=p.getUuid();long now=p.getServerWorld().getTime();
-            // The Aeromancer's glide: a little push along the look while airborne, so the leap can be steered.
+            // O planar do Aeromante: um pequeno empurrão na direção do olhar enquanto está no ar, para que o salto possa ser guiado.
             if(active(GLIDE,id,now)&&!p.isOnGround()&&now%4==0){
                 Vec3d f=flat(p.getRotationVector()),v=p.getVelocity();double along=v.x*f.x+v.z*f.z;
                 if(along<.62){p.setVelocity(v.x+f.x*.09,v.y,v.z+f.z*.09);p.velocityModified=true;}
                 p.fallDistance=0;
             }
-            // The eye of the storm turns light shots aside at its edge.
+            // O olho da tempestade desvia tiros leves na sua borda.
             if(active(STORM,id,now)){
                 var w=p.getServerWorld();
                 for(var s:w.getEntitiesByClass(ProjectileEntity.class,p.getBoundingBox().expand(4.5),s->s.isAlive()&&hostileShot(p,s)&&!s.getCommandTags().contains(BLOWN))){
@@ -919,7 +919,7 @@ final class ElementalAbilities {
         TASKS.removeIf(t->t.player().equals(id));FIELDS.removeIf(f->f.player.equals(id));FALLS.removeIf(f->f.owner().equals(id));
         for(var t:TIMERS)t.remove(id);HELD.remove(id);WALLS.remove(id);BARRAGE.remove(id);
     }
-    /** Leaving the class or resetting it: everything conjured comes down with the timelines. */
+    /** Ao deixar a classe ou resetá-la: tudo que foi conjurado cai junto com as linhas do tempo. */
     static void cancel(ServerPlayerEntity p){
         dropHeld(p);cancel(p.getUuid());
         for(var it=MODS.iterator();it.hasNext();){var m=it.next();if(m.entity()!=p)continue;var inst=p.getAttributeInstance(m.attribute());if(inst!=null)inst.removeModifier(m.id());it.remove();}

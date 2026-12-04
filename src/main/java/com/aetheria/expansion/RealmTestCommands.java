@@ -9,7 +9,7 @@ import net.minecraft.registry.*;
 import net.minecraft.registry.tag.TagKey;
 import net.minecraft.nbt.NbtCompound;
 
-/** Dev-only evidence probes; no test commands are registered by a production loader. */
+/** Sondas de evidência só para desenvolvimento; nenhum comando de teste é registrado por um loader de produção. */
 public final class RealmTestCommands {
     public static void init(){
         CommandRegistrationCallback.EVENT.register((dispatcher,registry,env)->{

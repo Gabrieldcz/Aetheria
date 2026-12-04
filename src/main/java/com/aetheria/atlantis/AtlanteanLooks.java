@@ -7,9 +7,9 @@ import java.nio.charset.StandardCharsets;
 import java.util.*;
 
 /**
- * The look of every Atlantean (assets/aetheria/atlanteans.json, written by tools/generate_atlanteans.py): skin, glowing
- * rune layer, slim arms, the fins, crowns and shell pauldrons they wear with their tints, and what they carry. Read from
- * the mod jar, so server (equipment) and client (model) agree.
+ * A aparência de cada atlante (assets/aetheria/atlanteans.json, gerado por tools/generate_atlanteans.py): pele, camada
+ * de runas brilhantes, braços finos, as barbatanas, coroas e ombreiras de concha que usam com suas cores, e o que carregam. Lido do
+ * jar do mod, para que servidor (equipamento) e cliente (modelo) concordem.
  */
 public final class AtlanteanLooks {
  public record Variant(int index,String id,String role,boolean female,boolean slim,List<String> accessories,Map<String,Integer> tint,String main){}

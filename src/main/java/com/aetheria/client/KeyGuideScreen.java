@@ -9,10 +9,10 @@ import net.minecraft.client.option.KeyBinding;
 import net.minecraft.text.Text;
 import java.util.*;
 
-/** Every Aetheria key as it is currently bound, plus the actions that have no key of their own. */
+/** Todas as teclas do Aetheria como estão atribuídas agora, mais as ações que não têm tecla própria. */
 @Environment(EnvType.CLIENT)
 public final class KeyGuideScreen extends Screen {
-    /** Mouse and modifier actions that the controls menu cannot show. */
+    /** Ações de mouse e de modificador que o menu de controles não consegue mostrar. */
     static final String[] TIPS={"guide.aetheria.tip.backpack","guide.aetheria.tip.trees","guide.aetheria.tip.veins","guide.aetheria.tip.harvest","guide.aetheria.tip.accessories","guide.aetheria.tip.dodge","guide.aetheria.tip.lock_switch","guide.aetheria.tip.sets","guide.aetheria.tip.clan","guide.aetheria.tip.waystones","guide.aetheria.tip.services","guide.aetheria.tip.dummy","guide.aetheria.tip.horn","guide.aetheria.tip.remap"};
     private final Screen parent;private int scroll,contentHeight;
     public KeyGuideScreen(Screen parent){super(Text.translatable("screen.aetheria.key_guide"));this.parent=parent;}

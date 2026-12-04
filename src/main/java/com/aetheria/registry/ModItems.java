@@ -38,7 +38,7 @@ public final class ModItems {
     public static final Item ROOT_WARDEN_SPAWN_EGG = register("root_warden_spawn_egg",
             new SpawnEggItem(ModEntities.ROOT_WARDEN, 0x1E4A32, 0x0A1A10, new Item.Settings()));
 
-    /** Four planted in the heart grant one more heart (stats/LifeSeeds). */
+    /** Quatro plantadas no coração concedem mais um coração (stats/LifeSeeds). */
     public static final Item SEMENTE_DE_VIDA = register("semente_de_vida",
             new Item(new Item.Settings().rarity(Rarity.RARE).maxCount(16)) {
                 @Override public net.minecraft.util.TypedActionResult<net.minecraft.item.ItemStack> use(net.minecraft.world.World world, net.minecraft.entity.player.PlayerEntity user, net.minecraft.util.Hand hand) {
@@ -49,7 +49,7 @@ public final class ModItems {
                 }
             });
 
-    /** Horn of Calling: summons nearby allied dragons and tamed mounts in the same dimension. */
+    /** Chifre do Chamado: convoca dragões aliados e montarias domadas próximos na mesma dimensão. */
     public static final Item HORN_OF_CALLING = register("horn_of_calling",
             new com.aetheria.dragon.HornOfCallingItem(new Item.Settings().maxCount(1).rarity(Rarity.UNCOMMON)));
 

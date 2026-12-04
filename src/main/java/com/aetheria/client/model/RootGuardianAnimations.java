@@ -1,7 +1,7 @@
 package com.aetheria.client.model;
 import net.minecraft.client.model.ModelPart;
 import net.minecraft.util.math.MathHelper;
-/** Original joint curves on the licensed troll rig, synchronized with server spell impact. */
+/** Curvas de articulação originais no rig licenciado do troll, sincronizadas com o impacto do feitiço no servidor. */
 final class RootGuardianAnimations {
     static void apply(String name,ModelPart p,com.aetheria.entity.RootWardenEntity boss,float delta){
         int attack=boss.visualAttack();float t=boss.animationSeconds(delta),windup=attack==3?1.5F:1.1F;

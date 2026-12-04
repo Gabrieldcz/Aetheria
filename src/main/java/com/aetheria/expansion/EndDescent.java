@@ -20,12 +20,12 @@ import net.minecraft.world.World;
 import static net.minecraft.server.command.CommandManager.literal;
 
 /**
- * The true ending: when the Ender Dragon falls and the exit portal opens, the sky of the End tears and Herobrine
- * descends to the main island. It happens the first time a dragon dies in a world, and again whenever someone in the
- * End still carries the last chapter unfinished. The fight itself is the existing four-phase final encounter.
+ * O verdadeiro final: quando o Ender Dragon cai e o portal de saída se abre, o céu do End se rasga e Herobrine
+ * desce até a ilha principal. Acontece na primeira vez que um dragão morre num mundo, e de novo sempre que alguém no
+ * End ainda tem o último capítulo por terminar. A luta em si é o encontro final de quatro fases que já existe.
  */
 public final class EndDescent {
-    /** Ticks between the dragon's body vanishing (portal open) and the first sign in the sky. */
+    /** Ticks entre o corpo do dragão sumir (portal aberto) e o primeiro sinal no céu. */
     private static final int DELAY=100;
     private static int due=-1;
 
@@ -41,7 +41,7 @@ public final class EndDescent {
                 var w=c.getSource().getWorld();var at=c.getSource().getPosition();
                 var b=summon(w,new Vec3d(at.x,w.getTopY(Heightmap.Type.MOTION_BLOCKING_NO_LEAVES,(int)Math.floor(at.x),(int)Math.floor(at.z)),at.z+12));
                 return b==null?0:1;}))
-            // The full finale where the command runs: the sanctuary, the rising pillar, Herobrine on top.
+            // O final completo onde o comando roda: o santuário, o pilar subindo, Herobrine no topo.
             .then(literal("pillar").executes(c->{
                 var w=c.getSource().getWorld();var at=BlockPos.ofFloored(c.getSource().getPosition());
                 EndFinale.start(w,new BlockPos(at.getX(),w.getTopY(Heightmap.Type.MOTION_BLOCKING_NO_LEAVES,at.getX(),at.getZ())-1,at.getZ()+20));return 1;})))));
@@ -54,7 +54,7 @@ public final class EndDescent {
         com.aetheria.Aetheria.LOGGER.info("[EndDescent] dragon fell; descent in {} ticks",DELAY);
     }
 
-    /** First dragon of the world, or a player in the End who has not finished the last chapter. */
+    /** Primeiro dragão do mundo, ou um jogador no End que não terminou o último capítulo. */
     private static boolean wanted(ServerWorld w){
         var state=CityWorldState.get(w.getServer().getOverworld());
         if(!state.endDefeated)return true;
@@ -68,8 +68,8 @@ public final class EndDescent {
         var state=CityWorldState.get(s.getOverworld());
         var old=state.guardians.get("end");
         if(old!=null&&w.getEntity(old) instanceof RealmBossEntity b&&b.isAlive())return;
-        // South of the exit portal, so the refuge rings never sit on the portal itself: the Sanctuary of the End rises
-        // there, its pillar comes out of the ground and Herobrine appears on top (EndFinale, then summonOnPillar).
+        // Ao sul do portal de saída, para que os anéis do refúgio nunca fiquem sobre o próprio portal: o Santuário do End se ergue
+        // ali, o pilar sai do chão e Herobrine aparece no topo (EndFinale, depois summonOnPillar).
         if(EndFinale.active())return;
         for(int cx=-1;cx<=2;cx++)for(int cz=0;cz<=3;cz++)w.getChunk(cx,cz);
         int y=w.getTopY(Heightmap.Type.MOTION_BLOCKING_NO_LEAVES,0,24);
@@ -77,7 +77,7 @@ public final class EndDescent {
         EndFinale.start(w,new BlockPos(0,y-1,24));
     }
 
-    /** The finale's last step: Herobrine stands on the summit of the risen pillar, then comes down to {@code landing}. */
+    /** O último passo do final: Herobrine fica no cume do pilar erguido e depois desce até {@code landing}. */
     static RealmBossEntity summonOnPillar(ServerWorld w,Vec3d top,Vec3d landing){return summon(w,top,landing);}
     private static RealmBossEntity summon(ServerWorld w,Vec3d landing){return summon(w,null,landing);}
     private static RealmBossEntity summon(ServerWorld w,Vec3d perch,Vec3d landing){
@@ -90,7 +90,7 @@ public final class EndDescent {
         return b;
     }
 
-    /** Called from the boss's death: the world remembers the ending, and everyone nearby gets the epilogue. */
+    /** Chamado na morte do boss: o mundo se lembra do final, e todos por perto recebem o epílogo. */
     public static void defeated(RealmBossEntity b){
         if(!b.getCommandTags().contains("aetheria_end"))return;
         var s=b.getServer();if(s==null)return;

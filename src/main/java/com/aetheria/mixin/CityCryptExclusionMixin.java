@@ -18,7 +18,7 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 import java.util.function.Predicate;
 
-/** The Forgotten Crypt never starts where a city (or the capital) will stand: see city/CitySites. */
+/** A Cripta Esquecida nunca começa onde uma cidade (ou a capital) vai ficar: veja city/CitySites. */
 @Mixin(Structure.class)
 public abstract class CityCryptExclusionMixin {
     @Inject(method="createStructureStart",at=@At("HEAD"),cancellable=true)

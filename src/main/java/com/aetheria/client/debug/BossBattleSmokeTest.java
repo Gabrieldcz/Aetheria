@@ -10,7 +10,7 @@ import net.minecraft.util.Hand;
 import net.minecraft.util.math.*;
 import java.util.*;
 
-/** Opt-in real survival-client combat. No health edits or /damage during a fight. */
+/** Combate opcional num cliente real de sobrevivência. Sem editar vida nem usar /damage durante a luta. */
 public final class BossBattleSmokeTest {
     private final boolean skillsOnly=Boolean.getBoolean("aetheria.bossQaSkillsOnly");
     private final boolean controls=Boolean.getBoolean("aetheria.bossQaControls");
@@ -64,7 +64,7 @@ public final class BossBattleSmokeTest {
             }
             if(wait==110&&stage==2){stage=3;start(c);}
             if(wait==100&&stage==4){
-                // Isolate finite display cleanup and reduced-motion behavior in the same real client.
+                // Isola a limpeza das exibições finitas e o comportamento de movimento reduzido no mesmo cliente real.
                 var prefs=com.aetheria.client.config.ClientPreferences.get();prefs.reducedMotion=true;
                 CombatEffects.receive(new com.aetheria.network.CombatEffectPayload(2,c.player.getPos(),c.player.getPos(),3,0,0,12));
                 Aetheria.LOGGER.info("[BossQA] reducedMotion cameraOffset={} displays={}",CombatEffects.cameraOffset(),CombatEffects.activeDisplays());
@@ -296,7 +296,7 @@ public final class BossBattleSmokeTest {
         }else if(previewAge==165){Aetheria.LOGGER.info("[FinalQA] preview complete; combat not verified");c.scheduleStop();}
     }
     private int sealIndex,sealAge,sealSeen;
-    /** Campaign integration: each of chapters 5-7, once at its DEFEAT_BOSS step, must wake its guardian at the real sanctuary. */
+    /** Integração da campanha: cada um dos capítulos 5-7, ao chegar no passo DEFEAT_BOSS, precisa despertar seu guardião no santuário real. */
     private int lockAge;
     private void lockPress(){net.minecraft.client.option.KeyBinding.onKeyPressed(net.minecraft.client.util.InputUtil.Type.KEYSYM.createFromCode(org.lwjgl.glfw.GLFW.GLFW_KEY_Z));}
     private double lockError(MinecraftClient c,net.minecraft.entity.LivingEntity e){var to=e.getPos().add(0,e.getHeight()*.55,0).subtract(c.player.getEyePos()).normalize();return Math.toDegrees(Math.acos(Math.min(1,to.dotProduct(c.player.getRotationVec(1)))));}
@@ -337,7 +337,7 @@ public final class BossBattleSmokeTest {
         if(a==20+ids.length*200+100){Aetheria.LOGGER.info("[RpgQA] COMPLETE failed={}",lockFailed);c.scheduleStop();}
     }
     private int labAge,labStep,labFrom;
-    /** From tick `from`, asks for the labyrinth state every 40 ticks; passes once it matches, fails after 600 ticks. True when the step ends. */
+    /** A partir do tick `from`, pede o estado do labirinto a cada 40 ticks; passa quando bate, falha depois de 600 ticks. Verdadeiro quando o passo termina. */
     private boolean labWait(MinecraftClient c,int a,int from,int lv,java.util.function.IntPredicate ok,String what){
         if(a<from)return false;
         if(a>from&&(a-from)%40==20&&ok.test(lv)){rpgCheck(true,what);labStep++;labFrom=a;return true;}
@@ -345,7 +345,7 @@ public final class BossBattleSmokeTest {
         if((a-from)%40==0)command(c,"aetheria labyrinth info");
         return false;
     }
-    /** The Naja's labyrinth: 80 blocks wide with tall walls; walking in holds the player (roots over the entrance, pulled back when outside) until she falls. */
+    /** O labirinto da Naja: 80 blocos de largura com paredes altas; entrar prende o jogador (raízes sobre a entrada, puxado de volta quando sai) até ela cair. */
     private void labyrinth(MinecraftClient c){
         c.inGameHud.getChatHud().clear(false);
         if(c.currentScreen instanceof net.minecraft.client.gui.screen.GameMenuScreen||c.currentScreen instanceof com.aetheria.client.CharacterScreen)c.setScreen(null);
@@ -354,7 +354,7 @@ public final class BossBattleSmokeTest {
         if(tick<80)return;
         int a=++labAge,lv=c.player.experienceLevel;
         if(c.runDirectory.getName().contains("world-")){
-            // A natural labyrinth: found by the game's own structure locator, full size on real terrain, and it holds.
+            // Um labirinto natural: encontrado pelo localizador de estruturas do próprio jogo, em tamanho real sobre terreno real, e ele segura.
             if(a==10)command(c,"gamemode spectator");
             if(a==20)command(c,"aetheria goto aetheria:labirinto_naja");
             if(a==320)command(c,"aetheria labyrinth info");
@@ -363,7 +363,7 @@ public final class BossBattleSmokeTest {
             if(a==360)command(c,"tp @s ~ ~10 ~ ~ 30");
             if(a==420)capture(c,"labyrinth-natural-entrance.png");
             if(a==430){command(c,"gamemode survival");command(c,"effect give @s minecraft:resistance 999 4 true");command(c,"aetheria labyrinth go 5");}
-            // The server may lag while terrain generates: ask again every two seconds until the state shows or time runs out.
+            // O servidor pode atrasar enquanto o terreno é gerado: pergunta de novo a cada dois segundos até o estado aparecer ou o tempo acabar.
             if(labStep==0&&labWait(c,a,480,lv,v->(v&4)!=0&&(v&8)!=0&&(v&16)!=0,"walking in holds the player, roots close the entrance and the Naja wakes")){command(c,"xp set @s 0 levels");command(c,"aetheria labyrinth go -10");}
             if(labStep==1&&labWait(c,a,labFrom+60,lv,v->(v&4)!=0&&(v&64)!=0,"leaving is not possible while she lives")){command(c,"xp set @s 0 levels");command(c,"damage @e[type=aetheria:forest_beast,limit=1] 2000 minecraft:player_attack by @s");}
             if(labStep==2&&labWait(c,a,labFrom+60,lv,v->(v&4)==0&&(v&32)!=0&&(v&16)==0,"after she falls the roots part and the player is free")){}
@@ -387,7 +387,7 @@ public final class BossBattleSmokeTest {
         if(a==440){rpgCheck((lv&4)!=0,"walking in holds the player");rpgCheck((lv&8)!=0,"roots close the entrance");rpgCheck((lv&16)!=0,"the Naja wakes at the heart");}
         if(a==445)command(c,"tp @s ~ ~ ~ ~180 5");
         if(a==470)capture(c,"labyrinth-roots.png");
-        // Walk out through the roots (teleport past them), over the wall (straight up) and far away.
+        // Sai pelas raízes (teleporte para além delas), por cima do muro (direto para cima) e para longe.
         if(a==480)command(c,"aetheria labyrinth go -10");
         if(a==520)command(c,"aetheria labyrinth info");
         if(a==540)rpgCheck((lv&4)!=0&&(lv&64)!=0,"stepping past the roots pulls the player back inside");
@@ -434,7 +434,7 @@ public final class BossBattleSmokeTest {
         if(a==1240){Aetheria.LOGGER.info("[RpgQA] COMPLETE failed={}",lockFailed);c.scheduleStop();}
     }
     private int cryAge;
-    /** A natural Forgotten Crypt in a fresh world: layout report, captures of its rooms, then the Bellringer awakens and falls. */
+    /** Uma Cripta Esquecida natural num mundo novo: relatório do layout, capturas das salas, depois o Sineiro desperta e cai. */
     private void crypts(MinecraftClient c){
         c.inGameHud.getChatHud().clear(false);
         if(c.currentScreen instanceof net.minecraft.client.gui.screen.GameMenuScreen||c.currentScreen instanceof com.aetheria.client.CharacterScreen)c.setScreen(null);
@@ -447,7 +447,7 @@ public final class BossBattleSmokeTest {
         if(a==440)command(c,"aetheria crypt tp outside");
         if(a==460)capture(c,"crypt-surface.png");
         if(a==470)command(c,"aetheria crypt report");
-        if(a==500){int lv=c.player.experienceLevel; // set by /aetheria crypt report: pieces, +1000 with the stairway and the Bell Hall
+        if(a==500){int lv=c.player.experienceLevel; // definido por /aetheria crypt report: peças, +1000 com a escadaria e o Salão do Sino
             rpgCheck(lv%1000>=10,"a natural crypt is laid out in many pieces ("+lv%1000+")");
             rpgCheck(lv>=1000,"the stairway down and the Bell Hall are always placed");
             command(c,"effect give @s minecraft:night_vision 9999 0 true");command(c,"aetheria crypt tp stairs");}
@@ -473,7 +473,7 @@ public final class BossBattleSmokeTest {
     private int gtAge,gx,gz,gOre=-1,gStone;
     private void key(net.minecraft.client.option.KeyBinding k,boolean down){var bound=net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper.getBoundKeyOf(k);net.minecraft.client.option.KeyBinding.setKeyPressed(bound,down);if(down)net.minecraft.client.option.KeyBinding.onKeyPressed(bound);}
     private void give(MinecraftClient c,String... ids){command(c,"clear @s");for(var id:ids)command(c,"give @s aetheria:"+id);}
-    /** Rings and masks: Alt+E opens the accessory screen, E alone the inventory; ten rings and a mask equip, their powers apply; gem gear, ores. */
+    /** Anéis e máscaras: Alt+E abre a tela de acessórios, E sozinho o inventário; dez anéis e uma máscara equipados, seus poderes aplicados; equipamento de gema, minérios. */
     private void gear(MinecraftClient c){
         c.inGameHud.getChatHud().clear(false);
         if(c.currentScreen instanceof net.minecraft.client.gui.screen.GameMenuScreen||c.currentScreen instanceof com.aetheria.client.CharacterScreen)c.setScreen(null);
@@ -504,7 +504,7 @@ public final class BossBattleSmokeTest {
         if(a==250){c.player.setYaw(c.player.getYaw()+40);}
         if(a==270)capture(c,"gear-mask-ruby-side.png");
         String[] mats={"copper","amethyst","emerald","topaz","sapphire","ruby","obsidian"};
-        // Each worn mask, one after another, on the face.
+        // Cada máscara usada, uma depois da outra, no rosto.
         for(int m=0;m<6;m++){int t=290+m*40;String[] masks={"wolf","bear","owl","fox","dragon","kraken"};
             if(a==t){c.player.setYaw(c.player.getYaw()-40);for(int i=0;i<4;i++)command(c,"item replace entity @s armor."+new String[]{"head","chest","legs","feet"}[i]+" with aetheria:"+mats[m]+"_"+new String[]{"helmet","chestplate","leggings","boots"}[i]);
                 command(c,"aetheria accessories");}
@@ -527,24 +527,24 @@ public final class BossBattleSmokeTest {
         if(a==660){c.setScreen(null);give(c,acc);}
         if(a==690)c.setScreen(new net.minecraft.client.gui.screen.ingame.InventoryScreen(c.player));
         if(a==700&&c.currentScreen instanceof net.minecraft.client.gui.screen.ingame.InventoryScreen inv){var h=inv.getScreenHandler();var slot=h.slots.stream().filter(s->s.hasStack()&&com.aetheria.accessory.Accessories.ring(s.getStack())).findFirst().orElse(null);
-            // hover a ring for its tooltip
+            // passa o mouse sobre um anel para ver o tooltip
             if(slot!=null){var acc2=(com.aetheria.mixin.HandledScreenAccessor)inv;double sc=c.getWindow().getScaleFactor();
                 org.lwjgl.glfw.GLFW.glfwSetCursorPos(c.getWindow().getHandle(),(acc2.aetheria$x()+slot.x+8)*sc,(acc2.aetheria$y()+slot.y+8)*sc);}}
         if(a==720)capture(c,"gear-rings-tooltip.png");
-        // Ores: lay a stone floor and grow one vein of each new gem in it.
+        // Minérios: coloca um piso de pedra e faz crescer nele um veio de cada gema nova.
         if(a==730){c.setScreen(null);command(c,"gamemode creative");gx=c.player.getBlockX();gz=c.player.getBlockZ();
             command(c,"fill "+(gx-6)+" 2 "+(gz-6)+" "+(gx+6)+" 10 "+(gz+6)+" minecraft:stone");command(c,"fill "+(gx-6)+" -8 "+(gz-6)+" "+(gx+6)+" 1 "+(gz+6)+" minecraft:deepslate");}
         if(a==750){command(c,"place feature aetheria:ruby_ore "+gx+" 6 "+gz);command(c,"place feature aetheria:sapphire_ore "+(gx+3)+" 6 "+(gz+3));command(c,"place feature aetheria:topaz_ore "+(gx-3)+" 6 "+(gz-3));command(c,"place feature aetheria:ruby_ore "+gx+" -3 "+gz);command(c,"place feature aetheria:topaz_ore "+(gx+3)+" -3 "+(gz-3));}
-        // Ore veins are written into the chunk without block updates, as in world generation: walk away and back so the client reloads it.
+        // Os veios de minério são gravados no chunk sem atualizações de bloco, como na geração do mundo: afaste-se e volte para o cliente recarregá-lo.
         if(a>=790&&a<2400&&gOre<0&&a%200==50)command(c,"tp @s "+(gx+400)+" -55 "+gz);
         if(a>=790&&a<2400&&gOre<0&&a%200==130)command(c,"tp @s "+gx+" -55 "+(gz-12));
         if(a>=790&&a<2400&&gOre<0&&a%200==190){int[] n=new int[4];String[] ids={"ruby_ore","sapphire_ore","topaz_ore","deepslate_ruby_ore"};
             for(var at:net.minecraft.util.math.BlockPos.iterate(gx-7,-9,gz-7,gx+7,11,gz+7)){var id=net.minecraft.registry.Registries.BLOCK.getId(c.world.getBlockState(at).getBlock()).getPath();
                 if(id.endsWith("topaz_ore"))n[2]++;else for(int i=0;i<4;i++)if(id.equals(ids[i]))n[i]++;if(id.equals("stone"))gStone++;}
             if(a%200==10)Aetheria.LOGGER.info("[GearQA] scan at {} {} player={} stone={} ores={}",gx,gz,c.player.getBlockPos(),gStone,java.util.Arrays.toString(n));gStone=0;
-            if(!(n[0]>0&&n[1]>0&&n[2]>0&&n[3]>0)&&a<2380)return; // the server may still be busy building the cities
+            if(!(n[0]>0&&n[1]>0&&n[2]>0&&n[3]>0)&&a<2380)return; // o servidor pode ainda estar ocupado construindo as cidades
             gOre=a;rpgCheck(n[0]>0&&n[1]>0&&n[2]>0&&n[3]>0,"ruby, sapphire and topaz ore veins grow in stone and deepslate ("+java.util.Arrays.toString(n)+")");
-            // Cut the block open down the middle to look at the veins.
+            // Corta o bloco ao meio para ver os veios.
             command(c,"fill "+(gx-6)+" -8 "+(gz-6)+" "+(gx+6)+" 10 "+(gz-1)+" minecraft:air");command(c,"tp @s "+(gx+.5)+" 2 "+(gz-9.5)+" 0 15");}
         if(gOre>0&&a==gOre+80)capture(c,"gear-ores.png");
         if(gOre>0&&a==gOre+90){command(c,"item replace entity @s hotbar.0 with aetheria:ruby_bow");command(c,"item replace entity @s hotbar.1 with aetheria:dawn_bow");command(c,"give @s minecraft:arrow 16");c.player.getInventory().selectedSlot=0;c.options.setPerspective(net.minecraft.client.option.Perspective.FIRST_PERSON);}
@@ -557,9 +557,9 @@ public final class BossBattleSmokeTest {
         if(gOre>0&&a==gOre+300){c.options.useKey.setPressed(false);c.options.hudHidden=false;Aetheria.LOGGER.info("[RpgQA] COMPLETE failed={}",lockFailed);c.scheduleStop();}
     }
 
-    // ---------------------------------------------------------------- optimisation QA (perf-)
+    // ---------------------------------------------------------------- QA de otimização (perf-)
     private int pfAge,pfBuilt=-1,pfStage=-1,pfStageAt,pfFrames,pfCityFrames;private long pfFpsSum,pfCityFps;
-    /** Runs a check through a server perf command and reads the answer from the XP level a few seconds later. */
+    /** Roda uma checagem por um comando perf do servidor e lê a resposta no nível de XP alguns segundos depois. */
     private void perfAsk(MinecraftClient c,String what){command(c,"aetheria perf "+what);}
     private void perfStage(int stage,int at){pfStage=stage;pfStageAt=at;}
     private void perf(MinecraftClient c){
@@ -567,15 +567,15 @@ public final class BossBattleSmokeTest {
         if(c.currentScreen instanceof net.minecraft.client.gui.screen.GameMenuScreen||c.currentScreen instanceof com.aetheria.client.CharacterScreen)c.setScreen(null);
         if(tick==20)net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking.send(new com.aetheria.network.CharacterActionPayload("create","warrior","human"));
         if(tick==40){c.options.setPerspective(net.minecraft.client.option.Perspective.FIRST_PERSON);command(c,"gamemode creative");command(c,"time set noon");command(c,"gamerule doDaylightCycle false");command(c,"gamerule doMobSpawning false");command(c,"gamerule sendCommandFeedback false");
-            // Uncapped frames: a 60 fps cap hides every rendering cost.
+            // Frames sem limite: um limite de 60 fps esconde todo custo de renderização.
             c.options.getEnableVsync().setValue(false);c.options.getMaxFps().setValue(260);}
         if(tick<80)return;
         int a=++pfAge,lv=c.player.experienceLevel;
         if(a==20)perfAsk(c,"noise");
         if(a==80){rpgCheck(lv==1,"climate noise at vanilla scale and TerraBlender regions at "+com.aetheria.AetheriaPreLaunch.REGION_SIZE);perfAsk(c,"biomes");}
-        // Offline sampling (vanilla climate, regions at 2) puts this near 100-120; the doubled climate gave 155-176.
+        // A amostragem offline (clima vanilla, regiões em 2) deixa isto perto de 100-120; o clima dobrado dava 155-176.
         if(a==200){rpgCheck(lv>=48&&lv<150,"biome runs along four 6 km lines average "+lv+" blocks (vanilla scale)");perfAsk(c,"tick reset");}
-        // The four cities, then the capital, build themselves in a new world: wait for the capital.
+        // As quatro cidades, e depois a capital, se constroem sozinhas num mundo novo: espera pela capital.
         if(pfBuilt<0){
             if(a<240)return;
             if(c.player.getAbilities().allowFlying)c.player.getAbilities().flying=true;
@@ -587,12 +587,12 @@ public final class BossBattleSmokeTest {
         int b=a-pfBuilt;
         if(b==60){rpgCheck(lv<5000,"worst server tick while the cities and capital were built: "+lv+" ms");perfAsk(c,"tick reset");command(c,"aetheria capital tp overview");}
         if(b==160){c.options.hudHidden=true;capture(c,"perf-capital-overview.png");c.options.hudHidden=false;}
-        // The capital itself: frames and server ticks over the city with its citizens, from the overview.
+        // A própria capital: frames e ticks do servidor sobre a cidade com seus cidadãos, a partir da visão geral.
         if(b==180)perfAsk(c,"tick reset");
         if(b>=180&&b<480){pfCityFps+=c.getCurrentFps();pfCityFrames++;}
         if(b==480){Aetheria.LOGGER.info("[PerfQA] capital avgFps={} citizens={}",pfCityFps/Math.max(1,pfCityFrames),c.world.getEntitiesByClass(com.aetheria.entity.CitizenEntity.class,c.player.getBoundingBox().expand(128),e->true).size());perfAsk(c,"tick");}
-        // Wildlife: a vanilla forest by day, the same at night, then two realm biomes that just gained their own fauna.
-        // Each visit starts 3 km further east, in land never generated: vanilla animals appear with new chunks, as in play.
+        // Fauna: uma floresta vanilla de dia, a mesma à noite, depois dois biomas de reino que acabaram de ganhar fauna própria.
+        // Cada visita começa 3 km mais a leste, em terra nunca gerada: os animais vanilla aparecem com os chunks novos, como no jogo.
         String[][] visits={{"minecraft:forest","day"},{"minecraft:forest","midnight"},{"aetheria:mata_fechada","day"},{"aetheria:dunas_de_ossos,aetheria:charco_profundo,aetheria:selva_esmeralda,aetheria:desfiladeiro_rubro","day"},{"aetheria:prism_forest,aetheria:moonlit_forest","day"}};
         if(b==500)perfStage(0,b);
         if(pfStage>=0&&pfStage<visits.length){
@@ -613,7 +613,7 @@ public final class BossBattleSmokeTest {
             if(s==2720){rpgCheck(lv<1000,"worst tick while wildlife spawned around "+v[0]+": "+lv+" ms");perfStage(pfStage+1,b);}
             return;
         }
-        // Rendering: forty creatures, two realm bosses, the leviathan, the tide serpent and a story NPC in view.
+        // Renderização: quarenta criaturas, dois chefes de reino, o leviatã, a serpente da maré e um NPC da história à vista.
         if(pfStage==visits.length){
             int s=b-pfStageAt;
             if(s==1){command(c,"gamerule doMobSpawning false");command(c,"kill @e[type=!player]");command(c,"time set noon");command(c,"tp @s ~ ~6 ~ 0 20");c.player.getAbilities().flying=true;}
@@ -640,7 +640,7 @@ public final class BossBattleSmokeTest {
     }
     private int cpAge,cpReady=-1;
     private com.aetheria.entity.CitizenEntity keeper(MinecraftClient c,String word){return citizens(c,20).stream().filter(e->e.getCustomName()!=null&&e.getCustomName().getString().contains(word)).findFirst().orElse(null);}
-    /** Valcoroa: built in a new world, its name on entering, dense houses of every height, the great places, shops with keepers who trade. */
+    /** Valcoroa: construída num mundo novo, seu nome ao entrar, casas densas de todas as alturas, os grandes lugares, lojas com lojistas que negociam. */
     private void capital(MinecraftClient c){
         c.inGameHud.getChatHud().clear(false);
         if(c.currentScreen instanceof net.minecraft.client.gui.screen.GameMenuScreen||c.currentScreen instanceof com.aetheria.client.CharacterScreen)c.setScreen(null);
@@ -672,7 +672,7 @@ public final class BossBattleSmokeTest {
         for(int i=0;i<places.length;i++){if(b==410+i*70)command(c,"aetheria capital tp "+places[i]);if(b==470+i*70)capture(c,"capital-"+places[i]+".png");}
         for(int i=0;i<4;i++){if(b==760+i*60)command(c,"aetheria capital tp street "+i);if(b==810+i*60)capture(c,"capital-street-"+i+".png");}
         for(int i=0;i<8;i++){if(b==1000+i*60)command(c,"aetheria capital tp lot "+(i*47+3));if(b==1050+i*60)capture(c,"capital-lot-"+i+".png");}
-        // Inside each of the seven shops; by now the keepers stand at their counters.
+        // Dentro de cada uma das sete lojas; a essa altura os lojistas estão nos balcões.
         for(int i=0;i<7;i++){if(b==1500+i*80)command(c,"aetheria capital tp shop "+i);if(b==1560+i*80)capture(c,"capital-shop-"+i+".png");}
         if(b==2080){command(c,"aetheria capital report");}
         if(b==2110){int lv=c.player.experienceLevel;rpgCheck(lv%1000>=250,"a dense city: at least 250 lots of houses and shops ("+lv%1000+")");rpgCheck(lv/1000%100==7,"all seven shops have their keeper behind the counter ("+lv/1000%100+")");}
@@ -688,7 +688,7 @@ public final class BossBattleSmokeTest {
             rpgCheck(lamps>=300,"lit streets, doors and rooms ("+lamps+" lanterns)");
             rpgCheck(frames>=60&&stands>=13,"goods on show: item frames and armour stands in gem armour ("+frames+" frames, "+stands+" stands)");
             rpgCheck(folk.size()>=35,"a crowded capital ("+folk.size()+" citizens)");}
-        // Trading: the jeweller sells rings and masks, and a ring can be bought.
+        // Comércio: o joalheiro vende anéis e máscaras, e dá para comprar um anel.
         if(b==2210)cpShop=0;
         if(b>=2210&&b<2900&&cpShop>=0&&cpShop<7){int k=b-2210-cpShop*90;
             if(k==0)command(c,"aetheria capital tp shop "+cpShop);
@@ -708,7 +708,7 @@ public final class BossBattleSmokeTest {
         if(b==3080)capture(c,"capital-night.png");
         if(b==3090){command(c,"aetheria capital tp plaza");}
         if(b==3160)capture(c,"capital-plaza-night.png");
-        // By two in the morning the townsfolk have gone home: most have a house and stand at its door.
+        // Às duas da manhã os moradores já foram para casa: a maioria tem uma casa e fica à porta dela.
         if(b==3180){c.options.hudHidden=false;command(c,"time set 20000");command(c,"aetheria capital homes");}
         if(b==4300)command(c,"aetheria capital homes");
         if(b==4320){int lv=c.player.experienceLevel;rpgCheck(lv/100>=20&&lv%100>=lv/100/2,"by two in the morning most are home ("+lv%100+" of "+lv/100+")");}
@@ -720,7 +720,7 @@ public final class BossBattleSmokeTest {
     }
     private int cpTitle=-1,cpShop=-1;private boolean cpFound;
     private int abAge;private boolean abFought;
-    /** A natural Santuário Abissal under a deep ocean: laid out in many pieces, dry inside, the shrine, hatch, gate, rooms and Heart seen, and the Vigia wakes by its treasure. */
+    /** Um Santuário Abissal natural sob um oceano fundo: montado em muitas peças, seco por dentro, com o altar, a escotilha, o portão, as salas e o Coração vistos, e o Vigia desperta junto ao seu tesouro. */
     private void abyss(MinecraftClient c){
         c.inGameHud.getChatHud().clear(false);
         if(c.currentScreen instanceof net.minecraft.client.gui.screen.GameMenuScreen||c.currentScreen instanceof com.aetheria.client.CharacterScreen)c.setScreen(null);
@@ -734,7 +734,7 @@ public final class BossBattleSmokeTest {
         if(a==440){command(c,"effect give @s minecraft:night_vision 9999 0 true");command(c,"aetheria abyss tp outside");}
         if(a==500)capture(c,"abyss-shrine.png");
         if(a==510)command(c,"aetheria abyss report");
-        if(a==590){int lv=c.player.experienceLevel; // pieces, +1000 with the descent and the Heart, +10000 if the sea got in
+        if(a==590){int lv=c.player.experienceLevel; // peças, +1000 com a descida e o Coração, +10000 se o mar entrou
             rpgCheck(lv%1000>=8,"a natural sanctuary is laid out in many pieces ("+lv%1000+")");
             rpgCheck(lv%10000>=1000,"the stairway down and the Heart of the Abyss are always placed");
             rpgCheck(lv<10000,"no sea water gets into the dry halls");
@@ -759,16 +759,16 @@ public final class BossBattleSmokeTest {
         if(a==1650){Aetheria.LOGGER.info("[RpgQA] COMPLETE failed={}",lockFailed);c.scheduleStop();}
     }
     private int qtAge,qtReady=-1,qtCity;private double qtX,qtY,qtZ;
-    /** The town-house quarters, towers, banners and the new city folk of every city in turn, with views from above, the street, a shop inside and the folk up close. */
+    /** Os bairros de casas, torres, estandartes e o novo povo de cada cidade, uma por vez, com vistas do alto, da rua, de dentro de uma loja e do povo de perto. */
     private boolean tgCleared;private int tgAge,tgTarget,tgPhase,tgSince;private double tgX,tgY,tgZ;private final double[] tgView=new double[3];
     /**
-     * How the cities sit on their land: each of the four in the seed's own biomes (after its outer districts), then cities
-     * rebuilt in other biomes (desert, snowy taiga, dark forest, hills, badlands). For each, the server's terrain audit
-     * (nothing floating may be left: logs, leaves, earth, plants) and views of its edge from outside.
+     * Como as cidades se assentam no terreno: cada uma das quatro nos biomas da própria seed (depois dos distritos externos), depois cidades
+     * reconstruídas em outros biomas (deserto, taiga nevada, floresta escura, colinas, badlands). Para cada uma, a auditoria de terreno do servidor
+     * (nada pode ficar flutuando: troncos, folhas, terra, plantas) e vistas da borda por fora.
      */
     private static final String[][] TG_TARGETS={{"limiar",""},{"vidral",""},{"forjaluto",""},{"mare_vela",""},
         {"limiar","minecraft:desert"},{"vidral","minecraft:snowy_plains"},{"forjaluto","minecraft:dark_forest"},{"limiar","minecraft:windswept_hills"},{"vidral","minecraft:badlands"}};
-    /** The relocated towns that also grow their outer districts (the rest show their own apron). */
+    /** As cidades realocadas que também fazem crescer seus distritos externos (as demais mostram o próprio entorno). */
     private static boolean wantsOuter(String id,String biome){return biome.endsWith("desert")||biome.endsWith("snowy_plains");}
     private void terrain(MinecraftClient c){
         c.inGameHud.getChatHud().clear(false);
@@ -782,18 +782,18 @@ public final class BossBattleSmokeTest {
         String id=TG_TARGETS[tgTarget][0],biome=TG_TARGETS[tgTarget][1];boolean moved=!biome.isEmpty();
         String tag=tgTarget+"-"+id+(moved?"-"+biome.substring(biome.indexOf(':')+1):"");
         int b=a-tgSince;
-        // The audit command answers in the level: 1 + 100000 if built + 200000 with the outer districts + things left floating.
+        // O comando de auditoria responde no nível: 1 + 100000 se construída + 200000 com os distritos externos + coisas que ficaram flutuando.
         int lv=c.player.experienceLevel;boolean built=lv%200000>=100000,expanded=lv>=200000;int floating=lv%100000-1;
         switch(tgPhase){
-            case 0->{ // (re)build where asked, then wait for it
+            case 0->{ // (re)constrói onde foi pedido, depois espera
                 if(b==1&&moved)command(c,"aetheria city relocate "+id+" "+biome+" "+wantsOuter(id,biome));
-                if(b==20)command(c,"aetheria perf tick reset"); // worst server tick while this town is built (after the biome search)
+                if(b==20)command(c,"aetheria perf tick reset"); // pior tick do servidor enquanto esta cidade é construída (depois da busca de bioma)
                 if(b>=40&&b%100==40)command(c,"aetheria city status "+id);
-                if(b>=40&&b%100==80&&!built)tgCleared=true; // the rebuild has begun (status: not built, or 0 while queued)
+                if(b>=40&&b%100==80&&!built)tgCleared=true; // a reconstrução começou (status: não construída, ou 0 enquanto na fila)
                 if(b>=40&&b%100==80&&built&&(!moved||tgCleared)){tgCleared=false;tgPhase=1;tgSince=a;command(c,"aetheria city tp "+id);}
                 if(b>9000){rpgCheck(false,tag+": built in time");tgTarget++;tgSince=a;}
             }
-            case 1->{ // stand at the south gate; for the seed's own cities wait for the outer districts too (they start with a player near)
+            case 1->{ // fica no portão sul; para as cidades da própria seed, espera também os distritos externos (começam com um jogador perto)
                 if(b==60){tgX=c.player.getX()-.5;tgY=c.player.getY()-1;tgZ=c.player.getZ()-54.5;}
                 boolean wantOuter=!moved||wantsOuter(id,biome);
                 if(b>=100&&b%100==0)command(c,"aetheria city status "+id);
@@ -803,10 +803,10 @@ public final class BossBattleSmokeTest {
                     command(c,"aetheria city terrain "+id);tgPhase=3;tgSince=a;}
             }
             case 3->{if(b==60){rpgCheck(floating==0,tag+": nothing left floating around the city ("+floating+")");tgPhase=2;tgSince=a;}}
-            default->{ // views of the edge from outside: high over a corner, the west edge, the south road out of the gate
+            default->{ // vistas da borda por fora: alto sobre um canto, a borda oeste, a estrada sul saindo do portão
                 c.options.hudHidden=true;
                 double r=expanded?104:64;
-                // camera offset from the centre, height above the land there, and the point looked at (offset from the centre)
+                // deslocamento da câmera a partir do centro, altura acima do terreno ali, e o ponto observado (deslocamento a partir do centro)
                 double[][] views={{r+34,r+34,46,r*0.55,r*0.55},{-r-40,10,20,-r+6,0},{6,r+42,14,0,r-4}};String[] names={"corner","west","gate"};
                 int k=b/120,s=b%120;
                 if(k>=views.length){c.options.hudHidden=false;tgTarget++;tgPhase=0;tgSince=a;return;}
@@ -861,7 +861,7 @@ public final class BossBattleSmokeTest {
         if(b==120)command(c,"tp @s "+(qtX+48)+" "+(qtY+30)+" "+(qtZ+48)+" 135 30");
         if(b==180)capture(c,"quarters-"+id+"-towers.png");
         if(b==190&&qtSign!=null){var d=net.minecraft.util.math.Direction.SOUTH;var st=c.world.getBlockState(qtSign);
-            // stand in the street in front of the shop, looking at it
+            // fica na rua em frente à loja, olhando para ela
             for(var dir:net.minecraft.util.math.Direction.Type.HORIZONTAL)if(c.world.getBlockState(qtSign.offset(dir)).isSolidBlock(c.world,qtSign.offset(dir))&&!(c.world.getBlockState(qtSign.offset(dir)).getBlock() instanceof net.minecraft.block.FenceBlock)){d=dir.getOpposite();break;}
             var at=qtSign.offset(d,6).down(1);command(c,"tp @s "+(at.getX()+.5)+" "+(at.getY()+.2)+" "+(at.getZ()+.5)+" "+d.getOpposite().asRotation()+" -8");qtFacing=d;}
         if(b==250)capture(c,"quarters-"+id+"-street.png");
@@ -879,7 +879,7 @@ public final class BossBattleSmokeTest {
     }
     private net.minecraft.util.math.BlockPos qtSign;private net.minecraft.util.math.Direction qtFacing=net.minecraft.util.math.Direction.SOUTH;
     private int stAge,stReady=-1,stCity;private double stX,stY,stZ;
-    /** The new streets of every city in turn: lamp posts and no old lamps, then views from above, at street level and a crossing; Limiar also at night. */
+    /** As novas ruas de cada cidade, uma por vez: postes de luz e nenhuma lamparina antiga, depois vistas do alto, no nível da rua e de um cruzamento; Limiar também à noite. */
     private void streets(MinecraftClient c){
         c.inGameHud.getChatHud().clear(false);
         if(c.currentScreen instanceof net.minecraft.client.gui.screen.GameMenuScreen||c.currentScreen instanceof com.aetheria.client.CharacterScreen)c.setScreen(null);
@@ -893,7 +893,7 @@ public final class BossBattleSmokeTest {
         String id=ids[stCity];
         if(stReady<0){
             if(a%200==0)command(c,"aetheria city tp "+id);
-            // Citizens appear only once the city is finished, named after it (the last city's folk must not count); the tp lands at the south gate.
+            // Os cidadãos só aparecem quando a cidade termina, com o nome dela (o povo da última cidade não pode contar); o tp cai no portão sul.
             if(a%200==150&&citizens(c,110).stream().filter(e->e.getCustomName()!=null&&e.getCustomName().getString().endsWith(new String[]{"Limiar","Vidral","Forjaluto","Maré-Vela"}[stCity])).count()>=12&&c.world.getBlockState(c.player.getBlockPos().down()).isSolidBlock(c.world,c.player.getBlockPos().down())){
                 stReady=a;stX=c.player.getX()-.5;stY=c.player.getY()-1;stZ=c.player.getZ()-54.5;}
             return;
@@ -921,7 +921,7 @@ public final class BossBattleSmokeTest {
         if(b==270){command(c,"time set noon");stCity++;stReady=-1;}
     }
     private int csAge;
-    /** Eight natural crypts generated in a fresh world: none may hold water. */
+    /** Oito criptas naturais geradas num mundo novo: nenhuma pode ter água. */
     private void cryptSurvey(MinecraftClient c){
         c.inGameHud.getChatHud().clear(false);
         if(c.currentScreen instanceof net.minecraft.client.gui.screen.GameMenuScreen||c.currentScreen instanceof com.aetheria.client.CharacterScreen)c.setScreen(null);
@@ -930,13 +930,13 @@ public final class BossBattleSmokeTest {
         if(tick<80)return;
         int a=++csAge;
         if(a==20)command(c,"aetheria crypt survey 8");
-        // The survey generates one crypt per second; wait for the level it reports at the end.
+        // O levantamento gera uma cripta por segundo; espera pelo nível que ele informa no final.
         if(a>60&&a%40==0&&c.player.experienceLevel>0||a==12000){int lv=c.player.experienceLevel;
             rpgCheck(lv%100>=8,"eight natural crypts generated ("+lv%100+")");rpgCheck(lv<100,"no crypt holds water ("+lv/100+" with water)");
             Aetheria.LOGGER.info("[RpgQA] COMPLETE failed={}",lockFailed);c.scheduleStop();}
     }
     private int dlAge;
-    /** The verdant and sand dragons' own lands: each is found in a fresh world and belongs to its dragon. */
+    /** As terras próprias dos dragões verdejante e de areia: cada uma é encontrada num mundo novo e pertence ao seu dragão. */
     private void dragonLands(MinecraftClient c){
         c.inGameHud.getChatHud().clear(false);
         if(c.currentScreen instanceof net.minecraft.client.gui.screen.GameMenuScreen||c.currentScreen instanceof com.aetheria.client.CharacterScreen)c.setScreen(null);
@@ -961,7 +961,7 @@ public final class BossBattleSmokeTest {
         if(a==1460){Aetheria.LOGGER.info("[RpgQA] COMPLETE failed={}",lockFailed);c.scheduleStop();}
     }
     private int cbAge,cbReady=-1,cbMost;private net.minecraft.util.math.Vec3d cbGate;
-    /** Night at Limiar: monsters gather outside the south gate, its bell rings, the guards run there and cut them down. */
+    /** Noite em Limiar: monstros se juntam do lado de fora do portão sul, o sino toca, os guardas correm para lá e os derrubam. */
     private void cityBell(MinecraftClient c){
         c.inGameHud.getChatHud().clear(false);
         if(c.currentScreen instanceof net.minecraft.client.gui.screen.GameMenuScreen||c.currentScreen instanceof com.aetheria.client.CharacterScreen)c.setScreen(null);
@@ -981,7 +981,7 @@ public final class BossBattleSmokeTest {
         if(b==20)command(c,"tp @s "+cbGate.x+" "+(cbGate.y+12)+" "+(cbGate.z-8)+" 0 40");
         if(b==60){boolean bell=false;for(var at:net.minecraft.util.math.BlockPos.iterate(net.minecraft.util.math.BlockPos.ofFloored(cbGate).add(-8,0,-2),net.minecraft.util.math.BlockPos.ofFloored(cbGate).add(8,8,2)))if(c.world.getBlockState(at).isOf(net.minecraft.block.Blocks.BELL))bell=true;
             rpgCheck(bell,"a bell hangs on the wall by the gate");}
-        // The alarm lasts while the bell rings and 20 s more, so count the most guards seen at the gate over that time.
+        // O alarme dura enquanto o sino toca e mais 20 s, então conta o máximo de guardas vistos no portão nesse tempo.
         if(b>=40&&b<=900&&b%20==0){int g=0;for(var e:citizens(c,140))if(e.guard()&&e.getPos().distanceTo(cbGate)<20)g++;
             if(g>cbMost){cbMost=g;Aetheria.LOGGER.info("[RpgQA] {} guards at the gate after {} ticks",g,b);if(g>=3)capture(c,"citybell-gate.png");}}
         if(b==900)rpgCheck(cbMost>=3,"the bell calls the guards to the gate (at most "+cbMost+" of 4 there)");
@@ -989,7 +989,7 @@ public final class BossBattleSmokeTest {
         if(b==1420){Aetheria.LOGGER.info("[RpgQA] COMPLETE failed={}",lockFailed);c.scheduleStop();}
     }
     private int acAge,acCity,acPhase,acSince;
-    /** Every city in turn, as each one is finished: its graveyard and catacombs, then its streets and their people. */
+    /** Cada cidade, uma por vez, conforme fica pronta: seu cemitério e catacumbas, depois suas ruas e seu povo. */
     private void allCities(MinecraftClient c){
         c.inGameHud.getChatHud().clear(false);
         if(c.currentScreen instanceof net.minecraft.client.gui.screen.GameMenuScreen||c.currentScreen instanceof com.aetheria.client.CharacterScreen)c.setScreen(null);
@@ -1000,10 +1000,10 @@ public final class BossBattleSmokeTest {
         int a=++acAge;String[] ids={"limiar","vidral","forjaluto","mare_vela"};
         if(acCity>=ids.length||a>30000){if(acCity<ids.length)rpgCheck(false,"all four cities finished in time (stopped at "+ids[acCity]+")");Aetheria.LOGGER.info("[RpgQA] COMPLETE failed={}",lockFailed);c.scheduleStop();return;}
         String id=ids[acCity];int b=a-acSince;
-        if(acPhase==0){ // wait for the catacombs: they are laid right after the city is finished
-            if(b%200==1)command(c,"aetheria city catacombs "+id); // first the command, then read back: never a level left by the last city
+        if(acPhase==0){ // espera as catacumbas: elas são feitas logo depois que a cidade termina
+            if(b%200==1)command(c,"aetheria city catacombs "+id); // primeiro o comando, depois a leitura: nunca um nível deixado pela cidade anterior
             if(b%200==61&&c.player.experienceLevel>=1000){command(c,"aetheria crypt report");}
-            if(b%200==101&&c.player.experienceLevel>=1000){int lv=c.player.experienceLevel; // set by crypt report: pieces, +1000 with the Founders' Crypt
+            if(b%200==101&&c.player.experienceLevel>=1000){int lv=c.player.experienceLevel; // definido por crypt report: peças, +1000 com a Cripta dos Fundadores
                 rpgCheck(lv%1000>=8,id+": catacombs in many pieces ("+lv%1000+") down to the Founders' Crypt");
                 command(c,"aetheria city catacombs "+id);acPhase=1;acSince=a;}
             return;
@@ -1023,14 +1023,14 @@ public final class BossBattleSmokeTest {
     }
     private int clAge,clReady=-1;private double clX,clZ;private final java.util.Map<Integer,net.minecraft.util.math.Vec3d> clStart=new java.util.HashMap<>();
     private java.util.List<com.aetheria.entity.CitizenEntity> citizens(MinecraftClient c,double r){return c.world.getEntitiesByClass(com.aetheria.entity.CitizenEntity.class,c.player.getBoundingBox().expand(r),e->e.isAlive());}
-    /** Limiar's streets: guards, merchants and townsfolk appear and walk; a guard fights; a merchant trades; at night the folk gather. */
+    /** As ruas de Limiar: guardas, mercadores e moradores aparecem e andam; um guarda luta; um mercador negocia; à noite o povo se reúne. */
     private void cityLife(MinecraftClient c){
         c.inGameHud.getChatHud().clear(false);
         if(c.currentScreen instanceof net.minecraft.client.gui.screen.GameMenuScreen||c.currentScreen instanceof com.aetheria.client.CharacterScreen)c.setScreen(null);
         if(tick==20)net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking.send(new com.aetheria.network.CharacterActionPayload("create","warrior","human"));
         if(tick==40){c.options.setPerspective(net.minecraft.client.option.Perspective.FIRST_PERSON);command(c,"gamemode creative");command(c,"time set noon");command(c,"gamerule doDaylightCycle false");command(c,"gamerule doMobSpawning false");command(c,"gamerule sendCommandFeedback false");}
         if(tick<80)return;
-        if(c.player.getAbilities().allowFlying)c.player.getAbilities().flying=true; // hold the camera where it is put
+        if(c.player.getAbilities().allowFlying)c.player.getAbilities().flying=true; // segura a câmera onde ela foi posta
         int a=++clAge;
         if(clReady<0){
             if(a%200==0)command(c,"aetheria city tp limiar");
@@ -1063,7 +1063,7 @@ public final class BossBattleSmokeTest {
         if(b==2020){Aetheria.LOGGER.info("[RpgQA] COMPLETE failed={}",lockFailed);c.scheduleStop();}
     }
     private int ccAge,ccReady=-1;
-    /** Waits for Limiar to be built, then visits its graveyard and walks its catacombs down to the Founders' Crypt. */
+    /** Espera Limiar ser construída, depois visita o cemitério e percorre as catacumbas até a Cripta dos Fundadores. */
     private void cityCrypts(MinecraftClient c){
         c.inGameHud.getChatHud().clear(false);
         if(c.currentScreen instanceof net.minecraft.client.gui.screen.GameMenuScreen||c.currentScreen instanceof com.aetheria.client.CharacterScreen)c.setScreen(null);
@@ -1141,7 +1141,7 @@ public final class BossBattleSmokeTest {
         if(a==960+pages.length*30){c.setScreen(null);Aetheria.LOGGER.info("[RpgQA] COMPLETE failed={}",lockFailed);c.scheduleStop();}
     }
     private int wildAge;
-    /** Side-on follow camera for the creature being filmed (spectator, so it never blocks or is attacked). */
+    /** Câmera lateral que segue a criatura filmada (espectador, para nunca bloquear nem ser atacada). */
     private void wildFollow(MinecraftClient c,net.minecraft.entity.Entity e,double dist,double up){
         if(e==null)return;var at=e.getLerpedPos(1);
         float bodyYaw=e instanceof net.minecraft.entity.LivingEntity l?l.bodyYaw:e.getYaw();
@@ -1153,7 +1153,7 @@ public final class BossBattleSmokeTest {
     private <E extends net.minecraft.entity.Entity> E wildFind(MinecraftClient c,Class<E> type){
         return c.world.getEntitiesByClass(type,c.player.getBoundingBox().expand(64),e->e.isAlive()).stream().findFirst().orElse(null);
     }
-    /** The hand-animated forest creatures: the deer grazing and fleeing, the stalker scuttling, biting and rooting, the bird hopping and flying. */
+    /** As criaturas da floresta animadas à mão: o cervo pastando e fugindo, o espreitador correndo, mordendo e enraizando, o pássaro saltitando e voando. */
     private void wild(MinecraftClient c){
         c.inGameHud.getChatHud().clear(false);c.inGameHud.setOverlayMessage(net.minecraft.text.Text.empty(),false);
         if(c.currentScreen instanceof net.minecraft.client.gui.screen.GameMenuScreen||c.currentScreen instanceof com.aetheria.client.CharacterScreen)c.setScreen(null);
@@ -1162,21 +1162,21 @@ public final class BossBattleSmokeTest {
         if(tick<80)return;
         int a=++wildAge;
         var deer=wildFind(c,com.aetheria.entity.CrystalDeerEntity.class);var bird=wildFind(c,com.aetheria.entity.SongbirdEntity.class);var st=wildFind(c,com.aetheria.entity.RootStalkerEntity.class);
-        // deer: standing (grazing cycle), then fleeing after a hit
+        // cervo: parado (ciclo de pastar), depois fugindo após um golpe
         if(a==5)command(c,"summon aetheria:crystal_deer 0.5 -60 0.5");
         if(a>5&&a<230&&deer!=null&&a%2==0)wildFollow(c,deer,3.6,.6);
         for(int k=0;k<4;k++)if(a==60+k*30)capture(c,"wild-deer-idle-"+k+".png");
         if(a==180)command(c,"damage @e[type=aetheria:crystal_deer,limit=1] 1 minecraft:generic");
         for(int k=0;k<4;k++)if(a==186+k*3)capture(c,"wild-deer-flee-"+k+".png");
         if(a==230)command(c,"kill @e[type=aetheria:crystal_deer]");
-        // songbird: on the ground, then in flight
+        // pássaro canoro: no chão, depois em voo
         if(a==240)command(c,"summon aetheria:songbird 0.5 -60 0.5");
         if(a>240&&a<420&&bird!=null&&a%2==0)wildFollow(c,bird,1.8,.3);
         for(int k=0;k<3;k++)if(a==280+k*20)capture(c,"wild-bird-ground-"+k+".png");
         if(a==345)command(c,"tp @e[type=aetheria:songbird] ~ ~6 ~");
         for(int k=0;k<4;k++)if(a==352+k*3)capture(c,"wild-bird-flight-"+k+".png");
         if(a==420)command(c,"kill @e[type=aetheria:songbird]");
-        // root stalker: chasing a villager across the field, biting it, calling the roots
+        // espreitador de raízes: perseguindo um aldeão pelo campo, mordendo-o, chamando as raízes
         if(a==430){command(c,"summon aetheria:root_stalker 0.5 -60 0.5");command(c,"summon minecraft:villager 7.5 -60 0.5 {NoAI:1b}");command(c,"effect give @e[type=minecraft:villager] minecraft:resistance 999 255 true");command(c,"effect give @e[type=minecraft:villager] minecraft:regeneration 999 255 true");}
         if(a==432)command(c,"execute as @e[type=aetheria:root_stalker] run damage @s 0 minecraft:mob_attack by @e[type=minecraft:villager,limit=1]");
         if(a>430&&a<640&&st!=null&&a%2==0)wildFollow(c,st,4.5,1.2);
@@ -1207,10 +1207,10 @@ public final class BossBattleSmokeTest {
         if(a==400){c.options.forwardKey.setPressed(false);double moved=Math.abs(c.player.getPos().horizontalLength()-mntStart);rpgCheck(moved>6,"riding forward carries the player ("+Math.round(moved)+" blocks)");}
         if(a==420){Aetheria.LOGGER.info("[RpgQA] COMPLETE failed={}",lockFailed);c.scheduleStop();}
     }
-    // ---------- classes-: every ability of all 15 classes cast on dummies, checked by the server ----------
+    // ---------- classes-: todas as habilidades das 15 classes lançadas em bonecos, conferidas pelo servidor ----------
     private int clsAge;
-    private static final int CLS_STEP=84; // long enough for delayed blasts (paradox, delayed blast: 3 s)
-    /** opener class, opener ability, finisher class, finisher ability (ClassTestCommands.COMBOS order). */
+    private static final int CLS_STEP=84; // longo o bastante para explosões atrasadas (paradoxo, explosão atrasada: 3 s)
+    /** classe de abertura, habilidade de abertura, classe de finalização, habilidade de finalização (ordem de ClassTestCommands.COMBOS). */
     private static final String[][] COMBO_STEPS={{"mage","mage_0_0","mage","mage_2_0"},{"mage","mage_1_0","mage","mage_0_0"},{"mage","mage_1_0","warrior","warrior_initiate"},{"berserker","berserker_1_0","berserker","berserker_0_1"},{"mage","mage_2_0","stormcaller","stormcaller_initiate"}};
     private void classes(MinecraftClient c){
         c.inGameHud.getChatHud().clear(false);c.getToastManager().clear();
@@ -1237,7 +1237,7 @@ public final class BossBattleSmokeTest {
         int d=b-classes.size()*30;
         if(d==5){c.setScreen(null);command(c,"classqa respec");}
         if(d==15)command(c,"classqa combinations");
-        // Each combo on purpose: opener (class, ability), then finisher (class, ability) on the same dummy.
+        // Cada combo de propósito: abertura (classe, habilidade), depois finalização (classe, habilidade) no mesmo boneco.
         if(d>=40&&d<40+COMBO_STEPS.length*90){int i=(d-40)/90,k=(d-40)%90;var st=COMBO_STEPS[i];
             if(k==0){command(c,"classqa "+st[0]);command(c,"classqa targets");}
             if(k==4){command(c,"classqa ready");command(c,"classqa combo "+i+" base");}
@@ -1252,7 +1252,7 @@ public final class BossBattleSmokeTest {
         if(e==60)command(c,"classqa summary");
         if(e==80)c.scheduleStop();
     }
-    // ---------- bigfoes-: the Tide Leviathan in its sanctum and the Root Warden in Raizfundia, fought to the end ----------
+    // ---------- bigfoes-: o Leviatã da Maré no seu santuário e o Guardião das Raízes em Raizfundia, enfrentados até o fim ----------
     private int bfAge,bfIndex,bfHurts,bfShots;private final java.util.Set<Integer> bfAttacks=new java.util.TreeSet<>();private int bfLast,bfMaxPhase;private float bfHealthSeen=-1;
     private net.minecraft.entity.LivingEntity bfBoss(MinecraftClient c){
         Class<? extends net.minecraft.entity.LivingEntity> type=bfIndex==0?com.aetheria.ocean.LeviathanEntity.class:com.aetheria.entity.RootWardenEntity.class;
@@ -1266,7 +1266,7 @@ public final class BossBattleSmokeTest {
         if(tick<80)return;
         if(bfIndex>=2){if(bfAge++==0){Aetheria.LOGGER.info("[RpgQA] COMPLETE failed={}",lockFailed);c.scheduleStop();}return;}
         int a=++bfAge;String name=bfIndex==0?"Leviathan":"Root Warden";
-        // Setup: the authored arena from its template, then the encounter opened the way a player opens it.
+        // Preparação: a arena autoral a partir do seu template, depois o encontro aberto do jeito que um jogador o abre.
         if(bfIndex==0){
             if(a==1){command(c,"forceload add 0 0 80 80");command(c,"effect give @s night_vision 100000 0 true");command(c,"effect give @s water_breathing 100000 0 true");command(c,"tp @s 32 110 0");}
             if(a==30)command(c,"place template aetheria:ocean/tidal_sanctum 0 80 0");
@@ -1288,13 +1288,13 @@ public final class BossBattleSmokeTest {
             bfLast=attack;
             int phase=boss instanceof com.aetheria.entity.RootWardenEntity w?w.phase():com.aetheria.util.CombatRules.phase(boss.getHealth(),boss.getMaxHealth());bfMaxPhase=Math.max(bfMaxPhase,phase);
             if(c.player.hurtTime==9)bfHurts++;
-            // Stay in the fight: face it and swing when it is close (the warden is shielded until the anchors fall).
+            // Fica na luta: encara e golpeia quando está perto (o guardião fica protegido até as âncoras caírem).
             c.player.lookAt(net.minecraft.command.argument.EntityAnchorArgumentType.EntityAnchor.EYES,boss.getBoundingBox().getCenter());
             if(a%12==0&&c.player.distanceTo(boss)<4.5)c.interactionManager.attackEntity(c.player,boss);
             if(c.player.getHealth()<8&&a%20==0)command(c,"effect give @s instant_health 1 1 true");
         }
         if(bfIndex==1&&a%60==0&&a>=120&&a<1500)command(c,"foeqa anchors");
-        // Forty seconds of its own choosing, then the health pushed through the phases.
+        // Quarenta segundos do jeito que ele quiser, depois a vida empurrada pelas fases.
         if(a==900){rpgCheck(bfAttacks.size()>=2,name+" varies its attacks ("+bfAttacks+")");command(c,"foeqa status");
             command(c,"data merge entity @e[type=aetheria:"+(bfIndex==0?"abyssal_leviathan":"root_warden")+",limit=1] {Health:"+(bfIndex==0?"300":"210")+".0f}");}
         if(a==1200)command(c,"data merge entity @e[type=aetheria:"+(bfIndex==0?"abyssal_leviathan":"root_warden")+",limit=1] {Health:"+(bfIndex==0?"130":"100")+".0f}");
@@ -1312,7 +1312,7 @@ public final class BossBattleSmokeTest {
             Aetheria.LOGGER.info("[FoeQA] {} attacks={} hits={} maxPhase={}",name,bfAttacks,bfHurts,bfMaxPhase);
             bfIndex++;bfAge=0;command(c,"gamemode creative");command(c,"effect clear @s");}
     }
-    // ---------- trees-: felling a whole tree from its base, one block when sneaking, never a log cabin ----------
+    // ---------- trees-: derrubar uma árvore inteira pela base, um bloco só quando agachado, nunca uma cabana de troncos ----------
     private int trAge;
     private void trees(MinecraftClient c){
         c.inGameHud.getChatHud().clear(false);c.getToastManager().clear();
@@ -1334,7 +1334,7 @@ public final class BossBattleSmokeTest {
         if(a==430){c.options.hudHidden=false;command(c,"treeqa check");}
         if(a==460){Aetheria.LOGGER.info("[RpgQA] COMPLETE failed={}",lockFailed);c.scheduleStop();}
     }
-    // ---------- qol-: vein mining, quick harvest, backpack sort and pickup into the worn pack, death point ----------
+    // ---------- qol-: mineração de veio, colheita rápida, organizar a mochila e coletar para a mochila nas costas, ponto de morte ----------
     private int qlAge;
     private void qolClick(MinecraftClient c,BlockPos pos){c.interactionManager.interactBlock(c.player,Hand.MAIN_HAND,new net.minecraft.util.hit.BlockHitResult(Vec3d.ofCenter(pos),Direction.UP,pos,false));}
     private void qolShot(MinecraftClient c,String name){c.getToastManager().clear();ScreenshotRecorder.saveScreenshot(c.runDirectory,"round-"+round+"-"+name,c.getFramebuffer(),m->Aetheria.LOGGER.info("[BossQA] screenshot {}",m.getString()));}
@@ -1349,14 +1349,14 @@ public final class BossBattleSmokeTest {
         int a=++qlAge;
         if(a==10){c.player.getInventory().selectedSlot=0;command(c,"clear @s");}
         if(a==20)command(c,"forceload add -16 -16 64 64");
-        // Vein mining: seven veins east of the start, broken through the real survival path on the server.
+        // Mineração de veio: sete veios a leste do início, quebrados pelo caminho real de sobrevivência no servidor.
         if(a==40)command(c,"qolqa vein build");
         if(a==60){command(c,"tp @s 26 -55 -12 0 16");c.options.hudHidden=true;}
         if(a==90)qolShot(c,"qol-vein-before.png");
         if(a==100)command(c,"qolqa vein run");
         if(a==120)qolShot(c,"qol-vein-after.png");
         if(a==130){c.options.hudHidden=false;command(c,"qolqa vein check");}
-        // Quick harvest: real right clicks on a row of grown crops; the second from the right sneaking, one unripe.
+        // Colheita rápida: cliques direitos reais numa fileira de plantações maduras; a segunda da direita agachado, uma ainda verde.
         if(a==140)command(c,"tp @s 0.5 -60 0.5 0 40");
         if(a==150)command(c,"qolqa crops build");
         if(a==175)qolShot(c,"qol-crops-grown.png");
@@ -1367,7 +1367,7 @@ public final class BossBattleSmokeTest {
         if(a==224)c.options.sneakKey.setPressed(false);
         if(a==240)qolShot(c,"qol-crops-harvested.png");
         if(a==245)command(c,"qolqa crops check");
-        // Backpack: a messy worn pack opened and sorted with the Organizar button.
+        // Mochila: uma mochila bagunçada nas costas, aberta e organizada com o botão Organizar.
         if(a==260)command(c,"qolqa pack prep");
         if(a==270)command(c,"packqa open");
         if(a==300){rpgCheck(c.currentScreen instanceof com.aetheria.client.backpack.BackpackScreen,"the worn pack opens for sorting");qolShot(c,"qol-pack-before.png");}
@@ -1376,10 +1376,10 @@ public final class BossBattleSmokeTest {
         if(a==325)qolShot(c,"qol-pack-sorted.png");
         if(a==330)c.player.closeHandledScreen();
         if(a==340)command(c,"qolqa pack check");
-        // A full inventory picking up diamonds: they go into the worn pack; a backpack on the ground does not.
+        // Um inventário cheio pegando diamantes: eles vão para a mochila nas costas; uma mochila no chão não recebe.
         if(a==350)command(c,"qolqa pack fill");
         if(a==400)command(c,"qolqa pack pickup");
-        // Death point: die at 40 -60 40, respawn, read the message and the HUD, then walk up to the spot.
+        // Ponto de morte: morre em 40 -60 40, renasce, lê a mensagem e o HUD, depois anda até o local.
         if(a==410)command(c,"tp @s 40.5 -60 40.5");
         if(a==420)command(c,"kill @s");
         if(a==480){command(c,"qolqa death check");rpgCheck(com.aetheria.client.comfort.DeathPointHud.active(),"the death hint is on after respawn");c.player.setPitch(10);}
@@ -1389,7 +1389,7 @@ public final class BossBattleSmokeTest {
         if(a==540)qolShot(c,"qol-death-cleared.png");
         if(a==560){Aetheria.LOGGER.info("[RpgQA] COMPLETE failed={}",lockFailed);c.scheduleStop();}
     }
-    // ---------- audit-: every Aetheria item, block, creature and sound checked for a model, a name and a sound file; the key guide and the accessory screen captured ----------
+    // ---------- audit-: todo item, bloco, criatura e som do Aetheria conferido quanto a modelo, nome e arquivo de som; o guia de teclas e a tela de acessórios capturados ----------
     private int auAge;
     private void registryAudit(MinecraftClient c){
         var missingModel=new java.util.ArrayList<String>();var unnamed=new java.util.ArrayList<String>();var noTab=new java.util.ArrayList<String>();var noSound=new java.util.ArrayList<String>();
@@ -1434,7 +1434,7 @@ public final class BossBattleSmokeTest {
         if(a==70)com.aetheria.client.accessory.AccessoryClient.open();
         if(a==90)capture(c,"audit-accessories.png");
         if(a==100)c.setScreen(null);
-        // In a generated world: a forest tree felled from its base.
+        // Num mundo gerado: uma árvore da floresta derrubada pela base.
         boolean wild=c.runDirectory.getName().contains("world-");
         if(wild&&a==110)command(c,"effect give @s resistance 100000 4 true");
         if(wild&&a==130)command(c,"aetheria perf goto minecraft:forest,minecraft:birch_forest");
@@ -1443,7 +1443,7 @@ public final class BossBattleSmokeTest {
         if(wild&&a==640)capture(c,"audit-natural-felled.png");
         if(a==(wild?660:120)){Aetheria.LOGGER.info("[RpgQA] COMPLETE failed={}",lockFailed);c.scheduleStop();}
     }
-    // ---------- flyers-: birds keep flying (or land and stand), never hang still in the air; story NPCs in their painted skins ----------
+    // ---------- flyers-: pássaros continuam voando (ou pousam e ficam de pé), nunca parados no ar; NPCs da história com suas skins pintadas ----------
     private int flAge,flSamples,flStalled,flPerched,flAir;private double flHeight;
     private void flyers(MinecraftClient c){
         c.inGameHud.getChatHud().clear(false);c.getToastManager().clear();
@@ -1481,7 +1481,7 @@ public final class BossBattleSmokeTest {
             c.options.hudHidden=false;}
         if(a==1530){Aetheria.LOGGER.info("[RpgQA] COMPLETE failed={}",lockFailed);c.scheduleStop();}
     }
-    // ---------- packs-: backpacks of every tier, worn over a chestplate, opened by key and by hand ----------
+    // ---------- packs-: mochilas de todos os níveis, usadas sobre um peitoral, abertas pela tecla e pela mão ----------
     private int pkAge;
     private void packs(MinecraftClient c){
         c.inGameHud.getChatHud().clear(false);c.getToastManager().clear();
@@ -1494,17 +1494,17 @@ public final class BossBattleSmokeTest {
         if(a==20)command(c,"packqa give obsidian");
         if(a==30)command(c,"packqa equip");
         if(a==40)command(c,"packqa check");
-        // The open key's path: the worn pack, eight rows.
+        // O caminho da tecla de abrir: a mochila nas costas, oito fileiras.
         if(a==60)command(c,"packqa open");
         if(a==90){rpgCheck(c.currentScreen instanceof com.aetheria.client.backpack.BackpackScreen,"the worn obsidian backpack opens");capture(c,"pack-screen-obsidian.png");}
         if(a==100)c.player.closeHandledScreen();
-        // In the hand: right click opens it, its slot locked.
+        // Na mão: clique direito abre, com o slot travado.
         if(a==110){c.player.getInventory().selectedSlot=0;command(c,"packqa give copper");}
         if(a==125)c.interactionManager.interactItem(c.player,net.minecraft.util.Hand.MAIN_HAND);
         if(a==150){rpgCheck(c.currentScreen instanceof com.aetheria.client.backpack.BackpackScreen,"right click opens the backpack in the hand");capture(c,"pack-screen-hand.png");}
         if(a==160)c.player.closeHandledScreen();
         if(a==170)command(c,"clear @s aetheria:copper_backpack");
-        // Seen on the back: bare, over an iron chestplate, sneaking, and from the side.
+        // Vista nas costas: sem armadura, sobre um peitoral de ferro, agachado e de lado.
         if(a==180){c.options.setPerspective(net.minecraft.client.option.Perspective.THIRD_PERSON_BACK);c.player.setYaw(0);c.player.setPitch(15);}
         if(a==200)capture(c,"pack-back.png");
         if(a==205)command(c,"item replace entity @s armor.chest with minecraft:iron_chestplate");
@@ -1513,11 +1513,11 @@ public final class BossBattleSmokeTest {
         if(a==255)capture(c,"pack-back-sneaking.png");
         if(a==260){c.options.sneakKey.setPressed(false);c.options.setPerspective(net.minecraft.client.option.Perspective.THIRD_PERSON_FRONT);c.player.setYaw(90);}
         if(a==285)capture(c,"pack-side.png");
-        // The extra slot in the accessory screen, next to the rings and the mask.
+        // O slot extra na tela de acessórios, ao lado dos anéis e da máscara.
         if(a==295){c.options.setPerspective(net.minecraft.client.option.Perspective.FIRST_PERSON);com.aetheria.client.accessory.AccessoryClient.open();}
         if(a==320)capture(c,"pack-accessory-slot.png");
         if(a==330)c.player.closeHandledScreen();
-        // The wear key: off the back into the empty hand, then back on.
+        // A tecla de vestir: das costas para a mão vazia, depois de volta.
         if(a==334)command(c,"packqa cycle");
         if(a==336)c.player.getInventory().selectedSlot=1;
         if(a==340)command(c,"packqa toggle");
@@ -1535,7 +1535,7 @@ public final class BossBattleSmokeTest {
         if(tick==40){command(c,"gamemode spectator");command(c,"time set noon");command(c,"gamerule doDaylightCycle false");command(c,"gamerule doMobSpawning false");command(c,"gamerule sendCommandFeedback false");command(c,"tp @s -10 10 50 0 60");}
         if(tick<80)return;
         int a=++behAge;
-        // A deep pool for swimmers (x 0..80), open meadow for walkers and flyers (x -90..-10).
+        // Uma piscina funda para nadadores (x 0..80), campo aberto para andarilhos e voadores (x -90..-10).
         if(a==5)for(int x=0;x<=80;x+=20)command(c,"fill "+x+" -60 0 "+Math.min(80,x+19)+" -45 80 minecraft:stone");
         if(a==15)for(int x=1;x<=79;x+=20)command(c,"fill "+x+" -59 1 "+Math.min(79,x+19)+" -46 79 minecraft:water");
         if(a==30)command(c,"aetheria zoo");
@@ -1603,7 +1603,7 @@ public final class BossBattleSmokeTest {
         if(tick<60)return;
         int a=++worldAge;
         c.inGameHud.getChatHud().clear(false);
-        // Relief: four views from high above the spawn.
+        // Relevo: quatro vistas do alto sobre o spawn.
         for(int i=0;i<4;i++){if(a==400+i*60)command(c,"tp @s 0 190 0 "+(i*90+45)+" 28");if(a==450+i*60)capture(c,"world-relief-"+(i+1)+".png");}
         if(a==620){command(c,"gamemode creative");command(c,"aetheria forest");}
         if(a==640)command(c,"effect give @s minecraft:night_vision 999 0 true");
@@ -1613,7 +1613,7 @@ public final class BossBattleSmokeTest {
         if(a==950)capture(c,"world-forest-2.png");
         if(a==960)command(c,"tp @s ~ ~25 ~ 200 25");
         if(a==990)capture(c,"world-forest-above.png");
-        // Every size class on a cleared, flat test row far from the forest.
+        // Cada classe de tamanho numa fileira de teste limpa e plana, longe da floresta.
         if(a==1000){command(c,"tp @s 400 120 400");}
         if(a==1100){command(c,"fill 380 99 380 440 99 420 minecraft:grass_block");command(c,"fill 380 100 380 440 160 420 minecraft:air");}
         if(a==1130){String[] s={"bush","small","medium","great","giant"};for(int i=0;i<s.length;i++)command(c,"execute positioned "+(384+i*12)+" 100 400 run aetheria tree "+s[i]);}
@@ -1680,8 +1680,8 @@ public final class BossBattleSmokeTest {
         int a=++endAge;
         var boss=c.world.getEntitiesByClass(RealmBossEntity.class,c.player.getBoundingBox().expand(160),b->b.finalBoss()).stream().findFirst().orElse(null);
         if(a==1)rpgCheck(c.world.getRegistryKey()==net.minecraft.world.World.END,"player is in the End");
-        // The finale: the Sanctuary of the End builds itself, a pillar rises from its centre, Herobrine appears on top.
-        // The observer stands on the processional path, looking south across the sanctuary to the gate.
+        // O final: o Santuário do Fim se constrói sozinho, um pilar sobe do centro, Herobrine aparece no topo.
+        // O observador fica no caminho processional, olhando para o sul através do santuário até o portão.
         if(a==60){command(c,"tp @s 9.5 ~ 4 24 -8");command(c,"kill @e[type=minecraft:ender_dragon]");}
         if(a>60&&a<endLanded2&&boss==null){
             int displays=c.world.getEntitiesByClass(net.minecraft.entity.decoration.DisplayEntity.BlockDisplayEntity.class,c.player.getBoundingBox().expand(64),d->true).size();
@@ -1708,10 +1708,10 @@ public final class BossBattleSmokeTest {
         if(boss!=null&&endLanded<0&&endTop>0&&boss.attack()!=10){endLanded=a;endLanded2=a;capture(c,"end-landing.png");}
         if(endLanded>0&&a==endLanded+100){rpgCheck(boss!=null&&Math.abs(boss.getY()-c.player.getY())<16,"he lands in the sanctuary ("+(boss==null?"none":(int)boss.getY())+")");command(c,"gamemode survival");command(c,"effect give @s minecraft:resistance 120 4 true");command(c,"effect give @s minecraft:regeneration 120 4 true");}
         if(endLanded>0&&a==endLanded+200){rpgCheck(boss!=null&&boss.isAlive()&&boss.attack()!=10&&BossMusic.playing(),"the final fight begins");capture(c,"end-fight.png");}
-        // The aerial cycle: watch him rise, cast from the air, sink back down and taunt, one capture of each.
+        // O ciclo aéreo: vê ele subir, conjurar do ar, descer de volta e provocar, uma captura de cada.
         if(endLanded>0&&a>=endLanded&&a<endKill&&boss!=null&&boss.isAlive()){
             c.player.lookAt(net.minecraft.command.argument.EntityAnchorArgumentType.EntityAnchor.EYES,boss.getEyePos());
-            // Ground patterns are read from above: third person, looking down at the marked floor while they are warned.
+            // Os padrões no chão são lidos de cima: terceira pessoa, olhando para o piso marcado enquanto são avisados.
             if(a>endLanded+100&&(a-endLanded)%2000==0){command(c,"effect give @s minecraft:resistance 120 4 true");command(c,"effect give @s minecraft:regeneration 120 4 true");}
             int atk=boss.attack();boolean floor=atk==1||atk==3||atk==5||atk==7||atk==8;
             c.options.setPerspective(floor?net.minecraft.client.option.Perspective.THIRD_PERSON_BACK:net.minecraft.client.option.Perspective.FIRST_PERSON);
@@ -1731,7 +1731,7 @@ public final class BossBattleSmokeTest {
             if(boss.attack()==4&&cast>=warn+16)endShot(c,"end-seekers.png");
             if(boss.attack()==3&&cast>=warn+3&&cast<warn+8)endShot(c,"end-wave.png");
             if(f==RealmBossEntity.GROUND&&boss.taunt()!=0&&boss.tauntTicks(0)>=22)endShot(c,"end-taunt-"+boss.taunt()+".png");
-            // Press him on the ground in bursts: three quick blows should bring a warned counter (combo or wave).
+            // Pressiona ele no chão em rajadas: três golpes rápidos devem provocar um contra-ataque avisado (combo ou onda).
             if(a>endLanded+220&&f==RealmBossEntity.GROUND&&boss.attack()==0&&a%8==0&&(a/200)%2==0)command(c,"damage @e[type=aetheria:herobrine,limit=1] 3 minecraft:player_attack by @s");
             if(f==RealmBossEntity.GROUND&&(boss.attack()==5||boss.attack()==3)&&boss.animationSeconds(0)*20>=com.aetheria.util.FinalEncounterRules.warning(boss.phase())-3)endShot(c,"end-ground-counter-"+boss.attack()+".png");
             if(endShots.contains("end-fall.png")&&endShots.stream().anyMatch(n->n.startsWith("end-ground-counter-"))&&endShots.stream().filter(n->n.startsWith("end-floor-hit-")).count()>=3&&endShots.contains("end-air.png")&&endShots.contains("end-rise-launch.png"))endKill=Math.min(endKill,a+60);
@@ -1739,7 +1739,7 @@ public final class BossBattleSmokeTest {
         }
         if(a==endKill-1)rpgCheck(endShots.stream().anyMatch(n->n.startsWith("end-ground-counter-")),"pressed on the ground, he counters ("+endShots+")");
         if(a==endKill){c.options.setPerspective(net.minecraft.client.option.Perspective.FIRST_PERSON);command(c,"gamemode creative");command(c,"kill @e[type=aetheria:herobrine]");}
-        // His blade drops, and its Shadow Step carries the bearer forward.
+        // A lâmina dele cai, e o seu Passo das Sombras leva o portador para a frente.
         if(a==endKill+30)rpgCheck(!c.world.getEntitiesByClass(net.minecraft.entity.ItemEntity.class,c.player.getBoundingBox().expand(64),e->e.getStack().isOf(com.aetheria.expansion.RealmBosses.UNWRITTEN_BLADE)).isEmpty(),"Herobrine drops the Blade of the Unwritten End");
         if(a==endKill+32){command(c,"clear @s");command(c,"give @s aetheria:unwritten_blade");command(c,"gamemode survival");}
         if(a==endKill+40){c.player.getInventory().selectedSlot=0;c.player.lookAt(net.minecraft.command.argument.EntityAnchorArgumentType.EntityAnchor.EYES,new Vec3d(.5,c.player.getEyeY(),24));bladeFrom=c.player.getPos();c.interactionManager.interactItem(c.player,net.minecraft.util.Hand.MAIN_HAND);}
@@ -1818,11 +1818,11 @@ public final class BossBattleSmokeTest {
         if(finalStory){if(capturedPhase!=observedPhase()){capturedPhase=observedPhase();phaseCaptureDelay=20;}if(phaseCaptureDelay>0&&--phaseCaptureDelay==0)capture(c,"herobrine-phase-"+capturedPhase+"-speech.png");}
         int attack=boss.attack();if(attack!=0&&attack!=9){attacks.add(attack);if(lastAttack!=attack)Aetheria.LOGGER.info("[BossQA] observed stage={} attack={} hp={} phase={} fightTick={}",stage,attack,boss.getHealth(),observedPhase(),fightTick);}
         lastAttack=attack;
-        // Seal guardian review: one windup frame per pattern and a frame every 15 s to catch the arena mechanic.
+        // Revisão do guardião do selo: um frame de preparação por padrão e um frame a cada 15 s para pegar a mecânica da arena.
         if(guardianQa(c)!=null){int ph=Math.min(3,observedPhase()),w=com.aetheria.util.BossEncounterRules.windup(Math.max(1,Math.min(6,attack)),ph),at=(int)(boss.animationSeconds(0)*20);if(attack>0&&at>=w-3&&at<w&&pictures.add(500+attack))capture(c,"guardian-"+guardianQa(c)+"-pose-"+attack+".png");if(fightTick%300==150&&pictures.add(600+fightTick/300))capture(c,"guardian-"+guardianQa(c)+"-"+(fightTick/300)+".png");}
         int age=(int)(boss.animationSeconds(0)*20);
         if(finalStory&&observedPhase()==4&&attack==8)for(int i=0;i<3;i++)if(age>=com.aetheria.util.FinalEncounterRules.warning(4)+com.aetheria.util.FinalEncounterRules.silenceGap(4)*i+3&&pictures.add(370+i))capture(c,"herobrine-phase-4-silence-impact-"+(i+1)+".png");
-        // One windup and one strike frame per final pattern, plus the phase transition, to review the choreography.
+        // Um frame de preparação e um de golpe por padrão final, mais a transição de fase, para revisar a coreografia.
         if(finalStory&&attack>0&&attack<9){int w=com.aetheria.util.FinalEncounterRules.warning(observedPhase());if(age>=w-3&&age<w&&pictures.add(400+attack))capture(c,"herobrine-pose-"+attack+"-windup.png");if(age>=w+2&&age<w+5&&pictures.add(420+attack))capture(c,"herobrine-pose-"+attack+"-strike.png");}
         if(finalStory&&attack==9&&age>=16&&pictures.add(409))capture(c,"herobrine-pose-9-transition.png");
         if(attack!=0&&age>=7&&pictures.add(attack)){capture(c,"boss-"+stage+"-attack-"+attack+"-warning.png");}
@@ -1832,16 +1832,16 @@ public final class BossBattleSmokeTest {
         if(attack!=0&&age>=(finalStory?com.aetheria.util.FinalEncounterRules.warning(observedPhase()):BossEncounterRules.windup(attack,observedPhase()))+26&&pictures.add(attack+60))capture(c,"boss-"+stage+"-attack-"+attack+"-followup.png");
         if(fightTick%100==0)Aetheria.LOGGER.info("[BossQA] status stage={} tick={} playerHp={} bossHp={} displays={} musicPlaying={} gain={} fps={} apples={}",stage,fightTick,c.player.getHealth(),boss.getHealth(),CombatEffects.activeDisplays(),BossMusic.playing(),BossMusic.gain(),c.getCurrentFps(),hasApple(c.player.getInventory().getStack(1))?c.player.getInventory().getStack(1).getCount():0);
         releaseKeys(c);
-        // Eat a real golden apple when wounded, using normal interaction and inventory.
+        // Come uma maçã dourada de verdade quando ferido, usando interação e inventário normais.
         if(eatRecovery>0)eatRecovery--;
         int count=c.player.getInventory().getStack(1).getCount();
         if(eating&&(count<appleCount||!hasApple(c.player.getInventory().getStack(1)))){eating=false;eatRecovery=8;if(c.player.isUsingItem())c.interactionManager.stopUsingItem(c.player);}
         if((!controls||finalStory)&&!eating&&eatRecovery==0&&c.player.getHealth()<11&&hasApple(c.player.getInventory().getStack(1))){eating=true;appleCount=count;}
         boolean eat=eating;
         c.player.getInventory().selectedSlot=eat?1:0;
-        // The use key never comes up between two ticks of this bot: a shield raised for the combo stayed raised for good
-        // when the health fell under the eating mark in the same moment, the apple was never bitten and the bot stood
-        // there until it died with apples in its pocket (three of the twelve fights of the 10/11 and 26/11 regressions).
+        // A tecla de usar nunca é solta entre dois ticks deste bot: um escudo erguido para o combo ficava erguido para sempre
+        // quando a vida caía abaixo da marca de comer no mesmo instante, a maçã nunca era mordida e o bot ficava
+        // ali até morrer com maçãs no bolso (três das doze lutas das regressões de 10/11 e 26/11).
         if(eat&&c.player.isUsingItem()&&!hasApple(c.player.getActiveItem()))c.interactionManager.stopUsingItem(c.player);
         Vec3d look=boss.getBoundingBox().getCenter().subtract(c.player.getEyePos());
         c.player.setYaw((float)(Math.atan2(look.z,look.x)*180/Math.PI)-90);c.player.setPitch((float)(-Math.atan2(look.y,Math.sqrt(look.x*look.x+look.z*look.z))*180/Math.PI));

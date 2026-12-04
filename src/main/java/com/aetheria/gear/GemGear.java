@@ -31,14 +31,14 @@ import net.minecraft.world.gen.GenerationStep;
 import java.util.*;
 
 /**
- * Gem and ore equipment: seven materials (copper, amethyst, emerald, topaz, sapphire, ruby, obsidian), each with a full
- * armour set, sword, pickaxe, axe, shovel and bow. Ruby, sapphire and topaz are new gems mined from their own ores.
- * A full armour set of one material grants its set bonus (see {@link Bonuses}).
+ * Equipamento de gemas e minérios: sete materiais (cobre, ametista, esmeralda, topázio, safira, rubi, obsidiana), cada um com
+ * armadura completa, espada, picareta, machado, pá e arco. Rubi, safira e topázio são gemas novas mineradas dos próprios minérios.
+ * Uma armadura completa de um só material concede o bônus de conjunto dele (veja {@link Bonuses}).
  */
 public final class GemGear {
-    /** Tool tier, armour values and bow power of one material. */
+    /** Nível da ferramenta, valores de armadura e força do arco de um material. */
     public enum Gem implements ToolMaterial {
-        //       id          durability speed dmg  ench  incorrect-for tag                        armour h c l b  tough kb   armourDur bowDmg  repair
+        //       id          durab.     vel.  dano enc.  incorreto     tag                        arm.   c p p b  resis kb   durArm.   danoArc reparo
         COPPER  ("copper",     300, 5.5F,1.5F, 14, BlockTags.INCORRECT_FOR_IRON_TOOL,      new int[]{2,5,4,1}, 0F,  0F,   13, 1.05, "minecraft:copper_ingot"),
         AMETHYST("amethyst",   480, 6.5F,2.0F, 22, BlockTags.INCORRECT_FOR_IRON_TOOL,      new int[]{2,6,5,2}, 0F,  0F,   17, 1.10, "minecraft:amethyst_shard"),
         EMERALD ("emerald",   1250, 8.0F,3.0F, 18, BlockTags.INCORRECT_FOR_DIAMOND_TOOL,   new int[]{3,7,6,3}, 1.5F,0F,   28, 1.20, "minecraft:emerald"),
@@ -74,7 +74,7 @@ public final class GemGear {
             block(gem+"_block",new Block(AbstractBlock.Settings.copy(Blocks.DIAMOND_BLOCK)));
         }
     }
-    /** Every piece of every material, in creative-tab order. */
+    /** Todas as peças de todos os materiais, na ordem da aba do criativo. */
     public static final Map<String,Item> GEAR=new LinkedHashMap<>();
     public static final String[] PIECES={"helmet","chestplate","leggings","boots","sword","pickaxe","axe","shovel","bow"};
     private static final Map<Item,Gem> MATERIAL=new IdentityHashMap<>();
@@ -112,7 +112,7 @@ public final class GemGear {
     }
     public static Gem material(Item item){return MATERIAL.get(item);}
 
-    /** A bow of a gem or metal: each arrow hits harder (Gem.bowDamage), and it shows its material's set bonus in the tooltip. */
+    /** Um arco de gema ou metal: cada flecha acerta mais forte (Gem.bowDamage), e ele mostra o bônus de conjunto do material na dica. */
     public static final class GemBow extends BowItem {
         private final Gem gem;
         GemBow(Gem gem,Settings s){super(s);this.gem=gem;}

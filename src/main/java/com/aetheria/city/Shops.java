@@ -23,8 +23,8 @@ import net.minecraft.village.TradedItem;
 import java.util.Optional;
 
 /**
- * The shops of Valcoroa (CapitalCity). Each keeper stands behind the counter of their shop; talking to them opens the
- * trading screen with what that shop sells, paid in emeralds (the lapidary also buys gems back).
+ * As lojas de Valcoroa (CapitalCity). Cada vendedor fica atrás do balcão da sua loja; falar com ele abre a
+ * tela de troca com o que aquela loja vende, pago em esmeraldas (o lapidário também compra gemas de volta).
  */
 public final class Shops {
     public enum Kind {
@@ -40,7 +40,7 @@ public final class Shops {
         public static Kind of(String id){for(var k:values())if(k.id.equals(id))return k;return null;}
     }
 
-    /** Emeralds for one piece of gem gear: a base per material, scaled by how much metal the piece takes. */
+    /** Esmeraldas por uma peça de equipamento de gema: uma base por material, proporcional a quanto metal a peça leva. */
     static int price(GemGear.Gem g,String piece){
         int base=switch(g){case COPPER->3;case AMETHYST->5;case EMERALD->9;case TOPAZ->10;case SAPPHIRE->12;case RUBY->13;case OBSIDIAN->15;};
         int mult=switch(piece){case "chestplate"->4;case "leggings"->3;case "shovel"->1;default->2;};
@@ -99,7 +99,7 @@ public final class Shops {
     private static void buy(TradeOfferList list,Item item,int emeralds){list.add(new TradeOffer(new TradedItem(item,1),Optional.empty(),new ItemStack(Items.EMERALD,emeralds),9999,0,0));}
     private static void potion(TradeOfferList list,int emeralds,CityReputation.Rank rank,RegistryEntry<Potion> potion){sell(list,emeralds,rank,PotionContentsComponent.createStack(Items.POTION,potion));}
 
-    /** Opens the trading screen of a keeper's shop. */
+    /** Abre a tela de troca da loja de um vendedor. */
     public static void open(ServerPlayerEntity p,Entity keeper,Kind k){
         var rank=CityReputation.rank(p.getServerWorld(),CapitalCity.ID,p.getUuid());
         var m=new ShopMerchant(p,offers(p.getServerWorld(),k,rank));m.setCustomer(p);
@@ -107,7 +107,7 @@ public final class Shops {
         m.sendOffers(p,title,0);
     }
 
-    /** A shop's counter: fixed offers, no levels, never runs out. */
+    /** O balcão de uma loja: ofertas fixas, sem níveis, nunca acaba. */
     static final class ShopMerchant implements Merchant {
         private final TradeOfferList offers;private PlayerEntity customer;private final PlayerEntity owner;
         ShopMerchant(PlayerEntity owner,TradeOfferList offers){this.owner=owner;this.offers=offers;}

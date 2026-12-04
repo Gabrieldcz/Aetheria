@@ -19,13 +19,13 @@ import static net.minecraft.server.command.CommandManager.argument;
 import static net.minecraft.server.command.CommandManager.literal;
 
 /**
- * QA for the Santuário Abissal (tools/generate_abyss.py): `/aetheria abyss report` lists the pieces of the nearest
- * sanctuary and counts sea water that got in where it should not; `/aetheria abyss tp <outside|hatch|gate|heart|room N>`
- * puts the camera inside it.
+ * QA do Santuário Abissal (tools/generate_abyss.py): `/aetheria abyss report` lista as peças do santuário
+ * mais próximo e conta a água do mar que entrou onde não devia; `/aetheria abyss tp <outside|hatch|gate|heart|room N>`
+ * põe a câmera dentro dele.
  */
 public final class AbyssQa {
     private static final Identifier ABYSS=Identifier.of("aetheria","santuario_abissal");
-    /** Pieces that hold water of their own on purpose (aquarium walls, the reservoir, the glass vault, the drowned shrine). */
+    /** Peças que têm água própria de propósito (paredes de aquário, o reservatório, a câmara de vidro, o santuário afogado). */
     private static final Set<String> WATERED=Set.of("entrance","heart","aquarium_gallery","reservoir","corner");
     private static final Set<String> PASSAGES=Set.of("corridor","corner","collapse","sealed","sealed_barrel","entrance","descent","heart");
 
@@ -56,7 +56,7 @@ public final class AbyssQa {
     private static String kind(StructurePiece piece){String t=template(piece);return t.substring(t.lastIndexOf('/')+1);}
     private static List<StructurePiece> rooms(StructureStart st){var out=new ArrayList<StructurePiece>();for(var pc:st.getChildren())if(!PASSAGES.contains(kind(pc)))out.add(pc);return out;}
 
-    /** Level read back by the QA client: pieces, +1000 with the descent and the Heart, +10000 if the sea got in anywhere. */
+    /** Nível lido de volta pelo cliente de QA: peças, +1000 com a descida e o Coração, +10000 se o mar entrou em algum lugar. */
     private static int report(ServerWorld w,ServerPlayerEntity p){
         var st=nearest(w,p);
         if(st==null){p.addExperienceLevels(-p.experienceLevel);com.aetheria.Aetheria.LOGGER.info("[Abyss] none near {}",p.getBlockPos());return 0;}
@@ -66,7 +66,7 @@ public final class AbyssQa {
         for(var pc:st.getChildren()){var b=pc.getBoundingBox();int flowing=0,standing=0;boolean own=WATERED.contains(kind(pc));
             for(var at:BlockPos.iterate(b.getMinX(),b.getMinY(),b.getMinZ(),b.getMaxX(),b.getMaxY(),b.getMaxZ())){
                 if(!w.isChunkLoaded(at))continue;var fluid=w.getFluidState(at);if(fluid.isEmpty())continue;
-                // The drowned shrine stands in the open sea: the water above the sea floor is the ocean, not a leak.
+                // O santuário afogado fica em mar aberto: a água acima do fundo do mar é o oceano, não um vazamento.
                 if(pc==st.getChildren().get(0)&&at.getY()>=entrance.getMinY()+26)continue;
                 if(!fluid.isStill())flowing++;else if(!own)standing++;}
             if(flowing>0||standing>0){leaks+=flowing+standing;com.aetheria.Aetheria.LOGGER.info("[Abyss] piece {} box={} flowing={} standing={}",template(pc),b,flowing,standing);}}
@@ -95,7 +95,7 @@ public final class AbyssQa {
         }
         return 1;
     }
-    /** Stand just inside one end of a piece, above its floor (the reservoir's walk is four blocks up), and look down its length. */
+    /** Fica logo para dentro de uma das pontas de uma peça, acima do piso (a passarela do reservatório fica quatro blocos acima), e olha ao longo dela. */
     private static void look(ServerWorld w,ServerPlayerEntity p,BlockBox b){
         double cx=(b.getMinX()+b.getMaxX()+1)/2.0,cz=(b.getMinZ()+b.getMaxZ()+1)/2.0;int y=b.getMinY()+1;
         while(y<b.getMaxY()-1&&!(w.getBlockState(BlockPos.ofFloored(cx,y,cz)).isAir()&&w.getBlockState(BlockPos.ofFloored(cx,y+1,cz)).isAir()))y++;

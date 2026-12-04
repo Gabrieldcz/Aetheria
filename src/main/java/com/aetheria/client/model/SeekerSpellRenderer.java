@@ -10,9 +10,9 @@ import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
 import org.joml.Matrix4f;
 
-/** Every spell bolt (guardian seekers, the Root Warden's volleys, creature casts) drawn on the entity itself as additive
- *  light: a halo, a spinning element rune and a hot core, with a tapered tail along its motion. Being drawn with the
- *  entity, it follows it frame by frame; the tail needs no history, only the synced velocity. */
+/** Todo projétil de feitiço (perseguidoras dos guardiões, as rajadas do Guardião das Raízes, feitiços de criaturas) desenhado na própria entidade como luz
+ *  aditiva: um halo, uma runa do elemento girando e um núcleo quente, com uma cauda afunilada ao longo do movimento. Por ser desenhado com a
+ *  entidade, ele a acompanha frame a frame; a cauda não precisa de histórico, só da velocidade sincronizada. */
 public final class SeekerSpellRenderer extends FlyingItemEntityRenderer<EchoBoltEntity> {
     public SeekerSpellRenderer(EntityRendererFactory.Context context){super(context);}
     @Override public void render(EchoBoltEntity e,float yaw,float delta,MatrixStack matrices,VertexConsumerProvider vertices,int light){
@@ -26,7 +26,7 @@ public final class SeekerSpellRenderer extends FlyingItemEntityRenderer<EchoBolt
         square(vertices.getBuffer(SpellFx.INNER[pal]),m,size*.95F,-t*.2F,SpellFx.argb(.7F,core));
         square(vertices.getBuffer(SpellFx.FLARE),m,size*1.3F*breathe,t*.09F,SpellFx.argb(1,core));
         matrices.pop();
-        // Tail: opposite to the motion, longer the faster it flies, always facing the camera.
+        // Cauda: oposta ao movimento, mais longa quanto mais rápido voa, sempre virada para a câmera.
         Vec3d vel=e.getVelocity();if(vel.lengthSquared()<1e-4)vel=new Vec3d(e.getX()-e.prevX,e.getY()-e.prevY,e.getZ()-e.prevZ);
         double speed=vel.length();
         if(speed>.02){

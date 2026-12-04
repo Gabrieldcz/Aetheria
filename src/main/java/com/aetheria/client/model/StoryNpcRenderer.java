@@ -11,7 +11,7 @@ import net.minecraft.text.Text;
 import net.minecraft.util.Identifier;
 import java.util.Set;
 
-/** The nine story NPCs on the player body with their own painted skin (slim arms for the women), blinking now and then. */
+/** Os nove NPCs da história no corpo de jogador com a própria skin pintada (braços finos para as mulheres), piscando de vez em quando. */
 public final class StoryNpcRenderer extends BipedEntityRenderer<StoryNpcEntity,PlayerEntityModel<StoryNpcEntity>> {
     private static final Set<String> WOMEN=Set.of("iara","brasa","salvia","vespera","persefone");
     private final PlayerEntityModel<StoryNpcEntity> wide,slim;

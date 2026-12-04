@@ -13,9 +13,9 @@ final class BackpackTierTest {
     }
     @Test void rowsAreWholeRowsOfNineAndFitTheScreen(){
         for(var t:BackpackTier.values()){assertEquals(0,t.slots()%9);assertTrue(t.rows()>=1&&t.rows()<=BackpackTier.MAX_ROWS);assertEquals(t.rows(),BackpackTier.rowsFor(t.slots()));}
-        // 8 rows must fit a 400-pixel-high GUI (1280x800 at GUI scale 2).
+        // 8 linhas precisam caber numa GUI de 400 pixels de altura (1280x800 com escala de GUI 2).
         assertTrue(BackpackTier.screenHeight(BackpackTier.MAX_ROWS)<=400);
-        assertEquals(222,BackpackTier.screenHeight(6)); // vanilla's six-row chest panel
+        assertEquals(222,BackpackTier.screenHeight(6)); // o painel de baú de seis linhas do vanilla
     }
     @Test void rowsForIsClamped(){
         assertEquals(1,BackpackTier.rowsFor(0));assertEquals(1,BackpackTier.rowsFor(9));assertEquals(2,BackpackTier.rowsFor(10));assertEquals(8,BackpackTier.rowsFor(500));

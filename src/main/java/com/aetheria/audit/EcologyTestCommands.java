@@ -16,7 +16,7 @@ import net.minecraft.util.math.BlockPos;
 import java.nio.file.*;
 import java.util.*;
 
-/** Explicit isolated test only. Recipe matching runs on the real server recipe manager. */
+/** Só teste isolado explícito. A correspondência de receitas roda no gerenciador de receitas real do servidor. */
 public final class EcologyTestCommands {
     private static final Map<String,Object> RESULTS=new LinkedHashMap<>();
     private static void check(boolean pass,String key){RESULTS.put(key,pass?"pass":"FAIL");if(!pass){save();throw new IllegalStateException(key);}}
@@ -28,7 +28,7 @@ public final class EcologyTestCommands {
         for(var s:CreatureCatalog.SPECS){
             var type=CreatureCatalog.TYPES.get(s.id());var entity=type.create(w);check(entity!=null,s.id()+"_create");check(Math.abs(entity.getMaxHealth()-s.health())<.001,s.id()+"_health");
             var profile=EcologyCatalog.profile(s.id());
-            // Woken by events only (the elemental champions): no reagent and no recipe to check.
+            // Despertados só por eventos (os campeões elementais): nenhum reagente e nenhuma receita para checar.
             if(profile.drop().isEmpty()){check(com.aetheria.util.WorldEventRules.CHAMPION_SPECIES.containsValue(s.id()),s.id()+"_only_champions_lack_a_reagent");continue;}
             check(Registries.ITEM.containsId(Identifier.of("aetheria",profile.drop())),s.id()+"_reagent_registered");
             if((profile.medium().equals("water")||profile.amphibious())&&!profile.airBreather())check(entity.canBreatheInWater(),s.id()+"_native_water_breathing_tag");

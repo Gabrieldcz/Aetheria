@@ -12,7 +12,7 @@ public record CityBlueprint(String id,String name,String subtitle,int offsetX,in
  public record Lamps(int spacing){}
  public record Garden(int x,int z){}
  public record Resident(String type,int x,int z){}
- /** Parsed once per resource reload: quests and travellers ask for these every second. */
+ /** Lido uma vez a cada recarga de recursos: missões e viajantes pedem isto a cada segundo. */
  private static final Map<String,CityBlueprint> CACHE=new java.util.concurrent.ConcurrentHashMap<>();
  private static volatile Object cachedFor;
  public static CityBlueprint load(ServerWorld w,String id){

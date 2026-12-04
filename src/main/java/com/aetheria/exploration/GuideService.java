@@ -79,8 +79,8 @@ public final class GuideService {
     }
     public static BlockPos destination(ServerWorld world, BlockPos origin) {
         EchoWorldState state = EchoWorldState.get(world);
-        // Version the route key: old cached routes pointed at the surface above
-        // buried vaults. Keep saved data intact while resolving corrected routes.
+        // Versiona a chave da rota: rotas antigas em cache apontavam para a superfície acima
+        // cofres enterrados. Mantém os dados salvos intactos enquanto resolve as rotas corrigidas.
         long key = new ChunkPos(origin).toLong() ^ 0x41455448524F5554L;
         if (state.destinations.containsKey(key)) {
             BlockPos cached=BlockPos.fromLong(state.destinations.get(key));

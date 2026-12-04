@@ -12,7 +12,7 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.*;
 import java.util.UUID;
 
-/** Never registered outside development; assertions execute in a disposable QA world. */
+/** Nunca registrado fora do desenvolvimento; as asserções rodam num mundo de QA descartável. */
 public final class AuditTestCommands {
     private static BlockPos oceanView,oceanCamera;private static float oceanYaw;
     private static UUID dimensionPlayer;private static int checkTick;private static String preparedAbility;

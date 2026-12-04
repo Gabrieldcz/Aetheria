@@ -6,9 +6,9 @@ import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.atomic.AtomicInteger;
 
 /**
- * Counts things that happened inside the AI and the abilities (a lunge, a wall smashed, a shot turned back) so an
- * isolated QA run can assert on what really took place instead of on what a screenshot seems to show. Off outside
- * {@code -Daetheria.isolatedQa=true} in a development environment: one boolean test per call and nothing else.
+ * Conta coisas que aconteceram dentro da IA e das habilidades (uma investida, uma parede quebrada, um tiro devolvido) para que uma
+ * execução de QA isolada possa verificar o que de fato aconteceu em vez do que uma captura de tela parece mostrar. Desligado fora de
+ * {@code -Daetheria.isolatedQa=true} num ambiente de desenvolvimento: um teste booleano por chamada e nada mais.
  */
 public final class QaCounters {
     private static final boolean ENABLED=enabled();

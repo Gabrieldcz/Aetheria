@@ -6,7 +6,7 @@ import com.aetheria.client.ClientCharacter;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.world.GameMode;
 
-/** Read-only regression: an old smoke-test flag alone must not launch administrative scripts. */
+/** Regressão só de leitura: uma flag antiga de smoke test sozinha não pode disparar scripts administrativos. */
 public final class IsolationCheck {
     private int ticks;
     public void tick(MinecraftClient client){

@@ -55,11 +55,11 @@ import java.util.List;
 import java.util.UUID;
 
 /**
- * Things that happen to the world on their own (gamerule {@code aetheriaWorldEvents}): an <b>elemental storm</b> over a
- * region strengthens abilities of its element and may wake that element's champion; a <b>Rift of Echoes</b> opens with a
- * violet pillar and is sealed by defeating three waves; <b>Orun's caravan</b> is raided on the road and pays whoever
- * saves its cargo. One event at a time, each tied to a place: everyone there sees the same bar and shares the reward,
- * which is dropped in the world. The work per tick is a walk over the players twice a second while something is on.
+ * Coisas que acontecem ao mundo por conta própria (gamerule {@code aetheriaWorldEvents}): uma <b>tempestade elemental</b> sobre uma
+ * região fortalece as habilidades do seu elemento e pode despertar o campeão desse elemento; uma <b>Fenda dos Ecos</b> se abre com um
+ * pilar violeta e é selada derrotando três ondas; a <b>caravana de Orun</b> é atacada na estrada e paga quem
+ * salvar a carga. Um evento por vez, cada um ligado a um lugar: todos ali veem a mesma barra e dividem a recompensa,
+ * que é dropada no mundo. O trabalho por tick é uma passada pelos jogadores duas vezes por segundo enquanto algo está ativo.
  */
 public final class WorldEvents {
     public static final GameRules.Key<GameRules.BooleanRule> RULE=GameRuleRegistry.register("aetheriaWorldEvents",GameRules.Category.MISC,GameRuleFactory.createBooleanRule(true));
@@ -75,27 +75,27 @@ public final class WorldEvents {
         }
     }
     private static final List<Event> ACTIVE=new ArrayList<>();
-    /** Overworld tick at which the next event may begin; -1 until the first tick decides it. */
+    /** Tick do overworld em que o próximo evento pode começar; -1 até o primeiro tick decidir. */
     private static long nextAt=-1;
-    /** True only while this class is itself putting an echo or a raider into the world (see the stale-creature sweep in init). */
+    /** True só enquanto esta própria classe está colocando um eco ou um saqueador no mundo (ver a varredura de criaturas obsoletas no init). */
     private static boolean spawning;
     /**
-     * In the isolated QA worlds (-Daetheria.isolatedQa=true) nothing begins on its own, so a scripted scenario is never
-     * walked into by a storm or a raid; operators' commands still start everything. -Daetheria.worldEventsQa=true brings
-     * the natural schedule back for a scenario that wants to watch it.
+     * Nos mundos de QA isolados (-Daetheria.isolatedQa=true) nada começa sozinho, para que um cenário roteirizado nunca
+     * seja atravessado por uma tempestade ou um ataque; os comandos dos operadores ainda iniciam tudo. -Daetheria.worldEventsQa=true traz
+     * de volta a agenda natural para um cenário que queira observá-la.
      */
     private static final boolean SCRIPTED_ONLY=Boolean.getBoolean("aetheria.isolatedQa")&&!Boolean.getBoolean("aetheria.worldEventsQa");
-    /** Creatures of an event that is over, found as their chunk loaded; taken away on the next pass of the tick, never inside the load itself. */
+    /** Criaturas de um evento que já acabou, encontradas quando o chunk delas carregou; removidas na próxima passada do tick, nunca dentro do próprio carregamento. */
     private static final List<net.minecraft.entity.Entity> STALE=new ArrayList<>();
 
     private static BossBar.Color color(Kind k){return switch(k){case STORM_FIRE->BossBar.Color.RED;case STORM_WATER->BossBar.Color.BLUE;case STORM_AIR->BossBar.Color.WHITE;case STORM_EARTH->BossBar.Color.YELLOW;case RIFT->BossBar.Color.PURPLE;default->BossBar.Color.GREEN;};}
     private static int tint(Kind k){return switch(k){case STORM_FIRE->0xFF7A2E;case STORM_WATER->0x3F9BFF;case STORM_AIR->0xBFF5E0;case STORM_EARTH->0xD9A45B;case RIFT->VIOLET;default->0xE8C46A;};}
 
-    // ---------------------------------------------------------------- what the rest of the mod asks
+    // ---------------------------------------------------------------- o que o resto do mod pergunta
     /**
-     * What an ability of {@code element} ("earth", "fire", "water", "air", "ice", "void" or "") is multiplied by at
-     * {@code at}: 1.2 inside an active storm of that element, 1.1 for ice in a tide storm, 1 everywhere else. A walk
-     * over the events that are on (almost always none), so it is cheap enough to ask on every hit.
+     * Por quanto uma habilidade de {@code element} ("earth", "fire", "water", "air", "ice", "void" ou "") é multiplicada em
+     * {@code at}: 1.2 dentro de uma tempestade ativa desse elemento, 1.1 para gelo numa tempestade de maré, 1 em qualquer outro lugar. Uma passada
+     * pelos eventos ativos (quase sempre nenhum), então é barato o bastante para perguntar a cada acerto.
      */
     public static double power(ServerWorld w,Vec3d at,String element){
         if(ACTIVE.isEmpty()||element==null||element.isEmpty())return 1;
@@ -108,13 +108,13 @@ public final class WorldEvents {
         return best;
     }
     public static int active(){return ACTIVE.size();}
-    /** The middle of the event of this kind going on in this world, or null (commands, QA). */
+    /** O centro do evento deste tipo em andamento neste mundo, ou null (comandos, QA). */
     public static Vec3d centre(ServerWorld w,String kind){for(var e:ACTIVE)if(e.world==w.getRegistryKey()&&e.kind.id.contains(kind))return e.centre;return null;}
-    /** The id of the event that covers a point, or "" (commands, QA). */
+    /** O id do evento que cobre um ponto, ou "" (comandos, QA). */
     public static String at(ServerWorld w,Vec3d at){for(var e:ACTIVE)if(e.world==w.getRegistryKey()&&WorldEventRules.inside(at.x-e.centre.x,at.z-e.centre.z,e.radius))return e.kind.id;return "";}
 
     // ---------------------------------------------------------------- places
-    /** The free cell on top of dry, solid ground at a column, or null (unloaded, water, lava, leaves only). */
+    /** A célula livre sobre chão seco e sólido numa coluna, ou null (não carregada, água, lava, só folhas). */
     static BlockPos surface(ServerWorld w,double x,double z){
         int bx=(int)Math.floor(x),bz=(int)Math.floor(z);
         if(!w.isChunkLoaded(bx>>4,bz>>4))return null;
@@ -123,7 +123,7 @@ public final class WorldEvents {
         if(pos.getY()<=w.getBottomY()+1||below.isAir()||!below.getFluidState().isEmpty()||below.isOf(Blocks.MAGMA_BLOCK)||!w.getFluidState(pos).isEmpty()||!w.getBlockState(pos).getCollisionShape(w,pos).isEmpty())return null;
         return pos;
     }
-    /** A dry spot between two distances of a point, not too far above or below it and outside every protected place. */
+    /** Um local seco entre duas distâncias de um ponto, nem muito acima nem muito abaixo dele e fora de todo lugar protegido. */
     static BlockPos spot(ServerWorld w,Vec3d around,double min,double max,Random r){
         for(int i=0;i<16;i++){
             double a=r.nextDouble()*Math.PI*2,d=min+r.nextDouble()*(max-min);
@@ -141,8 +141,8 @@ public final class WorldEvents {
             var type=CreatureCatalog.TYPES.get(species.get(w.random.nextInt(species.size())));if(type==null)continue;
             var mob=type.create(w);if(mob==null)continue;
             mob.refreshPositionAndAngles(at.getX()+.5,at.getY(),at.getZ()+.5,w.random.nextFloat()*360,0);
-            // Held in the world for as long as the event lasts (a raider that wandered off and despawned would be a free
-            // victory); the event takes every one of them away when it ends.
+            // Mantido no mundo enquanto o evento durar (um saqueador que se afastasse e sumisse por despawn seria uma
+            // vitória de graça); o evento remove todos eles quando termina.
             mob.initialize(w,w.getLocalDifficulty(at),SpawnReason.EVENT,null);mob.addCommandTag(EVENT_TAG);mob.setPersistent();
             spawning=true;boolean placed;try{placed=w.spawnEntity(mob);}finally{spawning=false;}
             if(!placed)continue;
@@ -157,8 +157,8 @@ public final class WorldEvents {
         var item=new ItemEntity(w,at.x,at.y+.6,at.z,stack);item.setVelocity((w.random.nextDouble()-.5)*.15,.3,(w.random.nextDouble()-.5)*.15);item.setToDefaultPickupDelay();w.spawnEntity(item);
     }
 
-    // ---------------------------------------------------------------- beginning and end
-    /** Begins an event around a player. {@code forced} (an operator's command) always wakes the storm's champion. */
+    // ---------------------------------------------------------------- início e fim
+    /** Inicia um evento em volta de um jogador. {@code forced} (o comando de um operador) sempre desperta o campeão da tempestade. */
     public static boolean start(Kind kind,ServerPlayerEntity near,boolean forced,boolean skipWarning){
         var w=near.getServerWorld();long now=w.getTime();
         for(var e:ACTIVE)if(e.kind==kind&&e.world==w.getRegistryKey())return false;
@@ -186,7 +186,7 @@ public final class WorldEvents {
         var w=s.getWorld(e.world);
         if(w!=null){
             if(outcome!=null)tell(w,e,Text.translatable("event.aetheria."+e.kind.id+"."+outcome).formatted(outcome.equals("won")||outcome.equals("over")?Formatting.GREEN:Formatting.GRAY));
-            // Echoes and raiders do not outlive the event that called them.
+            // Ecos e saqueadores não sobrevivem ao evento que os chamou.
             for(var id:e.mobs)if(w.getEntity(id) instanceof AetherCreatureEntity mob&&mob.isAlive()){w.spawnParticles(ParticleTypes.POOF,mob.getX(),mob.getY()+.6,mob.getZ(),8,.3,.4,.3,.02);mob.discard();}
         }
         nextAt=s.getOverworld().getTime()+WorldEventRules.gap(s.getOverworld().random.nextDouble());
@@ -194,10 +194,10 @@ public final class WorldEvents {
     }
     private static void endAll(MinecraftServer s){for(var e:List.copyOf(ACTIVE))end(s,e,null);}
 
-    // ---------------------------------------------------------------- the three events, twice a second
+    // ---------------------------------------------------------------- os três eventos, duas vezes por segundo
     private static void storm(ServerWorld w,Event e,long now,Phase phase){
         var inside=players(w,e,e.radius);int tint=tint(e.kind);
-        // The sky's part of a storm (drifting ash, rain, dust) is only drawn for those under open sky; its strength reaches caves too.
+        // A parte da tempestade no céu (cinzas flutuando, chuva, poeira) só é desenhada para quem está a céu aberto; a força dela chega às cavernas também.
         if(phase==Phase.WARNING){
             for(var p:inside)if(w.isSkyVisible(p.getBlockPos().up()))w.spawnParticles(p,ParticleTypes.WHITE_ASH,false,p.getX(),p.getY()+3,p.getZ(),6,6,2,6,.01);
             return;
@@ -210,7 +210,7 @@ public final class WorldEvents {
             w.spawnParticles(p,drift,false,p.getX(),p.getY()+4,p.getZ(),e.kind==Kind.STORM_AIR?5:10,7,2.5,7,e.kind==Kind.STORM_AIR?.12:.01);
             if(e.kind==Kind.STORM_FIRE)w.spawnParticles(p,ParticleTypes.ASH,false,p.getX(),p.getY()+2,p.getZ(),8,7,3,7,0);
         }
-        // Every eight seconds the storm is heard, and an earth storm is felt.
+        // A cada oito segundos a tempestade é ouvida, e uma tempestade de terra é sentida.
         if((now-e.start)%160<10){
             var p=inside.get(w.random.nextInt(inside.size()));
             ModSounds.play(w,p.getPos(),ModSounds.first(switch(e.kind){case STORM_FIRE->"breath_fire";case STORM_WATER->"wave_crash";case STORM_AIR->"tornado_howl";default->"earth_quake";},"wind_gust"),SoundCategory.WEATHER,.8F,.8F);
@@ -219,7 +219,7 @@ public final class WorldEvents {
         }
         if(!e.championTried&&now>=(e.forced?e.start+WorldEventRules.WARNING_TICKS+60:WorldEventRules.championAt(e.start))){
             e.championTried=true;
-            // A storm that came on its own wakes its champion only beside someone seasoned enough to face it.
+            // Uma tempestade que veio sozinha só desperta o campeão ao lado de alguém experiente o bastante para enfrentá-lo.
             var ready=inside.stream().filter(p->WorldEventRules.championFor(com.aetheria.stats.StatsAttachment.get(p).level(),e.forced)).toList();
             if(!ready.isEmpty()&&(e.forced||w.random.nextDouble()<WorldEventRules.CHAMPION_CHANCE)){
                 var near=ready.get(w.random.nextInt(ready.size()));var pos=spot(w,near.getPos(),12,22,w.random);
@@ -230,7 +230,7 @@ public final class WorldEvents {
     }
     private static void rift(MinecraftServer s,ServerWorld w,Event e,long now,Phase phase){
         Vec3d c=e.centre;
-        // The pillar: violet light far above the rift, sent even to those who stand a long way off.
+        // O pilar: luz violeta bem acima da fenda, enviada até para quem está muito longe.
         var dust=new DustParticleEffect(Vec3d.unpackRgb(VIOLET).toVector3f(),3.5F);
         for(var p:w.getPlayers(p->p.squaredDistanceTo(c)<192*192))
             for(int i=0;i<12;i++)w.spawnParticles(p,i%3==0?ParticleTypes.REVERSE_PORTAL:dust,true,c.x,c.y+1.5+i*4,c.z,3,.25,1.6,.25,.02);
@@ -244,7 +244,7 @@ public final class WorldEvents {
         if(now>e.engagedAt+WorldEventRules.RIFT_FIGHT_TICKS){end(s,e,"faded");return;}
         if(alive(w,e)>0)return;
         if(e.wave>=WorldEventRules.RIFT_WAVES){
-            // Sealed: essences of chance, crystal shards and an echo shard, left where the rift stood.
+            // Selada: essências do acaso, fragmentos de cristal e um fragmento de eco, deixados onde a fenda estava.
             int n=WorldEventRules.riftEssences(w.random.nextDouble());
             for(int i=0;i<n;i++){var essence=ElementalGear.essence(ElementalGearRules.ELEMENTS.get(w.random.nextInt(4)));if(essence!=null)drop(w,c,new ItemStack(essence));}
             var shard=Registries.ITEM.get(Identifier.of(Aetheria.MOD_ID,"fragmento_de_cristal"));if(shard!=Items.AIR)drop(w,c,new ItemStack(shard,2+w.random.nextInt(3)));
@@ -257,12 +257,12 @@ public final class WorldEvents {
         int size=WorldEventRules.waveSize(e.wave,hunters.size());
         for(int i=0;i<size;i++){var pos=spot(w,c,5,10,w.random);if(pos==null)continue;var mob=creature(w,WorldEventRules.ECHOES,pos,hunters.isEmpty()?null:hunters.get(i%hunters.size()));if(mob!=null)e.mobs.add(mob.getUuid());}
         e.waveTotal=Math.max(1,e.mobs.size());
-        // Nowhere for the echoes to stand: the wave is tried again, and a rift that can never be fought simply closes (no free loot).
+        // Sem lugar para os ecos ficarem: a onda é tentada de novo, e uma fenda que nunca pode ser enfrentada simplesmente se fecha (sem loot de graça).
         if(e.mobs.isEmpty()){e.wave--;if(++e.failed>=10)end(s,e,"faded");return;}
         tell(w,e,Text.translatable("event.aetheria.rift.wave",e.wave,WorldEventRules.RIFT_WAVES).formatted(Formatting.LIGHT_PURPLE));
         ModSounds.play(w,c,ModSounds.first("cue_summon","summon_appear"),SoundCategory.HOSTILE,1.2F,.9F);
     }
-    /** The caravaneer and the raiders; false when there is no room for them. */
+    /** O caravaneiro e os saqueadores; false quando não há espaço para eles. */
     private static boolean caravan(ServerWorld w,Event e,ServerPlayerEntity near){
         BlockPos at=BlockPos.ofFloored(e.centre);
         var trader=EntityType.WANDERING_TRADER.create(w);if(trader==null)return false;
@@ -287,7 +287,7 @@ public final class WorldEvents {
             Vec3d at=merchant.getPos();
             drop(w,at,new ItemStack(Items.EMERALD,WorldEventRules.caravanEmeralds(e.cargo)));
             var essence=ElementalGear.essence(ElementalGearRules.ELEMENTS.get(w.random.nextInt(4)));if(essence!=null)drop(w,at,new ItemStack(essence));
-            // Word travels: every merchant gives a better price for a while to those who stood by the wagon (and nearby clanmates), and the nearest city remembers.
+            // A notícia corre: todo mercador dá um preço melhor por um tempo a quem defendeu a carroça (e aos companheiros de clã por perto), e a cidade mais próxima se lembra.
             String nearCity=w.getRegistryKey()==World.OVERWORLD?com.aetheria.city.CityReputation.nearestCity(w,at.x,at.z,400):null;
             var rewarded=new java.util.LinkedHashSet<ServerPlayerEntity>();
             for(var p:players(w,e,24)){
@@ -311,14 +311,14 @@ public final class WorldEvents {
         long clock=overworld.getTime();
         if(nextAt<0)nextAt=clock+WorldEventRules.FIRST_DELAY+WorldEventRules.gap(overworld.random.nextDouble())/3;
         if(ACTIVE.isEmpty()&&clock>=nextAt&&!SCRIPTED_ONLY){
-            // Anyone in the overworld who is out in the open country: never inside a city, a sanctuary, a dungeon or a boss fight.
+            // Qualquer um no overworld que esteja em campo aberto: nunca dentro de uma cidade, de um santuário, de uma dungeon ou de uma luta contra chefe.
             var free=overworld.getPlayers(p->p.isAlive()&&!p.isSpectator()&&WorldEventRules.eventFor(com.aetheria.stats.StatsAttachment.get(p).level())&&!ElementalTerrainService.protectedArea(overworld,p.getBlockPos()));
             if(free.isEmpty()||!start(WorldEventRules.pick(overworld.random.nextDouble()),free.get(overworld.random.nextInt(free.size())),false,false))nextAt=clock+1200;
         }
         for(var e:List.copyOf(ACTIVE)){
             var w=s.getWorld(e.world);if(w==null){end(s,e,null);continue;}
             long now=w.getTime();var phase=WorldEventRules.phase(now,e.start,WorldEventRules.active(e.kind));
-            // The bar belongs to whoever is inside the event's ground.
+            // A barra pertence a quem estiver dentro da área do evento.
             var inside=players(w,e,e.radius);
             for(var p:inside)e.bar.addPlayer(p);
             for(var p:List.copyOf(e.bar.getPlayers()))if(!inside.contains(p))e.bar.removePlayer(p);
@@ -364,7 +364,7 @@ public final class WorldEvents {
         ServerTickEvents.END_SERVER_TICK.register(WorldEvents::tick);
         ServerLifecycleEvents.SERVER_STARTED.register(s->{ACTIVE.clear();nextAt=-1;});
         ServerLifecycleEvents.SERVER_STOPPING.register(s->{endAll(s);STALE.clear();nextAt=-1;});
-        // An echo or a raider left in a saved chunk by a crash or by a region that unloaded mid-event belongs to no event any more.
+        // Um eco ou saqueador deixado num chunk salvo por um crash ou por uma região descarregada no meio do evento não pertence mais a evento nenhum.
         net.fabricmc.fabric.api.event.lifecycle.v1.ServerEntityEvents.ENTITY_LOAD.register((entity,world)->{
             if(spawning||!(entity instanceof AetherCreatureEntity)||!entity.getCommandTags().contains(EVENT_TAG))return;
             for(var e:ACTIVE)if(e.mobs.contains(entity.getUuid()))return;

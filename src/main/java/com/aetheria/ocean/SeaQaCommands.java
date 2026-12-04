@@ -20,9 +20,9 @@ import net.minecraft.world.gen.structure.Structure;
 import java.util.*;
 
 /**
- * Living-sea QA and debug commands (/oceanqa ...). Every command takes an optional token: its answer is written to the
- * player's XP level as token+result, so the client tour can tell a fresh reply from a stale one and never waits blindly.
- * The wreck search runs a few candidate regions per server tick under a time budget instead of a blocking locate.
+ * Comandos de QA e depuração do mar vivo (/oceanqa ...). Todo comando aceita um token opcional: a resposta é gravada no
+ * nível de XP do jogador como token+resultado, para que o tour do cliente distinga uma resposta nova de uma antiga e nunca espere às cegas.
+ * A busca por naufrágios percorre algumas regiões candidatas por tick do servidor dentro de um orçamento de tempo, em vez de um locate bloqueante.
  */
 public final class SeaQaCommands {
     private static final int MAX_RING=40;private static final long GIVE_UP_MS=45_000L;private static final long BUDGET_NANOS=15_000_000L;
@@ -36,7 +36,7 @@ public final class SeaQaCommands {
     }
     static void reply(ServerPlayerEntity p,int token,int value){if(token>0)p.setExperienceLevel(token+value);}
     private static int token(CommandContext<ServerCommandSource> c){try{return IntegerArgumentType.getInteger(c,"token");}catch(IllegalArgumentException e){return 0;}}
-    /** Adds the command both with and without a trailing token argument. */
+    /** Adiciona o comando com e sem um argumento de token no final. */
     private static LiteralArgumentBuilder<ServerCommandSource> withToken(LiteralArgumentBuilder<ServerCommandSource> lit,com.mojang.brigadier.Command<ServerCommandSource> run){
         return lit.executes(run).then(CommandManager.argument("token",IntegerArgumentType.integer(0)).executes(run));
     }
@@ -58,7 +58,7 @@ public final class SeaQaCommands {
             Aetheria.LOGGER.info("[OceanQA] wreck kind={} search started",kind);return 1;
         })));
         root.then(withToken(CommandManager.literal("wreckscan"),c->{
-            // Counts what the nearby wreck holds: loot chests, guards and wreck life (chunks around the player only).
+            // Conta o que o naufrágio próximo guarda: baús de loot, guardas e vida do naufrágio (só nos chunks em volta do jogador).
             var p=c.getSource().getPlayerOrThrow();var w=p.getServerWorld();int chests=0,life=0,guards;
             var box=new BlockBox(p.getBlockX()-40,w.getSeaLevel()-70,p.getBlockZ()-40,p.getBlockX()+40,w.getSeaLevel()+20,p.getBlockZ()+40);
             for(int cx=box.getMinX()>>4;cx<=box.getMaxX()>>4;cx++)for(int cz=box.getMinZ()>>4;cz<=box.getMaxZ()>>4;cz++){
@@ -76,7 +76,7 @@ public final class SeaQaCommands {
         }));
         root.then(CommandManager.literal("sea").then(wordWithToken("biome",c->{
             var p=c.getSource().getPlayerOrThrow();var w=p.getServerWorld();String b=StringArgumentType.getString(c,"biome");int token=token(c);
-            // Bounded like /locate biome but with a coarser step; this is a debug command, not a gameplay path.
+            // Limitado como /locate biome, mas com um passo mais grosso; isto é um comando de depuração, não um caminho de jogo.
             var found=w.locateBiome(e->e.getKey().map(k->k.getValue().getPath().equals(b)).orElse(false),p.getBlockPos(),3200,48,64);
             if(found==null){Aetheria.LOGGER.warn("[OceanQA] sea biome={} notFound",b);reply(p,token,2);return 0;}
             var at=found.getFirst();w.getChunk(at.getX()>>4,at.getZ()>>4);int floor=w.getTopY(Heightmap.Type.OCEAN_FLOOR,at.getX(),at.getZ());
@@ -84,7 +84,7 @@ public final class SeaQaCommands {
             Aetheria.LOGGER.info("[OceanQA] sea biome={} at={} depth={}",b,at.toShortString(),w.getSeaLevel()-floor);reply(p,token,1);return 1;
         })));
         root.then(CommandManager.literal("seafloor").then(wordWithToken("variant",c->{
-            // Builds one vignette on clean seabed 30 blocks along +X from the last one, then frames it.
+            // Monta uma vinheta em fundo do mar limpo 30 blocos ao longo de +X a partir da última e depois a enquadra.
             var p=c.getSource().getPlayerOrThrow();var w=p.getServerWorld();int token=token(c);
             SeafloorDetailFeature.Variant v;
             try{v=SeafloorDetailFeature.Variant.valueOf(StringArgumentType.getString(c,"variant").toUpperCase(Locale.ROOT));}catch(IllegalArgumentException e){reply(p,token,2);return 0;}
@@ -95,7 +95,7 @@ public final class SeaQaCommands {
             Aetheria.LOGGER.info("[OceanQA] seafloor variant={} placed={} at={} depth={}",v,ok,o.toShortString(),w.getSeaLevel()-floor);reply(p,token,ok?1:2);return ok?1:0;
         })));
         root.then(withToken(CommandManager.literal("sealife"),c->{
-            // One of each creature lined up ahead of the player, the whale further out; all named so they stay for the photo.
+            // Uma de cada criatura enfileirada à frente do jogador, a baleia mais longe; todas com nome para ficarem para a foto.
             var p=c.getSource().getPlayerOrThrow();var w=p.getServerWorld();var look=Vec3d.fromPolar(0,p.getYaw());var side=Vec3d.fromPolar(0,p.getYaw()+90);int n=0;
             for(var k:SeaCreatureEntity.Kind.values()){
                 var mob=OceanLife.TYPES.get(k).create(w);if(mob==null)continue;
@@ -115,14 +115,14 @@ public final class SeaQaCommands {
         }));
     }
 
-    /** Advances the wreck searches ring by ring, nearest regions first, within a per-tick time budget. */
+    /** Avança as buscas por naufrágios anel a anel, regiões mais próximas primeiro, dentro de um orçamento de tempo por tick. */
     private static void step(ServerWorld w){
         long deadline=System.nanoTime()+BUDGET_NANOS;var calc=w.getChunkManager().getStructurePlacementCalculator();long seed=calc.getStructureSeed();
         for(var it=SEARCHES.iterator();it.hasNext();){
             var s=it.next();var p=w.getServer().getPlayerManager().getPlayer(s.player);
             if(p==null){it.remove();continue;}
-            // A candidate whose start is not cached yet is generated to STRUCTURE_STARTS asynchronously, one at a time;
-            // the generated start (not the prediction) decides, since the set may have picked another wreck there.
+            // Uma candidata cujo início ainda não está em cache é gerada até STRUCTURE_STARTS de forma assíncrona, uma de cada vez;
+            // o início gerado (não a previsão) decide, já que o conjunto pode ter escolhido outro naufrágio ali.
             if(s.pending!=null){
                 if(!s.pending.isDone())continue;
                 var chunk=s.pending.join().orElse(null);s.pending=null;s.loaded++;
@@ -149,7 +149,7 @@ public final class SeaQaCommands {
     private static void view(ServerPlayerEntity p,ServerWorld w,String kind,ShipwreckPiece piece,net.minecraft.structure.StructureStart start,int token){
         var hull=piece.hulls().getFirst();var part=hull.parts.getFirst();
         var mid=part.world(hull.spec.len()/2.0,hull.spec.depth()/2.0,0);int sea=w.getSeaLevel();
-        // View from the beam, a little above, close enough to read the hull through underwater fog.
+        // Vista a partir do través, um pouco acima, perto o bastante para ler o casco através da névoa subaquática.
         double side=Math.toRadians(hull.spec.yaw()+180),dist=hull.spec.len()*.55+7;
         double vx=mid.x+Math.cos(side)*dist,vz=mid.z+Math.sin(side)*dist,vy=piece.kind()==ShipwreckLayout.Kind.BEACHED?mid.y+7:Math.min(sea-2,mid.y+6);
         float yaw=(float)(Math.toDegrees(Math.atan2(mid.z-vz,mid.x-vx))-90),pitch=(float)Math.toDegrees(Math.atan2(vy-mid.y,Math.hypot(mid.x-vx,mid.z-vz)));

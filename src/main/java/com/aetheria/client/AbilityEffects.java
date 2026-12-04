@@ -17,15 +17,15 @@ import org.joml.Matrix4f;
 import java.util.*;
 
 /**
- * Player-ability effect models, animated every frame from one server message each: rings, telegraphs, weapon arcs,
- * projectiles (simulated from their launch velocity, gravity included), lightning, domes, sigils, auras and vortices.
- * Drawn as additive light so they read at night and never hide the target behind them.
+ * Modelos de efeito das habilidades do jogador, animados a cada frame a partir de uma única mensagem do servidor: anéis, avisos, arcos de arma,
+ * projéteis (simulados a partir da velocidade de lançamento, gravidade incluída), raios, domos, sigilos, auras e vórtices.
+ * Desenhados como luz aditiva, para que fiquem visíveis à noite e nunca escondam o alvo atrás deles.
  */
 @Environment(EnvType.CLIENT)
 public final class AbilityEffects {
     private static final class Fx {
         final AbilityFxPayload p;final double start;double end;Vec3d stopAt;
-        /** A colour sent after the effect started (a tornado takes the colour of the element it swallowed); -1 keeps its own. */
+        /** Uma cor enviada depois que o efeito começou (um tornado assume a cor do elemento que engoliu); -1 mantém a própria. */
         int tint=-1;
         Fx(AbilityFxPayload p,double start){this.p=p;this.start=start;this.end=start+p.duration()+1;}
         int color(){return tint>=0?tint:p.color();}
@@ -49,7 +49,7 @@ public final class AbilityEffects {
         add(p,now);
     }
     private static void add(AbilityFxPayload p,double now){
-        // Projectiles already moved one step on the server in the tick they were launched.
+        // Os projéteis já andaram um passo no servidor no tick em que foram lançados.
         if(ACTIVE.size()>=160)ACTIVE.removeFirst();ACTIVE.add(new Fx(p,p.kind()==AbilityFx.ORB?now-1:now));created++;
         if(p.kind()==AbilityFx.BURST)sparks(p.from(),p.color(),(int)Math.min(14,4+p.radius()*4),.35*Math.max(.6,p.radius()));
     }
@@ -58,7 +58,7 @@ public final class AbilityEffects {
         var dust=new DustParticleEffect(new org.joml.Vector3f(((rgb>>16)&255)/255F,((rgb>>8)&255)/255F,(rgb&255)/255F),1.1F);
         for(int i=0;i<count;i++){c.world.addParticle(i%3==0?ParticleTypes.END_ROD:dust,at.x,at.y,at.z,(r.nextDouble()-.5)*speed,r.nextDouble()*speed*.7,(r.nextDouble()-.5)*speed);}
     }
-    /** Trails and motes; the solid shapes are drawn per frame in {@link #render}. */
+    /** Rastros e partículas; as formas sólidas são desenhadas a cada frame em {@link #render}. */
     private static void tick(MinecraftClient c){
         if(c.world==null||c.world!=world){ACTIVE.clear();world=c.world;return;}
         if(c.isPaused())return;double now=c.world.getTime();ACTIVE.removeIf(f->now>=f.end);
@@ -86,12 +86,12 @@ public final class AbilityEffects {
             if(p.kind()==AbilityFx.VORTEX&&p.style()==2&&r.nextFloat()<.3F){double a=r.nextDouble()*Math.PI*2,rad=r.nextDouble()*p.radius();c.world.addParticle(ParticleTypes.CLOUD,p.from().x+Math.cos(a)*rad,p.from().y,p.from().z+Math.sin(a)*rad,0,-.01,0);}
         }
     }
-    /** Where the effect is anchored this frame: on its entity (interpolated), else where it was sent. */
+    /** Onde o efeito está ancorado neste frame: na sua entidade (interpolada), senão onde foi enviado. */
     private static Vec3d anchor(AbilityFxPayload p,float delta){
         if(p.entity()>=0&&world!=null){Entity e=world.getEntityById(p.entity());if(e!=null)return e.getLerpedPos(delta);}
         return p.from();
     }
-    /** Same integration as the server: position steps by velocity, velocity loses gravity each tick; lerp inside the tick. */
+    /** Mesma integração do servidor: a posição avança pela velocidade, a velocidade perde gravidade a cada tick; interpolação dentro do tick. */
     static Vec3d orbPos(AbilityFxPayload p,double age){
         Vec3d v=p.to();if(p.style()!=AbilityFx.ORB_FLASK)return p.from().add(v.multiply(age));
         double g=AbilityMath.FLASK_GRAVITY;int k=(int)Math.floor(Math.max(0,age));double f=age-k;
@@ -101,11 +101,11 @@ public final class AbilityEffects {
         if(ACTIVE.isEmpty()||world==null)return;
         var c=MinecraftClient.getInstance();float delta=ctx.tickCounter().getTickDelta(true);double now=world.getTime()+delta;Vec3d cam=ctx.camera().getPos();
         var immediate=c.getBufferBuilders().getEntityVertexConsumers();VertexConsumer v=immediate.getBuffer(RenderLayer.getLightning());
-        // Vertices are camera-relative; the view rotation is already on the model-view stack while the world draws.
+        // Os vértices são relativos à câmera; a rotação da visão já está na pilha model-view enquanto o mundo é desenhado.
         Matrix4f m=new Matrix4f();var g=new G(v,m,cam);boolean calm=ClientPreferences.get().reducedMotion;
         ElementFx.begin(ctx);
         for(var f:ACTIVE){double age=now-f.start;if(age<0||now>f.end)continue;var p=f.p;float life=Math.max(1,p.duration());float k=(float)Math.clamp(age/life,0,1);int rgb=f.color();
-            // Nothing is drawn for an effect a hundred blocks away.
+            // Nada é desenhado para um efeito a cem blocos de distância.
             if(p.from().squaredDistanceTo(cam)>RANGE*RANGE&&p.entity()<0)continue;
             switch(p.kind()){
                 case AbilityFx.RING->{float e=1-(1-k)*(1-k);float a=(1-k)*(1-k)*.9F;g.ring(p.from(),p.radius()*e,.12+.3*(1-k),rgb,a,48);g.ring(p.from(),p.radius()*e*.92,.05,0xFFFFFF,a*.6F,48);ElementFx.ringExtra(p.from(),p.radius()*e,rgb,a,now);}
@@ -129,7 +129,7 @@ public final class AbilityEffects {
                 case AbilityFx.ARC->{Vec3d o=p.entity()>=0?anchor(p,delta).add(0,1.05,0):p.from();ElementFx.arc(o,p.to().subtract(p.from()),p.radius(),rgb,p.style(),p.delay(),k,age,now);}
                 case AbilityFx.TORNADO->{Vec3d at=p.entity()>=0?anchor(p,delta):f.stopAt!=null?f.stopAt:p.from().add(p.to().multiply(age));ElementFx.tornado(at,p.radius(),rgb,p.style(),age,now,life,calm);}
                 case AbilityFx.JET->{
-                    // Re-read every frame: the stream follows wherever its caster is looking now.
+                    // Relido a cada frame: o jato segue para onde quer que o conjurador esteja olhando agora.
                     Entity caster=p.entity()>=0?world.getEntityById(p.entity()):null;
                     Vec3d look=caster==null?p.to().subtract(p.from()):caster.getRotationVec(delta),o=caster==null?p.from():caster.getCameraPosVec(delta).add(0,-.25,0).add(look.multiply(.7));
                     ElementFx.jet(o,look,p.radius(),rgb,p.style(),age,now,life);
@@ -158,11 +158,11 @@ public final class AbilityEffects {
                     case AbilityFx.SWEEP_LEFT->{u=flat;w=side.multiply(-1).add(0,.25,0).normalize();from=Math.toRadians(-80);to=Math.toRadians(80);trail=Math.toRadians(120);}
                     default->{u=flat;w=side.add(0,-.25,0).normalize();from=Math.toRadians(-80);to=Math.toRadians(80);trail=Math.toRadians(120);}
                 }
-                // The blade's head sweeps quickly with an ease-out; a tapering, fading trail follows it.
+                // A ponta da lâmina varre rápido, desacelerando no fim; um rastro que afina e esmaece vem atrás.
                 float h=1-(1-Math.min(1,k/.45F))*(1-Math.min(1,k/.45F));double head=from+(to-from)*h;double tail=from+(to-from)*Math.max(0,h-trail/Math.abs(to-from));
                 Vec3d c=p.style()==AbilityFx.SPIN?o.add(0,-.2,0):o.add(flat.multiply(.2));
                 g.arc(c,u,w,r*.35,r,tail,head,rgb,.55F*fade,1,28);g.arc(c,u,w,r*.86,r*1.02,tail,head,0xFFFFFF,.85F*fade,1,28);
-                // A bright textured edge rides the head of the swing.
+                // Uma borda texturizada brilhante acompanha a ponta do golpe.
                 if(p.style()!=AbilityFx.SPIN&&k<.6F){Vec3d lead=u.multiply(Math.cos(head)).add(w.multiply(Math.sin(head))),across=lead.crossProduct(u.crossProduct(w)).normalize();ElementFx.slashExtra(c,lead,across,r,rgb,fade*(1-k/.6F));}
             }
         }
@@ -219,12 +219,12 @@ public final class AbilityEffects {
             default->{double shrink=1-k*.7;for(int arm=0;arm<3;arm++){Vec3d prev=null;for(int i=0;i<=24;i++){double t=i/24.0;double ang=-now*.35+arm*Math.PI*2/3+t*4.2;Vec3d pt=c.add(Math.cos(ang)*r*shrink*(1-t*.85),.1+t*1.2,Math.sin(ang)*r*shrink*(1-t*.85));if(prev!=null)g.ribbon(prev,pt,.09F,rgb,.6F*a*(float)(1-t*.5));prev=pt;}}g.ring(c,r*shrink,.08,rgb,.5F*a,40);}
         }
     }
-    /** Geometry in camera-relative coordinates, two-sided so every shape reads from both faces. */
+    /** Geometria em coordenadas relativas à câmera, com duas faces para que toda forma apareça dos dois lados. */
     private static final class G {
         final VertexConsumer v;final Matrix4f m;final Vec3d cam;
         G(VertexConsumer v,Matrix4f m,Vec3d cam){this.v=v;this.m=m;this.cam=cam;}
         private Vec3d rel(Vec3d p){return p.subtract(cam);}
-        /** Camera-facing strip from a to b, bright on its axis and clear at its edges. */
+        /** Faixa voltada para a câmera de a até b, brilhante no eixo e transparente nas bordas. */
         void ribbon(Vec3d wa,Vec3d wb,double half,int rgb,float alpha){
             if(half<=.001||alpha<=.01F)return;Vec3d a=rel(wa),b=rel(wb);Vec3d dir=b.subtract(a),side=dir.crossProduct(a.add(b).multiply(.5));
             if(side.lengthSquared()<1e-10)return;side=side.normalize().multiply(half);int mid=argb(alpha,rgb),edge=argb(0,rgb);
@@ -236,7 +236,7 @@ public final class AbilityEffects {
             for(int i=0;i<2;i++){float r=size*(i==0?1:.4F);int rgb=i==0?glow:core,mid=argb(alpha*(i==0?.55F:1),rgb),edge=argb(0,rgb);
                 for(int k=0;k<8;k++){double a0=k*Math.PI/4,a1=(k+1)*Math.PI/4;Vec3d p0=at.add(s.multiply(Math.cos(a0)*r)).add(u.multiply(Math.sin(a0)*r)),p1=at.add(s.multiply(Math.cos(a1)*r)).add(u.multiply(Math.sin(a1)*r));quad(at,p0,p1,at,mid,edge,edge,mid);}}
         }
-        /** Flat ring on the ground plane (y of c): bright at its middle radius. */
+        /** Anel plano no plano do chão (y de c): brilhante no raio do meio. */
         void ring(Vec3d wc,double r,double width,int rgb,float alpha,int segments){
             if(r<=.02||alpha<=.01F)return;Vec3d c=rel(wc);double in=Math.max(0,r-width),out=r+width;int mid=argb(alpha,rgb),edge=argb(0,rgb);
             for(int i=0;i<segments;i++){double a0=i*Math.PI*2/segments,a1=(i+1)*Math.PI*2/segments;double c0=Math.cos(a0),s0=Math.sin(a0),c1=Math.cos(a1),s1=Math.sin(a1);
@@ -247,16 +247,16 @@ public final class AbilityEffects {
             if(r<=.02||centre<=.01F&&rim<=.01F)return;Vec3d c=rel(wc);int ci=argb(centre,rgb),ri=argb(rim,rgb);
             for(int i=0;i<segments;i++){double a0=i*Math.PI*2/segments,a1=(i+1)*Math.PI*2/segments;quad(c,c.add(Math.cos(a0)*r,0,Math.sin(a0)*r),c.add(Math.cos(a1)*r,0,Math.sin(a1)*r),c,ci,ri,ri,ci);}
         }
-        /** A thin strip lying on the ground between two points. */
+        /** Uma faixa fina deitada no chão entre dois pontos. */
         void groundLine(Vec3d wa,Vec3d wb,double half,int rgb,float alpha){
             Vec3d a=rel(wa),b=rel(wb);Vec3d d=b.subtract(a);Vec3d side=new Vec3d(-d.z,0,d.x);if(side.lengthSquared()<1e-10)return;side=side.normalize().multiply(half);int mid=argb(alpha,rgb),edge=argb(0,rgb);
             quad(a.add(side),b.add(side),b,a,edge,edge,mid,mid);quad(a,b,b.subtract(side),a.subtract(side),mid,mid,edge,edge);
         }
-        /** Circle in the plane of u and w, drawn as camera-facing segments. */
+        /** Círculo no plano de u e w, desenhado como segmentos voltados para a câmera. */
         void circle(Vec3d c,Vec3d u,Vec3d w,double r,double half,int rgb,float alpha,int segments){
             Vec3d prev=null;for(int i=0;i<=segments;i++){double a=i*Math.PI*2/segments;Vec3d pt=c.add(u.multiply(Math.cos(a)*r)).add(w.multiply(Math.sin(a)*r));if(prev!=null)ribbon(prev,pt,half,rgb,alpha);prev=pt;}
         }
-        /** Crescent band between radii r1 and r2 from angle a0 (tail, transparent) to a1 (head, bright). */
+        /** Faixa em crescente entre os raios r1 e r2, do ângulo a0 (cauda, transparente) até a1 (ponta, brilhante). */
         void arc(Vec3d wc,Vec3d u,Vec3d w,double r1,double r2,double a0,double a1,int rgb,float alpha,int taper,int segments){
             if(alpha<=.01F||Math.abs(a1-a0)<1e-3)return;Vec3d c=rel(wc);
             for(int i=0;i<segments;i++){double t0=i/(double)segments,t1=(i+1)/(double)segments;double b0=a0+(a1-a0)*t0,b1=a0+(a1-a0)*t1;
@@ -265,7 +265,7 @@ public final class AbilityEffects {
                 int c0=argb(alpha*(float)(t0*t0),rgb),c1=argb(alpha*(float)(t1*t1),rgb),e0=argb(alpha*(float)(t0*t0)*.15F,rgb),e1=argb(alpha*(float)(t1*t1)*.15F,rgb);
                 quad(c.add(d0.multiply(in0)),c.add(d0.multiply(r2)),c.add(d1.multiply(r2)),c.add(d1.multiply(in1)),e0,c0,c1,e1);}
         }
-        /** Jagged bolt between two points; the seed changes every couple of ticks so it crackles. */
+        /** Raio irregular entre dois pontos; a semente muda a cada par de ticks para que ele crepite. */
         void lightning(Vec3d a,Vec3d b,double width,int rgb,float alpha,long seed){
             if(alpha<=.01F)return;var r=new Random(seed);double len=a.distanceTo(b);int n=Math.max(3,(int)(len*1.6));Vec3d d=b.subtract(a);Vec3d any=Math.abs(d.normalize().y)>.9?new Vec3d(1,0,0):new Vec3d(0,1,0);
             Vec3d s1=d.crossProduct(any).normalize(),s2=d.crossProduct(s1).normalize();Vec3d prev=a;double jag=Math.min(.6,len*.08);

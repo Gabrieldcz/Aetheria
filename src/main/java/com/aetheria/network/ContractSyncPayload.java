@@ -4,7 +4,7 @@ import net.minecraft.network.codec.PacketCodec;
 import net.minecraft.network.packet.CustomPayload;
 import net.minecraft.util.Identifier;
 import java.util.*;
-/** village/capital: today's offer ids per board; capitalOpen: the player stands in Valcoroa; open: a board the client should show now ("" = just update). */
+/** village/capital: ids das ofertas de hoje por quadro; capitalOpen: o jogador está em Valcoroa; open: um quadro que o cliente deve mostrar agora ("" = só atualizar). */
 public record ContractSyncPayload(long day,String active,int progress,List<String> claimed,List<String> village,List<String> capital,boolean capitalOpen,int total,String open) implements CustomPayload {
     public static final Id<ContractSyncPayload> ID=new Id<>(Identifier.of("aetheria","contract_sync"));
     private static void ids(RegistryByteBuf b,List<String> ids){b.writeCollection(ids,(bb,id)->bb.writeString(id));}

@@ -18,7 +18,7 @@ import org.lwjgl.glfw.GLFW;
 import java.io.IOException;
 import java.nio.file.Files;
 
-/** Opt-in development integration test. Never enabled in an installed release jar. */
+/** Teste de integração de desenvolvimento, só quando ativado. Nunca é ativado num jar de release instalado. */
 @Environment(EnvType.CLIENT)
 public final class UiSmokeTest {
     private int tick;
@@ -99,7 +99,7 @@ public final class UiSmokeTest {
                 Aetheria.LOGGER.info("[Aetheria UI QA] PASS");
                 client.scheduleStop();
             }
-            default -> { /* Other ticks allow rendering and network acknowledgments to complete. */ }
+            default -> { /* Os outros ticks deixam a renderização e as confirmações de rede terminarem. */ }
         }
     }
     private int questTick, questWarmup;
@@ -203,7 +203,7 @@ public final class UiSmokeTest {
             if(!com.aetheria.client.ClientQuests.locations().containsKey("npc:iara"))return;
             storyQuests=com.aetheria.quests.Quests.dataDefinitions().stream().filter(q->q.id().startsWith("hist_")).sorted(java.util.Comparator.comparing(com.aetheria.quests.QuestDefinition::id)).toList();
             require(storyQuests.size()==8,"Exactly eight campaign chapters");storyGates();
-            // Only items and position are prepared through op commands. No quest grant/debug/complete, health edits or boss summons.
+            // Só itens e posição são preparados por comandos de op. Nada de conceder/depurar/concluir quest, mexer na vida ou invocar chefe.
             for(String part:java.util.List.of("head","chest","legs","feet")){
                 String item=switch(part){case "head"->"helmet";case "chest"->"chestplate";case "legs"->"leggings";default->"boots";};
                 questCommand(c,"item replace entity @s armor."+part+" with minecraft:netherite_"+item+"[minecraft:enchantments={levels:{\"minecraft:protection\":4}}]");

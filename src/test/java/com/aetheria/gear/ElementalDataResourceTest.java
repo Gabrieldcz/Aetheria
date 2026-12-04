@@ -12,13 +12,13 @@ import java.util.Set;
 import static org.junit.jupiter.api.Assertions.*;
 
 /**
- * The data files of the elemental equipment are whole and shaped like the mod's own files that are known to load.
+ * Os arquivos de dados do equipamento elemental estão inteiros e têm o formato dos arquivos do próprio mod que se sabe carregarem.
  *
- * <p>This is a check of structure, not a decode with the game's codec: the unit tests run without the game's class
- * transformer, so the registries cannot be started here. What it guards against is the slip that costs the most, a
- * malformed inscription (which stops a world from loading): every inscription must carry exactly the fields the
- * shipped ones carry, and only use effect and condition types listed below, each of them already used by a file of
- * the game or of the mod. The real proof remains a server start.</p>
+ * <p>Esta é uma checagem de estrutura, não uma decodificação com o codec do jogo: os testes unitários rodam sem o
+ * transformador de classes do jogo, então os registros não podem ser iniciados aqui. O que ela evita é o deslize que mais custa, uma
+ * inscrição malformada (que impede um mundo de carregar): toda inscrição precisa trazer exatamente os campos que as
+ * já distribuídas trazem, e só usar os tipos de efeito e condição listados abaixo, cada um deles já usado por um arquivo do
+ * jogo ou do mod. A prova de verdade continua sendo subir um servidor.</p>
  */
 class ElementalDataResourceTest {
     private static final List<String> ELEMENTAL=List.of("tectonic_edge","ember_brand","undertow","zephyr_stride");
@@ -56,7 +56,7 @@ class ElementalDataResourceTest {
                             assertEquals(Set.of("effect","requirements"),o.keySet(),where);
                             assertEquals("minecraft:add",o.getAsJsonObject("effect").get("type").getAsString(),where);linear(o.getAsJsonObject("effect").getAsJsonObject("value"),where);
                             var need=o.getAsJsonObject("requirements");
-                            // The condition of smite and its kin: a predicate on the one being struck.
+                            // A condição de smite e afins: um predicado sobre quem está sendo atingido.
                             assertEquals("minecraft:entity_properties",need.get("condition").getAsString(),where);assertEquals("this",need.get("entity").getAsString(),where);
                             var predicate=need.getAsJsonObject("predicate");assertEquals(1,predicate.size(),where);
                             if(predicate.has("flags")){var flags=predicate.getAsJsonObject("flags");assertEquals(1,flags.size(),where);
@@ -64,7 +64,7 @@ class ElementalDataResourceTest {
                             else assertEquals("#minecraft:water",predicate.getAsJsonObject("location").getAsJsonObject("fluid").get("fluids").getAsString(),where);
                         }
                         case "minecraft:post_attack" -> {
-                            // Field for field the mod's own rime_edge, with another effect and chance.
+                            // Campo por campo o rime_edge do próprio mod, com outro efeito e outra chance.
                             var model=json("/data/aetheria/enchantment/rime_edge.json").getAsJsonObject("effects").getAsJsonArray("minecraft:post_attack").get(0).getAsJsonObject();
                             assertEquals(model.keySet(),o.keySet(),where);assertEquals(model.getAsJsonObject("effect").keySet(),o.getAsJsonObject("effect").keySet(),where);
                             assertEquals("attacker",o.get("enchanted").getAsString(),where);assertEquals("victim",o.get("affected").getAsString(),where);
@@ -84,10 +84,10 @@ class ElementalDataResourceTest {
                 }
             }
         }
-        // Two attribute modifiers of one inscription never share an id (the second would silently replace the first).
+        // Dois modificadores de atributo da mesma inscrição nunca compartilham um id (o segundo substituiria o primeiro em silêncio).
         var stride=json("/data/aetheria/enchantment/zephyr_stride.json").getAsJsonObject("effects").getAsJsonArray("minecraft:attributes");
         assertEquals(2,stride.size());assertNotEquals(stride.get(0).getAsJsonObject().get("id"),stride.get(1).getAsJsonObject().get("id"));
-        // The four inscriptions are offered where the mod's other inscriptions are, and every name in those lists has a file.
+        // As quatro inscrições são oferecidas onde estão as outras inscrições do mod, e todo nome nessas listas tem um arquivo.
         for(String tag:List.of("/data/aetheria/tags/enchantment/regional_inscriptions.json","/data/minecraft/tags/enchantment/in_enchanting_table.json","/data/minecraft/tags/enchantment/tradeable.json",
             "/data/minecraft/tags/enchantment/non_treasure.json","/data/minecraft/tags/enchantment/on_random_loot.json")){
             var values=json(tag).getAsJsonArray("values");var text=values.toString();
@@ -112,7 +112,7 @@ class ElementalDataResourceTest {
             for(var entry:key.entrySet()){
                 String id=entry.getValue().getAsJsonObject().get("item").getAsString();
                 if(id.startsWith("aetheria:essence_"))essence=true;
-                // An ingredient of the mod must be one of the four essences (everything else is vanilla).
+                // Um ingrediente do mod precisa ser uma das quatro essências (todo o resto é vanilla).
                 if(id.startsWith("aetheria:"))assertTrue(ITEMS.subList(0,4).contains(id.substring(9)),item+" asks for "+id);
             }
             assertTrue(essence,item+" is not forged from an essence");
@@ -125,15 +125,15 @@ class ElementalDataResourceTest {
             try(var in=ElementalDataResourceTest.class.getResourceAsStream("/assets/aetheria/textures/item/"+item+".png")){assertNotNull(in,item+" has no texture");}
         }
         try(var in=ElementalDataResourceTest.class.getResourceAsStream("/assets/aetheria/textures/entity/mask/convergence.png")){assertNotNull(in,"the worn Mask of Convergence has no texture");}
-        // The rings and the mask are named by their accessory power, never "ring_*" or "mask_*" (those are what the shops sell).
+        // Os anéis e a máscara levam o nome do poder do acessório, nunca "ring_*" ou "mask_*" (esses são os que as lojas vendem).
         for(var power:ElementalGearRules.RING_ELEMENT.keySet())assertTrue(ITEMS.contains(power+"_ring"),power);
         assertTrue(ITEMS.contains(ElementalGearRules.MASK+"_mask"));
         for(String item:ITEMS)assertFalse(item.startsWith("ring_")||item.startsWith("mask_"),item);
-        // The three bladed weapons are swords to the game, so sharpness and the three weapon inscriptions fit them.
+        // As três armas com lâmina são espadas para o jogo, então afiação e as três inscrições de arma servem nelas.
         var swords=json("/data/minecraft/tags/item/swords.json").getAsJsonArray("values").toString();
         for(String weapon:List.of("tectonic_hammer","tide_trident","zephyr_blade"))assertTrue(swords.contains("\"aetheria:"+weapon+"\""),weapon);
     }
-    /** Both languages as the game will have them: the lang files plus, until it is merged into them, the pending list of this phase. */
+    /** Os dois idiomas como o jogo vai tê-los: os arquivos de lang mais, até ser mesclada neles, a lista pendente desta fase. */
     private static java.util.Map<String,String[]> translations()throws Exception{
         var out=new java.util.HashMap<String,String[]>();
         var pt=json("/assets/aetheria/lang/pt_br.json");var en=json("/assets/aetheria/lang/en_us.json");
@@ -168,7 +168,7 @@ class ElementalDataResourceTest {
             var pair=have.get(key);assertNotNull(pair,"no translation for "+key);
             assertFalse(pair[0].isBlank(),key+" has no pt-BR text");assertFalse(pair[1].isBlank(),key+" has no en-US text");
         }
-        // What a text promises is what the rules give: the numbers are written once in the rules and repeated in both languages.
+        // O que um texto promete é o que as regras dão: os números são escritos uma vez nas regras e repetidos nos dois idiomas.
         assertTrue(have.get("accessory.aetheria.ring.gale")[0].contains("+"+Math.round(ElementalGearRules.RING*100)+"%"));assertTrue(have.get("accessory.aetheria.ring.gale")[1].contains("+"+Math.round(ElementalGearRules.RING*100)+"%"));
         assertTrue(have.get("accessory.aetheria.mask.convergence")[0].contains("+"+Math.round(ElementalGearRules.MASK_ALL*100)+"%"));assertTrue(have.get("accessory.aetheria.mask.convergence")[0].contains("+"+Math.round(ElementalGearRules.MASK_PER_RING*100)+"%"));
         for(String storm:List.of("storm_fire","storm_water","storm_air","storm_earth"))for(int lang=0;lang<2;lang++)

@@ -3,9 +3,9 @@ package com.aetheria.city;
 import java.util.List;
 
 /**
- * What the city folk say on their own: greetings and salutes to the player, the little talks they have with each other
- * (each city has its own gossip), the merchants' cries, the guards' warnings and their calls at dusk, midnight and dawn.
- * Pure tables and a seeded pick, so every line is checked in CitizenScheduleTest.
+ * O que o povo da cidade diz por conta própria: cumprimentos e saudações ao jogador, as conversinhas que têm entre si
+ * (cada cidade tem suas fofocas), os pregões dos mercadores, os avisos dos guardas e seus chamados ao anoitecer, à meia-noite e ao amanhecer.
+ * Tabelas puras e uma escolha com seed, para cada fala ser conferida no CitizenScheduleTest.
  */
 public final class CitizenTalk {
     static <T> T pick(List<T> pool,long seed){return pool.get((int)Math.floorMod(CitizenSchedule.mix(seed),(long)pool.size()));}
@@ -18,7 +18,7 @@ public final class CitizenTalk {
         return pick(List.of(h+"!",h+", viajante.","Olá! Bem-vindo a "+n+".","Ah, você de novo! "+h+".",h+". Que os ventos lhe sejam leves.","Olha só, um aventureiro! "+h+"."),seed);
     }
 
-    /** A little talk between two people: the first says one line, the other answers. */
+    /** Uma conversinha entre duas pessoas: a primeira diz uma fala, a outra responde. */
     public static String[] smallTalk(String city,long seed){
         var pool=switch(city){
             case "vidral"->VIDRAL;case "forjaluto"->FORJALUTO;case "mare_vela"->MARE;case "limiar"->LIMIAR;case "valcoroa"->VALCOROA;default->COMMON;};
@@ -78,7 +78,7 @@ public final class CitizenTalk {
     public static String guardCall(long seed){return pick(List.of("Comigo, guardas! Cerquem a criatura!","Reforço aqui! Pelos flancos!","Inimigo dentro dos muros! A mim!"),seed);}
     public static String retreat(long seed){return pick(List.of("Estou ferido! Cubram minha posição!","Recuando! Segurem a linha!"),seed);}
 
-    /** The watch calls: 0 dusk, 1 midnight, 2 dawn. */
+    /** Os chamados da guarda: 0 anoitecer, 1 meia-noite, 2 amanhecer. */
     public static String watchCall(int phase,String city,boolean festa){
         String n=CityStreetLife.cityName(city);
         return switch(phase){
@@ -87,7 +87,7 @@ public final class CitizenTalk {
             default->"Amanhece em "+n+"! Portões abertos, bom dia a todos!";
         };
     }
-    /** What someone says they are doing, when asked where they are going. */
+    /** O que alguém diz que está fazendo quando perguntam aonde vai. */
     public static String doing(CitizenSchedule.Activity a,boolean guard,CitizenSchedule.Duty duty){
         if(guard)return switch(duty){
             case GATE->"Vou render o colega no portão. Ninguém passa sem que eu veja.";
@@ -112,9 +112,9 @@ public final class CitizenTalk {
     }
     private CitizenTalk(){}
 
-    // ---------------------------------------------------------------- contextual & festival reactions (translated keys)
+    // ---------------------------------------------------------------- reações de contexto e de festival (chaves traduzidas)
 
-    /** Snapshot of world milestones, city rank, class/lineage and festival state for dynamic citizen dialogue. */
+    /** Retrato dos marcos do mundo, posto na cidade, classe/linhagem e estado do festival para o diálogo dinâmico dos cidadãos. */
     public record PlayerContext(
             CityReputation.Rank rank,
             String vocationId,
@@ -145,8 +145,8 @@ public final class CitizenTalk {
     }
 
     /**
-     * Returns a translated greeting key tailored to festival night, city reputation rank, major campaign milestones,
-     * or player vocation/lineage — or {@code null} when a standard everyday greeting should be used.
+     * Devolve uma chave de cumprimento traduzida, adaptada à noite de festival, ao posto de reputação na cidade, aos grandes marcos da campanha
+     * ou à vocação/linhagem do jogador — ou {@code null} quando deve ser usado um cumprimento comum do dia a dia.
      */
     public static String contextualGreetKey(int kind, long seed, PlayerContext ctx) {
         if (ctx == null) return null;
@@ -154,7 +154,7 @@ public final class CitizenTalk {
         if (ctx.festival() && roll < 55) {
             return festivalCheerKey(seed >>> 3);
         }
-        // High reputation ranks always get recognized often.
+        // Postos altos de reputação são sempre reconhecidos com frequência.
         if (ctx.rank() == CityReputation.Rank.CHAMPION && roll < 48) {
             return kind == 0 ? "citizen.aetheria.rank.champion.guard"
                     : kind == 1 ? "citizen.aetheria.rank.champion.merchant"
@@ -168,7 +168,7 @@ public final class CitizenTalk {
         if (ctx.rank() == CityReputation.Rank.FRIEND && roll < 22) {
             return "citizen.aetheria.rank.friend";
         }
-        // Major world milestones.
+        // Grandes marcos do mundo.
         var milestones = new java.util.ArrayList<String>();
         if (ctx.herobrineDefeated()) milestones.add("citizen.aetheria.milestone.herobrine");
         if (ctx.cronosDefeated()) milestones.add("citizen.aetheria.milestone.cronos");
@@ -179,7 +179,7 @@ public final class CitizenTalk {
         if (!milestones.isEmpty() && roll >= 48 && roll < 72) {
             return pick(milestones, seed >>> 7);
         }
-        // Elemental vocation & lineage reactions.
+        // Reações à vocação elemental e à linhagem.
         if (roll >= 72 && roll < 92) {
             String classKey = vocationRemarkKey(ctx.vocationId());
             if (classKey != null && ((seed & 1L) == 0 || lineageRemarkKey(ctx.lineageId()) == null)) {
@@ -191,7 +191,7 @@ public final class CitizenTalk {
         return null;
     }
 
-    /** Optional remark key added to citizen dialogue gossip based on player rank, class/lineage, or world milestones. */
+    /** Chave opcional de comentário somada à fofoca do diálogo dos cidadãos conforme o posto do jogador, classe/linhagem ou marcos do mundo. */
     public static String dialogueRemarkKey(long seed, PlayerContext ctx) {
         if (ctx == null) return null;
         if (ctx.festival()) return "citizen.aetheria.dialogue.festival";

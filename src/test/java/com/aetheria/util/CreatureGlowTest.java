@@ -7,7 +7,7 @@ import java.io.File;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-/** Every creature listed as glowing really has its layer, and the layer is a detail cut from its own texture. */
+/** Toda criatura listada como brilhante tem mesmo sua camada, e a camada é um detalhe recortado da própria textura. */
 class CreatureGlowTest {
     private static final String DIR="src/main/resources/assets/aetheria/textures/entity/fantasy/";
 
@@ -24,7 +24,7 @@ class CreatureGlowTest {
                 if((b>>>24)>=200)painted++;
                 if((g>>>24)==0)continue;
                 lit++;
-                // The layer never invents light: a lit pixel is the texture's own colour, on a painted pixel.
+                // A camada nunca inventa luz: um pixel aceso tem a cor da própria textura, sobre um pixel pintado.
                 assertTrue((b>>>24)>=200,id+" glows where the texture is empty at "+x+","+y);
                 assertEquals(b&0xFFFFFF,g&0xFFFFFF,id+" glows in another colour at "+x+","+y);
             }
@@ -37,7 +37,7 @@ class CreatureGlowTest {
         for(int t=0;t<400;t++){int a=CreatureGlow.alpha(t,7,false);low=Math.min(low,a);high=Math.max(high,a);assertTrue(a>=190&&a<=255);}
         assertTrue(high-low>=40,"the breath is visible");
         for(int t=0;t<50;t++)assertEquals(235,CreatureGlow.alpha(t,7,true));
-        // Two creatures side by side do not pulse in step.
+        // Duas criaturas lado a lado não pulsam em sincronia.
         assertNotEquals(CreatureGlow.alpha(10,1,false),CreatureGlow.alpha(10,9,false));
     }
 }

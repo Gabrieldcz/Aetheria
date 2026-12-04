@@ -6,7 +6,7 @@ import net.minecraft.util.Identifier;
 import net.fabricmc.fabric.api.itemgroup.v1.ItemGroupEvents;
 import java.util.*;
 
-/** Quiet architectural materials. Original textures are shared by true slabs and stairs. */
+/** Materiais arquitetônicos discretos. As texturas originais são compartilhadas por lajes e escadas de verdade. */
 public final class ArtisanBlocks {
     private static final Map<String,Block> BLOCKS=new LinkedHashMap<>();
     public static void init(){

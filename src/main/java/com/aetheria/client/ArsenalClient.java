@@ -18,7 +18,7 @@ public final class ArsenalClient {
         var key=KeyBindingHelper.registerKeyBinding(new KeyBinding("key.aetheria.arsenal",InputUtil.Type.KEYSYM,org.lwjgl.glfw.GLFW.GLFW_KEY_N,"category.aetheria"));
         ClientTickEvents.END_CLIENT_TICK.register(c->{while(key.wasPressed())if(c.player!=null)c.setScreen(c.currentScreen instanceof ArsenalGuideScreen?null:new ArsenalGuideScreen());});
         for(var s:Arsenal.SPECS)if(s.kind().equals("bow"))bowPredicates(Arsenal.ITEMS.get(s.id()));
-        // Vanilla registers pull/pulling for Items.BOW only; without them the gem bows never switch to their drawn models.
+        // O vanilla registra pull/pulling só para Items.BOW; sem eles, os arcos de gema nunca trocam para os modelos puxados.
         for(var item:com.aetheria.gear.GemGear.GEAR.values())if(item instanceof net.minecraft.item.BowItem)bowPredicates(item);
         ItemTooltipCallback.EVENT.register((stack,context,type,lines)->{
             for(var enchantment:net.minecraft.enchantment.EnchantmentHelper.getEnchantments(stack).getEnchantments()){

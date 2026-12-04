@@ -4,8 +4,8 @@ import net.fabricmc.fabric.api.gamerule.v1.GameRuleFactory;
 import net.fabricmc.fabric.api.gamerule.v1.GameRuleRegistry;
 import net.minecraft.world.GameRules;
 
-/** Saved per world and authoritative on the server. Offensive abilities reach other players when the server has PvP on
- *  (a new rule name, so worlds saved with the old opt-in "aetheriaAbilityFriendlyFire"=false get the new default). */
+/** Salvo por mundo e com autoridade no servidor. Habilidades ofensivas atingem outros jogadores quando o servidor tem PvP ativo
+ *  (um nome de regra novo, para que mundos salvos com o antigo opt-in "aetheriaAbilityFriendlyFire"=false recebam o novo padrão). */
 public final class ArsenalGameRules {
     public static final GameRules.Key<GameRules.BooleanRule> FRIENDLY_FIRE=GameRuleRegistry.register("aetheriaAbilityPvp",GameRules.Category.PLAYER,GameRuleFactory.createBooleanRule(true));
     public static void init() { com.aetheria.util.AbilityTargets.init(); }

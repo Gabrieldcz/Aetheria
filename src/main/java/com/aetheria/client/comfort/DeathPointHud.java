@@ -13,9 +13,9 @@ import net.minecraft.text.Text;
 import net.minecraft.util.math.RotationAxis;
 
 /**
- * The death-point hint: a small dark pill with a gold rim at the top centre, a turning arrow toward the spot and the
- * distance ("Ponto de morte · 42 m"); in another dimension it names the dimension instead. Shown while the server keeps
- * the point (five minutes, or until within 4 blocks), hidden with the HUD.
+ * A dica do ponto de morte: uma pequena pílula escura com borda dourada no alto e ao centro, uma seta que gira em direção ao local e a
+ * distância ("Ponto de morte · 42 m"); em outra dimensão, mostra o nome da dimensão no lugar. Aparece enquanto o servidor guarda
+ * o ponto (cinco minutos, ou até chegar a 4 blocos), e some junto com o HUD.
  */
 @Environment(EnvType.CLIENT)
 public final class DeathPointHud {
@@ -26,7 +26,7 @@ public final class DeathPointHud {
         point=p;endsAt=System.currentTimeMillis()+p.ticks()*50L;
     }
     public static void reset(){point=null;}
-    /** True while the hint is on (QA). */
+    /** Verdadeiro enquanto a dica está ligada (QA). */
     public static boolean active(){return point!=null&&System.currentTimeMillis()<endsAt;}
     public static DeathPoint.HintPayload point(){return point;}
 
@@ -51,7 +51,7 @@ public final class DeathPointHud {
         d.drawText(font,label,tx,y+3,UiKit.TEXT,true);
     }
 
-    /** A 7-pixel arrow centred on (cx, cy), pointing up when {@code degrees} is 0, turning clockwise. */
+    /** Uma seta de 7 pixels centrada em (cx, cy), apontando para cima quando {@code degrees} é 0, girando no sentido horário. */
     private static void arrow(DrawContext d,float cx,float cy,float degrees){
         var m=d.getMatrices();m.push();m.translate(cx,cy,0);m.multiply(RotationAxis.POSITIVE_Z.rotationDegrees(degrees));
         int gold=UiKit.TEXT_GOLD;

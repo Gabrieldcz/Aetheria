@@ -24,12 +24,12 @@ import java.util.*;
 import static net.minecraft.server.command.CommandManager.*;
 
 /**
- * The Cidadela de Asfódelo: Hades's throne hall, carved into the Nether at a fixed place relative to the story spawn
- * (spawn/8 + (160, -120)), built a few columns a tick once its chunks are in (never generated on the server thread).
- * A round hall of blackstone under a carved dome, a moat with four bridges, eight basalt columns for cover, the
- * throne to the north, a soul-soil walk where Caronte rows, and four tunnels out to the caverns. The moat is magma, not
- * lava: a knockback there hurts but never takes a player's things. Perséfone waits by the
- * throne; Cérbero, Caronte and Hades wake when their chapter reaches them.
+ * A Cidadela de Asfódelo: o salão do trono de Hades, escavado no Nether num ponto fixo em relação ao spawn da história
+ * (spawn/8 + (160, -120)), erguida algumas colunas por tick assim que seus chunks carregam (nunca gerada na thread do servidor).
+ * Um salão redondo de blackstone sob uma cúpula esculpida, um fosso com quatro pontes, oito colunas de basalto para cobertura, o
+ * trono ao norte, um caminho de solo de almas onde Caronte rema e quatro túneis que saem para as cavernas. O fosso é de magma, não
+ * de lava: um knockback ali machuca, mas nunca leva as coisas do jogador. Perséfone espera junto ao
+ * trono; Cérbero, Caronte e Hades despertam quando o capítulo deles chega.
  */
 public final class AsphodelCitadel {
     public static final int OFFSET_X=160,OFFSET_Z=-120,Y=64,FLOOR=24,MOAT=26,HALL=30,TUNNEL=52;
@@ -76,7 +76,7 @@ public final class AsphodelCitadel {
         var st=State.get(s);
         try{
             if(!st.built){
-                // Only once someone has gone down: nobody waits for a hall they cannot see.
+                // Só depois que alguém desceu: ninguém espera por um salão que não pode ver.
                 if(column<0){if(s.getTicks()%100!=0||w.getPlayers().isEmpty())return;column=0;}
                 build(s,w,st);return;
             }
@@ -84,7 +84,7 @@ public final class AsphodelCitadel {
         }catch(Exception e){failed=true;Aetheria.LOGGER.error("[Asphodel] failed",e);}
     }
 
-    // ---------------------------------------------------------------- building
+    // ---------------------------------------------------------------- construção
     private static void set(ServerWorld w,int cx,int cz,int x,int y,int z,BlockState b){w.setBlockState(new BlockPos(cx+x,Y+y,cz+z),b,Block.NOTIFY_LISTENERS|Block.SKIP_DROPS);}
     private static void build(MinecraftServer s,ServerWorld w,State st){
         if(st.x==null){
@@ -96,7 +96,7 @@ public final class AsphodelCitadel {
         int cx=st.x,cz=st.z;
         if(!com.aetheria.util.ChunkPrefetch.area(w,cx,cz,TUNNEL+2))return;
         int size=2*TUNNEL+1;
-        // A budget of worked columns per tick (about 600 block writes): the hall rises over ~25 s without a stall.
+        // Uma cota de colunas trabalhadas por tick (cerca de 600 escritas de bloco): o salão sobe em ~25 s sem travar.
         for(int work=0;work<20&&column<size*size;column++){
             int x=column%size-TUNNEL,z=column/size-TUNNEL;double r=Math.hypot(x,z);
             if(r<=HALL){hallColumn(w,cx,cz,x,z,r);work++;}
@@ -112,7 +112,7 @@ public final class AsphodelCitadel {
     private static void hallColumn(ServerWorld w,int cx,int cz,int x,int z,double r){
         int dome=(int)Math.round(5+15*Math.sqrt(Math.max(0,1-(r/(HALL+1))*(r/(HALL+1)))));
         for(int y=1;y<=dome;y++)set(w,cx,cz,x,y,z,Blocks.AIR.getDefaultState());
-        // A crust over the dome so lava falls and ghast fire stay outside.
+        // Uma crosta sobre a cúpula para que quedas de lava e o fogo dos ghasts fiquem do lado de fora.
         for(int y=dome+1;y<=dome+2;y++){var p=new BlockPos(cx+x,Y+y,cz+z);var b=w.getBlockState(p);if(b.isAir()||!b.getFluidState().isEmpty())set(w,cx,cz,x,y,z,Blocks.BLACKSTONE.getDefaultState());}
         for(int y=-6;y<0;y++)set(w,cx,cz,x,y,z,y==-1?Blocks.POLISHED_BLACKSTONE.getDefaultState():Blocks.BLACKSTONE.getDefaultState());
         BlockState floor;
@@ -129,7 +129,7 @@ public final class AsphodelCitadel {
         if(r>MOAT+.5&&r<=MOAT+1.5&&!(Math.abs(x)<=1||Math.abs(z)<=1))set(w,cx,cz,x,1,z,Blocks.POLISHED_BLACKSTONE_BRICK_WALL.getDefaultState());
         if(r>HALL-1){for(int y=1;y<=4;y++)set(w,cx,cz,x,y,z,(Math.abs(x)<=1||Math.abs(z)<=1)&&y<=3?Blocks.AIR.getDefaultState():Blocks.POLISHED_BLACKSTONE_BRICKS.getDefaultState());}
     }
-    /** Just outside the hall: lava and holes become blackstone, so nothing pours in over the wall. */
+    /** Logo fora do salão: lava e buracos viram blackstone, para que nada escorra por cima da muralha. */
     private static void shellColumn(ServerWorld w,int cx,int cz,int x,int z){
         for(int y=-3;y<=22;y++){var p=new BlockPos(cx+x,Y+y,cz+z);var b=w.getBlockState(p);if(!b.getFluidState().isEmpty()||y<=6&&b.isAir())set(w,cx,cz,x,y,z,Blocks.BLACKSTONE.getDefaultState());}
     }
@@ -142,11 +142,11 @@ public final class AsphodelCitadel {
         if((Math.abs(x)+Math.abs(z))%6==0&&side)set(w,cx,cz,x,3,z,Blocks.SOUL_LANTERN.getDefaultState().with(LanternBlock.HANGING,false));
     }
     private static void ornaments(ServerWorld w,int cx,int cz){
-        // Eight basalt columns for cover, crowned with soul fire.
+        // Oito colunas de basalto para cobertura, coroadas com fogo das almas.
         for(int i=0;i<8;i++){double a=i*Math.PI/4+Math.PI/8;int x=(int)Math.round(Math.cos(a)*18),z=(int)Math.round(Math.sin(a)*18);
             for(int dx=0;dx<=1;dx++)for(int dz=0;dz<=1;dz++){for(int y=1;y<=11;y++)set(w,cx,cz,x+dx,y,z+dz,(y==1||y==11?Blocks.POLISHED_BLACKSTONE:Blocks.POLISHED_BASALT).getDefaultState());}
             set(w,cx,cz,x,12,z,Blocks.SOUL_CAMPFIRE.getDefaultState());}
-        // The throne to the north: a stepped dais, the seat, crying obsidian behind, soul fire at its sides.
+        // O trono ao norte: um estrado em degraus, o assento, obsidiana chorosa atrás e fogo das almas dos lados.
         for(int x=-5;x<=5;x++)for(int z=-23;z<=-17;z++){int h=z<=-21?3:z<=-19?2:1;for(int y=1;y<=h;y++)set(w,cx,cz,x,y,z,(Math.abs(x)==5||z==-17?Blocks.GILDED_BLACKSTONE:Blocks.POLISHED_BLACKSTONE_BRICKS).getDefaultState());}
         for(int x=-5;x<=5;x++)set(w,cx,cz,x,1,-16,Blocks.POLISHED_BLACKSTONE_STAIRS.getDefaultState().with(StairsBlock.FACING,Direction.NORTH));
         set(w,cx,cz,0,4,-21,Blocks.POLISHED_BLACKSTONE_STAIRS.getDefaultState().with(StairsBlock.FACING,Direction.NORTH));
@@ -154,12 +154,12 @@ public final class AsphodelCitadel {
         for(int y=4;y<=9;y++)for(int x=-2;x<=2;x++)if(y<9||Math.abs(x)<=1)set(w,cx,cz,x,y,-22,(Math.abs(x)==2||y==9?Blocks.GILDED_BLACKSTONE:Blocks.CRYING_OBSIDIAN).getDefaultState());
         set(w,cx,cz,0,10,-22,Blocks.SOUL_CAMPFIRE.getDefaultState());
         for(int x:new int[]{-4,4}){set(w,cx,cz,x,4,-20,Blocks.SOUL_CAMPFIRE.getDefaultState());set(w,cx,cz,x,4,-22,Blocks.POLISHED_BLACKSTONE_WALL.getDefaultState());set(w,cx,cz,x,5,-22,Blocks.SOUL_LANTERN.getDefaultState());}
-        // Perséfone's corner: a little garden that should not grow here.
+        // O canto de Perséfone: um jardinzinho que não deveria crescer aqui.
         for(int x=-12;x<=-8;x++)for(int z=-17;z<=-13;z++){set(w,cx,cz,x,0,z,Blocks.MOSS_BLOCK.getDefaultState());if((x+z&1)==0&&!(x==-10&&z==-15))set(w,cx,cz,x,1,z,(x==-12||z==-17?Blocks.FLOWERING_AZALEA:Blocks.CRIMSON_ROOTS).getDefaultState());}
         set(w,cx,cz,-10,0,-15,Blocks.SHROOMLIGHT.getDefaultState());
-        // Two chests beside the dais for those who win the throne.
+        // Dois baús ao lado do estrado para quem conquistar o trono.
         chest(w,cx,cz,-7,1,-21,Direction.SOUTH);chest(w,cx,cz,7,1,-21,Direction.SOUTH);
-        // Hanging soul lanterns around the dome and banners at the gates.
+        // Lanternas de almas penduradas ao redor da cúpula e estandartes nos portões.
         for(int i=0;i<16;i++){double a=i*Math.PI/8;int x=(int)Math.round(Math.cos(a)*27.5),z=(int)Math.round(Math.sin(a)*27.5);set(w,cx,cz,x,1,z,Blocks.POLISHED_BLACKSTONE_WALL.getDefaultState());set(w,cx,cz,x,2,z,Blocks.SOUL_LANTERN.getDefaultState());}
         for(int[] g:new int[][]{{2,29},{-2,29},{2,-29},{-2,-29},{29,2},{29,-2},{-29,2},{-29,-2}})set(w,cx,cz,g[0],3,g[1],Blocks.BLACK_BANNER.getDefaultState());
         placeSteles(w,cx,cz);
@@ -173,15 +173,15 @@ public final class AsphodelCitadel {
         if(w.getBlockEntity(p) instanceof ChestBlockEntity c)c.setLootTable(RegistryKey.of(RegistryKeys.LOOT_TABLE,Identifier.of("aetheria","chests/asphodel")),w.getRandom().nextLong());
     }
 
-    // ---------------------------------------------------------------- the story at the citadel
+    // ---------------------------------------------------------------- a história na cidadela
     private static void story(MinecraftServer s,ServerWorld w,State st){
         var at=new BlockPos(st.x,Y,st.z);
         if(!w.isChunkLoaded(at))return;
         placeSteles(w,st.x,st.z);
-        // The hall keeps the Nether's own wanderers out (ghasts, blazes, magma cubes, hoglins), never a boss's minions.
+        // O salão mantém fora os errantes do próprio Nether (ghasts, blazes, cubos de magma, hoglins), nunca os lacaios de um boss.
         var hall=new net.minecraft.util.math.Box(st.x-HALL,Y-1,st.z-HALL,st.x+HALL+1,Y+22,st.z+HALL+1);
         for(var m:w.getEntitiesByClass(net.minecraft.entity.mob.MobEntity.class,hall,m->(m instanceof net.minecraft.entity.mob.GhastEntity||m instanceof net.minecraft.entity.mob.BlazeEntity||m instanceof net.minecraft.entity.mob.MagmaCubeEntity||m instanceof net.minecraft.entity.mob.HoglinEntity)&&!m.getCommandTags().contains("aetheria_minion")&&!m.hasCustomName()&&!m.isPersistent()))m.discard();
-        // Perséfone waits by her garden.
+        // Perséfone espera junto ao seu jardim.
         if(st.persefone==null||!(w.getEntity(st.persefone) instanceof com.aetheria.entity.StoryNpcEntity n&&n.isAlive())){
             if(absent.merge("persefone",1,Integer::sum)>=3){
                 var type=StoryNpcs.TYPES.get("persefone");var npc=type==null?null:type.create(w);
@@ -192,7 +192,7 @@ public final class AsphodelCitadel {
         wake(s,w,st,"charon","sub_03_caronte",UnderworldContent.CHARON,20,0,90);
         wake(s,w,st,"hades","sub_04_hades",UnderworldContent.HADES,0,-14,0);
     }
-    /** Wakes a boss when someone near the hall is at its chapter's DEFEAT_BOSS step (and it is not already up). */
+    /** Desperta um boss quando alguém perto do salão está na etapa DEFEAT_BOSS do capítulo dele (e ele ainda não está de pé). */
     private static void wake(MinecraftServer s,ServerWorld w,State st,String id,String quest,net.minecraft.entity.EntityType<? extends UnderworldBoss> type,int x,int z,float yaw){
         var center=Vec3d.ofBottomCenter(new BlockPos(st.x,Y+1,st.z));
         boolean needed=false;
@@ -218,7 +218,7 @@ public final class AsphodelCitadel {
         Aetheria.LOGGER.info("[Asphodel] wake {} {}",id,boss.getUuid());
         return true;
     }
-    /** QA and revanche: wakes a boss at its place in the hall regardless of the story. */
+    /** QA e revanche: desperta um boss no seu lugar do salão, independente da história. */
     static boolean summon(MinecraftServer s,String id){return summon(s,id,0);}
     static boolean summon(MinecraftServer s,String id,int level){
         var st=State.get(s);if(!st.built)return false;var w=nether(s);
@@ -228,8 +228,8 @@ public final class AsphodelCitadel {
         return ok;
     }
     /**
-     * Revanche: after a chapter is done, an offering on the crying obsidian at the centre of the hall wakes its boss again
-     * (a bone for Cérbero, an obol for Caronte, a pomegranate for Hades), one at a time.
+     * Revanche: depois que um capítulo termina, uma oferenda na obsidiana chorosa no centro do salão desperta o boss de novo
+     * (um osso para Cérbero, um óbolo para Caronte, uma romã para Hades), um de cada vez.
      */
     private static net.minecraft.util.ActionResult offering(PlayerEntity p,World world,net.minecraft.util.Hand hand,net.minecraft.util.hit.BlockHitResult hit){
         if(world.isClient||world.getRegistryKey()!=World.NETHER||hand!=net.minecraft.util.Hand.MAIN_HAND)return net.minecraft.util.ActionResult.PASS;
@@ -271,7 +271,7 @@ public final class AsphodelCitadel {
             p.networkHandler.sendPacket(new net.minecraft.network.packet.s2c.play.SubtitleS2CPacket(Text.translatable("boss.aetheria.hades.victory_subtitle")));
         }
     }
-    /** Arena tag for quest credit: bosses killed inside the hall. */
+    /** Tag de arena para o crédito das quests: bosses mortos dentro do salão. */
     public static boolean inHall(LivingEntity e){
         var s=e.getServer();if(s==null||e.getWorld().getRegistryKey()!=World.NETHER)return false;var at=center(s);
         return at!=null&&e.getCommandTags().contains("aetheria_asphodel")&&Math.hypot(e.getX()-at.getX(),e.getZ()-at.getZ())<=HALL+4;

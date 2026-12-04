@@ -54,7 +54,7 @@ class ContractBoardTest {
     @Test void everyTemplateReferencesRealIdsAndCounts(){
         var creatures=new HashMap<String,String>();for(var e:json("/aetheria_creatures.json").getAsJsonArray())creatures.put(e.getAsJsonObject().get("id").getAsString(),e.getAsJsonObject().get("role").getAsString());
         var modLang=json("/assets/aetheria/lang/pt_br.json").getAsJsonObject();var enLang=json("/assets/aetheria/lang/en_us.json");
-        var vanilla=json("/assets/minecraft/lang/en_us.json"); // shipped in the Minecraft jar; checked when present on the test classpath
+        var vanilla=json("/assets/minecraft/lang/en_us.json"); // vem no jar do Minecraft; conferido quando está presente no classpath de teste
         for(var o:ContractBoard.ALL){
             assertTrue(o.count()>0&&o.xp()>0&&o.rewardCount()>0&&o.rewardCount()<=64,o.id());
             assertFalse(o.title().isBlank()||o.description().isBlank(),o.id());

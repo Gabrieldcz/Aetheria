@@ -13,9 +13,9 @@ import net.minecraft.world.gen.feature.util.FeatureContext;
 import java.util.*;
 
 /**
- * One seabed vignette per placement, chosen by depth and water temperature: kelp forests, coral gardens, seagrass
- * meadows, clam beds, glowing deep gardens, rock arches, sunken pillars, bubble vents, sand ripples, whale bones,
- * treasure piles and lichen-covered boulders. Everything stays within ±12 blocks of the origin (inside the 3x3 chunk window).
+ * Uma vinheta do fundo do mar por posicionamento, escolhida pela profundidade e pela temperatura da água: florestas de kelp, jardins de coral, campos
+ * de ervas marinhas, leitos de conchas, jardins profundos brilhantes, arcos de rocha, pilares submersos, fontes de bolhas, ondulações de areia, ossos de baleia,
+ * pilhas de tesouro e pedregulhos cobertos de líquen. Tudo fica a até ±12 blocos da origem (dentro da janela de 3x3 chunks).
  */
 public final class SeafloorDetailFeature extends Feature<DefaultFeatureConfig> {
     public static final SeafloorDetailFeature INSTANCE=new SeafloorDetailFeature();
@@ -46,7 +46,7 @@ public final class SeafloorDetailFeature extends Feature<DefaultFeatureConfig> {
         for(var e:options.entrySet()){roll-=e.getValue();if(roll<0)return place(w,o,e.getKey(),r,warm,cold);}
         return false;
     }
-    /** Also used by the QA commands to build a gallery of every vignette. */
+    /** Também usado pelos comandos de QA para montar uma galeria de todas as vinhetas. */
     public static boolean place(StructureWorldAccess w,BlockPos o,Variant v,Random r,boolean warm,boolean cold){
         int depth=w.getSeaLevel()-o.getY();
         return switch(v){
@@ -56,7 +56,7 @@ public final class SeafloorDetailFeature extends Feature<DefaultFeatureConfig> {
         };
     }
     private static boolean water(StructureWorldAccess w,BlockPos p){var s=w.getBlockState(p);return s.isOf(Blocks.WATER)&&s.getFluidState().isStill();}
-    /** First water block above the seabed near (x,z), or null when that column is not underwater or strays too far vertically. */
+    /** Primeiro bloco de água acima do fundo do mar perto de (x,z), ou null quando aquela coluna não está debaixo d'água ou se afasta demais na vertical. */
     private static BlockPos floor(StructureWorldAccess w,BlockPos o,int dx,int dz,int slack){
         int x=o.getX()+dx,z=o.getZ()+dz;int y=w.getTopY(Heightmap.Type.OCEAN_FLOOR_WG,x,z);var p=new BlockPos(x,y,z);
         return Math.abs(y-o.getY())<=slack&&water(w,p)&&w.getBlockState(p.down()).isSolidBlock(w,p.down())?p:null;
@@ -74,7 +74,7 @@ public final class SeafloorDetailFeature extends Feature<DefaultFeatureConfig> {
     private static boolean kelpForest(StructureWorldAccess w,BlockPos o,Random r,int depth){
         int n=12+r.nextInt(16);
         for(int i=0;i<n;i++){var p=floor(w,o,r.nextInt(15)-7,r.nextInt(15)-7,4);if(p==null)continue;
-            // Mixed heights read as a forest: a few giants reach for the light over a low understorey.
+            // Alturas variadas parecem uma floresta: alguns gigantes buscam a luz sobre um sub-bosque baixo.
             int tall=r.nextInt(5)==0?depth:3+r.nextInt(Math.max(2,depth*2/3));kelp(w,p,tall);
             if(r.nextInt(4)==0){var q=floor(w,o,r.nextInt(13)-6,r.nextInt(13)-6,3);if(q!=null)set(w,q,r.nextBoolean()?Blocks.SEAGRASS.getDefaultState():Blocks.MOSSY_COBBLESTONE.getDefaultState());}
         }
@@ -137,7 +137,7 @@ public final class SeafloorDetailFeature extends Feature<DefaultFeatureConfig> {
                 w.setBlockState(p,k<3?a:k<5?b:c,2);
             }
         }
-        // Legs reach down to the seabed even on a slope.
+        // As pernas descem até o fundo do mar mesmo numa encosta.
         for(int side=-1;side<=1;side+=2)for(int th=-1;th<=1;th++){var p=o.add(alongX?(int)span*side:th,0,alongX?th:(int)span*side);for(int k=0;k<4&&water(w,p.down(k+1));k++)w.setBlockState(p.down(k+1),a,2);}
         for(int i=0;i<10;i++){int u=r.nextInt(2*(int)span+1)-(int)span,th=r.nextInt(3)-1;var top=w.getTopPosition(Heightmap.Type.OCEAN_FLOOR,o.add(alongX?u:th,0,alongX?th:u));
             if(water(w,top)&&top.getY()>o.getY())set(w,top,warm?CORAL_PLANTS[r.nextInt(CORAL_PLANTS.length)].getDefaultState():r.nextBoolean()?Blocks.SEAGRASS.getDefaultState():pickles(r));}
@@ -152,7 +152,7 @@ public final class SeafloorDetailFeature extends Feature<DefaultFeatureConfig> {
             for(int y=0;y<h;y++)if(water(w,p.up(y)))w.setBlockState(p.up(y),y==h-1&&r.nextBoolean()?Blocks.CHISELED_STONE_BRICKS.getDefaultState():stone[r.nextInt(stone.length)],2);
             if(r.nextBoolean())setIfWater(w,p.up(h),Blocks.SEAGRASS.getDefaultState());
         }
-        // A fallen drum of a column, lying where it toppled.
+        // Um tambor caído de coluna, deitado onde tombou.
         var dir=Direction.Type.HORIZONTAL.random(r);var base=floor(w,o,r.nextInt(5)-2,r.nextInt(5)-2,2);
         if(base!=null)for(int k=0;k<3+r.nextInt(3);k++){var q=base.offset(dir,k);if(water(w,q))w.setBlockState(q,Blocks.QUARTZ_PILLAR.getDefaultState().with(Properties.AXIS,dir.getAxis()),2);}
         var dig=floor(w,o,r.nextInt(5)-2,r.nextInt(5)-2,2);
@@ -167,7 +167,7 @@ public final class SeafloorDetailFeature extends Feature<DefaultFeatureConfig> {
             int h=1+r.nextInt(2);
             for(var d:Direction.Type.HORIZONTAL)for(int y=-1;y<h;y++){var q=p.offset(d).up(y);if(y<0||water(w,q))w.setBlockState(q,(r.nextInt(3)==0?Blocks.BLACKSTONE:Blocks.BASALT).getDefaultState(),2);}
             for(var d:Direction.Type.HORIZONTAL)if(r.nextBoolean()){var q=p.offset(d).offset(d.rotateYClockwise());if(water(w,q))w.setBlockState(q,Blocks.GLOW_LICHEN.getDefaultState().with(MultifaceGrowthBlock.getProperty(Direction.DOWN),true).with(Properties.WATERLOGGED,true),2);}
-            // An upward column all the way to the surface: bubbles, and a lift for divers.
+            // Uma coluna ascendente até a superfície: bolhas, e um elevador para mergulhadores.
             var m=p.mutableCopy();while(m.getY()<w.getSeaLevel()&&water(w,m)){w.setBlockState(m,Blocks.BUBBLE_COLUMN.getDefaultState().with(BubbleColumnBlock.DRAG,false),2);m.move(Direction.UP);}
         }
         return true;
@@ -189,13 +189,13 @@ public final class SeafloorDetailFeature extends Feature<DefaultFeatureConfig> {
         var start=o.offset(dir,-len/2).down(sink);
         for(int i=0;i<len;i++){
             var s=start.offset(dir,i);w.setBlockState(s,spine,2);
-            // Ribs arch over the spine every other vertebra; some have broken off.
+            // As costelas se arqueiam sobre a espinha a cada duas vértebras; algumas se quebraram.
             if(i>=2&&i<len-4&&i%2==0)for(int sgn=-1;sgn<=1;sgn+=2){
                 if(r.nextInt(4)==0)continue;int R=i<len/2?3:2;
                 for(int k=0;k<=8;k++){double t=k/8.0*Math.PI*.85;var q=s.offset(side,(int)Math.round(sgn*Math.sin(t)*R)).up((int)Math.round((1-Math.cos(t))*R*.9));if(water(w,q)||q.getY()<=s.getY())w.setBlockState(q,Blocks.BONE_BLOCK.getDefaultState().with(Properties.AXIS,Direction.Axis.Y),2);}
             }
         }
-        // The skull: a broad block of bone at the head end with two jaw lines.
+        // O crânio: um bloco largo de osso na ponta da cabeça, com duas linhas de mandíbula.
         var head=start.offset(dir,len);
         for(int a=0;a<3;a++)for(int b=-1;b<=1;b++)for(int c=0;c<2;c++){var q=head.offset(dir,a).offset(side,b).up(c);if(water(w,q)||c==0)w.setBlockState(q,Blocks.BONE_BLOCK.getDefaultState(),2);}
         for(int b=-1;b<=1;b+=2)for(int a=3;a<6;a++){var q=head.offset(dir,a).offset(side,b);if(water(w,q))w.setBlockState(q,spine,2);}

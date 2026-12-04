@@ -11,7 +11,7 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
-/** Pistons cannot carry a conjured block away from the place where it will be undone. */
+/** Pistões não conseguem levar um bloco conjurado para longe do lugar onde ele será desfeito. */
 @Mixin(PistonBlock.class)
 public abstract class ConjuredBlockPistonMixin {
     @Inject(method="isMovable",at=@At("HEAD"),cancellable=true)

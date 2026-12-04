@@ -6,14 +6,14 @@ import net.minecraft.server.network.ServerPlayerEntity;
 import java.util.*;
 
 /**
- * Conversations with the nine story characters: a greeting that changes from day to day, their quests (offer,
- * reminder, hand-in, memory), small talk about themselves, their city and rumours that point at the world's secrets,
- * what they make of the player's class and lineage, and the questions they ask at marked moments of the campaign,
- * whose answers are kept for good. The tree itself is built by {@link StoryLines} from plain facts; this class only
- * gathers those facts from the server. Text lives in data/aetheria/dialogue/story_npcs.json.
+ * Conversas com os nove personagens da história: uma saudação que muda de um dia para outro, suas missões (oferta,
+ * lembrete, entrega, lembrança), conversa fiada sobre eles mesmos, sua cidade e boatos que apontam para os segredos do mundo,
+ * o que acham da classe e da linhagem do jogador, e as perguntas que fazem em momentos marcados da campanha,
+ * cujas respostas ficam guardadas para sempre. A árvore em si é montada por {@link StoryLines} a partir de fatos simples; esta classe só
+ * reúne esses fatos no servidor. O texto fica em data/aetheria/dialogue/story_npcs.json.
  */
 public final class StoryTalk {
-    /** The quests this character offers or receives, in the order the old pager used (quest node "q<i>"). */
+    /** As missões que este personagem oferece ou recebe, na ordem que o paginador antigo usava (nó de missão "q<i>"). */
     public static List<QuestDefinition> quests(ServerPlayerEntity p,String identity){
         var data=QuestDataAttachment.get(p);
         return Quests.dataDefinitions().stream()
@@ -23,7 +23,7 @@ public final class StoryTalk {
 
     public static DialogueService.Tree tree(ServerPlayerEntity p,StoryNpcEntity npc){return tree(p,npc,0);}
 
-    /** {@code focus} picks which quest the conversation reports as its main one (the quest page being shown). */
+    /** {@code focus} escolhe qual missão a conversa informa como a principal (a página de missão que está sendo mostrada). */
     public static DialogueService.Tree tree(ServerPlayerEntity p,StoryNpcEntity npc,int focus){
         var profile=com.aetheria.character.CharacterService.get(p);
         long day=p.getServerWorld().getTimeOfDay()/24000L;

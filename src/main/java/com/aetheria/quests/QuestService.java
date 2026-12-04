@@ -48,12 +48,12 @@ public final class QuestService {
         QuestDataAttachment.set(player, data.withActive(definition.id()));
         syncToClient(player);
         notice(player, net.minecraft.text.Text.translatable("message.aetheria.quest.accepted", title(definition)));
-        // Mael's errand to the sunken city comes with the only thing that finds it: the pearl-needle compass.
+        // O recado de Mael para a cidade submersa vem com a única coisa que a encontra: a bússola de agulha de pérola.
         if (definition.id().equals(ATLANTIS_QUEST)) {
             var compass = com.aetheria.atlantis.AtlantisSite.compass(player.getServerWorld());
             if (!compass.isEmpty() && !player.giveItemStack(compass)) player.dropItem(compass, false);
         }
-        // Iara's Convergence quest grants a reusable Convergence Vial so all 21 classes can trigger reactions solo too.
+        // A quest Convergence de Iara concede um Convergence Vial reutilizável para que todas as 21 classes também possam disparar reações sozinhas.
         if (definition.id().equals("elem_05_convergencia") && com.aetheria.gear.ElementalGear.CONVERGENCE_VIAL != null
                 && player.getInventory().count(com.aetheria.gear.ElementalGear.CONVERGENCE_VIAL) == 0) {
             var vial = new ItemStack(com.aetheria.gear.ElementalGear.CONVERGENCE_VIAL);
@@ -212,7 +212,7 @@ public final class QuestService {
         if (own) credit(player, QuestObjectiveType.USE_ABILITY, true, (q, i, step) -> QuestProgressRules.reactionBonus(step.target()));
     }
 
-    /** Records crafting/forging from custom mod stations or blacksmith services so CRAFT_ITEM steps count immediately. */
+    /** Registra criação/forja em estações próprias do mod ou serviços de ferreiro para que os passos CRAFT_ITEM contem imediatamente. */
     public static void recordCraft(ServerPlayerEntity player, Item item, int count) {
         if (player == null || item == null || count <= 0) return;
         player.increaseStat(net.minecraft.stat.Stats.CRAFTED.getOrCreateStat(item), count);
@@ -279,7 +279,7 @@ public final class QuestService {
     public static void checkPeriodic(ServerPlayerEntity player) {
         var before = QuestDataAttachment.get(player);
         PlayerQuestData data = QuestDataAttachment.get(player);
-        // Backfill physical rewards of old completed quests once; never grant their XP twice.
+        // Repõe uma vez as recompensas físicas de quests antigas concluídas; nunca concede o XP delas duas vezes.
         for (String id : data.claimed()) {
             var old = Quests.byId(id);
             if (old.isPresent() && !data.materialDelivered(id)) {
@@ -321,7 +321,7 @@ public final class QuestService {
                         target = Math.max(data.progress(definition.id(), index), QuestProgressRules.crafted(made, stored));
                     }
                     case DEFEND_POINT -> {
-                        // The guardians come when the defender stands in the circle (nothing to look up while a wave is on).
+                        // Os guardiões chegam quando o defensor está no círculo (nada a consultar enquanto uma onda está em curso).
                         if (data.progress(definition.id(), index) < objective.count() && !QuestEncounters.busy(player.getUuid())) {
                             var anchor = StoryLocations.resolve(objective.target(), StoryLocations.anchors(player.getServer()));
                             double radius = Double.parseDouble(objective.target().split(";")[4]);
@@ -358,7 +358,7 @@ public final class QuestService {
         syncToClient(player);
     }
 
-    /** The catalog and anchors each player last received; a new player entity (join, respawn) gets them again. */
+    /** O catálogo e as âncoras que cada jogador recebeu por último; uma nova entidade de jogador (entrada, respawn) os recebe de novo. */
     private static final Map<ServerPlayerEntity, String> SENT_CATALOG = new java.util.WeakHashMap<>();
     private static Object encodedFor;
     private static String encodedCatalog;
@@ -368,7 +368,7 @@ public final class QuestService {
         var definitions = Quests.dataDefinitions();
         if (definitions != encodedFor) { encodedCatalog = QuestJson.encode(definitions); encodedFor = definitions; }
         String anchors = new com.google.gson.Gson().toJson(StoryLocations.anchors(player.getServer()));
-        // Progress changes every few seconds; the catalog only on join, reload or when a city or seal appears.
+        // O progresso muda a cada poucos segundos; o catálogo só na entrada, no reload ou quando surge uma cidade ou um selo.
         String signature = System.identityHashCode(encodedCatalog) + "|" + anchors;
         if (!signature.equals(SENT_CATALOG.get(player))) {
             ServerPlayNetworking.send(player, new com.aetheria.network.QuestCatalogPayload(encodedCatalog, anchors));
@@ -459,9 +459,9 @@ public final class QuestService {
         return (entity instanceof net.minecraft.entity.passive.MerchantEntity || entity instanceof com.aetheria.entity.TravelerEntity) &&
                 (Registries.ENTITY_TYPE.getId(entity.getType()).toString().equals(id) || entity.getCommandTags().contains("aetheria_npc_" + id));
     }
-    /** Travelers handle their own right click; their errands still count the conversation. */
+    /** Viajantes tratam o próprio clique direito; os recados deles ainda contam a conversa. */
     public static void talkedTo(ServerPlayerEntity p, net.minecraft.entity.Entity npc) { interact(p, npc); }
-    /** Called only from a real, range-checked server interaction; no client progress payload. */
+    /** Chamado apenas a partir de uma interação real no servidor, com alcance verificado; nenhum payload de progresso do cliente. */
     private static boolean interact(ServerPlayerEntity p, net.minecraft.entity.Entity npc) {
         if (!p.isAlive() || p.isSpectator() || !npc.isAlive() || p.squaredDistanceTo(npc) > 36 || !p.canSee(npc)) return false;
         var before = QuestDataAttachment.get(p); var data = before;
@@ -481,7 +481,7 @@ public final class QuestService {
                     data = data.withProgress(id, i, step.count());
                 } else continue;
                 if (q.npc().isEmpty() && !q.dialogue().isEmpty()) p.sendMessage(net.minecraft.text.Text.literal(npc.getName().getString() + ": " + q.dialogue().get(Math.min(i, q.dialogue().size() - 1))), false);
-                break; // At most one step per quest and interaction.
+                break; // No máximo um passo por quest e por interação.
             }
         }
         if (data.equals(before)) return false;
@@ -497,7 +497,7 @@ public final class QuestService {
             if (p instanceof ServerPlayerEntity sp && entity instanceof com.aetheria.entity.StoryNpcEntity npc) {
                 interact(sp,npc); StoryNpcs.open(sp,npc,0); return net.minecraft.util.ActionResult.SUCCESS;
             }
-            // Villagers and wandering traders talk first; sneaking goes straight to the vanilla trade screen.
+            // Aldeões e comerciantes ambulantes falam primeiro; agachado, vai direto à tela de troca vanilla.
             if ((entity instanceof net.minecraft.entity.passive.VillagerEntity || entity instanceof net.minecraft.entity.passive.WanderingTraderEntity) && !p.isSneaking()) {
                 if (p instanceof ServerPlayerEntity sp && entity instanceof net.minecraft.entity.passive.MerchantEntity merchant && !com.aetheria.dialogue.VillagerTalk.trading(sp)) {
                     interact(sp, entity); com.aetheria.dialogue.VillagerTalk.open(sp, merchant);
@@ -512,7 +512,7 @@ public final class QuestService {
         ServerTickEvents.END_SERVER_TICK.register(QuestEncounters::tick);
         com.aetheria.character.CombatFeed.onCast(QuestService::onAbility);
         com.aetheria.character.CombatFeed.onReaction(QuestService::onReaction);
-        // A rite: a real right click on a block inside the circle of an open INTERACT_RITUAL step.
+        // Um rito: um clique direito real num bloco dentro do círculo de um passo INTERACT_RITUAL aberto.
         net.fabricmc.fabric.api.event.player.UseBlockCallback.EVENT.register((p, world, hand, hit) -> {
             if (hand != net.minecraft.util.Hand.MAIN_HAND || !(p instanceof ServerPlayerEntity sp) || QuestDataAttachment.get(sp).active().isEmpty()) return net.minecraft.util.ActionResult.PASS;
             return QuestEncounters.touch(sp, hit.getBlockPos()) ? net.minecraft.util.ActionResult.SUCCESS : net.minecraft.util.ActionResult.PASS;

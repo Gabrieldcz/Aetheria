@@ -8,11 +8,11 @@ import java.util.*;
 import static net.minecraft.block.Blocks.*;
 
 /**
- * Atlantis as a function of the cell: x/z from the city's centre, y from the plaza (y=0 is the floor's top block).
- * The air is the union of five domes (ellipsoids standing on the floor), four tubes from the palace to the other domes
- * and one airlock per dome; the shell is every other cell with a face on that union. Water never flows diagonally, so
- * no water cell ever touches air. The airlocks end in doors: water does not flow into a door block, open or shut, so the
- * doorway shows a flat curtain of sea that people walk through. Nothing here touches the world (AtlantisBuilder does).
+ * Atlântida como função da célula: x/z a partir do centro da cidade, y a partir da praça (y=0 é o bloco do topo do piso).
+ * O ar é a união de cinco cúpulas (elipsoides apoiados no piso), quatro tubos do palácio até as outras cúpulas
+ * e uma eclusa por cúpula; o casco é toda outra célula com uma face nessa união. A água nunca flui na diagonal, então
+ * nenhuma célula de água toca o ar. As eclusas terminam em portas: a água não flui para um bloco de porta, aberta ou fechada, então a
+ * passagem mostra uma cortina plana de mar que as pessoas atravessam. Nada aqui mexe no mundo (o AtlantisBuilder faz isso).
  */
 final class AtlantisLayout {
  static final int PLATFORM=88,TOP=56,DOME_TOP=30;
@@ -21,7 +21,7 @@ final class AtlantisLayout {
   int along(int px,int pz){return (px-x)*door.getOffsetX()+(pz-z)*door.getOffsetZ();}
   int lateral(int px,int pz){return -(px-x)*door.getOffsetZ()+(pz-z)*door.getOffsetX();}
   double flat(double px,double pz){double dx=px-x,dz=pz-z;return Math.sqrt(dx*dx+dz*dz);}
-  /** Outside the dome, just past its door (relative city coordinates). */
+  /** Fora da cúpula, logo depois da porta (coordenadas relativas à cidade). */
   int[] doorstep(int extra){return new int[]{x+door.getOffsetX()*(r+5+extra),z+door.getOffsetZ()*(r+5+extra)};}
  }
  static final Dome CORE=new Dome("core","Templo do Coração",0,0,30,27,Direction.NORTH),
@@ -34,11 +34,11 @@ final class AtlantisLayout {
 
  static BlockState s(Block b){return b.getDefaultState();}
  static int hash(int x,int y,int z){int h=x*73856093^y*19349663^z*83492791;h^=h>>>13;h*=0x5bd1e995;h^=h>>>15;return h&0x7fffffff;}
- /** Blocks placed in open water come waterlogged, so no seagrass-sized pocket of air is ever left beside a lamp. */
+ /** Blocos colocados em água aberta já vêm alagados, para que nunca fique um bolsão de ar do tamanho de uma alga ao lado de uma lanterna. */
  static BlockState wet(BlockState s){return s.contains(Properties.WATERLOGGED)?s.with(Properties.WATERLOGGED,true):s;}
  static BlockState dry(BlockState s){return s.contains(Properties.WATERLOGGED)?s.with(Properties.WATERLOGGED,false):s;}
 
- // ---------------------------------------------------------------- the air
+ // ---------------------------------------------------------------- o ar
  static boolean inDome(Dome d,int x,int y,int z){double dx=x-d.x,dz=z-d.z;return y>=1&&(dx*dx+dz*dz)/(d.r*d.r)+(double)y*y/(d.h*d.h)<1;}
  static double tube2(Dome d,double x,double z){double lx=d.x,lz=d.z,len2=lx*lx+lz*lz,t=Math.clamp((x*lx+z*lz)/len2,0,1),ex=x-t*lx,ez=z-t*lz;return ex*ex+ez*ez;}
  static boolean inTube(Dome d,int x,int y,int z){if(d==CORE||y<1)return false;double dy=y-TUBE_Y;return tube2(d,x,z)+dy*dy<TUBE*TUBE;}
@@ -48,7 +48,7 @@ final class AtlantisLayout {
   for(var d:DOMES)if(inDome(d,x,y,z)||inTube(d,x,y,z)||inLock(d,x,y,z))return true;
   return false;
  }
- /** False when no dome, tube or airlock comes within two blocks of the column: it is open sea from the floor up. */
+ /** False quando nenhuma cúpula, tubo ou eclusa chega a dois blocos da coluna: é mar aberto do piso para cima. */
  static boolean near(int x,int z){
   for(var d:DOMES){
    if(d.flat(x,z)<d.r+2)return true;
@@ -62,10 +62,10 @@ final class AtlantisLayout {
   if(y>=1&&(inside(x+1,y,z)||inside(x-1,y,z)||inside(x,y+1,z)||inside(x,y-1,z)||inside(x,y,z+1)||inside(x,y,z-1)))return SHELL;
   return OUTSIDE;
  }
- /** The dome whose floor this column stands on, or null. */
+ /** A cúpula sobre cujo piso esta coluna está, ou null. */
  static Dome domeAt(int x,int z){for(var d:DOMES)if(d.flat(x,z)<d.r+.5)return d;return null;}
 
- // ---------------------------------------------------------------- airlocks: doors and frame stand on the shell
+ // ---------------------------------------------------------------- eclusas: portas e moldura ficam sobre o casco
  static BlockState lock(int x,int y,int z){
   if(y<1||y>4)return null;
   for(var d:DOMES){
@@ -77,7 +77,7 @@ final class AtlantisLayout {
   return null;
  }
 
- // ---------------------------------------------------------------- the shell
+ // ---------------------------------------------------------------- o casco
  static BlockState shell(int x,int y,int z){
   var lk=lock(x,y,z);if(lk!=null)return lk;
   for(var d:DOMES){int a=d.along(x,z),l=d.lateral(x,z);
@@ -86,8 +86,8 @@ final class AtlantisLayout {
   for(var d:DOMES){double dx=x-d.x,dz=z-d.z,k=(dx*dx+dz*dz)/(d.r*d.r)+(double)y*y/(d.h*d.h);if(k<bestK){bestK=k;best=d;}}
   return best!=null&&bestK<1.35?domeGlass(best,x,y,z):tubeGlass(x,y,z);
  }
- /** Ribs of prismarine down the meridians, dark bands every six blocks, lanterns where they cross; the glass turns from
-  *  sea-blue at the foot through cyan to violet at the crown, with an oculus of light at the very top. */
+ /** Nervuras de prismarinho descendo pelos meridianos, faixas escuras a cada seis blocos, lanternas onde se cruzam; o vidro vai do
+  *  azul-mar no pé, passando pelo ciano, ao violeta no alto, com um óculo de luz bem no topo. */
  static BlockState domeGlass(Dome d,int x,int y,int z){
   double dx=x-d.x,dz=z-d.z,flat=Math.sqrt(dx*dx+dz*dz),f=(double)y/d.h;
   if(y<=1)return s(DARK_PRISMARINE);
@@ -108,7 +108,7 @@ final class AtlantisLayout {
   return hash(x,y,z)%8==0?s(CYAN_STAINED_GLASS):s(LIGHT_BLUE_STAINED_GLASS);
  }
 
- // ---------------------------------------------------------------- the floor (y<=0); null below 0 means "foundation"
+ // ---------------------------------------------------------------- o piso (y<=0); null abaixo de 0 significa "fundação"
  static BlockState floor(int x,int y,int z){
   var d=domeAt(x,z);
   if(d!=null){var st=AtlantisDistricts.floor(d,x-d.x,y,z-d.z);if(st!=null)return st;}
@@ -118,7 +118,7 @@ final class AtlantisLayout {
    return lat<.8&&along%4==0?s(SEA_LANTERN):lat<1.7?s(SMOOTH_QUARTZ):s(PRISMARINE_BRICKS);}
   for(var t:DOMES){int a=t.along(x,z),l=t.lateral(x,z);
    if(a>=t.r-3&&a<=t.r+4&&Math.abs(l)<=2)return s(DARK_PRISMARINE);
-   // a lit apron outside every door shows where to swim in
+   // uma plataforma iluminada fora de cada porta mostra por onde entrar nadando
    if(a>t.r+4&&a<=t.r+13&&Math.abs(l)<=2)return Math.abs(l)==2&&a%2==0?s(SEA_LANTERN):s(QUARTZ_BRICKS);}
   double r=Math.sqrt(x*x+z*z);
   if(Math.abs(x)<=3&&z<-30)return x==0?(Math.floorMod(z,4)==0?s(SEA_LANTERN):s(SMOOTH_QUARTZ)):Math.abs(x)==3?s(PRISMARINE_BRICKS):s(QUARTZ_BRICKS);
@@ -130,10 +130,10 @@ final class AtlantisLayout {
   return h<55?s(PRISMARINE):h<85?s(PRISMARINE_BRICKS):h<97?s(DARK_PRISMARINE):s(SEA_LANTERN);
  }
  static boolean bubbleVent(int x,int z){return Math.abs(x)==7&&z<-40&&z>-80&&Math.floorMod(z,6)==0;}
- /** The plinth's skirt below the floor: dark at the rim, where it is seen from the sea floor. */
+ /** A saia do pedestal abaixo do piso: escura na borda, onde é vista do fundo do mar. */
  static BlockState foundation(int x,int y,int z){double r=Math.sqrt(x*x+z*z);return r>=PLATFORM-1.5?(y%4==0&&hash(x,y,z)%3==0?s(SEA_LANTERN):s(DARK_PRISMARINE)):s(PRISMARINE);}
 
- // ---------------------------------------------------------------- the sea around the domes (y>=1, outside cells)
+ // ---------------------------------------------------------------- o mar em volta das cúpulas (y>=1, células externas)
  interface Feature {BlockState at(int x,int y,int z);}
  record Placed(int minX,int maxX,int minZ,int maxZ,Feature f){boolean covers(int x,int z){return x>=minX&&x<=maxX&&z>=minZ&&z<=maxZ;}}
  static final List<Placed> FEATURES=new ArrayList<>();
@@ -156,7 +156,7 @@ final class AtlantisLayout {
   return null;
  }
 
- /** The Great Gate: two towers, a round arch with a band of runes, the trident of Atlantis above. */
+ /** O Grande Portão: duas torres, um arco redondo com uma faixa de runas, o tridente de Atlântida no alto. */
  static BlockState gate(int x,int y,int z){
   int az=z+84,ax=Math.abs(x);
   if(ax>=7&&ax<=11&&Math.abs(az)<=2&&y<=22){
@@ -178,7 +178,7 @@ final class AtlantisLayout {
   if(bubbleVent(x,z)&&y<=12)return s(BUBBLE_COLUMN).with(BubbleColumnBlock.DRAG,false);
   return null;
  }
- /** A triton with his trident (kind 0) or a mermaid holding up a pearl of light (kind 1), facing `f`, scaled. */
+ /** Um tritão com seu tridente (tipo 0) ou uma sereia erguendo uma pérola de luz (tipo 1), virado para `f`, em escala. */
  static BlockState statue(int dx,int y,int dz,Direction f,double scale,int kind){
   var right=f.rotateYClockwise();
   int u=(int)Math.floor((dx*right.getOffsetX()+dz*right.getOffsetZ())/scale+.5),w=(int)Math.floor((dx*f.getOffsetX()+dz*f.getOffsetZ())/scale+.5),v=(int)Math.floor((y-1)/scale);
@@ -208,7 +208,7 @@ final class AtlantisLayout {
   }
   return null;
  }
- /** A conduit shrine: a real conduit in a full prismarine frame, which lights up and guards the water around it. */
+ /** Um santuário de conduíte: um conduíte de verdade numa moldura completa de prismarinho, que acende e protege a água em volta. */
  static BlockState shrine(int dx,int y,int dz){
   if(Math.abs(dx)>2||Math.abs(dz)>2)return null;
   if(y<=4)return Math.abs(dx)<=1&&Math.abs(dz)<=1?(y==4?s(CHISELED_QUARTZ_BLOCK):s(DARK_PRISMARINE)):null;
@@ -218,14 +218,14 @@ final class AtlantisLayout {
   if((l>1||m>1||n>1)&&(dx==0&&(m==2||n==2)||j==0&&(l==2||n==2)||dz==0&&(l==2||m==2)))return (l+m+n)%2==0?s(SEA_LANTERN):s(PRISMARINE_BRICKS);
   return null;
  }
- /** A quartz arch with a lantern keystone before each airlock, and lit posts along its apron. */
+ /** Um arco de quartzo com uma lanterna como pedra angular diante de cada eclusa, e postes iluminados ao longo da plataforma. */
  static BlockState arch(Dome d,int x,int y,int z){
   int a=d.along(x,z),l=d.lateral(x,z),al=Math.abs(l);
   if(a==d.r+7){if(al==3&&y<=6)return s(QUARTZ_PILLAR);if(y==7&&al<=3)return l==0?s(SEA_LANTERN):s(CHISELED_QUARTZ_BLOCK);if(y==8&&l==0)return s(GOLD_BLOCK);}
   if(al==3&&(a==d.r+10||a==d.r+13))return y<=2?s(PRISMARINE_WALL):y==3?s(SEA_LANTERN):null;
   return null;
  }
- /** A copper submarine with portholes, a conning tower and a propeller; also the one moored in the harbour dome. */
+ /** Um submarino de cobre com escotilhas, uma torre de comando e uma hélice; também o que fica atracado na cúpula do porto. */
  static BlockState submarine(int ux,int y,int uz,double half,double radius,double axisY,boolean cradle){
   if(cradle&&Math.abs(uz)<=1&&(ux==-3||ux==3)&&y>=1&&y<axisY-radius+1)return s(DARK_PRISMARINE);
   if(hull(ux,y,uz,half,radius,axisY)){
@@ -243,12 +243,12 @@ final class AtlantisLayout {
  static boolean hull(int ux,int y,int uz,double half,double radius,double axisY){double dy=y-axisY;return ux*ux/(half*half)+(uz*uz+dy*dy)/(radius*radius)<1;}
  static BlockState rim(int x,int y,int z){
   double r=Math.sqrt(x*x+z*z);if(r<PLATFORM-1.5||y>4)return null;
-  if(Math.abs(x)<=12&&z<0)return null; // the gate's opening
+  if(Math.abs(x)<=12&&z<0)return null; // a abertura do portão
   double step=Math.toDegrees(Math.atan2(z,x))/8;
   if(Math.abs(step-Math.round(step))*Math.toRadians(8)*r<.6)return y<=3?s(PRISMARINE_BRICKS):s(SEA_LANTERN);
   return y==1?s(PRISMARINE_BRICK_SLAB):null;
  }
- /** Coral gardens and kelp forests wherever nothing was built: thicker kelp near the rim. */
+ /** Jardins de coral e florestas de algas onde nada foi construído: algas mais densas perto da borda. */
  static BlockState garden(int x,int y,int z){
   if(y>18||!gardenable(x,z))return null;
   double r=Math.sqrt(x*x+z*z);int h=hash(x,7,z),pick=h%100;

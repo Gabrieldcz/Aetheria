@@ -15,7 +15,7 @@ import net.minecraft.util.math.*;
 import java.nio.file.Files;
 import java.io.IOException;
 
-/** Opt-in integration scenario. All commands affect only the dedicated QA world. */
+/** Cenário de integração opcional. Todos os comandos afetam só o mundo de QA dedicado. */
 @Environment(EnvType.CLIENT)
 public final class AdventureSmokeTest {
     private int tick;
@@ -144,7 +144,7 @@ public final class AdventureSmokeTest {
             case 2420 -> capture(c,"14-draco-combate.png");
             case 2480 -> command(c,"aetheria adventureqa combatcheck");
             case 2500 -> {command(c,"gamemode creative");command(c,"kill @e[tag=fantasyqa_combat]");c.scheduleStop();}
-            default -> { /* Wait for server state, generation, telegraphs and rendering. */ }
+            default -> { /* Espera o estado do servidor, a geração, os avisos e a renderização. */ }
         }
         if(tick>=2010 && tick<2310 && (tick-2010)%10==0){
             int index=(tick-2010)/10;

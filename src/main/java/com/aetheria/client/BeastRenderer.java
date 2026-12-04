@@ -19,7 +19,7 @@ import java.nio.charset.StandardCharsets;
 import java.util.HashMap;
 import java.util.Map;
 
-/** Minotaur, Naja and Crypt Bellringer, built from their rigs (tools/generate_beasts.py), each with its own procedural motion. */
+/** Minotauro, Naja e Sineiro da Cripta, montados a partir dos seus rigs (tools/generate_beasts.py), cada um com seu próprio movimento procedural. */
 public final class BeastRenderer extends MobEntityRenderer<BeastBossEntity,BeastRenderer.Model> {
     private static final EntityModelLayer MINOTAUR=new EntityModelLayer(Identifier.of("aetheria","minotaur"),"main");
     private static final EntityModelLayer NAJA=new EntityModelLayer(Identifier.of("aetheria","naja"),"main");
@@ -91,7 +91,7 @@ public final class BeastRenderer extends MobEntityRenderer<BeastBossEntity,Beast
                     default->{}
                 }
             }else if(e.kind()==2){
-                // The Bellringer glides: the robe sways instead of legs, the bell rocks on its belfry, the chain dangles.
+                // O Sineiro desliza: o manto balança no lugar das pernas, o sino oscila no campanário, a corrente fica pendurada.
                 float walk=MathHelper.cos(limb*.5F)*amount,sway=MathHelper.sin(age*.06F);
                 add("torso",.12F+breath*.03F+amount*.15F,0,sway*.03F);add("robe",-amount*.25F,0,sway*.05F+walk*.06F);
                 add("head",lp*.6F+.1F,ly*.7F,0);
@@ -99,11 +99,11 @@ public final class BeastRenderer extends MobEntityRenderer<BeastBossEntity,Beast
                 add("arm_r",-.45F+walk*.3F,0,.1F);add("fore_r",-.5F,0,0);
                 add("bell",MathHelper.sin(age*.05F)*.1F+walk*.12F,0,sway*.06F);add("clapper",-MathHelper.sin(age*.05F)*.25F,0,0);
                 switch(e.attack()){
-                    case 1->{ // the mallet goes up over the shoulder and comes down on the bell behind it
+                    case 1->{ // a marreta sobe por cima do ombro e desce no sino atrás dele
                         float up=t<18?t/18F:Math.max(0,1-(t-18)/6F);add("arm_r",-2.9F*up,.5F*up,.2F*up);add("fore_r",.3F*up,0,0);add("torso",-.25F*up,.3F*up,0);
                         if(t>=18){float ring=Math.max(0,1-(t-18)/30F)*MathHelper.sin((t-18)*.7F);add("bell",ring*.45F,0,ring*.15F);add("clapper",-ring*.9F,0,0);}}
                     case 2->{float up=t<14?t/14F:Math.max(0,1-(t-14)/6F);add("arm_r",-2.4F*up,-.5F*up,0);add("torso",-.15F*up+(t>14&&t<20?.4F:0),-.4F*up,0);}
-                    case 3->{ // the chain is swung, then thrown straight at the target
+                    case 3->{ // a corrente é girada e depois arremessada direto no alvo
                         if(t<16){add("arm_l",-1.2F,0,-.3F-MathHelper.sin(t*.8F)*.4F);add("chain1",-1.F,MathHelper.sin(t*.8F)*1.2F,0);}
                         else if(t<24){add("arm_l",-1.75F,0,-.1F);add("fore_l",.2F,0,0);add("chain1",-1.45F,0,0);}}
                     case 4->{float up=Math.min(1,t/12F);add("arm_l",-2.8F*up,0,-.35F*up);add("arm_r",-2.8F*up,0,.35F*up);add("head",-.45F*up,0,0);add("torso",-.15F*up,0,0);
@@ -111,7 +111,7 @@ public final class BeastRenderer extends MobEntityRenderer<BeastBossEntity,Beast
                     default->{}
                 }
             }else if(e.kind()==3){
-                // The Vigia stalks hunched, claws low; the lure bobs on its stalk, the jaw works, the fin ripples.
+                // O Vigia espreita curvado, garras baixas; a isca balança na haste, a mandíbula trabalha, a barbatana ondula.
                 float walk=MathHelper.cos(limb*.45F)*amount,bob=MathHelper.sin(age*.09F);
                 add("torso",.35F+breath*.03F,0,walk*.05F);add("head",-.2F+lp*.5F,ly*.6F,0);add("jaw",.12F+Math.max(0,breath)*.08F,0,0);
                 add("lure_stalk",-.25F+bob*.12F,0,bob*.08F);add("lure_arc",.1F-bob*.1F,0,0);add("fin",0,0,MathHelper.sin(age*.15F)*.08F);
@@ -144,7 +144,7 @@ public final class BeastRenderer extends MobEntityRenderer<BeastBossEntity,Beast
         @Override public void render(MatrixStack m,VertexConsumer v,int light,int overlay,int color){root.render(m,v,light,overlay,color);}
     }
 
-    /** The Vigia's lure, eyes and the spots along its flanks shine in the dark. */
+    /** A isca, os olhos e as manchas ao longo dos flancos do Vigia brilham no escuro. */
     private static final class Glow extends net.minecraft.client.render.entity.feature.FeatureRenderer<BeastBossEntity,Model> {
         Glow(net.minecraft.client.render.entity.feature.FeatureRendererContext<BeastBossEntity,Model> ctx){super(ctx);}
         @Override public void render(MatrixStack m,net.minecraft.client.render.VertexConsumerProvider v,int light,BeastBossEntity e,float limb,float amount,float delta,float age,float yaw,float pitch){

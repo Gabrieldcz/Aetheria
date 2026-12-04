@@ -17,9 +17,9 @@ import java.util.*;
 import java.util.function.Consumer;
 
 /**
- * Abilities of the newer classes (Tempestário, Menestrel, Cronomante, Alquimista, Lanceiro Celeste) and the timelines
- * they need: delayed strikes, fields that pulse or follow the caster, leaps that slam on landing, the chronomancer's
- * recent past and the catalyst's discounted casts. Everything is bounded and dropped on disconnect.
+ * Habilidades das classes mais novas (Tempestário, Menestrel, Cronomante, Alquimista, Lanceiro Celeste) e as linhas do tempo
+ * de que precisam: golpes atrasados, campos que pulsam ou seguem quem conjura, saltos que esmagam ao pousar, o passado
+ * recente do cronomante e os lançamentos com desconto do catalisador. Tudo é limitado e descartado ao desconectar.
  */
 final class ClassAbilities {
     private record Task(UUID player,long due,RegistryKey<World> world,Consumer<ServerPlayerEntity> run){}
@@ -36,13 +36,13 @@ final class ClassAbilities {
     private static final Map<UUID,Delayed> DELAYED=new HashMap<>();
     private static final Map<UUID,Catalyst> CATALYST=new HashMap<>();
     private static final Map<UUID,Last> LAST=new HashMap<>();
-    /** Fields and bombs check line of sight from their own centre, not from the caster. */
+    /** Campos e bombas checam a linha de visão a partir do próprio centro, não de quem conjura. */
     static boolean unseenAllowed(CharacterCatalog.Ability a){return AbilityMath.augment(a.effect())==AbilityMath.Augment.ZONE||Set.of("paradox","delayedblast","jumpslam","skydive","whirl","cyclone","stormdash","echonote").contains(a.effect())||ElementalAbilities.UNSEEN.contains(a.effect());}
     static boolean catalystReady(ServerPlayerEntity p,CharacterCatalog.Ability a,long now){var c=CATALYST.get(p.getUuid());return c!=null&&c.until()>now&&c.charges()>0&&!a.effect().equals("catalyst");}
     static void consumeCatalyst(ServerPlayerEntity p){var c=CATALYST.get(p.getUuid());if(c==null)return;if(c.charges()<=1)CATALYST.remove(p.getUuid());else CATALYST.put(p.getUuid(),new Catalyst(c.charges()-1,c.until()));}
     static void remember(ServerPlayerEntity p,CharacterCatalog.Ability a,long now){if(!a.effect().equals("recast"))LAST.put(p.getUuid(),new Last(a,now));}
     private static void later(ServerPlayerEntity p,int ticks,Consumer<ServerPlayerEntity> run){TASKS.add(new Task(p.getUuid(),p.getServerWorld().getTime()+ticks,p.getWorld().getRegistryKey(),run));}
-    /** "Rastro de Choque": movement abilities finish with a shockwave where the player lands. */
+    /** "Rastro de Choque": habilidades de movimento terminam com uma onda de choque onde o jogador pousa. */
     static void arrive(ServerPlayerEntity p,CharacterCatalog.Ability a,int after){
         if(!ClassCombat.augmented(p,a,AbilityMath.Augment.MOBILITY))return;
         later(p,after,q->{var w=q.getServerWorld();for(var e:ClassCombat.around(q,q.getPos().add(0,.5,0),2.5))ClassCombat.hit(q,e,a,AbilityMath.MOBILITY_SHOCK_POWER);q.addStatusEffect(new StatusEffectInstance(StatusEffects.SPEED,60,0));AbilityFx.ring(w,q.getPos().add(0,.05,0),2.5,ClassCombat.color(a),12);});
@@ -55,11 +55,11 @@ final class ClassAbilities {
     private static void field(ServerPlayerEntity p,CharacterCatalog.Ability a,Vec3d center,boolean follow,int duration,int interval,double radius){
         if(AbilityMath.augment(a.effect())==AbilityMath.Augment.ZONE&&ClassCombat.augmented(p,a,AbilityMath.Augment.ZONE))duration+=interval;
         FIELDS.add(new Field(p.getUuid(),a,center,follow,p.getServerWorld().getTime(),duration,interval,radius,p.getWorld().getRegistryKey()));
-        // Pools that stay where they were thrown are something a creature with any sense walks out of.
+        // Poças que ficam onde foram arremessadas são algo de que uma criatura com algum juízo sai andando.
         if(!follow&&HAZARDS.contains(a.effect()))com.aetheria.util.HazardZones.add(p.getServerWorld(),center,radius,duration,p.getUuid(),false);
     }
     private static final Set<String> HAZARDS=Set.of("tempest","firepool","acidflask","frostflask");
-    /** A warned strike: the clever (and one creature in three) step out of the circle before it lands. */
+    /** Um golpe anunciado: os espertos (e uma criatura em cada três) saem do círculo antes que ele caia. */
     static void warn(ServerPlayerEntity p,Vec3d center,double radius,int ticks){com.aetheria.util.HazardZones.add(p.getServerWorld(),center,radius,ticks,p.getUuid(),true);}
     private static void strike(ServerPlayerEntity p,CharacterCatalog.Ability a,Vec3d center,double radius,float scale){
         var w=p.getServerWorld();AbilityFx.pillar(w,center,Math.max(.5,radius*.45),col(a),1,9);AbilityFx.burst(w,center.add(0,.6,0),radius,col(a));AbilityFx.ring(w,center.add(0,.05,0),radius*1.2,col(a),10);
@@ -129,7 +129,7 @@ final class ClassAbilities {
         }
         return true;
     }
-    /** A thrown flask breaks where it lands. */
+    /** Um frasco arremessado se quebra onde cai. */
     static void shatter(ServerPlayerEntity p,CharacterCatalog.Ability a,Vec3d at,float scale){
         var w=p.getServerWorld();int c=col(a);Vec3d ground=snap(p,at);
         switch(a.effect()){
@@ -145,7 +145,7 @@ final class ClassAbilities {
         com.aetheria.registry.ModSounds.play(w,at,ClassCombat.impactSound(a.effect()),SoundCategory.PLAYERS,.8F,1.1F);
         ClassCombat.shake(w,a.effect(),at,3);
     }
-    /** Damage a target of "Sentença Adiada" takes from anyone feeds its detonation. */
+    /** O dano que um alvo de "Sentença Adiada" recebe de qualquer um alimenta a sua detonação. */
     static void damaged(LivingEntity victim,float amount){var d=DELAYED.get(victim.getUuid());if(d!=null)DELAYED.put(victim.getUuid(),new Delayed(d.owner(),d.skill(),d.due(),d.taken()+amount,d.world()));}
     private static void pulse(ServerPlayerEntity p,Field f,long age){
         var w=p.getServerWorld();var a=f.skill();int c=col(a);Vec3d center=f.follow()?p.getPos():f.center();double radius=f.radius();long now=w.getTime();

@@ -18,9 +18,9 @@ import net.minecraft.util.math.MathHelper;
 import java.util.*;
 
 /**
- * Atlanteans (tools/generate_atlanteans.py): a painted skin on the player body (slim arms for women), a blink, a layer
- * of runes and eyes that glows in the dark and breathes slowly, and their sea-born gear in 3D - fin crests and ear fins,
- * shell pauldrons, a dorsal fin, the queen's crown, the oracle's hood and mantles that sway.
+ * Atlantes (tools/generate_atlanteans.py): uma pele pintada sobre o corpo de jogador (braços finos para as mulheres), um piscar, uma camada
+ * de runas e olhos que brilha no escuro e respira devagar, e seu equipamento nascido do mar em 3D - cristas e barbatanas nas orelhas,
+ * ombreiras de concha, uma barbatana dorsal, a coroa da rainha, o capuz da oráculo e mantos que balançam.
  */
 @Environment(EnvType.CLIENT)
 public final class AtlanteanRenderer extends BipedEntityRenderer<AtlanteanEntity,PlayerEntityModel<AtlanteanEntity>> {
@@ -37,7 +37,7 @@ public final class AtlanteanRenderer extends BipedEntityRenderer<AtlanteanEntity
   Identifier.of("aetheria","textures/entity/atlantean/"+k+"_blink.png"),Identifier.of("aetheria","textures/entity/atlantean/"+k+"_glow.png")});}
  @Override public Identifier getTexture(AtlanteanEntity e){boolean blink=Math.floorMod(e.age+e.getUuid().hashCode(),97)<3;return textures(e.looks().id())[blink?1:0];}
 
- /** Runes, eyes and scale glints, lit as if by their own light. */
+ /** Runas, olhos e reflexos de escamas, iluminados como se pela própria luz. */
  private static final class Glow extends FeatureRenderer<AtlanteanEntity,PlayerEntityModel<AtlanteanEntity>> {
   Glow(FeatureRendererContext<AtlanteanEntity,PlayerEntityModel<AtlanteanEntity>> ctx){super(ctx);}
   @Override public void render(MatrixStack m,VertexConsumerProvider v,int light,AtlanteanEntity e,float limb,float amount,float delta,float age,float yaw,float pitch){
@@ -46,7 +46,7 @@ public final class AtlanteanRenderer extends BipedEntityRenderer<AtlanteanEntity
    getContextModel().render(m,v.getBuffer(RenderLayer.getEyes(textures(e.looks().id())[2])),0xF000F0,OverlayTexture.DEFAULT_UV,0xFF000000|c<<16|c<<8|c);
   }
  }
- /** Each piece is an empty anchor that copies its body part's pose, with the boxes as a child in their own rest pose. */
+ /** Cada peça é uma âncora vazia que copia a pose da sua parte do corpo, com as caixas como filhas na própria pose de repouso. */
  private static final class Gear extends FeatureRenderer<AtlanteanEntity,PlayerEntityModel<AtlanteanEntity>> {
   private final Map<String,ModelPart> holders=new HashMap<>();private final Map<String,String> anchors=new HashMap<>();
   Gear(FeatureRendererContext<AtlanteanEntity,PlayerEntityModel<AtlanteanEntity>> ctx){
@@ -72,7 +72,7 @@ public final class AtlanteanRenderer extends BipedEntityRenderer<AtlanteanEntity
    for(String name:looks.accessories()){
     var holder=holders.get(name);if(holder==null)continue;
     holder.copyTransform(switch(anchors.get(name)){case "head"->body.head;case "body"->body.body;case "right_arm"->body.rightArm;default->body.leftArm;});
-    // Mantles drift as if in a current, more when walking.
+    // Os mantos flutuam como numa correnteza, mais ao andar.
     if(name.equals("mantle"))holder.getChild("boxes").pitch=.08F+Math.min(1,amount)*.5F+MathHelper.sin(age*.06F)*.05F;
     holder.render(m,buffer,light,overlay,0xFF000000|looks.tint().getOrDefault(name,0xFFFFFF));
    }

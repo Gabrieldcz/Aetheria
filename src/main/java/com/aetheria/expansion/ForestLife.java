@@ -5,14 +5,14 @@ import net.minecraft.entity.mob.MobEntity;
 import net.minecraft.registry.tag.BlockTags;
 import net.minecraft.util.math.*;
 import net.minecraft.world.*;
-/** Canopy generation; fauna replenishment is centralized in EcologyPopulation. */
+/** Geração de copas; a reposição da fauna fica centralizada em EcologyPopulation. */
 public final class ForestLife {
     public static boolean forest(String id){return id.equals("mata_fechada")||id.equals("bosque_da_serpente")||id.equals("selva_esmeralda")||id.contains("forest")||id.contains("taiga")||id.contains("jungle")||id.contains("swamp")||id.equals("cherry_grove")||id.equals("grove");}
     public static void init(){
         net.fabricmc.fabric.api.biome.v1.BiomeModifications.addFeature(c->forest(c.getBiomeKey().getValue().getPath())&&!c.getBiomeKey().getValue().getNamespace().equals("aetheria"),net.minecraft.world.gen.GenerationStep.Feature.VEGETAL_DECORATION,net.minecraft.registry.RegistryKey.of(net.minecraft.registry.RegistryKeys.PLACED_FEATURE,net.minecraft.util.Identifier.of("aetheria","native_canopy")));
-        // Boulders, fallen logs, fairy rings, standing stones and cairns over a buried chest, in every overworld land biome.
+        // Pedregulhos, troncos caídos, círculos de fadas, menires e marcos de pedra sobre um baú enterrado, em todo bioma terrestre do overworld.
         net.fabricmc.fabric.api.biome.v1.BiomeModifications.addFeature(net.fabricmc.fabric.api.biome.v1.BiomeSelectors.foundInOverworld().and(c->{String p=c.getBiomeKey().getValue().getPath();return !p.contains("ocean")&&!p.contains("river")&&!p.contains("cave")&&!p.equals("deep_dark");}),net.minecraft.world.gen.GenerationStep.Feature.LOCAL_MODIFICATIONS,net.minecraft.registry.RegistryKey.of(net.minecraft.registry.RegistryKeys.PLACED_FEATURE,net.minecraft.util.Identifier.of("aetheria","landscape_detail")));
-        // Every size of tree, from bushes to rare giants with a hidden chest in a hollow at the base.
+        // Árvores de todos os tamanhos, de arbustos a gigantes raras com um baú escondido num oco na base.
         net.fabricmc.fabric.api.biome.v1.BiomeModifications.addFeature(c->forest(c.getBiomeKey().getValue().getPath())&&!c.getBiomeKey().getValue().getNamespace().equals("aetheria"),net.minecraft.world.gen.GenerationStep.Feature.VEGETAL_DECORATION,net.minecraft.registry.RegistryKey.of(net.minecraft.registry.RegistryKeys.PLACED_FEATURE,net.minecraft.util.Identifier.of("aetheria","wildwood")));
     }
     static{
@@ -21,7 +21,7 @@ public final class ForestLife {
                 .suggests((c,b)->net.minecraft.command.CommandSource.suggestMatching(java.util.List.of("bush","small","medium","great","giant"),b))
                 .executes(c->WildwoodTreeFeature.grow(c.getSource().getWorld(),BlockPos.ofFloored(c.getSource().getPosition()),c.getSource().getWorld().random,com.mojang.brigadier.arguments.StringArgumentType.getString(c,"size"))?1:0)))
             .then(net.minecraft.server.command.CommandManager.literal("goto").then(net.minecraft.server.command.CommandManager.argument("structure",net.minecraft.command.argument.IdentifierArgumentType.identifier()).executes(c->{
-                // QA: teleport beside the nearest natural instance of a structure, facing its center.
+                // QA: teleporta para o lado da instância natural mais próxima de uma structure, virado para o centro dela.
                 var p=c.getSource().getPlayerOrThrow();var w=c.getSource().getWorld();
                 var key=net.minecraft.registry.RegistryKey.of(net.minecraft.registry.RegistryKeys.STRUCTURE,net.minecraft.command.argument.IdentifierArgumentType.getIdentifier(c,"structure"));
                 var entry=w.getRegistryManager().get(net.minecraft.registry.RegistryKeys.STRUCTURE).getEntry(key);if(entry.isEmpty())return 0;
@@ -34,8 +34,8 @@ public final class ForestLife {
                 c.getSource().sendFeedback(()->net.minecraft.text.Text.literal("[goto] "+key.getValue()+" box="+box),false);
                 com.aetheria.Aetheria.LOGGER.info("[Goto] {} box={}",key.getValue(),box);return 1;})))
             .then(net.minecraft.server.command.CommandManager.literal("lairscan").then(net.minecraft.server.command.CommandManager.argument("structure",net.minecraft.command.argument.IdentifierArgumentType.identifier()).executes(c->{
-                // QA: walk the random-spread grid of a structure set and test each candidate's biome straight from the
-                // biome source (no chunk loading), then teleport to the nearest candidate that may generate.
+                // QA: percorre a grade de distribuição aleatória de um structure set e testa o bioma de cada candidato direto na
+                // fonte de biomas (sem carregar chunks), depois teleporta para o candidato mais próximo que possa ser gerado.
                 var p=c.getSource().getPlayerOrThrow();var w=c.getSource().getWorld();var id=net.minecraft.command.argument.IdentifierArgumentType.getIdentifier(c,"structure");
                 var structure=w.getRegistryManager().get(net.minecraft.registry.RegistryKeys.STRUCTURE).get(id);
                 var set=w.getRegistryManager().get(net.minecraft.registry.RegistryKeys.STRUCTURE_SET).stream().filter(x->x.structures().stream().anyMatch(se->se.structure().value()==structure)).findFirst().orElse(null);
@@ -53,7 +53,7 @@ public final class ForestLife {
                 if(best!=null)p.teleport(w,best.getStartX(),gen.getHeightOnGround(best.getStartX(),best.getStartZ(),net.minecraft.world.Heightmap.Type.WORLD_SURFACE_WG,w,noise)+24,best.getStartZ()-24,java.util.Set.of(),0,40);
                 return valid;})))
             .then(net.minecraft.server.command.CommandManager.literal("lairhere").then(net.minecraft.server.command.CommandManager.argument("structure",net.minecraft.command.argument.IdentifierArgumentType.identifier()).executes(c->{
-                // QA: list the starts of a structure in the loaded chunks around the player.
+                // QA: lista os inícios de uma structure nos chunks carregados em volta do jogador.
                 var p=c.getSource().getPlayerOrThrow();var w=c.getSource().getWorld();var id=net.minecraft.command.argument.IdentifierArgumentType.getIdentifier(c,"structure");
                 var structure=w.getRegistryManager().get(net.minecraft.registry.RegistryKeys.STRUCTURE).get(id);if(structure==null)return 0;int found=0;int[] loaded={0};var others=new java.util.ArrayList<String>();
                 for(int dx=-4;dx<=4;dx++)for(int dz=-4;dz<=4;dz++){var cp=new net.minecraft.util.math.ChunkPos(p.getChunkPos().x+dx,p.getChunkPos().z+dz);
@@ -65,7 +65,7 @@ public final class ForestLife {
                 if(found==0)com.aetheria.Aetheria.LOGGER.info("[LairHere] {} none near {} loaded={} other_starts={}",id,p.getBlockPos(),loaded[0],others);
                 return found;})))
             .then(net.minecraft.server.command.CommandManager.literal("zoo").executes(c->{
-                // QA: every catalog creature in its medium; swimmers in the pool at x 0..80, the rest on the meadow west of it.
+                // QA: toda criatura do catálogo no seu meio; as que nadam na piscina em x 0..80, o resto no campo a oeste dela.
                 var w=c.getSource().getWorld();int sw=0,ot=0;
                 for(var id:net.minecraft.registry.Registries.ENTITY_TYPE.getIds().stream().filter(i->i.getNamespace().equals("aetheria")).sorted().toList()){
                     var type=net.minecraft.registry.Registries.ENTITY_TYPE.get(id);var spec=com.aetheria.wildlife.CreatureCatalog.spec(type);if(spec==null)continue;

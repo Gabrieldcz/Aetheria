@@ -11,9 +11,9 @@ import net.minecraft.util.math.BlockPos;
 import java.util.*;
 
 /**
- * Atlantis QA (run directory tag "atlantis-"): finds the site, raises the city (forced), and once it stands checks the
- * air inside the domes, the people, the entrance title and theme, and takes pictures outside and inside.
- * Log lines: [AtlantisQA] PASS/FAIL ..., then [AtlantisQA] COMPLETE failed=N.
+ * QA de Atlântida (tag do diretório de execução "atlantis-"): encontra o local, ergue a cidade (forçado) e, quando ela fica de pé, confere o
+ * ar dentro dos domos, o povo, o título e o tema de entrada, e tira fotos de fora e de dentro.
+ * Linhas de log: [AtlantisQA] PASS/FAIL ..., depois [AtlantisQA] COMPLETE failed=N.
  */
 final class AtlantisSmokeTest {
  private int age,phase,since,failed;private final Set<String> shots=new HashSet<>();
@@ -33,11 +33,11 @@ final class AtlantisSmokeTest {
   if(age==40){c.options.setPerspective(net.minecraft.client.option.Perspective.FIRST_PERSON);command(c,"gamemode creative");command(c,"time set noon");command(c,"gamerule doDaylightCycle false");
    command(c,"gamerule doMobSpawning false");command(c,"gamerule sendCommandFeedback false");command(c,"effect give @s night_vision infinite 0 true");command(c,"effect give @s water_breathing infinite 0 true");}
   if(age<80)return;
-  if(age==80){since=80;b=0;} // phases count from here, so their first tick (b==1) is really reached
+  if(age==80){since=80;b=0;} // as fases contam a partir daqui, para que o primeiro tick delas (b==1) seja realmente alcançado
   if(c.player.getAbilities().allowFlying&&phase<6)c.player.getAbilities().flying=true;
   var site=AtlantisClient.site();
   switch(phase){
-   // The server may still be searching (a few seconds after start): ask again every 10 s, give up only after 5 min.
+   // O servidor pode ainda estar procurando (alguns segundos depois do início): pergunta de novo a cada 10 s, desiste só depois de 5 min.
    case 0->{if(b%200==1)command(c,"aetheria atlantis locate");if(site!=null){
      int depth=c.world.getSeaLevel()-site.center().getY();double dist=Math.hypot(site.center().getX()-c.player.getX(),site.center().getZ()-c.player.getZ());
      check(depth>=30,"site is deep (depth "+depth+")");check(dist>=1500,"site is far from spawn ("+(int)dist+" blocks)");
@@ -71,7 +71,7 @@ final class AtlantisSmokeTest {
      int air=0,wet=0;
      for(int dx=-14;dx<=14;dx++)for(int dz=-14;dz<=14;dz++)for(int dy=1;dy<=8;dy++){var p=new BlockPos(o.getX()+dx,o.getY()+dy,o.getZ()-18+dz);
       if(!AtlantisClient.insideDome(p))continue;air++;if(!c.world.getFluidState(p).isEmpty()&&!c.world.getBlockState(p).isOf(net.minecraft.block.Blocks.WATER))wet++;}
-     // water inside the palace is only in the canal (y=0), the basins (y=1, walled) and the heart's globe: count anything else as a leak
+     // água dentro do palácio só existe no canal (y=0), nas bacias (y=1, muradas) e no globo do coração: qualquer outra conta como vazamento
      int loose=0;for(int dx=-24;dx<=24;dx++)for(int dz=-24;dz<=24;dz++)for(int dy=2;dy<=4;dy++){var p=new BlockPos(o.getX()+dx,o.getY()+dy,o.getZ()+dz);if(AtlantisClient.insideDome(p)&&!c.world.getFluidState(p).isEmpty()&&Math.abs(dx)+Math.abs(dz)>4)loose++;}
      check(air>500&&loose==0,"palace air is dry (cells "+air+", loose water "+loose+", waterlogged "+wet+")");
     }

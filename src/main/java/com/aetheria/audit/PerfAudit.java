@@ -23,14 +23,14 @@ import static net.minecraft.server.command.CommandManager.argument;
 import static net.minecraft.server.command.CommandManager.literal;
 
 /**
- * Optimisation checks for QA: climate scale, biome run lengths (sampled from the biome source, no chunk
- * loads), server tick times and how wildlife settles. Results go to the log and to the caller's XP level.
+ * Checagens de otimização para QA: escala do clima, comprimento das sequências de bioma (amostradas da fonte de biomas, sem carregar
+ * chunks), tempos de tick do servidor e como a fauna se assenta. Os resultados vão para o log e para o nível de XP de quem chamou.
  */
 public final class PerfAudit {
     private static long tickStart, worstNanos, totalNanos, ticks;
 
     public static void init() {
-        // Two clock reads per tick; always on so a QA run measures the real build.
+        // Duas leituras de relógio por tick; sempre ligado para que uma rodada de QA meça a build real.
         ServerTickEvents.START_SERVER_TICK.register(s -> tickStart = System.nanoTime());
         ServerTickEvents.END_SERVER_TICK.register(s -> {
             long n = System.nanoTime() - tickStart;
@@ -47,7 +47,7 @@ public final class PerfAudit {
 
     private static int level(ServerPlayerEntity p, int value) { p.addExperienceLevels(value - p.experienceLevel); return value; }
 
-    /** 1 when the four climate noises are at vanilla scale (no override widens them) and TerraBlender's regions are at the mod's size. */
+    /** 1 quando os quatro ruídos climáticos estão na escala vanilla (nenhuma sobrescrita os alarga) e as regiões do TerraBlender estão no tamanho do mod. */
     private static int noise(ServerPlayerEntity p) {
         var reg = p.getServer().getRegistryManager().get(RegistryKeys.NOISE_PARAMETERS);
         int t = reg.getOrThrow(NoiseParametersKeys.TEMPERATURE).firstOctave(), v = reg.getOrThrow(NoiseParametersKeys.VEGETATION).firstOctave();
@@ -60,7 +60,7 @@ public final class PerfAudit {
         return level(p, ok ? 1 : 0);
     }
 
-    /** Mean length (blocks) of same-biome runs along four 6 km lines from the player, straight from the biome source. */
+    /** Comprimento médio (em blocos) das sequências de mesmo bioma ao longo de quatro linhas de 6 km a partir do jogador, direto da fonte de biomas. */
     private static int biomes(ServerPlayerEntity p) {
         var w = p.getServerWorld(); var source = w.getChunkManager().getChunkGenerator().getBiomeSource();
         var sampler = w.getChunkManager().getNoiseConfig().getMultiNoiseSampler();
@@ -81,7 +81,7 @@ public final class PerfAudit {
         return level(p, mean);
     }
 
-    /** Worst server tick in ms since the last reset (average logged). */
+    /** Pior tick do servidor em ms desde o último reset (a média vai para o log). */
     private static int tick(ServerPlayerEntity p, boolean reset) {
         double worst = worstNanos / 1e6, avg = ticks == 0 ? 0 : totalNanos / 1e6 / ticks;
         Aetheria.LOGGER.info("[PerfQA] ticks={} avgMs={} worstMs={} reset={}", ticks, String.format(Locale.ROOT, "%.2f", avg), String.format(Locale.ROOT, "%.1f", worst), reset);
@@ -89,7 +89,7 @@ public final class PerfAudit {
         return level(p, (int) Math.round(worst));
     }
 
-    /** Teleports to the surface of the nearest biome among a comma-separated list, tried in order (ids, or tags with #). */
+    /** Teleporta para a superfície do bioma mais próximo de uma lista separada por vírgulas, tentados em ordem (ids, ou tags com #). */
     private static int go(ServerPlayerEntity p, String biomes) {
         for (String biome : biomes.split(",")) if (goOne(p, biome.trim()) == 1) return 1;
         return level(p, 0);
@@ -106,8 +106,8 @@ public final class PerfAudit {
     }
 
     /**
-     * Wildlife around the player. Level: Aetheria land creatures * 1000 + vanilla land creatures (each capped at 999).
-     * Logged too: monsters, and land mobs left hovering (not on ground, not in a fluid, not a flier).
+     * Fauna em volta do jogador. Nível: criaturas terrestres do Aetheria * 1000 + criaturas terrestres vanilla (cada uma limitada a 999).
+     * Também no log: monstros, e mobs terrestres que ficaram flutuando (fora do chão, fora de fluido, sem ser voador).
      */
     private static int spawns(ServerPlayerEntity p, int radius) {
         var w = p.getServerWorld(); var box = p.getBoundingBox().expand(radius, 96, radius);
@@ -115,7 +115,7 @@ public final class PerfAudit {
         for (var e : w.getEntitiesByClass(MobEntity.class, box, MobEntity::isAlive)) {
             var id = Registries.ENTITY_TYPE.getId(e.getType());
             kinds.merge(id.toString(), 1, Integer::sum);
-            // Land animals compete for the same CREATURE cap; sea and sky life is counted apart.
+            // Animais terrestres disputam o mesmo limite de CREATURE; a vida do mar e do céu é contada à parte.
             if (e.getType().getSpawnGroup() == net.minecraft.entity.SpawnGroup.CREATURE) { if (id.getNamespace().equals("minecraft")) landVanilla++; else landCustom++; }
             if (e instanceof AetherCreatureEntity c) custom++;
             else if (e instanceof AnimalEntity && id.getNamespace().equals("minecraft")) vanilla++;

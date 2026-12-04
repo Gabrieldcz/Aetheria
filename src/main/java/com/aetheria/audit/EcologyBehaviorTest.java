@@ -15,7 +15,7 @@ import net.minecraft.world.GameMode;
 import java.nio.file.*;
 import java.util.*;
 
-/** Native entity ticks and interactions in disposable water/lava/land test enclosures. */
+/** Ticks e interações nativos de entidades em cercados de teste descartáveis de água/lava/terra. */
 public final class EcologyBehaviorTest {
     private static ServerWorld world;private static ServerPlayerEntity player;private static long started;
     private static final Map<String,String> RESULTS=new LinkedHashMap<>();
@@ -52,8 +52,8 @@ public final class EcologyBehaviorTest {
     }
     public static void start(ServerPlayerEntity p){
         player=p;world=p.getServerWorld();started=-1;combatStart=-1;RESULTS.clear();WATER.clear();LAVA.clear();ORIGINAL.clear();
-        // Teleports do not immediately make remote chunks entity-ticking on every server.
-        // Keep only this small, disposable QA arena active until the behavior checks finish.
+        // Teleportes não tornam chunks remotos entity-ticking na hora em todo servidor.
+        // Mantém ativa só esta pequena arena descartável de QA até as checagens de comportamento terminarem.
         setArenaChunksForced(true);
         p.setAttached(FieldJournal.NOTES,FieldNotes.empty());FieldJournal.sync(p);verifyMilestoneRewards(p);
         for(var old:world.getEntitiesByClass(Entity.class,new Box(199,99,-1,258,114,49),e->e instanceof AetherCreatureEntity||e instanceof PillagerEntity))old.discard();
@@ -74,8 +74,8 @@ public final class EcologyBehaviorTest {
     public static void init(){ServerTickEvents.END_SERVER_TICK.register(server->{
         if(world==null||started<0)return;long age=world.getTime()-started;
         if(whale.getHealth()!=whaleHealth){whaleHealth=whale.getHealth();com.aetheria.Aetheria.LOGGER.info("[EcologyBehaviorQA] whaleDamage age={} source={} air={} wet={} position={}",age,whale.getRecentDamageSource(),whale.getAir(),whale.isTouchingWater(),whale.getPos());}
-        // A teleport loads chunks before they enter entity-ticking status. Wait for
-        // the real server simulation rather than advancing only the world clock.
+        // Um teleporte carrega chunks antes de eles entrarem no status de entity-ticking. Espera
+        // a simulação real do servidor em vez de só avançar o relógio do mundo.
         if(combatStart<0&&age>=80){
             if(age>400){com.aetheria.Aetheria.LOGGER.error("[EcologyBehaviorQA] combatActorsStalled worldAge={} serverTicks={} tigerAge={} tigerRemoved={} tigerAlive={} tigerChunkLoaded={} targetAge={} targetRemoved={} targetAlive={} targetHealth={} targetDamageSource={} targetChunkLoaded={} playerPosition={}",age,player.getServer().getTicks(),tiger.age,tiger.isRemoved(),tiger.isAlive(),world.isChunkLoaded(tiger.getBlockPos()),target.age,target.isRemoved(),target.isAlive(),target.getHealth(),target.getRecentDamageSource(),world.isChunkLoaded(target.getBlockPos()),player.getPos());check(false,"combat_entities_really_ticking");return;}
             if(tiger.age<=0||target.age<=0)return;

@@ -10,7 +10,7 @@ import org.spongepowered.asm.mixin.injection.*;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 import java.util.Set;
 
-/** Vanilla has no cancellable pre-teleport event. Operators retain recovery access. */
+/** O vanilla não tem evento de pré-teleporte cancelável. Os operadores mantêm o acesso de recuperação. */
 @Mixin(ServerPlayerEntity.class)
 public abstract class ArenaTeleportMixin {
     @Inject(method="teleport(Lnet/minecraft/server/world/ServerWorld;DDDLjava/util/Set;FF)Z",at=@At("HEAD"),cancellable=true)

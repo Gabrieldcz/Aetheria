@@ -6,9 +6,9 @@ import net.minecraft.network.packet.CustomPayload;
 import net.minecraft.util.Identifier;
 
 /**
- * "I pressed dodge with these movement keys held": forward and strafe are each -1, 0 or 1 (strafe +1 is left, as in the
- * game's own input). The client never sends a direction vector or a distance; the server works both out from its own
- * record of where the player faces, and decides alone whether the dodge happens.
+ * "Apertei esquiva com estas teclas de movimento seguradas": forward e strafe são cada um -1, 0 ou 1 (strafe +1 é esquerda, como na
+ * própria entrada do jogo). O cliente nunca envia um vetor de direção nem uma distância; o servidor calcula os dois a partir do próprio
+ * registro de para onde o jogador está olhando, e decide sozinho se a esquiva acontece.
  */
 public record DodgePayload(int forward,int strafe) implements CustomPayload {
     public static final Id<DodgePayload> ID=new Id<>(Identifier.of("aetheria","dodge"));

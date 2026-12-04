@@ -58,34 +58,34 @@ import java.util.Locale;
 import java.util.Map;
 
 /**
- * The elemental equipment: four essences (left by the elemental champions, sealed rifts and Orun's caravan), four
- * weapons forged from them, and the sum of what rings, the Mask of Convergence, weapons and inscriptions add to the
- * abilities of an element. The rings and the mask themselves are accessories (accessory/Accessories); the four
- * inscriptions are data (data/aetheria/enchantment).
+ * O equipamento elemental: quatro essências (deixadas pelos campeões elementais, fendas seladas e a caravana de Orun), quatro
+ * armas forjadas com elas, e a soma do que anéis, a Máscara da Convergência, armas e inscrições acrescentam às
+ * habilidades de um elemento. Os anéis e a máscara em si são acessórios (accessory/Accessories); as quatro
+ * inscrições são dados (data/aetheria/enchantment).
  *
- * <p>Each weapon strikes with a passive of its element and has an active on the use button, paid in vigor (mana for
- * the staff) and on a cooldown of its own. Actives only ever touch what class abilities may touch: never pets,
- * townsfolk or clanmates (com.aetheria.util.AbilityTargets).</p>
+ * <p>Cada arma golpeia com uma passiva do seu elemento e tem uma ativa no botão de usar, paga em vigor (mana no caso
+ * do cajado) e com uma recarga própria. As ativas só atingem o que as habilidades de classe podem atingir: nunca pets,
+ * moradores ou colegas de clã (com.aetheria.util.AbilityTargets).</p>
  */
 public final class ElementalGear {
     public static final int EARTH=0xD9A45B,FIRE=0xFF7A2E,WATER=0x3F9BFF,AIR=0xBFF5E0;
-    /** Essence item per element ("earth", "fire", "water", "air"); filled by {@link #init()}. */
+    /** Item de essência por elemento ("earth", "fire", "water", "air"); preenchido por {@link #init()}. */
     public static final Map<String,Item> ESSENCES=new LinkedHashMap<>();
-    /** Weapon per element. */
+    /** Arma por elemento. */
     public static final Map<String,ElementalWeapon> WEAPONS=new LinkedHashMap<>();
-    /** Reusable elemental catalyst given by Iara for elem_05_convergencia so all 21 classes can trigger reactions solo. */
+    /** Catalisador elemental reutilizável dado por Iara em elem_05_convergencia, para que as 21 classes consigam disparar reações sozinhas. */
     public static Item CONVERGENCE_VIAL;
     private static final java.util.Set<java.util.UUID> INSCRIPTION_LOCK=new java.util.HashSet<>();
 
     public static Item essence(String element){return ESSENCES.get(element);}
 
-    // ---------------------------------------------------------------- what equipment adds to an element
+    // ---------------------------------------------------------------- o que o equipamento acrescenta a um elemento
     public static int inscription(ItemStack stack,String id){
         if(stack.isEmpty())return 0;
         for(var entry:stack.getEnchantments().getEnchantmentEntries())if(entry.getKey().matchesId(Identifier.of(Aetheria.MOD_ID,id)))return entry.getIntValue();
         return 0;
     }
-    /** The multiplier a player's equipment gives to abilities of {@code element}: 1 with nothing elemental worn, capped safely. */
+    /** O multiplicador que o equipamento de um jogador dá às habilidades de {@code element}: 1 sem nada elemental equipado, com teto seguro. */
     public static double power(ServerPlayerEntity p,String element){
         if(element==null||element.isEmpty())return 1;
         List<String> rings=null;boolean mask=false;
@@ -113,7 +113,7 @@ public final class ElementalGear {
         String enchant=null;int level=0;
         for(var e:ElementalGearRules.ENCHANT_ELEMENT.entrySet()){
             if(!e.getValue().equals(element))continue;
-            // The stride is cut into boots; the other three into the weapon in hand.
+            // A passada é gravada nas botas; as outras três na arma em mãos.
             level=inscription(e.getKey().equals("zephyr_stride")?p.getEquippedStack(EquipmentSlot.FEET):hand,e.getKey());
             if(level>0)enchant=e.getValue();
         }
@@ -121,8 +121,8 @@ public final class ElementalGear {
         return Math.min(ElementalInfusion.GLOBAL_ABILITY_CAP,base+infusionBonus);
     }
     /**
-     * Everything outside the caster's class that scales an ability: equipment and the elemental storm over the place
-     * where it lands. This is the one call the class combat makes (1 for an ability of no element).
+     * Tudo fora da classe de quem conjura que escala uma habilidade: o equipamento e a tempestade elemental sobre o lugar
+     * onde ela cai. Esta é a única chamada que o combate de classe faz (1 para uma habilidade sem elemento).
      */
     public static double abilityPower(ServerPlayerEntity p,Vec3d at,String effect){
         String element=AbilityMath.element(effect);
@@ -145,7 +145,7 @@ public final class ElementalGear {
     private static void strike(ServerPlayerEntity p,LivingEntity e,float amount){e.timeUntilRegen=0;e.damage(p.getDamageSources().playerAttack(p),amount);}
     private static String number(double n){return n==Math.rint(n)?Integer.toString((int)n):String.format(Locale.ROOT,"%.1f",n);}
 
-    /** A weapon of one element: a passive on every blow, an active on the use button. */
+    /** Uma arma de um elemento: uma passiva em cada golpe, uma ativa no botão de usar. */
     public abstract static class ElementalWeapon extends SwordItem {
         public final String element;final String id;final int cooldown;final double cost;final boolean mana;
         ElementalWeapon(String id,String element,AttributeModifiersComponent attributes,int durability,int cooldown,double cost,boolean mana){
@@ -184,7 +184,7 @@ public final class ElementalGear {
             t.add(Text.translatable("gear.aetheria.elemental.attuned",Text.translatable("gear.aetheria.element."+element),Math.round(ElementalGearRules.WEAPON*100)).formatted(Formatting.DARK_GRAY));
         }
     }
-    /** Tectonic Hammer: slow, heavy; every blow slows and shakes those beside the target; the active is a slam that throws them up. */
+    /** Martelo Tectônico: lento, pesado; cada golpe desacelera e sacode quem está ao lado do alvo; a ativa é uma pancada que os arremessa para cima. */
     static final class Hammer extends ElementalWeapon {
         Hammer(){super("tectonic_hammer","earth",SwordItem.createAttributeModifiers(ToolMaterials.DIAMOND,6,-3.15F),1400,ElementalGearRules.HAMMER_COOLDOWN,ElementalGearRules.HAMMER_COST,false);}
         @Override void struck(ServerWorld w,ServerPlayerEntity p,LivingEntity target,float mult){
@@ -202,7 +202,7 @@ public final class ElementalGear {
             ModSounds.play(w,c,ModSounds.first("earth_fissure","earth_quake"),SoundCategory.PLAYERS,1.1F,.9F);
         }
     }
-    /** Ember Catalyst: a light staff whose touch kindles; the active is a dart of fire along the line of sight (never a burning block). */
+    /** Catalisador de Brasa: um cajado leve cujo toque inflama; a ativa é um dardo de fogo na linha de visão (nunca um bloco em chamas). */
     static final class Staff extends ElementalWeapon {
         Staff(){super("ember_catalyst","fire",SwordItem.createAttributeModifiers(ToolMaterials.DIAMOND,1,-2.4F),900,ElementalGearRules.STAFF_COOLDOWN,ElementalGearRules.STAFF_COST,true);}
         @Override void struck(ServerWorld w,ServerPlayerEntity p,LivingEntity target,float mult){target.setOnFireFor(4);}
@@ -221,7 +221,7 @@ public final class ElementalGear {
             ModSounds.play(w,p.getPos(),ModSounds.first("flame_torrent","fire_burst"),SoundCategory.PLAYERS,.9F,1.2F);
         }
     }
-    /** Tide Trident: a long spear; it quenches a burning foe in a burst of steam; the active is a thrust that carries its wielder through a line of foes. */
+    /** Tridente da Maré: uma lança longa; apaga um inimigo em chamas numa explosão de vapor; a ativa é uma estocada que leva quem a empunha através de uma fileira de inimigos. */
     static final class Trident extends ElementalWeapon {
         Trident(){super("tide_trident","water",SwordItem.createAttributeModifiers(ToolMaterials.DIAMOND,4,-2.7F)
             .with(EntityAttributes.PLAYER_ENTITY_INTERACTION_RANGE,new EntityAttributeModifier(Identifier.of(Aetheria.MOD_ID,"tide_trident_reach"),1.0,EntityAttributeModifier.Operation.ADD_VALUE),AttributeModifierSlot.MAINHAND),
@@ -244,7 +244,7 @@ public final class ElementalGear {
             ModSounds.play(w,p.getPos(),ModSounds.first("wave_crash","water_splash"),SoundCategory.PLAYERS,1,1.1F);
         }
     }
-    /** Zephyr Blade: a quick blade whose hits quicken its wielder; the active is a gust that throws foes back and its wielder up and forward. */
+    /** Lâmina do Zéfiro: uma lâmina rápida cujos acertos aceleram quem a empunha; a ativa é uma rajada que joga os inimigos para trás e quem a empunha para cima e para a frente. */
     static final class Blade extends ElementalWeapon {
         Blade(){super("zephyr_blade","air",SwordItem.createAttributeModifiers(ToolMaterials.DIAMOND,2,-1.9F),1200,ElementalGearRules.BLADE_COOLDOWN,ElementalGearRules.BLADE_COST,false);}
         @Override void struck(ServerWorld w,ServerPlayerEntity p,LivingEntity target,float mult){p.addStatusEffect(new StatusEffectInstance(StatusEffects.SPEED,40,0,true,false,true));}
@@ -262,8 +262,8 @@ public final class ElementalGear {
     }
 
     /**
-     * Frasco de Convergência: reusable elemental prism given by Iara when starting {@code elem_05_convergencia}
-     * (and craftable), letting any of the 21 classes prime and detonate genuine elemental reactions solo.
+     * Frasco de Convergência: prisma elemental reutilizável dado por Iara ao iniciar {@code elem_05_convergencia}
+     * (e fabricável), que permite a qualquer uma das 21 classes preparar e detonar reações elementais de verdade sozinha.
      */
     static final class ConvergenceVial extends Item {
         ConvergenceVial(){super(new Settings().maxCount(1).rarity(Rarity.RARE));}
@@ -310,7 +310,7 @@ public final class ElementalGear {
         }
     }
 
-    /** Runtime combat effects for the 4 elemental inscriptions on melee blows. */
+    /** Efeitos de combate em tempo de execução das 4 inscrições elementais em golpes corpo a corpo. */
     private static void onInscriptionHit(LivingEntity victim,net.minecraft.entity.damage.DamageSource source,float amount){
         if(amount<=0||!victim.isAlive()||!(source.getAttacker() instanceof ServerPlayerEntity p)||!(victim.getWorld() instanceof ServerWorld w))return;
         if(source.getSource()!=p||!AbilityTargets.valid(p,victim))return;
@@ -360,7 +360,7 @@ public final class ElementalGear {
         ElementalInfusion.init();
         ItemGroupEvents.modifyEntriesEvent(RegistryKey.of(RegistryKeys.ITEM_GROUP,Identifier.of(Aetheria.MOD_ID,"gems"))).register(entries->{
             ESSENCES.values().forEach(entries::add);WEAPONS.values().forEach(entries::add);entries.add(CONVERGENCE_VIAL);});
-        // QA and curiosity: what the executing player's equipment and the storm overhead add to each element.
+        // QA e curiosidade: o que o equipamento do jogador que executa e a tempestade acima acrescentam a cada elemento.
         CommandRegistrationCallback.EVENT.register((dispatcher,registry,environment)->dispatcher.register(CommandManager.literal("aetheria").requires(src->src.hasPermissionLevel(2))
             .then(CommandManager.literal("elemental").executes(c->{
                 var p=c.getSource().getPlayerOrThrow();var line=new StringBuilder();
@@ -368,7 +368,7 @@ public final class ElementalGear {
                     line.append(element).append('=').append(String.format(Locale.ROOT,"%.2f",power(p,element))).append('x').append(String.format(Locale.ROOT,"%.2f",WorldEvents.power(p.getServerWorld(),p.getPos(),element))).append(' ');
                 Aetheria.LOGGER.info("[ElementalGear] report {} (equipment x storm)",line.toString().trim());
                 c.getSource().sendFeedback(()->Text.literal(line.toString().trim()),false);return 1;})
-                // Everything of this phase in the inventory at once, for trying it out: essences, the four weapons, the rings and the mask.
+                // Tudo desta fase no inventário de uma vez, para experimentar: essências, as quatro armas, os anéis e a máscara.
                 .then(CommandManager.literal("kit").executes(c->{
                     var p=c.getSource().getPlayerOrThrow();int given=0;
                     for(var essence:ESSENCES.values()){p.getInventory().offerOrDrop(new ItemStack(essence,8));given++;}

@@ -7,7 +7,7 @@ import org.spongepowered.asm.mixin.gen.Accessor;
 import java.util.Map;
 import java.util.UUID;
 
-/** How many boss bars are showing, so HUD hints at the top of the screen sit below them. */
+/** Quantas barras de chefe estão à mostra, para que as dicas do HUD no topo da tela fiquem abaixo delas. */
 @Mixin(BossBarHud.class)
 public interface BossBarHudAccessor {
     @Accessor("bossBars") Map<UUID, ClientBossBar> aetheria$bossBars();

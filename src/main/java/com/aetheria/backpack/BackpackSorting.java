@@ -20,10 +20,10 @@ import java.util.Comparator;
 import java.util.List;
 
 /**
- * Two comforts for backpacks. The "Organizar" button of the backpack screen asks the server ({@link SortPayload}) to
- * merge the open pack's stacks and lay them out by item id, then name, fullest first. And an item picked up when the
- * main inventory has no room at all for it goes into the worn backpack if that has room (ItemEntityBackpackMixin);
- * only while no other screen is open, so no open screen holds a stale copy of the pack.
+ * Duas comodidades para mochilas. O botão "Organizar" da tela da mochila pede ao servidor ({@link SortPayload}) que
+ * junte as pilhas da mochila aberta e as disponha por id do item, depois nome, as mais cheias primeiro. E um item apanhado quando o
+ * inventário principal não tem espaço nenhum para ele vai para a mochila equipada, se ela tiver espaço (ItemEntityBackpackMixin);
+ * só enquanto nenhuma outra tela estiver aberta, para que nenhuma tela aberta guarde uma cópia desatualizada da mochila.
  */
 public final class BackpackSorting {
     public record SortPayload() implements CustomPayload {
@@ -37,7 +37,7 @@ public final class BackpackSorting {
         ServerPlayNetworking.registerGlobalReceiver(SortPayload.ID,(payload,ctx)->ctx.server().execute(()->sort(ctx.player())));
     }
 
-    /** Sorts the backpack open on the player's screen; false when none is open (or it is no longer valid). */
+    /** Organiza a mochila aberta na tela do jogador; false quando nenhuma está aberta (ou ela não é mais válida). */
     public static boolean sort(ServerPlayerEntity p){
         if(!(p.currentScreenHandler instanceof BackpackScreenHandler h)||!h.valid())return false;
         int n=h.packSlots();var items=new ArrayList<ItemStack>(n);
@@ -50,7 +50,7 @@ public final class BackpackSorting {
         return true;
     }
 
-    /** The stacks merged (same item and components, up to the stack size) and ordered by item id, name, then count (largest first). */
+    /** As pilhas juntadas (mesmo item e componentes, até o tamanho da pilha) e ordenadas por id do item, nome, depois quantidade (maior primeiro). */
     public static List<ItemStack> sorted(List<ItemStack> in){
         var out=new ArrayList<ItemStack>();
         outer:for(var s:in){if(s.isEmpty())continue;var d=s.copy();
@@ -62,8 +62,8 @@ public final class BackpackSorting {
     }
 
     /**
-     * Puts as much of {@code stack} as fits into the worn backpack, taking it from {@code stack}, when the player's
-     * main inventory has no room for any of it. Returns how many items moved.
+     * Põe o máximo que couber de {@code stack} na mochila equipada, tirando de {@code stack}, quando o
+     * inventário principal do jogador não tem espaço para nada dele. Retorna quantos itens foram movidos.
      */
     public static int storePickup(ServerPlayerEntity p,ItemStack stack){
         if(stack.isEmpty()||p.currentScreenHandler!=p.playerScreenHandler||!BackpackScreenHandler.storable(stack))return 0;

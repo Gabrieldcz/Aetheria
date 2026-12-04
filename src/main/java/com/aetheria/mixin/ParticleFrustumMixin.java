@@ -7,15 +7,15 @@ import net.minecraft.client.render.VertexConsumer;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.*;
 /**
- * Vanilla builds the geometry of every particle each frame, including the ones behind the player; each of them also
- * reads the world light. Particles outside the camera frustum are skipped (they still tick and age as before).
+ * O vanilla monta a geometria de todas as partículas a cada frame, inclusive as que estão atrás do jogador; cada uma delas também
+ * lê a luz do mundo. Partículas fora do frustum da câmera são puladas (elas continuam com tick e envelhecendo como antes).
  */
 @Mixin(ParticleManager.class)
 public abstract class ParticleFrustumMixin {
     @Redirect(method="renderParticles",at=@At(value="INVOKE",target="Lnet/minecraft/client/particle/Particle;buildGeometry(Lnet/minecraft/client/render/VertexConsumer;Lnet/minecraft/client/render/Camera;F)V"))
     private void aetheria$cull(Particle particle,VertexConsumer consumer,Camera camera,float delta){
         var frustum=((WorldRendererAccessor)MinecraftClient.getInstance().worldRenderer).aetheria$frustum();
-        // Camera-anchored effects (the elder guardian's face) are not where their box says: always drawn.
+        // Efeitos presos à câmera (o rosto do guardião ancião) não estão onde a caixa deles diz: são sempre desenhados.
         if(com.aetheria.util.AiActivation.ENABLED&&frustum!=null&&!(particle instanceof net.minecraft.client.particle.ElderGuardianAppearanceParticle)&&!frustum.isVisible(particle.getBoundingBox().expand(1)))return;
         particle.buildGeometry(consumer,camera,delta);
     }

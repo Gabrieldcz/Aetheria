@@ -26,7 +26,7 @@ import net.minecraft.util.Identifier;
  */
 public final class StatsService {
 
-    /** Fabric transfers copyOnDeath attachments in DEFAULT_PHASE, after vanilla copyFrom. */
+    /** O Fabric transfere os attachments copyOnDeath na DEFAULT_PHASE, depois do copyFrom vanilla. */
     public static final Identifier RESPAWN_ATTRIBUTES_PHASE = Identifier.of(Aetheria.MOD_ID, "respawn_attributes");
 
     private static final Identifier MAX_HEALTH_ID = Identifier.of(Aetheria.MOD_ID, "stats/max_health");
@@ -128,7 +128,7 @@ public final class StatsService {
         ServerPlayerEvents.AFTER_RESPAWN.register(RESPAWN_ATTRIBUTES_PHASE, (oldPlayer, newPlayer, alive) -> {
             apply(newPlayer);
             TreeService.recompute(newPlayer);
-            // Vanilla filled health before our derived maximum existed. Only death respawns refill.
+            // O vanilla preenchia a vida antes de existir o nosso máximo derivado. Só o respawn após a morte reabastece.
             if (!alive) newPlayer.setHealth(newPlayer.getMaxHealth());
             com.aetheria.quests.QuestService.syncToClient(newPlayer);
         });

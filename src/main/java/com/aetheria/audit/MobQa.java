@@ -26,10 +26,10 @@ import static net.minecraft.server.command.CommandManager.argument;
 import static net.minecraft.server.command.CommandManager.literal;
 
 /**
- * {@code /aetheria mobqa [raio]} (operators): watches every mob around the caller for three seconds and reports the
- * ones that wanted to go somewhere and went nowhere, with what the AI itself reads about the spot: the obstacle in
- * front of it, whether its path reaches its target, a conjured wall or a hazard pool nearby, whether it was running
- * on reduced (dormant) ticks. Stuck mobs glow for ten seconds so they can be found. The same lines go to the log.
+ * {@code /aetheria mobqa [raio]} (operadores): observa todo mob em volta de quem chamou por três segundos e informa os
+ * que queriam ir a algum lugar e não foram a lugar nenhum, com o que a própria IA do mob lê do local: o obstáculo à
+ * frente, se o caminho chega ao alvo, uma parede conjurada ou uma poça de perigo por perto, se ele estava rodando
+ * em ticks reduzidos (dormentes). Mobs presos brilham por dez segundos para serem encontrados. As mesmas linhas vão para o log.
  */
 public final class MobQa {
     private record Watch(UUID player,RegistryKey<World> world,long end,Map<Integer,Vec3d> start,int radius){}
@@ -68,7 +68,7 @@ public final class MobQa {
             boolean wants=target!=null||!nav.isIdle();if(!wants)continue;
             busy++;
             double moved=m.getPos().distanceTo(e.getValue());
-            // Within reach of its target a mob is fighting, not stuck.
+            // Ao alcance do alvo, um mob está lutando, não preso.
             boolean engaged=target!=null&&m.squaredDistanceTo(target)<Math.pow(m.getWidth()+target.getWidth()+2.5,2);
             if(moved>=.6||engaged)continue;
             stuck++;

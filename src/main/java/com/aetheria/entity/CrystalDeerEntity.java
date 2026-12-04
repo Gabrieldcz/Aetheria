@@ -27,7 +27,7 @@ public class CrystalDeerEntity extends CowEntity {
     @Override protected net.minecraft.sound.SoundEvent getHurtSound(net.minecraft.entity.damage.DamageSource source){return com.aetheria.registry.ModSounds.creature("crystal_deer","hurt");}
     @Override protected net.minecraft.sound.SoundEvent getDeathSound(){return com.aetheria.registry.ModSounds.creature("crystal_deer","death");}
 
-    /** Where the herd's alarm came from, and the ticks it still runs from it. */
+    /** De onde veio o alarme da manada, e os ticks em que ainda foge dele. */
     private Vec3d alarm;
     private int alarmTicks;
 
@@ -42,7 +42,7 @@ public class CrystalDeerEntity extends CowEntity {
                 .add(EntityAttributes.GENERIC_FOLLOW_RANGE, 24.0);
     }
 
-    /** Bolts from a sprinting player long before he arrives (not from one walking or sneaking up with crystal in hand). */
+    /** Dispara para longe de um jogador correndo bem antes de ele chegar (não de um que vem andando ou agachado com cristal na mão). */
     @Override protected void initGoals() {
         super.initGoals();
         goalSelector.add(1, new HerdFleeGoal());
@@ -51,8 +51,8 @@ public class CrystalDeerEntity extends CowEntity {
     }
 
     /**
-     * It inherits the cow's body, not its udder: an empty bucket does nothing here. (The cow's own interaction would
-     * hand out milk, which the description of the animal has always denied.)
+     * Ele herda o corpo da vaca, não o úbere: um balde vazio não faz nada aqui. (A interação da própria vaca
+     * daria leite, o que a descrição do animal sempre negou.)
      */
     @Override public ActionResult interactMob(PlayerEntity player, Hand hand) {
         if (player.getStackInHand(hand).isOf(Items.BUCKET)) return ActionResult.PASS;
@@ -60,8 +60,8 @@ public class CrystalDeerEntity extends CowEntity {
     }
 
     /**
-     * One deer hurt and the whole herd runs from the same place. Since 1.21 vanilla panic only reads the animal's own
-     * recent damage, so telling the others who the attacker was no longer moved them: each mate now gets the alarm itself.
+     * Um cervo ferido e a manada inteira foge do mesmo lugar. Desde a 1.21 o pânico vanilla só lê o dano recente do próprio
+     * animal, então avisar os outros sobre quem era o atacante não os movia mais: agora cada companheiro recebe o alarme ele mesmo.
      */
     @Override public boolean damage(net.minecraft.entity.damage.DamageSource source, float amount) {
         boolean took = super.damage(source, amount);
@@ -79,7 +79,7 @@ public class CrystalDeerEntity extends CowEntity {
         if (alarmTicks > 0) alarmTicks--;
     }
 
-    /** Runs from the alarm, bent toward the rest of the herd so it stays one herd, and only over safe ground. */
+    /** Foge do alarme, puxando para o resto da manada para continuar uma manada só, e só por terreno seguro. */
     private final class HerdFleeGoal extends Goal {
         HerdFleeGoal() { setControls(EnumSet.of(Control.MOVE)); }
         @Override public boolean canStart() { return alarmTicks > 0 && alarm != null && !isLeashed() && !hasVehicle(); }

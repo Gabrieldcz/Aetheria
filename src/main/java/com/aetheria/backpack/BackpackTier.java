@@ -1,15 +1,15 @@
 package com.aetheria.backpack;
 
 /**
- * The seven backpacks, each roomier than the last: rows of nine slots, and the material eight of which surround the
- * previous pack in the crafting grid to make this one. Pure data (no game classes), so it is unit-tested.
+ * As sete mochilas, cada uma mais espaçosa que a anterior: fileiras de nove espaços, e o material do qual oito unidades cercam a
+ * mochila anterior na grade de criação para fazer esta. Dados puros (sem classes do jogo), então tem teste unitário.
  */
 public enum BackpackTier {
     LEATHER("leather",1,null),COPPER("copper",2,"minecraft:copper_ingot"),IRON("iron",3,"minecraft:iron_ingot"),
     GOLD("gold",4,"minecraft:gold_ingot"),DIAMOND("diamond",5,"minecraft:diamond"),EMERALD("emerald",6,"minecraft:emerald"),
     OBSIDIAN("obsidian",8,"minecraft:obsidian");
 
-    /** The tallest pack's screen: 8 rows still fit a 400-pixel-high GUI (1280x800 at scale 2). */
+    /** A tela da mochila mais alta: 8 fileiras ainda cabem numa GUI de 400 pixels de altura (1280x800 em escala 2). */
     public static final int MAX_ROWS=8,COLUMNS=9;
     private final String name;private final int rows;private final String material;
     BackpackTier(String name,int rows,String material){this.name=name;this.rows=rows;this.material=material;}
@@ -19,16 +19,16 @@ public enum BackpackTier {
     public String id(){return name+"_backpack";}
     public int rows(){return rows;}
     public int slots(){return rows*COLUMNS;}
-    /** Item id of the upgrade material, null for the leather pack (crafted from scratch). */
+    /** Id do item do material de melhoria, null para a mochila de couro (criada do zero). */
     public String material(){return material;}
-    /** The pack this one is upgraded from, null for leather. */
+    /** A mochila da qual esta é melhorada, null para a de couro. */
     public BackpackTier previous(){return ordinal()==0?null:values()[ordinal()-1];}
 
     public static BackpackTier byKey(String key){for(var t:values())if(t.name.equals(key)||t.id().equals(key))return t;return null;}
-    /** Rows of a backpack screen holding this many slots (at least one, at most MAX_ROWS). */
+    /** Fileiras de uma tela de mochila com esta quantidade de espaços (no mínimo uma, no máximo MAX_ROWS). */
     public static int rowsFor(int slots){return Math.max(1,Math.min(MAX_ROWS,(slots+COLUMNS-1)/COLUMNS));}
-    /** Height of the backpack screen panel: header, the pack's rows, then the player inventory, as a chest. */
+    /** Altura do painel da tela da mochila: cabeçalho, as fileiras da mochila, depois o inventário do jogador, como num baú. */
     public static int screenHeight(int rows){return 114+rows*18;}
-    /** Inventory index of the hand a pack was opened from: the hotbar slot, 40 for the offhand, -1 for the back. */
+    /** Índice no inventário da mão de onde a mochila foi aberta: o espaço da barra rápida, 40 para a mão secundária, -1 para as costas. */
     public static boolean handSlot(int slot){return slot>=0&&slot<9||slot==40;}
 }

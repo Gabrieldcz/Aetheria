@@ -73,15 +73,15 @@ public final class EchoRenderers {
         }
         @Override public ModelPart getPart(){return root;}
         /**
-         * On the ground it hops, pecks and cocks its head; in the air it flaps in bursts and glides between them, body
-         * tilted into the flight and feet tucked under.
+         * No chão ele saltita, bica e inclina a cabeça; no ar bate as asas em rajadas e plana entre elas, com o corpo
+         * inclinado no voo e os pés recolhidos.
          */
         @Override public void setAngles(SongbirdEntity e,float limb,float amount,float age,float yaw,float pitch){
             if(all==null)all=root.traverse().toList();for(var part:all)part.resetTransform();
             head.yaw=yaw*MathHelper.RADIANS_PER_DEGREE;head.pitch=pitch*MathHelper.RADIANS_PER_DEGREE;
             float seed=e.getId()*17;
             if(!e.isOnGround()){
-                float burst=MathHelper.sin(age*.13F+seed)>-.35F?1:.12F; // flapping bursts, then a glide with the wings held out
+                float burst=MathHelper.sin(age*.13F+seed)>-.35F?1:.12F; // rajadas de batidas, depois um planeio com as asas abertas
                 left.roll=-.2F+MathHelper.cos(age*1.6F)*1.15F*burst-(1-burst)*.9F;right.roll=-left.roll;
                 body.pitch=.25F;head.pitch-=.2F;
                 feet.pitch=1.2F;feet.pivotZ+=1.5F;
@@ -92,7 +92,7 @@ public final class EchoRenderers {
             float hop=amount>.03F?Math.abs(MathHelper.sin(limb*1.8F)):0;
             root.pivotY=-hop*1.8F;
             body.pitch=-hop*.15F;
-            // standing: quick pecks at the ground, cocked head, a wing flick now and then
+            // parado: bicadas rápidas no chão, cabeça inclinada, uma sacudida de asa de vez em quando
             float t=(age+seed)%90;
             if(amount<=.03F&&t>60&&t<75){float k=MathHelper.sin((t-60)/15F*MathHelper.PI*3);head.pitch+=Math.max(0,k)*.9F;head.pivotY+=Math.max(0,k)*.8F;}
             if(amount<=.03F&&t>20&&t<40)head.roll=MathHelper.sin((t-20)/20F*MathHelper.PI)*.45F;

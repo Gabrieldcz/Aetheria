@@ -10,14 +10,14 @@ import java.util.*;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-/** Felling geometry on a fake grid: soil at y=-1, air above unless set. The broken log is already air, as in game. */
+/** Geometria do corte de árvores numa grade falsa: solo em y=-1, ar acima a menos que definido. O tronco quebrado já é ar, como no jogo. */
 class FellingRulesTest {
     private static final class Fake implements FellingRules.Grid {
         final Map<Pos,Cell> cells=new HashMap<>();
         Fake(){for(int x=-20;x<=20;x++)for(int z=-20;z<=20;z++)set(x,-1,z,Cell.SOIL);}
         Fake set(int x,int y,int z,Cell c){cells.put(new Pos(x,y,z),c);return this;}
         public Cell at(int x,int y,int z){return cells.getOrDefault(new Pos(x,y,z),Cell.OPEN);}
-        /** A trunk of height h at (x,z) with a 5x5x2 + 3x3x2 crown of the given leaf around its top. */
+        /** Um tronco de altura h em (x,z) com uma copa 5x5x2 + 3x3x2 da folha indicada em volta do topo. */
         Fake oak(int x,int z,int h,Cell leaf){
             for(int y=0;y<h;y++)set(x,y,z,Cell.LOG);
             for(int y=h-2;y<=h+1;y++){int r=y<h?2:1;for(int dx=-r;dx<=r;dx++)for(int dz=-r;dz<=r;dz++)if(at(x+dx,y,z+dz)==Cell.OPEN)set(x+dx,y,z+dz,leaf);}
@@ -40,7 +40,7 @@ class FellingRulesTest {
         var g=new Fake();
         for(int y=0;y<4;y++)for(int i=0;i<5;i++){g.set(i,y,0,Cell.LOG);g.set(i,y,4,Cell.LOG);g.set(0,y,i,Cell.LOG);g.set(4,y,i,Cell.LOG);}
         assertEquals(Verdict.NO_CROWN,breakAt(g,0,0,0).verdict());
-        // Player hedge leaves (persistent, other species) on the roof change nothing.
+        // Folhas de cerca viva do jogador (persistentes, de outra espécie) no telhado não mudam nada.
         for(int i=0;i<5;i++)for(int j=0;j<5;j++)g.set(i,4,j,Cell.LEAF);
         assertEquals(Verdict.NO_CROWN,breakAt(g,0,0,0).verdict());
     }
@@ -60,14 +60,14 @@ class FellingRulesTest {
         assertEquals(Verdict.NATURAL,plan.verdict());
         assertEquals(31,plan.logs().size());
         assertTrue(plan.logs().containsAll(List.of(new Pos(1,0,0),new Pos(0,0,1),new Pos(1,0,1),new Pos(1,7,1))));
-        // Bottom up: the base layer comes first.
+        // De baixo para cima: a camada da base vem primeiro.
         assertEquals(0,plan.logs().get(0).y());
     }
 
     @Test @DisplayName("nunca desce abaixo da tora quebrada")
     void neverBelow(){
         var g=new Fake().oak(0,0,6,Cell.NATURAL_LEAF);
-        // A neighbouring column on a slope reaching one block lower.
+        // Uma coluna vizinha numa encosta que desce um bloco a mais.
         for(int y=-1;y<6;y++)g.set(1,y,0,Cell.LOG);g.set(1,-2,0,Cell.SOIL);
         var plan=breakAt(g,0,0,0);
         assertEquals(Verdict.NATURAL,plan.verdict());
@@ -88,7 +88,7 @@ class FellingRulesTest {
         var g=new Fake().oak(0,0,6,Cell.NATURAL_LEAF);
         assertEquals(Verdict.TOO_BIG,FellingRules.plan(g,0,0,0,true,3).verdict());
         assertEquals(Verdict.NATURAL,FellingRules.plan(g,0,0,0,true,5).verdict());
-        // A long limb: nothing past RADIUS sideways is taken.
+        // Um galho comprido: nada além de RADIUS para os lados é levado.
         for(int x=1;x<=FellingRules.RADIUS+3;x++)g.set(x,4,0,Cell.LOG_LYING);
         var plan=breakAt(g,0,0,0);
         assertTrue(plan.logs().contains(new Pos(FellingRules.RADIUS,4,0)));
@@ -123,7 +123,7 @@ class FellingRulesTest {
         assertFalse(orphans.isEmpty());
         assertTrue(orphans.stream().allMatch(p->p.x()<=2),"only the felled crown sheds");
         assertTrue(orphans.containsAll(List.of(new Pos(0,5,0),new Pos(-2,3,-2))));
-        // Persistent crowns shed only for a GROWN tree.
+        // Copas persistentes só caem para uma árvore CRESCIDA.
         var grown=new Fake().oak(0,0,5,Cell.GROWN_LEAF);var gp=breakAt(grown,0,0,0);
         for(var p:gp.logs())grown.set(p.x(),p.y(),p.z(),Cell.OPEN);
         assertTrue(FellingRules.orphanLeaves(grown,gp.logs(),false).isEmpty());

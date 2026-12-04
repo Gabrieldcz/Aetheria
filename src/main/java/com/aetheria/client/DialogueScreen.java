@@ -13,9 +13,9 @@ import org.lwjgl.glfw.GLFW;
 import java.util.List;
 
 /**
- * The conversation box: the world stays visible, the text appears letter by letter in the speaker's voice, and the
- * answers appear once they finish talking. Arrows/W-S pick, Enter/Space/E/click confirm, 1-6 answer directly; a
- * press while text is still appearing shows it all at once.
+ * A caixa de conversa: o mundo continua visível, o texto aparece letra por letra na voz de quem fala, e as
+ * respostas aparecem quando a fala termina. Setas/W-S escolhem, Enter/Espaço/E/clique confirmam, 1-6 respondem direto; apertar
+ * enquanto o texto ainda está aparecendo mostra tudo de uma vez.
  */
 public final class DialogueScreen extends Screen {
     private static final int W=340,TEXT_W=W-28,GOLD=0xFFE6C36A,INK=0xFFF3EEE2,SHADE=0xE8121822,EDGE=0xFF8F7440;
@@ -27,12 +27,12 @@ public final class DialogueScreen extends Screen {
     public DialogueScreen(DialoguePayload data){super(Text.literal(data.name()));this.data=data;}
     public DialoguePayload dialogue(){return data;}
 
-    /** QA hook: pick the answer whose action starts with {@code tag} (accept/claim/next keep the old pager words). */
+    /** Gancho de QA: escolhe a resposta cuja ação começa com {@code tag} (accept/claim/next mantêm as palavras do paginador antigo). */
     public void action(String tag){
         if(tag.equals("next")){ClientPlayNetworking.send(new NpcActionPayload(data.entity(),0,data.quest(),"next"));return;}
         String want=switch(tag){case "accept"->"quest_start";case "claim"->"quest_claim";default->tag;};
         for(int i=0;i<data.tags().size();i++)if(data.tags().get(i).startsWith(want)){choose(i);return;}
-        // The answer may live one page deeper (the quest page): go there through the legacy pager.
+        // A resposta pode estar uma página adiante (a página da quest): ir até lá pelo paginador antigo.
         ClientPlayNetworking.send(new NpcActionPayload(data.entity(),0,data.quest(),tag));
     }
 
@@ -56,7 +56,7 @@ public final class DialogueScreen extends Screen {
         if(!typing())return;
         float before=shown;
         shown=Math.min(data.text().length(),shown+1.6F);
-        // A soft syllable every few letters, in this speaker's voice.
+        // Uma sílaba suave a cada poucas letras, na voz de quem fala.
         for(int i=(int)before;i<(int)shown;i++){
             char ch=data.text().charAt(i);
             if(Character.isLetter(ch)&&i-lastBlip>=3){
@@ -102,12 +102,12 @@ public final class DialogueScreen extends Screen {
 
     @Override public void render(DrawContext c,int mx,int my,float dt){
         var b=box();int x=b[0],y=b[1],h=b[3];
-        // Box: dark glass with a double gold rule; the name sits on a tab above the left corner.
+        // Caixa: vidro escuro com filete duplo dourado; o nome fica numa aba acima do canto esquerdo.
         com.aetheria.client.ui.UiKit.framed(c,x-4,y-4,W+8,h+8);
         int nameW=textRenderer.getWidth(title)+40;
         c.drawGuiTexture(com.aetheria.client.ui.UiKit.BANNER,x+6,y-18,nameW,22);
         c.drawTextWithShadow(textRenderer,title,x+26,y-11,0xFFFFE9B0);
-        // Text, revealed letter by letter across the wrapped lines.
+        // Texto, revelado letra por letra ao longo das linhas quebradas.
         int budget=(int)shown,ty=y+14;
         for(var line:lines){
             var sb=new StringBuilder();

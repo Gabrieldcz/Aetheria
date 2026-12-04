@@ -5,7 +5,7 @@ import net.minecraft.network.codec.PacketCodec;
 import net.minecraft.network.packet.CustomPayload;
 import net.minecraft.util.Identifier;
 
-/** Server-authored definitions, sent before player progress. */
+/** Definições escritas pelo servidor, enviadas antes do progresso do jogador. */
 public record QuestCatalogPayload(String json,String locations) implements CustomPayload {
     public QuestCatalogPayload(String json){this(json,"{}");}
     public static final Id<QuestCatalogPayload> ID = new Id<>(Identifier.of("aetheria", "quest_catalog"));

@@ -14,8 +14,8 @@ import net.minecraft.text.Text;
 import java.util.List;
 
 /**
- * Clean fast-travel map screen opened by clicking a discovered City Waystone.
- * Displays only destinations unlocked by the player, their distance, reputation rank and emerald fare.
+ * Tela limpa do mapa de viagem rápida, aberta ao clicar numa Pedra de Passagem de cidade já descoberta.
+ * Mostra só os destinos desbloqueados pelo jogador, a distância, o nível de reputação e a tarifa em esmeraldas.
  */
 @Environment(EnvType.CLIENT)
 public final class TravelScreen extends Screen {

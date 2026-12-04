@@ -28,14 +28,14 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * Renders the elemental dragons: one sculpted rig per element (tools/generate_dragons.py) on a shared skeleton, an
- * emissive layer for eyes, cracks, crystals and veins, and procedural motion (folded or beating wings, a neck that
- * follows the look and stretches to breathe, a travelling tail wave, a walk cycle, the bow of surrender).
+ * Renderiza os dragões elementais: um rig esculpido por elemento (tools/generate_dragons.py) sobre um esqueleto comum, uma
+ * camada emissiva para olhos, rachaduras, cristais e veias, e movimento procedural (asas dobradas ou batendo, um pescoço que
+ * segue o olhar e se estica para soprar, uma onda que percorre a cauda, um ciclo de caminhada, a reverência da rendição).
  */
 public final class DragonRenderer extends MobEntityRenderer<ElementalDragonEntity,DragonRenderer.Model> {
     private static final float SCALE=ElementalDragonEntity.MODEL_SCALE;
     private static final Map<String,EntityModelLayer> LAYERS=new HashMap<>(),ARMOR_LAYERS=new HashMap<>();
-    /** Iron, gold and diamond tints for the steel plates of the armour texture. */
+    /** Tons de ferro, ouro e diamante para as placas de aço da textura da armadura. */
     private static final int[] ARMOR_TINT={-1,0xFFD6D8DE,0xFFF4CC5A,0xFF7CE6E0};
     private final Map<String,Model> models=new HashMap<>(),armorModels=new HashMap<>();
 
@@ -62,13 +62,13 @@ public final class DragonRenderer extends MobEntityRenderer<ElementalDragonEntit
         model=models.getOrDefault(e.elementId(),model);
         super.render(e,yaw,delta,m,v,light);
     }
-    /** Skin, glow and armour textures per element, resolved once instead of rebuilding the path every frame. */
+    /** Texturas de pele, brilho e armadura por elemento, resolvidas uma vez em vez de remontar o caminho a cada frame. */
     private static final Identifier[] TEX=textures(""),GLOW=textures("_glow"),ARMOR_TEX=textures("_armor");
     private static Identifier[] textures(String suffix){var out=new Identifier[ElementalDragonEntity.ELEMENTS.length];for(int i=0;i<out.length;i++)out[i]=com.aetheria.client.TextureCache.entity("dragon/"+ElementalDragonEntity.ELEMENTS[i]+suffix);return out;}
     @Override public Identifier getTexture(ElementalDragonEntity e){return TEX[e.element()];}
     @Override protected void scale(ElementalDragonEntity e,MatrixStack m,float delta){m.scale(SCALE,SCALE,SCALE);}
 
-    /** Builds one element's model tree from assets/aetheria/models/dragon/<element>.json. */
+    /** Monta a árvore de modelo de um elemento a partir de assets/aetheria/models/dragon/<element>.json. */
     private static TexturedModelData rig(String element,Dilation dilation){
         JsonObject json=load(element);
         var data=new ModelData();Map<String,ModelPartData> parts=new HashMap<>();
@@ -94,7 +94,7 @@ public final class DragonRenderer extends MobEntityRenderer<ElementalDragonEntit
         }catch(Exception e){throw new IllegalStateException("dragon rig "+element,e);}
     }
 
-    /** Eyes, lava cracks, crystals and lightning veins shine in the dark. */
+    /** Olhos, rachaduras de lava, cristais e veias de relâmpago brilham no escuro. */
     private static final class Glow extends FeatureRenderer<ElementalDragonEntity,Model> {
         Glow(FeatureRendererContext<ElementalDragonEntity,Model> ctx){super(ctx);}
         @Override public void render(MatrixStack m,VertexConsumerProvider v,int light,ElementalDragonEntity e,float limb,float amount,float delta,float age,float yaw,float pitch){
@@ -104,13 +104,13 @@ public final class DragonRenderer extends MobEntityRenderer<ElementalDragonEntit
         }
     }
 
-    /** Steel plates on a slightly inflated copy of the rig, posed like the dragon and tinted by the armour fitted. */
+    /** Placas de aço numa cópia levemente inflada do rig, posada como o dragão e tingida pela armadura equipada. */
     private final class Armor extends FeatureRenderer<ElementalDragonEntity,Model> {
         Armor(FeatureRendererContext<ElementalDragonEntity,Model> ctx){super(ctx);}
         @Override public void render(MatrixStack m,VertexConsumerProvider v,int light,ElementalDragonEntity e,float limb,float amount,float delta,float age,float yaw,float pitch){
             int tier=e.armorTier();if(tier<=0||e.isInvisible())return;
             var armor=armorModels.get(e.elementId());if(armor==null)return;
-            armor.copyPose(getContextModel()); // same bones in the same order: copy the pose instead of recomputing it
+            armor.copyPose(getContextModel()); // mesmos ossos na mesma ordem: copiar a pose em vez de recalculá-la
             var layer=RenderLayer.getEntityCutoutNoCull(ARMOR_TEX[e.element()]);
             armor.render(m,v.getBuffer(layer),light,OverlayTexture.getUv(0,e.hurtTime>0),ARMOR_TINT[Math.min(tier,3)]);
         }
@@ -120,7 +120,7 @@ public final class DragonRenderer extends MobEntityRenderer<ElementalDragonEntit
         private static final String[] NECK={"neck1","neck2","neck3","neck4"};
         private final ModelPart root;private final Map<String,ModelPart> p=new HashMap<>();
         private final List<ModelPart> tail=new ArrayList<>(),all;
-        /** Legs as [side l,r][front,back][upper,lower,foot], resolved once. */
+        /** Pernas como [lado e,d][dianteira,traseira][superior,inferior,pé], resolvidas uma vez. */
         private final ModelPart[][][] legs=new ModelPart[2][2][3];
         private static final float[] REST_GROUND={-.55F,-.25F,.05F,.3F,.4F},REST_FLY={.25F,.05F,0,-.05F,-.15F},REST_DOWN={.35F,.3F,.2F,.15F,.25F},REST_BREATH_GROUND={-.15F,.1F,0,-.05F,.05F},REST_BREATH_FLY={.35F,.1F,0,-.05F,.05F};
         private final ModelPart[] neck=new ModelPart[4];private final ModelPart body,head,jaw,saddle;
@@ -152,20 +152,20 @@ public final class DragonRenderer extends MobEntityRenderer<ElementalDragonEntit
             float breath=MathHelper.sin(age*.07F);
             saddle.visible=e.ally()&&e.saddled();
 
-            // body: a slow breath on the ground; in flight it bobs with the wingbeat and pitches with the climb or dive.
-            // Both come from the entity, which places the rider on the saddle with the very same numbers.
+            // corpo: uma respiração lenta no chão; em voo sobe e desce com o bater das asas e inclina na subida ou no mergulho.
+            // Os dois vêm da entidade, que põe o cavaleiro na sela com exatamente os mesmos números.
             float beat=age*(breathing?.36F:.24F);
             body.pivotY+=e.bodyBob(age);
             body.pitch+=e.tilt(delta);
             body.roll+=e.bank(delta);
 
-            // wings: swept back in the dive, beating in flight, drooping when it surrenders, folded on the ground
+            // asas: jogadas para trás no mergulho, batendo em voo, caídas na rendição, dobradas no chão
             if(fly&&diving)wing(-.05F,-.55F,.15F,.9F,.1F,-.9F);
             else if(fly)wing(-.15F+MathHelper.sin(beat)*.75F,0,.1F+MathHelper.sin(beat-.6F)*.35F,0,MathHelper.sin(beat-1.1F)*.3F,0);
             else if(down)wing(.35F,-.35F,.25F,1.6F,-.2F,-1.9F);
             else wing(-.75F+breath*.03F,-1F,.2F,2.75F,-.1F,-2.85F);
 
-            // neck and head: rest pose, the look, the bow of surrender, the stretch of the breath attack
+            // pescoço e cabeça: pose de repouso, o olhar, a reverência da rendição, o esticar do ataque de sopro
             float lookYaw=MathHelper.clamp(yaw,-70,70)*MathHelper.RADIANS_PER_DEGREE,lookPitch=MathHelper.clamp(pitch,-40,40)*MathHelper.RADIANS_PER_DEGREE;
             float[] rest=breathing?(fly?REST_BREATH_FLY:REST_BREATH_GROUND):down?REST_DOWN:fly?REST_FLY:REST_GROUND;
             for(int i=0;i<4;i++)add(neck[i],rest[i]+lookPitch*.12F+breath*.02F,lookYaw*.17F+(down?MathHelper.sin(age*.05F+i)*.03F:0),0);
@@ -173,14 +173,14 @@ public final class DragonRenderer extends MobEntityRenderer<ElementalDragonEntit
             float jaw=breathing?.75F+MathHelper.sin(age*.9F)*.05F:attack==1&&at<=.8F?at*.5F:diving&&at>1.6F?.6F:.03F+Math.max(0,breath)*.05F;
             add(this.jaw,down?.08F:jaw,0,0);
 
-            // tail: a travelling wave, lazier on the ground, streaming in flight
+            // cauda: uma onda que a percorre, mais preguiçosa no chão, esvoaçando em voo
             float amp=fly?.07F:down?.03F:.11F;
             for(int i=0;i<tail.size();i++){
                 float wave=MathHelper.sin(age*.1F-i*.6F)*amp*(1+i*.35F);
                 add(tail.get(i),fly?(i==0?-.03F:.02F)+MathHelper.sin(beat-i*.5F)*.03F:(i==0?-.12F:.05F),wave,0);
             }
 
-            // legs: walk cycle in diagonal pairs with the lower limb and foot following; tucked in flight; folded when bowing
+            // pernas: ciclo de caminhada em pares diagonais, com a parte inferior e o pé acompanhando; recolhidas em voo; dobradas na reverência
             for(int s=0;s<2;s++){
                 for(int fi=0;fi<2;fi++){
                     boolean front=fi==0;var leg=legs[s][fi];
@@ -196,7 +196,7 @@ public final class DragonRenderer extends MobEntityRenderer<ElementalDragonEntit
             if(e.hurtTime>0){float k=e.hurtTime/10F;add(neck[0],-.3F*k,0,0);add(head,-.2F*k,0,0);}
         }
 
-        /** Left wing angles (arm roll, arm yaw, forearm roll, forearm yaw, tip roll, tip yaw); the right wing mirrors them. */
+        /** Ângulos da asa esquerda (rolagem do braço, guinada do braço, rolagem do antebraço, guinada do antebraço, rolagem da ponta, guinada da ponta); a asa direita espelha. */
         private void wing(float armRoll,float armYaw,float foreRoll,float foreYaw,float tipRoll,float tipYaw){
             add(g("wing_l"),0,armYaw,armRoll);add(g("wing_r"),0,-armYaw,-armRoll);
             add(g("wing_l_fore"),0,foreYaw,foreRoll);add(g("wing_r_fore"),0,-foreYaw,-foreRoll);

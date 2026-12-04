@@ -1,6 +1,6 @@
 package com.aetheria.arsenal;
 
-/** Shared, bounded formulas used by server powers and item descriptions. */
+/** Fórmulas compartilhadas e limitadas usadas pelos poderes no servidor e pelas descrições dos itens. */
 public final class ArsenalRules {
     public static float power(float base, int affinity) {
         return base + Math.min(6, Math.max(0, affinity - 5) * .25F);

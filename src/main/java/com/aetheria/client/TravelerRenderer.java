@@ -7,7 +7,7 @@ import net.minecraft.client.render.entity.model.EntityModelLayers;
 import net.minecraft.client.render.entity.model.PlayerEntityModel;
 import net.minecraft.util.Identifier;
 
-/** Travelers wear one of six original outfits (tools/generate_villager_textures.py paints them). */
+/** Os viajantes usam uma de seis roupas originais (tools/generate_villager_textures.py as pinta). */
 public final class TravelerRenderer extends BipedEntityRenderer<TravelerEntity,PlayerEntityModel<TravelerEntity>> {
     public TravelerRenderer(EntityRendererFactory.Context ctx){super(ctx,new PlayerEntityModel<>(ctx.getPart(EntityModelLayers.PLAYER),false),.5F);}
     private static final java.util.Map<String,Identifier> TEX=new java.util.HashMap<>();

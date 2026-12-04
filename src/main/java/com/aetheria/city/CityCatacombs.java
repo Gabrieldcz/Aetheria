@@ -11,17 +11,17 @@ import net.minecraft.util.math.random.Random;
 import net.minecraft.world.Heightmap;
 
 /**
- * Each city's graveyard and catacombs, outside its walls on one of the four diagonals: a ring of graves around the
- * mausoleum of `aetheria:catacumba_cidade` (tools/generate_crypts.py), whose rooms run underground down to the
- * Founders' Crypt. Laid once per city, when the city is first completed; a rebuild keeps them.
+ * O cemitério e as catacumbas de cada cidade, fora das muralhas, numa das quatro diagonais: um anel de túmulos em volta do
+ * mausoléu de `aetheria:catacumba_cidade` (tools/generate_crypts.py), cujas salas descem por baixo da terra até a
+ * Cripta dos Fundadores. Colocados uma vez por cidade, quando ela fica pronta pela primeira vez; uma reconstrução os mantém.
  */
 public final class CityCatacombs {
     private static final Identifier STRUCTURE=Identifier.of("aetheria","catacumba_cidade");
     private static final int DISTANCE=96;
-    /** Starts laid in this server session, for QA (/aetheria crypt report|tp); the blocks themselves persist. */
+    /** Inícios colocados nesta sessão do servidor, para o QA (/aetheria crypt report|tp); os blocos em si persistem. */
     public static final java.util.Map<String,StructureStart> PLACED=new java.util.concurrent.ConcurrentHashMap<>();
 
-    /** Places the catacombs of a finished city unless they already exist; never fails the city itself. */
+    /** Coloca as catacumbas de uma cidade pronta, a menos que já existam; nunca faz a própria cidade falhar. */
     static void ensure(ServerWorld w,CityRegion city){
         var state=CityWorldState.get(w);
         if(state.catacombs.containsKey(city.id()))return;
@@ -36,7 +36,7 @@ public final class CityCatacombs {
         var structure=w.getRegistryManager().get(RegistryKeys.STRUCTURE).get(STRUCTURE);
         if(structure==null)throw new IllegalStateException("missing "+STRUCTURE);
         var gen=w.getChunkManager().getChunkGenerator();
-        // Driest, flattest diagonal first; then several layouts per diagonal until one keeps clear of the city.
+        // Primeiro a diagonal mais seca e plana; depois vários arranjos por diagonal até um ficar longe da cidade.
         int[][] diagonals={{1,1},{-1,1},{1,-1},{-1,-1}};
         java.util.Arrays.sort(diagonals,java.util.Comparator.comparingInt(d->siteCost(w,city,d)));
         for(int[] d:diagonals){
@@ -63,7 +63,7 @@ public final class CityCatacombs {
         return null;
     }
 
-    /** Places one genuine exploration map inside a catacomb vault chest so explorers find lairs and sanctuaries organically. */
+    /** Coloca um mapa de exploração de verdade num baú da câmara da catacumba, para os exploradores acharem covis e santuários de forma natural. */
     private static void seedExplorationMap(ServerWorld w,BlockBox box,long seed){
         for(int cx=box.getMinX()>>4;cx<=box.getMaxX()>>4;cx++)for(int cz=box.getMinZ()>>4;cz<=box.getMaxZ()>>4;cz++){
             if(!w.isChunkLoaded(cx,cz))continue;
@@ -79,7 +79,7 @@ public final class CityCatacombs {
         }
     }
 
-    /** Water or a steep drop at the site makes it a poor graveyard. */
+    /** Água ou um desnível íngreme no local o tornam um cemitério ruim. */
     private static int siteCost(ServerWorld w,CityRegion city,int[] d){
         int x=city.x()+d[0]*DISTANCE,z=city.z()+d[1]*DISTANCE,cost=0;
         for(int[] o:new int[][]{{0,0},{-10,-10},{10,-10},{-10,10},{10,10}}){
@@ -91,7 +91,7 @@ public final class CityCatacombs {
         return cost;
     }
 
-    /** No piece may reach under the walled city above the depth of its deepest foundations. */
+    /** Nenhuma peça pode avançar por baixo da cidade murada acima da profundidade das suas fundações mais fundas. */
     private static boolean intrudes(StructureStart start,CityRegion city){
         int r=city.radius()+12;
         for(var piece:start.getChildren()){var b=piece.getBoundingBox();
@@ -100,12 +100,12 @@ public final class CityCatacombs {
         return false;
     }
 
-    /** Rows of graves around the mausoleum, a low mossy wall with a gap toward the city, candles and flowers. */
+    /** Fileiras de túmulos em volta do mausoléu, um muro baixo e musgoso com uma abertura para a cidade, velas e flores. */
     private static void graveyard(ServerWorld w,CityRegion city,BlockBox entrance,int[] d){
         var center=entrance.getCenter();var rng=Random.create(city.id().hashCode());
         int R=17;
         Block[] flowers={Blocks.POPPY,Blocks.CORNFLOWER,Blocks.LILY_OF_THE_VALLEY,Blocks.AZURE_BLUET,Blocks.OXEYE_DAISY};
-        // A clearing first: trees, leaves and undergrowth over the graveyard go (leaves left outside decay on their own).
+        // Primeiro uma clareira: árvores, folhas e mato sobre o cemitério saem (as folhas que ficam de fora apodrecem sozinhas).
         for(int dx=-R-3;dx<=R+3;dx++)for(int dz=-R-3;dz<=R+3;dz++){
             if(Math.hypot(dx,dz)>R+3)continue;int x=center.getX()+dx,z=center.getZ()+dz;
             for(int y=w.getTopY(Heightmap.Type.MOTION_BLOCKING,x,z);y>w.getBottomY();y--){var q=new BlockPos(x,y,z);var s=w.getBlockState(q);
@@ -123,12 +123,12 @@ public final class CityCatacombs {
             if(!w.getFluidState(ground).isEmpty()||!w.getBlockState(ground).isSideSolidFullSquare(w,ground,Direction.UP))continue;
             var top=ground.up();
             if(r>R-1){
-                // The wall leaves a gate on the side that faces the city.
+                // O muro deixa um portão do lado voltado para a cidade.
                 boolean gate=(dx*-d[0]+dz*-d[1])/(r*Math.sqrt(2))>.93;
                 if(!gate)w.setBlockState(top,Blocks.MOSSY_COBBLESTONE_WALL.getDefaultState(),Block.NOTIFY_LISTENERS);
                 continue;
             }
-            // Graves on a grid of rows: a headstone, a mound of coarse dirt before it, sometimes candles or flowers.
+            // Túmulos numa grade de fileiras: uma lápide, um monte de terra grossa na frente, às vezes velas ou flores.
             if(Math.floorMod(dx,4)==0&&Math.floorMod(dz,3)==0&&r>8){
                 w.setBlockState(top,(rng.nextInt(3)==0?Blocks.MOSSY_STONE_BRICK_WALL:Blocks.STONE_BRICK_WALL).getDefaultState(),Block.NOTIFY_LISTENERS);
                 var mound=ground.offset(Direction.SOUTH);
@@ -142,7 +142,7 @@ public final class CityCatacombs {
             }else if(w.getBlockState(top).isReplaceable()&&rng.nextInt(9)==0&&w.getBlockState(ground).isOf(Blocks.GRASS_BLOCK))
                 w.setBlockState(top,Blocks.SHORT_GRASS.getDefaultState(),Block.NOTIFY_LISTENERS);
         }
-        // Two old yews by the gate.
+        // Dois teixos velhos junto ao portão.
         for(int side:new int[]{-1,1}){
             int gx=center.getX()-d[0]*(R-3)+side*d[1]*4,gz=center.getZ()-d[1]*(R-3)-side*d[0]*4;
             int y=w.getTopY(Heightmap.Type.MOTION_BLOCKING_NO_LEAVES,gx,gz);
@@ -154,8 +154,8 @@ public final class CityCatacombs {
     }
 
     /**
-     * Places a waxed founder lore stele framed by soul lanterns outside the catacombs entrance.
-     * Idempotent so existing saves also receive it once the graveyard chunk is loaded.
+     * Coloca uma estela encerada com a história dos fundadores, ladeada por lanternas de almas, fora da entrada das catacumbas.
+     * Idempotente, para que saves já existentes também a recebam quando o chunk do cemitério carregar.
      */
     public static void ensureLoreStele(ServerWorld w,CityRegion city){
         var at=entrance(w,city.id());if(at!=null)ensureLoreStele(w,city,at);
@@ -186,7 +186,7 @@ public final class CityCatacombs {
             sign.setWaxed(true);
             sign.markDirty();
         }
-        // Soul-lantern pillars flanking the founder stele for dramatic graveyard atmosphere.
+        // Pilares com lanternas de almas ladeando a estela dos fundadores, para dar um clima dramático ao cemitério.
         int px=-dz,pz=dx;
         for(int side:new int[]{-2,2}){
             int lx=sx+px*side,lz=sz+pz*side;

@@ -7,7 +7,7 @@ import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.client.gui.screen.ingame.InventoryScreen;
 import net.minecraft.text.Text;
 
-/** Disposable-client render probe, never opened from a gameplay menu. */
+/** Sonda de renderização de cliente descartável, nunca aberta a partir de um menu do jogo. */
 @Environment(EnvType.CLIENT)
 final class CastMotionPreviewScreen extends Screen {
     private final CharacterCatalog.Ability ability;

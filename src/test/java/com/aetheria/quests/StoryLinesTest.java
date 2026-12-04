@@ -17,7 +17,7 @@ import java.util.Map;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-/** Conversations that know the player's class and lineage, and questions whose answers are kept. */
+/** Conversas que conhecem a classe e a linhagem do jogador, e perguntas cujas respostas ficam guardadas. */
 class StoryLinesTest {
     @AfterEach void restore() { Quests.replaceData(List.of()); }
 
@@ -28,7 +28,7 @@ class StoryLinesTest {
         }
         return all;
     }
-    /** The quests a character would list for this player, as StoryTalk gathers them. */
+    /** As missões que um personagem listaria para este jogador, do jeito que o StoryTalk as reúne. */
     private static List<QuestDefinition> between(List<QuestDefinition> all, String npc, PlayerQuestData data) {
         return all.stream().filter(q -> StoryNpcs.giver(q).equals(npc) || data.isActive(q.id()) && StoryNpcs.recipient(q).equals(npc))
             .filter(q -> QuestRules.state(q, data) != QuestRules.State.LOCKED).toList();
@@ -47,11 +47,11 @@ class StoryLinesTest {
                 assertTrue(line.length() <= 300, npc + "/" + c.id());
             }
             for (var l : CharacterCatalog.lineages()) assertFalse(StoryLines.lineageLine(npc, l.id()).isBlank(), npc + " is silent about the lineage " + l.id());
-            // No profile yet: the general line, and nothing about blood.
+            // Ainda sem perfil: a fala geral, e nada sobre sangue.
             assertEquals(fallback, StoryLines.classLine(npc, "unknown_class"));
             assertEquals("", StoryLines.lineageLine(npc, ""));
         }
-        // The recognitions the campaign brief names, each with its own words (not the group's).
+        // Os reconhecimentos que o roteiro da campanha cita, cada um com as próprias palavras (não as do grupo).
         for (var pair : List.of(new String[]{"mael", "hydromancer", "atlantean"}, new String[]{"brasa", "pyromancer", "cinderborn"}, new String[]{"salvia", "geomancer", "terran"},
                 new String[]{"salvia", "druid", "terran"}, new String[]{"elian", "geomancer", "terran"}, new String[]{"elian", "druid", "terran"},
                 new String[]{"nilo", "aeromancer", "zephyr"}, new String[]{"iara", "voidblade", "echoborn"})) {
@@ -64,7 +64,7 @@ class StoryLinesTest {
 
     @Test void noPageEverOffersMoreAnswersThanThePacketCarries() throws Exception {
         var all = catalog(); Quests.replaceData(all);
-        // A veteran: everything claimed except a few quests left in each state, so every character has a long list.
+        // Um veterano: tudo resgatado exceto algumas missões deixadas em cada estado, para todo personagem ter uma lista longa.
         var veteran = PlayerQuestData.empty();
         for (var q : all) veteran = veteran.withClaimed(q.id());
         var fresh = PlayerQuestData.empty().withClaimed("hist_01_despertar").withClaimed("hist_02_mapa_partido");
@@ -82,7 +82,7 @@ class StoryLinesTest {
                     assertTrue(choice.next().equals("end") || tree.nodes().containsKey(choice.next()), npc + " page " + page.getKey() + " leads to a missing page " + choice.next());
                 }
             }
-            // Every quest keeps its own page, where the automated clients and the old pager expect it.
+            // Toda missão mantém a própria página, onde os clientes automatizados e o paginador antigo esperam encontrá-la.
             for (int i = 0; i < quests.size(); i++) assertTrue(tree.nodes().containsKey("q" + i), npc + " lost the page of " + quests.get(i).id());
             assertEquals(vocation.isEmpty(), !tree.nodes().containsKey("path"), "the class topic exists exactly when a class was chosen");
         }
@@ -93,11 +93,11 @@ class StoryLinesTest {
         var all = catalog(); Quests.replaceData(all);
         assertEquals(new HashSet<>(StoryLines.decisions()).size(), StoryLines.decisions().size());
         assertTrue(StoryLines.decisions().containsAll(List.of("iara_voz", "brasa_ferro", "mael_retorno", "persefone_semente")));
-        // Before the first chapter is claimed Iara does not ask.
+        // Antes de o primeiro capítulo ser resgatado, Iara não pergunta.
         var before = PlayerQuestData.empty();
         var early = StoryLines.build("iara", before, between(all, "iara", before), "mage", "astral", 3, 0, 0);
         assertTrue(early.nodes().keySet().stream().noneMatch(k -> k.startsWith("ask")));
-        // After it, she asks; every answer stores the choice and leads to her reply.
+        // Depois dele, ela pergunta; toda resposta guarda a escolha e leva à réplica dela.
         var after = before.withClaimed("hist_01_despertar");
         var asked = StoryLines.build("iara", after, between(all, "iara", after), "mage", "astral", 3, 0, 0);
         var ask = asked.nodes().entrySet().stream().filter(e -> e.getKey().startsWith("ask")).findFirst().orElseThrow().getValue();
@@ -109,7 +109,7 @@ class StoryLinesTest {
             assertTrue(answer.action().length() <= 120);
             assertTrue(asked.nodes().get(answer.next()).choices().isEmpty(), "the reply closes the conversation");
         }
-        // Answered: never asked again, remembered by her, and heard by the others who care about that answer.
+        // Respondida: nunca mais perguntada, lembrada por ela e ouvida pelos outros que se importam com essa resposta.
         var kept = after.withChoice("iara_voz", 1);
         assertEquals(1, kept.choice("iara_voz")); assertEquals(0, kept.choice("brasa_ferro"));
         var later = StoryLines.build("iara", kept, between(all, "iara", kept), "mage", "astral", 9, 0, 0);
@@ -120,14 +120,14 @@ class StoryLinesTest {
         var other = after.withChoice("iara_voz", 3);
         assertFalse(StoryLines.build("vespera", other, between(all, "vespera", other), "mage", "astral", 9, 0, 0).nodes().containsKey("memory"));
         assertTrue(StoryLines.build("nilo", other, between(all, "nilo", other), "mage", "astral", 9, 0, 0).nodes().get("memory").text().contains("não quis prometer"));
-        // A choice never changes what a quest needs: the story cannot be locked by an answer.
+        // Uma escolha nunca muda o que uma missão exige: a história não pode ser travada por uma resposta.
         for (var q : all) assertEquals(QuestRules.state(q, after), QuestRules.state(q, kept), q.id());
-        // The answer survives a save; a save from before the choices existed reads as "not answered".
+        // A resposta sobrevive a um save; um save de antes de existirem as escolhas é lido como "não respondida".
         var loaded = PlayerQuestData.CODEC.parse(JsonOps.INSTANCE, PlayerQuestData.CODEC.encodeStart(JsonOps.INSTANCE, kept).getOrThrow()).getOrThrow();
         assertEquals(1, loaded.choice("iara_voz"));
         var old = new PlayerQuestData(List.of("cacador"), List.of("despertar"), Map.of("cacador#0", 3));
         assertEquals(0, old.choice("iara_voz"));
-        // The first answer stands: answering again does not overwrite through the data API misuse either (value floor).
+        // A primeira resposta vale: responder de novo também não sobrescreve por mau uso da API de dados (piso de valor).
         assertEquals(1, kept.withChoice("x", 0).choice("x"));
     }
 }

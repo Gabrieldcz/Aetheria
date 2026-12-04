@@ -6,19 +6,19 @@ import net.minecraft.client.model.ModelPart;
 import net.minecraft.util.math.MathHelper;
 import java.util.*;
 
-/** Data-only conversion of licensed rigs. No upstream code or rendering library is executed. */
+/** Conversão só de dados de rigs licenciados. Nenhum código de origem nem biblioteca de renderização é executado. */
 final class EcologyAnimations {
     private static final int WALK=0,SWING=1,FLAP=2,BOB=3,DRIVE_WALK=0,DRIVE_FLY=1,DRIVE_TIME=2;
-    /** Kind and drive are parsed into ints at load; the frame loop never compares strings. */
+    /** Tipo e acionamento viram ints no carregamento; o loop de frames nunca compara strings. */
     private record Cycle(String bone,int kind,float speed,float degree,boolean invert,float phase,float weight,int drive,boolean leg){}
-    /** Per bone-name roles, memoised: names are a small fixed set and String caches its hash. */
+    /** Papéis por nome de osso, memorizados: os nomes são um conjunto pequeno e fixo, e String guarda o próprio hash em cache. */
     private record Bone(boolean head,boolean wing,boolean leg,float side){}
     private static final Map<String,Bone> BONES=new java.util.concurrent.ConcurrentHashMap<>();
     private static Bone bone(String n){return BONES.computeIfAbsent(n,k->new Bone(k.equals("head")||k.equals("headbase"),primaryWing(k),isLeg(k),k.contains("right")||k.endsWith("r")?-1:1));}
     private record Pose(float x,float y,float z,float pitch,float yaw,float roll){
         static final Pose ZERO=new Pose(0,0,0,0,0,0);
         void add(ModelPart p){p.pivotX+=x;p.pivotY+=y;p.pivotZ+=z;p.pitch+=pitch;p.yaw+=yaw;p.roll+=roll;}
-        /** Adds blend(this,b,t) without allocating the blended pose. */
+        /** Soma blend(this,b,t) sem alocar a pose misturada. */
         void addBlend(Pose b,float t,ModelPart p){p.pivotX+=mix(x,b.x,t);p.pivotY+=mix(y,b.y,t);p.pivotZ+=mix(z,b.z,t);p.pitch+=mix(pitch,b.pitch,t);p.yaw+=mix(yaw,b.yaw,t);p.roll+=mix(roll,b.roll,t);}
     }
     private record Frame(float ticks,Map<String,Pose> pose){}
@@ -64,7 +64,7 @@ final class EcologyAnimations {
             if(n.startsWith("tornado")){float rate=n.equals("tornado")?-.45F:n.equals("tornado2")?.3F:n.equals("tornado3")?.2F:n.equals("tornado4")?.34F:.25F;p.yaw+=age*rate;p.pivotX+=(float)Math.cos(age*.15+n.length())*.3F;p.roll+=(float)Math.sin(age*.1+n.length())*.025F;}
             if(n.equals("eyes"))p.pivotY+=(float)Math.sin(age*.1)*.6F;
         }
-        // Wings need continuous motion even when a bird hovers; legs stay tucked in flight.
+        // As asas precisam de movimento contínuo mesmo quando uma ave paira; as pernas ficam recolhidas em voo.
         for(var c:rig.cycles()){
             var p=parts.get(c.bone());if(p==null)continue;
             if(fly&&c.leg())continue;
@@ -125,7 +125,7 @@ final class EcologyAnimations {
         }
     }
     private static void fallback(String id,Map<String,ModelPart> parts,AetherCreatureEntity e,float limb,float amount,float age){
-        // The creature is chosen once per call, not once per bone.
+        // A criatura é escolhida uma vez por chamada, não uma vez por osso.
         int kind=switch(id){case "comb_jelly"->1;case "farseer"->2;case "mimic_octopus"->3;case "rattlesnake"->4;case "mudskipper"->5;case "flutter"->6;default->0;};
         for(var entry:parts.entrySet()){
             String n=entry.getKey();var p=entry.getValue();

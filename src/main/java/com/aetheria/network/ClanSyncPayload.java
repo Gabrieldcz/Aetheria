@@ -10,7 +10,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
 
-/** Server -> Client snapshot of the player's clan (or pending invite) to open/refresh ClanScreen. */
+/** Retrato Servidor -> Cliente do clã do jogador (ou convite pendente) para abrir/atualizar a ClanScreen. */
 public record ClanSyncPayload(
         String clanName,
         String motto,

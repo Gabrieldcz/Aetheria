@@ -19,11 +19,11 @@ import java.util.*;
 import static com.aetheria.util.UnderworldRules.*;
 
 /**
- * Hades, lord of the Asphodel throne. Three phases; he reads the fight (UnderworldRules.hadesMove): the bident's sweep
- * up close, Phlegethon's burning lanes and the thrown bident at range, the chains of Tartarus that drag the distant in to
- * a warned slam, a rain of souls on whoever stands still, the risen dead, from phase 2 the helm of darkness (he vanishes,
- * his soul-fire footprints give him away, and he returns behind his target with a warned blow), and in phase 3 the
- * judgement: only three circles of calm light are spared.
+ * Hades, senhor do trono de Asfódelo. Três fases; ele lê a luta (UnderworldRules.hadesMove): o golpe varrido do bidente
+ * de perto, as faixas ardentes do Flegetonte e o bidente arremessado à distância, as correntes do Tártaro que arrastam quem está longe para
+ * um golpe avisado, uma chuva de almas em quem fica parado, os mortos que se levantam, a partir da fase 2 o elmo das trevas (ele some,
+ * suas pegadas de fogo das almas o denunciam, e ele volta atrás do alvo com um golpe avisado) e, na fase 3, o
+ * julgamento: só três círculos de luz serena são poupados.
  */
 public final class HadesEntity extends UnderworldBoss {
     public static final int FIRE=BossEffects.FIRE,SOUL=BossEffects.TIDE,CALM=BossEffects.FROST;
@@ -88,7 +88,7 @@ public final class HadesEntity extends UnderworldBoss {
                         for(double k=0;k<=1.001;k+=1/3.0){Vec3d at=ground(w,l[0].lerp(l[1],k));BossEffects.pillar(w,at,1.1,4,FIRE,0);}}
                     BossEffects.quake(w,feet,20,10,.5F);sound(w,SoundEvents.ITEM_FIRECHARGE_USE,1.5F,.6F);
                 }
-                // The river keeps burning a moment: step out of it.
+                // O rio continua queimando por um momento: saia dele.
                 if(t>26&&t<50){
                     if(t%3==0)for(var l:lanes)for(double k=0;k<=1;k+=.08){Vec3d at=l[0].lerp(l[1],k);w.spawnParticles(ParticleTypes.FLAME,at.x,at.y+.2,at.z,1,.4,.05,.4,.01);}
                     if(t%8==0)for(var l:lanes)strikeLane(w,l[0],l[1],1.1,2.5F,true,2,null);
@@ -131,7 +131,7 @@ public final class HadesEntity extends UnderworldBoss {
                 }
                 if(t>0&&t<56){
                     if(t%5==0)getNavigation().startMovingTo(target,1.25);
-                    // Soul-fire footprints: those who watch the ground see where he walks.
+                    // Pegadas de fogo das almas: quem olha para o chão vê por onde ele anda.
                     if(t%3==0)w.spawnParticles(ParticleTypes.SOUL_FIRE_FLAME,getX(),getY()+.1,getZ(),2,.2,0,.2,.005);
                 }
                 if(t==56){

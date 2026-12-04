@@ -8,9 +8,9 @@ import com.aetheria.util.KeyframeMath;
 import java.io.*;
 import java.util.*;
 
-/** Resource-backed authored clips, baked once into float tracks. Resource reload recreates all model instances. */
+/** Clipes modelados vindos de recursos, convertidos uma vez em trilhas de float. Recarregar os recursos recria todas as instâncias de modelo. */
 final class BossAnimations {
-    /** Keyframes as rows of {time, x, y, z}. */
+    /** Keyframes como linhas de {time, x, y, z}. */
     private record Track(float[][] rotation,float[][] position){}
     private record Clip(float length,Map<String,Track> bones){}
     private static Map<String,Clip> clips;private static Object resources;
@@ -24,7 +24,7 @@ final class BossAnimations {
         var clip=clips.get(name);if(clip==null)return;
         float length=clip.length();float t=loop?Math.floorMod((long)(time*10000),(long)(length*10000))/10000F:Math.clamp(time,0,length);
         var track=clip.bones().get(bone);if(track==null)return;
-        // One keyframe search per track, shared by its three axes.
+        // Uma busca de keyframe por trilha, compartilhada pelos seus três eixos.
         if(track.rotation()!=null){var v=track.rotation();int k=bracket(v,t);float[] a=v[k>>16],b=v[k&0xFFFF];float f=KeyframeMath.fraction(t,a[0],b[0]);part.pitch+=lerp(a,b,f,1);part.yaw+=lerp(a,b,f,2);part.roll+=lerp(a,b,f,3);}
         if(track.position()!=null){var v=track.position();int k=bracket(v,t);float[] a=v[k>>16],b=v[k&0xFFFF];float f=KeyframeMath.fraction(t,a[0],b[0]);part.pivotX+=lerp(a,b,f,1);part.pivotY+=lerp(a,b,f,2);part.pivotZ+=lerp(a,b,f,3);}
     }
@@ -42,7 +42,7 @@ final class BossAnimations {
         for(int i=0;i<frames.size();i++){var v=frames.get(i).getAsJsonArray();for(int j=0;j<4;j++)out[i][j]=v.get(j).getAsFloat();}
         return out;
     }
-    /** Same keyframe choice as before (last frame at or before t, first frame at or after t), packed as a<<16|b. */
+    /** A mesma escolha de keyframe de antes (último frame em ou antes de t, primeiro frame em ou depois de t), empacotada como a<<16|b. */
     private static int bracket(float[][] frames,float t){
         int a=0,b=0;
         for(int i=0;i<frames.length;i++){var v=frames[i];if(v[0]<=t)a=i;if(v[0]>=t){b=i;break;}b=i;}

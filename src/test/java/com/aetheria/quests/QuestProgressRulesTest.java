@@ -18,7 +18,7 @@ import java.util.Set;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-/** The six objective types added with the elemental classes: what counts, what does not, and what the data may say. */
+/** Os seis tipos de objetivo adicionados com as classes elementais: o que conta, o que não conta e o que os dados podem dizer. */
 class QuestProgressRulesTest {
     @AfterEach void restore() { Quests.replaceData(List.of()); }
 
@@ -42,15 +42,15 @@ class QuestProgressRulesTest {
         assertTrue(QuestProgressRules.abilityMatches("ability:geomancer_initiate", rock.owner(), rock.id(), rock.effect(), "earth"));
         assertTrue(QuestProgressRules.abilityMatches("effect:" + rock.effect(), rock.owner(), rock.id(), rock.effect(), "earth"));
         assertFalse(QuestProgressRules.abilityMatches("effect:meteor", rock.owner(), rock.id(), rock.effect(), "earth"));
-        // An old class has no element: only "any", its class or the ability itself.
+        // Uma classe antiga não tem elemento: só "any", a sua classe ou a própria habilidade.
         var bash = CharacterCatalog.ability("warrior_initiate");
         assertEquals("", AbilityMath.element(bash.effect()));
         for (String element : QuestProgressRules.ELEMENTS) assertFalse(QuestProgressRules.abilityMatches("element:" + element, bash.owner(), bash.id(), bash.effect(), ""));
         assertTrue(QuestProgressRules.abilityMatches("any", bash.owner(), bash.id(), bash.effect(), ""));
-        // What the data may say.
+        // O que os dados podem dizer.
         for (String ok : List.of("any", "element:earth", "element:void", "class:mage", "ability:mage_0_0", "effect:rockthrow")) assertTrue(QuestProgressRules.validAbilityTarget(ok), ok);
         for (String bad : List.of("", "all", "element:", "element:plasma", "class:Mage", "minecraft:stone", "ability:")) assertFalse(QuestProgressRules.validAbilityTarget(bad), bad);
-        // Every elemental ability of the six new classes answers to its element, so "element:" objectives are reachable.
+        // Toda habilidade elemental das seis novas classes responde ao seu elemento, então objetivos "element:" são alcançáveis.
         var reachable = new HashSet<String>();
         for (var c : CharacterCatalog.classes()) for (var a : c.skills()) reachable.add(AbilityMath.element(a.effect()));
         assertTrue(reachable.containsAll(QuestProgressRules.ELEMENTS));
@@ -67,11 +67,11 @@ class QuestProgressRulesTest {
         assertFalse(QuestProgressRules.validComboTarget("kind:fusion"));
         assertFalse(QuestProgressRules.validComboTarget("vaporize"));
         assertFalse(QuestProgressRules.reactionMatches("kind:vaporize", null));
-        // A real reaction from the rule table: fire on a soaked target is Vaporização.
+        // Uma reação real da tabela de regras: fogo num alvo encharcado é Vaporização.
         var steam = ComboRules.react("firebolt", false, EnumSet.of(ComboRules.State.SOAKED));
         assertNotNull(steam);
         assertTrue(QuestProgressRules.reactionMatches("kind:vaporize", steam.kind()));
-        // On an "any" ability lesson a reaction is worth three casts in all (the cast itself already counted one).
+        // Numa lição de habilidade "any", uma reação vale três conjurações no total (a própria conjuração já contou uma).
         assertEquals(3, QuestProgressRules.REACTION_CREDIT);
         assertEquals(2, QuestProgressRules.reactionBonus("any"));
         assertEquals(0, QuestProgressRules.reactionBonus("element:fire"));
@@ -85,22 +85,22 @@ class QuestProgressRulesTest {
         assertEquals(2, QuestProgressRules.observed("#aetheria:dragon", journal), "a family is its prefix plus an underscore: dragonfly is no dragon");
         assertEquals(0, QuestProgressRules.observed("#aetheria:beast", journal));
         assertFalse(QuestProgressRules.creatureMatches("aetheria:dragon", "dragon_fire"), "an exact page is not a family");
-        // Seen twice is still one page.
+        // Vista duas vezes continua sendo uma página.
         assertEquals(1, QuestProgressRules.observed("#aetheria:dragon", List.of("dragon_fire", "dragon_fire")));
     }
 
     @Test void craftingCountsOnlyWhatWasMadeAfterTheStepOpened() {
-        // Nothing stored yet: nothing counts, whatever the statistic says.
+        // Nada guardado ainda: nada conta, diga o que disser a estatística.
         assertEquals(0, QuestProgressRules.crafted(40, 0));
         int stored = QuestProgressRules.craftBaseline(40);
         assertTrue(stored > 0);
         assertEquals(0, QuestProgressRules.crafted(40, stored));
         assertEquals(1, QuestProgressRules.crafted(41, stored));
         assertEquals(5, QuestProgressRules.crafted(45, stored));
-        // A player who never crafted the item still gets a baseline that is "stored".
+        // Um jogador que nunca fabricou o item ainda recebe uma linha de base que fica "guardada".
         assertEquals(1, QuestProgressRules.craftBaseline(0));
         assertEquals(2, QuestProgressRules.crafted(2, QuestProgressRules.craftBaseline(0)));
-        // The baseline lives with the quest and is cleared with it.
+        // A linha de base fica com a missão e é apagada com ela.
         var data = PlayerQuestData.empty().withActive("val_x").withCraftBaseline("val_x", 2, stored).withProgress("val_x", 2, 1);
         assertEquals(stored, data.craftBaseline("val_x", 2));
         var loaded = PlayerQuestData.CODEC.parse(JsonOps.INSTANCE, PlayerQuestData.CODEC.encodeStart(JsonOps.INSTANCE, data).getOrThrow()).getOrThrow();
@@ -117,13 +117,13 @@ class QuestProgressRulesTest {
         assertEquals(QuestProgressRules.Defence.NEXT_WAVE, QuestProgressRules.defence(0, 0, 2, true, 100));
         assertEquals(QuestProgressRules.Defence.WON, QuestProgressRules.defence(0, 1, 2, true, 100));
         assertEquals(QuestProgressRules.Defence.WON, QuestProgressRules.defence(0, 0, 1, true, 0));
-        // Walking away, dying or letting a wave drag on ends the attempt, even with the last guardian down.
+        // Ir embora, morrer ou deixar uma onda se arrastar encerra a tentativa, mesmo com o último guardião derrubado.
         assertEquals(QuestProgressRules.Defence.LOST, QuestProgressRules.defence(1, 0, 2, false, 100));
         assertEquals(QuestProgressRules.Defence.LOST, QuestProgressRules.defence(0, 1, 2, false, 100));
         assertEquals(QuestProgressRules.Defence.LOST, QuestProgressRules.defence(1, 0, 2, true, QuestProgressRules.WAVE_TICKS + 1));
         assertEquals(QuestProgressRules.Defence.HOLD, QuestProgressRules.defence(1, 0, 2, true, QuestProgressRules.WAVE_TICKS));
         assertTrue(QuestProgressRules.RETRY_TICKS >= 200, "a lost defence cannot be restarted at once (no mob farm)");
-        // The rite's circle: flat distance, with headroom.
+        // O círculo do rito: distância no plano, com folga de altura.
         assertTrue(QuestProgressRules.inCircle(3, 2, 4, 10)); assertFalse(QuestProgressRules.inCircle(8, 0, 8, 10)); assertFalse(QuestProgressRules.inCircle(0, 30, 0, 10));
         assertTrue(QuestProgressRules.RITE_TICKS >= 40 && QuestProgressRules.RITE_TICKS <= 100);
     }
@@ -143,17 +143,17 @@ class QuestProgressRulesTest {
         assertThrows(IllegalArgumentException.class, () -> QuestJson.parse(quest("DEFEND_POINT", "aetheria:seal_1;0;1;0;14", 9, "minecraft:husk")), "at most five waves");
         assertThrows(IllegalArgumentException.class, () -> QuestJson.parse(quest("OBSERVE_CREATURE", "aetheria:crystal_deer", 2, null)), "one exact page counts once");
         assertThrows(IllegalArgumentException.class, () -> QuestJson.parse(quest("CRAFT_ITEM", "not an item", 1, null)));
-        // The catalogue the client receives carries the new steps unchanged, guardian included.
+        // O catálogo que o cliente recebe traz os novos passos sem mudança, guardião incluído.
         var all = List.of(QuestJson.parse(quest("DEFEND_POINT", "aetheria:atlantis;0;2;0;18", 3, "minecraft:drowned")));
         assertEquals(all, QuestJson.decode(QuestJson.encode(all)));
-        // Every type has a readable fallback description.
+        // Todo tipo tem uma descrição de reserva legível.
         for (var type : QuestObjectiveType.values()) assertFalse(new QuestObjective(type, "aetheria:x", 1).describe().isBlank(), type.name());
     }
 
     /**
-     * One unknown item or creature makes the server reject the whole catalogue when it loads. The registries are not
-     * available here, so the test checks the next best thing: every mod item a quest names has its item model, and
-     * every mod creature has its name.
+     * Um único item ou criatura desconhecido faz o servidor rejeitar o catálogo inteiro ao carregá-lo. Os registros não
+     * estão disponíveis aqui, então o teste confere a melhor alternativa: todo item do mod que uma missão cita tem seu modelo de item, e
+     * toda criatura do mod tem seu nome.
      */
     @Test void everyModItemAndCreatureAQuestNamesHasItsAssets() throws Exception {
         var lang = JsonParser.parseString(Files.readString(Path.of("src/main/resources/assets/aetheria/lang/pt_br.json"))).getAsJsonObject();
@@ -185,7 +185,7 @@ class QuestProgressRulesTest {
         assertTrue(checked >= 40, "the check must actually look at the catalogue (looked at " + checked + ")");
     }
 
-    /** Why the four trials ask for ability use and not for a reaction: these classes cannot set one off by themselves. */
+    /** Por que as quatro provações pedem uso de habilidade e não uma reação: essas classes não conseguem disparar uma sozinhas. */
     @Test void someClassesCannotReactAloneSoOnlyTheCapstoneAsksForAReaction() {
         var alone = new java.util.TreeSet<String>();
         for (var c : CharacterCatalog.classes()) {
@@ -201,7 +201,7 @@ class QuestProgressRulesTest {
             }
             if (!reacts) alone.add(c.id());
         }
-        // If this list changes, docs/HISTORIA.md (the trials section) and the text of elem_05_convergencia change with it.
+        // Se esta lista mudar, docs/HISTORIA.md (a seção das provações) e o texto de elem_05_convergencia mudam junto.
         assertEquals(Set.of("aeromancer", "assassin", "chronomancer", "monk", "necromancer", "pyromancer", "ranger", "warrior"), alone);
     }
 
@@ -221,7 +221,7 @@ class QuestProgressRulesTest {
             assertEquals(4, q.dialogue().size(), id); assertFalse(q.npc().isEmpty(), id); assertTrue(q.sequential(), id);
             assertTrue(q.rewardXp() > 0 && !q.items().isEmpty(), id);
             for (var step : q.objectives()) assertFalse(step.label().isBlank(), id + " has a step without a text");
-            // Locked until its gate is claimed, then a full life cycle, exactly once.
+            // Travada até seu portão ser resgatado, depois um ciclo de vida completo, exatamente uma vez.
             assertEquals(QuestRules.State.LOCKED, QuestRules.state(q, PlayerQuestData.empty()), id);
             var data = PlayerQuestData.empty();
             for (String gate : q.prerequisites()) data = data.withClaimed(gate);
@@ -236,7 +236,7 @@ class QuestProgressRulesTest {
             data = data.withClaimed(id).withoutActive(id);
             assertEquals(QuestRules.StartResult.ALREADY_CLAIMED, QuestRules.checkStart(q, data), id);
         }
-        // The elemental trials never demand a reaction (eight classes cannot set one off alone): only the capstone does.
+        // As provações elementais nunca exigem uma reação (oito classes não conseguem disparar uma sozinhas): só a final exige.
         for (String id : fresh.subList(0, 4)) {
             var q = Quests.byId(id).orElseThrow();
             assertTrue(q.objectives().stream().noneMatch(s -> s.type() == QuestObjectiveType.TRIGGER_COMBO), id);
@@ -247,7 +247,7 @@ class QuestProgressRulesTest {
         }
         assertEquals(Set.copyOf(fresh.subList(0, 4)), Set.copyOf(Quests.byId("elem_05_convergencia").orElseThrow().prerequisites()));
         assertEquals(QuestService.ATLANTIS_QUEST, fresh.get(5));
-        // No old quest depends on a new one: an old save keeps exactly the progression it had.
+        // Nenhuma missão antiga depende de uma nova: um save antigo mantém exatamente a progressão que tinha.
         for (var q : all) if (fresh.stream().noneMatch(q.id()::equals)) assertTrue(q.prerequisites().stream().noneMatch(fresh::contains), q.id());
     }
 }

@@ -5,7 +5,7 @@ import com.aetheria.client.ArsenalGuideScreen;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.util.ScreenshotRecorder;
 
-/** Never enabled in normal game: real renders recorded alongside dedicated-server assertions. */
+/** Nunca ativado no jogo normal: renderizações reais gravadas junto com asserções do servidor dedicado. */
 public final class ArsenalSmokeTest {
     private int tick,pendingAt;private String pending;
     private final java.util.Set<String> consumed=new java.util.HashSet<>();
@@ -39,7 +39,7 @@ public final class ArsenalSmokeTest {
         if(tick==690)c.setScreen(new com.aetheria.client.EnchantmentGuideScreen(new ArsenalGuideScreen()));
         if(tick==720)shot(c,"six-enchantments-guide.png");
         if(c.interactionManager.getCurrentGameMode()==net.minecraft.world.GameMode.SURVIVAL)sawMultiplayerSurvival=true;
-        // The server switches the first tester back to Creative only after all MP assertions pass.
+        // O servidor só devolve o primeiro testador ao Criativo depois que todas as asserções de MP passam.
         if(tick>=760&&(Boolean.getBoolean("aetheria.arsenalVisualGalleryOnly")||sawMultiplayerSurvival&&c.interactionManager.getCurrentGameMode()==net.minecraft.world.GameMode.CREATIVE)&&galleryTick<0){galleryTick=tick;c.setScreen(null);c.getNetworkHandler().sendChatCommand("arsenalqa gallery");}
         if(galleryTick>0){int age=tick-galleryTick;
             if(age==25)shot(c,"armor-gallery-day.png");

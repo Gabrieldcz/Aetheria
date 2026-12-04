@@ -6,7 +6,7 @@ import static org.junit.jupiter.api.Assertions.*;
 class SkyMountainTest {
     @Test void summitIsFlatAndHighAboveTheClouds(){
         for(int x=-30;x<=30;x+=3)for(int z=-30;z<=30;z+=3)if(x*x+z*z<=SkyMountain.PLATEAU*SkyMountain.PLATEAU)assertEquals(SkyMountain.TOP,SkyMountain.top(x,z));
-        // Vanilla clouds sit at 192: the summit (and the temple on it) stands well above them, under the build limit.
+        // As nuvens vanilla ficam em 192: o cume (e o templo sobre ele) fica bem acima delas, abaixo do limite de construção.
         assertTrue(SkyMountain.TOP>192+40&&SkyMountain.TOP+40<320);
     }
     @Test void flanksFallToTheFootAndEndInsideTheBuildArea(){
@@ -26,10 +26,10 @@ class SkyMountainTest {
             int t=SkyMountain.top(x,z);if(t==SkyMountain.NONE)continue;columns++;
             int b=SkyMountain.bottom(x,z);int up=Math.max(b,SkyMountain.crustFloor(x,z,t)),lo=Math.min(t,SkyMountain.crustCeiling(x,z,b));
             blocks+=t-up+1+Math.max(0,Math.min(lo,up-1)-b+1);
-            // Any neighbour face the column shows (between the neighbour's top and ours) is solid crust.
+            // Toda face vizinha que a coluna mostra (entre o topo do vizinho e o nosso) é crosta sólida.
             for(int[] o:new int[][]{{1,0},{-1,0},{0,1},{0,-1}}){int n=SkyMountain.top(x+o[0],z+o[1]);if(n!=SkyMountain.NONE&&n<t)assertTrue(up<=n+1,"hollow shows at "+x+","+z);}
         }
-        // A solid mountain would be several million blocks; the crust keeps it to well under one.
+        // Uma montanha maciça teria vários milhões de blocos; a crosta a mantém bem abaixo de um milhão.
         assertTrue(blocks<900_000,"crust blocks "+blocks+" over "+columns+" columns");
     }
 }

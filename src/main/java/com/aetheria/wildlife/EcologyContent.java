@@ -12,7 +12,7 @@ import java.io.*;
 import java.nio.charset.StandardCharsets;
 import java.util.*;
 
-/** Collected materials have explicit crafting uses, not filler entries in the item target. */
+/** Os materiais coletados têm usos de crafting explícitos, e não entradas de enchimento na meta de itens. */
 public final class EcologyContent {
     public record Material(String id,String species,String recipe,String result,int result_count){}
     public static final List<Material> MATERIALS=load();

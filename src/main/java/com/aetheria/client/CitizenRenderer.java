@@ -19,9 +19,9 @@ import java.util.HashMap;
 import java.util.Map;
 
 /**
- * City folk (tools/generate_citizens.py): a painted skin per variant on the player body (slim arms for women), a blink
- * every few seconds, and 3D accessories on top - kettle helmets with plumes, pauldrons and capes for the guards, hats,
- * hoods, toques, caps, packs and satchels for everyone else - tinted per variant.
+ * Moradores da cidade (tools/generate_citizens.py): uma skin pintada por variante sobre o corpo do jogador (braços finos para mulheres), uma piscada
+ * a cada poucos segundos e acessórios 3D por cima - capacetes de aba com plumas, ombreiras e capas para os guardas, chapéus,
+ * capuzes, toucas, bonés, mochilas e bolsas para todos os outros - tingidos por variante.
  */
 public final class CitizenRenderer extends BipedEntityRenderer<CitizenEntity,PlayerEntityModel<CitizenEntity>> {
     private static final Identifier ATLAS=Identifier.of("aetheria","textures/entity/citizen/accessories.png");
@@ -34,22 +34,22 @@ public final class CitizenRenderer extends BipedEntityRenderer<CitizenEntity,Pla
     }
     @Override public void render(CitizenEntity c,float yaw,float delta,MatrixStack m,VertexConsumerProvider v,int light){
         model=c.looks().slim()?slim:wide;
-        // A bow being drawn (the archers, the sentinels on the towers) and a raised shield show in the arms.
+        // Um arco sendo puxado (os arqueiros, as sentinelas nas torres) e um escudo erguido aparecem nos braços.
         var active=c.isUsingItem()?c.getActiveItem():net.minecraft.item.ItemStack.EMPTY;
         model.rightArmPose=active.isOf(net.minecraft.item.Items.BOW)?net.minecraft.client.render.entity.model.BipedEntityModel.ArmPose.BOW_AND_ARROW:net.minecraft.client.render.entity.model.BipedEntityModel.ArmPose.EMPTY;
         model.leftArmPose=active.isOf(net.minecraft.item.Items.SHIELD)?net.minecraft.client.render.entity.model.BipedEntityModel.ArmPose.BLOCK:net.minecraft.client.render.entity.model.BipedEntityModel.ArmPose.EMPTY;
         super.render(c,yaw,delta,m,v,light);
     }
     private static final Map<String,Identifier[]> TEXTURES=new HashMap<>();
-    /** Never the accessory atlas: that 128x128 sheet stretched over the player model was the scrambled citizen. */
+    /** Nunca o atlas de acessórios: aquela folha de 128x128 esticada sobre o modelo do jogador era o cidadão embaralhado. */
     @Override public Identifier getTexture(CitizenEntity c){
         var looks=c.looks();
-        // Each citizen blinks on their own beat, for three ticks out of every four seconds or so.
+        // Cada cidadão pisca no seu próprio ritmo, por três ticks a cada quatro segundos, mais ou menos.
         boolean blink=Math.floorMod(c.age+c.getUuid().hashCode(),83)<3;
         return TEXTURES.computeIfAbsent(looks.id(),id->new Identifier[]{Identifier.of("aetheria","textures/entity/citizen/"+id+".png"),Identifier.of("aetheria","textures/entity/citizen/"+id+"_blink.png")})[blink?1:0];
     }
 
-    /** The accessories' boxes from citizens.json, each hung on the body part it follows. */
+    /** As caixas dos acessórios de citizens.json, cada uma presa à parte do corpo que acompanha. */
     private static final class Accessories extends FeatureRenderer<CitizenEntity,PlayerEntityModel<CitizenEntity>> {
         private final ModelPart root;
         private final Map<String,ModelPart> parts=new HashMap<>();
@@ -87,7 +87,7 @@ public final class CitizenRenderer extends BipedEntityRenderer<CitizenEntity,Pla
             var buffer=v.getBuffer(RenderLayer.getEntityCutoutNoCull(ATLAS));int overlay=getOverlay(c,0);
             for(String name:looks.accessories()){
                 var part=parts.get(name);if(part==null)continue;
-                // The cape lifts behind a walking guard.
+                // A capa se ergue atrás de um guarda caminhando.
                 if(name.equals("cape"))part.pitch=restPitch.get(name)+Math.min(1,amount)*.55F+MathHelper.sin(age*.08F)*.03F;
                 int tint=0xFF000000|looks.tint().getOrDefault(name,0xFFFFFF);
                 m.push();root.rotate(m);anchorPart.get(name).rotate(m);

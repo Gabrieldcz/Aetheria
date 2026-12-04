@@ -49,12 +49,12 @@ import java.util.Map;
 import java.util.UUID;
 
 /**
- * The four elemental champions: a body of their own for each element (tools/generate_champion_models.py), with two
- * attacks that are always drawn on the ground before they land and that the body acts out through the warning
- * (com.aetheria.util.ChampionPoses). They are woken by elemental storms (or by an operator), fight whoever they are
- * hunting, and leave the essence of their element when they fall. Underneath they are creatures of the catalogue
- * (AetherCreatureEntity), so they hunt, path and brawl like every other; their species are in no biome's spawn plan,
- * and any body of one of them that enters the world by another door (a spawn egg, /summon) is crowned all the same.
+ * Os quatro campeões elementais: um corpo próprio para cada elemento (tools/generate_champion_models.py), com dois
+ * ataques que sempre são desenhados no chão antes de acertar e que o corpo encena durante o aviso
+ * (com.aetheria.util.ChampionPoses). Eles são despertados por tempestades elementais (ou por um operador), lutam contra quem estiverem
+ * caçando e deixam a essência do seu elemento quando caem. Por baixo, são criaturas do catálogo
+ * (AetherCreatureEntity), então caçam, buscam caminho e brigam como todas as outras; as espécies deles não estão no plano de spawn de nenhum bioma,
+ * e qualquer corpo de uma delas que entre no mundo por outra porta (um ovo de spawn, /summon) é coroado do mesmo jeito.
  */
 public final class ElementalChampions {
     public enum Element {
@@ -62,14 +62,14 @@ public final class ElementalChampions {
         FIRE("fire",0xFF7A2E,BossEffects.FIRE,BossBar.Color.RED,240,1.5),
         WATER("water",0x3F9BFF,BossEffects.TIDE,BossBar.Color.BLUE,240,1.7),
         AIR("air",0xBFF5E0,BossEffects.STORM,BossBar.Color.WHITE,200,1.8);
-        /** The element, and the species of the catalogue that is this champion's body (com.aetheria.util.WorldEventRules.CHAMPION_SPECIES). */
+        /** O elemento, e a espécie do catálogo que é o corpo deste campeão (com.aetheria.util.WorldEventRules.CHAMPION_SPECIES). */
         public final String id,species;public final int color,palette;final BossBar.Color bar;final double health,scale;
         Element(String id,int color,int palette,BossBar.Color bar,double health,double scale){this.id=id;this.species=com.aetheria.util.WorldEventRules.CHAMPION_SPECIES.get(id);this.color=color;this.palette=palette;this.bar=bar;this.health=health;this.scale=scale;}
         public static Element of(String id){for(var e:values())if(e.id.equals(id))return e;return null;}
         public static Element ofSpecies(String species){for(var e:values())if(e.species.equals(species))return e;return null;}
     }
     static final String TAG="aetheria_champion";
-    /** Ticks between the telegraph and the blow: long enough to walk out of every circle and lane. */
+    /** Ticks entre o aviso e o golpe: tempo suficiente para sair de todo círculo e faixa. */
     private static final int WARN=ChampionPoses.WARN;
     private static final class State {
         final UUID id;final Element element;final RegistryKey<World> world;final ServerBossBar bar;long nextA,nextB,expires;boolean engaged;
@@ -85,8 +85,8 @@ public final class ElementalChampions {
 
     private static void base(AetherCreatureEntity mob,RegistryEntry<EntityAttribute> attribute,double value){var inst=mob.getAttributeInstance(attribute);if(inst!=null)inst.setBaseValue(value);}
     /**
-     * Makes a body of a champion's species the champion: its life, its reach, its name and the tags it is known by.
-     * The body is built at the champion's own size, so nothing is scaled any more.
+     * Faz de um corpo da espécie de um campeão o próprio campeão: a vida, o alcance, o nome e as tags pelas quais é conhecido.
+     * O corpo já é feito no tamanho do próprio campeão, então nada mais é redimensionado.
      */
     private static void crown(AetherCreatureEntity mob,Element e){
         base(mob,EntityAttributes.GENERIC_MAX_HEALTH,e.health);mob.setHealth((float)e.health);
@@ -95,7 +95,7 @@ public final class ElementalChampions {
         mob.setCustomName(Text.translatable("entity.aetheria.champion_"+e.id));mob.setCustomNameVisible(true);mob.setPersistent();
         mob.addCommandTag(TAG);mob.addCommandTag(TAG+"_"+e.id);
     }
-    /** Wakes a champion at {@code at} (the air champion a few blocks above it). Null when the species is missing or the spot cannot hold it. */
+    /** Desperta um campeão em {@code at} (o campeão do ar alguns blocos acima). Nulo quando a espécie está faltando ou o local não comporta o corpo. */
     public static AetherCreatureEntity spawn(ServerWorld w,BlockPos at,Element e){
         var type=CreatureCatalog.TYPES.get(e.species);if(type==null)return null;
         var mob=type.create(w);if(mob==null)return null;
@@ -117,13 +117,13 @@ public final class ElementalChampions {
         ACTIVE.put(mob.getUuid(),new State(mob.getUuid(),e,w.getRegistryKey(),mob.getDisplayName(),w.getTime()+6000));
     }
     private static void later(int ticks,Runnable run){if(server!=null)PENDING.add(new Pending(server.getTicks()+Math.max(1,ticks),run));}
-    /** The body acts the blow out (every client sees the same ticks the warning is drawn on) and the champion calls it in its own voice. */
+    /** O corpo encena o golpe (todo cliente vê os mesmos ticks em que o aviso é desenhado) e o campeão o anuncia com a própria voz. */
     private static void announce(ServerWorld w,AetherCreatureEntity mob,Element e,int kind,boolean enraged){
         mob.perform(kind,ChampionPoses.ticks(e.species,kind));
         ModSounds.play(w,mob.getPos(),ModSounds.first("champion_"+e.id,"creature_roar"),SoundCategory.HOSTILE,1.2F,enraged?1.1F:1);
     }
 
-    // ---------------------------------------------------------------- who is struck, and how
+    // ---------------------------------------------------------------- quem é atingido, e como
     private static boolean prey(AetherCreatureEntity mob,LivingEntity e){
         if(!e.isAlive()||e==mob||champion(e))return false;
         if(e instanceof PlayerEntity p)return !p.isCreative()&&!p.isSpectator();
@@ -136,15 +136,15 @@ public final class ElementalChampions {
         return w.getEntitiesByClass(LivingEntity.class,new Box(a,b).expand(halfWidth+1,3.5,halfWidth+1),
             e->prey(mob,e)&&ElementalGearRules.toSegment(e.getX(),e.getZ(),a.x,a.z,b.x,b.z)<=halfWidth+e.getWidth()*.5);
     }
-    /** A champion's blow: never more than a share of a player's life at once, like every creature ability of the mod. */
+    /** O golpe de um campeão: nunca mais que uma fração da vida de um jogador de uma vez, como toda habilidade de criatura do mod. */
     private static void hurt(AetherCreatureEntity mob,LivingEntity e,float amount){
         e.damage(mob.getDamageSources().mobAttack(mob),e instanceof PlayerEntity?Math.max(2,CombatRules.cappedDamage(amount,e.getMaxHealth())):amount);
     }
     private static Vec3d flat(Vec3d v){var h=new Vec3d(v.x,0,v.z);return h.lengthSquared()<1e-6?new Vec3d(0,0,1):h.normalize();}
     private static AetherCreatureEntity alive(ServerWorld w,UUID id){return w.getEntity(id) instanceof AetherCreatureEntity m&&m.isAlive()?m:null;}
 
-    // ---------------------------------------------------------------- the attacks
-    /** Earth: the ground around the champion heaves. */
+    // ---------------------------------------------------------------- os ataques
+    /** Terra: o chão em volta do campeão se ergue. */
     private static void quake(ServerWorld w,AetherCreatureEntity mob,Element e){
         Vec3d c=mob.getPos();double r=5.5;UUID id=mob.getUuid();mob.getNavigation().stop();
         AbilityFx.telegraph(w,c.add(0,.05,0),r,e.color,WARN,6);HazardZones.add(w,c,r,WARN+6,id,true);
@@ -154,7 +154,7 @@ public final class ElementalChampions {
             AbilityFx.ring(w,c.add(0,.1,0),r,e.color,12);AbilityFx.fissure(w,c,c.add(flat(m.getRotationVector()).multiply(r)),1.4,e.color,0,5,16);AbilityFx.shake(w,c,r+10,10,.8F);
             ModSounds.play(w,c,ModSounds.first("earth_quake","stun_crash"),SoundCategory.HOSTILE,1.4F,.8F);});
     }
-    /** Earth: stone rises in a ring around the prey (real, temporary blocks when the prey is a player; always given back). */
+    /** Terra: a pedra sobe num anel em volta da presa (blocos reais e temporários quando a presa é um jogador; sempre devolvidos). */
     private static void cage(ServerWorld w,AetherCreatureEntity mob,Element e,LivingEntity target){
         Vec3d c=target.getPos();UUID id=mob.getUuid();
         AbilityFx.telegraph(w,c.add(0,.05,0),2.8,e.color,WARN,6);HazardZones.add(w,c,2.8,WARN+6,id,true);
@@ -166,14 +166,14 @@ public final class ElementalChampions {
             int group=ElementalTerrainService.group();
             for(int i=0;i<8;i++){
                 double a=i*Math.PI/4;BlockPos column=BlockPos.ofFloored(c.x+Math.cos(a)*2.4,c.y+.5,c.z+Math.sin(a)*2.4);
-                // The first free cell over solid ground, within two blocks of the prey's feet.
+                // A primeira célula livre sobre chão sólido, a até dois blocos dos pés da presa.
                 BlockPos ground=null;for(int dy=1;dy>=-2;dy--){var p=column.up(dy);if(!w.getBlockState(p.down()).isAir()&&w.getBlockState(p.down()).getFluidState().isEmpty()&&ElementalTerrainService.canRaise(w,p)){ground=p;break;}}
                 if(ground==null)continue;
                 var stone=ElementalTerrainService.material(w,ground.down());
                 for(int h=0;h<2;h++)ElementalTerrainService.raise(owner,ground.up(h),stone,h*3+i,110,12,group,ElementalTerrainService.Kind.PRISON);
             }});
     }
-    /** Fire: the ground erupts under up to three of those nearby. */
+    /** Fogo: o chão entra em erupção embaixo de até três dos que estão por perto. */
     private static void eruptions(ServerWorld w,AetherCreatureEntity mob,Element e){
         UUID id=mob.getUuid();var marks=new ArrayList<Vec3d>();
         for(var v:within(w,mob,mob.getPos(),16)){if(marks.size()>=3)break;marks.add(v.getPos());}
@@ -188,7 +188,7 @@ public final class ElementalChampions {
             }
             AbilityFx.shake(w,m.getPos(),18,8,.5F);});
     }
-    /** Fire and water: a lane from the champion through its prey, then what the element sends down it. */
+    /** Fogo e água: uma faixa do campeão passando pela presa, e então o que o elemento manda por ela. */
     private static void lane(ServerWorld w,AetherCreatureEntity mob,Element e,LivingEntity target,boolean water){
         UUID id=mob.getUuid();Vec3d dir=flat(target.getPos().subtract(mob.getPos())),a=mob.getPos().add(dir.multiply(1.2)),b=a.add(dir.multiply(water?13:10));double half=water?2.1:1.7;
         mob.getNavigation().stop();
@@ -204,7 +204,7 @@ public final class ElementalChampions {
             else{AbilityFx.streak(w,a.add(0,1,0),b.add(0,1,0),1.5,e.color,false,12);for(int i=0;i<10;i++){Vec3d p=a.add(b.subtract(a).multiply(i/9.0));w.spawnParticles(ParticleTypes.FLAME,p.x,p.y+.6,p.z,6,.5,.4,.5,.02);}
                 ModSounds.play(w,a,ModSounds.first("flame_torrent","fire_burst"),SoundCategory.HOSTILE,1.4F,.9F);}});
     }
-    /** Water: geysers under the prey and beside it throw whoever stands on them into the air. */
+    /** Água: gêiseres embaixo da presa e ao lado dela arremessam no ar quem estiver em cima deles. */
     private static void geysers(ServerWorld w,AetherCreatureEntity mob,Element e,LivingEntity target){
         UUID id=mob.getUuid();var marks=new ArrayList<Vec3d>();marks.add(target.getPos());
         for(int i=0;i<2;i++){double a=w.random.nextDouble()*Math.PI*2,d=2.5+w.random.nextDouble()*2.5;marks.add(target.getPos().add(Math.cos(a)*d,0,Math.sin(a)*d));}
@@ -216,7 +216,7 @@ public final class ElementalChampions {
                 ModSounds.play(w,c,ModSounds.first("geyser_burst","water_splash"),SoundCategory.HOSTILE,1.2F,1);
             }});
     }
-    /** Air: everything near is drawn in, then thrown out. */
+    /** Ar: tudo o que está perto é puxado para dentro e depois arremessado para fora. */
     private static void vacuum(ServerWorld w,AetherCreatureEntity mob,Element e){
         UUID id=mob.getUuid();Vec3d c=mob.getPos();double r=9;
         AbilityFx.vortex(w,c.add(0,.1,0),r,e.color,1,WARN+4);AbilityFx.telegraph(w,c.add(0,.05,0),r,e.color,WARN,6);HazardZones.add(w,c,r,WARN+6,id,true);
@@ -228,7 +228,7 @@ public final class ElementalChampions {
             AbilityFx.ring(w,at.add(0,.2,0),r*.6,e.color,12);AbilityFx.burst(w,at.add(0,1,0),3,e.color);
             ModSounds.play(w,at,ModSounds.first("vacuum_pop","wind_gust"),SoundCategory.HOSTILE,1.4F,1);});
     }
-    /** Air: a funnel walks from the champion through where its prey stood, lifting whoever it touches. */
+    /** Ar: um funil anda do campeão passando por onde a presa estava, levantando quem ele toca. */
     private static void tornado(ServerWorld w,AetherCreatureEntity mob,Element e,LivingEntity target){
         UUID id=mob.getUuid();Vec3d dir=flat(target.getPos().subtract(mob.getPos())),from=new Vec3d(mob.getX(),target.getY(),mob.getZ()).add(dir.multiply(1.5)),step=dir.multiply(.3);int life=70;
         BossEffects.lane(w,from.add(0,.1,0),from.add(step.multiply(life)).add(0,.1,0),2,e.palette,16);
@@ -240,7 +240,7 @@ public final class ElementalChampions {
             for(var v:within(w,m,at,2.2)){v.addVelocity(0,.42,0);v.velocityModified=true;if(struck.add(v.getUuid()))hurt(m,v,3);}});}
     }
 
-    // ---------------------------------------------------------------- the fight
+    // ---------------------------------------------------------------- a luta
     private static void tick(MinecraftServer s){
         if(!PENDING.isEmpty()){
             long now=s.getTicks();var due=new ArrayList<Pending>();
@@ -252,14 +252,14 @@ public final class ElementalChampions {
             var state=it.next();var w=s.getWorld(state.world);
             if(w==null){state.bar.clearPlayers();it.remove();continue;}
             var found=w.getEntity(state.id);
-            // Its chunk may only be unloaded: the champion is taken up again when it comes back (see init).
+            // O chunk dele pode ter apenas sido descarregado: o campeão é retomado quando ele voltar (ver init).
             if(!(found instanceof AetherCreatureEntity mob)||!mob.isAlive()){state.bar.clearPlayers();it.remove();continue;}
             long now=w.getTime();
             if(now%10==0){
                 state.bar.setPercent(Math.clamp(mob.getHealth()/mob.getMaxHealth(),0,1));
                 for(var p:w.getPlayers())if(!p.isSpectator()&&p.squaredDistanceTo(mob)<40*40)state.bar.addPlayer(p);else state.bar.removePlayer(p);
                 for(var p:List.copyOf(state.bar.getPlayers()))if(p.getWorld()!=w)state.bar.removePlayer(p);
-                // It wears its element: grit, flame, falling water or torn cloud, so it is told from its kind at a glance.
+                // Ele veste o seu elemento: areia, chama, água caindo ou nuvem rasgada, para ser diferenciado da sua espécie num relance.
                 net.minecraft.particle.ParticleEffect mote=switch(state.element){
                     case EARTH->new net.minecraft.particle.BlockStateParticleEffect(ParticleTypes.BLOCK,net.minecraft.block.Blocks.BASALT.getDefaultState());
                     case FIRE->ParticleTypes.FLAME;case WATER->ParticleTypes.FALLING_WATER;default->ParticleTypes.CLOUD;};
@@ -268,7 +268,7 @@ public final class ElementalChampions {
             var target=mob.getTarget();
             if(target==null||!target.isAlive()||mob.squaredDistanceTo(target)>40*40){
                 state.engaged=false;
-                // Left alone long enough, it goes back into the element it came from.
+                // Deixado sozinho por tempo suficiente, ele volta para o elemento de onde veio.
                 if(now>state.expires&&w.getClosestPlayer(mob,48)==null){
                     AbilityFx.burst(w,mob.getPos().add(0,1,0),3,state.element.color);state.bar.clearPlayers();mob.discard();it.remove();
                 }
@@ -296,14 +296,14 @@ public final class ElementalChampions {
         ServerTickEvents.END_SERVER_TICK.register(ElementalChampions::tick);
         ServerLifecycleEvents.SERVER_STARTED.register(s->{server=s;ACTIVE.clear();PENDING.clear();});
         ServerLifecycleEvents.SERVER_STOPPED.register(s->{for(var state:ACTIVE.values())state.bar.clearPlayers();ACTIVE.clear();PENDING.clear();server=null;});
-        // A champion saved with the world is taken up again when its chunk loads.
+        // Um campeão salvo com o mundo é retomado quando o chunk dele carrega.
         ServerEntityEvents.ENTITY_LOAD.register((entity,world)->{
             if(!(entity instanceof AetherCreatureEntity mob))return;
             if(mob.getCommandTags().contains(TAG)){
                 for(var e:Element.values())if(mob.getCommandTags().contains(TAG+"_"+e.id)){adopt(mob,e);return;}
                 return;
             }
-            // A body of a champion's own species that nothing crowned yet (a spawn egg, /summon): it is the champion all the same.
+            // Um corpo da espécie de um campeão que nada coroou ainda (um ovo de spawn, /summon): ele é o campeão do mesmo jeito.
             var spec=mob.spec();var e=spec==null?null:Element.ofSpecies(spec.id());
             if(e!=null){crown(mob,e);adopt(mob,e);}
         });
@@ -315,7 +315,7 @@ public final class ElementalChampions {
             var essence=ElementalGear.essence(element.id);
             if(essence!=null)entity.dropStack(new ItemStack(essence,ElementalGearRules.championEssences(w.random.nextDouble())));
             ExperienceOrbEntity.spawn(w,entity.getPos(),60);
-            // Cooperative clan sharing: nearby clanmates of the victor share discovery, XP, and a bonus essence when fighting together.
+            // Compartilhamento cooperativo do clã: companheiros de clã do vencedor que estejam por perto dividem a descoberta, o XP e uma essência bônus quando lutam juntos.
             if(source.getAttacker() instanceof ServerPlayerEntity killer){
                 var party=com.aetheria.social.Clans.alliesNear(w,killer,48.0);
                 for(var ally:party)com.aetheria.exploration.AetheriaAdvancements.onChampionDefeated(ally,element.id);

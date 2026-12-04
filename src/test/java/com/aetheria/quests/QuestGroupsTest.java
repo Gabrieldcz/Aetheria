@@ -13,7 +13,7 @@ import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-/** How the journal files the quests, and which quest the tracker follows. */
+/** Como o diário arquiva as missões, e qual missão o rastreador segue. */
 class QuestGroupsTest {
     @AfterEach void restore() { Quests.replaceData(List.of()); }
 
@@ -36,20 +36,20 @@ class QuestGroupsTest {
         assertEquals(QuestGroups.Group.ARCS, QuestGroups.of("atl_01_luzes_sob_a_mare"));
         assertEquals(QuestGroups.Group.ARCS, QuestGroups.of("sky_01_trovao"));
         assertEquals(QuestGroups.Group.JOURNEY, QuestGroups.of("despertar"));
-        // Each group has its own heading key and its own colour, so the list tells them apart at a glance.
+        // Cada grupo tem sua própria chave de título e sua própria cor, para a lista diferenciá-los de relance.
         var keys = new HashSet<String>(); var colors = new HashSet<Integer>();
         for (var group : QuestGroups.Group.values()) { assertTrue(keys.add(group.key())); assertTrue(colors.add(group.color)); assertEquals(0xFF000000, group.color & 0xFF000000); }
     }
 
     @Test void theTrackerFollowsThePinnedQuestOnlyWhileItIsUnderWay() {
         var active = List.of("side_03_guarda_limiar", "hist_04_selo_cinza", "elem_02_fogo");
-        // Nothing pinned: a chapter comes first, then the rest by id.
+        // Nada fixado: um capítulo vem primeiro, depois o resto por id.
         assertEquals("hist_04_selo_cinza", QuestGroups.tracked(active, ""));
         assertEquals("hist_04_selo_cinza", QuestGroups.tracked(active, null));
         assertEquals("elem_02_fogo", QuestGroups.tracked(List.of("side_03_guarda_limiar", "elem_02_fogo"), ""));
-        // Pinned and under way: it wins, even over a chapter.
+        // Fixada e em andamento: ela vence, até sobre um capítulo.
         assertEquals("elem_02_fogo", QuestGroups.tracked(active, "elem_02_fogo"));
-        // Pinned but finished (no longer under way): the tracker falls back instead of going blank.
+        // Fixada mas concluída (não está mais em andamento): o rastreador recorre a outra em vez de ficar em branco.
         assertEquals("hist_04_selo_cinza", QuestGroups.tracked(active, "atl_02_mare_dos_afogados"));
         assertNull(QuestGroups.tracked(List.of(), "elem_02_fogo"));
     }

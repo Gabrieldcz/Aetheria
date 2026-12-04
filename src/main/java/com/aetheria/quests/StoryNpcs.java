@@ -35,7 +35,7 @@ public final class StoryNpcs {
         var last=q.objectives().getLast();return last.type()==QuestObjectiveType.TALK_NPC?last.target():q.npc();
     }
     public static boolean nearby(ServerPlayerEntity p,String identity) {
-        // Errands and traveler quests: any villager (or traveler) within reach can give and receive them.
+        // Recados e quests de viajante: qualquer aldeão (ou viajante) ao alcance pode entregá-los e recebê-los.
         if(identity.contains(":"))return !p.getServerWorld().getOtherEntities(p,p.getBoundingBox().expand(6),e->e.isAlive()&&!(e instanceof StoryNpcEntity)&&Registries.ENTITY_TYPE.getId(e.getType()).toString().equals(identity)).isEmpty();
         return p.getServerWorld().getEntitiesByClass(StoryNpcEntity.class,p.getBoundingBox().expand(6),n->n.identity().equals(identity)&&accessible(p,n)).size()>0;
     }
@@ -43,12 +43,12 @@ public final class StoryNpcs {
         return giver(q).equals(identity) || data.isActive(q.id())&&recipient(q).equals(identity);
     }
     public static boolean accessible(ServerPlayerEntity p,StoryNpcEntity npc) {return p.isAlive()&&!p.isSpectator()&&npc.isAlive()&&p.squaredDistanceTo(npc)<=36&&p.canSee(npc);}
-    /** Opens the branching conversation (com.aetheria.dialogue.StoryTalk); page selects a quest page directly. */
+    /** Abre a conversa com ramificações (com.aetheria.dialogue.StoryTalk); page escolhe uma página de missão diretamente. */
     public static void open(ServerPlayerEntity p,StoryNpcEntity npc,int page) {
         if(!accessible(p,npc))return;
         com.aetheria.dialogue.DialogueService.open(p,npc,()->com.aetheria.dialogue.StoryTalk.tree(p,npc),page==0?"root":"q"+page);
     }
-    /** Direct quest actions by page (kept for the automated QA clients); the dialogue answers use the same services. */
+    /** Ações diretas de quest por página (mantidas para os clientes de QA automatizado); as respostas do diálogo usam os mesmos serviços. */
     public static void action(ServerPlayerEntity p,int entityId,int page,String quest,String action) {
         if(!(p.getWorld().getEntityById(entityId) instanceof StoryNpcEntity npc)||!accessible(p,npc))return;
         var q=Quests.byId(quest).orElse(null);

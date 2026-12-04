@@ -18,23 +18,23 @@ import static net.minecraft.server.command.CommandManager.argument;
 import static net.minecraft.server.command.CommandManager.literal;
 
 /**
- * Valcoroa, the capital: a walled city three times the size of Limiar, laid out on a fixed plan. Two royal avenues
- * cross at a great plaza with a fountain; streets and a ring road divide the rest into blocks, and every street front is
- * built up wall to wall with houses of every size and height, their backs on gardens and kitchen plots. The palace, the
- * temple, the market and the park take one block each; the seven great shops face the plaza with their keepers inside.
- * Entering it shows its name like the other cities (it is a CityRegion). Built in stages once the four cities stand.
+ * Valcoroa, a capital: uma cidade murada com o triplo do tamanho de Limiar, traçada numa planta fixa. Duas avenidas reais
+ * se cruzam numa grande praça com chafariz; ruas e um anel viário dividem o resto em quarteirões, e toda frente de rua é
+ * ocupada parede com parede por casas de todos os tamanhos e alturas, com os fundos voltados para jardins e hortas. O palácio, o
+ * templo, o mercado e o parque ocupam um quarteirão cada; as sete grandes lojas dão para a praça com os lojistas dentro.
+ * Ao entrar, o nome aparece como nas outras cidades (é uma CityRegion). Construída em etapas quando as quatro cidades estão de pé.
  */
 public final class CapitalCity {
     public static final String ID="valcoroa",NAME="Valcoroa",SUBTITLE="A capital das mil janelas";
     public static final int R=112;
     static final int FLAGS=CapitalBuildings.FLAGS;
-    // Cell types of the plan.
+    // Tipos de célula da planta.
     static final byte FREE=0,STREET=1,PLAZA=2,OUTER=3,LANDMARK=4,LOT=5,YARD=6,GREEN=7;
     private static final int[][] OFFSETS={{-480,0},{-480,176},{-480,-176},{-656,176},{-656,-176},{-656,0}};
 
-    // ---------------------------------------------------------------- the plan
+    // ---------------------------------------------------------------- a planta
 
-    /** A lot: world-relative corner and size, the street side, its zone (0 plaza, 1 avenue, 2 street, 3 ring), the shop it holds (or null). */
+    /** Um lote: canto e tamanho relativos ao mundo, o lado da rua, sua zona (0 praça, 1 avenida, 2 rua, 3 anel), a loja que abriga (ou null). */
     record Lot(int x,int z,int sx,int sz,net.minecraft.util.math.Direction front,int zone,Shops.Kind shop,long seed){}
     static final class Plan {
         final byte[][] grid=new byte[2*R+1][2*R+1];final List<Lot> lots=new ArrayList<>();
@@ -46,7 +46,7 @@ public final class CapitalCity {
 
     static boolean avenue(int x,int z){return (Math.abs(x)<=4||Math.abs(z)<=4)&&Math.max(Math.abs(x),Math.abs(z))<101;}
     private static boolean street(int v){int a=Math.abs(v);return Math.abs(a-40)<=2||Math.abs(a-78)<=2;}
-    /** Palace (north-west), temple (north-east), market (south-east) and park (south-west) blocks. */
+    /** Quarteirões do palácio (noroeste), do templo (nordeste), do mercado (sudeste) e do parque (sudoeste). */
     static int[] landmark(int x,int z){
         for(int[] b:LANDMARKS)if(x>=b[0]&&x<=b[2]&&z>=b[1]&&z<=b[3])return b;
         return null;
@@ -65,7 +65,7 @@ public final class CapitalCity {
             else t=FREE;
             p.put(x,z,t);
         }
-        // Frontage runs: free cells beside a street or the plaza, grouped by the side they face and their line.
+        // Fileiras de fachada: células livres ao lado de uma rua ou da praça, agrupadas pelo lado para onde dão e pela linha.
         record Run(net.minecraft.util.math.Direction face,int zone,List<int[]> cells){}
         var runs=new ArrayList<Run>();
         for(var face:new net.minecraft.util.math.Direction[]{net.minecraft.util.math.Direction.NORTH,net.minecraft.util.math.Direction.SOUTH,net.minecraft.util.math.Direction.WEST,net.minecraft.util.math.Direction.EAST}){
@@ -94,7 +94,7 @@ public final class CapitalCity {
                 int extent=0;while(extent<40&&p.at(c[0]-face.getOffsetX()*extent,c[1]-face.getOffsetZ()*extent)==FREE)extent++;
                 boolean shop=!shops.isEmpty()&&run.zone()<=1&&extent>=11&&left>=11;
                 int w=shop?Math.min(13,left):switch(run.zone()){case 0,1->5+rnd.nextInt(4);case 2->rnd.nextInt(12)==0?10+rnd.nextInt(3):5+rnd.nextInt(4);default->5+rnd.nextInt(3);};
-                w=Math.min(w,left);if(left-w>0&&left-w<5)w=left;          // no slivers left over at the end of a row
+                w=Math.min(w,left);if(left-w>0&&left-w<5)w=left;          // sem sobras estreitas no fim de uma fileira
                 if(w>13){w=Math.min(9,left-5);}
                 int d=shop?Math.min(13,extent):extent>=12?Math.max(6,Math.min(12,extent/2+rnd.nextInt(2))):Math.min(extent,10);
                 if(d<5){i++;continue;}
@@ -108,7 +108,7 @@ public final class CapitalCity {
         for(int x=-R;x<=R;x++)for(int z=-R;z<=R;z++)if(p.at(x,z)==FREE)p.put(x,z,YARD);
         return p;
     }
-    /** min x, min z, max x, max z of a lot `w` wide and `d` deep whose front cell is `c`, facing `face`. */
+    /** x mínimo, z mínimo, x máximo, z máximo de um lote de `w` de largura e `d` de profundidade cuja célula da frente é `c`, voltado para `face`. */
     private static int[] rect(int[] c,net.minecraft.util.math.Direction face,int w,int d){
         return switch(face){
             case NORTH->new int[]{c[0],c[1],c[0]+w-1,c[1]+d-1};
@@ -119,7 +119,7 @@ public final class CapitalCity {
     }
     private static boolean free(Plan p,int[] b){for(int x=b[0];x<=b[2];x++)for(int z=b[1];z<=b[3];z++)if(p.at(x,z)!=FREE)return false;return true;}
 
-    // ---------------------------------------------------------------- building, in stages
+    // ---------------------------------------------------------------- construção, em etapas
 
     private static final class Job {
         final ServerWorld w;final CityRegion r;int stage,step;CityTerrain.Site site;CityTerrain.Cleanup cleanup;
@@ -155,7 +155,7 @@ public final class CapitalCity {
         if(job!=null)return false;
         var state=CityWorldState.get(w);var r=state.cities.get(ID);
         if(r!=null&&r.built()&&!rebuild)return false;
-        // Automatic starts wait for every candidate's chunks off-thread: sampling them here froze the game for 16 s.
+        // Inícios automáticos esperam os chunks de cada candidato fora da thread: amostrá-los aqui travava o jogo por 16 s.
         if(r==null&&!rebuild&&!com.aetheria.util.ChunkPrefetch.ready(w,siteColumns(w)))return false;
         if(r==null)r=site(w);
         r=new CityRegion(ID,NAME,SUBTITLE,r.x(),r.y(),r.z(),R,false);state.put(r);w.getPersistentStateManager().save();
@@ -182,12 +182,12 @@ public final class CapitalCity {
         return new CityRegion(ID,NAME,SUBTITLE,x,y,z,R,false);
     }
 
-    /** Stages: terrain, paving, wall, landmarks, lots one by one, yards, street furniture, done. */
+    /** Etapas: terreno, calçamento, muralha, marcos, lotes um a um, quintais, mobiliário urbano, pronto. */
     private static void advance(Job j){
         var p=plan();int edge=R+28,size=edge*2+1;
         CityGenerator.holdSite(j.w,j.r.x(),j.r.z(),edge);
         switch(j.stage){
-            case 0->{ // terrain: level the town floor, blend an apron into the land around it
+            case 0->{ // terreno: nivela o piso da cidade e funde uma rampa com o terreno ao redor
                 if(j.site==null)j.site=new CityTerrain.Site(ID,j.r.x(),j.r.y(),j.r.z(),edge,8,26,CapitalCity::reach);
                 if(!j.site.sampleRim(j.w,8))return;
                 for(int n=0,seen=0;n<64&&seen<2000&&j.step<size*size;seen++,j.step++){
@@ -198,15 +198,15 @@ public final class CapitalCity {
                 }
                 if(j.step>=size*size)next(j);
             }
-            case 1->{ // paving and greens, eight rows a tick
+            case 1->{ // calçamento e gramados, oito fileiras por tick
                 for(int n=0;n<8&&j.step<=2*R;n++,j.step++){int x=j.step-R;for(int z=-R;z<=R;z++)CapitalLandmarks.ground(j.w,j.r,p,x,z);}
                 if(j.step>2*R)next(j);
             }
             case 2->{if(CapitalLandmarks.wall(j.w,j.r,j.step++))next(j);}
             case 3->{boolean done;try{done=CapitalLandmarks.landmark(j.w,j.r,p,j.step);}catch(RuntimeException e){Aetheria.LOGGER.error("[Capital] landmark {} failed",j.step,e);done=j.step>=4;}j.step++;if(done)next(j);}
-            case 4->{ // the lots, two a tick
+            case 4->{ // os lotes, dois por tick
                 for(int n=0;n<2&&j.step<p.lots.size();n++){var l=p.lots.get(j.step++);
-                    // One bad lot must not stop the city: log it and build on.
+                    // Um lote com problema não pode parar a cidade: registra no log e segue construindo.
                     try{build(j.w,j.r,p,l);}catch(RuntimeException e){Aetheria.LOGGER.error("[Capital] lot {} failed",l,e);}}
                 if(j.step>=p.lots.size())next(j);
             }
@@ -215,7 +215,7 @@ public final class CapitalCity {
             case 7->{for(int n=0;n<12&&j.step<j.site.n;n++,j.step++)CityTerrain.regrow(j.w,j.site,j.step-j.site.half);if(j.step>=j.site.n)next(j);}
             case 8->{if(j.cleanup==null)j.cleanup=CityTerrain.cleanupOf(j.w,j.site,(x,z)->false,j.r);if(j.cleanup.step())next(j);}
             default->{
-                if(j.step++<40)return; // let light and items settle
+                if(j.step++<40)return; // deixa a luz e os itens se assentarem
                 for(var e:j.w.getEntitiesByClass(net.minecraft.entity.ItemEntity.class,new Box(j.r.x()-R-20,j.r.y()-30,j.r.z()-R-20,j.r.x()+R+21,j.r.y()+60,j.r.z()+R+21),e->true))e.discard();
                 CityWorldState.get(j.w).put(new CityRegion(ID,NAME,SUBTITLE,j.r.x(),j.r.y(),j.r.z(),R,true));CityDefense.done(j.w,ID);j.w.getPersistentStateManager().save();
                 Aetheria.LOGGER.info("[Capital] complete center={} {} {} lots={} shops={}",j.r.x(),j.r.y(),j.r.z(),p.lots.size(),p.lots.stream().filter(l->l.shop()!=null).count());
@@ -224,44 +224,44 @@ public final class CapitalCity {
         }
     }
     private static void next(Job j){Aetheria.LOGGER.info("[Capital] stage {} done",j.stage);j.stage++;j.step=0;}
-    /** How far outside the level town floor (four blocks past the wall) a column lies. */
+    /** A que distância fora do piso nivelado da cidade (quatro blocos além da muralha) fica uma coluna. */
     static double reach(int x,int z){return Math.hypot(Math.max(0,Math.abs(x)-R),Math.max(0,Math.abs(z)-R))-4;}
 
     static CapitalBuildings.Frame frame(ServerWorld w,CityRegion r,Lot l){return new CapitalBuildings.Frame(w,r.x()+l.x(),r.y(),r.z()+l.z(),l.sx(),l.sz(),l.front());}
     private static void build(ServerWorld w,CityRegion r,Plan p,Lot l){
         var f=frame(w,r,l);var rnd=new Random(l.seed());
         if(l.shop()!=null){CapitalBuildings.shop(f,l.shop(),rnd);return;}
-        // A side wall gets windows only where it does not lean on a neighbour.
+        // Uma parede lateral só ganha janelas onde não encosta num vizinho.
         boolean left=open(p,r,f.at(-1,1,f.D/2)),right=open(p,r,f.at(f.W,1,f.D/2));
         CapitalBuildings.house(f,CapitalBuildings.design(rnd,f.W,l.zone()),rnd,left,right);
     }
     private static boolean open(Plan p,CityRegion r,BlockPos at){return p.at(at.getX()-r.x(),at.getZ()-r.z())!=LOT;}
 
-    /** Where a shop's keeper stands: just behind the middle of the counter. */
+    /** Onde fica o lojista: logo atrás do meio do balcão. */
     static BlockPos keeperSpot(ServerWorld w,CityRegion r,Lot l){
         var f=frame(w,r,l);int body=f.D-1,counter=Math.max(4,body-4);return f.at(f.W/2,1,counter+1);
     }
 
-    // ---------------------------------------------------------------- the people
+    // ---------------------------------------------------------------- os moradores
 
-    private static final int[] TARGET={14,10,44}; // guards, market traders, townsfolk
+    private static final int[] TARGET={14,10,44}; // guardas, feirantes, moradores
     private static Box box(CityRegion r){return new Box(r.x()-R-8,r.y()-10,r.z()-R-8,r.x()+R+9,r.y()+50,r.z()+R+9);}
     private static void people(ServerWorld w){
         var r=region(w);if(r==null||!r.built()||w.getClosestPlayer(r.x(),r.y(),r.z(),R+48,false)==null)return;
         var p=plan();
-        // Each shop's keeper behind the counter.
+        // O lojista de cada loja atrás do balcão.
         for(var l:p.lots){if(l.shop()==null)continue;
             var at=keeperSpot(w,r,l);if(!w.isChunkLoaded(ChunkPos.toLong(at.getX()>>4,at.getZ()>>4))||!w.shouldTickEntity(at))continue;
             var tag="aetheria_shop_"+l.shop().id;
             if(!w.getEntitiesByClass(CitizenEntity.class,new Box(at).expand(24),e->e.isAlive()&&e.getCommandTags().contains(tag)).isEmpty())continue;
             spawn(w,r,1,at,l.shop());
         }
-        // The watch towers: platforms once (CityDefense), then an archer on each manned one.
+        // As torres de vigia: as plataformas uma vez (CityDefense), depois um arqueiro em cada torre guarnecida.
         CityDefense.prepare(w,r);CityDefense.staff(w,r,box(r));
         CityEmbellishment.ensure(w,r);
         var all=w.getEntitiesByClass(CitizenEntity.class,box(r),e->e.isAlive()&&e.city().equals(ID)&&e.shop()==null&&!e.sentinel());
         int[] count=new int[3];for(var c:all)count[Math.min(c.kind(),2)]++;
-        var spots=crossings();int budget=12; // at most a dozen new people a pass: a fresh capital fills up over a minute, not in one tick
+        var spots=crossings();int budget=12; // no máximo uma dúzia de pessoas novas por passada: uma capital nova se enche ao longo de um minuto, não num tick
         for(int role=0;role<3;role++)for(int n=count[role];n<TARGET[role]&&budget>0;n++,budget--){
             BlockPos at;
             if(role==1){var stall=CapitalLandmarks.STALLS[n%CapitalLandmarks.STALLS.length];at=ground(w,r,stall[0],stall[1]);}
@@ -277,25 +277,25 @@ public final class CapitalCity {
         c.initialize(w,w.getLocalDifficulty(at),SpawnReason.EVENT,null);
         c.setup(kind,ID,at);
         if(shop!=null)c.keepShop(shop.id);
-        // Townsfolk get their house as they arrive (the chunks round them are loaded now), not at their first bedtime.
+        // Os moradores recebem a casa ao chegar (os chunks ao redor já estão carregados), não na primeira hora de dormir.
         if(shop==null&&role==2)c.setHomeDoor(findHome(w,r,c));
         w.spawnEntity(c);
         Aetheria.LOGGER.info("[Capital] {} {} at {}",shop!=null?"keeper "+shop.id:c.kindId(),c.getUuid(),at);
     }
-    /** A walking target: the street level where the chunk is loaded, the town floor where it is not (never loads a chunk). */
+    /** Um destino de caminhada: o nível da rua onde o chunk está carregado, o piso da cidade onde não está (nunca carrega um chunk). */
     static BlockPos walk(ServerWorld w,CityRegion r,int dx,int dz){
         int x=r.x()+dx,z=r.z()+dz;
         return w.isChunkLoaded(x>>4,z>>4)?ground(w,r,dx,dz):new BlockPos(x,r.y()+1,z);
     }
     static BlockPos ground(ServerWorld w,CityRegion r,int dx,int dz){
         int x=r.x()+dx,z=r.z()+dz;
-        // The street level, not a roof: look from the town floor up for the first two free blocks.
+        // O nível da rua, não um telhado: procura, do piso da cidade para cima, os dois primeiros blocos livres.
         for(int y=r.y()+1;y<r.y()+6;y++){var q=new BlockPos(x,y,z);if(w.getBlockState(q).getCollisionShape(w,q).isEmpty()&&w.getBlockState(q.up()).getCollisionShape(w,q.up()).isEmpty())return q;}
         return new BlockPos(x,r.y()+1,z);
     }
-    /** The street crossings, ordered round the centre so a guard's rounds make a loop, and the plaza. */
+    /** Os cruzamentos de ruas, ordenados em volta do centro para que a ronda de um guarda faça um circuito, e a praça. */
     private static final List<int[]> CROSSINGS=buildCrossings();
-    private static List<int[]> crossings(){return CROSSINGS;} // read-only: built once, read on every citizen leg
+    private static List<int[]> crossings(){return CROSSINGS;} // só leitura: montado uma vez, lido a cada trecho de cada cidadão
     private static List<int[]> buildCrossings(){
         var list=new ArrayList<int[]>();int[] lines={-78,-40,0,40,78};
         for(int x:lines)for(int z:lines)if(!(Math.abs(x)<40&&Math.abs(z)<40))list.add(new int[]{x,z});
@@ -303,18 +303,18 @@ public final class CapitalCity {
         list.sort(Comparator.comparingDouble(p->Math.atan2(p[1],p[0])));
         return List.copyOf(list);
     }
-    /** The next place a citizen of the capital walks to (CityStreetLife.next sends them here). */
+    /** O próximo lugar para onde um cidadão da capital caminha (CityStreetLife.next os manda para cá). */
     static BlockPos next(ServerWorld w,CityRegion r,CitizenEntity c,int leg){
         if(c.shop()!=null)return c.home();
         var spots=crossings();var rnd=w.random;int h=c.getUuid().hashCode();long t=w.getTimeOfDay();
         if(c.guard())return switch(CityStreetLife.duty(w,c)){
-            // Pairs at the four gatehouses, one each side of the arch, just inside the wall.
+            // Duplas nas quatro portarias, uma de cada lado do arco, logo dentro da muralha.
             case GATE->{int g=CitizenSchedule.gate(c.slot(),t,4),side=(c.slot()&1)==0?-2:2;int[] o=GATES[g];
                 yield walk(w,r,o[0]==0?side:o[0]-Integer.signum(o[0])*5,o[1]==0?side:o[1]-Integer.signum(o[1])*5);}
             case PATROL_INNER->{var p=INNER.get(Math.floorMod(leg*((h>>>4&1)==0?1:-1)+h,INNER.size()));yield walk(w,r,p[0],p[1]);}
             case PATROL_OUTER->{var p=spots.get(Math.floorMod(leg*((h>>>4&1)==0?1:-1)+h,spots.size()));yield walk(w,r,p[0],p[1]);}
             case PLAZA->ring(w,r,c,17,3);
-            // Off watch: the barracks yard by the palace.
+            // Fora do turno: o pátio do quartel junto ao palácio.
             case REST->walk(w,r,-59+rnd.nextInt(9)-4,-40+rnd.nextInt(3)-1);
             case TOWER->c.post();
         };
@@ -331,37 +331,37 @@ public final class CapitalCity {
             case FESTA->ring(w,r,c,12,6);
         };
     }
-    /** The four gatehouses (offsets from the centre). */
+    /** As quatro portarias (deslocamentos a partir do centro). */
     private static final int[][] GATES={{0,R},{R,0},{0,-R},{-R,0}};
-    /** The crossings within the avenues' square, round the centre: the inner rounds. */
+    /** Os cruzamentos dentro do quadrado das avenidas, em volta do centro: as rondas internas. */
     private static final List<int[]> INNER=CROSSINGS.stream().filter(p->Math.abs(p[0])<=40&&Math.abs(p[1])<=40).toList();
     private static BlockPos stall(ServerWorld w,CityRegion r,CitizenEntity c){
         var home=c.home()==null?walk(w,r,58,59):c.home();
         return walk(w,r,home.getX()-r.x()+w.random.nextInt(3)-1,home.getZ()-r.z()+w.random.nextInt(3)-1);
     }
-    /** Valcoroa's landmarks: market (south-east), park (south-west), temple (north-east), palace (north-west), plaza. */
+    /** Os marcos de Valcoroa: mercado (sudeste), parque (sudoeste), templo (nordeste), palácio (noroeste), praça. */
     private static BlockPos place(ServerWorld w,CityRegion r,CitizenEntity c,String kind,int leg){
         var rnd=w.random;
         return switch(kind){
             case "market","special"->walk(w,r,59+rnd.nextInt(13)-6,59+rnd.nextInt(13)-6);
             case "park"->walk(w,r,-59+rnd.nextInt(13)-6,59+rnd.nextInt(13)-6);
             case "temple"->walk(w,r,59+rnd.nextInt(9)-4,-40+rnd.nextInt(3)-1);
-            // The inn's crowd gathers on the east avenue, by the plaza.
+            // O pessoal da estalagem se junta na avenida leste, perto da praça.
             case "tavern"->walk(w,r,22+rnd.nextInt(5),rnd.nextInt(7)-3);
             case "streets"->{var s=crossings().get(rnd.nextInt(crossings().size()));yield walk(w,r,s[0]+rnd.nextInt(3)-1,s[1]+rnd.nextInt(3)-1);}
             default->ring(w,r,c,15,4);
         };
     }
-    /** Round the plaza, each citizen on their own side of it. */
+    /** Em volta da praça, cada cidadão no seu próprio lado dela. */
     private static BlockPos ring(ServerWorld w,CityRegion r,CitizenEntity c,int radius,int spread){
         double a=Math.toRadians(Math.floorMod(c.getUuid().hashCode(),360)+w.random.nextInt(41)-20);double d=radius+w.random.nextInt(spread+1)-spread/2.0;
         return walk(w,r,(int)Math.round(Math.cos(a)*d),(int)Math.round(Math.sin(a)*d));
     }
-    /** A town house of the capital for a citizen (by UUID): the lower half of its street door, or null where the lot has none. */
+    /** Um sobrado da capital para um cidadão (por UUID): a metade de baixo da porta da rua, ou null onde o lote não tem uma. */
     static BlockPos findHome(ServerWorld w,CityRegion r,CitizenEntity c){
         var houses=plan().lots.stream().filter(l->l.shop()==null).toList();if(houses.isEmpty())return null;
         int h=Math.floorMod(c.getUuid().hashCode()>>>1,houses.size());
-        // A few tries: some lots are yards or gardens without a door.
+        // Algumas tentativas: alguns lotes são quintais ou jardins sem porta.
         for(int k=0;k<6;k++){var l=houses.get((h+k*37)%houses.size());var f=frame(w,r,l);
             var probe=f.at(f.W/2,1,0);if(!w.isChunkLoaded(probe))return null;
             for(int x=0;x<f.W;x++){var q=f.at(x,1,0);var st=w.getBlockState(q);
@@ -372,7 +372,7 @@ public final class CapitalCity {
 
     // ---------------------------------------------------------------- QA
 
-    /** Level read back by QA: lots, +1000 per shop built with its keeper present, +100000 once the city stands. */
+    /** Nível lido de volta pelo QA: lotes, +1000 por loja construída com o lojista presente, +100000 quando a cidade está de pé. */
     private static int report(ServerPlayerEntity p){
         var w=p.getServerWorld();var r=region(w);var plan=plan();
         if(r==null){p.addExperienceLevels(-p.experienceLevel);return 0;}
@@ -380,7 +380,7 @@ public final class CapitalCity {
         for(var l:plan.lots){
             if(l.shop()!=null){shops++;var at=keeperSpot(w,r,l);
                 if(!w.getEntitiesByClass(CitizenEntity.class,new Box(at).expand(3),e->e.isAlive()&&l.shop().id.equals(e.shop())).isEmpty())keepers++;continue;}
-            // QA only: never load (or generate) a chunk to measure it; that froze the server 11 s mid-build.
+            // Só QA: nunca carrega (nem gera) um chunk para medi-lo; isso travou o servidor por 11 s no meio da construção.
             var f=frame(w,r,l);if(!w.isChunkLoaded(f.at(f.W/2,1,f.D/2)))continue;int h=0;for(int y=1;y<40;y++)if(!w.getBlockState(f.at(f.W/2,y,f.D/2)).isAir())h=y;
             floors[Math.min(6,h/4)]++;int area=l.sx()*l.sz();sizes[area<50?0:area<100?1:2]++;
         }
@@ -389,7 +389,7 @@ public final class CapitalCity {
         Aetheria.LOGGER.info("[Capital] report built={} lots={} shops={} keepers={} people={} heights(by 4)={} sizes(small/mid/large)={}",r.built(),plan.lots.size(),shops,keepers,people,Arrays.toString(floors),Arrays.toString(sizes));
         return plan.lots.size();
     }
-    /** QA: townsfolk with a house, and how many are at its door (level = with*100 + near); guards on watch. */
+    /** QA: moradores com casa, e quantos estão na porta dela (nível = com*100 + perto); guardas de serviço. */
     private static int homes(ServerPlayerEntity p){
         var w=p.getServerWorld();var r=region(w);if(r==null)return 0;
         var all=w.getEntitiesByClass(CitizenEntity.class,box(r),e->e.isAlive()&&e.city().equals(ID)&&e.shop()==null);

@@ -4,8 +4,8 @@ import java.util.Locale;
 import java.util.Set;
 
 /**
- * How the creation screen files the classes and the lineages under its tabs. Pure data (ids only), so the unit tests
- * can prove that every class and every lineage of the catalogue sits in exactly one group.
+ * Como a tela de criação distribui as classes e as linhagens em suas abas. Dados puros (só ids), para que os testes
+ * unitários provem que cada classe e cada linhagem do catálogo está em exatamente um grupo.
  */
 public final class CharacterGroups {
     public enum ClassGroup {
@@ -24,11 +24,11 @@ public final class CharacterGroups {
 
     public enum LineageGroup {
         ALL,
-        /** The peoples of the living world. */
+        /** Os povos do mundo vivo. */
         WORLD("human", "sylvan", "stoneborn", "beastkin", "terran"),
-        /** Blood marked by fire, sea and wind. */
+        /** Sangue marcado pelo fogo, pelo mar e pelo vento. */
         ELEMENTS("draconic", "abyssal", "cinderborn", "atlantean", "zephyr"),
-        /** Those touched by what lies beyond the world. */
+        /** Os tocados pelo que existe além do mundo. */
         BEYOND("astral", "umbral", "fey", "echoborn", "titanborn");
 
         private final Set<String> ids;
@@ -38,7 +38,7 @@ public final class CharacterGroups {
         public String key() { return "ui.aetheria.group." + name().toLowerCase(Locale.ROOT); }
     }
 
-    /** The one tab (other than "all") a class is filed under; ALL only for an id no tab knows. */
+    /** A única aba (além de "todas") em que uma classe é arquivada; ALL só para um id que nenhuma aba conhece. */
     public static ClassGroup ofClass(String id) {
         for (var group : ClassGroup.values()) if (group != ClassGroup.ALL && group.holds(id)) return group;
         return ClassGroup.ALL;

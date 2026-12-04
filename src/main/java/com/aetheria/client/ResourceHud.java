@@ -13,16 +13,16 @@ import net.minecraft.entity.effect.StatusEffects;
 import net.minecraft.text.Text;
 
 /**
- * Vitals panel: segmented bars (minor tick per chunk, gold notch per major chunk), a fighting-game damage ghost that holds
- * then drains, a flash and a falling chip for the lost piece, and current/max beside each bar. Layout math is mirrored
- * by the Python mock in the HUD design notes, so keep both in sync when moving pixels.
+ * Painel de sinais vitais: barras segmentadas (marca menor por pedaço, entalhe dourado por pedaço maior), um fantasma de dano de jogo de luta que segura
+ * e depois escoa, um clarão e um fragmento caindo para o pedaço perdido, e atual/máximo ao lado de cada barra. As contas do layout são espelhadas
+ * pela simulação em Python nas notas de design do HUD, então mantenha os dois em sincronia ao mexer em pixels.
  */
 @Environment(EnvType.CLIENT)
 public final class ResourceHud {
     public static final int WIDTH=176, BX=19, BW=104, BH=9, ROW0=23, PITCH=12, HEIGHT=ROW0+4*PITCH+11;
     private static final int HEALTH=0,MANA=1,VIGOR=2,HUNGER=3,AIR=4,N=5,CHIPS=6;
     private static final float HOLD=.45F,CHIP_LIFE=.6F,POP_LIFE=.9F;
-    // Per-bar animation state (fractions of max); index order matches the rows.
+    // Estado de animação por barra (frações do máximo); a ordem dos índices bate com as linhas.
     private static final float[] shown=new float[N],ghost=new float[N],target=new float[N],hold=new float[N],flash=new float[N],popAge=new float[N];
     private static final double[] lastValue=new double[N],lastMax=new double[N],popAmount=new double[N];
     private static final float[][] chipA=new float[N][CHIPS],chipB=new float[N][CHIPS],chipAge=new float[N][CHIPS];
@@ -64,7 +64,7 @@ public final class ResourceHud {
         int rows=air?5:4,height=ROW0+rows*PITCH+(extra.isEmpty()?1:11);
 
         float scale=Math.min(prefs.hudScale,Math.max(.5F,(c.getScaledWindowWidth()-12F)/WIDTH));
-        // Below 2 physical pixels per unit a 0.75-scaled glyph smears, so secondary text falls back to full size.
+        // Abaixo de 2 pixels físicos por unidade, um glifo em escala 0,75 borra, então o texto secundário volta ao tamanho cheio.
         small=mc.getWindow().getScaleFactor()*scale<2?1:.75F;
         var m=c.getMatrices();m.push();m.translate(6,6,0);m.scale(scale,scale,1);
         c.fill(1,2,WIDTH+1,height+2,0x38000000);
@@ -77,7 +77,7 @@ public final class ResourceHud {
         int lw=font.getWidth(level);
         c.drawText(font,font.trimToWidth(p.getName().getString(),WIDTH-nameX-lw-14),nameX,5,0xffedddbf,true);
         c.drawText(font,level,WIDTH-7-lw,5,0xffe8c46a,true);
-        // Level progress doubles as the header divider; quarter notches give it the same "chunk" language as the bars.
+        // O progresso de nível também serve de divisor do cabeçalho; entalhes a cada quarto dão a ele a mesma linguagem de "pedaços" das barras.
         int base=LevelCurve.totalXpForLevel(lv),next=LevelCurve.xpToNextLevel(lv),xx=7,xw=WIDTH-14;
         float xp=next==0?1:Math.clamp((stats.xp()-base)/(float)next,0,1);
         c.fill(xx-1,15,xx+xw+1,18,0xff3a2e20);c.fill(xx,16,xx+xw,17,0xff15110c);
@@ -101,7 +101,7 @@ public final class ResourceHud {
         m.pop();
     }
 
-    /** Advances one bar: losses snap the fill, freeze a ghost for HOLD seconds, flash and drop a chip; gains ease in. */
+    /** Avança uma barra: perdas ajustam o preenchimento na hora, congelam um fantasma por HOLD segundos, piscam e soltam um fragmento; ganhos entram suavemente. */
     private static void update(int i,double value,double max,float dt,boolean motion,boolean effects){
         float t=max<=0?0:(float)Math.clamp(value/max,0,1);
         for(int k=0;k<CHIPS;k++)chipAge[i][k]+=dt;
@@ -117,7 +117,7 @@ public final class ResourceHud {
                 int slot=0;for(int k=1;k<CHIPS;k++)if(chipAge[i][k]>chipAge[i][slot])slot=k;
                 chipA[i][slot]=t;chipB[i][slot]=before;chipAge[i][slot]=0;
             }
-            // Steady drains (sprinting, regen jitter) never open a popup; a real hit does, and quick follow-ups add to it.
+            // Perdas contínuas (corrida, oscilação da regeneração) nunca abrem um popup; um golpe de verdade abre, e golpes rápidos em sequência somam a ele.
             if(effects&&lost>0&&(popAge[i]<.35F||lost>=Math.max(1,max*.04))){popAmount[i]=popAge[i]<.35F?popAmount[i]+lost:lost;popAge[i]=0;}
             if(i==HEALTH)shake=.3F;
         }else shown[i]=Math.abs(t-shown[i])<.002F?t:shown[i]+(t-shown[i])*(1-(float)Math.exp(-8*dt));
@@ -137,7 +137,7 @@ public final class ResourceHud {
         c.fillGradient(ix,iy,ix+iw,iy+ih,0xff221c18,0xff2e2620);
         c.fill(ix,iy,ix+iw,iy+1,0x66000000);
         int fp=Math.round(iw*shown[i]),gp=Math.round(iw*Math.max(ghost[i],shown[i])),tp=Math.round(iw*target[i]);
-        // The ghost is warm white while frozen and cools toward a pale tint of the bar as it drains.
+        // O fantasma é branco quente enquanto congelado e esfria para um tom pálido da barra conforme escoa.
         if(gp>fp)c.fill(ix+fp,iy,ix+gp,iy+ih,lerp(0xfff6e2c8,lerp(top,0xffffffff,.45F),Math.clamp(1-hold[i]/HOLD,0,1)*.8F));
         if(tp>fp)c.fill(ix+fp,iy,ix+tp,iy+ih,top&0xffffff|0x60000000);
         if(fp>0){
@@ -156,7 +156,7 @@ public final class ResourceHud {
                 c.fill(px,iy,px+1,iy+ih,0x90000000);c.fill(px+1,iy,px+2,iy+ih,0x18ffffff);c.fill(px,y+h,px+1,y+h+1,0xffa8875a);
             }
         }
-        // The lost piece breaks into up to 4 shards that tumble down and fade (a 1 px gap separates them).
+        // O pedaço perdido se parte em até 4 cacos que caem rolando e somem (um vão de 1 px os separa).
         for(int k=0;k<CHIPS;k++){
             float age=chipAge[i][k];if(age>=CHIP_LIFE)continue;float life=age/CHIP_LIFE;
             int x0=ix+Math.round(iw*chipA[i][k]),x1=ix+Math.round(iw*chipB[i][k]),n=Math.max(1,Math.min(4,Math.round((x1-x0)/6F)));
@@ -182,7 +182,7 @@ public final class ResourceHud {
         }
     }
 
-    /** Smallest "round" chunk that keeps at most 12 segments, each at least 5 px wide (2 HP = one heart at 20 HP). */
+    /** Menor pedaço "redondo" que mantém no máximo 12 segmentos, cada um com pelo menos 5 px de largura (2 HP = um coração com 20 HP). */
     private static double tickStep(double max,int width){
         for(int s:STEPS)if(max/s<=12&&width*s/max>=5)return s;
         return Math.max(1,max);
@@ -205,7 +205,7 @@ public final class ResourceHud {
         for(int s=0;s<32;s+=8){int ca=a>>>s&255,cb=b>>>s&255;out|=(Math.round(ca+(cb-ca)*t)&255)<<s;}
         return out;
     }
-    // 9x9 pixel icons: o outline, a base, b highlight, c shade.
+    // Ícones de 9x9 pixels: o contorno, a base, b realce, c sombra.
     private static final String[] HEART={"",".oo...oo.","obbo.oaao","obaaoaaco","oaaaaaaco",".oaaaaco.","..oaaco..","...oco...","....o...."},
             CRYSTAL={"....o....","...obo...","..obbao..",".obbaaco.","obaaaaaco",".oaaaaco.","..oaaco..","...oco...","....o...."},
             BOLT={"....oooo.","...obbo..","..obao...",".obaaoooo",".oaaaaaco","..oooaco.","....oco..","...oco...","...oo...."},
@@ -214,7 +214,7 @@ public final class ResourceHud {
     private static final int[] HEART_PAL={0xff2a0a0c,0xffe8414a,0xffffb3a8,0xff9c1a26},CRYSTAL_PAL={0xff0a1430,0xff4c8fff,0xffc4e4ff,0xff2346a8},
             BOLT_PAL={0xff1e1a06,0xffe8c84a,0xfffff4b0,0xff6aa63a},DRUMSTICK_PAL={0xff2a1406,0xffd9803a,0xffffc890,0xff9a4a1c},
             BUBBLE_PAL={0xff0a2430,0xff8fd6ea,0xffffffff,0xff3f8eb0};
-    // Translated text is resolved when it changes (value or language), not every frame.
+    // O texto traduzido é resolvido quando muda (valor ou idioma), não a cada frame.
     private static String LANG="",levelText="",extraText="";private static int levelValue=-1,extraArmor=-1,extraAbsorb=-1;
     private ResourceHud(){}
 }

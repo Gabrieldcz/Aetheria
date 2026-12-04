@@ -43,16 +43,16 @@ import org.lwjgl.glfw.GLFW;
 public final class LockOn {
     private static final double RANGE=24,BREAK_RANGE=32,SUCCESSOR_RANGE=14;
     private static final float MAX_ANGLE=70;
-    /** Degrees of mouse turn, gathered over about a tenth of a second, that count as a flick to the side. */
+    /** Graus de giro do mouse, acumulados em cerca de um décimo de segundo, que contam como um movimento rápido para o lado. */
     private static final float FLICK=11;
     private static KeyBinding key,nextKey;
     private static LivingEntity target;
     private static int age,hidden;
     private static long lastFrame,switched;
-    // What the mouse did since the camera was last set: the lock itself turns the view, so only the rest is the player's hand.
+    // O que o mouse fez desde que a câmera foi ajustada pela última vez: a própria trava gira a vista, então só o resto é a mão do jogador.
     private static float lastYaw,flick,lag=1;
     private static boolean haveYaw;
-    // Screen positions of the aim point and of the marker above the target, projected with the last rendered frame.
+    // Posições na tela do ponto de mira e do marcador acima do alvo, projetadas com o último frame renderizado.
     private static float sx,sy,ax,ay;
     private static boolean onScreen,arrowOnScreen;
 
@@ -88,19 +88,19 @@ public final class LockOn {
         var p=c.player;
         if(p==null||!p.isAlive()||target.getWorld()!=p.getWorld()||p.squaredDistanceTo(target)>BREAK_RANGE*BREAK_RANGE){release(c,false);return;}
         if(target.isRemoved()||!target.isAlive()){
-            // The prey fell: the lock passes to the nearest monster still around, or lets go.
+            // A presa caiu: a trava passa para o monstro mais próximo que ainda estiver por perto, ou se solta.
             var next=pick(c,SUCCESSOR_RANGE,110,true,target);
             if(next==null)release(c,false);else lock(c,next,true);
             return;
         }
-        // A dragon tamed in the middle of the fight, a foe who joined the clan: no longer a target.
+        // Um dragão domado no meio da luta, um inimigo que entrou no clã: não é mais alvo.
         if(ClientAllies.friendly(p,target)){release(c,false);return;}
         hidden=p.canSee(target)?0:hidden+1;
         if(hidden>40){release(c,false);return;}
         age++;
     }
 
-    /** What the lock key does: lets go of the current target, or takes the best one in view. */
+    /** O que a tecla de trava faz: solta o alvo atual, ou pega o melhor que estiver à vista. */
     private static void toggle(MinecraftClient c){
         if(target!=null)release(c,true);
         else{
@@ -108,7 +108,7 @@ public final class LockOn {
             if(target==null)c.player.sendMessage(Text.translatable("message.aetheria.lock_on.none"),true);
         }
     }
-    /** For the isolated QA driver: exactly the code of the lock key and of the next-target key, without a keyboard. */
+    /** Para o driver de QA isolado: exatamente o código da tecla de trava e da tecla de próximo alvo, sem teclado. */
     public static void debugToggle(MinecraftClient c){if(c.player!=null)toggle(c);}
     public static void debugCycle(MinecraftClient c,int side){if(c.player!=null)cycle(c,side,false);}
 
@@ -117,7 +117,7 @@ public final class LockOn {
         if(sound)c.getSoundManager().play(PositionedSoundInstance.master(SoundEvents.BLOCK_NOTE_BLOCK_CHIME.value(),.9F,.45F));
     }
 
-    /** Prefers what the crosshair already touches, then the hostile closest to the centre of view. */
+    /** Prefere o que a mira já toca, depois o hostil mais perto do centro da vista. */
     private static LivingEntity pick(MinecraftClient c,double range,float maxAngle,boolean monstersOnly,LivingEntity except){
         var p=c.player;
         if(!monstersOnly&&c.targetedEntity instanceof LivingEntity l&&l!=except&&valid(p,l))return l;
@@ -136,8 +136,8 @@ public final class LockOn {
     }
 
     /**
-     * Passes the lock to the nearest valid target on one side of the current one (side +1 = to the right, as the mouse
-     * moves). With {@code wrap}, running out of targets on that side starts again from the far end of the other.
+     * Passa a trava para o alvo válido mais próximo de um lado do atual (lado +1 = para a direita, conforme o mouse
+     * se move). Com {@code wrap}, quando acabam os alvos daquele lado, recomeça pela ponta mais distante do outro.
      */
     private static void cycle(MinecraftClient c,int side,boolean wrap){
         var p=c.player;if(p==null||target==null)return;
@@ -157,13 +157,13 @@ public final class LockOn {
     }
     private static double yawTo(Vec3d to){return Math.toDegrees(MathHelper.atan2(to.z,to.x))-90;}
 
-    /** A foe worth a lock: alive, visible, in sight, and neither an ally, a mount, nor one of the world's bystanders. */
+    /** Um inimigo que vale a trava: vivo, visível, à vista, e que não seja aliado, montaria nem um dos transeuntes do mundo. */
     private static boolean valid(net.minecraft.entity.player.PlayerEntity p,LivingEntity l){
         return l.isAlive()&&!l.isInvisible()&&!(l instanceof ArmorStandEntity)&&!l.isSpectator()&&l!=p.getVehicle()
             &&!ClientAllies.friendly(p,l)&&!ClientAllies.bystander(l)&&p.canSee(l);
     }
 
-    /** Aim at the middle of the body: the eyes of tall bosses would push the view into the sky up close. */
+    /** Mira no meio do corpo: os olhos de chefes altos jogariam a vista para o céu de perto. */
     private static Vec3d aim(LivingEntity l,float delta){
         return l.getLerpedPos(delta).add(0,l.getHeight()*.55,0);
     }
@@ -174,7 +174,7 @@ public final class LockOn {
         lastFrame=now;
         var c=MinecraftClient.getInstance();var p=c.player;
         if(target==null||p==null||c.currentScreen!=null||c.isPaused()){haveYaw=false;return;}
-        // The player's own hand on the mouse since the last frame: a quick sweep to one side asks for the foe on that side.
+        // A mão do próprio jogador no mouse desde o último frame: uma varrida rápida para um lado pede o inimigo daquele lado.
         if(haveYaw&&ClientPreferences.get().lockOnFlick){
             flick=flick*(float)Math.exp(-dt*9)+MathHelper.wrapDegrees(p.getYaw()-lastYaw);
             if(Math.abs(flick)>FLICK&&now-switched>350_000_000L){int side=flick>0?1:-1;flick=0;switched=now;cycle(c,side,false);}
@@ -182,17 +182,17 @@ public final class LockOn {
         float delta=ctx.tickCounter().getTickDelta(true);
         Vec3d to=aim(target,delta).subtract(p.getCameraPosVec(delta));
         double flat=Math.sqrt(to.x*to.x+to.z*to.z);
-        // In third person the camera sits on the same line behind the player, so the body would hide the target: look
-        // a little downward to raise the view over the shoulder (the reticle follows the real projection).
+        // Em terceira pessoa a câmera fica na mesma linha atrás do jogador, então o corpo esconderia o alvo: olhar
+        // um pouco para baixo para erguer a vista por cima do ombro (a retícula segue a projeção real).
         float over=c.options.getPerspective().isFirstPerson()?0:12;
         float yaw=(float)Math.toDegrees(MathHelper.atan2(to.z,to.x))-90,pitch=MathHelper.clamp((float)-Math.toDegrees(MathHelper.atan2(to.y,flat))+over,-70,70);
-        // Ease toward the target; fast enough to keep a dashing boss in frame, soft enough to read as a camera move.
+        // Aproximar suavemente do alvo; rápido o bastante para manter no quadro um chefe que avança, suave o bastante para parecer movimento de câmera.
         float k=1-(float)Math.exp(-dt*(age<6?9:14));
         float dYaw=MathHelper.wrapDegrees(yaw-p.getYaw())*k,dPitch=(pitch-p.getPitch())*k;
-        // changeLookDirection moves the previous rotation too, so the turn does not smear across the tick interpolation.
+        // changeLookDirection move também a rotação anterior, então o giro não se espalha pela interpolação do tick.
         p.changeLookDirection(dYaw/.15,dPitch/.15);
         lastYaw=p.getYaw();haveYaw=true;
-        // The pale stretch of the health bar that trails behind a blow.
+        // O trecho pálido da barra de vida que fica para trás depois de um golpe.
         float hp=MathHelper.clamp(target.getHealth()/Math.max(1,target.getMaxHealth()),0,1);
         lag=lag<hp?hp:Math.max(hp,lag-dt*.45F);
     }
@@ -226,7 +226,7 @@ public final class LockOn {
         boolean boss=target.getMaxHealth()>=100;
         int color=boss?0xFFFF5A3C:0xFFFFD24A,shade=0xA0000000;
         if(onScreen){
-            // Four brackets close in on lock, then turn slowly around the aim point.
+            // Quatro colchetes se fecham ao travar, e depois giram devagar em volta do ponto de mira.
             float in=Math.min(1,t/5);in=1-(1-in)*(1-in);
             float r=MathHelper.lerp(in,30,boss?14:11)+MathHelper.sin(t*.3F)*.8F;
             var m=g.getMatrices();
@@ -242,14 +242,14 @@ public final class LockOn {
             m.pop();
         }
         if(arrowOnScreen||onScreen){
-            // The target's frame sits above the head marker, clear of the body; the reticle may be off screen briefly.
+            // O quadro do alvo fica acima do marcador da cabeça, longe do corpo; a retícula pode sair da tela por um instante.
             var states=ComboStateMarkers.active(target.getId(),c.world.getTime());
             int x=Math.round(arrowOnScreen?ax:sx),y=arrowOnScreen?Math.round(ay)-(states.isEmpty()?34:46):Math.round(sy)+22;
             g.drawCenteredTextWithShadow(c.textRenderer,target.getDisplayName(),x,y,color);
             float hp=MathHelper.clamp(target.getHealth()/Math.max(1,target.getMaxHealth()),0,1);
             int half=boss?40:30,width=half*2;
             g.fill(x-half-1,y+10,x+half+1,y+16,shade);g.fill(x-half,y+11,x+half,y+15,0xFF1A1418);
-            // What the last blows took, still pale for a moment, then the health that is left.
+            // O que os últimos golpes tiraram, ainda pálido por um momento, e depois a vida que resta.
             g.fill(x-half,y+11,x-half+Math.round(width*Math.max(hp,lag)),y+15,0xFFF2E6C4);
             g.fill(x-half,y+11,x-half+Math.round(width*hp),y+15,color);
             if(boss)for(int q=1;q<4;q++)g.fill(x-half+width*q/4,y+11,x-half+width*q/4+1,y+15,0x60000000);
@@ -257,7 +257,7 @@ public final class LockOn {
                 String text=Math.round(target.getHealth())+" / "+Math.round(target.getMaxHealth());
                 var m=g.getMatrices();m.push();m.translate(x,y+18,0);m.scale(.65F,.65F,1);g.drawCenteredTextWithShadow(c.textRenderer,text,0,0,0xFFE8E2D4);m.pop();
             }
-            // One pictogram per elemental state on it, in the state's colour, with the time it has left under it.
+            // Um pictograma por estado elemental sobre ele, na cor do estado, com o tempo restante embaixo.
             if(!states.isEmpty()){
                 int row=y+(ClientPreferences.get().numbers?26:19),span=states.size()*12-3,gx=x-span/2;
                 for(var st:states){
@@ -271,7 +271,7 @@ public final class LockOn {
             }
         }
         if(arrowOnScreen){
-            // A small marker floating above the target, like a fairy pointing the way.
+            // Um pequeno marcador flutuando acima do alvo, como uma fada mostrando o caminho.
             int x=Math.round(ax),y=Math.round(ay)-8;
             for(int row=0;row<6;row++){int half=5-row;g.fill(x-half-1,y+row-1,x+half+2,y+row+1,shade);}
             for(int row=0;row<6;row++){int half=5-row;g.fill(x-half,y+row,x+half+1,y+row+1,color);}

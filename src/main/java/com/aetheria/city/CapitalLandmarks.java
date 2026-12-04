@@ -20,10 +20,10 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 
 /**
- * The ground, wall and great places of Valcoroa (CapitalCity): paving (setts on the streets, black-and-white wave
- * mosaic on the plaza and the avenue walks), the curtain wall with round towers and four gatehouses, the plaza with
- * its three-tier fountain and four paladin statues, the royal palace, the temple, the market, the park, and the
- * gardens and kitchen plots behind the houses.
+ * O chão, a muralha e os grandes lugares de Valcoroa (CapitalCity): calçamento (paralelepípedos nas ruas, mosaico de
+ * ondas preto e branco na praça e nos passeios das avenidas), a muralha com torres redondas e quatro portarias, a praça com
+ * o chafariz de três andares e quatro estátuas de paladinos, o palácio real, o templo, o mercado, o parque, e os
+ * jardins e hortas atrás das casas.
  */
 final class CapitalLandmarks {
     private static final int FLAGS=CapitalBuildings.FLAGS;
@@ -34,7 +34,7 @@ final class CapitalLandmarks {
     static BlockState get(ServerWorld w,CityRegion r,int x,int y,int z){return w.getBlockState(new BlockPos(r.x()+x,r.y()+y,r.z()+z));}
     private static int hash(int x,int z){int h=x*734287+z*912271;h^=h>>>13;h*=0x5bd1e995;return (h^(h>>>15))&0x7fffffff;}
 
-    // ---------------------------------------------------------------- the ground
+    // ---------------------------------------------------------------- o chão
 
     static void ground(ServerWorld w,CityRegion r,CapitalCity.Plan p,int x,int z){
         byte t=p.at(x,z);
@@ -46,7 +46,7 @@ final class CapitalLandmarks {
         set(w,r,x,0,z,s);
         for(int y=-1;y>=-3;y--)if(get(w,r,x,y,z).isAir()||get(w,r,x,y,z).isReplaceable())set(w,r,x,y,z,Blocks.DIRT);
     }
-    /** Black-and-white wave mosaic, the plaza's and the avenue walks'. */
+    /** Mosaico de ondas preto e branco, o da praça e o dos passeios das avenidas. */
     static BlockState waves(int x,int z){
         int phase=z+(int)Math.round(2*Math.sin(x*Math.PI/12));
         return (Math.floorMod(phase,8)<2?Blocks.POLISHED_DEEPSLATE:Blocks.CALCITE).getDefaultState();
@@ -69,7 +69,7 @@ final class CapitalLandmarks {
         int k=h%16;return (k<6?Blocks.STONE_BRICKS:k<10?Blocks.ANDESITE:k<13?Blocks.COBBLESTONE:k<15?Blocks.POLISHED_ANDESITE:Blocks.CRACKED_STONE_BRICKS).getDefaultState();
     }
 
-    // ---------------------------------------------------------------- the wall
+    // ---------------------------------------------------------------- a muralha
 
     static int[][] towers(){
         var list=new java.util.ArrayList<int[]>();int c=108;
@@ -78,7 +78,7 @@ final class CapitalLandmarks {
         for(int t:new int[]{-8,8})for(int[] side:new int[][]{{0,-1},{0,1},{-1,0},{1,0}})list.add(side[0]==0?new int[]{t,side[1]*111,3,14}:new int[]{side[0]*111,t,3,14});
         return list.toArray(new int[0][]);
     }
-    /** One step of the wall: the four curtain walls, then each tower, then the four gatehouses. True when done. */
+    /** Um passo da muralha: os quatro panos de muralha, depois cada torre, depois as quatro portarias. True quando termina. */
     static boolean wall(ServerWorld w,CityRegion r,int step){
         var tw=towers();
         if(step<4){
@@ -94,12 +94,12 @@ final class CapitalLandmarks {
                     set(w,r,x,y,z,s);
                 }
                 if(gate)set(w,r,x,0,z,Blocks.POLISHED_ANDESITE);
-                // Crenels on the outer edge, a low parapet on the inner one, lanterns along the walk.
+                // Ameias na borda externa, um parapeito baixo na interna, lanternas ao longo do adarve.
                 if(d==112&&t%2==0)set(w,r,x,8,z,Blocks.STONE_BRICKS);
                 if(d==110&&Math.floorMod(t,12)==6)set(w,r,x,8,z,Blocks.LANTERN);
                 for(int y=-1;y>=-10;y--){var q=new BlockPos(r.x()+x,r.y()+y,r.z()+z);if(w.getBlockState(q).isFullCube(w,q)&&w.getFluidState(q).isEmpty())break;set(w,r,x,y,z,Blocks.STONE_BRICKS);}
             }
-            // Stone steps up to the walk inside, beside every gate.
+            // Degraus de pedra subindo ao adarve por dentro, ao lado de cada portão.
             for(int k=0;k<7;k++){int t=-12-k,d=109-0;int x=sx==0?t:sx*d,z=sz==0?t:sz*d;
                 var face=sx==0?Direction.WEST:Direction.NORTH;set(w,r,x,k+1,z,Blocks.STONE_BRICK_STAIRS.getDefaultState().with(StairsBlock.FACING,face.getOpposite()));
                 for(int y=1;y<=k;y++)set(w,r,x,y,z,Blocks.STONE_BRICKS);}
@@ -124,7 +124,7 @@ final class CapitalLandmarks {
             }
             for(int y=-1;y>=-12;y--){var q=new BlockPos(r.x()+cx+dx,r.y()+y,r.z()+cz+dz);if(w.getBlockState(q).isFullCube(w,q)&&w.getFluidState(q).isEmpty())break;set(w,r,cx+dx,y,cz+dz,Blocks.STONE_BRICKS);}
         }
-        // The watch platform: a crenellated parapet, the conical roof lifted on posts over it, a gilded finial.
+        // A plataforma de vigia: um parapeito ameado, o telhado cônico erguido sobre postes acima dele, um remate dourado.
         var base=new BlockPos(r.x()+cx,r.y(),r.z()+cz);
         CityDefense.watchTop(w,base,rad,height,CityDefense.CAPITAL,in);
         set(w,r,cx,1,cz,Blocks.LANTERN);set(w,r,cx,9,cz,Blocks.LANTERN);
@@ -133,7 +133,7 @@ final class CapitalLandmarks {
         var at=new BlockPos(cx,height-3,cz).offset(out,rad+1);
         if(get(w,r,at.getX(),at.getY(),at.getZ()).isAir())banner(w,r,at.getX(),at.getY(),at.getZ(),out);
     }
-    /** The wall raised between the two gate towers, crenellated, with the city's banner over the arch inside and out. */
+    /** A muralha erguida entre as duas torres do portão, ameada, com o estandarte da cidade sobre o arco por dentro e por fora. */
     private static void gatehouse(ServerWorld w,CityRegion r,int g){
         int[] side={0,-1,0,1,-1,0,1,0};int sx=side[g*2],sz=side[g*2+1];
         for(int t=-5;t<=5;t++)for(int d=110;d<=112;d++){
@@ -146,11 +146,11 @@ final class CapitalLandmarks {
             banner(w,r,x,9,z,face);
             for(int t:new int[]{-4,4}){int lx=sx==0?t:x,lz=sz==0?t:z;set(w,r,lx,4,lz,Blocks.LANTERN.getDefaultState().with(LanternBlock.HANGING,false));set(w,r,lx,3,lz,Blocks.STONE_BRICK_WALL);}}
     }
-    /** Steps down from each gate to the land outside, where the town floor stands above it. */
+    /** Degraus descendo de cada portão até o terreno lá fora, onde o piso da cidade fica acima dele. */
     static void approaches(ServerWorld w,CityRegion r){
         for(int[] dir:new int[][]{{1,0},{-1,0},{0,1},{0,-1}})for(int n=1;n<=32;n++){
             int d=R+n,dy=-n;var center=new BlockPos(r.x()+dir[0]*d,r.y()+dy,r.z()+dir[1]*d);
-            if(CityGenerator.meetsRoad(w,center.up()))break; // the apron already climbs to the road here
+            if(CityGenerator.meetsRoad(w,center.up()))break; // a rampa já sobe até a estrada aqui
             boolean grounded=w.getBlockState(center).isFullCube(w,center);
             for(int side=-3;side<=3;side++){
                 int x=dir[0]*d+dir[1]*side,z=dir[1]*d+dir[0]*side;
@@ -163,9 +163,9 @@ final class CapitalLandmarks {
         }
     }
 
-    // ---------------------------------------------------------------- banners
+    // ---------------------------------------------------------------- estandartes
 
-    /** Valcoroa's arms: a golden crown and sun on royal blue. */
+    /** O brasão de Valcoroa: uma coroa dourada e um sol sobre azul real. */
     static void banner(ServerWorld w,CityRegion r,int x,int y,int z,Direction facing){
         set(w,r,x,y,z,Blocks.BLUE_WALL_BANNER.getDefaultState().with(WallBannerBlock.FACING,facing));arms(w,new BlockPos(r.x()+x,r.y()+y,r.z()+z));
     }
@@ -181,9 +181,9 @@ final class CapitalLandmarks {
         be.readFrom(stack,DyeColor.BLUE);be.markDirty();w.getChunkManager().markForUpdate(p);
     }
 
-    // ---------------------------------------------------------------- the great places
+    // ---------------------------------------------------------------- os grandes lugares
 
-    /** Plaza, palace, temple, market, park: one a step. True when done. */
+    /** Praça, palácio, templo, mercado, parque: um por passo. True quando termina. */
     static boolean landmark(ServerWorld w,CityRegion r,CapitalCity.Plan p,int step){
         switch(step){
             case 0->plaza(w,r,p);
@@ -196,7 +196,7 @@ final class CapitalLandmarks {
     }
 
     private static void plaza(ServerWorld w,CityRegion r,CapitalCity.Plan p){
-        // The fountain: a sunken pool, a bowl on a column spilling four streams, a gilded obelisk.
+        // O chafariz: um tanque rebaixado, uma bacia sobre uma coluna despejando quatro jatos, um obelisco dourado.
         for(int x=-8;x<=8;x++)for(int z=-8;z<=8;z++){
             double d=Math.hypot(x,z);
             if(d<=6.5){set(w,r,x,-2,z,Blocks.STONE_BRICKS);set(w,r,x,-1,z,Blocks.PRISMARINE_BRICKS);set(w,r,x,0,z,Blocks.WATER);}
@@ -213,15 +213,15 @@ final class CapitalLandmarks {
         set(w,r,0,12,0,Blocks.GOLD_BLOCK);set(w,r,0,13,0,Blocks.LIGHTNING_ROD);
         for(var d:Direction.Type.HORIZONTAL){set(w,r,d.getOffsetX(),9,d.getOffsetZ(),Blocks.LANTERN.getDefaultState().with(LanternBlock.HANGING,false));
             set(w,r,d.getOffsetX(),8,d.getOffsetZ(),Blocks.QUARTZ_STAIRS.getDefaultState().with(StairsBlock.FACING,d.getOpposite()).with(StairsBlock.HALF,BlockHalf.TOP));}
-        // Benches facing the fountain and flower planters between them.
+        // Bancos voltados para o chafariz e floreiras entre eles.
         for(int a=0;a<16;a++){
             double ang=a*Math.PI/8;int x=(int)Math.round(Math.cos(ang)*11),z=(int)Math.round(Math.sin(ang)*11);
-            if(Math.abs(x)<=2||Math.abs(z)<=2)continue; // keep the avenues clear
+            if(Math.abs(x)<=2||Math.abs(z)<=2)continue; // mantém as avenidas livres
             var face=Math.abs(x)>Math.abs(z)?(x>0?Direction.EAST:Direction.WEST):(z>0?Direction.SOUTH:Direction.NORTH);
             if(a%2==0)set(w,r,x,1,z,Blocks.SPRUCE_STAIRS.getDefaultState().with(StairsBlock.FACING,face));
             else{set(w,r,x,0,z,Blocks.ROOTED_DIRT);set(w,r,x,1,z,Blocks.FLOWERING_AZALEA);}
         }
-        // Tall lamps in a ring, the four paladins on their plinths.
+        // Postes altos em círculo, os quatro paladinos em seus pedestais.
         for(int a=0;a<8;a++){double ang=Math.PI/8+a*Math.PI/4;int x=(int)Math.round(Math.cos(ang)*18),z=(int)Math.round(Math.sin(ang)*18);lamp(w,r,x,z,4);}
         String[] gems={"ruby","sapphire","emerald","topaz"};int i=0;
         for(int sx:new int[]{-1,1})for(int sz:new int[]{-1,1}){
@@ -229,7 +229,7 @@ final class CapitalLandmarks {
             for(var d:Direction.Type.HORIZONTAL)set(w,r,x+d.getOffsetX(),1,z+d.getOffsetZ(),Blocks.STONE_BRICK_STAIRS.getDefaultState().with(StairsBlock.FACING,d.getOpposite()));
             statue(w,r,x,3,z,gems[i++],(float)Math.toDegrees(Math.atan2(-sx,sz)));
         }
-        // Gardens in the plaza's corners: a tree and flowers in a clipped hedge.
+        // Jardins nos cantos da praça: uma árvore e flores dentro de uma sebe aparada.
         for(int x=-22;x<=22;x++)for(int z=-22;z<=22;z++){
             if(p.at(x,z)!=CapitalCity.GREEN)continue;
             boolean edge=p.at(x+1,z)==CapitalCity.PLAZA||p.at(x-1,z)==CapitalCity.PLAZA||p.at(x,z+1)==CapitalCity.PLAZA||p.at(x,z-1)==CapitalCity.PLAZA;
@@ -238,13 +238,13 @@ final class CapitalLandmarks {
             else if(hash(x,z)%3==0)set(w,r,x,1,z,flower(hash(z,x)));
         }
         for(int sx:new int[]{-1,1})for(int sz:new int[]{-1,1})tree(w,r,sx*20,sz*20,hash(sx,sz)%3);
-        // Banner poles at the four ways in.
+        // Mastros de estandarte nas quatro entradas.
         for(int[] e:new int[][]{{-6,-23},{6,-23},{-6,23},{6,23},{-23,-6},{-23,6},{23,-6},{23,6}}){
             for(int y=1;y<=4;y++)set(w,r,e[0],y,e[1],Blocks.DARK_OAK_FENCE);
             standing(w,r,e[0],5,e[1],Math.abs(e[0])>Math.abs(e[1])?(e[0]>0?12:4):(e[1]>0?0:8));
         }
     }
-    /** A paladin in gem armour on a plinth, sword raised: armour stands that cannot be stripped. */
+    /** Um paladino de armadura de gema sobre um pedestal, espada erguida: suportes de armadura que não podem ser despidos. */
     private static void statue(ServerWorld w,CityRegion r,int x,int y,int z,String gem,float yaw){
         var e=new ArmorStandEntity(w,r.x()+x+.5,r.y()+y,r.z()+z+.5);
         var n=new NbtCompound();n.putInt("DisabledSlots",4144959);n.putBoolean("ShowArms",true);n.putBoolean("NoBasePlate",true);
@@ -257,10 +257,10 @@ final class CapitalLandmarks {
         e.setInvulnerable(true);e.addCommandTag(CapitalBuildings.TAG);w.spawnEntity(e);
     }
 
-    /** The royal palace at the back of its block, a formal garden before it and a railing with a gate on the street. */
+    /** O palácio real no fundo do seu quarteirão, um jardim formal à frente e um gradil com portão para a rua. */
     private static void palace(ServerWorld w,CityRegion r,int bx,int bz){
         int x0=bx+4,x1=bx+28,z0=bz+2,z1=bz+16,mid=(x0+x1)/2,H=13;
-        // Garden: gravel walks, clipped hedges, a pool, the railing.
+        // Jardim: caminhos de cascalho, sebes aparadas, um espelho d'água, o gradil.
         for(int x=bx;x<=bx+32;x++)for(int z=bz;z<=bz+32;z++){
             boolean rail=x==bx||x==bx+32||z==bz||z==bz+32;
             set(w,r,x,0,z,Math.abs(x-mid)<=1&&z>z1?Blocks.POLISHED_ANDESITE.getDefaultState():(z==z1+6||z==z1+12)&&x>x0&&x<x1?Blocks.GRAVEL.getDefaultState():Blocks.GRASS_BLOCK.getDefaultState());
@@ -274,7 +274,7 @@ final class CapitalLandmarks {
         for(int x=mid-3;x<=mid+3;x++)for(int z=z1+8;z<=z1+10;z++)if(Math.abs(x-mid)>1){set(w,r,x,0,z,Blocks.WATER);set(w,r,x,-1,z,Blocks.PRISMARINE_BRICKS);}
         for(int y=1;y<=3;y++)for(int x:new int[]{mid-2,mid+2})set(w,r,x,y,bz+32,y==3?Blocks.GOLD_BLOCK:Blocks.QUARTZ_PILLAR);
         lamp(w,r,mid-3,bz+30,4);lamp(w,r,mid+3,bz+30,4);
-        // The main block: quartz and calcite, chiselled pilasters, tall windows, three storeys.
+        // O bloco principal: quartzo e calcita, pilastras lavradas, janelas altas, três andares.
         for(int x=x0;x<=x1;x++)for(int z=z0;z<=z1;z++){
             boolean edge=x==x0||x==x1||z==z0||z==z1;
             set(w,r,x,0,z,edge?Blocks.POLISHED_ANDESITE:(Math.abs(x-mid)<=1?Blocks.RED_WOOL:Blocks.POLISHED_DIORITE));
@@ -288,7 +288,7 @@ final class CapitalLandmarks {
                 set(w,r,x,y,z,s);
             }
         }
-        // Roof: a hipped slate roof in the royal blue-green, a gilded ridge.
+        // Telhado: telhado de quatro águas em ardósia azul-esverdeada real, cumeeira dourada.
         for(int i=0;i<=8;i++){
             for(int x=x0-1+i;x<=x1+1-i;x++)for(int z=z0-1+i;z<=z1+1-i;z++){
                 boolean ring=x==x0-1+i||x==x1+1-i||z==z0-1+i||z==z1+1-i;if(!ring)continue;
@@ -298,7 +298,7 @@ final class CapitalLandmarks {
             }
             if(z1+1-i<=z0-1+i){for(int x=x0-1+i;x<=x1+1-i;x+=3)set(w,r,x,H+2+i,(z0+z1)/2,Blocks.GOLD_BLOCK);break;}
         }
-        // Corner turrets with cones.
+        // Torreões de canto com cones.
         for(int cx:new int[]{x0,x1})for(int cz:new int[]{z0,z1}){
             for(int dx=-2;dx<=2;dx++)for(int dz=-2;dz<=2;dz++){if(Math.hypot(dx,dz)>2.5)continue;boolean shell=Math.hypot(dx,dz)>1.5;
                 for(int y=1;y<=H+5;y++)set(w,r,cx+dx,y,cz+dz,(shell?(y%4==3&&(dx==0||dz==0)?CapitalBuildings.pane(dz==0):Blocks.CALCITE.getDefaultState()):Blocks.AIR.getDefaultState()));
@@ -309,14 +309,14 @@ final class CapitalLandmarks {
                     var face=Math.abs(dx)>=Math.abs(dz)?(dx>0?Direction.WEST:Direction.EAST):(dz>0?Direction.NORTH:Direction.SOUTH);
                     set(w,r,cx+dx,H+6+l,cz+dz,Blocks.DARK_PRISMARINE_STAIRS.getDefaultState().with(StairsBlock.FACING,face));}}
         }
-        // Portico: steps, columns, the great door, a balcony with banners.
+        // Pórtico: degraus, colunas, a grande porta, uma sacada com estandartes.
         for(int x=mid-3;x<=mid+3;x++){set(w,r,x,1,z1+1,Blocks.QUARTZ_STAIRS.getDefaultState().with(StairsBlock.FACING,Direction.NORTH));
             if(Math.abs(x-mid)==3)for(int y=1;y<=7;y++)set(w,r,x,y,z1+2,Blocks.QUARTZ_PILLAR);
             set(w,r,x,8,z1+2,Blocks.QUARTZ_SLAB.getDefaultState().with(SlabBlock.TYPE,SlabType.BOTTOM));set(w,r,x,8,z1+1,Blocks.CHISELED_QUARTZ_BLOCK);}
         for(int x=mid-1;x<=mid+1;x++)for(int y=1;y<=4;y++)set(w,r,x,y,z1,y==4?Blocks.CHISELED_QUARTZ_BLOCK.getDefaultState():Blocks.AIR.getDefaultState());
         for(int x=mid-3;x<=mid+3;x++)set(w,r,x,9,z1+2,Blocks.IRON_BARS);
         for(int x:new int[]{mid-2,mid+2})banner(w,r,x,7,z1+3,Direction.SOUTH);
-        // The throne hall: a red carpet to the throne, banners, chandeliers.
+        // A sala do trono: um tapete vermelho até o trono, estandartes, lustres.
         for(int z=z0+1;z<z1;z++)set(w,r,mid,1,z,Blocks.RED_CARPET);
         int tz=z0+2;set(w,r,mid,1,tz,Blocks.GOLD_BLOCK);set(w,r,mid,2,tz,Blocks.QUARTZ_STAIRS.getDefaultState().with(StairsBlock.FACING,Direction.NORTH));
         set(w,r,mid,3,tz-1,Blocks.GOLD_BLOCK);set(w,r,mid-1,2,tz,Blocks.QUARTZ_SLAB);set(w,r,mid+1,2,tz,Blocks.QUARTZ_SLAB);
@@ -328,7 +328,7 @@ final class CapitalLandmarks {
         for(int y=1;y<=8;y++)set(w,r,x1-2,y,z0+1,Blocks.LADDER.getDefaultState().with(LadderBlock.FACING,Direction.SOUTH));
     }
 
-    /** The temple: a long nave of pale stone with buttresses and coloured windows, a bell tower at the back. */
+    /** O templo: uma nave longa de pedra clara com contrafortes e vitrais coloridos, um campanário nos fundos. */
     private static void temple(ServerWorld w,CityRegion r,int bx,int bz){
         int x0=bx+9,x1=bx+23,z0=bz+6,z1=bz+28,mid=(x0+x1)/2,H=11;
         for(int x=bx;x<=bx+32;x++)for(int z=bz;z<=bz+32;z++){
@@ -347,10 +347,10 @@ final class CapitalLandmarks {
                     if((x==x0||x==x1)&&(z-z0)%4==2&&y>=3&&y<=8)s=glass[Math.floorMod(y+z,glass.length)].getDefaultState().with(PaneBlock.NORTH,true).with(PaneBlock.SOUTH,true);}
                 set(w,r,x,y,z,s);
             }
-            // Buttresses between the windows.
+            // Contrafortes entre as janelas.
             if((x==x0||x==x1)&&(z-z0)%4==0)for(int y=1;y<=7;y++){int ox=x==x0?-1:1;set(w,r,x+ox,y,z,y==7?Blocks.STONE_BRICK_SLAB.getDefaultState():Blocks.STONE_BRICKS.getDefaultState());if(y<=4)set(w,r,x+2*ox,y,z,y==4?Blocks.STONE_BRICK_SLAB.getDefaultState():Blocks.STONE_BRICKS.getDefaultState());}
         }
-        // Steep roof along the nave.
+        // Telhado íngreme ao longo da nave.
         int span=x1-x0+2,half=(span+1)/2;
         for(int i=0;i<=half;i++){int l=x0-1+i,rr=x1+1-i,y=H+1+i;
             for(int z=z0-1;z<=z1+1;z++){
@@ -358,13 +358,13 @@ final class CapitalLandmarks {
                 else if(l==rr){set(w,r,l,y,z,Blocks.DEEPSLATE_TILES);set(w,r,l,y+1,z,Blocks.DEEPSLATE_TILE_SLAB);}
                 if(z==z0||z==z1)for(int x=Math.max(x0,l+1);x<=Math.min(x1,rr-1);x++)set(w,r,x,y,z,Blocks.CALCITE);
             }}
-        // Front: a pointed door, a rose window above it.
+        // Fachada: uma porta ogival, uma rosácea acima dela.
         for(int x=mid-1;x<=mid+1;x++)for(int y=1;y<=5;y++)set(w,r,x,y,z1,y==5&&x!=mid?Blocks.CHISELED_STONE_BRICKS.getDefaultState():Blocks.AIR.getDefaultState());
         for(int x=mid-2;x<=mid+2;x++)set(w,r,x,0,z1+1,Blocks.STONE_BRICK_STAIRS.getDefaultState().with(StairsBlock.FACING,Direction.NORTH));
         for(int dx=-3;dx<=3;dx++)for(int dy=-3;dy<=3;dy++){double d=Math.hypot(dx,dy);int y=H+3+dy;
             if(d<=3.2)set(w,r,mid+dx,y,z1,d>2.4?Blocks.CHISELED_STONE_BRICKS.getDefaultState():(d<1?Blocks.YELLOW_STAINED_GLASS_PANE:(dx+dy)%2==0?Blocks.BLUE_STAINED_GLASS_PANE:Blocks.WHITE_STAINED_GLASS_PANE).getDefaultState().with(PaneBlock.EAST,true).with(PaneBlock.WEST,true));}
         lamp(w,r,mid-3,z1+3,4);lamp(w,r,mid+3,z1+3,4);
-        // Pews, aisle, altar, candles and chandeliers.
+        // Bancos, corredor, altar, velas e lustres.
         for(int z=z0+6;z<z1-1;z+=2)for(int x=x0+1;x<x1;x++)if(Math.abs(x-mid)>1)set(w,r,x,1,z,Blocks.DARK_OAK_STAIRS.getDefaultState().with(StairsBlock.FACING,Direction.SOUTH));
         for(int z=z0+3;z<z1;z++)set(w,r,mid,1,z,Blocks.RED_CARPET);
         for(int x=mid-2;x<=mid+2;x++){set(w,r,x,1,z0+3,Blocks.CHISELED_QUARTZ_BLOCK);set(w,r,x,2,z0+3,Math.abs(x-mid)==2?Blocks.CANDLE.getDefaultState().with(CandleBlock.CANDLES,4).with(CandleBlock.LIT,true):x==mid?Blocks.GOLD_BLOCK.getDefaultState():Blocks.AIR.getDefaultState());}
@@ -372,7 +372,7 @@ final class CapitalLandmarks {
         for(int x:new int[]{mid-3,mid+3})banner(w,r,x,6,z0+1,Direction.SOUTH);
         for(int z=z0+5;z<z1;z+=6){set(w,r,mid,H-1,z,Blocks.CHAIN);set(w,r,mid,H-2,z,Blocks.CHAIN);set(w,r,mid,H-3,z,Blocks.LANTERN.getDefaultState().with(LanternBlock.HANGING,true));}
         for(int z=z0+2;z<z1;z+=4){set(w,r,x0+1,1,z,Blocks.CANDLE.getDefaultState().with(CandleBlock.CANDLES,3).with(CandleBlock.LIT,true));set(w,r,x1-1,1,z,Blocks.CANDLE.getDefaultState().with(CandleBlock.CANDLES,3).with(CandleBlock.LIT,true));}
-        // Bell tower behind the apse.
+        // Campanário atrás da abside.
         int tx=mid,tz=z0-3;
         for(int dx=-2;dx<=2;dx++)for(int dz=-2;dz<=2;dz++){boolean edge=Math.abs(dx)==2||Math.abs(dz)==2;
             for(int y=0;y<=24;y++){BlockState s;
@@ -389,9 +389,9 @@ final class CapitalLandmarks {
         set(w,r,tx,32,tz,Blocks.GOLD_BLOCK);set(w,r,tx,33,tz,Blocks.LIGHTNING_ROD);
     }
 
-    /** Where the market's traders stand (behind their stall counters), relative to the centre. */
+    /** Onde ficam os feirantes do mercado (atrás dos balcões das barracas), relativo ao centro. */
     static final int[][] STALLS={{50,51},{58,51},{66,51},{50,67},{58,67},{66,67}};
-    /** The market: cobbled square, twelve striped stalls with goods, a roofed well, crates and hay. */
+    /** O mercado: largo de pedras, doze barracas listradas com mercadorias, um poço coberto, caixotes e feno. */
     private static void market(ServerWorld w,CityRegion r,int bx,int bz){
         DyeColor[][] stripes={{DyeColor.RED,DyeColor.WHITE},{DyeColor.BLUE,DyeColor.YELLOW},{DyeColor.GREEN,DyeColor.WHITE},{DyeColor.ORANGE,DyeColor.BROWN},{DyeColor.PURPLE,DyeColor.WHITE},{DyeColor.CYAN,DyeColor.WHITE}};
         for(int x=bx;x<=bx+32;x++)for(int z=bz;z<=bz+32;z++)set(w,r,x,0,z,hash(x,z)%7==0?Blocks.ANDESITE:(x+z)%2==0?Blocks.COBBLESTONE:Blocks.STONE_BRICKS);
@@ -399,7 +399,7 @@ final class CapitalLandmarks {
         int i=0;
         for(int row:new int[]{bz+5,bz+21})for(int col=bx+4;col<=bx+24;col+=8){
             int s=i%stripes.length;var a=stripes[s][0];var b=stripes[s][1];i++;
-            // A 5x4 stall: corner posts, a striped awning, a counter of goods at the front.
+            // Uma barraca 5x4: postes nos cantos, toldo listrado, balcão de mercadorias na frente.
             for(int dx=0;dx<5;dx++)for(int dz=0;dz<4;dz++){
                 if((dx==0||dx==4)&&(dz==0||dz==3))for(int y=1;y<=3;y++)set(w,r,col+dx,y,row+dz,Blocks.SPRUCE_FENCE);
                 set(w,r,col+dx,4,row+dz,CapitalBuildings.wool(dx%2==0?a:b));
@@ -408,7 +408,7 @@ final class CapitalLandmarks {
             set(w,r,col+1,2,row,Blocks.CANDLE.getDefaultState().with(CandleBlock.LIT,false));
             set(w,r,col+2,3,row+1,Blocks.LANTERN.getDefaultState().with(LanternBlock.HANGING,true));
         }
-        // The well in the middle.
+        // O poço no meio.
         int cx=bx+16,cz=bz+16;
         for(int dx=-1;dx<=1;dx++)for(int dz=-1;dz<=1;dz++){
             set(w,r,cx+dx,0,cz+dz,dx==0&&dz==0?Blocks.WATER:Blocks.STONE_BRICKS);
@@ -418,13 +418,13 @@ final class CapitalLandmarks {
         }
         for(int y=-1;y>=-4;y--)set(w,r,cx,y,cz,Blocks.WATER);set(w,r,cx,-5,cz,Blocks.STONE_BRICKS);
         set(w,r,cx,3,cz,Blocks.CHAIN);
-        // Crates, hay, barrels and lamps round the edge; trees at the corners.
+        // Caixotes, feno, barris e lampiões pela borda; árvores nos cantos.
         for(int k=0;k<14;k++){int x=bx+2+hash(k,7)%29,z=bz+(k%2==0?2:30);if(get(w,r,x,1,z).isAir())set(w,r,x,1,z,goods[k%goods.length]);}
         for(int[] c:new int[][]{{bx+2,bz+2},{bx+30,bz+2},{bx+2,bz+30},{bx+30,bz+30}}){set(w,r,c[0],0,c[1],Blocks.GRASS_BLOCK);tree(w,r,c[0],c[1],hash(c[0],c[1])%3);}
         for(int x=bx+8;x<=bx+24;x+=8){lamp(w,r,x,bz+14,4);lamp(w,r,x,bz+18,4);}
     }
 
-    /** The park: a hedge round it, gravel walks, a pond with a bridge, a gazebo, trees, flowers and benches. */
+    /** O parque: uma sebe em volta, caminhos de cascalho, um lago com ponte, um coreto, árvores, flores e bancos. */
     private static void park(ServerWorld w,CityRegion r,int bx,int bz){
         int cx=bx+16,cz=bz+16;
         for(int x=bx;x<=bx+32;x++)for(int z=bz;z<=bz+32;z++){
@@ -436,9 +436,9 @@ final class CapitalLandmarks {
             if(edge&&!gap){set(w,r,x,1,z,Blocks.OAK_LEAVES.getDefaultState().with(LeavesBlock.PERSISTENT,true));set(w,r,x,2,z,hash(x,z)%5==0?Blocks.FLOWERING_AZALEA_LEAVES.getDefaultState().with(LeavesBlock.PERSISTENT,true):Blocks.AIR.getDefaultState());continue;}
             if(!walk&&!edge){int k=hash(x,z)%23;if(k<4)set(w,r,x,1,z,flower(hash(z,x)));else if(k==4)set(w,r,x,1,z,Blocks.SHORT_GRASS);}
         }
-        // A plank bridge across the pond's narrow side.
+        // Uma ponte de tábuas no lado estreito do lago.
         for(int x=cx-12;x<=cx+1;x++){if(get(w,r,x,0,cz).isOf(Blocks.WATER)||get(w,r,x,0,cz).isOf(Blocks.LILY_PAD)){set(w,r,x,1,cz,Blocks.AIR);set(w,r,x,0,cz,Blocks.SPRUCE_PLANKS);set(w,r,x,1,cz-1,Blocks.SPRUCE_FENCE);set(w,r,x,1,cz+1,Blocks.SPRUCE_FENCE);}}
-        // The gazebo: eight posts, a ring of benches, a pointed roof with a lantern.
+        // O coreto: oito postes, um anel de bancos, telhado pontudo com uma lanterna.
         int gx=cx+8,gz=cz+8;
         for(int dx=-3;dx<=3;dx++)for(int dz=-3;dz<=3;dz++){double d=Math.hypot(dx,dz);if(d>3.4)continue;set(w,r,gx+dx,0,gz+dz,Blocks.SMOOTH_STONE);
             if(d>2.5&&(Math.abs(dx)==Math.abs(dz)||dx==0||dz==0)&&!(dz==-3&&dx==0))for(int y=1;y<=3;y++)set(w,r,gx+dx,y,gz+dz,Blocks.DARK_OAK_FENCE);}
@@ -448,24 +448,24 @@ final class CapitalLandmarks {
             set(w,r,gx+dx,4+l,gz+dz,Blocks.DARK_OAK_STAIRS.getDefaultState().with(StairsBlock.FACING,face));}}
         set(w,r,gx,3,gz,Blocks.LANTERN.getDefaultState().with(LanternBlock.HANGING,true));
         for(var d:Direction.Type.HORIZONTAL)if(d!=Direction.NORTH)set(w,r,gx+d.getOffsetX()*2,1,gz+d.getOffsetZ()*2,Blocks.SPRUCE_STAIRS.getDefaultState().with(StairsBlock.FACING,d));
-        // Trees all round, benches along the walks, lamps.
+        // Árvores em toda a volta, bancos ao longo dos caminhos, lampiões.
         int[][] trees={{-12,-12},{12,-12},{-12,12},{-6,10},{4,-9},{10,2},{-11,1},{0,13},{13,13},{-13,-4},{7,-13},{-4,-13}};
         for(int k=0;k<trees.length;k++){int x=cx+trees[k][0],z=cz+trees[k][1];if(get(w,r,x,0,z).isOf(Blocks.GRASS_BLOCK))tree(w,r,x,z,k%3);}
         for(int k=-10;k<=10;k+=5)if(k!=0){set(w,r,cx+2,1,cz+k,Blocks.SPRUCE_STAIRS.getDefaultState().with(StairsBlock.FACING,Direction.EAST));set(w,r,cx+k,1,cz-2,Blocks.SPRUCE_STAIRS.getDefaultState().with(StairsBlock.FACING,Direction.NORTH));}
         for(int[] l:new int[][]{{-2,-8},{2,8},{-8,2},{8,-2},{-2,14},{14,-2}})lamp(w,r,cx+l[0],cz+l[1],4);
     }
 
-    // ---------------------------------------------------------------- gardens and street furniture
+    // ---------------------------------------------------------------- jardins e mobiliário urbano
 
-    /** A garden cell behind the houses: kitchen plots, fruit trees, wells, hay, flowers and grass. */
+    /** Uma célula de jardim atrás das casas: hortas, árvores frutíferas, poços, feno, flores e grama. */
     static void yard(ServerWorld w,CityRegion r,CapitalCity.Plan p,int x,int z){
         int h=hash(x,z);
         if(!get(w,r,x,1,z).isAir())return;
         set(w,r,x,0,z,Blocks.GRASS_BLOCK);
-        // Plots on a 6-block grid where a whole 5x5 is garden.
+        // Canteiros numa grade de 6 blocos onde um 5x5 inteiro é jardim.
         if(Math.floorMod(x,6)==0&&Math.floorMod(z,6)==0&&all(p,x-2,z-2,x+2,z+2)){
             switch(h%5){
-                case 0,1->{ // a kitchen plot round a water hole
+                case 0,1->{ // uma horta em volta de um buraco d'água
                     Block crop=new Block[]{Blocks.WHEAT,Blocks.CARROTS,Blocks.POTATOES,Blocks.BEETROOTS}[h%4];
                     for(int dx=-2;dx<=2;dx++)for(int dz=-2;dz<=2;dz++){
                         if(dx==0&&dz==0){set(w,r,x,0,z,Blocks.WATER);continue;}
@@ -493,7 +493,7 @@ final class CapitalLandmarks {
         Block[] f={Blocks.POPPY,Blocks.DANDELION,Blocks.CORNFLOWER,Blocks.AZURE_BLUET,Blocks.OXEYE_DAISY,Blocks.ALLIUM,Blocks.RED_TULIP,Blocks.WHITE_TULIP,Blocks.PINK_TULIP,Blocks.LILY_OF_THE_VALLEY,Blocks.BLUE_ORCHID};
         return f[Math.floorMod(h,f.length)].getDefaultState();
     }
-    /** A small round tree: oak, birch or cherry. */
+    /** Uma árvore pequena e redonda: carvalho, bétula ou cerejeira. */
     static void tree(ServerWorld w,CityRegion r,int x,int z,int kind){
         Block log=kind==0?Blocks.OAK_LOG:kind==1?Blocks.BIRCH_LOG:Blocks.CHERRY_LOG,leaves=kind==0?Blocks.OAK_LEAVES:kind==1?Blocks.BIRCH_LEAVES:Blocks.CHERRY_LEAVES;
         int h=4+Math.floorMod(x*7+z,2);
@@ -503,15 +503,15 @@ final class CapitalLandmarks {
         for(int y=1;y<=h;y++)set(w,r,x,y,z,log);
         set(w,r,x,0,z,Blocks.GRASS_BLOCK);
     }
-    /** A lamp post: stone foot, dark iron-and-oak post, a lantern on top. */
+    /** Um poste de luz: base de pedra, haste escura de ferro e carvalho, uma lanterna no topo. */
     static void lamp(ServerWorld w,CityRegion r,int x,int z,int height){
         set(w,r,x,1,z,Blocks.STONE_BRICK_WALL);for(int y=2;y<height;y++)set(w,r,x,y,z,Blocks.DARK_OAK_FENCE);set(w,r,x,height,z,Blocks.LANTERN);
     }
-    /** Lamps along the avenues and at the street corners, planters between them, never in front of a door. */
+    /** Postes ao longo das avenidas e nas esquinas, floreiras entre eles, nunca em frente a uma porta. */
     static void furniture(ServerWorld w,CityRegion r,CapitalCity.Plan p){
         for(int a=24;a<=99;a++)for(int sign:new int[]{-1,1})for(int side:new int[]{-4,4}){
             int along=sign*a;
-            // North-south avenue (x = side), east-west avenue (z = side).
+            // Avenida norte-sul (x = lado), avenida leste-oeste (z = lado).
             for(int axis=0;axis<2;axis++){
                 int x=axis==0?side:along,z=axis==0?along:side;
                 if(CapitalCity.avenue(x,z)&&p.at(x,z)==CapitalCity.STREET&&!crossing(x,z)&&!door(w,r,x+(axis==0?Integer.signum(side):0),z+(axis==1?Integer.signum(side):0))&&!door(w,r,x+(axis==1?1:0),z+(axis==0?1:0))&&!door(w,r,x-(axis==1?1:0),z-(axis==0?1:0))){
@@ -520,15 +520,15 @@ final class CapitalLandmarks {
                 }
             }
         }
-        // Corners of every street crossing.
+        // Cantos de cada cruzamento de ruas.
         int[] lines={-78,-40,40,78};
         for(int cx:lines)for(int cz:lines)for(int sx:new int[]{-1,1})for(int sz:new int[]{-1,1}){int x=cx+sx*2,z=cz+sz*2;if(p.at(x,z)==CapitalCity.STREET&&!door(w,r,x+sx,z)&&!door(w,r,x,z+sz))lamp(w,r,x,z,3);}
         for(int c:lines)for(int s:new int[]{-1,1})for(int t:new int[]{-1,1}){
-            // Where streets meet the avenues.
+            // Onde as ruas encontram as avenidas.
             int x=c+s*2,z=t*4;if(p.at(x,z)==CapitalCity.STREET&&!door(w,r,x,z+t))lamp(w,r,x,z,3);
             x=t*4;z=c+s*2;if(p.at(x,z)==CapitalCity.STREET&&!door(w,r,x+t,z))lamp(w,r,x,z,3);
         }
-        // The ring road: lamps on the wall side, flowers and young trees on the verge.
+        // O anel viário: postes do lado da muralha, flores e árvores jovens na margem.
         for(int t=-104;t<=104;t+=13)for(int[] s:new int[][]{{0,-1},{0,1},{-1,0},{1,0}}){int x=s[0]==0?t:s[0]*106,z=s[1]==0?t:s[1]*106;if(Math.abs(t)>8)lamp(w,r,x,z,4);}
         for(int t=-108;t<=108;t++)for(int[] s:new int[][]{{0,-1},{0,1},{-1,0},{1,0}})for(int d=107;d<=109;d++){
             int x=s[0]==0?t:s[0]*d,z=s[1]==0?t:s[1]*d;if(Math.abs(t)<=8||!get(w,r,x,1,z).isAir())continue;

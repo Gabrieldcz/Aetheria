@@ -12,25 +12,25 @@ import java.util.*;
 import java.util.function.Supplier;
 
 /**
- * Branching conversations. The server owns the tree and the current page; the client only shows the page and sends
- * back the index of the picked answer, so actions (accept, hand in, trade, rewards) can never be forged.
+ * Conversas com ramificações. O servidor controla a árvore e a página atual; o cliente só mostra a página e devolve
+ * o índice da resposta escolhida, então as ações (aceitar, entregar, negociar, recompensas) nunca podem ser forjadas.
  */
 public final class DialogueService {
-    /** {@code next} names the following page ("end" closes); {@code action} runs first (see {@link #run}). */
+    /** {@code next} indica a página seguinte ("end" fecha); {@code action} roda antes (veja {@link #run}). */
     public record Choice(String text,String next,String action){
         public Choice(String text,String next){this(text,next,"");}
     }
     public record Node(String text,List<Choice> choices){
         public static Node say(String text,Choice... choices){return new Node(text,List.of(choices));}
     }
-    /** quest/state describe the conversation's main quest (shown in the journal hint and used by tests). */
+    /** quest/state descrevem a missão principal da conversa (mostrada na dica do diário e usada pelos testes). */
     public record Tree(String name,float voice,Map<String,Node> nodes,String quest,String state){}
     private record Session(int entity,Supplier<Tree> builder,Tree tree,String node){}
     private static final Map<UUID,Session> SESSIONS=new HashMap<>();
     private static final double RANGE=8;
-    /** Answers one page can carry (the limit of {@link DialoguePayload}). */
+    /** Respostas que uma página pode ter (o limite do {@link DialoguePayload}). */
     public static final int MAX_CHOICES=6;
-    /** Sessions hold the speaker and the player; drop them on disconnect and when the server stops. */
+    /** As sessões guardam quem fala e o jogador; são descartadas na desconexão e quando o servidor para. */
     public static void init(){
         net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents.DISCONNECT.register((handler,server)->SESSIONS.remove(handler.player.getUuid()));
         net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents.SERVER_STOPPED.register(server->SESSIONS.clear());
@@ -45,8 +45,8 @@ public final class DialogueService {
     private static void show(ServerPlayerEntity p,Session s){
         var n=s.tree().nodes().get(s.node());
         if(n==null){SESSIONS.remove(p.getUuid());return;}
-        // The page packet carries six answers at most: a longer page keeps its first five and its last (the way out),
-        // and the session is narrowed to match, so the index the client sends back always names what it showed.
+        // O packet de página leva no máximo seis respostas: uma página maior mantém as cinco primeiras e a última (a saída),
+        // e a sessão é reduzida para combinar, então o índice que o cliente devolve sempre aponta para o que ele mostrou.
         if(n.choices().size()>MAX_CHOICES){
             var kept=new ArrayList<>(n.choices().subList(0,MAX_CHOICES-1));kept.add(n.choices().getLast());
             var nodes=new LinkedHashMap<>(s.tree().nodes());n=new Node(n.text(),kept);nodes.put(s.node(),n);
@@ -84,8 +84,8 @@ public final class DialogueService {
     private enum Result{OK,CHANGED,FAIL,CLOSED}
 
     /**
-     * quest_start:id, quest_claim:id, choice:id:value (a kept answer), give:item:count (only reached after a successful claim or choice in the same answer),
-     * song:name, trade (opens the merchant screen and closes the conversation).
+     * quest_start:id, quest_claim:id, choice:id:value (uma resposta guardada), give:item:count (só alcançado após um claim ou choice bem-sucedido na mesma resposta),
+     * song:name, trade (abre a tela do mercador e fecha a conversa).
      */
     private static Result run(ServerPlayerEntity p,Entity speaker,String action){
         String[] a=action.split(":",2);
@@ -100,7 +100,7 @@ public final class DialogueService {
                 return Result.OK;
             }
             case "song"->{com.aetheria.registry.ModSounds.song(p,a[1]);return Result.OK;}
-            case "choice"->{ // choice:<id>:<value>: an answer kept for good; the first one stands, and a repeat fails so no gift is given twice
+            case "choice"->{ // choice:<id>:<value>: uma resposta guardada para sempre; a primeira vale, e uma repetição falha para nenhum presente ser dado duas vezes
                 int cut=a[1].lastIndexOf(':');String id=a[1].substring(0,cut);
                 var data=com.aetheria.quests.QuestDataAttachment.get(p);
                 if(data.choice(id)!=0)return Result.FAIL;
@@ -130,8 +130,8 @@ public final class DialogueService {
                 if(speaker instanceof net.minecraft.entity.passive.MerchantEntity merchant)VillagerTalk.trade(p,merchant);
                 return Result.CLOSED;
             }
-            case "contracts"->{SESSIONS.remove(p.getUuid());return com.aetheria.exploration.VillageContracts.openBoard(p,a.length>1?a[1]:"village")?Result.CLOSED:Result.FAIL;} // shows a guild board (capital: only inside Valcoroa)
-            case "pardon"->{return com.aetheria.city.CityStreetLife.pardon(p,speaker)?Result.CHANGED:Result.FAIL;} // a city's fine, paid to a guard
+            case "contracts"->{SESSIONS.remove(p.getUuid());return com.aetheria.exploration.VillageContracts.openBoard(p,a.length>1?a[1]:"village")?Result.CLOSED:Result.FAIL;} // mostra um quadro de guilda (capital: só dentro de Valcoroa)
+            case "pardon"->{return com.aetheria.city.CityStreetLife.pardon(p,speaker)?Result.CHANGED:Result.FAIL;} // a multa de uma cidade, paga a um guarda
             case "inn_rest"->{return com.aetheria.city.CityServices.rest(p,a.length>1?a[1]:"")?Result.CHANGED:Result.FAIL;}
             case "inn_treat"->{return com.aetheria.city.CityFestivals.claimTreat(p,a.length>1?a[1]:"")?Result.CHANGED:Result.FAIL;}
             case "smith_repair"->{return com.aetheria.city.CityServices.repairHeld(p,a.length>1?a[1]:"")?Result.CHANGED:Result.FAIL;}

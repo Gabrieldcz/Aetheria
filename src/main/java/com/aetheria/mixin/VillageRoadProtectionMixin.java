@@ -13,7 +13,7 @@ import org.spongepowered.asm.mixin.*;
 import org.spongepowered.asm.mixin.injection.*;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
-/** Roads must check the final, gravity-projected position before replacing architecture. */
+/** As estradas precisam verificar a posição final, projetada pela gravidade, antes de substituir a arquitetura. */
 @Mixin(SinglePoolElement.class)
 public abstract class VillageRoadProtectionMixin {
     @Shadow @Final protected Either<Identifier, StructureTemplate> location;
@@ -26,8 +26,8 @@ public abstract class VillageRoadProtectionMixin {
         if(id==null||!id.getNamespace().equals("aetheria"))return;
         String path=id.getPath();
         if(!path.startsWith("enchanted_village/street_")&&!path.startsWith("enchanted_village/crossroad_"))return;
-        // Pool-specified processors run BEFORE GravityStructureProcessor. Appending here
-        // is essential: protecting the unprojected Y still erases the fountain at final Y.
+        // Processadores definidos no pool rodam ANTES do GravityStructureProcessor. Acrescentar aqui
+        // é essencial: proteger o Y não projetado ainda apaga a fonte no Y final.
         result.getReturnValue().addProcessor(new ProtectedBlocksStructureProcessor(
                 TagKey.of(RegistryKeys.BLOCK,Identifier.of("aetheria","village_architecture"))));
     }

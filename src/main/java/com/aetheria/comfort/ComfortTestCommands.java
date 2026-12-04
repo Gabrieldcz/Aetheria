@@ -35,11 +35,11 @@ import java.util.*;
 import static net.minecraft.server.command.CommandManager.literal;
 
 /**
- * Development-only QA of the comforts, laid out around the player (stand at 0.5 -60 0.5 on a flat world first):
- * {@code /qolqa vein build|run|check} (ore veins east of the player broken through the real survival path),
- * {@code /qolqa crops build|check} (a row of grown crops north of the player, clicked by the client bot),
- * {@code /qolqa pack prep|check|fill|pickup} (a messy worn pack to sort, then a full inventory picking up diamonds),
- * {@code /qolqa death check|near}. Every check logs "[QolQA] PASS/FAIL name detail" and a "[QolQA] DONE pass=N fail=M".
+ * QA, só em desenvolvimento, das comodidades, montado em volta do jogador (fique em 0.5 -60 0.5 num mundo plano antes):
+ * {@code /qolqa vein build|run|check} (veios de minério a leste do jogador quebrados pelo caminho real de sobrevivência),
+ * {@code /qolqa crops build|check} (uma fileira de plantações maduras ao norte do jogador, clicadas pelo bot cliente),
+ * {@code /qolqa pack prep|check|fill|pickup} (uma mochila equipada bagunçada para organizar, depois um inventário cheio pegando diamantes),
+ * {@code /qolqa death check|near}. Toda checagem registra "[QolQA] PASS/FAIL name detail" e um "[QolQA] DONE pass=N fail=M".
  */
 public final class ComfortTestCommands {
     private record Vein(String name,BlockPos origin,Box box,Set<Block> blocks,int size,int want){}
@@ -76,7 +76,7 @@ public final class ComfortTestCommands {
         var w=p.getServerWorld();world=w;VEINS.clear();var o=p.getBlockPos();
         clear(w,o.add(6,0,-6),o.add(46,8,6));
         w.getGameRules().get(VeinMining.ENABLED).set(true,w.getServer());
-        // Iron, stone and deepslate mixed, with a coal ore touching it that must stay.
+        // Ferro, pedra e ardósia misturados, com um minério de carvão encostado que precisa ficar.
         vein(w,"iron_mixed",o.add(8,0,-1),o.add(10,1,1),o.add(9,0,0),Blocks.IRON_ORE,Blocks.DEEPSLATE_IRON_ORE,0);
         w.setBlockState(o.add(11,0,0),Blocks.COAL_ORE.getDefaultState());
         vein(w,"iron_sneak",o.add(14,0,0),o.add(15,1,0),o.add(14,0,0),Blocks.IRON_ORE,Blocks.IRON_ORE,3);
@@ -105,7 +105,7 @@ public final class ComfortTestCommands {
         w.getGameRules().get(VeinMining.ENABLED).set(true,w.getServer());
         p.changeGameMode(GameMode.CREATIVE);breakAt(p,VEINS.get("redstone_creative").origin(),false);p.changeGameMode(GameMode.SURVIVAL);
         pickWant=18+1+6+64+1;
-        // A worn pickaxe five uses from breaking: three extra blocks, the broken one, and it is left at max-1.
+        // Uma picareta gasta a cinco usos de quebrar: três blocos extras, o quebrado, e ela fica em max-1.
         var worn=new ItemStack(Items.DIAMOND_PICKAXE);worn.setDamage(worn.getMaxDamage()-5);inv.setStack(1,worn);inv.selectedSlot=1;ComfortTestCommands.worn=worn;
         breakAt(p,VEINS.get("lapis_wear").origin(),false);
         inv.selectedSlot=0;
@@ -125,7 +125,7 @@ public final class ComfortTestCommands {
         int raw=items(new Box(iron.origin()).expand(1.5),Items.RAW_IRON),elsewhere=items(iron.box().expand(1),Items.RAW_IRON)-raw;
         result("vein_drops_at_first_block",raw>=18&&elsewhere==0,"raw_iron="+raw+" elsewhere="+elsewhere);
         var ae=VEINS.get("aetherite");int xp=0;
-        // Equal orbs merge into one with a count, so read value x count from the saved orb.
+        // Orbes iguais se fundem em um com contagem, então lê valor x contagem do orbe salvo.
         for(var o:world.getEntitiesByClass(ExperienceOrbEntity.class,new Box(ae.origin()).expand(2),x->true)){var nbt=o.writeNbt(new net.minecraft.nbt.NbtCompound());xp+=nbt.getShort("Value")*Math.max(1,nbt.getInt("Count"));}
         result("vein_xp_dropped",xp>=6*2,"xp="+xp+" want>=12 (6 aetherite, 2-5 each)");
         int aeDrops=0;for(var i:world.getEntitiesByClass(ItemEntity.class,new Box(ae.origin()).expand(1.5),x->true))aeDrops+=i.getStack().getCount();
@@ -209,7 +209,7 @@ public final class ComfortTestCommands {
         for(var i:p.getServerWorld().getEntitiesByClass(ItemEntity.class,box,x->true))i.discard();
     }
 
-    // ---------------------------------------------------------------- death point
+    // ---------------------------------------------------------------- ponto de morte
 
     private static void deathCheck(ServerPlayerEntity p){
         var pt=p.getAttached(DeathPoint.POINT);

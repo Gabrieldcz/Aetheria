@@ -15,9 +15,9 @@ import java.util.Set;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-/** The motion of the four elemental champions, held against the bodies it is meant for, without a game. */
+/** O movimento dos quatro campeões elementais, conferido contra os corpos a que se destina, sem jogo. */
 class ChampionPosesTest {
-    /** Bones that turn round and round: the Gale Lord's hoops and funnel. Everything else stays within a half-turn. */
+    /** Ossos que giram sem parar: os aros e o funil do Senhor da Ventania. Todo o resto fica dentro de meia volta. */
     private static final Set<String> SPINNING=Set.of("ring1","ring2","ring3","funnel");
 
     private static Set<String> bones(String id)throws Exception{
@@ -30,7 +30,7 @@ class ChampionPosesTest {
     private static void collect(JsonArray nodes,Set<String> out){
         for(var e:nodes){JsonObject n=e.getAsJsonObject();out.add(n.get("name").getAsString());collect(n.getAsJsonArray("children"),out);}
     }
-    /** Records a pose and refuses any bone the body does not have. Per bone: pitch, yaw, roll, x, y, z, and the three scales. */
+    /** Registra uma pose e recusa qualquer osso que o corpo não tenha. Por osso: pitch, yaw, roll, x, y, z e as três escalas. */
     private static final class Recorder implements ChampionPoses.Rig {
         final Set<String> bones;final String id;final Map<String,float[]> pose=new HashMap<>();
         Recorder(String id,Set<String> bones){this.id=id;this.bones=bones;}
@@ -52,8 +52,8 @@ class ChampionPosesTest {
     }
     private static Recorder pose(String id,Set<String> bones,Frame f,String when){var r=new Recorder(id,bones);ChampionPoses.pose(id,r,f);r.sane(when);return r;}
     /**
-     * How far apart two poses are: every angle, offset (in pixels, weighed down) and scale that differs, summed. How far
-     * round a hoop of wind has come is left out: it spins for ever, faster during a blow, and is in no pose to return to.
+     * O quanto duas poses estão distantes: todo ângulo, deslocamento (em pixels, com peso menor) e escala que diferem, somados. O quanto
+     * um aro de vento já girou fica de fora: ele gira para sempre, mais rápido durante um golpe, e não tem pose a que voltar.
      */
     private static float distance(Recorder a,Recorder b){
         var all=new HashSet<>(a.pose.keySet());all.addAll(b.pose.keySet());float sum=0;
@@ -74,10 +74,10 @@ class ChampionPosesTest {
                 {var f=frame(60);f.calm=calm;f.hurt=1;pose(id,bones,f,"hurt");}
                 for(int action:new int[]{ChampionPoses.MELEE,ChampionPoses.CAST,ChampionPoses.SIGNATURE_A,ChampionPoses.SIGNATURE_B}){
                     int length=ChampionPoses.signature(action)?ChampionPoses.ticks(id,action):action==ChampionPoses.MELEE?24:46;
-                    // Every tick of the action, and a few past its end (a client may show a tick the server has already closed).
+                    // Todo tick da ação, e alguns depois do fim (um cliente pode mostrar um tick que o servidor já encerrou).
                     for(float t=0;t<=length+6;t+=.5F){var f=frame(100+t).acting(action,t,length);f.calm=calm;f.walk=.4F;f.limb=t*.3F;f.hurt=t<3?.5F:0;pose(id,bones,f,"action "+action+" at "+t);}
                 }
-                // An action it has never heard of is no reason to fall apart: it simply stands.
+                // Uma ação que ele nunca viu não é motivo para desmontar: ele simplesmente fica de pé.
                 {var f=frame(30).acting(3,5,40);f.calm=calm;pose(id,bones,f,"feeding action");}
             }
         }
@@ -91,21 +91,21 @@ class ChampionPosesTest {
                 int blow=ChampionPoses.blow(id,action),length=ChampionPoses.ticks(id,action);
                 float age=200;
                 var rest=pose(id,bones,frame(age),"rest");
-                // Late in the warning the body is plainly doing something it does not do at rest.
+                // No fim do aviso, o corpo está claramente fazendo algo que não faz em repouso.
                 var anticipation=pose(id,bones,frame(age).acting(action,blow-3,length),"anticipation");
                 assertTrue(distance(rest,anticipation)>1.2F,id+" does not telegraph blow "+action+": "+distance(rest,anticipation));
-                // The blow itself is a different shape again, arrived at in a few ticks.
+                // O golpe em si é outra forma ainda, alcançada em poucos ticks.
                 var strike=pose(id,bones,frame(age).acting(action,blow+3,length),"strike");
                 assertTrue(distance(anticipation,strike)>1.0F,id+" does not strike on blow "+action+": "+distance(anticipation,strike));
-                // The warning builds: halfway through it the body is already on its way, and further along at the end.
+                // O aviso cresce: na metade dele o corpo já está a caminho, e mais adiante no fim.
                 var early=pose(id,bones,frame(age).acting(action,blow*.4F,length),"early");
                 assertTrue(distance(rest,early)>.3F,id+" starts blow "+action+" too late");
-                // When the action is over the body is back where it was, with nothing left hanging.
+                // Quando a ação termina, o corpo volta para onde estava, sem nada pendurado.
                 var after=pose(id,bones,frame(age).acting(action,length,length),"after");
                 assertTrue(distance(rest,after)<.05F,id+" does not recover from blow "+action+": "+distance(rest,after));
                 wound[n++]=anticipation;
             }
-            // The two blows are told apart before either lands.
+            // Os dois golpes se distinguem antes de qualquer um acertar.
             assertTrue(distance(wound[0],wound[1])>1.0F,id+" winds up both blows alike: "+distance(wound[0],wound[1]));
         }
     }
@@ -120,23 +120,23 @@ class ChampionPosesTest {
             }
             assertTrue(lively>.5F,id+" stands frozen: "+lively);
             assertTrue(calm<lively*.6F,id+" is not calmed by reduced motion: "+calm+" against "+lively);
-            // A walker's legs carry it; the two without legs lean into where they go.
+            // As pernas de quem anda o carregam; os dois sem pernas se inclinam para onde vão.
             var still=pose(id,bones,frame(50),"still");var moving=frame(50);moving.walk=1;moving.limb=2.3F;
             assertTrue(distance(still,pose(id,bones,moving,"moving"))>.4F,id+" does not show that it is moving");
-            // Reduced motion never takes the warning away.
+            // Movimento reduzido nunca tira o aviso.
             int length=ChampionPoses.ticks(id,ChampionPoses.SIGNATURE_A);
             var rest=frame(120);rest.calm=true;var wound=frame(120).acting(ChampionPoses.SIGNATURE_A,ChampionPoses.WARN-3,length);wound.calm=true;
             assertTrue(distance(pose(id,bones,rest,"rest"),pose(id,bones,wound,"wound"))>1.2F,id+" hides its warning when motion is reduced");
-            // Hurt, it flinches.
+            // Ferido, ele se encolhe.
             var struck=frame(50);struck.hurt=1;assertTrue(distance(still,pose(id,bones,struck,"struck"))>.1F,id+" does not flinch");
         }
     }
 
     @Test void theBodiesAreToldApartByWhatTheyAreMadeOf()throws Exception{
         var colossus=bones(ChampionPoses.COLOSSUS);var flame=bones(ChampionPoses.FLAME);var guardian=bones(ChampionPoses.GUARDIAN);var gale=bones(ChampionPoses.GALE);
-        // Two walk on legs; the fire and the storm have none.
+        // Dois andam sobre pernas; o fogo e a tempestade não têm nenhuma.
         assertTrue(colossus.contains("leg_left")&&guardian.contains("leg_left"));assertFalse(flame.contains("leg_left")||gale.contains("leg_left"));
-        // What each one alone carries: basalt columns, tongues of flame, shell with claw and shield, hoops of wind over a funnel.
+        // O que só cada um carrega: colunas de basalto, línguas de fogo, carapaça com garra e escudo, aros de vento sobre um funil.
         assertTrue(colossus.contains("crag"));assertTrue(flame.containsAll(Set.of("tongue1","tongue4","lick1","back_flame","base")));
         assertTrue(guardian.containsAll(Set.of("shell","claw","pincer","shield","fluke","crest")));assertTrue(gale.containsAll(Set.of("ring1","ring3","funnel4","mantle","plume","blade_right")));
         for(var other:java.util.List.of(flame,guardian,gale))assertFalse(other.contains("crag"));
@@ -150,16 +150,16 @@ class ChampionPosesTest {
         assertEquals(java.util.List.of("basalt_colossus","living_flame","tide_guardian","gale_lord"),ChampionPoses.RIGS);
         for(String id:ChampionPoses.RIGS)for(int action:new int[]{ChampionPoses.SIGNATURE_A,ChampionPoses.SIGNATURE_B}){
             int blow=ChampionPoses.blow(id,action),length=ChampionPoses.ticks(id,action);
-            // Every blow lands at the end of the warning; only the Gale Lord's funnel is thrown down a short lane first.
+            // Todo golpe acerta no fim do aviso; só o funil do Senhor da Ventania é lançado antes por uma faixa curta.
             assertEquals(id.equals(ChampionPoses.GALE)&&action==ChampionPoses.SIGNATURE_B?16:ChampionPoses.WARN,blow);
             assertTrue(length>=blow+12&&length<=80,id+" "+action);
         }
-        // The signature actions never collide with the creature's own (1 melee, 2 spell, 3 feeding).
+        // As ações próprias nunca colidem com as da criatura (1 corpo a corpo, 2 feitiço, 3 alimentação).
         assertEquals(1,ChampionPoses.MELEE);assertEquals(2,ChampionPoses.CAST);
         assertTrue(ChampionPoses.SIGNATURE_A>3&&ChampionPoses.SIGNATURE_B>3&&ChampionPoses.SIGNATURE_A!=ChampionPoses.SIGNATURE_B);
         assertTrue(ChampionPoses.signature(ChampionPoses.SIGNATURE_A)&&ChampionPoses.signature(ChampionPoses.SIGNATURE_B));
         assertFalse(ChampionPoses.signature(0)||ChampionPoses.signature(ChampionPoses.MELEE)||ChampionPoses.signature(ChampionPoses.CAST));
-        // The shapes the poses are built from.
+        // As formas de que as poses são feitas.
         assertEquals(0,ChampionPoses.ramp(1,2,6),1e-6);assertEquals(.5F,ChampionPoses.ramp(4,2,6),1e-6);assertEquals(1,ChampionPoses.ramp(9,2,6),1e-6);
         assertEquals(0,ChampionPoses.hump(1,2,4),1e-6);assertEquals(1,ChampionPoses.hump(4,2,4),1e-6);assertEquals(0,ChampionPoses.hump(7,2,4),1e-6);
         assertEquals(0,ChampionPoses.snap(2,2,3),1e-6);assertEquals(1,ChampionPoses.snap(5,2,3),1e-6);assertTrue(ChampionPoses.snap(3,2,3)>ChampionPoses.ramp(3,2,5));
@@ -173,12 +173,12 @@ class ChampionPosesTest {
             for(float age=0;age<60;age+=5)assertEquals(226,ChampionPoses.glow(id,0,0,age,.4F,true));
             for(int action:new int[]{ChampionPoses.SIGNATURE_A,ChampionPoses.SIGNATURE_B}){
                 int blow=ChampionPoses.blow(id,action);
-                // At the blow the body burns as bright as it can, with motion reduced too; long after, it is back to rest.
+                // No golpe o corpo arde o mais forte que pode, também com movimento reduzido; muito depois, volta ao repouso.
                 assertTrue(ChampionPoses.glow(id,action,blow,50,.4F,false)>=245);assertEquals(255,ChampionPoses.glow(id,action,blow,50,.4F,true));
                 assertEquals(226,ChampionPoses.glow(id,action,blow+20,50,.4F,true));
                 int last=0;for(float t=0;t<=blow;t+=2){int a=ChampionPoses.glow(id,action,t,50,.4F,true);assertTrue(a>=last,id+" dims during its warning");last=a;}
             }
-            // The creature's own melee is no signature: the light keeps to its breath.
+            // O corpo a corpo da própria criatura não é ação própria: a luz fica com o sopro.
             assertEquals(226,ChampionPoses.glow(id,ChampionPoses.MELEE,5,50,.4F,true));
         }
     }

@@ -30,22 +30,22 @@ import net.minecraft.world.Heightmap;
 import java.util.*;
 
 /**
- * Keeps each finished city peopled while a player is near: guards on their rounds, merchants at the stalls beside the
- * plaza (and in the outer market once the city has grown, CityOutskirts), townsfolk about their trades - six, three and
- * fourteen within the first wall, ten, eight and twenty-eight in a grown city, a few new faces a pass. Routes come from the city's street grid (cities/<id>.json).
- * Each gate has a bell on the wall: at night, when monsters close in on a gate, it rings and the guards run there.
- * Where each one goes comes from the hour (CitizenSchedule): a guard's watch, a townsfolk's day; the town also keeps
- * a ledger of players who strike its people, and the guards call the hours at dusk, midnight and dawn.
+ * Mantém cada cidade pronta povoada enquanto um jogador está por perto: guardas em suas rondas, mercadores nas bancas ao lado da
+ * praça (e no mercado externo depois que a cidade cresce, CityOutskirts), moradores em seus ofícios - seis, três e
+ * catorze dentro da primeira muralha, dez, oito e vinte e oito numa cidade crescida, alguns rostos novos por passada. As rotas vêm da malha de ruas da cidade (cities/<id>.json).
+ * Cada portão tem um sino na muralha: à noite, quando monstros se aproximam de um portão, ele toca e os guardas correm para lá.
+ * Para onde cada um vai depende da hora (CitizenSchedule): o turno de um guarda, o dia de um morador; a cidade também mantém
+ * um registro dos jogadores que agridem sua gente, e os guardas anunciam as horas ao anoitecer, à meia-noite e ao amanhecer.
  */
 public final class CityStreetLife {
-    // Guards, merchants, townsfolk: within the first wall, and once the outer districts stand (CityOutskirts).
+    // Guardas, mercadores, moradores: dentro da primeira muralha, e depois que os distritos externos estão de pé (CityOutskirts).
     private static final int[] TARGET={6,3,14},TARGET_GROWN={10,8,28};
-    /** New people per pass at most, so a city fills over a minute instead of spawning everyone in one tick. */
+    /** No máximo esse tanto de gente nova por passada, para que a cidade se encha ao longo de um minuto em vez de dar spawn em todos num tick só. */
     private static final int SPAWNS_PER_PASS=8;
     private static final Map<String,List<int[]>> CROSSINGS=new HashMap<>();
-    /** City id -> the gate whose bell is ringing (offset from the centre) and the tick the alarm ends. */
+    /** Id da cidade -> o portão cujo sino está tocando (deslocamento a partir do centro) e o tick em que o alarme termina. */
     private static final Map<String,int[]> ALARM=new HashMap<>();
-    /** The four gates of the first wall, then the four of the outer wall (only in a grown city). */
+    /** Os quatro portões da primeira muralha, depois os quatro da muralha externa (só numa cidade crescida). */
     private static final int[][] GATES={{0,-64},{64,0},{0,64},{-64,0},{0,-CityOutskirts.E},{CityOutskirts.E,0},{0,CityOutskirts.E},{-CityOutskirts.E,0}};
     static final String[] GATE_NAMES={"norte","leste","sul","oeste","norte de fora","leste de fora","sul de fora","oeste de fora"};
     private static int gates(CityRegion r){return CityOutskirts.expanded(r)?8:4;}
@@ -58,7 +58,7 @@ public final class CityStreetLife {
 
     public static String name(UUID id,int kind,boolean female){var pool=female?WOMEN:MEN;return pool.get(Math.floorMod(id.hashCode()+kind*7,pool.size()));}
     public static String title(int kind,String city,boolean female){return title(kind,city,female,null);}
-    /** The townsfolk go by their trade (from their look); everyone's title still ends with the city's name. */
+    /** Os moradores seguem seu ofício (pela aparência); o título de todos ainda termina com o nome da cidade. */
     public static String title(int kind,String city,boolean female,String trade){
         String n=cityName(city);
         if(kind>=2&&trade!=null){String t=switch(trade){
@@ -78,17 +78,17 @@ public final class CityStreetLife {
         var w=s.getOverworld();
         forgive(w);
         for(var r:CityWorldState.get(w).cities.values()){
-            // The capital keeps its own people (CapitalCity).
+            // A capital cuida da própria gente (CapitalCity).
             if(!r.built()||r.id().equals(CapitalCity.ID)||w.getClosestPlayer(r.x(),r.y(),r.z(),r.radius()+64,false)==null)continue;
-            // Cities paved with the first streets get the new paving once, when someone first comes by.
+            // Cidades calçadas com as primeiras ruas recebem o calçamento novo uma vez, quando alguém passa por lá pela primeira vez.
             if(CityWorldState.get(w).streets.getOrDefault(r.id(),0)<CityStreets.VERSION)CityStreets.pave(w,r,CityBlueprint.load(w,r.id()));
-            // Then the town houses, towers and banners, once (CityQuarters).
+            // Depois os sobrados, torres e estandartes, uma vez (CityQuarters).
             if(CityWorldState.get(w).quarters.getOrDefault(r.id(),0)<CityQuarters.VERSION)CityQuarters.build(w,r,CityBlueprint.load(w,r.id()));
-            // City-unique landmarks, contract board, waystone and guard training yard (idempotent, versioned).
+            // Marcos exclusivos da cidade, quadro de contratos, waystone e campo de treino dos guardas (idempotente, versionado).
             CityEmbellishment.ensure(w,r);
             CityCatacombs.ensureLoreStele(w,r);
             bells(w,r);watch(w,r);
-            // The watch towers: their platforms once (CityDefense), then an archer on each manned one.
+            // As torres de vigia: suas plataformas uma vez (CityDefense), depois um arqueiro em cada uma guarnecida.
             CityDefense.prepare(w,r);CityDefense.staff(w,r,box(w,r));
             var people=w.getEntitiesByClass(CitizenEntity.class,box(w,r),e->e.isAlive()&&e.city().equals(r.id())&&!e.sentinel());
             int[] count=new int[3];int mIdx=0;
@@ -103,23 +103,23 @@ public final class CityStreetLife {
         }
     }
     private static Box box(ServerWorld w,CityRegion r){int e=r.radius()+16;return new Box(r.x()-e,r.y()-20,r.z()-e,r.x()+e+1,r.y()+40,r.z()+e+1);}
-    /** Forgets a city's cached walking routes (its streets have grown). */
+    /** Esquece as rotas de caminhada em cache de uma cidade (as ruas dela cresceram). */
     static void forget(String id){CROSSINGS.remove(id);INNER.remove(id);OUTER.remove(id);}
-    /** True when an entity stands within the walls of the guard's city. */
+    /** Verdadeiro quando uma entidade está dentro das muralhas da cidade do guarda. */
     public static boolean inside(CitizenEntity guard,Entity e){
         var w=(ServerWorld)guard.getWorld();var r=CityWorldState.get(w).cities.get(guard.city());
         if(r==null)return false;
-        // While a gate's bell rings, the ground just outside that gate counts too.
+        // Enquanto o sino de um portão toca, o chão logo do lado de fora desse portão também conta.
         var gate=alarmGate(w,r);
         if(gate!=null&&e.squaredDistanceTo(gate.getX()+.5,gate.getY(),gate.getZ()+.5)<24*24)return true;
         return Math.abs(e.getX()-r.x())<=r.radius()+2&&Math.abs(e.getZ()-r.z())<=r.radius()+2&&e.getY()>r.y()-10;
     }
 
-    // ---------------------------------------------------------------- gate bells
+    // ---------------------------------------------------------------- sinos dos portões
 
-    // On the wall top: the first wall is four blocks high, the outer one five.
+    // No alto da muralha: a primeira muralha tem quatro blocos de altura, a externa, cinco.
     private static BlockPos bellAt(CityRegion r,int g){var o=GATES[g];return new BlockPos(r.x()+o[0]+(o[0]==0?5:0),r.y()+(g<4?5:6),r.z()+o[1]+(o[1]==0?5:0));}
-    /** Hangs the four gate bells on the wall top once (also in cities built before the bells existed); every 10 s at night, watches the gates. */
+    /** Pendura os quatro sinos de portão no alto da muralha uma vez (também em cidades construídas antes de os sinos existirem); a cada 10 s à noite, vigia os portões. */
     private static void bells(ServerWorld w,CityRegion r){
         for(int g=0;g<gates(r);g++){var at=bellAt(r,g);if(!w.isChunkLoaded(at))continue;
             if(w.getBlockState(at).isAir()&&w.getBlockState(at.down()).isSideSolidFullSquare(w,at.down(),net.minecraft.util.math.Direction.UP))
@@ -134,18 +134,18 @@ public final class CityStreetLife {
             var bell=bellAt(r,g);
             if(w.getBlockState(bell).getBlock() instanceof net.minecraft.block.BellBlock b)b.ring(null,w,bell,GATES[g][0]==0?net.minecraft.util.math.Direction.EAST:net.minecraft.util.math.Direction.NORTH);
             boolean fresh=!ALARM.containsKey(r.id())||ALARM.get(r.id())[3]!=g;
-            ALARM.put(r.id(),new int[]{GATES[g][0],GATES[g][1],(int)(w.getTime()+600),g}); // the guards hold the gate 30 s after the last toll
+            ALARM.put(r.id(),new int[]{GATES[g][0],GATES[g][1],(int)(w.getTime()+600),g}); // os guardas seguram o portão por 30 s depois da última badalada
             if(fresh){
                 for(var p:w.getPlayers(p->Math.abs(p.getX()-r.x())<110&&Math.abs(p.getZ()-r.z())<110))
                     p.sendMessage(net.minecraft.text.Text.translatable("message.aetheria.city.gate_bell",net.minecraft.text.Text.translatable("message.aetheria.city.gate."+g)).formatted(net.minecraft.util.Formatting.GOLD),true);
                 Aetheria.LOGGER.info("[StreetLife] {} gate bell {} rings: {} hostiles",r.id(),GATE_NAMES[g],near.size());
-                // Every guard drops the round at once and heads for the gate.
+                // Todo guarda larga a ronda na hora e corre para o portão.
                 for(var guard:w.getEntitiesByClass(CitizenEntity.class,box(w,r),e->e.guard()&&e.city().equals(r.id())&&e.getTarget()==null))guard.getNavigation().stop();
             }
             break;
         }
     }
-    /** Sounds a gate's alarm from outside (CityRaids: a horde at that gate): the bell tolls and the guards run there for `ticks`. */
+    /** Dispara o alarme de um portão por fora (CityRaids: uma horda naquele portão): o sino toca e os guardas correm para lá por `ticks`. */
     static void alarm(ServerWorld w,CityRegion r,int g,int ticks){
         if(g<0||g>=gates(r))return;
         var bell=bellAt(r,g);
@@ -154,10 +154,10 @@ public final class CityStreetLife {
         ALARM.put(r.id(),new int[]{GATES[g][0],GATES[g][1],(int)(w.getTime()+ticks),g});
         if(fresh)for(var guard:w.getEntitiesByClass(CitizenEntity.class,box(w,r),e->e.guard()&&!e.sentinel()&&e.city().equals(r.id())&&e.getTarget()==null))guard.getNavigation().stop();
     }
-    /** The outermost gates of a city (offsets from the centre): the outer wall's once it has grown. */
+    /** Os portões mais externos de uma cidade (deslocamentos a partir do centro): os da muralha externa depois que ela cresce. */
     static int[][] outerGates(CityRegion r){int base=CityOutskirts.expanded(r)?4:0;var out=new int[4][];for(int g=0;g<4;g++)out[g]=new int[]{GATES[base+g][0],GATES[base+g][1],base+g};return out;}
     public static boolean alarmed(ServerWorld w,CitizenEntity c){var r=CityWorldState.get(w).cities.get(c.city());return r!=null&&alarmGate(w,r)!=null;}
-    /** The gate under alarm, on the ground just inside the wall, or null. */
+    /** O portão em alarme, no chão logo dentro da muralha, ou null. */
     private static BlockPos alarmGate(ServerWorld w,CityRegion r){
         var a=ALARM.get(r.id());if(a==null||w.getTime()>a[2])return null;
         return walk(w,r,a[0]-Integer.signum(a[0])*4,a[1]-Integer.signum(a[1])*4);
@@ -167,8 +167,8 @@ public final class CityStreetLife {
         var c=ModEntities.CITIZEN.create(w);if(c==null)return;
         var crossings=crossings(w,r);var at=crossings.get(w.random.nextInt(crossings.size()));
         int kind=role<2?role:2+w.random.nextInt(4);
-        // Merchants keep the two street stalls just south of the plaza (CityGenerator.streetDetails), then the outer market's;
-        // townsfolk each keep to a place of their own - the plaza, a temple's steps, the inn's garden, the park.
+        // Os mercadores cuidam das duas bancas de rua logo ao sul da praça (CityGenerator.streetDetails), depois as do mercado externo;
+        // cada morador fica num lugar só seu - a praça, os degraus de um templo, o jardim da estalagem, o parque.
         var stalls=new ArrayList<int[]>(List.of(new int[]{-10,19},new int[]{10,19}));stalls.addAll(CityOutskirts.stalls(w,r));
         var spots=new ArrayList<int[]>(List.of(new int[]{0,0}));spots.addAll(CityOutskirts.spots(w,r));
         var s=role==1?stalls.get(index%stalls.size()):spots.get(w.random.nextInt(spots.size()));
@@ -177,34 +177,34 @@ public final class CityStreetLife {
         c.refreshPositionAndAngles(pos.getX()+.5,pos.getY(),pos.getZ()+.5,w.random.nextFloat()*360,0);
         c.initialize(w,w.getLocalDifficulty(pos),SpawnReason.EVENT,null);
         c.setup(kind,r.id(),home);
-        if(role==0)c.setSlot(index); // the watch roster: who holds the gates, who walks the rounds, who rests
+        if(role==0)c.setSlot(index); // a escala da guarda: quem segura os portões, quem faz as rondas, quem descansa
         if(role==1){var rk=RegionalShops.Kind.pickForCity(r.id(),index);if(rk!=null)c.keepShop(rk.id);}
         w.spawnEntity(c);
         Aetheria.LOGGER.info("[StreetLife] {} {} at {}",r.id(),c.kindId(),pos);
     }
-    /** A walking target: the street level where the chunk is loaded, the town floor where it is not (never loads a chunk). */
+    /** Um alvo de caminhada: o nível da rua onde o chunk está carregado, o piso da cidade onde não está (nunca carrega um chunk). */
     static BlockPos walk(ServerWorld w,CityRegion r,int dx,int dz){
         int x=r.x()+dx,z=r.z()+dz;
         return w.isChunkLoaded(x>>4,z>>4)?ground(w,r,dx,dz):new BlockPos(x,r.y()+1,z);
     }
     private static BlockPos ground(ServerWorld w,CityRegion r,int dx,int dz){
         int x=r.x()+dx,z=r.z()+dz;w.getChunk(x>>4,z>>4);
-        // The street level under an awning or a roof, not on top of it: the first two free blocks above the town floor.
+        // O nível da rua sob um toldo ou telhado, não em cima dele: os dois primeiros blocos livres acima do piso da cidade.
         for(int y=r.y()+1;y<r.y()+5;y++){var q=new BlockPos(x,y,z);if(w.getBlockState(q).getCollisionShape(w,q).isEmpty()&&w.getBlockState(q.up()).getCollisionShape(w,q.up()).isEmpty()&&w.getFluidState(q).isEmpty())return q;}
         return new BlockPos(x,w.getTopY(Heightmap.Type.MOTION_BLOCKING_NO_LEAVES,x,z),z);
     }
-    /** Street crossings inside the walls, ordered around the centre so a guard's rounds make a loop. */
+    /** Cruzamentos de ruas dentro das muralhas, ordenados em volta do centro para que a ronda de um guarda forme um circuito. */
     private static List<int[]> crossings(ServerWorld w,CityRegion r){
         return CROSSINGS.computeIfAbsent(r.id(),id->{
             var b=CityBlueprint.load(w,id);var list=new ArrayList<int[]>();
             for(int x:b.streets().x())for(int z:b.streets().z())if(Math.abs(x)<=56&&Math.abs(z)<=56)list.add(new int[]{x,z});
-            // The gates of the first wall lead out to the crossings of the outer streets.
+            // Os portões da primeira muralha levam aos cruzamentos das ruas externas.
             list.addAll(CityOutskirts.waypoints(w,CityWorldState.get(w).cities.get(id)));
             list.sort(Comparator.comparingDouble(p->Math.atan2(p[1],p[0])));
             return list;});
     }
 
-    // ---------------------------------------------------------------- where people go
+    // ---------------------------------------------------------------- aonde as pessoas vão
 
     private static CityRegion region(ServerWorld w,CitizenEntity c){return CityWorldState.get(w).cities.get(c.city());}
     public static Activity activity(ServerWorld w,CitizenEntity c){
@@ -214,10 +214,10 @@ public final class CityStreetLife {
         return c.merchant()?CitizenSchedule.merchant(t,day,c.persona()):CitizenSchedule.townsfolk(t,day,c.persona(),c.trade());
     }
     public static Duty duty(ServerWorld w,CitizenEntity c){if(c.sentinel())return Duty.TOWER;var r=region(w,c);return CitizenSchedule.guard(c.slot(),w.getTimeOfDay(),r!=null&&CityOutskirts.expanded(r));}
-    /** The middle of the plaza, on the street. */
+    /** O meio da praça, na rua. */
     public static BlockPos plaza(ServerWorld w,CitizenEntity c){var r=region(w,c);return r==null?null:new BlockPos(r.x(),r.y()+1,r.z());}
 
-    /** The next place a citizen walks to; `leg` counts the legs walked so far. */
+    /** O próximo lugar para onde um cidadão caminha; `leg` conta os trechos percorridos até agora. */
     public static BlockPos next(ServerWorld w,CitizenEntity c,int leg){
         var r=region(w,c);if(r==null||!r.built())return null;
         if(r.id().equals(CapitalCity.ID))return CapitalCity.next(w,r,c,leg);
@@ -225,7 +225,7 @@ public final class CityStreetLife {
         if(c.guard()){
             var gate=alarmGate(w,r);if(gate!=null)return gate;
             return switch(duty(w,c)){
-                // Pairs at the gates, one each side of the gateway.
+                // Duplas nos portões, um de cada lado da passagem.
                 case GATE->gatePost(w,r,CitizenSchedule.gate(c.slot(),t,gates(r)),(c.slot()&1)==0?-2:2);
                 case PATROL_INNER->round(w,r,inner(w,r),leg,h);
                 case PATROL_OUTER->round(w,r,outer(w,r),leg,h);
@@ -235,13 +235,13 @@ public final class CityStreetLife {
             };
         }
         var a=activity(w,c);
-        // A bell ringing at night sends everyone indoors.
+        // Um sino tocando à noite manda todo mundo para dentro.
         if(CitizenSchedule.night(t)&&alarmGate(w,r)!=null)a=Activity.HOME;
         return switch(a){
             case SLEEP,HOME->{var in=homeSpot(w,c,true);yield in!=null?in:ring(w,r,c,10,4);}
             case WAKE->{var out=homeSpot(w,c,false);yield out!=null?out.add(rnd.nextInt(3)-1,0,rnd.nextInt(3)-1):own(w,r,c);}
             case WORK->c.merchant()||c.shop()!=null?stall(w,r,c):place(w,r,c,CitizenSchedule.workplace(c.trade()),leg);
-            // Lunch at the inn one day, by the market the next; between legs they go from one to the other.
+            // Almoço na estalagem num dia, perto do mercado no outro; entre os trechos eles vão de um ao outro.
             case LUNCH->place(w,r,c,(leg+h)%3==0?"market":"tavern",leg);
             case ERRAND->{var all=crossings(w,r);var p=all.get(rnd.nextInt(all.size()));yield walk(w,r,p[0]+rnd.nextInt(3)-1,p[1]+rnd.nextInt(3)-1);}
             case SOCIAL->place(w,r,c,new String[]{"plaza","market","park","own"}[rnd.nextInt(4)],leg);
@@ -250,7 +250,7 @@ public final class CityStreetLife {
             case FESTA->ring(w,r,c,7,6);
         };
     }
-    /** A place of the city: a landmark of the grown city, or its stand-in within the first wall. */
+    /** Um lugar da cidade: um marco da cidade crescida, ou o seu substituto dentro da primeira muralha. */
     private static BlockPos place(ServerWorld w,CityRegion r,CitizenEntity c,String kind,int leg){
         var rnd=w.random;
         if(kind.equals("plaza"))return ring(w,r,c,9,4);
@@ -259,7 +259,7 @@ public final class CityStreetLife {
         var s=site(w,r,kind);
         if(s==null&&kind.equals("special"))s=site(w,r,"market");
         if(s!=null)return walk(w,r,s[0]+rnd.nextInt(9)-4,s[1]+rnd.nextInt(7)-3);
-        // Within the first wall: the stalls south of the plaza, its north side for prayers, the east for the inn's crowd.
+        // Dentro da primeira muralha: as bancas ao sul da praça, o lado norte para as orações, o leste para o pessoal da estalagem.
         return switch(kind){
             case "market","special"->walk(w,r,rnd.nextInt(25)-12,17+rnd.nextInt(5));
             case "temple"->walk(w,r,rnd.nextInt(9)-4,-14-rnd.nextInt(4));
@@ -276,19 +276,19 @@ public final class CityStreetLife {
         var home=c.home()==null?walk(w,r,0,19):c.home();
         return walk(w,r,home.getX()-r.x()+w.random.nextInt(7)-3,home.getZ()-r.z()+w.random.nextInt(5)-2);
     }
-    /** A place round the plaza: each citizen keeps to their own side of it, so a crowd spreads in a ring instead of a heap. */
+    /** Um lugar em volta da praça: cada cidadão fica no seu próprio lado, para que a multidão se espalhe num anel em vez de amontoar. */
     private static BlockPos ring(ServerWorld w,CityRegion r,CitizenEntity c,int radius,int spread){
         double a=Math.toRadians(Math.floorMod(c.getUuid().hashCode(),360)+w.random.nextInt(41)-20);double d=radius+w.random.nextInt(spread+1)-spread/2.0;
         return walk(w,r,(int)Math.round(Math.cos(a)*d),(int)Math.round(Math.sin(a)*d));
     }
-    /** A landmark's spot (offset from the centre) in a grown city (CityOutskirts), or null. */
+    /** O ponto de um marco (deslocamento a partir do centro) numa cidade crescida (CityOutskirts), ou null. */
     private static int[] site(ServerWorld w,CityRegion r,String kind){
         if(!CityOutskirts.expanded(r))return null;
         var p=CityOutskirts.plan(w,r);
         for(int i=0;i<p.sites.size()&&i<p.spots.size();i++)if(p.sites.get(i).kind().equals(kind))return p.spots.get(i);
         return null;
     }
-    /** Rounds: each guard starts at a different point of the loop and walks it, half of them one way, half the other. */
+    /** Rondas: cada guarda começa num ponto diferente do circuito e o percorre, metade num sentido, metade no outro. */
     private static BlockPos round(ServerWorld w,CityRegion r,List<int[]> route,int leg,int h){
         int dir=(h>>>4&1)==0?1:-1;var p=route.get(Math.floorMod(leg*dir+h,route.size()));return walk(w,r,p[0],p[1]);
     }
@@ -297,22 +297,22 @@ public final class CityStreetLife {
         return walk(w,r,o[0]-Integer.signum(o[0])*4+(o[0]==0?side:0),o[1]-Integer.signum(o[1])*4+(o[1]==0?side:0));
     }
     private static final Map<String,List<int[]>> INNER=new HashMap<>(),OUTER=new HashMap<>();
-    /** The crossings within the first wall, round the centre. */
+    /** Os cruzamentos dentro da primeira muralha, em volta do centro. */
     private static List<int[]> inner(ServerWorld w,CityRegion r){
         return INNER.computeIfAbsent(r.id(),id->{var b=CityBlueprint.load(w,id);var l=new ArrayList<int[]>();
             for(int x:b.streets().x())for(int z:b.streets().z())if(Math.abs(x)<=56&&Math.abs(z)<=56)l.add(new int[]{x,z});
             if(l.isEmpty())l.add(new int[]{0,0});
             l.sort(Comparator.comparingDouble(p->Math.atan2(p[1],p[0])));return l;});
     }
-    /** The crossings on the ring roads between the walls (the inner ones while the city has not grown). */
+    /** Os cruzamentos nos anéis viários entre as muralhas (os internos enquanto a cidade não cresceu). */
     private static List<int[]> outer(ServerWorld w,CityRegion r){
         return OUTER.computeIfAbsent(r.id(),id->{var l=new ArrayList<>(CityOutskirts.waypoints(w,r));if(l.isEmpty())return inner(w,r);
             l.sort(Comparator.comparingDouble(p->Math.atan2(p[1],p[0])));return l;});
     }
 
-    // ---------------------------------------------------------------- homes
+    // ---------------------------------------------------------------- casas
 
-    /** Where a citizen sleeps: just inside (or, for `inside` false, just outside) the door of their house; null if they have none. */
+    /** Onde um cidadão dorme: logo dentro (ou, com `inside` false, logo fora) da porta da casa dele; null se não tiver uma. */
     public static BlockPos homeSpot(ServerWorld w,CitizenEntity c,boolean inside){
         var r=region(w,c);if(r==null)return null;
         var door=c.homeDoor();
@@ -320,15 +320,15 @@ public final class CityStreetLife {
             door=findHome(w,r,c);c.setHomeDoor(door);if(door==null){c.searchHomeLater(w.getTime()+2400);return null;}}
         if(!w.isChunkLoaded(door))return door;
         var st=w.getBlockState(door);
-        if(!(st.getBlock() instanceof DoorBlock)){c.setHomeDoor(null);return null;} // the house is gone: find another
-        // The street side is open to the sky two steps out (one step may be under a jetty); the room is under the roof.
+        if(!(st.getBlock() instanceof DoorBlock)){c.setHomeDoor(null);return null;} // a casa sumiu: procura outra
+        // O lado da rua fica a céu aberto dois passos para fora (um passo pode estar sob um balanço); o cômodo fica sob o telhado.
         var out=st.get(DoorBlock.FACING);
         if(w.isSkyVisible(door.offset(out.getOpposite(),2))&&!w.isSkyVisible(door.offset(out,2)))out=out.getOpposite();
         if(!inside)return door.offset(out,2);
         var in=door.offset(out.getOpposite(),2);
         return w.getBlockState(in).getCollisionShape(w,in).isEmpty()&&w.getBlockState(in.up()).getCollisionShape(w,in.up()).isEmpty()?in:door.offset(out.getOpposite());
     }
-    /** One of the town houses of a grown city (by the citizen's UUID), or a house door near one of the old town's crossings. */
+    /** Um dos sobrados de uma cidade crescida (pelo UUID do cidadão), ou a porta de uma casa perto de um dos cruzamentos da cidade velha. */
     private static BlockPos findHome(ServerWorld w,CityRegion r,CitizenEntity c){
         if(r.id().equals(CapitalCity.ID))return CapitalCity.findHome(w,r,c);
         int h=c.getUuid().hashCode();
@@ -349,9 +349,9 @@ public final class CityStreetLife {
         return found.isEmpty()?null:found.get(Math.floorMod(h>>>7,found.size()));
     }
 
-    // ---------------------------------------------------------------- threats, the watch, help
+    // ---------------------------------------------------------------- ameaças, a guarda, socorro
 
-    /** A monster: hostile by nature (an angerable one only when angry), or any mob hunting a player or a citizen. */
+    /** Um monstro: hostil por natureza (um que se irrita, só quando irritado), ou qualquer mob caçando um jogador ou um cidadão. */
     public static boolean threat(Entity e){
         if(!(e instanceof MobEntity m)||!m.isAlive()||e instanceof CitizenEntity)return false;
         if(m.getTarget() instanceof PlayerEntity||m.getTarget() instanceof CitizenEntity)return true;
@@ -359,9 +359,9 @@ public final class CityStreetLife {
         if(e instanceof Monster)return true;
         var spec=com.aetheria.wildlife.CreatureCatalog.spec(e.getType());return spec!=null&&spec.hostile();
     }
-    /** True when a mob is going for a player or one of the people. */
+    /** Verdadeiro quando um mob está indo atrás de um jogador ou de alguém do povo. */
     public static boolean attacking(LivingEntity e){return e instanceof MobEntity m&&(m.getTarget() instanceof PlayerEntity||m.getTarget() instanceof CitizenEntity);}
-    /** The nearest monster within `range` that this citizen can see (or hear, very close). */
+    /** O monstro mais próximo a até `range` que este cidadão consegue ver (ou ouvir, bem de perto). */
     public static MobEntity nearThreat(ServerWorld w,CitizenEntity c,double range){
         MobEntity best=null;double bd=range*range;
         for(var e:w.getEntitiesByClass(MobEntity.class,c.getBoundingBox().expand(range,4,range),CityStreetLife::threat)){
@@ -369,7 +369,7 @@ public final class CityStreetLife {
         return best;
     }
     public record TargetCandidate<T>(T target,UUID id,double distance,boolean attacking,boolean wantedPlayer){}
-    /** Pure multi-exclusion target selector: skips every currently shunned foe so unreachable enemies never mask valid threats. */
+    /** Seletor puro de alvo com múltiplas exclusões: pula todo inimigo evitado no momento, para que inimigos inalcançáveis nunca escondam ameaças válidas. */
     public static <T> T pickBestTarget(List<TargetCandidate<T>> candidates,Set<UUID> excluded){
         T best=null;double bs=Double.MAX_VALUE;
         for(var c:candidates){
@@ -380,13 +380,13 @@ public final class CityStreetLife {
         return best;
     }
     /**
-     * What a guard should fight: monsters inside the walls (first those going for a player or a citizen), and players
-     * the town has turned on. Seen within 20 blocks, or heard within 12 (behind a house wall, in a back room).
+     * Contra o que um guarda deve lutar: monstros dentro das muralhas (primeiro os que vão atrás de um jogador ou cidadão), e jogadores
+     * contra quem a cidade se voltou. Vistos a até 20 blocos, ou ouvidos a até 12 (atrás da parede de uma casa, num cômodo dos fundos).
      */
     public static LivingEntity pickTarget(ServerWorld w,CitizenEntity g){return pickTarget(w,g,Set.of());}
-    /** The best foe for this guard, leaving out one it has just found it cannot reach. */
+    /** O melhor inimigo para este guarda, deixando de fora um que ele acabou de descobrir que não alcança. */
     public static LivingEntity pickTarget(ServerWorld w,CitizenEntity g,LivingEntity except){return pickTarget(w,g,except==null?Set.of():Set.of(except.getUuid()));}
-    /** The best eligible foe for this guard, skipping every UUID currently shunned as unreachable. */
+    /** O melhor inimigo elegível para este guarda, pulando todo UUID evitado no momento por ser inalcançável. */
     public static LivingEntity pickTarget(ServerWorld w,CitizenEntity g,Set<UUID> excluded){
         var candidates=new ArrayList<TargetCandidate<LivingEntity>>();
         for(var e:w.getEntitiesByClass(MobEntity.class,g.getBoundingBox().expand(20,6,20),CityStreetLife::threat)){
@@ -399,16 +399,16 @@ public final class CityStreetLife {
         }
         return pickBestTarget(candidates,excluded);
     }
-    /** How many other guards are already on this foe. */
+    /** Quantos outros guardas já estão em cima deste inimigo. */
     public static int alliesOn(CitizenEntity g,LivingEntity t){return g.getWorld().getEntitiesByClass(CitizenEntity.class,g.getBoundingBox().expand(16,4,16),o->o!=g&&o.guard()&&o.getTarget()==t).size();}
-    /** The nearest guard of the citizen's city (not one falling back to heal), or null. */
+    /** O guarda mais próximo da cidade do cidadão (que não esteja recuando para se curar), ou null. */
     public static CitizenEntity nearestGuard(ServerWorld w,CitizenEntity c,double range){
         CitizenEntity best=null;double bd=range*range;
         for(var g:w.getEntitiesByClass(CitizenEntity.class,c.getBoundingBox().expand(range,8,range),o->o!=c&&o.guard()&&!o.sentinel()&&!o.retreating()&&o.city().equals(c.city()))){
             double d=g.squaredDistanceTo(c);if(d<bd){best=g;bd=d;}}
         return best;
     }
-    /** Calls up to `max` free guards within 40 blocks against a threat (a cry for help, or a guard calling for support). */
+    /** Chama até `max` guardas livres a até 40 blocos contra uma ameaça (um pedido de socorro, ou um guarda pedindo apoio). */
     public static void rally(ServerWorld w,CitizenEntity caller,LivingEntity threat,int max){
         var free=new ArrayList<>(w.getEntitiesByClass(CitizenEntity.class,caller.getBoundingBox().expand(40,8,40),o->o!=caller&&o.guard()&&!o.sentinel()&&o.getTarget()==null&&!o.retreating()&&!o.talking()&&o.city().equals(caller.city())));
         if(free.isEmpty())return;
@@ -417,15 +417,15 @@ public final class CityStreetLife {
         if(caller.guard())say(w,caller,CitizenTalk.guardCall(w.getTime()+caller.getId()),24,true);
     }
 
-    // ---------------------------------------------------------------- what people say aloud
+    // ---------------------------------------------------------------- o que as pessoas dizem em voz alta
 
-    /** When each player may next hear a passing remark: one at a time, so a crowd does not flood the screen. */
+    /** Quando cada jogador pode ouvir o próximo comentário de passagem: um de cada vez, para a multidão não inundar a tela. */
     private static final Map<UUID,Long> HEARD=new HashMap<>();
-    /** Shows a line above the hotbar of the players within `range` (each at most every six seconds unless `force`); true if anyone heard it. */
+    /** Mostra uma linha acima da hotbar dos jogadores a até `range` (cada um no máximo a cada seis segundos, salvo `force`); verdadeiro se alguém ouviu. */
     public static boolean say(ServerWorld w,CitizenEntity c,String line,double range,boolean force){
         return sayText(w,c,Text.literal(line),range,force);
     }
-    /** Sends a translated or rich-text line above the hotbar of nearby players (throttled per player unless {@code force}). */
+    /** Envia uma linha traduzida ou em rich text acima da hotbar dos jogadores próximos (com limite por jogador, salvo {@code force}). */
     public static boolean sayText(ServerWorld w,CitizenEntity c,Text body,double range,boolean force){
         boolean any=false;long now=w.getTime();
         for(var p:w.getPlayers()){
@@ -435,7 +435,7 @@ public final class CityStreetLife {
         if(any)c.speak(.6F);
         return any;
     }
-    /** Builds the player's world/reputation/class context for contextual citizen remarks. */
+    /** Monta o contexto de mundo/reputação/classe do jogador para comentários contextuais dos cidadãos. */
     public static CitizenTalk.PlayerContext playerContext(ServerWorld w,String city,ServerPlayerEntity p){
         var overworld=w.getServer().getOverworld();
         var rank=CityReputation.rank(overworld,city,p.getUuid());
@@ -450,9 +450,9 @@ public final class CityStreetLife {
         boolean atlantis=CityDiscovery.hasDiscovered(p,"atlantida")||com.aetheria.atlantis.AtlantisState.get(overworld).blessed.contains(p.getUuid());
         return new CitizenTalk.PlayerContext(rank,profile.vocation(),profile.lineage(),festival,allSeals,herobrine,hades,zeus,cronos,atlantis);
     }
-    /** City id -> the last watch call made (day*3 + phase), so each is called once. */
+    /** Id da cidade -> o último anúncio da guarda feito (dia*3 + fase), para que cada um seja feito uma vez só. */
     private static final Map<String,Long> CALLED=new HashMap<>();
-    /** At dusk, midnight and dawn the guard nearest each player in the city calls the hour. */
+    /** Ao anoitecer, à meia-noite e ao amanhecer, o guarda mais próximo de cada jogador na cidade anuncia a hora. */
     private static void watch(ServerWorld w,CityRegion r){
         long t=Math.floorMod(w.getTimeOfDay(),24000L),day=Math.floorDiv(w.getTimeOfDay(),24000L);
         int phase=t>=12000&&t<12800?0:t>=18000&&t<18800?1:t>=23200?2:-1;if(phase<0)return;
@@ -465,17 +465,17 @@ public final class CityStreetLife {
         }
     }
 
-    // ---------------------------------------------------------------- crime and forgiveness
+    // ---------------------------------------------------------------- crime e perdão
 
-    /** "city/player uuid" -> what the city holds against the player (CitizenSchedule.Ledger). */
+    /** "cidade/uuid do jogador" -> o que a cidade tem contra o jogador (CitizenSchedule.Ledger). */
     private static Map<String,CitizenSchedule.Ledger> ledgers(ServerWorld w){return CityWorldState.get(w).ledgers;}
     private static void saved(ServerWorld w){CityWorldState.get(w).markDirty();}
     public static boolean wanted(PlayerEntity p,String city){if(!(p.getWorld() instanceof ServerWorld w))return false;var l=ledgers(w).get(city+"/"+p.getUuid());return l!=null&&l.hostile(w.getTime());}
-    /** A player struck one of the people: a warning, a last warning, then the guards come. */
+    /** Um jogador agrediu alguém do povo: um aviso, um último aviso, e então os guardas vêm. */
     public static void crime(ServerPlayerEntity p,CitizenEntity victim){
         var w=p.getServerWorld();long now=w.getTime();
         var l=ledgers(w).computeIfAbsent(victim.city()+"/"+p.getUuid(),k->new CitizenSchedule.Ledger());
-        if(now-l.last<10)return; // one swing, one offence (a sweep that touches two people counts once)
+        if(now-l.last<10)return; // um golpe, uma ofensa (um golpe de varredura que atinge duas pessoas conta uma vez)
         var v=l.offend(now,victim.guard()?2:1);saved(w);
         var guard=victim.guard()?victim:nearestGuard(w,victim,32);var speaker=guard!=null?guard:victim;
         p.sendMessage(Text.literal("§c"+name(speaker.getUuid(),speaker.kind(),speaker.female())+": §f"+CitizenTalk.warning(v,now)),false);speaker.speak(1);
@@ -486,7 +486,7 @@ public final class CityStreetLife {
         l.hunted=true;saved(w);
         if(!p.isCreative())for(var g:w.getEntitiesByClass(CitizenEntity.class,victim.getBoundingBox().expand(48,12,48),e->e.guard()&&!e.sentinel()&&e.city().equals(victim.city())&&e.getTarget()==null&&!e.retreating()))g.setTarget(p);
     }
-    /** The fine, paid to a guard: the emeralds go and the town forgets (DialogueService action "pardon"). */
+    /** A multa, paga a um guarda: as esmeraldas vão embora e a cidade esquece (ação "pardon" do DialogueService). */
     public static boolean pardon(ServerPlayerEntity p,Entity speaker){
         if(!(speaker instanceof CitizenEntity g))return false;
         var key=g.city()+"/"+p.getUuid();if(!ledgers(p.getServerWorld()).containsKey(key))return true;
@@ -498,7 +498,7 @@ public final class CityStreetLife {
         ledgers(p.getServerWorld()).remove(key);saved(p.getServerWorld());standDown(p.getServerWorld(),g.city(),p);
         return true;
     }
-    /** Quick empty-handed Shift+right-click surrender to a guard: pays the fine immediately and stands down the watch. */
+    /** Rendição rápida de mãos vazias com Shift+clique direito num guarda: paga a multa na hora e suspende a guarda. */
     public static boolean surrenderBail(ServerPlayerEntity p,CitizenEntity g){
         if(pardon(p,g)){
             p.getServerWorld().playSound(null,p.getBlockPos(),net.minecraft.sound.SoundEvents.BLOCK_AMETHYST_BLOCK_CHIME,net.minecraft.sound.SoundCategory.NEUTRAL,.8F,1.2F);
@@ -508,7 +508,7 @@ public final class CityStreetLife {
         p.sendMessage(Text.translatable("message.aetheria.city.bail_need",CitizenSchedule.Ledger.FINE).formatted(net.minecraft.util.Formatting.RED),true);
         return false;
     }
-    /** Temporarily pauses city guards targeting a player while they speak with a guard to pay bail. */
+    /** Pausa temporariamente a perseguição dos guardas da cidade a um jogador enquanto ele fala com um guarda para pagar a fiança. */
     public static void pauseGuards(ServerWorld w,String city,ServerPlayerEntity p){
         var r=CityWorldState.get(w).cities.get(city);if(r==null)return;
         for(var g:w.getEntitiesByClass(CitizenEntity.class,box(w,r),e->e.guard()&&e.getTarget()==p))g.setTarget(null);
@@ -517,7 +517,7 @@ public final class CityStreetLife {
         var r=CityWorldState.get(w).cities.get(city);if(r==null)return;
         for(var g:w.getEntitiesByClass(CitizenEntity.class,box(w,r),e->e.guard()&&e.getTarget()==p))g.setTarget(null);
     }
-    /** Time forgives: the hunt ends (said once), and a clean record is dropped. */
+    /** O tempo perdoa: a caçada termina (dito uma vez) e a ficha limpa é descartada. */
     private static void forgive(ServerWorld w){
         long now=w.getTime();
         boolean changed=false;
@@ -531,7 +531,7 @@ public final class CityStreetLife {
         HEARD.values().removeIf(v->v<now-1200);
     }
 
-    // ---------------------------------------------------------------- talk
+    // ---------------------------------------------------------------- conversa
 
     private static final String[][] GUARD={
         {"Alto lá. Ah, é você. Pode passar, viajante.","Ronda tranquila hoje. Tomara que continue assim.","Nada entra pelos portões sem que a gente veja."},
@@ -559,14 +559,14 @@ public final class CityStreetLife {
         var root=new ArrayList<Choice>();
         nodes.put("pardoned",Node.say("Multa paga, ficha limpa. Mas fico de olho em você, viajante.",new Choice("Entendido.","root")));
         nodes.put("bye",Node.say(c.guard()?"Ande com cuidado lá fora.":"Até logo!"));
-        // Wanted: a guard talks only of the fine; nobody else talks at all (CitizenEntity.interactMob).
+        // Procurado: um guarda só fala da multa; ninguém mais fala nada (CitizenEntity.interactMob).
         if(c.guard()&&wanted(p,c.city())){
             nodes.put("fail",Node.say("Sem esmeraldas, sem perdão. Suma da minha frente até a poeira baixar.",new Choice("...","bye")));
             nodes.put("root",Node.say("Você de novo? Está sendo procurado por agredir o povo de "+cityName(c.city())+". Pague a multa ou responda à espada.",
                 new Choice("Pagar a multa ("+CitizenSchedule.Ledger.FINE+" esmeraldas)","pardoned","pardon"),new Choice("Já vou indo.","bye")));
             return new DialogueService.Tree(name(c.getUuid(),c.kind(),c.female()),.85F,nodes,"","DEFAULT");
         }
-        // Dedicated stationary service NPCs (Innkeeper and Blacksmith) in every city plaza.
+        // NPCs de serviço fixos e dedicados (Estalajadeiro e Ferreiro) na praça de toda cidade.
         if(CityServices.INNKEEPER_SHOP.equals(c.shop())){
             var rank=CityReputation.rank(w,c.city(),p.getUuid());
             int cost=CityServices.innCost(rank,p.isCreative());
@@ -614,9 +614,9 @@ public final class CityStreetLife {
             nodes.put("sold",Node.say("Negócio feito! Volte sempre.",new Choice("Quero mais uma coisa.","shop"),new Choice("Até mais.","bye")));
             nodes.put("fail",Node.say("Faltam esmeraldas, amigo. Volte quando a bolsa pesar mais.",back));
         }
-        // Valcoroa keeps the crown's own contract board: any of its citizens (guards included) points the player to it.
+        // Valcoroa tem o quadro de contratos da própria coroa: qualquer um de seus cidadãos (guardas incluídos) indica ele ao jogador.
         if(c.city().equals(CapitalCity.ID))root.add(new Choice("Há contratos da coroa para mim?","end","contracts:capital"));
-        // The other cities' guards keep the guild's board of the walls: defence contracts among the rest.
+        // Os guardas das outras cidades cuidam do quadro da guilda junto às muralhas: contratos de defesa entre os demais.
         else if(c.guard())root.add(new Choice("A guarda precisa de ajuda nas muralhas?","end","contracts:village"));
         root.add(new Choice("Alguma novidade?","news"));
         root.add(new Choice("Para onde você vai agora?","doing"));
@@ -626,7 +626,7 @@ public final class CityStreetLife {
         nodes.put("news",Node.say(news,back));
         nodes.put("doing",Node.say(CitizenTalk.doing(activity(w,c),c.guard(),duty(w,c)),back));
         nodes.put("graves",Node.say(graveyard(w,c),back));
-        // Directions from where the player stands: the plaza, and in a grown city its temple, market, inn and garden.
+        // Direções a partir de onde o jogador está: a praça e, numa cidade crescida, seu templo, mercado, estalagem e jardim.
         var r=CityWorldState.get(w).cities.get(c.city());var where=new ArrayList<Choice>();
         if(r!=null){
             String[][] places={{"plaza","a praça","A praça"},{"temple","o templo","O templo"},{"market","o mercado","O mercado"},{"tavern","a hospedaria","A hospedaria"},{"park","o jardim","O jardim"}};
@@ -645,7 +645,7 @@ public final class CityStreetLife {
         String[] dirs={"a leste","a sudeste","ao sul","a sudoeste","a oeste","a noroeste","ao norte","a nordeste"};
         return dirs[Math.floorMod((int)Math.round(Math.atan2(dz,dx)/(Math.PI/4)),8)];
     }
-    /** Everyone in town knows where the old graveyard lies, and what is said of the catacombs under it. */
+    /** Todo mundo na cidade sabe onde fica o velho cemitério, e o que se diz das catacumbas debaixo dele. */
     private static String graveyard(ServerWorld w,CitizenEntity c){
         var at=CityCatacombs.entrance(w,c.city());var r=CityWorldState.get(w).cities.get(c.city());
         if(at==null||r==null)return "Por aqui? Só o vento nas lanternas. Ainda bem.";

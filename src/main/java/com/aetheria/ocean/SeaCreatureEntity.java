@@ -13,8 +13,8 @@ import net.minecraft.util.math.*;
 import net.minecraft.world.*;
 
 /**
- * Ambient sea life with steering instead of goals or pathfinding: a heading, a cruising depth and, for groups, a leader to
- * keep station on. Nothing here scans the world every tick; the seabed is read from the heightmap a few times a second.
+ * Vida marinha ambiente com direção própria em vez de goals ou pathfinding: um rumo, uma profundidade de cruzeiro e, para grupos, um líder em
+ * quem manter posição. Nada aqui varre o mundo a cada tick; o fundo do mar é lido do heightmap algumas vezes por segundo.
  */
 public final class SeaCreatureEntity extends WaterCreatureEntity {
     public enum Kind {
@@ -33,7 +33,7 @@ public final class SeaCreatureEntity extends WaterCreatureEntity {
     }
     public void follow(SeaCreatureEntity lead){leader=lead;heading=lead.heading;}
     public boolean breaching(){return breaching;}
-    /** Shared by the renderer: moon jellies glow at night and below the sunlit zone. */
+    /** Compartilhado com o renderizador: as águas-vivas-da-lua brilham à noite e abaixo da zona iluminada pelo sol. */
     public boolean glowing(){return kind==Kind.JELLY&&(getWorld().isNight()||getY()<getWorld().getSeaLevel()-16);}
     @Override protected void tickWaterBreathingAir(int air){if(kind==Kind.JELLY||kind==Kind.MANTA)super.tickWaterBreathingAir(air);else setAir(getMaxAir());}
     @Override public boolean isPushedByFluids(){return kind!=Kind.WHALE;}
@@ -58,7 +58,7 @@ public final class SeaCreatureEntity extends WaterCreatureEntity {
         super.tick();
         if(getWorld().isClient)return;
         boolean wet=isTouchingWater();
-        // A breaching whale crashes back down in a burst of spray.
+        // Uma baleia que salta cai de volta numa explosão de borrifos.
         if(kind==Kind.WHALE&&wet&&!wasWet&&getWorld() instanceof ServerWorld w){
             w.spawnParticles(ParticleTypes.SPLASH,getX(),getY()+1,getZ(),120,2.5,.5,2.5,.4);w.spawnParticles(ParticleTypes.CLOUD,getX(),getY()+1,getZ(),25,2,.4,2,.05);
             playSound(SoundEvents.ENTITY_GENERIC_SPLASH,5F,.5F);breaching=false;
@@ -87,7 +87,7 @@ public final class SeaCreatureEntity extends WaterCreatureEntity {
         setPitch((float)(-MathHelper.atan2(v.y,Math.sqrt(v.horizontalLengthSquared()))*57.29577951308232));
     }
     private void steer(Vec3d desired,double gain){setVelocity(getVelocity().add(desired.subtract(getVelocity()).multiply(gain)));}
-    /** Rays and turtles: a slow banking cruise at a chosen height above the seabed; followers hold a station off the leader. */
+    /** Arraias e tartarugas: um cruzeiro lento em curvas a uma altura escolhida acima do fundo; os seguidores mantêm posição afastados do líder. */
     private void glide(ServerWorld w,int sea,float speed,float wander,int lowAbove,int highAbove){
         if(!isTouchingWater()){steer(new Vec3d(0,-.1,0),.2);return;}
         if(Float.isNaN(cruise))cruise=lowAbove+random.nextInt(Math.max(1,Math.min(highAbove,8)-lowAbove+1));
@@ -98,20 +98,20 @@ public final class SeaCreatureEntity extends WaterCreatureEntity {
         if(leader!=null&&leader!=this){
             float slot=(getId()%5-2)*1.8F;var back=Vec3d.fromPolar(0,leader.heading).multiply(-2.5);var side=Vec3d.fromPolar(0,leader.heading+90).multiply(slot);
             var to=leader.getPos().add(back).add(side).subtract(getPos());
-            // Keeping station must not drag a follower through the pillar the leader swam round: while its own probes
-            // say the way is shut it steers by them, and falls back in line once the water is open.
+            // Manter posição não pode arrastar um seguidor através do pilar que o líder contornou: enquanto as próprias sondas
+            // dizem que o caminho está fechado, ele se guia por elas, e volta à fila quando a água se abre.
             if(blockedFor>0){var f=Vec3d.fromPolar(0,heading).multiply(speed);dir=new Vec3d(f.x,MathHelper.clamp(rise*.04,-.05,.05),f.z);}
             else{heading=leader.heading;dir=new Vec3d(to.x*.08,(leader.getY()-getY())*.05,to.z*.08);if(dir.length()>speed*1.4)dir=dir.normalize().multiply(speed*1.4);}
         }else{var f=Vec3d.fromPolar(0,heading).multiply(speed);dir=new Vec3d(f.x,MathHelper.clamp((targetY-getY())*.03,-.05,.05),f.z);}
         if(getY()>sea-1.2&&surfacing==0)dir=new Vec3d(dir.x,Math.min(dir.y,-.02),dir.z);
         steer(dir,.08);face(getVelocity(),kind==Kind.MANTA?3:4);
     }
-    /** Ticks its probes have found the way shut, and the climb (+) or dive (-) they ask for. */
+    /** Ticks em que as sondas acharam o caminho fechado, e a subida (+) ou o mergulho (-) que elas pedem. */
     private int blockedFor;private double rise;
     /**
-     * Steers off beaches, wrecks, pillars and the walls of Atlantis before touching them: every fifth tick five short
-     * probes of the water ahead (straight, to each side, above, below) turn the heading a little at a time, so the swim
-     * bends round an obstacle instead of bouncing off it. Only a creature wedged for a second still turns hard about.
+     * Desvia de praias, naufrágios, pilares e das muralhas de Atlântida antes de tocá-los: a cada cinco ticks, cinco sondas curtas
+     * da água à frente (reto, para cada lado, acima, abaixo) viram o rumo um pouco de cada vez, para que o nado
+     * contorne um obstáculo em vez de quicar nele. Só uma criatura presa por um segundo ainda dá meia-volta brusca.
      */
     private void avoid(double look){
         if((age+getId())%5!=0){if(horizontalCollision&&++blockedFor>20){heading+=150+random.nextInt(60);turn=0;blockedFor=0;}return;}
@@ -120,14 +120,14 @@ public final class SeaCreatureEntity extends WaterCreatureEntity {
         blockedFor=Math.max(blockedFor,1);
         heading+=(float)MathHelper.clamp(s[0],-75,75);turn=0;rise=s[1];
     }
-    /** Solid floor within two blocks under a point: a crab does not walk off a ledge into a pit. */
+    /** Chão sólido até dois blocos abaixo de um ponto: um caranguejo não sai de uma borda para dentro de um buraco. */
     private boolean floorAhead(double x,double z){
         var p=BlockPos.ofFloored(x,getY()+.2,z);var w=getWorld();
         if(!w.isChunkLoaded(p))return false;
         for(int i=0;i<=2;i++){var at=p.down(i);if(!w.getBlockState(at).getCollisionShape(w,at).isEmpty())return true;}
         return false;
     }
-    /** Moon jellies: a pulse lifts them, then they sink and drift on a slow current shared by every jelly nearby. */
+    /** Águas-vivas-da-lua: um pulso as ergue, depois elas afundam e derivam numa corrente lenta compartilhada por todas as águas-vivas próximas. */
     private void drift(ServerWorld w,int sea){
         if(!isTouchingWater()){steer(new Vec3d(0,-.1,0),.2);return;}
         double t=w.getTime()*.0007;Vec3d current=new Vec3d(Math.sin(t+getBlockZ()*.01)*.012,0,Math.cos(t*1.3+getBlockX()*.01)*.012);
@@ -140,12 +140,12 @@ public final class SeaCreatureEntity extends WaterCreatureEntity {
             p.damage(getDamageSources().mobAttack(this),1);p.addStatusEffect(new StatusEffectInstance(StatusEffects.POISON,50,0));
         }
     }
-    /** Crabs walk sideways along the seabed in short bursts and stop to wave their claws. */
+    /** Caranguejos andam de lado pelo fundo do mar em arrancadas curtas e param para acenar as garras. */
     private void scuttle(ServerWorld w){
         if(timer>=(surfacing>0?40:70)){timer=random.nextInt(20);surfacing=surfacing>0?0:1;heading=getYaw()+90+(random.nextBoolean()?0:180)+random.nextInt(50)-25;if(random.nextInt(4)==0)setYaw(getYaw()+random.nextInt(90)-45);}
         if(surfacing>0){
             var f=Vec3d.fromPolar(0,heading).multiply(isTouchingWater()?.05:.07);
-            // A ledge over a pit two blocks deep or more: it turns back along the edge instead of walking off it.
+            // Uma borda sobre um buraco de dois blocos de profundidade ou mais: ele volta pela beirada em vez de sair dela.
             if(isOnGround()&&(age+getId())%5==0&&!floorAhead(getX()+f.x*14,getZ()+f.z*14)){heading+=150+random.nextInt(60);f=Vec3d.fromPolar(0,heading).multiply(isTouchingWater()?.05:.07);}
             if(horizontalCollision&&isOnGround())addVelocity(0,.25,0);
             setVelocity(f.x,getVelocity().y,f.z);
@@ -153,14 +153,14 @@ public final class SeaCreatureEntity extends WaterCreatureEntity {
         bodyYaw=headYaw=getYaw();
     }
     /**
-     * Humpbacks travel far out at a few blocks' depth, turning from shoals. Every half minute or so one rises to blow;
-     * now and then it breaches clean out of the water.
+     * Jubartes viajam longe a poucos blocos de profundidade, desviando de bancos de areia. Mais ou menos a cada meio minuto uma sobe para soprar;
+     * de vez em quando ela salta inteira para fora d'água.
      */
     private void cruise(ServerWorld w,int sea){
         if(timer%10==0){
             var ahead=getPos().add(Vec3d.fromPolar(0,heading).multiply(10));
             int floor=w.getTopY(Heightmap.Type.OCEAN_FLOOR,(int)Math.floor(ahead.x),(int)Math.floor(ahead.z));
-            // A whale reads the water a long way ahead: round an island or a wall, not into it and back.
+            // Uma baleia lê a água bem à frente: contorna uma ilha ou uma parede, em vez de entrar nela e voltar.
             double[] s=com.aetheria.util.MobSense.swimSteer(this,heading,9,getId()%2==0?1:-1,FluidTags.WATER);
             if(s!=null)heading+=(float)MathHelper.clamp(s[0],-45,45);
             else if(floor>sea-9||horizontalCollision)heading+=25*(getId()%2==0?1:-1);else heading+=(random.nextFloat()-.5F)*4;

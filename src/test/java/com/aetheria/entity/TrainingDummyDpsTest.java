@@ -11,17 +11,17 @@ class TrainingDummyDpsTest {
         var first = meter.record(100, 12.0);
         assertEquals(12.0, first.lastHit(), 1e-6);
         assertEquals(12.0, first.windowTotal(), 1e-6);
-        assertEquals(12.0, first.dps(), 1e-6); // minimum 1 second denominator avoids infinity
+        assertEquals(12.0, first.dps(), 1e-6); // o denominador mínimo de 1 segundo evita infinito
         assertEquals(1, first.hits());
 
-        // 2 seconds (40 ticks) later: 12 + 18 = 30 damage over ~2.05s
+        // 2 segundos (40 ticks) depois: 12 + 18 = 30 de dano em ~2,05 s
         var second = meter.record(140, 18.0);
         assertEquals(18.0, second.lastHit(), 1e-6);
         assertEquals(30.0, second.windowTotal(), 1e-6);
         assertEquals(2, second.hits());
         assertTrue(second.dps() > 14.0 && second.dps() < 16.0, "dps=" + second.dps());
 
-        // After window expires (>100 ticks past first hit), first hit drops out
+        // Depois que a janela expira (>100 ticks após o primeiro golpe), o primeiro golpe sai da conta
         var third = meter.record(210, 10.0);
         assertEquals(28.0, third.windowTotal(), 1e-6);
         assertEquals(2, third.hits());

@@ -3,9 +3,9 @@ import net.minecraft.client.model.ModelPart;
 import net.minecraft.entity.Entity;
 import java.util.*;
 
-/** Small state crossfades preserve the authored motion instead of snapping between clips. */
+/** Pequenas transições entre estados preservam o movimento modelado em vez de pular de um clipe para outro. */
 final class PoseTransitions {
-    /** Two reusable snapshots per entity (six floats per bone): the pose being left and the last pose drawn. */
+    /** Dois snapshots reutilizáveis por entidade (seis floats por osso): a pose que está sendo deixada e a última pose desenhada. */
     private static final class State {long name=Long.MIN_VALUE;float changed,lastAge;float[] from=new float[0],last=new float[0];boolean fromValid;}
     private final Map<UUID,State> states=new LinkedHashMap<>(32,.75F,true){
         @Override protected boolean removeEldestEntry(Map.Entry<UUID,State> eldest){return size()>128;}

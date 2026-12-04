@@ -11,9 +11,9 @@ import net.minecraft.client.render.RenderTickCounter;
 import net.minecraft.text.Text;
 
 /**
- * Discreet bottom-right HUD shown while riding an allied {@link ElementalDragonEntity}.
- * Displays dragon health, elemental badge, breath cooldown bar (with synergy star), and altitude/flight state,
- * kept completely clear of {@link ResourceHud}, {@link PartyHud}, {@link QuestTracker}, and the hotbar.
+ * HUD discreto no canto inferior direito, exibido enquanto se monta um {@link ElementalDragonEntity} aliado.
+ * Mostra a vida do dragão, o emblema elemental, a barra de recarga do sopro (com estrela de sinergia) e o estado de altitude/voo,
+ * mantido totalmente longe de {@link ResourceHud}, {@link PartyHud}, {@link QuestTracker} e da hotbar.
  */
 @Environment(EnvType.CLIENT)
 public final class DragonHud {
@@ -50,7 +50,7 @@ public final class DragonHud {
         c.drawText(font, font.trimToWidth(name, WIDTH - aw - 16), x + 8, y + 5, elColor, true);
         c.drawText(font, alt, x + WIDTH - 6 - aw, y + 5, dragon.flying() ? 0xFFAEE8FF : 0xFFB0A695, false);
 
-        // Dragon HP bar
+        // Barra de vida do dragão
         int bx = x + 8, bw = WIDTH - 14;
         int hpY = y + 18;
         float hpFrac = dragon.getMaxHealth() <= 0 ? 0 : Math.clamp(dragon.getHealth() / dragon.getMaxHealth(), 0F, 1F);
@@ -60,7 +60,7 @@ public final class DragonHud {
         String hpText = (int) Math.ceil(dragon.getHealth()) + "/" + (int) Math.ceil(dragon.getMaxHealth());
         c.drawText(font, hpText, bx + bw - font.getWidth(hpText) - 2, hpY, 0xFFF7EFE2, true);
 
-        // Breath cooldown bar
+        // Barra de recarga do sopro
         int cdY = y + 31;
         int cd = dragon.breathCooldownLeft();
         int maxCd = Math.max(1, dragon.breathCooldownMax());

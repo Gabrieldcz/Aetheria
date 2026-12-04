@@ -19,10 +19,10 @@ import java.util.*;
 import static com.aetheria.util.UnderworldRules.*;
 
 /**
- * Zeus, lord of the thunder temple. He keeps a caster's distance and reads the fight (UnderworldRules.zeusMove): the
- * thrown thunderbolt along a lane, a storm of warned strikes on whoever stands still, a shock wave to jump, harpies, a
- * leap that lands where the circle was drawn, a gust that blows the close away, from phase 2 chain lightning between
- * those who fight him together, and in phase 3 the tempest: four lanes from the centre that turn on each of three pulses.
+ * Zeus, senhor do templo do trovão. Ele mantém a distância de um conjurador e lê a luta (UnderworldRules.zeusMove): o
+ * raio arremessado ao longo de uma faixa, uma tempestade de descargas avisadas em quem fica parado, uma onda de choque para pular, harpias, um
+ * salto que cai onde o círculo foi desenhado, uma rajada que joga longe quem está perto, a partir da fase 2 raios em cadeia entre
+ * os que lutam juntos contra ele e, na fase 3, a tempestade: quatro faixas a partir do centro que giram a cada um de três pulsos.
  */
 public final class ZeusEntity extends UnderworldBoss {
     private static final int STORM=BossEffects.STORM;
@@ -50,7 +50,7 @@ public final class ZeusEntity extends UnderworldBoss {
     @Override protected void onEngage(ServerWorld w,PlayerEntity target){title(w,"title");say(w,"intro");bolt(w,getPos());}
     @Override protected void onPhase(ServerWorld w,int phase){say(w,"phase"+phase);bolt(w,getPos());BossEffects.pillar(w,ground(w,getPos()),2.5,10,STORM,0);}
     @Override protected void onDefeat(ServerWorld w){say(w,"defeat");bolt(w,getPos());OlympusTemple.zeusDefeated(w,this);}
-    /** A thunderbolt that only looks and sounds like one: no fire, no damage of its own. */
+    /** Um raio que só parece e soa como um: sem fogo, sem dano próprio. */
     private void bolt(ServerWorld w,Vec3d at){
         var b=EntityType.LIGHTNING_BOLT.create(w);if(b==null)return;
         b.refreshPositionAfterTeleport(at.x,at.y,at.z);b.setCosmetic(true);w.spawnEntity(b);

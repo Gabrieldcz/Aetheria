@@ -3,9 +3,9 @@ package com.aetheria.quests;
 import java.util.Locale;
 
 /**
- * How the journal files the quests, read from each id's prefix: the eight chapters, the arcs that branch off them
- * (Underworld, Olympus, Atlantis, Valcoroa, the dragons), the elemental trials, the side stories, the errands of
- * villagers and travellers, and the survival journey that came before the campaign. Pure, so it is unit-tested.
+ * Como o diário organiza as quests, lido a partir do prefixo de cada id: os oito capítulos, os arcos que se ramificam deles
+ * (Underworld, Olympus, Atlantis, Valcoroa, os dragões), as provações elementais, as histórias paralelas, os recados de
+ * aldeões e viajantes, e a jornada de sobrevivência que veio antes da campanha. Puro, então tem teste de unidade.
  */
 public final class QuestGroups {
     public enum Group {
@@ -16,22 +16,22 @@ public final class QuestGroups {
         ERRANDS(0xFF9BD77B, "err_", "trv_"),
         JOURNEY(0xFFC9B98C);
 
-        /** The colour of the group's heading and of the stripe on its quests (ARGB). */
+        /** A cor do título do grupo e da faixa nas suas quests (ARGB). */
         public final int color;
         private final String[] prefixes;
         Group(int color, String... prefixes) { this.color = color; this.prefixes = prefixes; }
         public String key() { return "ui.aetheria.quest.group." + name().toLowerCase(Locale.ROOT); }
     }
 
-    /** The group of a quest; ids with no known prefix are the original survival journey. */
+    /** O grupo de uma quest; ids sem prefixo conhecido são da jornada de sobrevivência original. */
     public static Group of(String questId) {
         for (var group : Group.values()) for (String prefix : group.prefixes) if (questId.startsWith(prefix)) return group;
         return Group.JOURNEY;
     }
 
     /**
-     * Which of the quests under way the tracker follows: the one the player pinned while it is under way, else the
-     * first chapter in progress, else the first quest in progress by id. Null when nothing is under way.
+     * Qual das quests em andamento o rastreador acompanha: a que o jogador fixou enquanto estiver em andamento, senão o
+     * primeiro capítulo em andamento, senão a primeira quest em andamento por id. Null quando nada está em andamento.
      */
     public static String tracked(java.util.List<String> active, String pinned) {
         if (pinned != null && !pinned.isEmpty() && active.contains(pinned)) return pinned;

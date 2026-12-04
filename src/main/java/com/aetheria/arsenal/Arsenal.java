@@ -12,7 +12,7 @@ import java.io.*;
 import java.nio.charset.StandardCharsets;
 import java.util.*;
 
-/** Original arsenal: definitions are also consumed by recipes, validation and the manual. */
+/** Arsenal original: as definições também são usadas pelas receitas, pela validação e pelo manual. */
 public final class Arsenal {
     public record Spec(String id,String kind,String school,String action,double cost,int cooldown,
                        double range,float power,int duration,List<String> ingredients) {

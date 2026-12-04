@@ -26,11 +26,11 @@ import net.minecraft.world.World;
 import java.util.List;
 
 /**
- * Berrante de Vínculo (Horn of Calling): summons nearby allied elemental dragons (not ordered to stay)
- * and tamed mounts/pets in the same dimension right to the player's side with horn sound and particles.
+ * Berrante de Vínculo (Horn of Calling): convoca dragões elementais aliados próximos (sem ordem de ficar)
+ * e montarias/pets domados na mesma dimensão direto para o lado do jogador, com som de berrante e partículas.
  */
 public final class HornOfCallingItem extends Item {
-    public static final int COOLDOWN_TICKS = 100; // 5 seconds
+    public static final int COOLDOWN_TICKS = 100; // 5 segundos
     public static final double RANGE = 256.0;
 
     public HornOfCallingItem(Settings settings) {

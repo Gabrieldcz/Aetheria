@@ -31,7 +31,7 @@ import net.minecraft.world.World;
 import java.util.List;
 import java.util.Map;
 
-/** Registry of the Underworld arc: Hades, Cérbero, Caronte, the two wanderers and what they leave behind. */
+/** Registro do arco do Submundo: Hades, Cérbero, Caronte, os dois errantes e o que eles deixam para trás. */
 public final class UnderworldContent {
     public static final EntityType<HadesEntity> HADES=type("hades",HadesEntity::new,1.3F,3.6F,true);
     public static final EntityType<MiniBosses.Cerberus> CERBERUS=type("cerberus",MiniBosses.Cerberus::new,2.2F,2.4F,true);
@@ -97,7 +97,7 @@ public final class UnderworldContent {
         OlympusTemple.init();
         OlympusSky.init();
         TartarusPit.init();
-        // The hourglass's memory of where each player was: dropped when they leave.
+        // A memória da ampulheta de onde cada jogador esteve: descartada quando ele sai.
         net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents.DISCONNECT.register((h,srv)->Hourglass.TRAIL.remove(h.player.getUuid()));
         net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents.SERVER_STOPPED.register(srv->Hourglass.TRAIL.clear());
         WanderingBosses.init();
@@ -109,7 +109,7 @@ public final class UnderworldContent {
     }
     static void tip(List<Text> t,String key,Object... args){t.add(Text.translatable("item.aetheria."+key,args).formatted(Formatting.GRAY));}
 
-    /** Charon's coin: pays his toll, and in the Nether it points the way to the Asphodel citadel. */
+    /** A moeda de Caronte: paga o pedágio dele e, no Nether, aponta o caminho para a cidadela de Asfódelo. */
     static final class Obol extends Item {
         Obol(){super(new Item.Settings().rarity(Rarity.UNCOMMON).maxCount(64));}
         @Override public TypedActionResult<ItemStack> use(World w,PlayerEntity p,Hand hand){
@@ -131,7 +131,7 @@ public final class UnderworldContent {
         @Override public void appendTooltip(ItemStack s,TooltipContext c,List<Text> t,TooltipType type){tip(t,"obol.desc");}
     }
 
-    /** Hades's bident: a heavy netherite weapon; right click sends a lane of Phlegethon's fire ahead. */
+    /** O bidente de Hades: uma arma pesada de netherite; o clique direito lança à frente uma faixa do fogo do Flegetonte. */
     static final class Bident extends SwordItem {
         static final int COOLDOWN=160;
         Bident(){super(ToolMaterials.NETHERITE,new Item.Settings().fireproof().rarity(Rarity.EPIC).attributeModifiers(SwordItem.createAttributeModifiers(ToolMaterials.NETHERITE,6,-2.8F)));}
@@ -154,14 +154,14 @@ public final class UnderworldContent {
         @Override public void appendTooltip(ItemStack s,TooltipContext c,List<Text> t,TooltipType type){super.appendTooltip(s,c,t,type);tip(t,"hades_bident.desc");t.add(Text.translatable("item.aetheria.hades_bident.use",COOLDOWN/20).formatted(Formatting.DARK_AQUA));}
     }
 
-    /** The helm of darkness: crouch still for a moment and you vanish; nearby monsters lose you. */
+    /** O elmo das trevas: fique agachado e parado por um momento e você some; os monstros por perto te perdem de vista. */
     static final class HelmOfDarkness extends ArmorItem {
         static final int COOLDOWN=900,STILL=30;
         HelmOfDarkness(){super(DARKNESS_ARMOR,ArmorItem.Type.HELMET,new Item.Settings().fireproof().rarity(Rarity.EPIC).maxDamage(ArmorItem.Type.HELMET.getMaxDamage(40)));}
         @Override public void inventoryTick(ItemStack stack,World w,Entity e,int slot,boolean selected){
             if(w.isClient||!(e instanceof ServerPlayerEntity p)||p.getEquippedStack(EquipmentSlot.HEAD)!=stack)return;
             if(p.isSneaking()&&p.getVelocity().horizontalLengthSquared()<.002&&!p.getItemCooldownManager().isCoolingDown(this)){
-                // The stillness counter lives in a map by player, not on the stack (no item updates every tick).
+                // O contador de imobilidade fica num mapa por jogador, não no stack (nada de atualizar o item a cada tick).
                 int n=sneakTicks(p)+1;setSneak(p,n);
                 if(n>=STILL){
                     setSneak(p,0);p.addStatusEffect(new StatusEffectInstance(StatusEffects.INVISIBILITY,160,0,false,false,true));
@@ -178,7 +178,7 @@ public final class UnderworldContent {
         @Override public void appendTooltip(ItemStack s,TooltipContext c,List<Text> t,TooltipType type){super.appendTooltip(s,c,t,type);tip(t,"helm_of_darkness.desc");t.add(Text.translatable("item.aetheria.helm_of_darkness.use",8,COOLDOWN/20).formatted(Formatting.DARK_PURPLE));}
     }
 
-    /** Cérbero's fang: carried in the off hand, fire does not burn you, and burning makes you stronger. */
+    /** A presa de Cérbero: carregada na mão secundária, o fogo não te queima, e queimar te deixa mais forte. */
     static final class CerberusFang extends Item {
         CerberusFang(){super(new Item.Settings().fireproof().rarity(Rarity.RARE).maxCount(1));}
         @Override public void inventoryTick(ItemStack stack,World w,Entity e,int slot,boolean selected){
@@ -189,7 +189,7 @@ public final class UnderworldContent {
         @Override public void appendTooltip(ItemStack s,TooltipContext c,List<Text> t,TooltipType type){tip(t,"cerberus_fang.desc");}
     }
 
-    /** Charon's oar: a heavy blow; right click sends the Styx outward, pushing back and slowing everything around. */
+    /** O remo de Caronte: um golpe pesado; o clique direito lança o Estige para fora, empurrando e deixando lento tudo ao redor. */
     static final class CharonOar extends SwordItem {
         static final int COOLDOWN=120;
         CharonOar(){super(ToolMaterials.DIAMOND,new Item.Settings().fireproof().rarity(Rarity.EPIC).attributeModifiers(SwordItem.createAttributeModifiers(ToolMaterials.DIAMOND,5,-3F)));}
@@ -210,14 +210,14 @@ public final class UnderworldContent {
         @Override public void appendTooltip(ItemStack s,TooltipContext c,List<Text> t,TooltipType type){super.appendTooltip(s,c,t,type);tip(t,"charon_oar.desc");t.add(Text.translatable("item.aetheria.charon_oar.use",COOLDOWN/20).formatted(Formatting.DARK_AQUA));}
     }
 
-    /** The Matriarch's fang made a dagger: quick, and every blow poisons. */
+    /** A presa da Matriarca transformada em adaga: rápida, e todo golpe envenena. */
     static final class VenomDagger extends SwordItem {
         VenomDagger(){super(ToolMaterials.IRON,new Item.Settings().rarity(Rarity.RARE).attributeModifiers(SwordItem.createAttributeModifiers(ToolMaterials.IRON,1,-1.6F)));}
         @Override public boolean postHit(ItemStack s,LivingEntity target,LivingEntity attacker){if(!attacker.getWorld().isClient)target.addStatusEffect(new StatusEffectInstance(StatusEffects.POISON,60,0),attacker);return super.postHit(s,target,attacker);}
         @Override public void appendTooltip(ItemStack s,TooltipContext c,List<Text> t,TooltipType type){super.appendTooltip(s,c,t,type);tip(t,"venom_dagger.desc");}
     }
 
-    /** The headless knight's lantern: in the off hand it lets you see in the dark. */
+    /** A lanterna do cavaleiro sem cabeça: na mão secundária, deixa você enxergar no escuro. */
     static final class HauntedLantern extends Item {
         HauntedLantern(){super(new Item.Settings().rarity(Rarity.RARE).maxCount(1));}
         @Override public void inventoryTick(ItemStack stack,World w,Entity e,int slot,boolean selected){
@@ -226,7 +226,7 @@ public final class UnderworldContent {
         }
         @Override public void appendTooltip(ItemStack s,TooltipContext c,List<Text> t,TooltipType type){tip(t,"haunted_lantern.desc");}
     }
-    /** The Scorpion King's stinger: right click lashes the first foe ahead (8 blocks) with venom. */
+    /** O ferrão do Rei Escorpião: o clique direito açoita com veneno o primeiro inimigo à frente (8 blocos). */
     static final class RoyalStinger extends Item {
         static final int COOLDOWN=60;
         RoyalStinger(){super(new Item.Settings().rarity(Rarity.RARE).maxDamage(250));}
@@ -247,7 +247,7 @@ public final class UnderworldContent {
         }
         @Override public void appendTooltip(ItemStack s,TooltipContext c,List<Text> t,TooltipType type){tip(t,"royal_stinger.desc",COOLDOWN/20);}
     }
-    /** Zeus's thunderbolt: right click hurls it along a lane; whatever stands in it is struck, and the sky answers at its end. */
+    /** O raio de Zeus: o clique direito o arremessa ao longo de uma faixa; o que estiver nela é atingido, e o céu responde no final. */
     static final class Thunderbolt extends Item {
         static final int COOLDOWN=200;
         Thunderbolt(){super(new Item.Settings().fireproof().rarity(Rarity.EPIC).maxDamage(300));}
@@ -270,7 +270,7 @@ public final class UnderworldContent {
         }
         @Override public void appendTooltip(ItemStack s,TooltipContext c,List<Text> t,TooltipType type){tip(t,"thunderbolt.desc",COOLDOWN/20);}
     }
-    /** Hermes's sandals: worn, they lend speed and spring, and no fall can hurt you. */
+    /** As sandálias de Hermes: calçadas, dão velocidade e impulso, e nenhuma queda te machuca. */
     static final class HermesSandals extends ArmorItem {
         HermesSandals(){super(HERMES_ARMOR,ArmorItem.Type.BOOTS,new Item.Settings().rarity(Rarity.EPIC).maxDamage(ArmorItem.Type.BOOTS.getMaxDamage(30)));}
         @Override public void inventoryTick(ItemStack stack,World w,Entity e,int slot,boolean selected){
@@ -282,7 +282,7 @@ public final class UnderworldContent {
         }
         @Override public void appendTooltip(ItemStack s,TooltipContext c,List<Text> t,TooltipType type){super.appendTooltip(s,c,t,type);tip(t,"hermes_sandals.desc");}
     }
-    /** The wendigo's frozen heart: in the off hand you never freeze and the cold does not slow you. */
+    /** O coração congelado do wendigo: na mão secundária, você nunca congela e o frio não te deixa lento. */
     static final class FrostHeart extends Item {
         FrostHeart(){super(new Item.Settings().rarity(Rarity.RARE).maxCount(1));}
         @Override public void inventoryTick(ItemStack stack,World w,Entity e,int slot,boolean selected){
@@ -292,7 +292,7 @@ public final class UnderworldContent {
         }
         @Override public void appendTooltip(ItemStack s,TooltipContext c,List<Text> t,TooltipType type){tip(t,"frost_heart.desc");}
     }
-    /** The hag's brew: drunk, it cures every bad effect and mends a little. */
+    /** A poção da bruxa: bebida, cura todo efeito ruim e recupera um pouco de vida. */
     static final class HagBrew extends Item {
         HagBrew(){super(new Item.Settings().rarity(Rarity.UNCOMMON).maxCount(16).food(new FoodComponent.Builder().nutrition(2).saturationModifier(.2F).alwaysEdible().build()));}
         @Override public ItemStack finishUsing(ItemStack stack,World w,LivingEntity user){
@@ -303,7 +303,7 @@ public final class UnderworldContent {
         @Override public UseAction getUseAction(ItemStack s){return UseAction.DRINK;}
         @Override public void appendTooltip(ItemStack s,TooltipContext c,List<Text> t,TooltipType type){tip(t,"hag_brew.desc");}
     }
-    /** Cronos's scythe: a heavy reaping blade that slows; right click opens a rift of stopped time around you. */
+    /** A foice de Cronos: uma lâmina pesada de ceifar que deixa lento; o clique direito abre ao seu redor uma fenda de tempo parado. */
     static final class CronosScythe extends SwordItem {
         static final int COOLDOWN=300;
         CronosScythe(){super(ToolMaterials.NETHERITE,new Item.Settings().fireproof().rarity(Rarity.EPIC).attributeModifiers(SwordItem.createAttributeModifiers(ToolMaterials.NETHERITE,7,-3F)));}
@@ -326,9 +326,9 @@ public final class UnderworldContent {
     }
 
     /**
-     * Cronos's hourglass: carried, it remembers where you were over the last five seconds (one mark every half second,
-     * kept in a small ring per player, not on the stack); use it to go back to the oldest mark, with the health you had
-     * then if that was more.
+     * A ampulheta de Cronos: carregada, ela lembra onde você esteve nos últimos cinco segundos (uma marca a cada meio segundo,
+     * guardadas num pequeno buffer circular por jogador, não no stack); use-a para voltar à marca mais antiga, com a vida que você tinha
+     * naquele momento, se era maior.
      */
     static final class Hourglass extends Item {
         static final int COOLDOWN=1200,MARKS=10;
@@ -338,7 +338,7 @@ public final class UnderworldContent {
         @Override public void inventoryTick(ItemStack stack,World w,Entity e,int slot,boolean selected){
             if(w.isClient||!(e instanceof ServerPlayerEntity p)||p.age%10!=0)return;
             var trail=TRAIL.computeIfAbsent(p.getUuid(),k->new java.util.ArrayDeque<>());
-            if(!trail.isEmpty()&&trail.peekLast().age()==p.age)return; // two hourglasses: one mark only
+            if(!trail.isEmpty()&&trail.peekLast().age()==p.age)return; // duas ampulhetas: só uma marca
             trail.addLast(new Mark(w.getRegistryKey(),p.getPos(),p.getHealth(),p.age));
             while(trail.size()>MARKS)trail.removeFirst();
         }
@@ -360,7 +360,7 @@ public final class UnderworldContent {
         @Override public void appendTooltip(ItemStack s,TooltipContext c,List<Text> t,TooltipType type){tip(t,"cronos_hourglass.desc",COOLDOWN/20);}
     }
 
-    /** Medusa's head: right click and whatever ahead meets its eyes turns to stone for a while. */
+    /** A cabeça da Medusa: clique direito, e o que estiver à frente e cruzar o olhar dela vira pedra por um tempo. */
     static final class MedusaHead extends Item {
         static final int COOLDOWN=400;
         MedusaHead(){super(new Item.Settings().rarity(Rarity.EPIC).maxCount(1));}

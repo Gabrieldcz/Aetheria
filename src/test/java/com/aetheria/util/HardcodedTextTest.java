@@ -15,33 +15,33 @@ import java.util.regex.Pattern;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * What a player reads comes from the two language files, not from sentences typed into the code: a sentence written
- * in Java shows in one language only, whatever the player chose, and nobody notices until someone plays in the other.
+ * O que o jogador lê vem dos dois arquivos de idioma, não de frases digitadas no código: uma frase escrita
+ * em Java aparece em um idioma só, seja qual for a escolha do jogador, e ninguém percebe até alguém jogar no outro.
  */
 class HardcodedTextTest {
     private static final Path SOURCES = Path.of("src/main/java/com/aetheria");
     private static final Path LANG = Path.of("src/main/resources/assets/aetheria/lang");
-    /** A literal text that opens with a string holding a word of four letters or more (accented letters included). */
+    /** Um texto literal que começa com uma string contendo uma palavra de quatro letras ou mais (letras acentuadas incluídas). */
     private static final Pattern SENTENCE = Pattern.compile("Text\\.literal\\(\\s*\"[^\"]*[A-Za-z\\u00C0-\\u00FA]{4,}");
-    /** A key written whole as the first argument of a translation call. */
+    /** Uma chave escrita inteira como primeiro argumento de uma chamada de tradução. */
     private static final Pattern KEY = Pattern.compile("(?:translatable|translatableWithFallback|tr)\\(\\s*\"([a-zA-Z_]+\\.aetheria[\\w.]*)\"\\s*[,)]");
 
     /**
-     * The lines that still hold a literal sentence, and why each may stay. Anything else must use a key added with
-     * tools/lang_merge.py; a file may shrink below its number, never grow past it.
+     * As linhas que ainda contêm uma frase literal, e por que cada uma pode ficar. Todo o resto precisa usar uma chave adicionada com
+     * tools/lang_merge.py; um arquivo pode ficar abaixo do seu número, nunca passar dele.
      */
     private static final Map<String, Integer> KNOWN = Map.of(
-            "atlantis/Atlantis.java", 1,          // operator status line of the builder (key=value dump)
-            "expansion/ForestLife.java", 1,       // operator "[goto]" echo
-            "expansion/RealmBossEntity.java", 2,  // "Herobrine: " before a line of his speech (story text, like the quest files)
-            "skills/SkillCommand.java", 3,        // skilltest self-check report
-            "social/Clans.java", 2,               // the literal commands "/cla aceitar" and "/cla recusar" a player clicks
-            "stats/StatsCommand.java", 6,         // selftest self-check report
-            "underworld/AsphodelCitadel.java", 1, // operator status line
-            "underworld/OlympusTemple.java", 1,   // operator status line
-            "underworld/TartarusPit.java", 1);    // operator status line
+            "atlantis/Atlantis.java", 1,          // linha de status do builder para o operador (despejo chave=valor)
+            "expansion/ForestLife.java", 1,       // eco "[goto]" para o operador
+            "expansion/RealmBossEntity.java", 2,  // "Herobrine: " antes de uma linha da fala dele (texto de história, como os arquivos de missão)
+            "skills/SkillCommand.java", 3,        // relatório de autoverificação do skilltest
+            "social/Clans.java", 2,               // os comandos literais "/cla aceitar" e "/cla recusar" em que o jogador clica
+            "stats/StatsCommand.java", 6,         // relatório de autoverificação do selftest
+            "underworld/AsphodelCitadel.java", 1, // linha de status para o operador
+            "underworld/OlympusTemple.java", 1,   // linha de status para o operador
+            "underworld/TartarusPit.java", 1);    // linha de status para o operador
 
-    /** Test drivers and diagnostics talk to whoever runs them, not to players. */
+    /** Drivers de teste e diagnósticos falam com quem os executa, não com jogadores. */
     private static boolean diagnostic(String file) {
         return file.startsWith("client/debug/") || file.startsWith("audit/") || file.contains("QaCommands")
                 || file.contains("MobBehaviourQa") || file.contains("TestCommands") || file.contains("MobQa");
@@ -88,7 +88,7 @@ class HardcodedTextTest {
         assertTrue(missing.isEmpty(), "Keys the code names that a language file does not have (the player would read the raw key): " + missing);
     }
 
-    /** Names the code builds from an enum constant or an index: a new constant without a name would show its raw key. */
+    /** Nomes que o código monta a partir de uma constante de enum ou de um índice: uma constante nova sem nome mostraria a chave crua. */
     @Test
     void namesBuiltFromConstantsExistInBothLanguages() throws Exception {
         var wanted = new ArrayList<String>();
@@ -97,10 +97,10 @@ class HardcodedTextTest {
         for (var augment : AbilityMath.Augment.values()) wanted.add("ui.aetheria.augment." + augment.name().toLowerCase(java.util.Locale.ROOT));
         for (int i = 0; i < 8; i++) {
             wanted.add("message.aetheria.city.gate." + i);        // CityStreetLife.GATE_NAMES
-            wanted.add("message.aetheria.atlantis.bearing." + i); // AtlantisSite.bearingText: eight winds
+            wanted.add("message.aetheria.atlantis.bearing." + i); // AtlantisSite.bearingText: oito ventos
         }
         for (String seal : List.of("memory", "ash", "tide", "root", "void")) wanted.add("message.aetheria.seal.stabilised." + seal);
-        // The board asks the language files first and falls back to the Portuguese in ContractBoard: without a key a contract never reads in English.
+        // O quadro consulta primeiro os arquivos de idioma e recorre ao português do ContractBoard: sem uma chave, um contrato nunca aparece em inglês.
         for (var offer : com.aetheria.exploration.ContractBoard.ALL) {
             wanted.add("contract.aetheria." + offer.id() + ".title");
             wanted.add("contract.aetheria." + offer.id() + ".desc");

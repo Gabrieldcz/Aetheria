@@ -9,7 +9,7 @@ import net.minecraft.world.gen.feature.*;
 import net.minecraft.world.gen.feature.util.FeatureContext;
 import net.minecraft.world.Heightmap;
 
-/** Small landmarks respect local slopes, water and existing trees. */
+/** Pequenos marcos respeitam declives locais, água e árvores existentes. */
 public final class RealmLandmarkFeature extends Feature<DefaultFeatureConfig> {
     public RealmLandmarkFeature(){super(DefaultFeatureConfig.CODEC);}
     @Override public boolean generate(FeatureContext<DefaultFeatureConfig> context){

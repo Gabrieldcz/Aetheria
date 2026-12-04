@@ -13,7 +13,7 @@ import net.minecraft.util.math.*;
 import net.minecraft.world.World;
 import java.util.*;
 
-/** Persistent seals and boss UUID; unloading a chunk must never duplicate the encounter. */
+/** Selos e UUID do chefe persistentes; descarregar um chunk nunca pode duplicar o encontro. */
 public final class TideAltarBlockEntity extends BlockEntity {
     private int seals;private UUID boss;private boolean completed;private final Set<UUID> members=new HashSet<>();
     public TideAltarBlockEntity(BlockPos p,BlockState s){super(OceanContent.CORE,p,s);}

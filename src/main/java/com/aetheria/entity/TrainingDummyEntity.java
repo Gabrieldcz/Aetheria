@@ -34,14 +34,14 @@ import java.util.Set;
 import java.util.UUID;
 
 /**
- * Immortal combat training dummy stationed in city guard yards and Valcoroa's arena.
- * Accepts hits from all weapons, 21 classes' abilities and 12 elemental reactions,
- * preserves real HP deltas during {@link #damage} so floating DamageNumbers show exact values,
- * and reports recent 5-second DPS on the striker's actionbar.
+ * Boneco de treino de combate imortal posicionado nos pátios dos guardas das cidades e na arena de Valcoroa.
+ * Aceita golpes de todas as armas, habilidades das 21 classes e 12 reações elementais,
+ * preserva as diferenças reais de HP durante {@link #damage} para que os DamageNumbers flutuantes mostrem valores exatos,
+ * e mostra o DPS recente de 5 segundos na actionbar de quem golpeia.
  */
 public final class TrainingDummyEntity extends MobEntity {
     public static final float MAX_HP = 1000.0F;
-    public static final long DPS_WINDOW_TICKS = 100L; // 5 seconds
+    public static final long DPS_WINDOW_TICKS = 100L; // 5 segundos
     private String city = "";
     private long lastHitTick = -1000L;
     private final Map<UUID, DpsMeter> meters = new HashMap<>();
@@ -69,7 +69,7 @@ public final class TrainingDummyEntity extends MobEntity {
 
     @Override
     protected void initGoals() {
-        // Stationary target dummy: no wandering or combat AI.
+        // Alvo de treino parado: sem IA de vagar nem de combate.
     }
 
     @Override
@@ -79,12 +79,12 @@ public final class TrainingDummyEntity extends MobEntity {
 
     @Override
     protected void pushAway(Entity entity) {
-        // Anchored to its post.
+        // Preso ao seu poste.
     }
 
     @Override
     public void takeKnockback(double strength, double x, double z) {
-        // Anchored to its post.
+        // Preso ao seu poste.
     }
 
     @Override
@@ -122,7 +122,7 @@ public final class TrainingDummyEntity extends MobEntity {
         super.tick();
         setVelocity(0, getVelocity().y < 0 && !isOnGround() ? getVelocity().y : 0, 0);
         if (!(getWorld() instanceof ServerWorld w)) return;
-        // Restore health silently once the hit tick has passed (or when low) so DamageNumbers always read exact deltas.
+        // Restaura a vida em silêncio depois que o tick do acerto passou (ou quando está baixa) para que os DamageNumbers sempre leiam diferenças exatas.
         if (getHealth() < getMaxHealth() && (getHealth() < 250.0F || w.getTime() - lastHitTick >= 2L)) {
             setHealth(getMaxHealth());
         }
@@ -137,12 +137,12 @@ public final class TrainingDummyEntity extends MobEntity {
         boolean forced = source.isOf(DamageTypes.GENERIC_KILL) || source.isOf(DamageTypes.OUT_OF_WORLD);
         if (forced) return super.damage(source, amount);
         if (!Float.isFinite(amount) || amount <= 0.0F) return false;
-        // Keep room for full real damage delta before super.damage runs.
+        // Mantém espaço para a diferença inteira de dano real antes de super.damage rodar.
         if (getHealth() <= amount + 2.0F) {
             setHealth(getMaxHealth());
         }
         float before = getHealth() + getAbsorptionAmount();
-        // Allow rapid combo multi-hits without i-frames swallowing elemental reactions.
+        // Permite multi-acertos rápidos de combo sem que os i-frames engulam reações elementais.
         this.timeUntilRegen = 0;
         boolean hit = super.damage(source, Math.min(amount, getHealth() - 1.0F));
         if (getHealth() < 1.0F) setHealth(1.0F);
@@ -228,7 +228,7 @@ public final class TrainingDummyEntity extends MobEntity {
         city = nbt.getString("DummyCity");
     }
 
-    /** Pure sliding-window DPS tracker (unit-tested in TrainingDummyDpsTest). */
+    /** Rastreador puro de DPS em janela deslizante (testado em TrainingDummyDpsTest). */
     public record DpsSnapshot(double lastHit, double dps, double windowTotal, int hits) {}
 
     public static final class DpsMeter {

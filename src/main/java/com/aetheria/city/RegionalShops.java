@@ -45,8 +45,8 @@ import java.util.function.BiConsumer;
 import java.util.function.BiFunction;
 
 /**
- * Specialized Merchant screens for all four regional cities (Limiar, Vidral, Forjaluto, Maré-Vela),
- * integrating {@link CityReputation} discounts, regional buybacks, and rank-unlocked specialty wares.
+ * Telas de Mercador especializadas para as quatro cidades regionais (Limiar, Vidral, Forjaluto, Maré-Vela),
+ * integrando os descontos de {@link CityReputation}, recompras regionais e mercadorias especiais liberadas por posto.
  */
 public final class RegionalShops {
     public enum Kind {
@@ -104,7 +104,7 @@ public final class RegionalShops {
         }
     }
 
-    /** Optional explorer map supplier hooked by Phase 7's ExplorationMaps. */
+    /** Fornecedor opcional de mapa de explorador, ligado pelos ExplorationMaps da Fase 7. */
     private static volatile BiFunction<ServerWorld, String, List<ItemStack>> mapSupplier = (w, shopId) -> List.of();
 
     public static void setMapSupplier(BiFunction<ServerWorld, String, List<ItemStack>> supplier) {
@@ -354,7 +354,7 @@ public final class RegionalShops {
         return book(world, RegistryKey.of(RegistryKeys.ENCHANTMENT, Identifier.of(Aetheria.MOD_ID, path)), level);
     }
 
-    /** Craftable/purchasable heraldic city banner for Champion-ranked players. */
+    /** Estandarte heráldico da cidade, fabricável/comprável, para jogadores com posto de Campeão. */
     public static ItemStack cityBanner(ServerWorld world, String city) {
         Item base = switch (city) {
             case "vidral" -> Items.PURPLE_BANNER;

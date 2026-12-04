@@ -22,7 +22,7 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.*;
 import java.util.*;
 
-/** Opt-in development QA, only disposable worlds. It invokes real item use/finish/release paths. */
+/** QA de desenvolvimento opcional, só em mundos descartáveis. Chama os caminhos reais de uso/término/soltura de itens. */
 public final class ArsenalTestCommands {
     private static UUID tester;
     private static int index,step;
@@ -100,15 +100,15 @@ public final class ArsenalTestCommands {
             if(s.action().equals("drink_salve"))p.setOnFireFor(4);
             if(s.action().equals("drink_mana")){var r=ResourcesAttachment.get(p);ResourcesAttachment.set(p,r.withMana(0,ResourceService.maxMana(p)));}
             if(s.action().equals("drink_vigor")){var r=ResourcesAttachment.get(p);ResourcesAttachment.set(p,r.withVigor(0,ResourceService.maxVigor(p)));}
-            // The real client sends an ordinary interactItem packet and holds use for 32 ticks.
+            // O cliente real envia um packet interactItem comum e segura o uso por 32 ticks.
         } else if(s.kind().equals("bow")) {
             p.setCurrentHand(Hand.MAIN_HAND);item.onStoppedUsing(p.getMainHandStack(),p.getWorld(),p,item.getMaxUseTime(p.getMainHandStack(),p)-20);p.stopUsingItem();
             check(p.getInventory().getStack(9).getCount()==7,"Bow did not consume exactly one arrow");
         } else if(s.action().equals("scope")) {
             item.use(p.getWorld(),p,Hand.MAIN_HAND);check(p.isUsingItem()&&p.isUsingSpyglass(),"Scope native zoom not active");p.stopUsingItem();
         } else if(s.action().equals("locate")) {
-            // Lookup is expensive and this flat-world fixture contains no generated dungeon.
-            // A saved, dimension-specific destination exercises normal read/navigation without fake generation evidence.
+            // A busca é cara e este cenário de mundo plano não contém nenhuma masmorra gerada.
+            // Um destino salvo e específico da dimensão exercita a leitura/navegação normal sem falsa evidência de geração.
             p.getMainHandStack().set(net.minecraft.component.DataComponentTypes.LODESTONE_TRACKER,new net.minecraft.component.type.LodestoneTrackerComponent(Optional.of(net.minecraft.util.math.GlobalPos.create(p.getWorld().getRegistryKey(),new BlockPos(120,101,80))),false));
             item.use(p.getWorld(),p,Hand.MAIN_HAND);
         } else {

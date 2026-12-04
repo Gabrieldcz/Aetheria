@@ -20,13 +20,13 @@ import java.util.Locale;
 import java.util.Objects;
 
 /**
- * The conversation of a story character, built from plain facts about the player: the quests between them, the
- * class and lineage the player chose, and the answers the player once gave. No server types here, so the whole tree
- * is unit-tested. Text lives in data/aetheria/dialogue/story_npcs.json.
+ * A conversa de um personagem da história, montada a partir de fatos simples sobre o jogador: as missões entre eles, a
+ * classe e a linhagem que o jogador escolheu, e as respostas que o jogador já deu. Nenhum tipo do servidor aqui, então a árvore inteira
+ * tem teste unitário. O texto fica em data/aetheria/dialogue/story_npcs.json.
  *
- * <p>A page never offers more than {@link #MAX_CHOICES} answers (the conversation packet carries six): the first
- * page shows the two most pressing tasks, "the other tasks" behind one answer, small talk behind another, and at most
- * one question the character wants to ask.</p>
+ * <p>Uma página nunca oferece mais de {@link #MAX_CHOICES} respostas (o packet da conversa leva seis): a primeira
+ * página mostra as duas tarefas mais urgentes, "as outras tarefas" atrás de uma resposta, conversa fiada atrás de outra, e no máximo
+ * uma pergunta que o personagem quer fazer.</p>
  */
 public final class StoryLines {
     public static final int MAX_CHOICES = 6;
@@ -39,7 +39,7 @@ public final class StoryLines {
 
     public static JsonObject lore(String npc) { return LORE.getAsJsonObject(npc); }
 
-    /** What this character says about the player's class: its own line, its group's line, or the general one. */
+    /** O que este personagem diz sobre a classe do jogador: a fala própria, a fala do grupo dela, ou a geral. */
     public static String classLine(String npc, String vocation) {
         var lore = lore(npc); var lines = lore.getAsJsonObject("classes");
         if (vocation != null && lines.has(vocation)) return lines.get(vocation).getAsString();
@@ -48,7 +48,7 @@ public final class StoryLines {
         return group != CharacterGroups.ClassGroup.ALL && lines.has(key) ? lines.get(key).getAsString() : lore.get("path_default").getAsString();
     }
 
-    /** What this character says about the player's lineage, or an empty string when it has nothing to say. */
+    /** O que este personagem diz sobre a linhagem do jogador, ou uma string vazia quando não tem nada a dizer. */
     public static String lineageLine(String npc, String lineage) {
         var lines = lore(npc).getAsJsonObject("lineages");
         if (lineage == null || lineage.isEmpty()) return "";
@@ -58,7 +58,7 @@ public final class StoryLines {
         return group != CharacterGroups.LineageGroup.ALL && lines.has(key) ? lines.get(key).getAsString() : "";
     }
 
-    /** Ids of every decision any character can ask for, in file order (tests and the journal use it). */
+    /** Ids de toda decisão que algum personagem pode pedir, na ordem do arquivo (usado pelos testes e pelo diário). */
     public static List<String> decisions() {
         var out = new ArrayList<String>();
         for (String npc : LORE.keySet()) if (lore(npc).has("decisions")) for (var d : lore(npc).getAsJsonArray("decisions")) out.add(d.getAsJsonObject().get("id").getAsString());
@@ -70,12 +70,12 @@ public final class StoryLines {
     }
 
     /**
-     * @param quests   the quests between this character and the player (never LOCKED ones), in catalogue order; quest
-     *                 {@code i} lives on page {@code "q" + i}, which the automated clients open directly
-     * @param vocation the player's class id, or an empty string before a character is created
-     * @param day      the world's day number (greetings and farewells rotate with it)
-     * @param rumor    0-2, which rumour comes up first today
-     * @param focus    which quest the conversation reports as its main one
+     * @param quests   as missões entre este personagem e o jogador (nunca as LOCKED), na ordem do catálogo; a missão
+     *                 {@code i} fica na página {@code "q" + i}, que os clientes automatizados abrem diretamente
+     * @param vocation o id da classe do jogador, ou uma string vazia antes de criar o personagem
+     * @param day      o número do dia do mundo (saudações e despedidas variam com ele)
+     * @param rumor    0-2, qual boato aparece primeiro hoje
+     * @param focus    qual missão a conversa informa como a principal
      */
     public static DialogueService.Tree build(String id, PlayerQuestData data, List<QuestDefinition> quests, String vocation, String lineage, long day, int rumor, int focus) {
         var lore = lore(id);
@@ -109,7 +109,7 @@ public final class StoryLines {
             }
             tasks.add(new Task(urgency(state) * 1000 + i, choice));
         }
-        // What can be handed in comes first, then what is under way, then what is on offer; memories last.
+        // O que pode ser entregue vem primeiro, depois o que está em andamento, depois o que está sendo oferecido; as lembranças por último.
         tasks.sort(Comparator.comparingInt(Task::order));
         var root = new ArrayList<Choice>();
         if (tasks.size() <= 2) for (var t : tasks) root.add(t.choice());
@@ -123,7 +123,7 @@ public final class StoryLines {
         }
         root.add(new Choice("Vamos conversar.", "talk"));
 
-        // ---- small talk: who they are, the place, rumours, what they see in the player, what was said between them
+        // ---- conversa fiada: quem são, o lugar, boatos, o que veem no jogador, o que já foi dito entre eles
         var talk = new ArrayList<Choice>();
         talk.add(new Choice("Quem é você?", "about"));
         talk.add(new Choice("Fale deste lugar.", "place"));
@@ -138,7 +138,7 @@ public final class StoryLines {
             }
         }
 
-        // ---- decisions: a question asked once, at a marked moment; the answer is kept and comes back in conversation
+        // ---- decisões: uma pergunta feita uma vez, num momento marcado; a resposta é guardada e volta na conversa
         var memory = new StringBuilder();
         boolean asking = false;
         if (lore.has("decisions")) {
@@ -150,7 +150,7 @@ public final class StoryLines {
                 var options = d.getAsJsonArray("options");
                 int made = data.choice(decision);
                 if (made == 0) {
-                    if (asking) continue; // one question at a time
+                    if (asking) continue; // uma pergunta por vez
                     asking = true;
                     root.add(new Choice(d.get("offer").getAsString(), "ask" + k));
                     var answers = new ArrayList<Choice>();
@@ -167,7 +167,7 @@ public final class StoryLines {
                 }
             }
         }
-        // What the others told this character about the player's answers (at most two, to fit a page).
+        // O que os outros contaram a este personagem sobre as respostas do jogador (no máximo duas, para caber numa página).
         if (lore.has("hears")) {
             int heard = 0;
             for (var el : lore.getAsJsonArray("hears")) {

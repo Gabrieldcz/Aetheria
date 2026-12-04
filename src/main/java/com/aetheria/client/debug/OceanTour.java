@@ -8,21 +8,21 @@ import java.util.*;
 import java.util.function.Consumer;
 
 /**
- * The "ocean-" QA tour (run with a tag that also contains "world-", so the world is a normal one with structures):
- * open sea, each sea creature, every shipwreck kind found naturally (with a scan of its chests and guards), every seabed
- * vignette, a reef with shoals, the surface with gulls and flotsam, and moon jellies glowing at night.
+ * O tour de QA "ocean-" (rodado com uma tag que também contém "world-", para o mundo ser normal e ter estruturas):
+ * mar aberto, cada criatura marinha, todo tipo de naufrágio encontrado naturalmente (com uma varredura dos baús e guardas), toda
+ * cena do fundo do mar, um recife com cardumes, a superfície com gaivotas e destroços, e águas-vivas-da-lua brilhando à noite.
  *
- * <p>Steps run one after another. A step that asks the server something passes a token and waits for the XP level to
- * read token+result, so stale answers never count; every step has a timeout that logs FAIL and moves on, and a stalled
- * server (world time frozen) or the overall cap ends the tour. It always finishes with COMPLETE and a stop.</p>
+ * <p>Os passos rodam um depois do outro. Um passo que pergunta algo ao servidor passa um token e espera o nível de XP
+ * mostrar token+resultado, para que respostas antigas nunca contem; cada passo tem um timeout que registra FAIL e segue, e um
+ * servidor travado (tempo do mundo congelado) ou o limite geral encerra o tour. Ele sempre termina com COMPLETE e uma parada.</p>
  */
 public final class OceanTour {
     private static final String[] WRECKS={"fishing_boat","caravel","cog","galleon","warship","graveyard","beached"};
     private static final String[] FLOOR={"kelp_forest","coral_garden","seagrass_meadow","clam_bed","deep_glow","rock_arch","sunken_pillars","bubble_vent","sand_ripples","whale_bones","treasure_pile","boulders"};
     private static final int STALL_TICKS=400,TOTAL_CAP=30000;
-    // Built after the tables above: static fields initialise in order, and the constructor reads them.
+    // Montado depois das tabelas acima: campos estáticos são inicializados em ordem, e o construtor os lê.
     public static final OceanTour INSTANCE=new OceanTour();
-    /** `ask`: command sent with a token (null for none). Waits at least `min` ticks (and for the reply), at most `max`. */
+    /** `ask`: comando enviado com um token (null para nenhum). Espera no mínimo `min` ticks (e pela resposta), no máximo `max`. */
     private record Step(String name,String ask,Consumer<MinecraftClient> before,int min,int max,Consumer<MinecraftClient> after,boolean needsWreck){}
     private final List<Step> steps=new ArrayList<>();
     private int tick,index=-1,elapsed,nextToken=1000,token,reply,stall;private long lastWorldTime=-1;private boolean failed,done,wreckFound;
@@ -31,7 +31,7 @@ public final class OceanTour {
         add("sea life","oceanqa sealife",null,40,200,c->capture(c,"ocean-sealife.png"),false);
         add("sea life turn",null,c->c.player.setYaw(c.player.getYaw()+25),40,40,c->capture(c,"ocean-sealife-2.png"),false);
         for(String k:WRECKS){
-            // The search runs a few regions per server tick; the server gives up after 45 s; the tour after 60 s, then give the chunks six seconds to arrive.
+            // A busca roda algumas regiões por tick do servidor; o servidor desiste depois de 45 s; o tour depois de 60 s, e então dá seis segundos para os chunks chegarem.
             add("wreck "+k,"oceanqa wreck "+k,null,1,1200,c->{wreckFound=reply==1;check(wreckFound,"wreck "+k+" found naturally");},false);
             add("settle "+k,null,null,120,120,c->capture(c,"ocean-wreck-"+k+".png"),true);
             add("scan "+k,"oceanqa wreckscan",null,10,300,c->{int chests=reply>0?(reply-1)/10:0;check(chests>0,"wreck "+k+" holds loot (chests="+chests+" guards="+(reply>0?(reply-1)%10:0)+")");},true);
@@ -69,7 +69,7 @@ public final class OceanTour {
         if(tick==40){c.options.setPerspective(net.minecraft.client.option.Perspective.FIRST_PERSON);command(c,"gamemode spectator");command(c,"time set noon");command(c,"gamerule doDaylightCycle false");command(c,"gamerule sendCommandFeedback false");command(c,"effect give @s minecraft:night_vision infinite 0 true");}
         if(tick<80)return;
         c.options.hudHidden=true;
-        // Watchdog: the server's world clock must keep moving (it does even with the daylight cycle off).
+        // Watchdog: o relógio do mundo do servidor precisa continuar andando (ele anda mesmo com o ciclo do dia desligado).
         long now=c.world.getTime();if(now==lastWorldTime){if(++stall>=STALL_TICKS){check(false,"server responsive (world time frozen for "+STALL_TICKS+" ticks during "+(index>=0&&index<steps.size()?steps.get(index).name():"start")+")");finish(c,"server stalled");return;}}else{stall=0;lastWorldTime=now;}
         if(index<0||advance(c)){
             index++;
@@ -80,7 +80,7 @@ public final class OceanTour {
             if(s.ask()!=null){token=nextToken;nextToken+=1000;command(c,s.ask()+" "+token);}else token=0;
         }
     }
-    /** True once the current step is over (its after-action has run). */
+    /** Verdadeiro quando o passo atual acabou (a ação posterior dele já rodou). */
     private boolean advance(MinecraftClient c){
         var s=steps.get(index);elapsed++;
         int level=c.player.experienceLevel;boolean answered=token>0&&level>token&&level<token+1000;

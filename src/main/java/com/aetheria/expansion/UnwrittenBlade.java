@@ -18,8 +18,8 @@ import net.minecraft.world.World;
 import java.util.List;
 
 /**
- * Herobrine's own blade, left behind when he falls. Right click: his Shadow Step, a short blink toward where the bearer
- * looks (never through a wall, never into one), with the smoke he leaves. Its blows dim the foe for a moment.
+ * A lâmina do próprio Herobrine, deixada para trás quando ele cai. Clique direito: o Passo Sombrio dele, um salto curto rumo a onde o portador
+ * olha (nunca através de uma parede, nunca para dentro de uma), com a fumaça que ele deixa. Seus golpes escurecem a vista do inimigo por um momento.
  */
 public final class UnwrittenBlade extends SwordItem {
     public static final int COOLDOWN=120;
@@ -45,7 +45,7 @@ public final class UnwrittenBlade extends SwordItem {
         stack.damage(1,p,LivingEntity.getSlotForHand(hand));
         return TypedActionResult.consume(stack);
     }
-    /** The farthest safe spot toward the look, stopping short of walls; feet on the ground when there is ground below. */
+    /** O ponto seguro mais distante na direção do olhar, parando antes das paredes; com os pés no chão quando há chão embaixo. */
     static Vec3d destination(ServerWorld w,PlayerEntity p){
         Vec3d eye=p.getEyePos(),look=p.getRotationVec(1).multiply(1,.35,1).normalize();
         var hit=w.raycast(new RaycastContext(eye,eye.add(look.multiply(REACH)),RaycastContext.ShapeType.COLLIDER,RaycastContext.FluidHandling.NONE,p));
@@ -54,7 +54,7 @@ public final class UnwrittenBlade extends SwordItem {
             Vec3d eyeAt=eye.add(look.multiply(d)),feet=eyeAt.subtract(0,p.getStandingEyeHeight(),0);
             var box=p.getBoundingBox().offset(feet.subtract(p.getPos()));
             if(!w.isSpaceEmpty(p,box))continue;
-            // Settle onto the ground if it is close below, so the step lands instead of leaving him in the air.
+            // Assenta no chão se ele estiver perto, logo abaixo, para o passo pousar em vez de deixá-lo no ar.
             for(int drop=0;drop<3;drop++){var lower=box.offset(0,-1,0);if(!w.isSpaceEmpty(p,lower))break;box=lower;feet=feet.subtract(0,1,0);}
             return feet;
         }

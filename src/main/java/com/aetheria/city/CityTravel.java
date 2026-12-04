@@ -29,8 +29,8 @@ import java.util.List;
 import java.util.Set;
 
 /**
- * Fast-travel network connecting discovered cities and Atlantis via {@link CityWaystoneBlock}.
- * Enforces discovery, combat-lock checks, reputation-discounted emerald fares, and safe transport of allied companions/dragons.
+ * Rede de viagem rápida que liga as cidades descobertas e Atlantis via {@link CityWaystoneBlock}.
+ * Garante a descoberta, verifica o bloqueio de combate, cobra passagens em esmeraldas com desconto por reputação e transporta com segurança companheiros/dragões aliados.
  */
 public final class CityTravel {
     public static void init() {
@@ -41,14 +41,14 @@ public final class CityTravel {
         CityWaystoneBlock.setTravelOpener(CityTravel::open);
     }
 
-    /** Pure fare formula: 0 in creative, otherwise 2..12 emeralds scaled by distance and discounted by origin rank. */
+    /** Fórmula pura da passagem: 0 no criativo; senão, 2..12 esmeraldas proporcionais à distância, com desconto pelo posto na origem. */
     public static int fare(int distanceBlocks, Rank originRank, boolean creative) {
         if (creative || distanceBlocks <= 0) return 0;
         int base = Math.clamp(2 + distanceBlocks / 300, 2, 12);
         return CityReputation.discountPrice(base, originRank);
     }
 
-    /** Opens the fast-travel screen on the client with all discovered and built destinations. */
+    /** Abre a tela de viagem rápida no cliente com todos os destinos descobertos e construídos. */
     public static void open(ServerPlayerEntity player, String fromCityId) {
         if (player.getServerWorld().getRegistryKey() != World.OVERWORLD) {
             player.sendMessage(Text.translatable("message.aetheria.travel.overworld_only").formatted(Formatting.RED), true);
@@ -108,11 +108,11 @@ public final class CityTravel {
             player.sendMessage(Text.translatable("message.aetheria.service.no_emeralds", cost).formatted(Formatting.RED), true);
             return false;
         }
-        // Departure FX
+        // Efeitos de partida
         overworld.playSound(null, player.getBlockPos(), SoundEvents.ENTITY_ENDERMAN_TELEPORT, SoundCategory.PLAYERS, 0.85F, 1.15F);
         overworld.spawnParticles(ParticleTypes.PORTAL, player.getX(), player.getY() + 1.0, player.getZ(), 28, 0.5, 0.9, 0.5, 0.15);
 
-        // Collect nearby allied dragons and tamed pets before moving player
+        // Junta os dragões aliados e pets domados por perto antes de mover o jogador
         Box nearby = player.getBoundingBox().expand(24, 12, 24);
         var dragons = overworld.getEntitiesByClass(ElementalDragonEntity.class, nearby,
                 d -> d.isAlive() && d.ally() && player.getUuid().equals(d.owner()) && !d.staying() && !d.hasPassengers());
@@ -121,13 +121,13 @@ public final class CityTravel {
         var companions = overworld.getEntitiesByClass(net.minecraft.entity.mob.MobEntity.class, nearby,
                 m -> m.isAlive() && m instanceof ClassCompanions.Companion c && player.getUuid().equals(c.getOwnerUuid()));
 
-        // Load destination chunk and teleport safely beside the waystone
+        // Carrega o chunk de destino e teleporta com segurança ao lado do waystone
         overworld.getChunk(dest.getX() >> 4, dest.getZ() >> 4);
         player.stopRiding();
         player.teleport(overworld, dest.getX() + 0.5, dest.getY(), dest.getZ() + 0.5, Set.of(), player.getYaw(), 0.0F);
         player.fallDistance = 0.0F;
 
-        // Bring allies safely alongside
+        // Traz os aliados junto com segurança
         Vec3d base = Vec3d.ofBottomCenter(dest);
         for (var dragon : dragons) {
             Vec3d spot = com.aetheria.util.MobSense.beside(player, dragon, 8);
@@ -145,7 +145,7 @@ public final class CityTravel {
             comp.refreshPositionAndAngles(base.x - 1.5, base.y, base.z + 1.5, comp.getYaw(), 0.0F);
         }
 
-        // Arrival FX
+        // Efeitos de chegada
         overworld.playSound(null, dest, SoundEvents.BLOCK_AMETHYST_BLOCK_CHIME, SoundCategory.PLAYERS, 1.0F, 1.25F);
         overworld.spawnParticles(ParticleTypes.END_ROD, dest.getX() + 0.5, dest.getY() + 1.2, dest.getZ() + 0.5, 32, 0.7, 0.8, 0.7, 0.05);
         player.sendMessage(Text.translatable("message.aetheria.travel.arrived", CityDiscovery.displayName(destinationId)).formatted(Formatting.AQUA), true);
@@ -154,7 +154,7 @@ public final class CityTravel {
         return true;
     }
 
-    /** Safe arrival position right beside the destination city's Waystone (or Atlantis dome). */
+    /** Posição segura de chegada logo ao lado do Waystone da cidade de destino (ou da cúpula de Atlantis). */
     public static BlockPos arrivalPos(ServerWorld overworld, String cityId) {
         if ("atlantida".equals(cityId)) {
             AtlantisState st = AtlantisState.get(overworld);

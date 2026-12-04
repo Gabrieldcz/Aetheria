@@ -17,15 +17,15 @@ import net.minecraft.world.World;
 import java.util.List;
 
 /**
- * A backpack: its contents live on the stack (the vanilla container component, as a shulker box), so they travel with
- * it through chests, drops and deaths. Use it to open it; sneak and use it to put it on your back.
+ * Uma mochila: o conteúdo vive na pilha (o componente de contêiner vanilla, como numa caixa de shulker), então viaja com
+ * ela por baús, drops e mortes. Use para abri-la; agache e use para colocá-la nas costas.
  */
 public final class BackpackItem extends Item {
     private final BackpackTier tier;
     public BackpackItem(BackpackTier tier,Settings s){super(s);this.tier=tier;}
     public BackpackTier tier(){return tier;}
 
-    /** Slots holding something. */
+    /** Espaços que guardam alguma coisa. */
     public static int used(ItemStack s){var c=s.get(DataComponentTypes.CONTAINER);if(c==null)return 0;int n=0;for(var x:c.iterateNonEmpty())n++;return n;}
 
     @Override public TypedActionResult<ItemStack> use(World w,PlayerEntity p,Hand hand){
@@ -33,14 +33,14 @@ public final class BackpackItem extends Item {
         if(!w.isClient&&p instanceof ServerPlayerEntity sp){if(p.isSneaking()&&hand==Hand.MAIN_HAND)Backpacks.equipFromHand(sp);else Backpacks.openHand(sp,hand);}
         return TypedActionResult.success(held,w.isClient());
     }
-    // Never inside another backpack, a shulker box or a bundle.
+    // Nunca dentro de outra mochila, de uma caixa de shulker ou de uma trouxa.
     @Override public boolean canBeNested(){return false;}
-    // Burnt or blown up on the ground: the contents spill out, as from a shulker box.
+    // Queimada ou explodida no chão: o conteúdo se espalha, como de uma caixa de shulker.
     @Override public void onItemEntityDestroyed(ItemEntity e){
         var c=e.getStack().set(DataComponentTypes.CONTAINER,ContainerComponent.DEFAULT);
         if(c!=null)ItemUsage.spawnItemContents(e,c.iterateNonEmptyCopy());
     }
-    // The pack in hand changes with every item moved while it is open; no re-equip bob for that.
+    // A mochila na mão muda a cada item movido enquanto está aberta; sem a animação de reequipar por isso.
     @Override public boolean allowComponentsUpdateAnimation(PlayerEntity p,Hand hand,ItemStack before,ItemStack after){return false;}
     @Override public void appendTooltip(ItemStack s,TooltipContext c,List<Text> t,TooltipType type){
         t.add(Text.translatable("backpack.aetheria.used",used(s),tier.slots()).formatted(Formatting.GRAY));

@@ -16,7 +16,7 @@ import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
 
-/** Captures naturally generated, current-template structures in a disposable QA world. */
+/** Captura estruturas geradas naturalmente, com o template atual, num mundo de QA descartável. */
 @Environment(EnvType.CLIENT)
 public final class NaturalStructureVisualSmokeTest {
     private record Sample(String index, String slug, String id, String dimension, String biome,
@@ -173,7 +173,7 @@ public final class NaturalStructureVisualSmokeTest {
                 default -> throw new IllegalStateException("StructureVisualQA: no palette template for " + sample.id());
             };
             if (sample.id().equals("aetheria:tidal_sanctum")) {
-                // Keep the current ocean template below a water surface in the disposable QA world.
+                // Mantém o template atual do oceano abaixo de uma superfície de água no mundo de QA descartável.
                 for (int fillY = 4; fillY <= 44; fillY += 5) {
                     int endY = Math.min(44, fillY + 4);
                     command(client, "execute in minecraft:overworld run fill " + (x - 1) + " " + fillY + " " + (z - 1)
@@ -305,9 +305,9 @@ public final class NaturalStructureVisualSmokeTest {
         }
         if (!initialized) {
             loadQueue();
-            // This isolated automated client routinely loses window focus.
-            // Prevent the render loop from reopening the pause menu between
-            // the tick clearing it and the framebuffer capture.
+            // Este cliente automatizado isolado perde o foco da janela o tempo todo.
+            // Impede o loop de renderização de reabrir o menu de pausa entre
+            // o tick que o fecha e a captura do framebuffer.
             client.options.pauseOnLostFocus = false;
             client.setScreen(null);
             client.options.hudHidden = true;
@@ -320,8 +320,8 @@ public final class NaturalStructureVisualSmokeTest {
             command(client, "gamerule doDaylightCycle false");
             markPaletteChunks(client, true);
             initialized = true;
-            // Commands are queued to the local server; client ticks can advance while fills lag behind.
-            // Let chunk tickets and template placement complete before taking any preview frames.
+            // Os comandos vão para a fila do servidor local; os ticks do cliente podem avançar enquanto os preenchimentos atrasam.
+            // Deixa os tickets de chunk e a colocação do template terminarem antes de tirar qualquer frame de prévia.
             waitTicks = Boolean.getBoolean("aetheria.structureVisualForcePlacement") ? 600 : 40;
             return;
         }

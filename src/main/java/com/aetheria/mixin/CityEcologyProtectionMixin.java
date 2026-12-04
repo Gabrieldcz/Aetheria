@@ -6,7 +6,7 @@ import net.minecraft.util.math.random.Random;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.*;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
-/** Only natural hostile attempts inside persisted city boxes are refused. */
+/** Só as tentativas naturais de hostis dentro das caixas de cidade persistidas são recusadas. */
 @Mixin(com.aetheria.wildlife.AetherCreatureEntity.class)
 public abstract class CityEcologyProtectionMixin {
  @Inject(method="canSpawn",at=@At("HEAD"),cancellable=true,remap=false)

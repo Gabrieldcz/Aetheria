@@ -26,16 +26,16 @@ import java.util.List;
 import java.util.function.BiPredicate;
 
 /**
- * Urban NPC services across every city:
- * - Innkeeper rest: full HP/Mana/Vigor, cleanse, and 15-minute "Well Rested" (+10% Mana/Vigor regen & +10% XP).
- * - Blacksmith repair: repairs held item for emerald fee scaled by damage & rarity without anvil XP penalty.
- * - Optional blacksmith elemental infusion hook (wired in Phase 6).
+ * Serviços urbanos de NPCs em todas as cidades:
+ * - Descanso com o estalajadeiro: HP/Mana/Vigor cheios, purificação e 15 minutos de "Bem Descansado" (+10% de regen de Mana/Vigor e +10% de XP).
+ * - Reparo com o ferreiro: repara o item na mão por uma taxa em esmeraldas proporcional ao dano e à raridade, sem a penalidade de XP da bigorna.
+ * - Gancho opcional de infusão elemental do ferreiro (ligado na Fase 6).
  */
 public final class CityServices {
     public static final String INNKEEPER_SHOP = "service_inn";
     public static final String BLACKSMITH_SHOP = "service_smith";
     public static final int INN_BASE_COST = 3;
-    public static final long WELL_RESTED_TICKS = 18_000L; // 15 minutes
+    public static final long WELL_RESTED_TICKS = 18_000L; // 15 minutos
     public static final double WELL_RESTED_REGEN_MULTIPLIER = 1.10;
     public static final double WELL_RESTED_XP_MULTIPLIER = 1.10;
 
@@ -50,7 +50,7 @@ public final class CityServices {
             b -> b.persistent(RestData.CODEC).copyOnDeath().initializer(() -> new RestData(0L))
     );
 
-    /** Hook for Phase 6 ElementalInfusion at the city blacksmith. */
+    /** Gancho para a ElementalInfusion da Fase 6 no ferreiro da cidade. */
     private static volatile BiPredicate<ServerPlayerEntity, String> infusionHandler;
 
     public static void setInfusionHandler(BiPredicate<ServerPlayerEntity, String> handler) {
@@ -67,10 +67,10 @@ public final class CityServices {
     }
 
     public static void init() {
-        // Attachment statically registered.
+        // Attachment registrado estaticamente.
     }
 
-    /** True while the player's "Well Rested" inn buff is active. */
+    /** Verdadeiro enquanto o buff "Bem Descansado" da estalagem estiver ativo no jogador. */
     public static boolean isWellRested(ServerPlayerEntity player) {
         if (player == null) return false;
         long until = player.getAttachedOrCreate(REST).untilTick();
@@ -86,17 +86,17 @@ public final class CityServices {
         return (int) Math.round(baseXp * WELL_RESTED_XP_MULTIPLIER);
     }
 
-    // ---------------------------------------------------------------- pure fee formulas
+    // ---------------------------------------------------------------- fórmulas puras de taxa
 
-    /** Inn rest cost: free for City Champion or Creative mode, else discounted base fee. */
+    /** Custo do descanso na estalagem: grátis para o Campeão da Cidade ou no modo Criativo; senão, a taxa base com desconto. */
     public static int innCost(Rank rank, boolean creative) {
         if (creative || rank == Rank.CHAMPION) return 0;
         return CityReputation.discountPrice(INN_BASE_COST, rank);
     }
 
     /**
-     * Pure blacksmith repair fee scaled by missing durability fraction and rarity tier (0=common..3=epic),
-     * discounted by city reputation, never exceeding 32 emeralds.
+     * Taxa pura de reparo do ferreiro, proporcional à fração de durabilidade perdida e ao nível de raridade (0=comum..3=épico),
+     * com desconto pela reputação na cidade, nunca passando de 32 esmeraldas.
      */
     public static int repairCost(int damage, int maxDamage, int rarityTier, Rank rank, boolean creative) {
         if (damage <= 0 || maxDamage <= 0) return 0;
@@ -124,7 +124,7 @@ public final class CityServices {
         return repairCost(stack.getDamage(), stack.getMaxDamage(), tier, rank, creative);
     }
 
-    // ---------------------------------------------------------------- actions
+    // ---------------------------------------------------------------- ações
 
     public static boolean rest(ServerPlayerEntity player, String cityId) {
         ServerWorld world = player.getServerWorld();

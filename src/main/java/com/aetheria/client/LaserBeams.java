@@ -14,15 +14,15 @@ import org.joml.Matrix4f;
 import java.util.*;
 
 /**
- * Boss lasers, drawn every frame (not every tick) as additive light: a thin flickering telegraph that thickens while
- * the lane is committed, then a beam with a white-hot core, a coloured glow and a wide haze, pulses of energy running
- * along it, flares at both ends, and sparks where it strikes.
+ * Lasers dos chefes, desenhados a cada frame (não a cada tick) como luz aditiva: um aviso fino e tremeluzente que engrossa enquanto
+ * a faixa está comprometida, depois um feixe com núcleo incandescente, um brilho colorido e uma névoa larga, pulsos de energia correndo
+ * por ele, clarões nas duas pontas e faíscas onde ele acerta.
  */
 public final class LaserBeams {
     private static final class Beam {Vec3d from,to;final int color;final long start;long warnEnd,end;
         Beam(Vec3d from,Vec3d to,int color,long start,long warnEnd,long end){this.from=from;this.to=to;this.color=color;this.start=start;this.warnEnd=warnEnd;this.end=end;}}
     private static final List<Beam> ACTIVE=new ArrayList<>();
-    /** Per palette (arcane, fire, tide, sap, void, frost, storm, bone): glow colour and core colour, shared with SpellFx. */
+    /** Por paleta (arcana, fogo, maré, seiva, vazio, gelo, tempestade, osso): cor do brilho e cor do núcleo, compartilhadas com SpellFx. */
     private static final int[][] COLORS=SpellFx.COLORS;
     private static final ParticleEffect[] SPARKS={ParticleTypes.END_ROD,ParticleTypes.FLAME,ParticleTypes.GLOW,ParticleTypes.COMPOSTER,ParticleTypes.REVERSE_PORTAL,ParticleTypes.SNOWFLAKE,ParticleTypes.ELECTRIC_SPARK,ParticleTypes.WHITE_ASH};
     private static net.minecraft.client.world.ClientWorld world;
@@ -32,8 +32,8 @@ public final class LaserBeams {
         if(world!=c.world){ACTIVE.clear();world=c.world;}
         long now=c.world.getTime();
         Vec3d dir=p.to().subtract(p.from()).normalize();
-        // The same lane comes again every few ticks while it is committed, and once more when it fires: update it in
-        // place so the telegraph keeps its own clock, and let the shot replace its telegraph.
+        // A mesma faixa volta a cada poucos ticks enquanto está comprometida, e mais uma vez quando dispara: atualizá-la
+        // no lugar para o aviso manter o próprio relógio, e deixar o disparo substituir o aviso.
         for(var it=ACTIVE.iterator();it.hasNext();){
             var b=it.next();
             if(now>=b.warnEnd||b.from.squaredDistanceTo(p.from())>2.25||b.to.subtract(b.from).normalize().dotProduct(dir)<.995)continue;
@@ -45,7 +45,7 @@ public final class LaserBeams {
         if(p.warning()==0&&c.player!=null&&c.player.squaredDistanceTo(p.to())<100)CombatEffects.quake(5,.7F);
     }
 
-    /** Sparks where each live beam strikes, and a few drifting along it. */
+    /** Faíscas onde cada feixe ativo acerta, e algumas flutuando ao longo dele. */
     public static void tick(MinecraftClient c){
         SpellFx.tick(c);
         if(c.world==null||c.world!=world){ACTIVE.clear();world=c.world;return;}
@@ -64,7 +64,7 @@ public final class LaserBeams {
     }
 
     public static void render(WorldRenderContext ctx){
-        // The other frame-rendered spells ride on the same hooks (AetheriaClient registers only these two).
+        // Os outros feitiços renderizados por frame pegam carona nos mesmos ganchos (o AetheriaClient registra só estes dois).
         SpellFx.render(ctx);
         if(ACTIVE.isEmpty()||world==null)return;
         var c=MinecraftClient.getInstance();
@@ -74,7 +74,7 @@ public final class LaserBeams {
         boolean calm=ClientPreferences.get().reducedMotion;
         var immediate=c.getBufferBuilders().getEntityVertexConsumers();
         VertexConsumer v=immediate.getBuffer(RenderLayer.getLightning());
-        // Vertices are camera-relative; the view rotation is already on the model-view stack while the world draws.
+        // Os vértices são relativos à câmera; a rotação da vista já está na pilha model-view enquanto o mundo é desenhado.
         Matrix4f m=new Matrix4f();
         for(var b:ACTIVE){
             if(b.from.squaredDistanceTo(cam)>128*128&&b.to.squaredDistanceTo(cam)>128*128)continue;
@@ -82,7 +82,7 @@ public final class LaserBeams {
             double age=now-b.start;
             int glow=COLORS[b.color][0],core=COLORS[b.color][1];
             if(now<b.warnEnd){
-                // Telegraph: a thin line that flickers and thickens as the shot nears.
+                // Aviso: uma linha fina que tremeluz e engrossa conforme o disparo se aproxima.
                 float k=(float)Math.clamp(age/Math.max(1,b.warnEnd-b.start),0,1);
                 float flick=calm?.8F:.65F+.35F*MathHelper.sin((float)now*1.3F);
                 ribbon(v,m,a,e,.03F+.07F*k,glow,(.35F+.45F*k)*flick);
@@ -90,13 +90,13 @@ public final class LaserBeams {
                 continue;
             }
             float shot=(float)(now-b.warnEnd),life=Math.max(1,b.end-b.warnEnd),k=shot/life;
-            // Swells in two ticks, holds, then narrows out over the last 40%.
+            // Incha em dois ticks, se mantém, e depois afina nos últimos 40%.
             float env=Math.min(1,shot/2F)*(k<.6F?1:Math.max(0,1-(k-.6F)/.4F));
             float pulse=calm?1:1+.12F*MathHelper.sin((float)now*2.1F);
             ribbon(v,m,a,e,1.1F*env*pulse,glow,.22F*env);
             ribbon(v,m,a,e,.48F*env*pulse,glow,.75F*env);
             ribbon(v,m,a,e,.17F*env,core,1F*env);
-            // Pulses of energy running from his eyes to the far end.
+            // Pulsos de energia correndo dos olhos dele até a ponta distante.
             double length=a.distanceTo(e);
             if(length>1&&!calm)for(int i=0;i<3;i++){
                 double head=((now*1.6+i*length/3)%length)/length,tail=Math.max(0,head-2.2/length);
@@ -108,8 +108,8 @@ public final class LaserBeams {
         immediate.draw(RenderLayer.getLightning());
     }
 
-    /** A strip from {@code a} to {@code b} that always faces the camera (at the origin): bright on its axis, clear at
-     *  its edges, so from any angle it reads as a round beam of light. */
+    /** Uma faixa de {@code a} até {@code b} sempre virada para a câmera (na origem): brilhante no eixo, transparente nas
+     *  bordas, de modo que de qualquer ângulo ela parece um feixe redondo de luz. */
     private static void ribbon(VertexConsumer v,Matrix4f m,Vec3d a,Vec3d b,float half,int rgb,float alpha){
         if(half<=.001F||alpha<=.01F)return;
         Vec3d dir=b.subtract(a),side=dir.crossProduct(a.add(b).multiply(.5));
@@ -119,14 +119,14 @@ public final class LaserBeams {
         quad(v,m,a.add(side),b.add(side),b,a,edge,edge,mid,mid);
         quad(v,m,a,b,b.subtract(side),a.subtract(side),mid,mid,edge,edge);
     }
-    /** A camera-facing star of light at a beam's end. */
+    /** Uma estrela de luz virada para a câmera na ponta de um feixe. */
     private static void flare(VertexConsumer v,Matrix4f m,Vec3d at,float size,int glow,int core,float alpha){
         if(size<=.01F)return;
         Vec3d view=at.normalize(),up=Math.abs(view.y)>.95?new Vec3d(1,0,0):new Vec3d(0,1,0);
         Vec3d s=view.crossProduct(up).normalize(),u=s.crossProduct(view).normalize();
         for(int i=0;i<2;i++){
             float r=size*(i==0?1:.45F);int rgb=i==0?glow:core,mid=argb(alpha*(i==0?.6F:1),rgb),edge=argb(0,rgb);
-            // A fan of eight triangles (quads with a repeated corner): bright in the middle, clear at the rim.
+            // Um leque de oito triângulos (quads com um canto repetido): brilhante no meio, transparente na borda.
             for(int k=0;k<8;k++){
                 double a0=k*Math.PI/4,a1=(k+1)*Math.PI/4;
                 Vec3d p0=at.add(s.multiply(Math.cos(a0)*r)).add(u.multiply(Math.sin(a0)*r)),p1=at.add(s.multiply(Math.cos(a1)*r)).add(u.multiply(Math.sin(a1)*r));
@@ -139,7 +139,7 @@ public final class LaserBeams {
         v.vertex(m,(float)p1.x,(float)p1.y,(float)p1.z).color(c1);
         v.vertex(m,(float)p2.x,(float)p2.y,(float)p2.z).color(c2);
         v.vertex(m,(float)p3.x,(float)p3.y,(float)p3.z).color(c3);
-        // Both faces: the beam must read from either side.
+        // As duas faces: o feixe precisa ser visto dos dois lados.
         v.vertex(m,(float)p3.x,(float)p3.y,(float)p3.z).color(c3);
         v.vertex(m,(float)p2.x,(float)p2.y,(float)p2.z).color(c2);
         v.vertex(m,(float)p1.x,(float)p1.y,(float)p1.z).color(c1);

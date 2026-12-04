@@ -9,11 +9,11 @@ import java.util.*;
 import static com.aetheria.atlantis.AtlantisLayout.*;
 
 /**
- * Raises Atlantis a few columns per tick inside a time budget, only on chunks its ticket already loaded (never a
- * synchronous chunk load). Pass 1 lays the plinth, floor, shell and everything in the open sea, but no air: until
- * every shell is closed there is nowhere for water to go. Pass 2 empties the domes and furnishes them; pass 3 checks
- * that no water was left inside; pass 4 brings the people. Blocks are set without neighbour or shape updates, so no
- * fluid tick is ever scheduled and nothing drops.
+ * Ergue Atlântida algumas colunas por tick dentro de um orçamento de tempo, só em chunks que seu ticket já carregou (nunca um
+ * carregamento síncrono de chunk). A passada 1 assenta o pedestal, o piso, o casco e tudo no mar aberto, mas nada de ar: até
+ * todo casco estar fechado não há para onde a água ir. A passada 2 esvazia as cúpulas e as mobília; a passada 3 confere
+ * que nenhuma água ficou dentro; a passada 4 traz o povo. Os blocos são colocados sem atualizações de vizinho ou de forma, então nenhum
+ * tick de fluido é agendado e nada cai.
  */
 final class AtlantisBuilder {
  static final int FLAGS=Block.NOTIFY_LISTENERS|Block.FORCE_STATE|Block.SKIP_DROPS;
@@ -24,13 +24,13 @@ final class AtlantisBuilder {
  private final int size=PLATFORM*2+1;
  private final BlockPos.Mutable pos=new BlockPos.Mutable();
  AtlantisBuilder(ServerWorld w,BlockPos origin){this.w=w;ox=origin.getX();oy=origin.getY();oz=origin.getZ();sea=w.getSeaLevel();startedTick=w.getTime();}
- /** 0..1 over the three block passes (QA and /aetheria atlantis status). */
+ /** 0..1 ao longo das três passadas de blocos (QA e /aetheria atlantis status). */
  double progress(){return pass>3?1:((pass-1)+cursor/(double)(size*size))/3;}
  void hold(){
   if(w.getTime()%100!=0&&w.getTime()-startedTick>2)return;
   var center=new ChunkPos(ox>>4,oz>>4);w.getChunkManager().addTicket(BUILD,center,(PLATFORM>>4)+2,center);
  }
- /** True when finished. */
+ /** True quando terminou. */
  boolean step(){
   hold();
   long end=System.nanoTime()+BUDGET;
@@ -39,7 +39,7 @@ final class AtlantisBuilder {
    if(cursor>=size*size){Aetheria.LOGGER.info("[Atlantis] pass {} done changed={} leaks={} ticks={}",pass,changed,leaks,w.getTime()-startedTick);pass++;cursor=0;continue;}
    int x=cursor%size-PLATFORM,z=cursor/size-PLATFORM;
    if(x*x+z*z>PLATFORM*PLATFORM){cursor++;continue;}
-   if(!w.isChunkLoaded((ox+x)>>4,(oz+z)>>4)){waits++;return false;} // the ticket brings it in; come back next tick
+   if(!w.isChunkLoaded((ox+x)>>4,(oz+z)>>4)){waits++;return false;} // o ticket o carrega; volte no próximo tick
    switch(pass){case 1->outer(x,z);case 2->inner(x,z,false);default->inner(x,z,true);}
    cursor++;
   }
@@ -51,7 +51,7 @@ final class AtlantisBuilder {
   w.setBlockState(pos,s,FLAGS);changed++;
  }
  private void outer(int x,int z){
-  // The plinth goes down to the first solid ground (at most 40 blocks); basins and the canal sink one block into it.
+  // O pedestal desce até o primeiro chão sólido (no máximo 40 blocos); bacias e o canal afundam um bloco nele.
   for(int y=-1;y>=-40&&oy+y>w.getBottomY();y--){
    var st=floor(x,y,z);if(st!=null){put(x,y,z,st);continue;}
    pos.set(ox+x,oy+y,oz+z);var cur=w.getBlockState(pos);
@@ -67,7 +67,7 @@ final class AtlantisBuilder {
    if(kind==SHELL){put(x,y,z,shell(x,y,z));continue;}
    var st=exterior(x,y,z,here);
    if(st!=null){put(x,y,z,st);continue;}
-   // Open sea: whatever stood here (sand, rock, a stray kelp) gives way to water.
+   // Mar aberto: o que estivesse aqui (areia, rocha, uma alga solta) dá lugar à água.
    pos.set(ox+x,oy+y,oz+z);var cur=w.getBlockState(pos);
    if(!cur.isOf(Blocks.WATER)||!cur.getFluidState().isStill())put(x,y,z,water);
   }

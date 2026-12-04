@@ -21,7 +21,7 @@ import net.minecraft.util.Identifier;
 import net.minecraft.util.math.MathHelper;
 
 /**
- * Sculpted timber-and-burlap training dummy that rocks dynamically when struck.
+ * Boneco de treino esculpido em madeira e juta que balança de forma dinâmica quando atingido.
  */
 @Environment(EnvType.CLIENT)
 public final class TrainingDummyRenderer extends MobEntityRenderer<TrainingDummyEntity, TrainingDummyRenderer.DummyModel> {
@@ -40,26 +40,26 @@ public final class TrainingDummyRenderer extends MobEntityRenderer<TrainingDummy
     public static TexturedModelData getTexturedModelData() {
         ModelData data = new ModelData();
         ModelPartData root = data.getRoot();
-        // Ground timber base plate.
+        // Placa de base de madeira no chão.
         root.addChild("base",
                 ModelPartBuilder.create().uv(0, 48).cuboid(-6.0F, -2.0F, -6.0F, 12.0F, 2.0F, 12.0F, Dilation.NONE),
                 ModelTransform.pivot(0.0F, 24.0F, 0.0F));
-        // Pivoting post assembly (rocks when hit).
+        // Conjunto do poste articulado (balança quando atingido).
         ModelPartData body = root.addChild("post",
                 ModelPartBuilder.create()
-                        // Vertical wooden pole
+                        // Poste vertical de madeira
                         .uv(0, 22).cuboid(-1.5F, -24.0F, -1.5F, 3.0F, 22.0F, 3.0F, Dilation.NONE)
-                        // Horizontal crossbeam arms
+                        // Braços da travessa horizontal
                         .uv(12, 34).cuboid(-10.0F, -20.0F, -1.5F, 20.0F, 3.0F, 3.0F, Dilation.NONE)
-                        // Stuffed burlap chest torso with bullseye
+                        // Tronco de juta recheado com alvo no peito
                         .uv(0, 0).cuboid(-5.0F, -22.0F, -3.5F, 10.0F, 13.0F, 7.0F, Dilation.NONE)
-                        // Leather shoulder guards
+                        // Ombreiras de couro
                         .uv(34, 0).cuboid(-8.5F, -21.5F, -2.5F, 3.5F, 5.0F, 5.0F, Dilation.NONE)
                         .uv(34, 10).cuboid(5.0F, -21.5F, -2.5F, 3.5F, 5.0F, 5.0F, Dilation.NONE)
-                        // Burlap stuffed head
+                        // Cabeça de juta recheada
                         .uv(14, 20).cuboid(-3.5F, -30.0F, -3.5F, 7.0F, 7.0F, 7.0F, Dilation.NONE),
                 ModelTransform.pivot(0.0F, 22.0F, 0.0F));
-        // Straw crest on top of head.
+        // Crista de palha no alto da cabeça.
         body.addChild("straw",
                 ModelPartBuilder.create().uv(42, 24).cuboid(-2.0F, -32.0F, -2.0F, 4.0F, 2.0F, 4.0F, Dilation.NONE),
                 ModelTransform.NONE);

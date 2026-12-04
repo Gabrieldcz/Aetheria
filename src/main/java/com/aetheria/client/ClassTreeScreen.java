@@ -14,9 +14,9 @@ import net.minecraft.util.Identifier;
 import java.util.*;
 
 /**
- * The class tree (three specialisations of twelve nodes each) and the shared "Caminhos Comuns" tree on two tabs. Pan by
- * dragging, zoom with the wheel around the cursor, double-click or Enter to learn. Available nodes pulse; the side
- * panel states exact numbers before and after learning.
+ * A árvore da classe (três especializações de doze nós cada) e a árvore compartilhada "Caminhos Comuns" em duas abas. Mova
+ * arrastando, aproxime com a roda em torno do cursor, clique duas vezes ou Enter para aprender. Os nós disponíveis pulsam; o painel
+ * lateral mostra os números exatos antes e depois de aprender.
  */
 @Environment(EnvType.CLIENT)
 public final class ClassTreeScreen extends AetheriaScreen {
@@ -42,12 +42,12 @@ public final class ClassTreeScreen extends AetheriaScreen {
         if(!fitted)fit();zoom=UiKit.approach(zoom,zoomT,.3F);camX=UiKit.approach(camX,camXT,.3F);camY=UiKit.approach(camY,camYT,.3F);
         var have=unlocked();int color=0xff000000|v.color();int points=ClientTree.get().skillPoints();
         if(selected==null||!TalentRules.usable(selected,v.id())||selected.general()!=general)selected=general?CharacterCatalog.general().getFirst():v.nodes().get(1);
-        // Header: tabs, point counter and respec.
+        // Cabeçalho: abas, contador de pontos e redistribuição.
         UiKit.tab(c,14,50,112,20,Text.literal(v.name()),UiKit.inside(mx,my,14,50,112,20),!general);
         UiKit.tab(c,130,50,112,20,Text.translatable("ui.aetheria.tree.common_paths"),UiKit.inside(mx,my,130,50,112,20),general);
         UiKit.text(c,textRenderer,"◆ "+points,252,56,points>0?UiKit.TEXT_GOLD:UiKit.TEXT_MUTED);UiKit.text(c,textRenderer,tr(points==1?"ui.aetheria.tree.point":"ui.aetheria.tree.points"),252+textRenderer.getWidth("◆ "+points)+3,56,UiKit.TEXT_MUTED);
         UiKit.button(c,316,50,82,20,Text.translatable(resetConfirm?"ui.aetheria.tree.reset_confirm":"ui.aetheria.tree.reset"),UiKit.inside(mx,my,316,50,82,20),true);
-        // Viewport, clipped in real screen pixels (the scissor ignores the UI scale transform).
+        // Janela de visualização, recortada em pixels reais da tela (o scissor ignora a transformação de escala da UI).
         c.fill(VX,VY,VX+VW,VY+VH,0xa0060b12);c.drawBorder(VX-1,VY-1,VW+2,VH+2,0xff2a3446);
         c.enableScissor(screenX(VX),screenY(VY),screenX(VX+VW),screenY(VY+VH));
         long ms=net.minecraft.util.Util.getMeasuringTimeMs();float pulse=.5F+.5F*(float)Math.sin(ms/260.0);
@@ -57,7 +57,7 @@ public final class ClassTreeScreen extends AetheriaScreen {
         for(var t:list)for(var ex:t.excludes())if(t.id().compareTo(ex)<0){var o=CharacterCatalog.talent(ex);int y=sy(ty(t)),x1=sx(tx(t)),x2=sx(tx(o));for(int x=Math.min(x1,x2)+(int)(radius(t)*zoom)+2;x<Math.max(x1,x2)-radius(o)*zoom-2;x+=5)c.fill(x,y,x+3,y+1,0xffb06a6a);c.drawCenteredTextWithShadow(textRenderer,"ou",(x1+x2)/2,y-11,0xffd39a9a);}
         for(var t:list){int x=sx(tx(t)),y=sy(ty(t));float r=radius(t)*zoom;if(x<VX-30||x>VX+VW+30||y<VY-30||y>VY+VH+30)continue;
             boolean hover=Math.abs(mx-x)+Math.abs(my-y)<=r+2&&UiKit.inside(mx,my,VX,VY+16,VW,VH-16);if(hover)hovered=t;drawNode(c,t,x,y,state(t,have),hover,color,pulse);}
-        // Sticky branch headers with points spent in each branch.
+        // Cabeçalhos fixos de ramo com os pontos gastos em cada ramo.
         c.fill(VX,VY,VX+VW,VY+15,0xe00a1019);
         var names=general?CharacterCatalog.generalBranches():v.branches();
         for(int b=0;b<names.size();b++){int bb=b;int spent=list.stream().filter(t->t.branch()==bb&&have.contains(t.id())).mapToInt(CharacterCatalog.Talent::cost).sum();
@@ -95,7 +95,7 @@ public final class ClassTreeScreen extends AetheriaScreen {
         if(have){m.push();m.translate(0,0,220);c.fill(r-5,-r+1,r,-r+6,0xff1e3a2a);c.drawText(textRenderer,"✔",r-6,-r,0xff6ee8b8,false);m.pop();}
         m.pop();
     }
-    /** Skills and the shared tree are squares; passives diamonds; keystones and the apex octagons. */
+    /** Habilidades e a árvore compartilhada são quadrados; passivas, losangos; keystones e o ápice, octógonos. */
     private void shape(DrawContext c,CharacterCatalog.Talent t,int r,int col){
         if(r<=0)return;
         if(t.general()){c.fill(-r,-r,r+1,r+1,col);return;}
@@ -108,10 +108,10 @@ public final class ClassTreeScreen extends AetheriaScreen {
     private ItemStack item(String id){return ICONS.computeIfAbsent(id,k->new ItemStack(Registries.ITEM.get(Identifier.of(k))));}
     private record Line(String text,int color){}
     private static String tr(String key,Object... args){return Text.translatable(key,args).getString();}
-    /** Effect lines, then "agora → depois" for the numbers this node changes, then the requirements. */
+    /** Linhas de efeito, depois "agora → depois" para os números que este nó muda, depois os requisitos. */
     private List<Line> details(CharacterCatalog.Talent t,Set<String> have,CharacterCatalog.Vocation v){
         var out=new ArrayList<Line>();for(var s:TalentText.effect(t))out.add(new Line(s,UiKit.TEXT));
-        // The state an ability leaves on what it hits, in that state's own colour; the full list of reactions is under "Detalhes".
+        // O estado que uma habilidade deixa no que atinge, na cor desse estado; a lista completa de reações fica em "Detalhes".
         if(t.kind().equals("skill")){var a=CharacterCatalog.ability(t.skill());var state=a==null?null:com.aetheria.util.ComboRules.applies(a.effect());
             if(state!=null)out.add(new Line("✦ "+tr("ui.aetheria.tree.leaves_state",tr("combo.aetheria.state."+state.name().toLowerCase(Locale.ROOT))),0xFF000000|state.color));}
         boolean learned=have.contains(t.id());
@@ -165,7 +165,7 @@ public final class ClassTreeScreen extends AetheriaScreen {
         boolean learned=have.contains(t.id());var result=TalentRules.check(t,v.id(),have,ClientTree.get().skillPoints(),ClientTree.get().level());
         UiKit.button(c,414,252,162,18,learned?Text.translatable("ui.aetheria.learned"):Text.translatable(t.cost()==1?"ui.aetheria.tree.learn_one":"ui.aetheria.tree.learn_many",t.cost()),UiKit.inside(mx,my,414,252,162,18),result==TreeRules.Result.OK);
         if(t.kind().equals("skill")){var a=CharacterCatalog.ability(t.skill());UiKit.button(c,414,274,50,14,Text.translatable("ui.aetheria.tree.details"),UiKit.inside(mx,my,414,274,50,14),true);
-            // Two sets of four: the same four keys cast set I or set II, whichever the swap key has up.
+            // Dois conjuntos de quatro: as mesmas quatro teclas lançam o conjunto I ou o II, o que a tecla de troca deixar ativo.
             for(int i=0;i<CharacterProfile.SLOTS;i++){int bx=480+(i%CharacterProfile.SET)*24,by=274+(i/CharacterProfile.SET)*16;UiKit.button(c,bx,by,22,14,Text.literal(AetheriaClient.skillKeyLabel(i%CharacterProfile.SET)),ClientCharacter.slot(i).equals(a.id())||UiKit.inside(mx,my,bx,by,22,14),learned);}
             UiKit.text(c,textRenderer,"I",471,277,ClientCharacter.set()==0?UiKit.TEXT_GOLD:UiKit.TEXT_MUTED);UiKit.text(c,textRenderer,"II",468,293,ClientCharacter.set()==1?UiKit.TEXT_GOLD:UiKit.TEXT_MUTED);
             small(c,learned?Text.translatable("ui.aetheria.tree.equip_hint",AetheriaClient.setKeyLabel()).getString():Text.translatable("ui.aetheria.tree.learn_first").getString(),414,0,166,UiKit.TEXT_MUTED,new ArrayList<>(List.of(308)));}
@@ -196,7 +196,7 @@ public final class ClassTreeScreen extends AetheriaScreen {
     }
     @Override public boolean mouseScrolled(double x,double y,double horizontal,double vertical){
         double ux=uiX(x),uy=uiY(y);if(!UiKit.inside(ux,uy,VX,VY,VW,VH))return super.mouseScrolled(x,y,horizontal,vertical);
-        // Zoom around the cursor: the tree point under it stays under it.
+        // Zoom em torno do cursor: o ponto da árvore sob ele continua sob ele.
         float before=zoomT,after=Math.clamp(zoomT*(vertical>0?1.12F:1/1.12F),.55F,1.6F);float px=camXT+(float)(ux-(VX+VW/2F))/before,py=camYT+(float)(uy-(VY+18+(VH-18)/2F))/before;
         zoomT=after;camXT=px-(float)(ux-(VX+VW/2F))/after;camYT=py-(float)(uy-(VY+18+(VH-18)/2F))/after;clamp();return true;
     }

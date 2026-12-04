@@ -19,9 +19,9 @@ import static net.minecraft.server.command.CommandManager.argument;
 import static net.minecraft.server.command.CommandManager.literal;
 
 /**
- * Per-city reputation/gratitude progression built directly on {@link CityWorldState#gratitude}.
- * Grants progressive merchant discounts (0% / 10% / 20% / 30%, min 1 emerald), exclusive shop tiers,
- * free inn stays at Champion rank, and dynamic citizen greetings.
+ * Progressão de reputação/gratidão por cidade construída diretamente sobre {@link CityWorldState#gratitude}.
+ * Concede descontos progressivos com mercadores (0% / 10% / 20% / 30%, mín. 1 esmeralda), níveis exclusivos de loja,
+ * estadia grátis na estalagem no posto de Campeão e saudações dinâmicas dos cidadãos.
  */
 public final class CityReputation {
     public enum Rank {
@@ -54,7 +54,7 @@ public final class CityReputation {
         }
     }
 
-    /** Optional festival hook (set by CityFestivals in Phase 3) granting +15% reputation during festivals. */
+    /** Gancho opcional de festival (definido por CityFestivals na Fase 3) que concede +15% de reputação durante festivais. */
     private static volatile BiPredicate<ServerWorld, String> festivalCheck = (w, city) -> false;
 
     public static void setFestivalCheck(BiPredicate<ServerWorld, String> check) {
@@ -81,14 +81,14 @@ public final class CityReputation {
                                                 })))))));
     }
 
-    /** Pure emerald discount calculator (always >= 1 emerald). */
+    /** Calculadora pura de desconto em esmeraldas (sempre >= 1 esmeralda). */
     public static int discountPrice(int baseEmeralds, Rank rank) {
         if (baseEmeralds <= 1 || rank == null || rank.discountPercent <= 0) return Math.max(1, baseEmeralds);
         int discounted = (int) Math.round(baseEmeralds * (100.0 - rank.discountPercent) / 100.0);
         return Math.max(1, Math.min(64, discounted));
     }
 
-    /** Applies the +15% festival bonus (rounded up, minimum +1 when delta > 0). */
+    /** Aplica o bônus de festival de +15% (arredondado para cima, mínimo +1 quando delta > 0). */
     public static int adjustedGain(int baseDelta, boolean festivalActive) {
         if (baseDelta <= 0 || !festivalActive) return baseDelta;
         return baseDelta + Math.max(1, (int) Math.round(baseDelta * 0.15));
@@ -131,7 +131,7 @@ public final class CityReputation {
         return after;
     }
 
-    /** Finds the nearest built city within {@code maxDistance} blocks of (x, z), or null. */
+    /** Encontra a cidade construída mais próxima a até {@code maxDistance} blocos de (x, z), ou null. */
     public static String nearestCity(ServerWorld overworld, double x, double z, double maxDistance) {
         String best = null;
         double bestD2 = maxDistance * maxDistance;

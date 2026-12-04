@@ -33,9 +33,9 @@ import java.util.*;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
- * Exploration & Treasure Maps: creates genuine filled Minecraft explorer maps pointing to Aetheria cities,
- * Beast Lairs, Forgotten Crypts, regional sanctuaries, shipwrecks, and lookout towers.
- * Results are cached per world seed so opening merchant trade lists stays instant and lag-free.
+ * Mapas de Exploração e Tesouro: cria mapas de explorador preenchidos de verdade do Minecraft apontando para cidades de Aetheria,
+ * Covis de Feras, Criptas Esquecidas, santuários regionais, naufrágios e torres de vigia.
+ * Os resultados ficam em cache por semente do mundo, para que abrir a lista de trocas do mercador continue instantâneo e sem travadas.
  */
 public final class ExplorationMaps {
     public record TargetSpec(String id, String targetType, String targetId, String nameKey, String loreKey, int tint) {
@@ -65,7 +65,7 @@ public final class ExplorationMaps {
         m.put(id, new TargetSpec(id, type, target, nameKey, loreKey, tint));
     }
 
-    /** Shop ID -> list of exploration map catalog IDs sold by that merchant. */
+    /** ID da loja -> lista de IDs do catálogo de mapas de exploração vendidos por aquele mercador. */
     public static List<String> mapIdsForShop(String shopId) {
         if (shopId == null) return List.of();
         return switch (shopId) {
@@ -111,7 +111,7 @@ public final class ExplorationMaps {
                                         })))));
     }
 
-    /** Returns up to 3 resolved explorer map stacks for a merchant shop. */
+    /** Devolve até 3 pilhas de mapa de explorador resolvidas para a loja de um mercador. */
     public static List<ItemStack> mapsForShop(ServerWorld world, String shopId) {
         if (world == null) return List.of();
         ServerWorld overworld = world.getServer().getOverworld();
@@ -126,7 +126,7 @@ public final class ExplorationMaps {
         return out;
     }
 
-    /** Creates one random exploration map for catacomb / treasure chests. */
+    /** Cria um mapa de exploração aleatório para baús de catacumba / tesouro. */
     public static ItemStack randomTreasureMap(ServerWorld world, BlockPos origin, long seed) {
         if (world == null) return ItemStack.EMPTY;
         int start = Math.floorMod(Long.hashCode(seed), CATACOMB_POOL.size());
@@ -138,7 +138,7 @@ public final class ExplorationMaps {
         return ItemStack.EMPTY;
     }
 
-    /** Builds a filled Minecraft explorer map targeting {@code catalogId}, or {@link ItemStack#EMPTY} if unlocatable. */
+    /** Monta um mapa de explorador preenchido do Minecraft apontando para {@code catalogId}, ou {@link ItemStack#EMPTY} se não for localizável. */
     public static ItemStack createMap(ServerWorld world, String catalogId, BlockPos searchOrigin) {
         TargetSpec spec = CATALOG.get(catalogId);
         if (world == null || spec == null) return ItemStack.EMPTY;
@@ -172,7 +172,7 @@ public final class ExplorationMaps {
             if (region != null) {
                 found = new BlockPos(region.x(), region.y(), region.z());
             } else {
-                // Fall back to deterministic CitySites planned coordinates when city is not yet generated.
+                // Recorre às coordenadas planejadas e determinísticas de CitySites quando a cidade ainda não foi gerada.
                 var planned = CitySites.plannedPos(world, spec.targetId());
                 if (planned != null) found = planned;
             }

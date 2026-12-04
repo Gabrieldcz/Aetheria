@@ -10,7 +10,7 @@ import net.minecraft.util.math.ChunkPos;
 import java.nio.file.*;
 import java.util.*;
 
-/** QA-only direct invocation of the real start generator. Does not place blocks. */
+/** Chamada direta, só para QA, do gerador real de starts. Não coloca blocos. */
 final class StructureCandidateAudit {
     static void init() {
         CommandRegistrationCallback.EVENT.register((d,r,e)->d.register(CommandManager.literal("structurechunkqa")

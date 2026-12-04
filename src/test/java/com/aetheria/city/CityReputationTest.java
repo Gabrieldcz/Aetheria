@@ -18,7 +18,7 @@ class CityReputationTest {
         assertEquals(9, CityReputation.discountPrice(10, Rank.FRIEND));
         assertEquals(8, CityReputation.discountPrice(10, Rank.PROTECTOR));
         assertEquals(7, CityReputation.discountPrice(10, Rank.CHAMPION));
-        // Always respects minimum of 1 emerald
+        // Sempre respeita o mínimo de 1 esmeralda
         assertEquals(1, CityReputation.discountPrice(1, Rank.CHAMPION));
         assertEquals(1, CityReputation.discountPrice(0, Rank.CHAMPION));
     }

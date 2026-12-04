@@ -10,7 +10,7 @@ import net.minecraft.util.math.*;
 import net.minecraft.util.shape.VoxelShape;
 import net.minecraft.world.*;
 
-/** Always-submerged seabed plant (glow algae, anemones): it lives only in still water, like seagrass. */
+/** Planta do fundo do mar sempre submersa (alga brilhante, anêmonas): só vive em água parada, como as ervas marinhas. */
 public final class SeaPlantBlock extends PlantBlock implements FluidFillable {
     public static final MapCodec<SeaPlantBlock> CODEC=createCodec(SeaPlantBlock::new);
     private static final VoxelShape SHAPE=Block.createCuboidShape(2,0,2,14,12,14);

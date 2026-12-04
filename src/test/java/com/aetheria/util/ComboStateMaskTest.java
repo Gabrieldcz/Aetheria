@@ -15,9 +15,9 @@ class ComboStateMaskTest {
     @Test void maskRoundTripsEverySubset(){
         for(int m=0;m<=ComboStateMask.ALL;m++)assertEquals(m,ComboStateMask.mask(ComboStateMask.states(m)));
         assertEquals(EnumSet.of(State.BURN,State.SHOCK),ComboStateMask.states(ComboStateMask.mask(List.of(State.SHOCK,State.BURN))));
-        // Eight states since the elemental classes (water, earth and air joined the first five): one bit each.
+        // Oito estados desde as classes elementais (água, terra e ar se juntaram aos cinco primeiros): um bit cada.
         assertEquals(255,ComboStateMask.ALL);assertEquals(8,State.values().length);
-        // The first five keep the bits old clients and logs know them by.
+        // Os cinco primeiros mantêm os bits pelos quais clientes e logs antigos os conhecem.
         assertEquals(1,ComboStateMask.bit(State.BURN));assertEquals(2,ComboStateMask.bit(State.CHILL));assertEquals(4,ComboStateMask.bit(State.SHOCK));assertEquals(8,ComboStateMask.bit(State.EXPOSE));assertEquals(16,ComboStateMask.bit(State.STAGGER));
     }
     @Test void encodeDropsExpiredAndKeepsOrdinalOrder(){

@@ -19,7 +19,7 @@ class CitizenScheduleTest {
   assertEquals(Activity.EVENING,CitizenSchedule.townsfolk(15000,1,PLAIN,"baker"));
   assertEquals(Activity.HOME,CitizenSchedule.townsfolk(15000,1,HOMEBODY,"baker"));
   assertEquals(Activity.SLEEP,CitizenSchedule.townsfolk(21000,1,PLAIN,"baker"));
-  assertEquals(Activity.SLEEP,CitizenSchedule.townsfolk(-1000,1,PLAIN,"baker")); // before dawn, any day count
+  assertEquals(Activity.SLEEP,CitizenSchedule.townsfolk(-1000,1,PLAIN,"baker")); // antes do amanhecer, qualquer contagem de dias
   assertEquals(Activity.TEMPLE,CitizenSchedule.townsfolk(10000,1,new Persona(0,true,true,false),"baker"));
   assertEquals(Activity.EVENING,CitizenSchedule.townsfolk(19000,1,new Persona(0,true,false,true),"baker"));
  }
@@ -33,10 +33,10 @@ class CitizenScheduleTest {
   var rnd=new Random(7);int sociable=0,early=0,late=0;
   for(int i=0;i<2000;i++){var p=Persona.of(rnd.nextLong());assertTrue(Math.abs(p.offset())<=600);if(p.sociable())sociable++;if(p.offset()<-300)early++;if(p.offset()>300)late++;}
   assertTrue(sociable>1200&&sociable<1600,"about 70% sociable: "+sociable);assertTrue(early>300&&late>300);
-  // The city-life QA counts townsfolk in the plaza at midnight: most must still be out.
+  // O QA de vida urbana conta os moradores na praça à meia-noite: a maioria ainda precisa estar na rua.
   int out=0;rnd=new Random(3);for(int i=0;i<1000;i++){var a=CitizenSchedule.townsfolk(18000,1,Persona.of(rnd.nextLong()),"baker");if(a==Activity.EVENING||a==Activity.FESTA)out++;}
   assertTrue(out>500,"in the plaza at midnight: "+out);
-  // At noon nobody is asleep, and few are standing at work (the streets must move).
+  // Ao meio-dia ninguém está dormindo, e poucos estão parados no trabalho (as ruas precisam se mexer).
   rnd=new Random(5);for(int i=0;i<1000;i++){var a=CitizenSchedule.townsfolk(6000,1,Persona.of(rnd.nextLong()),"farmer");assertNotEquals(Activity.SLEEP,a);assertNotEquals(Activity.HOME,a);}
  }
  @Test void merchantsMindTheStallByDayAndGoHomeAtNight(){
@@ -56,13 +56,13 @@ class CitizenScheduleTest {
   for(int watch=0;watch<2;watch++){long t=watch*12000+100;int gates=0,patrols=0,rest=0;
    for(int slot=0;slot<8;slot++){var d=CitizenSchedule.guard(slot,t,true);if(d==Duty.GATE)gates++;if(d==Duty.PATROL_INNER||d==Duty.PATROL_OUTER)patrols++;if(d==Duty.REST)rest++;}
    assertTrue(gates>=2&&patrols>=3&&rest==1,"watch "+watch);
-   // A city without its outer wall has no outer rounds.
+   // Uma cidade sem a muralha externa não tem rondas externas.
    for(int slot=0;slot<8;slot++)assertNotEquals(Duty.PATROL_OUTER,CitizenSchedule.guard(slot,t,false));
-   // The first six guards of a small city keep at least one gate and three on the move.
+   // Os seis primeiros guardas de uma cidade pequena mantêm pelo menos um portão e três em movimento.
    int g6=0,m6=0;for(int slot=0;slot<6;slot++){var d=CitizenSchedule.guard(slot,t,false);if(d==Duty.GATE)g6++;if(d==Duty.PATROL_INNER)m6++;}
    assertTrue(g6>=1&&m6>=2,"six guards, watch "+watch);
   }
-  // Somebody's duty changes between the watches (a shift change), and the gates stay in range.
+  // O turno de alguém muda entre as vigílias (uma troca de turno), e os portões continuam no alcance.
   int changed=0;for(int slot=0;slot<8;slot++){if(CitizenSchedule.guard(slot,100,true)!=CitizenSchedule.guard(slot,12100,true))changed++;for(long t:new long[]{100,12100}){int g=CitizenSchedule.gate(slot,t,8);assertTrue(g>=0&&g<8);assertTrue(CitizenSchedule.gate(slot,t,4)<4);}}
   assertTrue(changed>=4);
  }
@@ -72,15 +72,15 @@ class CitizenScheduleTest {
   assertEquals(Verdict.LAST_WARNING,l.offend(t+40,1));assertFalse(l.hostile(t+40));
   assertEquals(Verdict.HOSTILE,l.offend(t+80,1));assertTrue(l.hostile(t+81));
   assertTrue(l.hostile(t+80+Ledger.HOSTILE_TICKS-1));assertFalse(l.hostile(t+80+Ledger.HOSTILE_TICKS));
-  // Hunted, nothing is forgotten; afterwards an offence a minute fades.
+  // Enquanto é caçado, nada é esquecido; depois, uma infração some a cada minuto.
   assertEquals(3,l.offences(t+80+Ledger.HOSTILE_TICKS/2));
   assertFalse(l.clean(t+80+Ledger.HOSTILE_TICKS));
   assertTrue(l.clean(t+80+Ledger.HOSTILE_TICKS+3*Ledger.FORGIVE_TICKS));
-  // Striking a guard counts double: straight to a last warning.
+  // Golpear um guarda conta em dobro: direto para o último aviso.
   var g=new Ledger();assertEquals(Verdict.LAST_WARNING,g.offend(0,2));
-  // An old offence has faded: a fresh first warning.
+  // Uma infração antiga já sumiu: um primeiro aviso novo.
   var f=new Ledger();f.offend(0,1);assertEquals(Verdict.WARNING,f.offend(Ledger.FORGIVE_TICKS+5,1));
-  // The fine clears it all.
+  // A multa limpa tudo.
   g.offend(10,2);assertTrue(g.hostile(11));g.pardon();assertFalse(g.hostile(11));assertTrue(g.clean(11));
  }
  @Test void everyLineIsThereAndInPortuguese(){

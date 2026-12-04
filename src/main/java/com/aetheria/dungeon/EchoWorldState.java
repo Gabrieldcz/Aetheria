@@ -7,7 +7,7 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.PersistentState;
 import java.util.*;
 
-/** Per-world discovery and per-player dungeon credit survive restarts. */
+/** A descoberta por mundo e o crédito de masmorra por jogador sobrevivem a reinícios. */
 public final class EchoWorldState extends PersistentState {
     private static final Type<EchoWorldState> TYPE = new Type<>(EchoWorldState::new, EchoWorldState::read, null);
     public final Set<Long> cores = new HashSet<>();

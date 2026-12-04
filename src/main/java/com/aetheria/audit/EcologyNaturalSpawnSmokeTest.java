@@ -27,7 +27,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
-/** Real natural-spawn observation, enabled only by the isolated QA profile. */
+/** Observação real de spawn natural, ativada só pelo perfil isolado de QA. */
 public final class EcologyNaturalSpawnSmokeTest {
     private static final BlockPos DEFAULT_SITE = new BlockPos(144, 72, -736);
     private static final long WARMUP_TICKS = 100;
@@ -38,7 +38,7 @@ public final class EcologyNaturalSpawnSmokeTest {
     private static final int SITE_EXPANDED_RADIUS = 2112;
     private static final int SITE_EXPANDED_STEP = 128;
     private static final int SITE_EXPANDED_REFINE_SEEDS = 16;
-    // Bound synchronous terrain generation across both nearby and expanded searches.
+    // Limita a geração síncrona de terreno nas buscas próximas e nas ampliadas.
     private static final int SITE_SEARCH_MAX_CHUNKS = 8;
     private static final int SITE_SEARCH_MAX_COLUMNS = 96;
     private static Session active;
@@ -137,8 +137,8 @@ public final class EcologyNaturalSpawnSmokeTest {
         world.setTimeOfDay(6000);
         player.changeGameMode(GameMode.SURVIVAL);
         player.setInvulnerable(true);
-        // Ocean observations need a stable observer above the water, without
-        // placing a platform or changing natural spawn surfaces and fluids.
+        // Observações no oceano precisam de um observador estável acima da água, sem
+        // colocar plataforma nem alterar superfícies e fluidos do spawn natural.
         if (Boolean.getBoolean("aetheria.ecologySpawnHover")) {
             player.getAbilities().allowFlying = true;
             player.getAbilities().flying = true;
@@ -151,7 +151,7 @@ public final class EcologyNaturalSpawnSmokeTest {
                 biome, site, world.getSeed(), player.getServer().getSaveProperties().getLevelName());
     }
 
-    /** Finds room for the observer without building platforms or editing habitat. */
+    /** Acha espaço para o observador sem construir plataformas nem editar o habitat. */
     private static BlockPos observationSite(ServerWorld world,BlockPos located,net.minecraft.util.Identifier biome,boolean preferLava) {
         BlockPos best = null;
         int bestCoverage = -1;
@@ -176,7 +176,7 @@ public final class EcologyNaturalSpawnSmokeTest {
         coarse.sort(Comparator.comparingInt(SiteCandidate::approximateCoverage).reversed()
                 .thenComparingDouble(candidate->candidate.column().getSquaredDistance(located)));
 
-        // Refine only the strongest coarse centers at the original 32-block resolution.
+        // Refina só os centros grosseiros mais fortes na resolução original de 32 blocos.
         for(int i=0;i<Math.min(SITE_EXPANDED_REFINE_SEEDS,coarse.size());i++) {
             var seed=coarse.get(i).column();
             for(int dx=-SITE_SEARCH_STEP;dx<=SITE_SEARCH_STEP;dx+=SITE_SEARCH_STEP) {
@@ -229,13 +229,13 @@ public final class EcologyNaturalSpawnSmokeTest {
         throw new IllegalStateException("No unobstructed natural observer site in "+biome+(preferLava?" above lava":""));
     }
 
-    /** Initialization alone is not evidence: wait for successful insertion into the server world. */
+    /** Só a inicialização não é prova: espera a inserção bem-sucedida no mundo do servidor. */
     public static void trackInitialization(AetherCreatureEntity entity, net.minecraft.entity.SpawnReason reason) {
         if (active != null && active.phase != Phase.WARMUP && entity.getWorld() == active.world
                 && reason == net.minecraft.entity.SpawnReason.NATURAL) pendingNatural.put(entity, true);
     }
 
-    /** Native insertion and replenishment share this deduplicated, post-insertion recorder. */
+    /** A inserção nativa e a reposição compartilham este registrador sem duplicatas, posterior à inserção. */
     public static void recordNaturalSpawn(ServerWorld world, AetherCreatureEntity entity, BlockPos pos) {
         Session session = active;
         if (session == null || session.world != world || session.phase == Phase.WARMUP) return;

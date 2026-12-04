@@ -23,14 +23,14 @@ import static net.minecraft.server.command.CommandManager.argument;
 import static net.minecraft.server.command.CommandManager.literal;
 
 /**
- * Development only: /packqa give <tier> | equip | toggle | open | check. "check" logs one "[PackQA] PASS name detail" or
- * "[PackQA] FAIL name detail" line per check and a closing "[PackQA] DONE pass=N fail=M".
+ * Só desenvolvimento: /packqa give <tier> | equip | toggle | open | check. "check" registra uma linha "[PackQA] PASS name detail" ou
+ * "[PackQA] FAIL name detail" por checagem e uma linha final "[PackQA] DONE pass=N fail=M".
  */
 public final class BackpackTestCommands {
     static final int[] EXPECTED={9,18,27,36,45,54,72};
     private static int pass,fail;
 
-    /** A pack of this tier filled the QA way: cobblestone x64 first, iron x7, bread x3, and a diamond in the very last slot. */
+    /** Uma mochila deste nível preenchida do jeito do QA: pedregulho x64 primeiro, ferro x7, pão x3, e um diamante no último espaço. */
     static ItemStack filled(BackpackTier t){
         var s=new ItemStack(Backpacks.item(t));var list=DefaultedList.ofSize(t.slots(),ItemStack.EMPTY);
         list.set(0,new ItemStack(Items.COBBLESTONE,64));list.set(1,new ItemStack(Items.IRON_INGOT,7));list.set(2,new ItemStack(Items.BREAD,3));
@@ -56,7 +56,7 @@ public final class BackpackTestCommands {
                 log(c.getSource(),"[PackQA] EQUIP ok="+ok+" back="+Registries.ITEM.getId(Accessories.stack(p,Accessories.BACK).getItem()));return ok?1:0;}))
             .then(literal("toggle").executes(c->{var p=c.getSource().getPlayerOrThrow();Backpacks.toggle(p);
                 log(c.getSource(),"[PackQA] TOGGLE back="+Registries.ITEM.getId(Accessories.stack(p,Accessories.BACK).getItem())+" hand="+Registries.ITEM.getId(p.getMainHandStack().getItem()));return 1;}))
-            // Off the back and on again on the server alone (no client slot timing): the pack must never vanish.
+            // Tirar das costas e vestir de novo só no servidor (sem o tempo de espaços do cliente): a mochila nunca pode sumir.
             .then(literal("cycle").executes(c->{var p=c.getSource().getPlayerOrThrow();var worn=Accessories.stack(p,Accessories.BACK).copy();
                 if(worn.isEmpty()){log(c.getSource(),"[PackQA] FAIL cycle nothing worn");return 0;}
                 p.getInventory().selectedSlot=4;p.getInventory().setStack(4,ItemStack.EMPTY);
@@ -70,7 +70,7 @@ public final class BackpackTestCommands {
 
     private static void check(ServerCommandSource src) throws com.mojang.brigadier.exceptions.CommandSyntaxException {
         var p=src.getPlayerOrThrow();pass=0;fail=0;
-        // Capacity: the tiers, and the slots a screen for each one really has.
+        // Capacidade: os níveis, e os espaços que a tela de cada um realmente tem.
         var caps=new ArrayList<String>();boolean capOk=true;
         for(var t:BackpackTier.values()){
             var h=new BackpackScreenHandler(0,p.getInventory(),new Backpacks.OpenData(BackpackTier.rowsFor(t.slots()),-1));
@@ -79,7 +79,7 @@ public final class BackpackTestCommands {
         }
         result(src,"capacity",capOk,String.join(" ",caps));
         result(src,"obsidian_fireproof",Backpacks.item(BackpackTier.OBSIDIAN).getComponents().contains(DataComponentTypes.FIRE_RESISTANT),"");
-        // The back slot and what the worn pack holds.
+        // O espaço das costas e o que a mochila equipada guarda.
         var worn=Accessories.stack(p,Accessories.BACK);
         result(src,"back_slot",worn.getItem() instanceof BackpackItem,"back="+Registries.ITEM.getId(worn.getItem()));
         if(worn.getItem() instanceof BackpackItem b)result(src,"contents_persisted",filledContents(worn,b.tier()),"tier="+b.tier().key()+" used="+BackpackItem.used(worn));
@@ -89,7 +89,7 @@ public final class BackpackTestCommands {
         for(var t:BackpackTier.values())nest&=!slot.canInsert(new ItemStack(Backpacks.item(t)));
         nest&=!slot.canInsert(new ItemStack(Items.SHULKER_BOX))&&!slot.canInsert(new ItemStack(Items.RED_SHULKER_BOX))&&slot.canInsert(new ItemStack(Items.COBBLESTONE));
         result(src,"nesting_refused",nest,"");
-        // Recipes: leather from scratch, every upgrade keeps the contents.
+        // Receitas: couro do zero, toda melhoria mantém o conteúdo.
         var rm=p.getServer().getRecipeManager();
         var leather=rm.get(Backpacks.id(BackpackTier.LEATHER.id()));
         result(src,"recipe_leather",leather.isPresent()&&leather.get().value().getResult(p.getRegistryManager()).isOf(Backpacks.item(BackpackTier.LEATHER)),"");
@@ -104,7 +104,7 @@ public final class BackpackTestCommands {
             boolean ok=matches&&out.isOf(Backpacks.item(t))&&Objects.equals(out.get(DataComponentTypes.CONTAINER),prev.get(DataComponentTypes.CONTAINER));
             result(src,"recipe_upgrade_"+t.key(),ok,"matches="+matches+" used="+BackpackItem.used(out));
         }
-        // The screen writes back onto the stack in the hand, locks that hotbar slot, and stops once the stack is gone.
+        // A tela grava de volta na pilha da mão, trava aquele espaço da barra rápida e para quando a pilha some.
         var inv=p.getInventory();int hot=8;var saved=inv.getStack(hot);
         try{
             var pack=new ItemStack(Backpacks.item(BackpackTier.COPPER));inv.setStack(hot,pack);

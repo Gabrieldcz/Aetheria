@@ -12,7 +12,7 @@ import net.minecraft.client.option.KeyBinding;
 import net.minecraft.client.util.InputUtil;
 import org.lwjgl.glfw.GLFW;
 
-/** Riding an allied dragon, one key makes it breathe its element where the rider looks. */
+/** Montado num dragão aliado, uma tecla o faz soprar seu elemento para onde o cavaleiro olha. */
 @Environment(EnvType.CLIENT)
 public final class DragonRiderKeys {
     private static KeyBinding breath;
@@ -22,7 +22,7 @@ public final class DragonRiderKeys {
         ClientTickEvents.END_CLIENT_TICK.register(DragonRiderKeys::tick);
     }
 
-    /** Also used by the QA bot. */
+    /** Também usado pelo bot de QA. */
     public static void breathe(MinecraftClient c){
         if(c.player!=null&&c.player.getVehicle() instanceof ElementalDragonEntity d&&d.ally())ClientPlayNetworking.send(new DragonBreathPayload());
     }

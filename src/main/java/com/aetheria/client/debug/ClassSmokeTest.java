@@ -8,7 +8,7 @@ import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.util.ScreenshotRecorder;
 import net.minecraft.text.Text;
 
-/** Opt-in UI/network/combat scenario in the isolated class-validation world. */
+/** Cenário opcional de UI/rede/combate no mundo isolado de validação de classes. */
 public final class ClassSmokeTest {
     private int tick;private int ability=-1;private int classIndex=-1;
     private void cmd(MinecraftClient c,String s){c.getNetworkHandler().sendChatCommand(s);}

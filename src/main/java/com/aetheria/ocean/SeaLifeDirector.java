@@ -11,9 +11,9 @@ import net.minecraft.world.*;
 import java.util.*;
 
 /**
- * Keeps the sea around each player stocked within a small budget instead of competing for the vanilla water caps.
- * One entity query per player every two seconds; the seabed comes from heightmaps, never from block scans.
- * Groups spawn 18-44 blocks out (whales 60-90) and leave through the ordinary despawn distances.
+ * Mantém o mar em volta de cada jogador abastecido dentro de um pequeno orçamento, em vez de disputar os limites vanilla de água.
+ * Uma consulta de entidades por jogador a cada dois segundos; o fundo do mar vem dos heightmaps, nunca de varreduras de blocos.
+ * Os grupos surgem a 18-44 blocos de distância (baleias a 60-90) e vão embora pelas distâncias comuns de despawn.
  */
 public final class SeaLifeDirector {
     public static final int BUDGET=12;
@@ -37,7 +37,7 @@ public final class SeaLifeDirector {
         boolean warm=path.contains("warm"),cold=path.contains("cold")||path.contains("frozen"),deep=biome.isIn(BiomeTags.IS_DEEP_OCEAN);
         var nearby=w.getEntitiesByClass(SeaCreatureEntity.class,p.getBoundingBox().expand(64,40,64),e->e.isAlive());
         var r=w.random;long now=w.getTime();var cd=COOLDOWNS.computeIfAbsent(p.getUuid(),k->new long[]{now+600,now+1200});
-        // Far-out events have their own clocks: a whale passing every few minutes in deep water, a dolphin pod near the surface.
+        // Os eventos ao largo têm relógios próprios: uma baleia passando a cada poucos minutos em águas profundas, um bando de golfinhos perto da superfície.
         if(deep&&now>=cd[0]){cd[0]=now+3000+r.nextInt(3000);if(nearby.stream().noneMatch(e->e.kind==SeaCreatureEntity.Kind.WHALE)&&r.nextInt(3)>0)spawn(w,p,SeaCreatureEntity.Kind.WHALE,60,90,sea,r.nextInt(5)==0?2:1);}
         if(ocean&&!path.contains("frozen")&&p.getY()>sea-10&&now>=cd[1]){
             cd[1]=now+2400+r.nextInt(2400);
@@ -59,7 +59,7 @@ public final class SeaLifeDirector {
         spawn(w,p,pick,18,44,sea,group);
     }
     private static void add(List<SeaCreatureEntity.Kind> o,List<Integer> wts,Map<SeaCreatureEntity.Kind,Integer> c,SeaCreatureEntity.Kind k,int weight,int cap){if(c.getOrDefault(k,0)<cap&&weight>0){o.add(k);wts.add(weight);}}
-    /** Finds water (or a beach for crabs) at a random bearing; gives up quietly after a few tries. */
+    /** Acha água (ou uma praia, para caranguejos) num rumo aleatório; desiste em silêncio depois de algumas tentativas. */
     static int spawn(ServerWorld w,ServerPlayerEntity p,SeaCreatureEntity.Kind kind,int min,int max,int sea,int group){
         var r=w.random;
         for(int attempt=0;attempt<4;attempt++){

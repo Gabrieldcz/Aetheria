@@ -9,7 +9,7 @@ import java.util.List;
 @Environment(EnvType.CLIENT)
 public final class EnchantmentGuideScreen extends AetheriaScreen {
     private final ArsenalGuideScreen parent;
-    /** The six regional inscriptions, then the four elemental ones (their own page). */
+    /** As seis inscrições regionais, depois as quatro elementais (em página própria). */
     public static final List<String> IDS=List.of("rime_edge","venom_edge","star_sight","surefoot","divers_touch","steadfast","tectonic_edge","ember_brand","undertow","zephyr_stride");
     private static final int PER_PAGE=6;
     private int page;

@@ -1,6 +1,6 @@
 package com.aetheria.city;
 import java.util.*;
-/** A suppressed entry is consumed: waiting inside never repeats the title. */
+/** Uma entrada suprimida é consumida: esperar lá dentro nunca repete o título. */
 public final class CityEntryTracker {
     private String current="";
     private final Map<String,Long> last=new HashMap<>();

@@ -12,9 +12,9 @@ import net.minecraft.util.math.Vec3d;
 import java.util.*;
 
 /**
- * QA tour (run directory containing "netherqa-"): abilities on a peaceful animal, the Asphodel hall built in the
- * Nether, Perséfone, the three chapters waking Cérbero, Caronte and Hades in turn (moves seen, phases, credit, loot),
- * then the two wanderers on the surface.
+ * Tour de QA (pasta de execução contendo "netherqa-"): habilidades num animal pacífico, o salão de Asfódelo construído no
+ * Nether, Perséfone, os três capítulos que despertam Cérbero, Caronte e Hades um a um (golpes vistos, fases, crédito, loot),
+ * e depois os dois andarilhos na superfície.
  */
 public final class UnderworldTour {
     public static final UnderworldTour INSTANCE=new UnderworldTour();
@@ -34,7 +34,7 @@ public final class UnderworldTour {
         if(c.player==null||c.world==null)return;
         if(!c.player.isAlive()){if(c.player.deathTime==1){deaths++;Aetheria.LOGGER.warn("[UnderworldQA] player died (stage {} age {})",stage,age);}if(++deadTicks==30){c.player.requestRespawn();c.setScreen(null);respawned=true;}return;}
         deadTicks=0;
-        // Back into the fight after a death (balance runs): the same arena, the same gear.
+        // De volta à luta após uma morte (execuções de balanceamento): a mesma arena, o mesmo equipamento.
         float hp=c.player.getHealth()+c.player.getAbsorptionAmount();if(hp<lastHp-.01F&&c.player.hurtTime>0){float loss=lastHp-hp;maxHit=Math.max(maxHit,loss);lossSum+=loss;lossCount++;}lastHp=hp;
         if(respawned&&c.player.isAlive()){respawned=false;if(stage>=3&&stage<=5)command(c,"aetheria underworld tp");if(stage==6)command(c,"aetheria olympus tp");if(stage==8)command(c,"aetheria tartarus tp");gear(c);}
         if(c.currentScreen instanceof net.minecraft.client.gui.screen.GameMenuScreen||c.currentScreen instanceof com.aetheria.client.CharacterScreen)c.setScreen(null);
@@ -55,7 +55,7 @@ public final class UnderworldTour {
             default->{if(age==1){Aetheria.LOGGER.info("[UnderworldQA] COMPLETE failed={} deaths={}",failed,deaths);c.scheduleStop();}}
         }
     }
-    /** The shared ability rule: the bident's fire lane strikes a cow (a peaceful animal) by default. */
+    /** A regra compartilhada das habilidades: a faixa de fogo do bidente atinge uma vaca (um animal pacífico) por padrão. */
     private void abilities(MinecraftClient c){
         if(age==1){command(c,"tp @s 0.5 -60 0.5 0 0");command(c,"kill @e[type=!player]");}
         if(age==20){command(c,"summon cow 0.5 -60 5.5 {NoAI:1b}");command(c,"item replace entity @s weapon.mainhand with aetheria:hades_bident");command(c,"gamemode survival");command(c,"effect give @s resistance 100000 4 true");}
@@ -67,13 +67,13 @@ public final class UnderworldTour {
             check(cow==null||cow.getHealth()<cow.getMaxHealth(),"ability (bident lane) strikes a peaceful cow: "+(cow==null?"dead":cow.getHealth()+"/"+cow.getMaxHealth()));
             command(c,"gamemode creative");command(c,"kill @e[type=cow]");
             for(String q:List.of("hist_01_despertar","hist_02_mapa_partido","hist_03_selo_memoria","hist_04_selo_cinza"))command(c,"aetheria quest grant "+q);
-            // Chapters are taken from their giver in person: Brasa comes to the test site.
+            // Os capítulos são recebidos pessoalmente de quem os dá: Brasa vem até o local do teste.
             command(c,"aetheria npc spawn brasa");
         }
         if(age==80)command(c,"aetheria quest start sub_01_brasas");
         if(age==95){check(ClientQuests.get().active().contains("sub_01_brasas"),"Brasa's Underworld chapter starts after Cinza");command(c,"execute in minecraft:the_nether run tp @s 0.5 120 0.5");next();}
     }
-    /** The hall rises once someone is in the Nether; it is walked, measured and photographed. */
+    /** O salão surge assim que alguém está no Nether; ele é percorrido, medido e fotografado. */
     private void hall(MinecraftClient c){
         if(age%40==0&&age<2400)command(c,"aetheria underworld status");
         if(age%40==20&&age<2400)command(c,"aetheria underworld tp");
@@ -104,11 +104,11 @@ public final class UnderworldTour {
             net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking.send(new com.aetheria.network.QuestActionPayload("sub_01_brasas",true));}
         if(age==120){check(ClientQuests.get().claimed().contains("sub_01_brasas"),"chapter 1 claimed at Perséfone ("+c.player.getInventory().count(com.aetheria.underworld.UnderworldContent.OBOL)+" obols)");next();}
     }
-    /** One of the three: started from its chapter, it must wake by itself, use its moves, cross its phases and give credit. */
+    /** Um dos três: iniciado pelo seu capítulo, precisa despertar sozinho, usar seus golpes, passar pelas fases e dar crédito. */
     private void fight(MinecraftClient c,int index){
         String id=BOSSES[index],quest=QUESTS[index];
         if(age==1){command(c,"gamemode creative");command(c,"aetheria underworld tp");moves.clear();lastMove=0;maxPhase=1;hurts=0;boss=null;shots=0;}
-        // Each chapter is taken from Perséfone in person, then the fight is in the middle of the hall.
+        // Cada capítulo é recebido pessoalmente de Perséfone, e então a luta acontece no meio do salão.
         if(age==15){var npc=c.world.getEntitiesByClass(com.aetheria.entity.StoryNpcEntity.class,c.player.getBoundingBox().expand(64),n->n.identity().equals("persefone")).stream().findFirst().orElse(null);
             if(npc!=null)command(c,"tp @s "+npc.getX()+" "+npc.getY()+" "+(npc.getZ()+2));else check(false,"Perséfone near the hall for "+quest);}
         if(age==30)command(c,"aetheria quest start "+quest);
@@ -150,7 +150,7 @@ public final class UnderworldTour {
             next();
         }
     }
-    /** The Thunder Temple: built at its fixed place, Nilo's chapter taken in person, Zeus fought through his phases. */
+    /** O Templo do Trovão: construído no seu lugar fixo, o capítulo de Nilo recebido pessoalmente, Zeus enfrentado em todas as fases. */
     private void zeus(MinecraftClient c){
         if(age==1){command(c,"gamemode creative");command(c,"execute in minecraft:overworld run tp @s 0.5 -60 0.5");command(c,"aetheria quest grant hist_05_selo_mare");command(c,"aetheria quest grant hist_06_selo_raiz");command(c,"time set noon");}
         if(age==30)command(c,"aetheria npc spawn nilo");
@@ -171,7 +171,7 @@ public final class UnderworldTour {
         if(a==40){check(progress("sky_01_trovao",0)==1,"REACH_LOCATION at the temple completes");c.options.setPerspective(net.minecraft.client.option.Perspective.THIRD_PERSON_BACK);
             command(c,"gamemode survival");gear(c);command(c,"item replace entity @s weapon.mainhand with minecraft:netherite_sword");}
         if(a<60)return;
-        // The temple is only the gate: its altar gold lifts the walker to the summit of Olympus, in the sky dimension.
+        // O templo é só a porta: o ouro do altar leva quem o percorre ao topo do Olimpo, na dimensão do céu.
         if(skyAt==0){
             var gate=ClientQuests.locations().get("aetheria:olympus");
             if(!inSky(c)&&gate!=null){
@@ -193,7 +193,7 @@ public final class UnderworldTour {
         if(a-skyAt==20)capture(c,"uw-olympus-temple.png");
         if(a-skyAt==25){c.player.setYaw(0);c.player.setPitch(28);}
         if(a-skyAt==40)capture(c,"uw-olympus-clouds.png");
-        // The whole mountain from out in the sky, then back to the summit for the fight.
+        // A montanha inteira vista de longe no céu, e depois de volta ao topo para a luta.
         if(a-skyAt==44){command(c,"gamemode spectator");command(c,"tp @s 0.5 180 92.5 180 -14");}
         if(a-skyAt==70)capture(c,"uw-olympus-mountain.png");
         if(a-skyAt==72)command(c,"tp @s 92.5 150 0.5 90 -4");
@@ -224,7 +224,7 @@ public final class UnderworldTour {
             holdEnd=0;
             check(maxPhase>=3,"zeus reaches phase 3 ("+maxPhase+")");check(hurts>=1,"zeus lands warned blows ("+hurts+")");check(!boss.isAlive(),"zeus falls");
             check(progress("sky_01_trovao",1)==1,"defeat credited to sky_01_trovao");
-            // Around where he fell (the QA temple floats in a flat world, so drops may fall below the platform).
+            // Em volta de onde ele caiu (o templo de QA flutua num mundo plano, então os drops podem cair abaixo da plataforma).
             var drops=c.world.getEntitiesByClass(ItemEntity.class,boss.getBoundingBox().expand(20,80,20),e->true).stream().map(e->net.minecraft.registry.Registries.ITEM.getId(e.getStack().getItem()).getPath()).toList();
             check(drops.contains("thunderbolt")&&drops.contains("hermes_sandals"),"zeus drops the thunderbolt and the sandals "+drops);
             Aetheria.LOGGER.info("[UnderworldQA] zeus moves={} phase={} hurts={} minHp={} rescues={} seconds={} maxHit={} meanHit={}",moves,maxPhase,hurts,minHp,rescues,a/20,maxHit,lossCount==0?0:lossSum/lossCount);minHp=99;rescues=0;maxHit=0;lossSum=0;lossCount=0;
@@ -232,14 +232,14 @@ public final class UnderworldTour {
         }
     }
     /**
-     * The last chapter: Hades and Zeus behind us, Perséfone opens the Tártaro; the vault is raised south of the citadel,
-     * reaching it completes the first step, Cronos wakes, uses his moves (rewind included), crosses his phases, falls,
-     * is credited and drops the scythe and the hourglass.
+     * O último capítulo: com Hades e Zeus para trás, Perséfone abre o Tártaro; a câmara surge ao sul da cidadela,
+     * alcançá-la conclui o primeiro passo, Cronos desperta, usa seus golpes (rebobinar incluído), passa pelas fases, cai,
+     * dá crédito e deixa cair a foice e a ampulheta.
      */
     private void cronos(MinecraftClient c){
         if(age==1){command(c,"gamemode creative");for(String q:List.of("hist_04_selo_cinza","hist_05_selo_mare","hist_06_selo_raiz","sub_01_brasas","sub_02_cerbero","sub_03_caronte","sub_04_hades","sky_01_trovao"))command(c,"aetheria quest grant "+q);
             command(c,"execute in minecraft:the_nether run tp @s 0.5 120 0.5");moves.clear();lastMove=0;maxPhase=1;hurts=0;boss=null;shots=0;stageHold=0;holdEnd=0;dropWait=0;}
-        // The citadel first (a fresh "-cronos-" run builds it now), then Perséfone, then her last chapter in person.
+        // Primeiro a cidadela (uma execução nova "-cronos-" a constrói agora), depois Perséfone, depois o último capítulo dela em pessoa.
         if(stageHold==0){
             if(age%40==0)command(c,"aetheria underworld tp");
             var npc=c.world.getEntitiesByClass(com.aetheria.entity.StoryNpcEntity.class,c.player.getBoundingBox().expand(64),n->n.identity().equals("persefone")).stream().findFirst().orElse(null);
@@ -251,7 +251,7 @@ public final class UnderworldTour {
         if(a==15)command(c,"aetheria quest start sub_05_cronos");
         if(a==30)check(ClientQuests.get().active().contains("sub_05_cronos"),"Perséfone opens the last chapter after Hades and Zeus");
         if(a<40)return;
-        // The vault rises once the chapter is open; then down the corridor.
+        // A câmara surge assim que o capítulo é aberto; depois, descer o corredor.
         if(holdEnd==0){
             if(a%40==0)command(c,"aetheria tartarus tp");
             var vault=ClientQuests.locations().get("aetheria:tartarus");
@@ -281,7 +281,7 @@ public final class UnderworldTour {
             if(c.player.getHealth()<8&&b%20==0){command(c,"effect give @s instant_health 1 1 true");rescues++;}
             minHp=Math.min(minHp,c.player.getHealth());
         }
-        // Phase 2 early, so the rewind and the stopped clock get their turns; phase 3 later for the dial.
+        // Fase 2 cedo, para o rebobinar e o relógio parado terem sua vez; fase 3 mais tarde, para o mostrador.
         if(b==700)command(c,"data merge entity @e[type=aetheria:cronos,limit=1] {Health:800.0f}");
         if(b==1500){check(moves.size()>=5,"cronos varies his moves "+moves);command(c,"data merge entity @e[type=aetheria:cronos,limit=1] {Health:380.0f}");}
         if(b>=2300&&b<2700&&boss.isAlive()&&b%12==0)command(c,"damage @e[type=aetheria:cronos,limit=1] 300 minecraft:player_attack by @s");
@@ -295,7 +295,7 @@ public final class UnderworldTour {
         }
     }
     private int dropWait;
-    /** Medusa on the surface (her gaze must turn a staring player to stone), then the three new items. */
+    /** Medusa na superfície (o olhar dela precisa transformar em pedra um jogador que a encara), e depois os três itens novos. */
     private void medusa(MinecraftClient c){
         if(age==1){command(c,"gamemode creative");command(c,"execute in minecraft:overworld run tp @s 0.5 -60 0.5");command(c,"time set noon");boss=null;moves.clear();lastMove=0;stoned=false;}
         if(age==60){command(c,"gamemode survival");command(c,"effect clear @s");command(c,"effect give @s resistance 100000 3 true");command(c,"effect give @s regeneration 100000 2 true");command(c,"aetheria wanderer medusa");}
@@ -303,14 +303,14 @@ public final class UnderworldTour {
         if(age==300&&boss==null)check(false,"medusa comes to the shore");
         if(age>100&&age<1100&&boss!=null&&boss.isAlive()){
             int m=boss.move();if(m!=0&&m!=lastMove){moves.add(m);if(moves.size()<=3)capture(c,"uw-medusa-move-"+m+".png");}lastMove=m;
-            // The bot stares at her the whole time: the gaze must catch it.
+            // O bot a encara o tempo todo: o olhar precisa pegá-lo.
             c.player.lookAt(net.minecraft.command.argument.EntityAnchorArgumentType.EntityAnchor.EYES,boss.getEyePos());
             var slow=c.player.getStatusEffect(net.minecraft.entity.effect.StatusEffects.SLOWNESS);if(slow!=null&&slow.getAmplifier()>=3)stoned=true;
             if(age%30==0&&c.player.distanceTo(boss)>14)command(c,"tp @s "+boss.getX()+" "+boss.getY()+" "+(boss.getZ()+8));
         }
         if(age==1100){check(moves.size()>=3,"medusa varies her moves "+moves);check(stoned||!moves.contains(com.aetheria.util.UnderworldRules.M_GAZE),"her gaze turns a staring player to stone");
             command(c,"kill @e[type=aetheria:medusa]");command(c,"kill @e[type=!player]");command(c,"effect clear @s");command(c,"gamemode creative");}
-        // The hourglass: wait five seconds here, jump away, turn the glass: back where it started.
+        // A ampulheta: esperar cinco segundos aqui, pular para longe, virar a ampulheta: de volta ao ponto de partida.
         if(age==1120){command(c,"tp @s 0.5 -60 0.5 0 0");command(c,"item replace entity @s weapon.mainhand with aetheria:cronos_hourglass");command(c,"gamemode survival");}
         if(age==1240)command(c,"tp @s 30.5 -60 0.5");
         if(age==1260)c.interactionManager.interactItem(c.player,Hand.MAIN_HAND);
@@ -330,7 +330,7 @@ public final class UnderworldTour {
     private int skyAt,fallAt;
     private static boolean inSky(MinecraftClient c){return c.world!=null&&c.world.getRegistryKey().getValue().toString().equals("aetheria:olympus");}
     private int holdEnd,rescues,deaths,lossCount;private boolean respawned;private int deadTicks;private float lastHp,maxHit,lossSum;private float minHp=99;
-    /** Default runs fight under Resistance III; "-armor-" runs wear Protection IV netherite and keep only saturation. */
+    /** As execuções padrão lutam com Resistência III; as "-armor-" usam netherite com Proteção IV e mantêm só a saturação. */
     private void gear(MinecraftClient c){
         if(c.runDirectory.getName().contains("-armor-")){
             for(String[] a:new String[][]{{"head","helmet"},{"chest","chestplate"},{"legs","leggings"},{"feet","boots"}})
@@ -338,12 +338,12 @@ public final class UnderworldTour {
             command(c,"effect clear @s");command(c,"effect give @s fire_resistance 100000 0 true");command(c,"give @s minecraft:cooked_beef 32");
         }else{command(c,"effect give @s resistance 100000 3 true");command(c,"effect give @s regeneration 100000 2 true");command(c,"effect give @s saturation 100000 0 true");}
     }
-    /** Portraits: each rig standing still in daylight, seen front-on from eye height, for the model review. */
+    /** Retratos: cada rig parado à luz do dia, visto de frente na altura dos olhos, para a revisão dos modelos. */
     private static final String[] RIGS={"cronos","medusa","hades","zeus","wendigo","swamp_hag","cerberus","charon","brood_mother","headless_knight","scorpion_king"};
     private void gallery(MinecraftClient c){
         int i=(age-1)/70,a=(age-1)%70;
         if(i==RIGS.length){
-            // The new bosses' bestiary pages, with their portrait and fight tip.
+            // As páginas do bestiário dos novos chefes, com retrato e dica de luta.
             if(a==5||a==35){var screen=new com.aetheria.client.BestiaryScreen();screen.select(com.aetheria.client.BestiaryScreen.indexOf(a==5?"cronos":"medusa"));c.setScreen(screen);}
             if(a==25)capture(c,"uw-bestiary-cronos.png");
             if(a==55){capture(c,"uw-bestiary-medusa.png");check(com.aetheria.client.BestiaryScreen.indexOf("medusa")>=0&&com.aetheria.client.BestiaryScreen.indexOf("swamp_hag")>=0,"bestiary lists the new bosses");}
@@ -361,7 +361,7 @@ public final class UnderworldTour {
     private void wanderers(MinecraftClient c){
         if(age==1){command(c,"gamemode creative");command(c,"execute in minecraft:overworld run tp @s 0.5 -60 0.5");}
         if(age==60){command(c,"gamemode survival");command(c,"aetheria wanderer knight");}
-        // After the long teleport back from the temple the client needs a moment to load the knight: look for him for 10 s.
+        // Depois do longo teleporte de volta do templo o cliente precisa de um tempo para carregar o cavaleiro: procurá-lo por 10 s.
         if(age==99){boss=null;moves.clear();lastMove=0;}
         if(age>=100&&age<300&&boss==null){boss=c.world.getEntitiesByClass(UnderworldBoss.class,c.player.getBoundingBox().expand(64),b->b.bossId().equals("headless_knight")).stream().findFirst().orElse(null);if(boss!=null)check(true,"the headless knight rides the night");}
         if(age==300&&boss==null)check(false,"the headless knight rides the night");

@@ -21,7 +21,7 @@ class ShipwreckLayoutTest {
             double dot=r[i*3]*r[j*3]+r[i*3+1]*r[j*3+1]+r[i*3+2]*r[j*3+2];
             assertEquals(i==j?1:0,dot,1e-9);
         }
-        // Yaw 0 points the bow (+X in the ship frame) at +Z, as Minecraft's yaw does.
+        // Yaw 0 aponta a proa (+X no referencial do navio) para +Z, como faz o yaw do Minecraft.
         double[] y0=ShipwreckLayout.rot(0,0,0);
         assertEquals(0,y0[0],1e-9);assertEquals(1,y0[6],1e-9);
     }

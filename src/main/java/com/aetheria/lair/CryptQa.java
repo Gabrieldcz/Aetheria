@@ -18,15 +18,15 @@ import static net.minecraft.server.command.CommandManager.argument;
 import static net.minecraft.server.command.CommandManager.literal;
 
 /**
- * QA for the Forgotten Crypt (tools/generate_crypts.py): `/aetheria crypt report` lists the pieces of the nearest crypt,
- * `/aetheria crypt tp <stairs|ante|hall|room N>` puts the camera inside it.
+ * QA da Cripta Esquecida (tools/generate_crypts.py): `/aetheria crypt report` lista as peças da cripta mais próxima,
+ * `/aetheria crypt tp <stairs|ante|hall|room N>` põe a câmera dentro dela.
  */
 public final class CryptQa {
     private static final Identifier CRYPT=Identifier.of("aetheria","cripta_esquecida");
     public static volatile int lastPieces=-1,lastRooms=-1;public static volatile boolean lastHall,lastDescent;
     private static final java.util.Set<String> PASSAGES=java.util.Set.of("corridor","corner","rubble","niche","niche_barrel","entrance","city_entrance","descent","bell_hall");
 
-    /** A survey in progress: candidates still to look at, one per second, so the server never stalls long. */
+    /** Um levantamento em andamento: candidatas ainda por examinar, uma por segundo, para que o servidor nunca trave por muito tempo. */
     private static java.util.ArrayDeque<ChunkPos> queue;private static ServerPlayerEntity surveyor;private static int wanted,surveyed,flooded,tried;
     static void init(){
         net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents.END_SERVER_TICK.register(s->{if(queue!=null&&s.getTicks()%20==0)surveyStep(s.getOverworld());});
@@ -40,8 +40,8 @@ public final class CryptQa {
     }
 
     private static StructureStart nearest(ServerWorld w,ServerPlayerEntity p){
-        // Standing at a city's catacomb entrance (where /aetheria city catacombs puts you), those catacombs win over a natural
-        // crypt whose box centre happens to lie nearer: Maré-Vela's world had one overlapping the city's east side.
+        // Parado na entrada das catacumbas de uma cidade (onde /aetheria city catacombs coloca você), essas catacumbas vencem uma cripta
+        // natural cujo centro da caixa calhe de estar mais perto: o mundo de Maré-Vela tinha uma sobrepondo o lado leste da cidade.
         StructureStart city=null;double cityD=48*48;
         for(var st:com.aetheria.city.CityCatacombs.PLACED.values()){var c=st.getChildren().get(0).getBoundingBox().getCenter();
             double dd=Math.pow(c.getX()-p.getX(),2)+Math.pow(c.getZ()-p.getZ(),2);if(dd<cityD){cityD=dd;city=st;}}
@@ -53,7 +53,7 @@ public final class CryptQa {
             var st=w.getChunk(cp.x,cp.z).getStructureStart(structure);
             if(st==null||!st.hasChildren())continue;
             double dd=st.getBoundingBox().getCenter().getSquaredDistance(p.getPos());if(dd<bestD){bestD=dd;best=st;}}
-        // City catacombs are laid by CityCatacombs rather than by world generation, so they are not chunk structure starts.
+        // As catacumbas das cidades são feitas por CityCatacombs, não pela geração do mundo, então não são inícios de estrutura de chunk.
         for(var st:com.aetheria.city.CityCatacombs.PLACED.values()){double dd=st.getBoundingBox().getCenter().getSquaredDistance(p.getPos());if(dd<bestD&&dd<200*200){bestD=dd;best=st;}}
         return best;
     }
@@ -72,10 +72,10 @@ public final class CryptQa {
         var names=new ArrayList<String>();for(var pc:st.getChildren())names.add(template(pc));
         lastPieces=names.size();lastRooms=rooms(st).size();
         lastHall=names.contains("bell_hall")||names.contains("founders");lastDescent=names.contains("descent")||names.contains("city_entrance");
-        p.addExperienceLevels(lastPieces+(lastHall&&lastDescent?1000:0)-p.experienceLevel); // the QA client runs apart from this server and reads it back
+        p.addExperienceLevels(lastPieces+(lastHall&&lastDescent?1000:0)-p.experienceLevel); // o cliente de QA roda separado deste servidor e lê isto de volta
         long deep=names.stream().filter(n->n.startsWith("deep/")).count();
         com.aetheria.Aetheria.LOGGER.info("[Crypt] box={} pieces={} rooms={} deep={} hall={} descent={} list={}",st.getBoundingBox(),lastPieces,lastRooms,deep,lastHall,lastDescent,names);
-        // Where water stands inside the pieces, and which pieces open onto raw terrain (a doorway that found no neighbour).
+        // Onde há água parada dentro das peças, e quais peças abrem para o terreno bruto (uma passagem que não achou vizinha).
         for(var pc:st.getChildren()){var b=pc.getBoundingBox();int water=0,open=0;
             for(var at:BlockPos.iterate(b.getMinX(),b.getMinY(),b.getMinZ(),b.getMaxX(),b.getMaxY(),b.getMaxZ())){
                 if(!w.isChunkLoaded(at))continue;
@@ -94,8 +94,8 @@ public final class CryptQa {
     }
 
     /**
-     * Generates the nearest `n` natural crypts (walking the structure set's grid outward), one per second, and counts
-     * water inside every piece. Reports at the end, as the player's level, crypts surveyed + 100 x crypts with water.
+     * Gera as `n` criptas naturais mais próximas (percorrendo a grade do conjunto de estruturas para fora), uma por segundo, e conta
+     * a água dentro de cada peça. Informa no fim, como nível do jogador, criptas levantadas + 100 x criptas com água.
      */
     private static int survey(ServerWorld w,ServerPlayerEntity p,int n){
         var structure=w.getRegistryManager().get(RegistryKeys.STRUCTURE).get(CRYPT);
@@ -121,7 +121,7 @@ public final class CryptQa {
             int water=0;var wet=new ArrayList<String>();
             for(var pc:start.getChildren()){var b=pc.getBoundingBox();int k=0,above=0;boolean entrance=pc==start.getChildren().get(0);
                 for(var at:BlockPos.iterate(b.getMinX(),b.getMinY(),b.getMinZ(),b.getMaxX(),b.getMaxY(),b.getMaxZ()))if(!w.getFluidState(at).isEmpty()){
-                    // The entrance's box also holds open ground around the mausoleum: water up there is a pond, not a leak.
+                    // A caixa da entrada também inclui o terreno aberto em volta do mausoléu: água lá em cima é um lago, não um vazamento.
                     if(entrance&&at.getY()>=b.getMinY()+12)above++;else k++;}
                 if(above>0)wet.add(template(pc)+" outside="+above);
                 if(k>0){water+=k;wet.add(template(pc)+"="+k);}}
@@ -130,7 +130,7 @@ public final class CryptQa {
         }
     }
 
-    /** Centre of the blocks of one kind inside a box, or null. */
+    /** Centro dos blocos de um tipo dentro de uma caixa, ou null. */
     private static BlockPos centroid(ServerWorld w,BlockBox b,int maxY,net.minecraft.block.Block block){
         long x=0,y=0,z=0,n=0;
         for(var at:BlockPos.iterate(b.getMinX(),b.getMinY(),b.getMinZ(),b.getMaxX(),Math.min(maxY,b.getMaxY()),b.getMaxZ()))
@@ -152,7 +152,7 @@ public final class CryptQa {
         }
         return 1;
     }
-    /** Stand just inside one end of a piece and look down its length. */
+    /** Fica logo para dentro de uma das pontas de uma peça e olha ao longo dela. */
     private static void look(ServerWorld w,ServerPlayerEntity p,BlockBox b){
         double cx=(b.getMinX()+b.getMaxX()+1)/2.0,cz=(b.getMinZ()+b.getMaxZ()+1)/2.0;
         if(b.getBlockCountX()>=b.getBlockCountZ())p.teleport(w,b.getMinX()+1.6,b.getMinY()+1.2,cz,java.util.Set.of(),-90,12);

@@ -8,7 +8,7 @@ import net.minecraft.client.gui.widget.*;
 import net.minecraft.text.Text;
 import java.util.function.*;
 
-/** Standard Minecraft widgets provide focus, keyboard navigation and narration. */
+/** Os widgets padrão do Minecraft cuidam de foco, navegação por teclado e narração. */
 @Environment(EnvType.CLIENT)
 public final class HudSettingsScreen extends Screen {
     public HudSettingsScreen() { super(Text.translatable("screen.aetheria.hud_settings")); }
@@ -21,7 +21,7 @@ public final class HudSettingsScreen extends Screen {
         return Text.translatable(key).append(": ").append(Text.translatable(enabled ? "options.on" : "options.off"));
     }
     @Override protected void init() {
-        // Eight rows of two: on a small window they close up cleanly so every toggle stays inside the panel.
+        // Oito linhas de dois: numa janela pequena elas se aproximam direitinho para que todo botão fique dentro do painel.
         int x=width/2-158, y=top(), p=compact()?20:22, last=y+p*6+(compact()?22:26);
         toggle("options.aetheria.hud",x,y,()->ClientPreferences.get().enabled,v->ClientPreferences.get().enabled=v);
         toggle("options.aetheria.numbers",x+162,y,()->ClientPreferences.get().numbers,v->ClientPreferences.get().numbers=v);
@@ -41,7 +41,7 @@ public final class HudSettingsScreen extends Screen {
         addDrawableChild(ButtonWidget.builder(Text.translatable("gui.done"),b->close()).dimensions(x+162,last,154,20).build());
     }
     private boolean compact(){return height<256;}
-    /** Top of the first row: centred on a roomy window, right under the banner on a small one. */
+    /** Topo da primeira linha: centralizado numa janela espaçosa, logo abaixo do banner numa pequena. */
     private int top(){return compact()?28:Math.max(54,height/2-96);}
     @Override public void render(DrawContext c,int x,int y,float delta) {
         int top=top();

@@ -6,7 +6,7 @@ import net.minecraft.network.codec.PacketCodec;
 import net.minecraft.network.packet.CustomPayload;
 import net.minecraft.util.Identifier;
 
-/** Intent only: the server checks available points and every attribute cap. */
+/** Só intenção: o servidor confere os pontos disponíveis e cada teto de atributo. */
 public record AllocateStatsPayload(int strength, int vitality, int dexterity, int arcane, int luck) implements CustomPayload {
     public static final Id<AllocateStatsPayload> ID = new Id<>(Identifier.of(Aetheria.MOD_ID, "allocate_stats"));
     public static final PacketCodec<RegistryByteBuf, AllocateStatsPayload> CODEC = PacketCodec.of(

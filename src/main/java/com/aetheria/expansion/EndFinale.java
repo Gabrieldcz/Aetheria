@@ -16,17 +16,17 @@ import org.joml.Vector3f;
 import java.util.*;
 
 /**
- * The End answers the dragon's death. In a few seconds the island around the exit portal becomes the Sanctuary of the
- * End (a ring of black stone and end stone with a crying-obsidian halo, purpur spokes, eight broken columns with soul
- * braziers, a great gate at the back and a processional path from the portal). Then a pillar rises from its centre,
- * the ground trembling under every player, and once it stands Herobrine appears on top and begins his entrance.
+ * O End responde à morte do dragão. Em poucos segundos a ilha em volta do portal de saída vira o Santuário do
+ * End (um anel de pedra negra e end stone com um halo de obsidiana chorona, raios de purpur, oito colunas quebradas com braseiros
+ * de alma, um grande portão ao fundo e um caminho processional a partir do portal). Então um pilar sobe do centro,
+ * com o chão tremendo sob cada jogador, e quando ele fica de pé Herobrine aparece no topo e começa sua entrada.
  *
- * <p>Everything is built a slice per tick (no long server stall). The pillar rises as block displays whose
- * transformation is interpolated by the client, so the motion is smooth; when it stops they become real blocks.</p>
+ * <p>Tudo é construído uma fatia por tick (sem travar o servidor por muito tempo). O pilar sobe como block displays cuja
+ * transformação é interpolada pelo cliente, então o movimento é suave; quando ele para, viram blocos de verdade.</p>
  */
 public final class EndFinale {
     public static final int RADIUS=15,PILLAR=14,RISE=160;
-    /** Notify clients, skip neighbour shape updates: the sanctuary is placed as a whole. */
+    /** Avisa os clientes e pula as atualizações de forma dos vizinhos: o santuário é colocado inteiro de uma vez. */
     private static final int FLAGS=Block.NOTIFY_LISTENERS|Block.FORCE_STATE;
     private static final String TAG="aetheria_finale";
     private enum Stage {FLOOR,DECOR,PAUSE,RISE,SETTLE,CROWN}
@@ -39,7 +39,7 @@ public final class EndFinale {
     private static Job job;
 
     public static boolean active(){return job!=null;}
-    /** {@code center} is the floor block at the middle of the sanctuary (players stand one above). */
+    /** {@code center} é o bloco de piso no meio do santuário (os jogadores ficam um acima). */
     public static void start(ServerWorld w,BlockPos center){
         for(var e:w.getEntitiesByType(EntityType.BLOCK_DISPLAY,new Box(center).expand(RADIUS+8),d->d.getCommandTags().contains(TAG)))e.discard();
         job=new Job(w,center);
@@ -63,8 +63,8 @@ public final class EndFinale {
         }
     }
 
-    // ---------------------------------------------------------------- the sanctuary
-    /** One x column of the round floor per tick: the pattern, a foundation down to the island, clear headroom. */
+    // ---------------------------------------------------------------- o santuário
+    /** Uma coluna x do piso redondo por tick: o padrão, uma fundação até a ilha, espaço livre acima. */
     private static void floor(Job j){
         int x=j.step-RADIUS-1;
         for(int z=-RADIUS-1;z<=RADIUS+1;z++){
@@ -81,7 +81,7 @@ public final class EndFinale {
         for(int y=j.fy-1;y>=j.fy-12;y--){p.setY(y);var s=j.w.getBlockState(p);if(s.isFullCube(j.w,p)||protectedBlock(s))break;set(j,p,edge?Blocks.END_STONE_BRICKS.getDefaultState():Blocks.END_STONE.getDefaultState());}
         for(int y=j.fy+1;y<=j.fy+18;y++){p.setY(y);var s=j.w.getBlockState(p);if(!s.isAir()&&!protectedBlock(s))set(j,p,Blocks.AIR.getDefaultState());}
     }
-    /** Rings and spokes read from the centre: crying-obsidian halo, purpur spokes, an amethyst ring, an obsidian rim. */
+    /** Anéis e raios lidos a partir do centro: halo de obsidiana chorona, raios de purpur, um anel de ametista, uma borda de obsidiana. */
     private static BlockState pattern(int x,int z,double d){
         double angle=Math.atan2(z,x),step=Math.PI/4,off=angle-Math.round(angle/step)*step;
         boolean spoke=Math.abs(off)*d<.6;int hash=(x*73856093)^(z*19349663);
@@ -93,7 +93,7 @@ public final class EndFinale {
         if(d>=6&&d<=9)return Blocks.END_STONE_BRICKS.getDefaultState();
         return Math.floorMod(hash,100)<18?Blocks.CRACKED_POLISHED_BLACKSTONE_BRICKS.getDefaultState():Blocks.POLISHED_BLACKSTONE_BRICKS.getDefaultState();
     }
-    /** Columns, the gate and the processional path, one piece per tick. */
+    /** Colunas, o portão e o caminho processional, uma peça por tick. */
     private static void decor(Job j){
         int k=j.step++;
         if(k<8){
@@ -105,7 +105,7 @@ public final class EndFinale {
             j.w.spawnParticles(ParticleTypes.SOUL_FIRE_FLAME,j.c.getX()+bx+.5,j.fy+1.5,j.c.getZ()+bz+.5,12,.2,.4,.2,.03);
             com.aetheria.registry.ModSounds.play(j.w,new Vec3d(j.c.getX()+x,j.fy+2,j.c.getZ()+z),"thorn_crack",SoundCategory.HOSTILE,1,.6F);
         }else if(k==8){
-            // The gate of the End behind the pillar: two towers, a lintel, hanging soul lanterns.
+            // O portão do End atrás do pilar: duas torres, uma verga, lanternas de alma penduradas.
             int gz=RADIUS-1;
             for(int x:new int[]{-6,-5,5,6})for(int y=1;y<=12;y++)set(j,x,y,gz,y%3==0?Blocks.CRYING_OBSIDIAN:Blocks.OBSIDIAN);
             for(int x=-6;x<=6;x++)set(j,x,13,gz,Blocks.OBSIDIAN);
@@ -113,7 +113,7 @@ public final class EndFinale {
             set(j,0,15,gz,Blocks.CHISELED_POLISHED_BLACKSTONE);set(j,0,16,gz,Blocks.END_ROD);set(j,-4,15,gz,Blocks.END_ROD);set(j,4,15,gz,Blocks.END_ROD);
             for(int x:new int[]{-2,0,2}){for(int y=10;y<=12;y++)set(j,x,y,gz,Blocks.CHAIN);set(j,new BlockPos(j.c.getX()+x,j.fy+9,j.c.getZ()+gz),Blocks.SOUL_LANTERN.getDefaultState().with(LanternBlock.HANGING,true));}
         }else if(k==9){
-            // The processional path from the exit portal to the sanctuary's north edge, between soul braziers.
+            // O caminho processional do portal de saída até a borda norte do santuário, entre braseiros de alma.
             for(int z=-RADIUS-5;z<=-RADIUS;z++){
                 for(int x=-1;x<=1;x++)column(j,x,z,(z&1)==0?Blocks.END_STONE_BRICKS.getDefaultState():Blocks.PURPUR_BLOCK.getDefaultState(),true);
                 if((z&1)==0)for(int x:new int[]{-3,3}){column(j,x,z,Blocks.POLISHED_BLACKSTONE_BRICKS.getDefaultState(),true);set(j,x,1,z,Blocks.SOUL_CAMPFIRE);}
@@ -124,8 +124,8 @@ public final class EndFinale {
         }
     }
 
-    // ---------------------------------------------------------------- the pillar
-    /** The pillar, from its foot (dy 0, flush with the floor) to the end rods on top. */
+    // ---------------------------------------------------------------- o pilar
+    /** O pilar, do pé (dy 0, rente ao piso) até os end rods no topo. */
     private static List<Piece> pillar(){
         var out=new ArrayList<Piece>();
         for(int dy=0;dy<=PILLAR+1;dy++)for(int dx=-2;dx<=2;dx++)for(int dz=-2;dz<=2;dz++){
@@ -139,7 +139,7 @@ public final class EndFinale {
         }
         return out;
     }
-    /** Breaks the floor open, digs the shaft and spawns the pillar below ground as displays. */
+    /** Abre o piso, cava o poço e faz o spawn do pilar abaixo do chão como displays. */
     private static void beginRise(Job j){
         var p=new BlockPos.Mutable();
         for(int dx=-2;dx<=2;dx++)for(int dz=-2;dz<=2;dz++)for(int y=j.fy;y>=j.fy-PILLAR-2;y--){
@@ -160,7 +160,7 @@ public final class EndFinale {
         com.aetheria.registry.ModSounds.play(j.w,Vec3d.ofCenter(j.c),"boss_arena",SoundCategory.HOSTILE,3,.45F);
         com.aetheria.Aetheria.LOGGER.info("[EndFinale] pillar rises displays={}",j.displays.size());
     }
-    /** Heavy stone: a slow start, a steady climb, a slow stop; the whole pillar trembles and the ground shakes. */
+    /** Pedra pesada: começo lento, subida constante, parada lenta; o pilar inteiro treme e o chão sacode. */
     private static void rise(Job j){
         int t=++j.tick;float x=Math.min(1,t/(float)RISE),ease=x*x*(3-2*x);
         float depth=PILLAR+2,offset=depth*(1-ease),tremble=.06F*(1-x*.6F);
@@ -171,12 +171,12 @@ public final class EndFinale {
         }
         if(t%8==0)shake(j,12,.9F+.8F*x);
         if(t%20==0)com.aetheria.registry.ModSounds.play(j.w,Vec3d.ofCenter(j.c),"earth_quake",SoundCategory.HOSTILE,2.4F,.55F+.1F*x);
-        // Dust and shards burst from the rim of the opening while the stone grinds past it.
+        // Poeira e lascas estouram da borda da abertura enquanto a pedra passa raspando por ela.
         var dust=new BlockStateParticleEffect(ParticleTypes.BLOCK,Blocks.POLISHED_BLACKSTONE_BRICKS.getDefaultState());
         for(int k=0;k<4;k++){double a=j.w.random.nextDouble()*Math.PI*2;j.w.spawnParticles(dust,j.c.getX()+.5+Math.cos(a)*2.9,j.fy+1.1,j.c.getZ()+.5+Math.sin(a)*2.9,3,.15,.1,.15,.15);}
         if(t%3==0)j.w.spawnParticles(ParticleTypes.CAMPFIRE_COSY_SMOKE,j.c.getX()+.5,j.fy+1,j.c.getZ()+.5,2,1.6,.2,1.6,.01);
         if(t>=RISE){
-            // In place: the displays become stone, and the shaft below the foot is filled again.
+            // No lugar: os displays viram pedra, e o poço abaixo do pé é preenchido de novo.
             var p=new BlockPos.Mutable();
             for(int dx=-2;dx<=2;dx++)for(int dz=-2;dz<=2;dz++)for(int y=j.fy-1;y>=j.fy-PILLAR-2;y--){p.set(j.c.getX()+dx,y,j.c.getZ()+dz);if(j.w.getBlockState(p).isAir())j.w.setBlockState(p,Blocks.END_STONE.getDefaultState(),FLAGS);}
             for(var piece:j.pillar)set(j,new BlockPos(j.c.getX()+piece.dx(),j.fy+piece.dy(),j.c.getZ()+piece.dz()),piece.state());
@@ -188,20 +188,20 @@ public final class EndFinale {
             com.aetheria.Aetheria.LOGGER.info("[EndFinale] pillar stands top={}",j.fy+PILLAR+1);
         }
     }
-    /** Lightning on the summit, and Herobrine is there: his entrance starts from the top of the pillar. */
+    /** Um raio no cume, e Herobrine está lá: a entrada dele começa do topo do pilar. */
     private static void crown(Job j){
         var top=new Vec3d(j.c.getX()+.5,j.fy+PILLAR+1,j.c.getZ()+.5);
         var bolt=EntityType.LIGHTNING_BOLT.create(j.w);if(bolt!=null){bolt.setCosmetic(true);bolt.refreshPositionAfterTeleport(top);j.w.spawnEntity(bolt);}
         j.w.spawnParticles(ParticleTypes.FLASH,top.x,top.y+1,top.z,2,0,0,0,0);
-        // He lands in front of the pillar, on the side facing the portal (where the players come from).
+        // Ele aterrissa na frente do pilar, do lado voltado para o portal (de onde os jogadores vêm).
         var landing=new Vec3d(j.c.getX()+.5,j.fy+1,j.c.getZ()-6.5);
         EndDescent.summonOnPillar(j.w,top,landing);
         job=null;
     }
 
-    // ---------------------------------------------------------------- helpers
-    /** The floor is filled up to the sanctuary's level and the pillar takes the centre: anyone caught inside new stone
-     *  is lifted to the first free space above, never left to suffocate. */
+    // ---------------------------------------------------------------- auxiliares
+    /** O piso é preenchido até o nível do santuário e o pilar ocupa o centro: quem ficar preso dentro da pedra nova
+     *  é erguido até o primeiro espaço livre acima, nunca deixado para sufocar. */
     private static void unbury(Job j){
         for(var p:j.w.getPlayers(p->p.isAlive()&&!p.isSpectator()&&Math.abs(p.getX()-j.c.getX())<RADIUS+8&&Math.abs(p.getZ()-j.c.getZ())<RADIUS+8)){
             if(j.w.isSpaceEmpty(p))continue;

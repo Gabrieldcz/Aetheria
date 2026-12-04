@@ -2,7 +2,7 @@ package com.aetheria.ocean;
 
 import java.util.*;
 
-/** Pure layout maths of the wreck sites (no game classes), shared by the structure, its piece and the tests. */
+/** Matemática pura de layout dos locais de naufrágio (sem classes do jogo), compartilhada pela estrutura, pela peça e pelos testes. */
 public final class ShipwreckLayout {
     public enum Kind {
         FISHING_BOAT(3,16),CARAVEL(8,32),GALLEON(14,48),WARSHIP(22,90),COG(6,32),GRAVEYARD(12,48),BEACHED(-4,2);
@@ -11,7 +11,7 @@ public final class ShipwreckLayout {
         public String id(){return name().toLowerCase(Locale.ROOT);}
         public static Kind of(String s){return valueOf(s.toUpperCase(Locale.ROOT));}
     }
-    /** One ship of the site: its offset from the site centre and how it settled. */
+    /** Um navio do local: seu deslocamento em relação ao centro do local e como ele assentou. */
     public record Spec(Kind kind,int dx,int dz,float yaw,float roll,float pitch,int bury,int len,int beam,int depth,int broken,long seed){}
     public static List<Spec> layout(Kind kind,long seed){
         var r=new java.util.Random(seed);var out=new ArrayList<Spec>();
@@ -44,7 +44,7 @@ public final class ShipwreckLayout {
         boolean breaks=!beached&&(k==Kind.GALLEON||k==Kind.WARSHIP?r.nextInt(3)>0:k==Kind.CARAVEL&&r.nextInt(4)==0);
         return new Spec(k,dx,dz,r.nextFloat()*360,roll,pitch,bury,len,beam,depth,breaks?len/2-2+r.nextInt(5):-1,r.nextLong());
     }
-    /** R = Ry(yaw)·Rz(pitch)·Rx(roll), row-major; yaw follows Minecraft's convention (0 = +Z, ship bow on local +X). */
+    /** R = Ry(yaw)·Rz(pitch)·Rx(roll), em ordem de linhas; o yaw segue a convenção do Minecraft (0 = +Z, proa do navio no +X local). */
     static double[] rot(double yawDeg,double pitchDeg,double rollDeg){
         double y=Math.toRadians(yawDeg+90),p=Math.toRadians(pitchDeg),r=Math.toRadians(rollDeg);
         double cy=Math.cos(y),sy=Math.sin(y),cp=Math.cos(p),sp=Math.sin(p),cr=Math.cos(r),sr=Math.sin(r);

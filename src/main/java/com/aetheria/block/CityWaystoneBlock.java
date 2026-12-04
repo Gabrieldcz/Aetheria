@@ -18,11 +18,11 @@ import net.minecraft.world.World;
 import java.util.function.BiConsumer;
 
 /**
- * Runic travel landmark placed in every city and Atlantis.
- * First interaction registers the city in {@link CityDiscovery}; subsequent interactions open the travel network.
+ * Marco rúnico de viagem colocado em toda cidade e em Atlântida.
+ * A primeira interação registra a cidade em {@link CityDiscovery}; as seguintes abrem a rede de viagem.
  */
 public final class CityWaystoneBlock extends Block {
-    /** Hook set by CityTravel in Phase 2 to open the full fast-travel screen. */
+    /** Gancho definido pelo CityTravel na Fase 2 para abrir a tela completa de viagem rápida. */
     private static volatile BiConsumer<ServerPlayerEntity, String> travelOpener;
 
     public static void setTravelOpener(BiConsumer<ServerPlayerEntity, String> opener) {

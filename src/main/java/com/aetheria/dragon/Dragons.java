@@ -18,14 +18,14 @@ import static net.minecraft.server.command.CommandManager.argument;
 import static net.minecraft.server.command.CommandManager.literal;
 
 /**
- * Six elemental dragons (the mod keeps it at ten at most), each tied to its own lands. One wild dragon at a time
- * finds a player who wanders its lands: it arrives perched on high ground some way off, and only takes to the air
- * when someone comes close.
+ * Seis dragões elementais (o mod mantém no máximo dez), cada um ligado às suas próprias terras. Um dragão selvagem por vez
+ * encontra um jogador que vagueia pelas suas terras: ele chega empoleirado num ponto alto a certa distância e só alça voo
+ * quando alguém se aproxima.
  */
 public final class Dragons {
     public static final EntityType<ElementalDragonEntity> DRAGON=Registry.register(Registries.ENTITY_TYPE,Identifier.of("aetheria","elemental_dragon"),
         EntityType.Builder.create(ElementalDragonEntity::new,SpawnGroup.MONSTER).dimensions(3.2F,2.6F).eyeHeight(2.2F).maxTrackingRange(12).build());
-    /** Biome path fragments per element (aetheria biomes first, then the vanilla lands that share their climate). */
+    /** Fragmentos de caminho de bioma por elemento (biomas do aetheria primeiro, depois as terras vanilla que compartilham o clima). */
     private static final List<List<String>> LANDS=List.of(
         List.of("cume_glacial","frozen_peaks","ice_spikes","snowy_slopes"),
         List.of("basalt_deltas","nether_wastes","crimson_forest"),
@@ -46,8 +46,8 @@ public final class Dragons {
             var p=context.player();if(p.isAlive()&&p.getVehicle() instanceof ElementalDragonEntity d)d.riderBreath(p);}));
         ServerTickEvents.END_SERVER_TICK.register(Dragons::tick);
         net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents.SERVER_STOPPED.register(server->{LAST_POS.clear();LAST_WORLD.clear();});
-        // An ally at its owner's side goes with them through a portal (or any other change of world) instead of being
-        // left behind in a dimension that unloads the moment they are gone. One told to wait stays where it was told.
+        // Um aliado ao lado do dono vai com ele por um portal (ou qualquer outra troca de mundo) em vez de ser
+        // deixado para trás numa dimensão que descarrega assim que ele sai. Um que recebeu ordem de esperar fica onde mandaram.
         net.fabricmc.fabric.api.entity.event.v1.ServerEntityWorldChangeEvents.AFTER_PLAYER_CHANGE_WORLD.register((player,origin,destination)->{
             for(var dragon:List.copyOf(origin.getEntitiesByType(DRAGON,d->d.followsAcross(player))))dragon.followAcross(player,destination);
         });
@@ -57,7 +57,7 @@ public final class Dragons {
                 .executes(c->{int el=java.util.Arrays.asList(ElementalDragonEntity.ELEMENTS).indexOf(com.mojang.brigadier.arguments.StringArgumentType.getString(c,"element"));
                     if(el<0)return 0;var dr=spawn(c.getSource().getWorld(),c.getSource().getPosition(),el);return dr==null?0:1;})))
             .then(literal("dragonland").then(argument("biome",com.mojang.brigadier.arguments.StringArgumentType.word()).executes(c->{
-                // QA: find the nearest patch of an aetheria biome, stand over it, and report (as the level) 1 + the element whose land it is.
+                // QA: acha a mancha mais próxima de um bioma do aetheria, fica sobre ela e informa (como nível) 1 + o elemento dono daquela terra.
                 var p=c.getSource().getPlayerOrThrow();var w=c.getSource().getWorld();String id=com.mojang.brigadier.arguments.StringArgumentType.getString(c,"biome");
                 var found=w.locateBiome(b->b.matchesId(Identifier.of("aetheria",id)),p.getBlockPos(),6400,32,64);
                 if(found==null){p.addExperienceLevels(-p.experienceLevel);com.aetheria.Aetheria.LOGGER.info("[Dragon] land {} not found",id);return 0;}
@@ -73,16 +73,16 @@ public final class Dragons {
         return -1;
     }
 
-    /** Where each player stood a tick ago, to notice a jump no legs can make: a teleport, a far respawn. */
+    /** Onde cada jogador estava um tick atrás, para notar um salto que nenhuma perna faz: um teleporte, um respawn distante. */
     private static final java.util.Map<java.util.UUID,Vec3d> LAST_POS=new java.util.HashMap<>();
     private static final java.util.Map<java.util.UUID,net.minecraft.registry.RegistryKey<net.minecraft.world.World>> LAST_WORLD=new java.util.HashMap<>();
-    /** Blocks in one tick that only a teleport covers. */
+    /** Blocos num só tick que só um teleporte cobre. */
     static final double JUMP=64;
     /**
-     * An ally at its owner's side goes with them when they are carried far within the same world (a teleport, a
-     * waystone, waking at a distant bed): the chunk it stood in stops ticking the moment they are gone, so it could
-     * never fly after them. The same guard as for portals applies: only one that was accompanying them, never one
-     * told to wait.
+     * Um aliado ao lado do dono vai com ele quando ele é levado para longe dentro do mesmo mundo (um teleporte, uma
+     * waystone, acordar numa cama distante): o chunk onde ele estava para de receber ticks assim que o dono sai, então ele
+     * nunca conseguiria voar atrás. Vale a mesma proteção dos portais: só um que o estava acompanhando, nunca um
+     * que recebeu ordem de esperar.
      */
     private static void carried(MinecraftServer s){
         var players=s.getPlayerManager().getPlayerList();
@@ -104,9 +104,9 @@ public final class Dragons {
                 int el=elementFor(w.getBiome(p.getBlockPos()).getKey().map(k->k.getValue().getPath()).orElse(""));
                 if(el<0)continue;
                 if(!w.getEntitiesByClass(ElementalDragonEntity.class,p.getBoundingBox().expand(256),d->true).isEmpty())continue;
-                // A few bearings are tried for a place its body actually fits: it used to be put wherever the dice fell,
-                // which in the Nether (and for the tide dragon, placed at the player's own height) was often solid rock,
-                // and in a chunk not yet loaded was the bottom of the world.
+                // Algumas direções são testadas em busca de um lugar onde o corpo dele caiba de fato: antes ele era posto onde o dado caísse,
+                // o que no Nether (e para o dragão da maré, posto na mesma altura do jogador) costumava ser rocha maciça,
+                // e num chunk ainda não carregado era o fundo do mundo.
                 for(int attempt=0;attempt<6;attempt++){
                     double a=w.random.nextDouble()*Math.PI*2;
                     int x=net.minecraft.util.math.MathHelper.floor(p.getX()+Math.cos(a)*48),z=net.minecraft.util.math.MathHelper.floor(p.getZ()+Math.sin(a)*48);
@@ -114,8 +114,8 @@ public final class Dragons {
                     double y=el==5?p.getY():w.getTopY(Heightmap.Type.MOTION_BLOCKING_NO_LEAVES,x,z);
                     if(el==1)y=p.getY()+2;
                     Vec3d wanted=new Vec3d(x+.5,y,z+.5),spot=freeSpot(w,wanted);
-                    // On the surface the top of the terrain is never inside it (only a tree may crowd the spot, and
-                    // leaves do not smother): there the old placement stands when no clear box is found.
+                    // Na superfície o topo do terreno nunca fica dentro dele (só uma árvore pode atrapalhar o lugar, e
+                    // folhas não sufocam): ali vale o posicionamento antigo quando não se acha uma caixa livre.
                     if(spot==null&&el!=1&&el!=5)spot=wanted;
                     if(spot==null)continue;
                     spawn(w,spot,el);break;
@@ -123,7 +123,7 @@ public final class Dragons {
             }
         }
     }
-    /** The wanted point, or the first place within twelve blocks above it where the dragon's whole body is clear of blocks; null if none. */
+    /** O ponto desejado, ou o primeiro lugar até doze blocos acima dele onde o corpo inteiro do dragão fica livre de blocos; null se não houver. */
     static Vec3d freeSpot(ServerWorld w,Vec3d at){
         var size=DRAGON.getDimensions();
         for(int up=0;up<=12;up+=2){Vec3d p=at.add(0,up,0);if(w.isInBuildLimit(BlockPos.ofFloored(p))&&w.isSpaceEmpty(size.getBoxAt(p)))return p;}

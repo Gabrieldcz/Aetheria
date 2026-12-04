@@ -13,7 +13,7 @@ import net.minecraft.util.TypedActionResult;
 import net.minecraft.world.World;
 import java.util.List;
 
-/** A ring or a mask: worn in the accessory slots (use it to put it on), never in the hand. */
+/** Um anel ou uma máscara: usado nos espaços de acessório (use para equipar), nunca na mão. */
 public final class AccessoryItem extends Item {
     private final boolean mask;private final String power;
     AccessoryItem(boolean mask,String power,Settings s){super(s);this.mask=mask;this.power=power;}

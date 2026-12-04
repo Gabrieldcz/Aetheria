@@ -15,11 +15,11 @@ import java.util.ArrayList;
 import java.util.function.Supplier;
 
 /**
- * A backpack's rows over the player's inventory, laid out as a chest. On the server the slots are a copy of the pack's
- * container component, written back onto the very stack it was opened from after every change. That stack is the one
- * on the back or in the hand: opened from the hand, its hotbar slot (or the offhand) is locked while the screen is
- * open, and if the stack there is ever no longer the same backpack (dropped, swapped, died) nothing is written and
- * no slot can be clicked; the screen closes on the next tick.
+ * As fileiras de uma mochila sobre o inventário do jogador, dispostas como um baú. No servidor os espaços são uma cópia do
+ * componente de contêiner da mochila, gravada de volta na mesma pilha de onde foi aberta a cada mudança. Essa pilha é a que
+ * está nas costas ou na mão: aberta pela mão, seu espaço na barra rápida (ou a mão secundária) fica travado enquanto a tela está
+ * aberta, e se a pilha ali deixar de ser a mesma mochila (largada, trocada, morte) nada é gravado e
+ * nenhum espaço pode ser clicado; a tela fecha no próximo tick.
  */
 public final class BackpackScreenHandler extends ScreenHandler {
     public final int rows,locked;
@@ -27,7 +27,7 @@ public final class BackpackScreenHandler extends ScreenHandler {
     private final SimpleInventory pack;
     private final Supplier<ItemStack> source;private final ItemStack original;
 
-    /** Client side: an empty copy the server fills. */
+    /** Lado do cliente: uma cópia vazia que o servidor preenche. */
     public BackpackScreenHandler(int sync,PlayerInventory player,Backpacks.OpenData data){this(sync,player,data,new SimpleInventory(BackpackTier.rowsFor(data.rows()*9)*9),null,null);}
     private BackpackScreenHandler(int sync,PlayerInventory player,Backpacks.OpenData data,SimpleInventory pack,Supplier<ItemStack> source,ItemStack original){
         super(Backpacks.SCREEN,sync);
@@ -41,21 +41,21 @@ public final class BackpackScreenHandler extends ScreenHandler {
         if(source!=null)pack.addListener(changed->write());
     }
 
-    /** Server side: the pack in {@code stack}, read and written through {@code source} (which must keep returning it). */
+    /** Lado do servidor: a mochila em {@code stack}, lida e gravada por meio de {@code source} (que deve continuar devolvendo-a). */
     static BackpackScreenHandler server(int sync,PlayerInventory player,int locked,Supplier<ItemStack> source,ItemStack stack){
         int cap=((BackpackItem)stack.getItem()).tier().slots();
         var c=stack.getOrDefault(DataComponentTypes.CONTAINER,ContainerComponent.DEFAULT);
-        // Anything stored past the pack's size (only possible with commands) is kept, just not shown.
+        // Qualquer coisa guardada além do tamanho da mochila (só possível com comandos) é mantida, só não aparece.
         int stored=(int)c.stream().count();
         var list=DefaultedList.ofSize(Math.max(cap,stored),ItemStack.EMPTY);c.copyTo(list);
         var inv=new SimpleInventory(list.size());for(int i=0;i<list.size();i++)inv.setStack(i,list.get(i));
         return new BackpackScreenHandler(sync,player,new Backpacks.OpenData(BackpackTier.rowsFor(cap),locked),inv,source,stack);
     }
 
-    /** Index in {@link #slots} of the locked hotbar slot, -1 when none is shown. */
+    /** Índice em {@link #slots} do espaço travado da barra rápida, -1 quando nenhum é mostrado. */
     public int lockedSlotIndex(){return locked>=0&&locked<9?packSlots+27+locked:-1;}
     public int packSlots(){return packSlots;}
-    /** Still the same backpack where it was opened from (always true on the client). */
+    /** Ainda é a mesma mochila no lugar de onde foi aberta (sempre true no cliente). */
     public boolean valid(){
         if(source==null)return true;
         var now=source.get();return now==original&&!now.isEmpty()&&now.getItem() instanceof BackpackItem;
@@ -84,13 +84,13 @@ public final class BackpackScreenHandler extends ScreenHandler {
         return copy;
     }
 
-    /** True for anything a backpack may hold: not another backpack, nor a shulker box or anything else that refuses nesting. */
+    /** True para tudo que uma mochila pode guardar: não outra mochila, nem caixa de shulker ou qualquer coisa que recuse aninhamento. */
     public static boolean storable(ItemStack s){return s.isEmpty()||!(s.getItem() instanceof BackpackItem)&&s.getItem().canBeNested();}
     public static final class PackSlot extends Slot {
         public PackSlot(Inventory inv,int index,int x,int y){super(inv,index,x,y);}
         @Override public boolean canInsert(ItemStack s){return storable(s);}
     }
-    /** The hand the open pack is held in: it cannot be taken, swapped or replaced until the screen closes. */
+    /** A mão que segura a mochila aberta: não pode ser tirada, trocada nem substituída até a tela fechar. */
     static final class Locked extends Slot {
         Locked(Inventory inv,int index,int x,int y){super(inv,index,x,y);}
         @Override public boolean canTakeItems(PlayerEntity p){return false;}

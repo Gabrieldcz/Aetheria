@@ -12,7 +12,7 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.*;
 import java.util.*;
 
-/** Explicit development audit of the loaded registries; never runs on player servers. */
+/** Auditoria explícita de desenvolvimento dos registros carregados; nunca roda em servidores de jogadores. */
 public final class ContentAudit {
     public static void init() {
         if (FabricLoader.getInstance().isDevelopmentEnvironment() && Boolean.getBoolean("aetheria.contentAudit"))

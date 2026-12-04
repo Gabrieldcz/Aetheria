@@ -62,9 +62,9 @@ import net.minecraft.world.GameMode;
 import java.util.*;
 
 /**
- * Isolated real-game QA command suite ({@code /rodadareiqa ...}) for Rodada REI (Phases 1â€“7).
- * Registered ONLY when {@code -Daetheria.isolatedQa=true -Daetheria.rodadaReiQa=true} in a dev environment.
- * Every assertion logs {@code [RodadaReiQA] PASS|FAIL <name> <detail>}.
+ * Conjunto isolado de comandos de QA em jogo real ({@code /rodadareiqa ...}) para a Rodada REI (Fases 1â€“7).
+ * Registrado SOMENTE com {@code -Daetheria.isolatedQa=true -Daetheria.rodadaReiQa=true} em ambiente de desenvolvimento.
+ * Toda verificação registra {@code [RodadaReiQA] PASS|FAIL <name> <detail>}.
  */
 public final class RodadaReiQaCommands {
     private static int pass, fail;
@@ -112,21 +112,21 @@ public final class RodadaReiQaCommands {
                 return 1;
             }));
 
-            // ---- 1. City prep & check (build, embellishment, contract board, waystone, training dummy, terrain, catacombs)
+            // ---- 1. Preparo e checagem da cidade (build, ornamentos, quadro de contratos, waystone, boneco de treino, terreno, catacumbas)
             root.then(CommandManager.literal("city_prep").executes(c -> {
                 var p = c.getSource().getPlayerOrThrow();
                 var w = p.getServer().getOverworld();
                 var r = CityWorldState.get(w).cities.get("limiar");
                 if (r != null && r.built()) {
                     p.teleport(w, r.x() + 0.5, r.y() + 1.0, r.z() + 4.5, Set.of(), 180, 0);
-                    // Pre-load plaza chunks synchronously so embellishment & citizens initialize immediately.
+                    // Pré-carrega os chunks da praça de forma síncrona para os ornamentos e cidadãos se inicializarem na hora.
                     for (int cx = (r.x() - 32) >> 4; cx <= (r.x() + 32) >> 4; cx++) {
                         for (int cz = (r.z() - 32) >> 4; cz <= (r.z() + 32) >> 4; cz++) {
                             w.getChunk(cx, cz);
                         }
                     }
                     CityEmbellishment.ensure(w, r);
-                    // Ensure at least one guard is on duty in Limiar even before the 200-tick street-life cadence.
+                    // Garante pelo menos um guarda de serviço em Limiar mesmo antes da cadência de 200 ticks da vida nas ruas.
                     var guards = w.getEntitiesByClass(CitizenEntity.class,
                             new Box(r.x() - 64, r.y() - 10, r.z() - 64, r.x() + 64, r.y() + 20, r.z() + 64),
                             g -> g.isAlive() && g.guard() && g.city().equals("limiar"));
@@ -175,11 +175,11 @@ public final class RodadaReiQaCommands {
                         new Box(r.x() - 48, r.y() - 6, r.z() - 48, r.x() + 48, r.y() + 16, r.z() + 48), Entity::isAlive);
                 ok(!dummies.isEmpty(), "limiarTrainingDummyPresent", "count=" + dummies.size());
 
-                // Clear any natural wildlife/leaf drops, settle, and check terrain integrity
+                // Limpa qualquer fauna natural/folhas caídas, espera assentar e verifica a integridade do terreno
                 int terrainDefects = CityTerrain.audit(w, r);
                 ok(terrainDefects == 0, "limiarTerrainAuditClean", "defects=" + terrainDefects);
 
-                // Strike Training Dummy with Ember Catalyst + Tide Trident to confirm damage & elemental reaction
+                // Golpeia o Boneco de Treino com Ember Catalyst + Tide Trident para confirmar dano e reação elemental
                 if (!dummies.isEmpty()) {
                     var dummy = dummies.getFirst();
                     p.teleport(w, dummy.getX(), dummy.getY(), dummy.getZ() + 2.2, Set.of(), 180, 0);
@@ -194,7 +194,7 @@ public final class RodadaReiQaCommands {
                             "alive=" + dummy.isAlive(), "reactionsBefore=" + reactBefore, "reactionsAfter=" + reactAfter);
                 }
 
-                // Catacombs + Lore Stele + Exploration Map check
+                // Checagem de Catacumbas + Estela de Lore + Mapa de Exploração
                 BlockPos catEntrance = CityCatacombs.entrance(w, "limiar");
                 ok(catEntrance != null, "limiarCatacombsGenerated", "entrance=" + catEntrance);
                 if (catEntrance != null) {
@@ -214,7 +214,7 @@ public final class RodadaReiQaCommands {
                 return 1;
             }));
 
-            // ---- 2. Economy, Regional Shops, Reputation Discount, Services, Infusion +1/+2/+3, Bail, Festival, Fast Travel
+            // ---- 2. Economia, Lojas Regionais, Desconto por Reputação, Serviços, Infusão +1/+2/+3, Fiança, Festival, Viagem Rápida
             root.then(CommandManager.literal("economy_services_check").executes(c -> {
                 var p = c.getSource().getPlayerOrThrow();
                 var w = p.getServer().getOverworld();
@@ -224,7 +224,7 @@ public final class RodadaReiQaCommands {
                     return 0;
                 }
 
-                // Regional Shops & Exploration Maps
+                // Lojas Regionais e Mapas de Exploração
                 boolean allShopsHaveOffers = true;
                 boolean mapsPresent = false;
                 for (var kind : List.of(RegionalShops.Kind.LIMIAR_PROVISIONS, RegionalShops.Kind.VIDRAL_SCHOLAR,
@@ -238,7 +238,7 @@ public final class RodadaReiQaCommands {
                 var baseOffers = RegionalShops.offers(w, RegionalShops.Kind.LIMIAR_PROVISIONS, CityReputation.Rank.OUTSIDER);
                 int basePrice = baseOffers.stream().filter(o -> o.getSellItem().isOf(ModItems.HORN_OF_CALLING))
                         .mapToInt(o -> o.getFirstBuyItem().count()).findFirst().orElse(0);
-                // Raise reputation to CHAMPION -> verify 30% discount + advancement
+                // Sobe a reputação para CHAMPION -> verifica o desconto de 30% + advancement
                 CityReputation.award(w, "limiar", p, 200);
                 var rank = CityReputation.rank(w, "limiar", p.getUuid());
                 var champOffers = RegionalShops.offers(w, RegionalShops.Kind.LIMIAR_PROVISIONS, rank);
@@ -248,14 +248,14 @@ public final class RodadaReiQaCommands {
                 ok(rank == CityReputation.Rank.CHAMPION && basePrice == 10 && champPrice == 7 && hasAdvancement(p, "city_champion"),
                         "reputationDiscountAndAdvancement", "rank=" + rank, "base=" + basePrice, "champ=" + champPrice);
 
-                // Innkeeper Rest ("Well Rested")
+                // Descanso com o Estalajadeiro ("Bem Descansado")
                 p.changeGameMode(GameMode.SURVIVAL);
                 p.setHealth(10.0F);
                 boolean rested = CityServices.rest(p, "limiar");
                 ok(rested && CityServices.isWellRested(p) && p.getHealth() >= p.getMaxHealth() - 0.5F,
                         "innkeeperWellRestedService", "rested=" + rested, "hp=" + p.getHealth());
 
-                // Blacksmith Repair (place emeralds in inventory slot 9 so setStackInHand never overwrites them!)
+                // Reparo com o Ferreiro (coloca as esmeraldas no slot 9 do inventário para o setStackInHand nunca sobrescrevê-las!)
                 p.getInventory().setStack(9, new ItemStack(Items.EMERALD, 64));
                 ItemStack damaged = new ItemStack(Items.DIAMOND_SWORD);
                 damaged.setDamage(250);
@@ -263,7 +263,7 @@ public final class RodadaReiQaCommands {
                 boolean repaired = CityServices.repairHeld(p, "limiar");
                 ok(repaired && p.getMainHandStack().getDamage() == 0, "blacksmithRepairService", "dmg=" + p.getMainHandStack().getDamage());
 
-                // Blacksmith Elemental Infusion +1 -> +2 -> +3 (in survival with real consumed ingredients!)
+                // Infusão Elemental do Ferreiro +1 -> +2 -> +3 (no sobrevivência, com ingredientes reais consumidos!)
                 ItemStack hammer = new ItemStack(ElementalGear.WEAPONS.get("earth"));
                 p.setStackInHand(Hand.MAIN_HAND, hammer);
                 p.getInventory().setStack(10, new ItemStack(ElementalGear.essence("earth"), 16));
@@ -278,14 +278,14 @@ public final class RodadaReiQaCommands {
                 ok(inf1 && inf2 && inf3 && finalInf == 3 && hasAdvancement(p, "infuse_max"),
                         "blacksmithInfusionToPlus3", "lv=" + finalInf, "adv=" + hasAdvancement(p, "infuse_max"));
 
-                // Bail surrender test
+                // Teste de rendição com fiança
                 var guards = w.getEntitiesByClass(CitizenEntity.class,
                         new Box(r.x() - 64, r.y() - 10, r.z() - 64, r.x() + 64, r.y() + 20, r.z() + 64),
                         g -> g.isAlive() && g.guard() && g.city().equals("limiar"));
                 CitizenEntity guard = guards.isEmpty() ? null : guards.getFirst();
                 if (guard != null) {
                     p.getInventory().insertStack(new ItemStack(Items.EMERALD, 32));
-                    // 3 offenses to reach HOSTILE
+                    // 3 ofensas para chegar a HOSTILE
                     CityStreetLife.crime(p, guard);
                     CityWorldState.get(w).ledgers.get("limiar/" + p.getUuid()).last -= 20;
                     CityStreetLife.crime(p, guard);
@@ -299,14 +299,14 @@ public final class RodadaReiQaCommands {
                     ok(false, "instantBailSurrender", "noGuardFound");
                 }
 
-                // Festival Night & Free Inn Treat
+                // Noite de Festival e Agrado Grátis na Estalagem
                 boolean festStarted = CityFestivals.startManual(w, "limiar");
                 boolean festActive = CityFestivals.active(w, "limiar");
                 boolean treatOk = CityFestivals.claimTreat(p, "limiar");
                 ok(festStarted && festActive && treatOk && hasAdvancement(p, "festival_night"),
                         "festivalNightAndInnTreat", "active=" + festActive, "treat=" + treatOk);
 
-                // Discovery & all-cities advancement
+                // Descoberta e advancement de todas as cidades
                 CityDiscovery.discover(p, "limiar", false);
                 CityDiscovery.discover(p, "vidral", false);
                 CityDiscovery.discover(p, "forjaluto", false);
@@ -348,7 +348,7 @@ public final class RodadaReiQaCommands {
                 return 1;
             }));
 
-            // ---- 3. End Ruin Furnished Interior, Atlantis Blessing, Underworld Steles, Explorer Maps
+            // ---- 3. Interior Mobiliado da Ruína do End, Bênção de Atlantis, Estelas do Submundo, Mapas de Explorador
             root.then(CommandManager.literal("structures_realms_check").executes(c -> {
                 var p = c.getSource().getPlayerOrThrow();
                 var w = p.getServer().getOverworld();
@@ -358,7 +358,7 @@ public final class RodadaReiQaCommands {
                     var tpl = tplOpt.get();
                     BlockPos origin = new BlockPos(192, 115, 224);
                     var size = tpl.getSize();
-                    // Clear placement volume cleanly
+                    // Limpa o volume de posicionamento de forma limpa
                     for (int x = -1; x <= size.getX() + 1; x++) {
                         for (int z = -1; z <= size.getZ() + 1; z++) {
                             for (int y = -1; y <= size.getY() + 1; y++) {
@@ -406,7 +406,7 @@ public final class RodadaReiQaCommands {
                             "books=" + bookshelves, "lectern=" + lecterns, "craft=" + crafting, "brew=" + brewing, "chests=" + chests);
                 }
 
-                // Atlantis Shrine Blessing + Underworld Rematch Steles preview + Explorer Maps
+                // Bênção do Santuário de Atlantis + prévia das Estelas de Revanche do Submundo + Mapas de Explorador
                 boolean shrineOk = Atlantis.shrineBlessing(p);
                 var prev3 = UnderworldSteles.preview(3);
                 var prev5 = UnderworldSteles.preview(5);
@@ -420,11 +420,11 @@ public final class RodadaReiQaCommands {
                 return 1;
             }));
 
-            // ---- 4. All 4 Elemental Inscriptions Hit Effects + Solo Convergence Vial on Warrior
+            // ---- 4. Efeitos de Acerto das 4 Inscrições Elementais + Frasco de Convergência Solo no Guerreiro
             root.then(CommandManager.literal("inscriptions_vial_check").executes(c -> {
                 var p = c.getSource().getPlayerOrThrow();
                 var w = p.getServer().getOverworld();
-                // Clean flat combat platform at (200, 115, 200)
+                // Plataforma de combate plana e limpa em (200, 115, 200)
                 BlockPos base = new BlockPos(200, 115, 200);
                 for (int x = -12; x <= 12; x++) {
                     for (int z = -12; z <= 12; z++) {
@@ -435,7 +435,7 @@ public final class RodadaReiQaCommands {
                 p.teleport(w, 200.5, 115.0, 200.5, Set.of(), 0, 0);
                 var enchReg = w.getRegistryManager().get(RegistryKeys.ENCHANTMENT);
 
-                // Test each of the 4 inscriptions on a fresh zombie
+                // Testa cada uma das 4 inscrições num zumbi novo
                 String[][] tests = {
                         {"tectonic_edge", "FRACTURED", "hand"},
                         {"ember_brand", "BURN", "hand"},
@@ -471,7 +471,7 @@ public final class RodadaReiQaCommands {
                 p.equipStack(EquipmentSlot.FEET, ItemStack.EMPTY);
                 p.setSprinting(false);
 
-                // Solo Convergence Vial test on pure Warrior (non-elemental class!)
+                // Teste do Frasco de Convergência Solo num Guerreiro puro (classe não elemental!)
                 setClass(p, "warrior");
                 ZombieEntity target = EntityType.ZOMBIE.create(w);
                 target.refreshPositionAndAngles(200.5, 115.0, 203.5, 180, 0);
@@ -489,7 +489,7 @@ public final class RodadaReiQaCommands {
                 return 1;
             }));
 
-            // ---- 5. Clan 2.0 with REAL 2nd client (AetheriaAlly) + Friendly Fire + PartyHud + Shared Credit
+            // ---- 5. Clã 2.0 com um 2º cliente REAL (AetheriaAlly) + Fogo Amigo + PartyHud + Crédito Compartilhado
             root.then(CommandManager.literal("clan_setup").executes(c -> {
                 var p = c.getSource().getPlayerOrThrow();
                 var ally = allyPlayer(p);
@@ -504,7 +504,7 @@ public final class RodadaReiQaCommands {
                 setClass(p, "pyromancer");
                 setClass(ally, "hydromancer");
 
-                // Create clan via real server flow + add ally (real /cla lema, /cla cor, /c commands run next from client!)
+                // Cria o clã pelo fluxo real do servidor + adiciona o aliado (os comandos reais /cla lema, /cla cor, /c rodam em seguida pelo cliente!)
                 Clans.force(p.getServer(), "Vanguarda", p, ally);
                 AetheriaAdvancements.grant(p, "found_clan");
                 return 1;
@@ -534,7 +534,7 @@ public final class RodadaReiQaCommands {
                 return 1;
             }));
 
-            // ---- 6. All 4 Elemental Champions live combat (verifying BOTH Signature A & Signature B + cooperative clan credit!)
+            // ---- 6. Combate ao vivo com os 4 Campeões Elementais (verificando AMBAS as Assinaturas A e B + crédito cooperativo de clã!)
             root.then(CommandManager.literal("champion_start").then(CommandManager.argument("el", StringArgumentType.word()).executes(c -> {
                 var p = c.getSource().getPlayerOrThrow();
                 var w = p.getServer().getOverworld();
@@ -563,7 +563,7 @@ public final class RodadaReiQaCommands {
                     ok(false, "championSpawn_" + el, "unknownElement");
                     return 0;
                 }
-                // Spawn synchronously right on the combat platform and immediately engage the survival player!
+                // Dá spawn de forma síncrona bem na plataforma de combate e já parte para cima do jogador em sobrevivência!
                 var mob = ElementalChampions.spawn(w, new BlockPos(200, 115, 205), elem);
                 if (mob != null) {
                     mob.setTarget(p);
@@ -601,7 +601,7 @@ public final class RodadaReiQaCommands {
                 return 1;
             })));
 
-            // ---- 7. Dragon 2.0: synergy breath cooldown, banking flight, DragonHud, Horn of Calling
+            // ---- 7. Dragão 2.0: recarga do sopro de sinergia, voo inclinado nas curvas, DragonHud, Horn of Calling
             root.then(CommandManager.literal("dragon_setup").executes(c -> {
                 var p = c.getSource().getPlayerOrThrow();
                 var w = p.getServer().getOverworld();
@@ -612,11 +612,11 @@ public final class RodadaReiQaCommands {
                     ok(false, "dragonSpawned");
                     return 0;
                 }
-                dragon.setElement(1); // fire -> matches pyromancer synergy!
+                dragon.setElement(1); // fogo -> combina com a sinergia do piromante!
                 dragon.refreshPositionAndAngles(200.5, 128.0, 200.5, 0, 0);
                 w.spawnEntity(dragon);
                 dragon.spare(p);
-                // Saddle via real saddle interaction
+                // Sela pela interação real de selar
                 p.setStackInHand(Hand.MAIN_HAND, new ItemStack(Items.SADDLE));
                 dragon.interact(p, Hand.MAIN_HAND);
                 p.startRiding(dragon, true);
@@ -651,7 +651,7 @@ public final class RodadaReiQaCommands {
                 return 1;
             }));
 
-            // ---- 8. Client-observed checks & final summary
+            // ---- 8. Checagens observadas no cliente e resumo final
             root.then(CommandManager.literal("client")
                     .then(CommandManager.argument("label", StringArgumentType.word())
                             .then(CommandManager.argument("ok", BoolArgumentType.bool())

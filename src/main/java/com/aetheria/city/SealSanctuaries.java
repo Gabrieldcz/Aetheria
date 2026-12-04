@@ -15,7 +15,7 @@ import java.nio.charset.StandardCharsets;
 import java.util.*;
 import static net.minecraft.server.command.CommandManager.*;
 
-/** Small city-generator blueprints at persisted, spawn-relative sites. No world search. */
+/** Pequenas plantas do gerador de cidades em locais persistidos, relativos ao spawn. Sem busca no mundo. */
 public final class SealSanctuaries {
     public record Site(int number,String name,String dimension,int offsetX,int offsetZ,String floor,String altar){}
     public record Blueprint(int radius,int headroom,int foundation,List<Site> sites){}
@@ -65,14 +65,14 @@ public final class SealSanctuaries {
         if(state.storySpawnX==null){state.storySpawnX=s.getOverworld().getSpawnPos().getX();state.storySpawnZ=s.getOverworld().getSpawnPos().getZ();state.markDirty();}
         if(old==null){
             int x=state.storySpawnX+site.offsetX(),z=state.storySpawnZ+site.offsetZ(),y=n==5?64:w.getSeaLevel()+2;
-            // Automatic starts wait for the site's chunks off-thread instead of generating them on the server thread.
+            // Os inícios automáticos esperam os chunks do local fora da thread em vez de gerá-los na thread do servidor.
             if(!rebuild&&!com.aetheria.util.ChunkPrefetch.area(w,x,z,22))return false;
             for(int[] delta:new int[][]{{-18,-18},{18,-18},{18,18},{-18,18}}){int px=x+delta[0],pz=z+delta[1];w.getChunk(px>>4,pz>>4);y=Math.max(y,w.getTopY(Heightmap.Type.MOTION_BLOCKING_NO_LEAVES,px,pz)+1);}
             old=new CityRegion(key(n),site.name(),site.dimension(),x,Math.min(w.getTopY()-16,y),z,b.radius(),false);
             state.seals.put(key(n),old);state.markDirty();w.getPersistentStateManager().save();s.getOverworld().getPersistentStateManager().save();
             Aetheria.LOGGER.info("[Seal] site number={} dimension={} relative=({}, {}) center={} {} {} samples=4",n,site.dimension(),site.offsetX(),site.offsetZ(),old.x(),old.y(),old.z());
         }
-        // Load the same finite arena chunks, not candidate locations.
+        // Carrega os mesmos chunks finitos da arena, não locais candidatos.
         if(!rebuild&&!com.aetheria.util.ChunkPrefetch.area(w,old.x(),old.z(),22))return false;
         for(int x=(old.x()-22)>>4;x<=(old.x()+22)>>4;x++)for(int z=(old.z()-22)>>4;z<=(old.z()+22)>>4;z++)w.getChunk(x,z);
         job=new Job(w,site,old,b);column=0;return true;
@@ -80,26 +80,26 @@ public final class SealSanctuaries {
     private static void set(Job j,int x,int y,int z,BlockState b){j.world.setBlockState(new BlockPos(j.region.x()+x,j.region.y()+y,j.region.z()+z),b,Block.NOTIFY_LISTENERS|Block.SKIP_DROPS);}
     private static void advance(MinecraftServer s){
         var j=job;int r=j.blueprint.radius(),size=2*r+1;
-        // Keep the arena's chunks in while it is built, so no block write falls on an unloaded chunk.
+        // Mantém os chunks da arena carregados enquanto ela é construída, para nenhuma escrita de bloco cair num chunk não carregado.
         if(!com.aetheria.util.ChunkPrefetch.area(j.world,j.region.x(),j.region.z(),Math.max(22,r+2)))return;
         var floor=Registries.BLOCK.get(Identifier.of(j.site.floor())).getDefaultState();
         for(int i=0;i<32&&column<size*size;i++,column++){
             int x=column%size-r,z=column/size-r;double distance=Math.hypot(x,z);if(distance>r)continue;
             for(int y=1;y<=j.blueprint.headroom();y++)set(j,x,y,z,Blocks.AIR.getDefaultState());
-            // Remove the cut canopy above the existing headroom, within the same fixed footprint.
+            // Remove a copa cortada acima do espaço livre existente, dentro da mesma área fixa.
             for(int y=j.blueprint.headroom()+1;y<=36;y++){
                 var p=new BlockPos(j.region.x()+x,j.region.y()+y,j.region.z()+z);var state=j.world.getBlockState(p);
                 if(state.isIn(net.minecraft.registry.tag.BlockTags.LEAVES)||state.isIn(net.minecraft.registry.tag.BlockTags.LOGS))set(j,x,y,z,Blocks.AIR.getDefaultState());
             }
             for(int y=-j.blueprint.foundation();y<0;y++)set(j,x,y,z,Blocks.DEEPSLATE_BRICKS.getDefaultState());
-            // Flush concentric inlay: collision and the entire fighting floor stay unchanged.
+            // Incrustação concêntrica rente ao piso: a colisão e todo o piso de luta ficam inalterados.
             int ring=(int)Math.floor(distance);int n=j.site.number();
             Block accent=switch(n){case 1->Blocks.AMETHYST_BLOCK;case 2->Blocks.POLISHED_BASALT;case 3->Blocks.CALCITE;case 4->Blocks.MOSS_BLOCK;case 5->Blocks.END_STONE_BRICKS;default->Blocks.DEEPSLATE_TILES;};
             Block rune=switch(n){case 1->Blocks.CHISELED_QUARTZ_BLOCK;case 2->Blocks.CRACKED_POLISHED_BLACKSTONE_BRICKS;case 3->Blocks.SMOOTH_QUARTZ;case 4->Blocks.ROOTED_DIRT;case 5->Blocks.OBSIDIAN;default->Blocks.CHISELED_DEEPSLATE;};
             boolean inlay=ring==6||ring==12||ring==18;
             boolean glyph=(ring==5||ring==11||ring==17)&&(Math.abs(x)%5==0||Math.abs(z)%5==0);
             set(j,x,0,z,inlay?accent.getDefaultState():glyph?rune.getDefaultState():floor);
-            // Continuous two-high rim excludes adjacent water; four dry stair entrances.
+            // Borda contínua de dois de altura deixa a água vizinha de fora; quatro entradas secas com escadas.
             if(distance>=r-1){set(j,x,1,z,Blocks.DEEPSLATE_BRICKS.getDefaultState());set(j,x,2,z,Blocks.DEEPSLATE_BRICK_WALL.getDefaultState());}
         }
         if(column<size*size)return;
@@ -108,7 +108,7 @@ public final class SealSanctuaries {
         if(j.site.number()!=6)for(int x=-2;x<=2;x++)for(int z=-2;z<=2;z++)set(j,x,1,z,Blocks.CHISELED_STONE_BRICKS.getDefaultState());
         set(j,0,j.site.number()==6?0:2,0,Registries.BLOCK.get(Identifier.of(j.site.altar())).getDefaultState());
         for(int x=-1;x<=1;x++)for(int z=20;z<=24;z++){set(j,x,0,z,floor);set(j,x,1,z,Blocks.AIR.getDefaultState());set(j,x,2,z,Blocks.AIR.getDefaultState());}
-        // Raised causeway with sealed sides keeps the threshold dry even over an ocean.
+        // Calçada elevada com laterais vedadas mantém a soleira seca mesmo sobre um oceano.
         for(int x:new int[]{-2,2})for(int z=20;z<=24;z++)for(int y=0;y<=2;y++)set(j,x,y,z,Blocks.DEEPSLATE_BRICKS.getDefaultState());
         var state=CityWorldState.get(s.getOverworld());var r0=j.region;
         state.seals.put(key(j.site.number()),new CityRegion(r0.id(),r0.name(),r0.subtitle(),r0.x(),r0.y(),r0.z(),r0.radius(),true));state.markDirty();
@@ -119,7 +119,7 @@ public final class SealSanctuaries {
     private static void ornament(Job j){
         int n=j.site.number();
         Block stone=switch(n){case 1->Blocks.CHISELED_QUARTZ_BLOCK;case 2->Blocks.BASALT;case 3->Blocks.CALCITE;case 4->Blocks.OAK_LOG;case 5->Blocks.OBSIDIAN;default->Blocks.CRACKED_DEEPSLATE_BRICKS;};
-        // Only reuse the perimeter lamp footprints. No cover or obstacle is added in radius 18.
+        // Só reaproveita as posições das lâmpadas do perímetro. Nenhuma cobertura ou obstáculo é adicionado no raio 18.
         int index=0;
         for(int[] p:new int[][]{{-14,-14},{14,-14},{14,14},{-14,14},{0,-19},{-19,0},{19,0}}){
             int h=3+index++%3;
@@ -140,7 +140,7 @@ public final class SealSanctuaries {
             if(n==6||n==2){set(j,x+1,1,-19,Blocks.COARSE_DIRT.getDefaultState());set(j,x+1,2,-19,Blocks.DEAD_BUSH.getDefaultState());}
         }
     }
-    /** Every seal now has a guardian that wakes when its chapter reaches the DEFEAT_BOSS step. */
+    /** Todo selo agora tem um guardião que desperta quando o capítulo dele chega à etapa DEFEAT_BOSS. */
     private static final List<String> GUARDIAN_QUESTS=List.of("hist_03_selo_memoria","hist_04_selo_cinza","hist_05_selo_mare","hist_06_selo_raiz","hist_07_selo_vazio");
     private static void guardians(MinecraftServer s){
         for(int n=1;n<=5;n++){

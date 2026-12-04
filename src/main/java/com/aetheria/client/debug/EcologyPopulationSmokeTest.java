@@ -7,7 +7,7 @@ import net.minecraft.client.gui.screen.multiplayer.ConnectScreen;
 import net.minecraft.client.network.ServerAddress;
 import net.minecraft.client.network.ServerInfo;
 
-/** Runs and waits for the isolated real-server natural-spawn audit. */
+/** Roda e espera a auditoria de spawn natural no servidor real isolado. */
 public final class EcologyPopulationSmokeTest {
     private static final String QA_SERVER_ADDRESS = System.getProperty("aetheria.ecologySpawnServer", "127.0.0.1:25609");
     private static final String SITE = System.getProperty("aetheria.ecologySpawnSite", "144,72,-736").replace(',', ' ');

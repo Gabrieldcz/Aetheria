@@ -5,7 +5,7 @@ import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.util.ScreenshotRecorder;
 import net.minecraft.client.gui.screen.ingame.InventoryScreen;
 
-/** Opt-in test of natural generation and timed animated combat in an isolated world. */
+/** Teste opcional da geração natural e do combate animado com tempo num mundo isolado. */
 public final class RealmSmokeTest {
     private int tick;
     private void cmd(MinecraftClient c,String s){c.getNetworkHandler().sendChatCommand(s);}

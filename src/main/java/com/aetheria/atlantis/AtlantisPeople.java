@@ -12,12 +12,12 @@ import net.minecraft.util.math.*;
 import java.util.*;
 
 /**
- * The people of Atlantis: a fixed roll of 24 (a queen, an oracle, six guards with tridents, four merchants, four
- * scholars and eight townsfolk), each with a home spot. Anyone missing is born again at their spot while a player is
- * near; nobody else ever spawns. Day and night routes, names and what they say.
+ * O povo de Atlântida: uma lista fixa de 24 (uma rainha, uma oráculo, seis guardas com tridentes, quatro mercadores, quatro
+ * estudiosos e oito habitantes), cada um com seu lugar de casa. Quem estiver faltando renasce no seu lugar enquanto houver um jogador
+ * por perto; ninguém mais faz spawn. Rotas de dia e de noite, nomes e o que dizem.
  */
 final class AtlantisPeople {
- /** x/z relative to the city's centre. */
+ /** x/z relativos ao centro da cidade. */
  record Slot(String id,Role role,int x,int z,String shop){}
  static final List<Slot> SLOTS=List.of(
   new Slot("queen",Role.QUEEN,0,23,null),new Slot("oracle",Role.ORACLE,0,-6,null),
@@ -41,17 +41,17 @@ final class AtlantisPeople {
  static final int[][] QUEEN={{0,23},{2,22},{-2,22}};
  static boolean night(ServerWorld w){long t=w.getTimeOfDay()%24000;return t>=13000&&t<23000;}
 
- /** Where to walk next (relative to the centre), or null to stay. */
+ /** Para onde andar em seguida (relativo ao centro), ou null para ficar. */
  static int[] next(AtlanteanEntity e,ServerWorld w,int leg){
   var r=e.getRandom();var slot=slot(e.slot());boolean night=night(w);
   int[] home=slot==null?new int[]{0,0}:new int[]{slot.x(),slot.z()};
   return switch(e.role()){
    case QUEEN->QUEEN[r.nextInt(QUEEN.length)];
    case ORACLE->ORACLE[r.nextInt(ORACLE.length)];
-   case MERCHANT->night?pick(HOMES,r):home; // keeps the stall by day
+   case MERCHANT->night?pick(HOMES,r):home; // cuida da barraca durante o dia
    case GUARD->{
     if(slot!=null&&slot.id().startsWith("guard_core"))yield leg%3==0?home:pick(CORE,r);
-    // Satellite guards stand their door, then walk their dome and the palace.
+    // Os guardas das cúpulas satélites guardam sua porta, depois percorrem sua cúpula e o palácio.
     yield leg%2==0?home:r.nextInt(3)==0?pick(CORE,r):pick(district(home),r);
    }
    case SCHOLAR->night?pick(HOMES,r):r.nextInt(4)==0?pick(CORE,r):pick(ACADEMY,r);
@@ -67,8 +67,8 @@ final class AtlantisPeople {
   return switch(d.id()){case "academy"->ACADEMY;case "market"->MARKET;case "homes"->HOMES;case "harbor"->HARBOR;default->CORE;};
  }
 
- // ---------------------------------------------------------------- the roll call
- /** Fills every empty slot (at most CAP people ever) and removes doubles; cheap when nobody is missing. */
+ // ---------------------------------------------------------------- a chamada
+ /** Preenche cada vaga vazia (no máximo CAP pessoas no total) e remove duplicatas; barato quando não falta ninguém. */
  static int maintain(ServerWorld w,BlockPos c){
   var box=new Box(c.getX()-AtlantisLayout.PLATFORM,c.getY()-4,c.getZ()-AtlantisLayout.PLATFORM,c.getX()+AtlantisLayout.PLATFORM,c.getY()+40,c.getZ()+AtlantisLayout.PLATFORM);
   var present=new HashSet<String>();int born=0;
@@ -88,7 +88,7 @@ final class AtlantisPeople {
   Aetheria.LOGGER.info("[Atlantis] resident slot={} role={} at {} {} {}",s.id(),s.role(),x,y,z);
   return e;
  }
- /** The lowest spot to stand on above the floor (under a stall awning, never on it), up to `top`. */
+ /** O ponto mais baixo para ficar de pé acima do piso (sob o toldo de uma barraca, nunca em cima dele), até `top`. */
  static int stand(ServerWorld w,int x,int top,int z,int floor){
   var p=new BlockPos.Mutable();
   for(int y=floor+1;y<=top;y++){
@@ -99,7 +99,7 @@ final class AtlantisPeople {
   }
   return floor+1;
  }
- /** Two rafts moored in the harbour basin. */
+ /** Duas jangadas atracadas na bacia do porto. */
  static void boats(ServerWorld w,BlockPos c){
   var d=AtlantisLayout.HARBOR;var box=new Box(c.getX()+d.x()-16,c.getY()-3,c.getZ()+d.z()-16,c.getX()+d.x()+16,c.getY()+6,c.getZ()+d.z()+16);
   for(var b:w.getEntitiesByClass(BoatEntity.class,box,b->b.getCommandTags().contains("aetheria_atlantis")))b.discard();
@@ -110,7 +110,7 @@ final class AtlantisPeople {
   }
  }
 
- // ---------------------------------------------------------------- names and words
+ // ---------------------------------------------------------------- nomes e falas
  static final List<String> MEN=List.of("Tálassos","Nereu","Glauco","Proteu","Tritão","Peleu","Delfino","Coralino","Euríalo","Ândros","Ceto","Halieu","Ponto","Nauplio");
  static final List<String> WOMEN=List.of("Anfitrite","Tétis","Galateia","Calipso","Ondina","Marina","Talia","Iara","Clio","Electra","Doris","Pérola","Neomeris","Eudora");
  static String name(UUID id,Role role,boolean female){

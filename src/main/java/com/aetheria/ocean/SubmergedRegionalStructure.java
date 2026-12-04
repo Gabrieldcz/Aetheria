@@ -21,7 +21,7 @@ import net.minecraft.world.gen.structure.StructureType;
 import java.util.ArrayList;
 import java.util.Optional;
 
-/** Small ocean sites rest on the seabed and retain at least eight blocks of water above their roof. */
+/** Locais oceânicos pequenos repousam no fundo do mar e mantêm pelo menos oito blocos de água acima do teto. */
 public final class SubmergedRegionalStructure extends Structure {
     public static final MapCodec<SubmergedRegionalStructure> CODEC=RecordCodecBuilder.mapCodec(i -> i.group(
             configCodecBuilder(i),StructurePool.REGISTRY_CODEC.fieldOf("start_pool").forGetter(s -> s.pool),

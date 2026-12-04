@@ -4,7 +4,7 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.function.LongPredicate;
 
-/** Bounded deferred work; callbacks may enqueue chunks without changing the current batch. */
+/** Trabalho adiado e limitado; callbacks podem enfileirar chunks sem mudar o lote atual. */
 public final class PendingChunkChecks {
     private record Check(long firstTick,int attempts) { }
     private final Map<Long,Check> pending=new LinkedHashMap<>();

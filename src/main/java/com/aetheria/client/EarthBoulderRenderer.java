@@ -17,8 +17,8 @@ import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.RotationAxis;
 
 /**
- * Draws the Geomancer's rock as the very block it was torn from (the entity syncs its block state): the block's own
- * model, tumbling on two axes as it flies and slowly turning while it hovers beside the hand, lit by where it is.
+ * Desenha a rocha do Geomante como o próprio bloco de onde foi arrancada (a entidade sincroniza o block state): o modelo do
+ * próprio bloco, girando em dois eixos enquanto voa e virando devagar enquanto paira ao lado da mão, iluminado conforme onde está.
  */
 @Environment(EnvType.CLIENT)
 public final class EarthBoulderRenderer extends EntityRenderer<EarthBoulderEntity> {
@@ -31,7 +31,7 @@ public final class EarthBoulderRenderer extends EntityRenderer<EarthBoulderEntit
         matrices.push();
         matrices.translate(0,rock.getHeight()*.5,0);
         if(rock.isHeld()){
-            // Rising to the hand it bobs and turns slowly, as if it weighed something.
+            // Subindo até a mão, ela balança e gira devagar, como se pesasse alguma coisa.
             if(!calm)matrices.translate(0,MathHelper.sin(age*.25F)*.05F,0);
             matrices.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(calm?0:age*9));
             matrices.multiply(RotationAxis.POSITIVE_X.rotationDegrees(18));

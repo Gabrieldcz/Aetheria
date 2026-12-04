@@ -22,14 +22,14 @@ import java.util.ArrayList;
 import java.util.Comparator;
 
 /**
- * A sentinel archer's watch on a tower platform (CityDefense): never leaves it (knocked or fallen off, they climb back
- * up), looks about when the road is quiet, and when a monster comes within reach of the walls steps to the crenel
- * facing it, draws, and looses a real arrow - aimed for the drop, sent from past the parapet so the stone never
- * catches it, and never with a citizen or a player on the line. The watch's arrows only ever hurt monsters.
+ * A vigia de um arqueiro sentinela na plataforma de uma torre (CityDefense): nunca sai dela (derrubado ou caído, volta a subir),
+ * olha ao redor quando a estrada está tranquila, e quando um monstro chega ao alcance das muralhas vai até a seteira
+ * voltada para ele, puxa o arco e dispara uma flecha real - mirada considerando a queda, lançada já além do parapeito para que a pedra nunca
+ * a pegue, e nunca com um cidadão ou jogador na linha. As flechas da vigia só ferem monstros.
  */
 final class SentinelWatch {
     private final CitizenEntity g;
-    /** Speed of a sentinel's arrow, in blocks a tick. */
+    /** Velocidade da flecha de uma sentinela, em blocos por tick. */
     private static final double SPEED=2.4;
     private LivingEntity foe;private int draw=-1,cooldown,lost;private BlockPos spot;private long quietLog;
     SentinelWatch(CitizenEntity g){this.g=g;}
@@ -39,13 +39,13 @@ final class SentinelWatch {
         if(cooldown>0)cooldown--;
         if(phase%20==0&&!keepPost(w))return;
         if(foe!=null&&(!foe.isAlive()||foe.isRemoved()||!CityStreetLife.threat(foe)||g.squaredDistanceTo(foe)>44*44)){foe=null;g.setTarget(null);}
-        // A foe is kept while it can still be hit (no switching back and forth between two); then the next one.
+        // Um inimigo é mantido enquanto ainda pode ser atingido (sem trocar de um lado para o outro entre dois); depois o próximo.
         if(phase%10==0&&(foe==null||!shot(w,foe))){var best=pick(w);if(best!=null&&best!=foe){
             if(foe==null)com.aetheria.Aetheria.LOGGER.info("[Defense] sentinel of {} on tower {} takes aim at {} {} blocks off",g.city(),g.towerIndex(),net.minecraft.registry.Registries.ENTITY_TYPE.getId(best.getType()),Math.round(g.distanceTo(best)));
             foe=best;g.setTarget(best);lost=0;}}
         if(foe==null){
             if(draw>=0){g.clearActiveItem();draw=-1;}
-            // Quiet: back to the post now and then, facing out over the land.
+            // Tranquilo: de volta ao posto de vez em quando, olhando para fora sobre a terra.
             if(phase%200==0&&g.post()!=null&&g.getBlockPos().getSquaredDistance(g.post())>.5)step(g.post());
             return;
         }
@@ -57,7 +57,7 @@ final class SentinelWatch {
         if(!shot(w,foe)){if(++lost>=3){foe=null;g.setTarget(null);}return;}
         lost=0;loose(w,foe);
     }
-    /** On the platform, on the tower still standing; false when the tower is gone (the sentinel joins the rounds). */
+    /** Na plataforma, na torre ainda de pé; false quando a torre se foi (a sentinela entra nas rondas). */
     private boolean keepPost(ServerWorld w){
         var post=g.post();if(post==null)return false;
         if(w.isChunkLoaded(post)&&w.getBlockState(post.down()).getCollisionShape(w,post.down()).isEmpty()&&w.getBlockState(post.down(2)).getCollisionShape(w,post.down(2)).isEmpty()){g.relieve();return false;}
@@ -67,7 +67,7 @@ final class SentinelWatch {
         return true;
     }
     private void step(BlockPos to){spot=to;g.getNavigation().startMovingTo(to.getX()+.5,to.getY(),to.getZ()+.5,.6);}
-    /** The platform cell next to the parapet that faces the foe best. */
+    /** A célula da plataforma junto ao parapeito que melhor encara o inimigo. */
     private BlockPos crenel(LivingEntity t){
         var c=g.towerCentre();if(c==null)return null;int rad=g.towerRadius();
         double ax=t.getX()-(c.getX()+.5),az=t.getZ()-(c.getZ()+.5),al=Math.max(1e-3,Math.hypot(ax,az));ax/=al;az/=al;
@@ -81,7 +81,7 @@ final class SentinelWatch {
         return best;
     }
 
-    /** The worthiest monster within reach of the walls: those going for someone first, then raiders, then the nearest; only what can be hit from here. */
+    /** O monstro mais importante ao alcance das muralhas: os que estão indo atrás de alguém primeiro, depois saqueadores, depois o mais próximo; só o que pode ser atingido daqui. */
     private LivingEntity pick(ServerWorld w){
         var r=CityWorldState.get(w).cities.get(g.city());if(r==null)return null;
         var box=new Box(g.getX()-40,g.getY()-36,g.getZ()-40,g.getX()+40,g.getY()+8,g.getZ()+40);
@@ -90,20 +90,20 @@ final class SentinelWatch {
         list.sort(Comparator.comparingDouble(e->Math.sqrt(e.squaredDistanceTo(g))-(CityStreetLife.attacking(e)?14:0)-(e.getCommandTags().contains(com.aetheria.city.CityRaids.TAG)?8:0)));
         int tried=0;
         for(var e:list){if(tried++>=4)break;if(blocked(w,e)==null)return e;}
-        // Something in reach but no clear line to it: said in the log now and then (why the watch holds its fire).
+        // Algo ao alcance mas sem linha livre até ele: dito no log de vez em quando (por que a vigia segura o tiro).
         if(!list.isEmpty()&&w.getTime()>=quietLog){quietLog=w.getTime()+600;var e=list.getFirst();
             com.aetheria.Aetheria.LOGGER.info("[Defense] sentinel of {} on tower {} holds fire at {} {} blocks off: {}",g.city(),g.towerIndex(),net.minecraft.registry.Registries.ENTITY_TYPE.getId(e.getType()),Math.round(g.distanceTo(e)),blocked(w,e));}
         return null;
     }
     private Vec3d aim(LivingEntity t){return new Vec3d(t.getX(),t.getBodyY(.55),t.getZ());}
-    /** Where the arrow leaves: on the line to the target, just past the parapet's outer face. */
+    /** De onde a flecha sai: na linha até o alvo, logo depois da face externa do parapeito. */
     private Vec3d muzzle(Vec3d aim){
         var eye=g.getEyePos();var c=g.towerCentre();
         double ux=aim.x-eye.x,uz=aim.z-eye.z,h=Math.hypot(ux,uz);if(h<1e-3||c==null)return eye;ux/=h;uz/=h;
         double px=eye.x-(c.getX()+.5),pz=eye.z-(c.getZ()+.5),R=g.towerRadius()+1.0;
         double b=px*ux+pz*uz,cc=px*px+pz*pz-R*R,t=-b+Math.sqrt(Math.max(0,b*b-cc));
         t=Math.clamp(t,.4,Math.max(.4,h*.5));
-        // Never below the parapet's top: a steep shot at a foe near the foot of the tower would start inside the masonry.
+        // Nunca abaixo do topo do parapeito: um tiro íngreme num inimigo perto do pé da torre começaria dentro da alvenaria.
         double slope=(aim.y-eye.y)/h,y=Math.max(eye.y+slope*t,eye.y-.4);
         var w=g.getWorld();
         for(int i=0;i<4;i++){
@@ -113,14 +113,14 @@ final class SentinelWatch {
         }
         return new Vec3d(eye.x+ux*t,y,eye.z+uz*t);
     }
-    /** A clear line: no block between the muzzle and the target, nobody of the town nor a player near the line. */
+    /** Uma linha livre: nenhum bloco entre a boca de disparo e o alvo, ninguém da cidade nem um jogador perto da linha. */
     private boolean shot(ServerWorld w,LivingEntity t){return blocked(w,t)==null;}
-    /** Why there is no shot at the target (null: there is one). */
+    /** Por que não há tiro no alvo (null: há um). */
     private String blocked(ServerWorld w,LivingEntity t){
         var to=aim(t);var from=muzzle(to);var at=BlockPos.ofFloored(from);
         if(!w.getBlockState(at).getCollisionShape(w,at).isEmpty())return "muzzle inside "+w.getBlockState(at).getBlock()+" at "+at;
-        // Along the arrow's own arc, not the straight line of sight: a long shot rises a block or two on the way, and a
-        // merlon or the edge of the tower's roof over the line catches it (while a low wall near the target does not).
+        // Ao longo do próprio arco da flecha, não da linha de visão reta: um tiro longo sobe um ou dois blocos no caminho, e uma
+        // ameia ou a beirada do telhado da torre sobre a linha o pega (enquanto uma mureta perto do alvo não).
         var bp=CitizenGoals.arcBlocked(w,g,from,to,SPEED);
         if(bp!=null)return "line blocked at "+bp+" "+w.getBlockState(bp).getBlock();
         var seg=to.subtract(from);double len2=seg.lengthSquared();
@@ -130,13 +130,13 @@ final class SentinelWatch {
         }
         return null;
     }
-    /** Looses an arrow at the target, aimed high enough for the drop over the distance. */
+    /** Dispara uma flecha no alvo, mirada alto o bastante para a queda ao longo da distância. */
     private void loose(ServerWorld w,LivingEntity t){
         var to=aim(t).add(t.getVelocity().multiply(6));var from=muzzle(to);
         var bow=g.getMainHandStack();
         var arrow=new ArrowEntity(w,g,new ItemStack(Items.ARROW),bow.isOf(Items.BOW)?bow:null);
         arrow.setPosition(from);
-        // The same raised launch the line check flew (GuardTactics.launch): what was found clear is what is loosed.
+        // O mesmo lançamento elevado que a checagem de linha simulou (GuardTactics.launch): o que foi achado livre é o que é disparado.
         double[] vel=com.aetheria.util.GuardTactics.launch(to.x-from.x,to.y-from.y,to.z-from.z,SPEED);
         arrow.setVelocity(vel[0],vel[1],vel[2],(float)SPEED,1.2F);
         arrow.setDamage(3);arrow.pickupType=PersistentProjectileEntity.PickupPermission.DISALLOWED;

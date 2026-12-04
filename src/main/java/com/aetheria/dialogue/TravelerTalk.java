@@ -15,9 +15,9 @@ import net.minecraft.world.Heightmap;
 import net.minecraft.world.World;
 import java.util.*;
 
-/** Conversations with road travelers, their errands, and the spawner that puts them on the roads by day. */
+/** Conversas com viajantes da estrada, suas tarefas, e o spawner que os põe nas estradas durante o dia. */
 public final class TravelerTalk {
-    /** Names per kind, so a name always fits its title (bard, knight, scholar, ranger, pilgrim, peddler). */
+    /** Nomes por tipo, para que o nome sempre combine com o título (bardo, cavaleiro, estudioso, patrulheiro, peregrino, mascate). */
     private static final List<List<String>> NAMES=List.of(List.of("Lira","Tadeu","Osvaldo","Cecília"),List.of("Anselma","Leonor","Valéria","Graça"),
         List.of("Horácio","Teodoro","Matias","Felipe"),List.of("Inês","Sabina","Priscila","Noêmia"),List.of("Joaquim","Duarte","Vasco","Renato"),
         List.of("Bruno","Esmeralda","Gaspar","Rosália"),List.of("Flora","Jacinta","Celeste","Iolanda"),List.of("Ambrósio","Silvano","Bartolomeu","Severino"));
@@ -91,7 +91,7 @@ public final class TravelerTalk {
         return new DialogueService.Tree(name(t.getUuid(),k),.85F+k*.07F,nodes,q==null?"":q.id(),q==null?"DEFAULT":QuestRules.state(q,data).name());
     }
 
-    /** The hermit knows the woods: the nearest chest nobody has opened yet, within a few chunks. */
+    /** O eremita conhece a mata: o baú mais próximo que ninguém abriu ainda, a poucos chunks. */
     private static String secret(ServerPlayerEntity p){
         var w=p.getServerWorld();BlockPos best=null;double d=Double.MAX_VALUE;
         int cx=p.getBlockX()>>4,cz=p.getBlockZ()>>4;
@@ -120,7 +120,7 @@ public final class TravelerTalk {
         return "A cidade mais próxima é "+city+": "+StoryLocations.navigation(anchors.get(best),p.getWorld().getRegistryKey().getValue().toString(),p.getX(),p.getZ())+".";
     }
 
-    /** By day, a traveler now and then appears on open ground 24-40 blocks from a player with none nearby. */
+    /** De dia, de vez em quando um viajante aparece em terreno aberto a 24-40 blocos de um jogador que não tenha nenhum por perto. */
     public static void init(){
         ServerTickEvents.END_SERVER_TICK.register(TravelerTalk::tick);
         net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback.EVENT.register((d,r,e)->d.register(net.minecraft.server.command.CommandManager.literal("aetheria").requires(src->src.hasPermissionLevel(2))
@@ -146,7 +146,7 @@ public final class TravelerTalk {
             var top=w.getTopPosition(Heightmap.Type.MOTION_BLOCKING_NO_LEAVES,new BlockPos(x,0,z));
             var ground=w.getBlockState(top.down());
             if(!ground.isSolidBlock(w,top.down())||!w.getFluidState(top).isEmpty()||!forest&&!w.isSkyVisible(top))continue;
-            // The woods have their own folk (herbalist, hermit) plus rangers and bards; roads get the others.
+            // A mata tem seu próprio povo (herbalista, eremita) além de patrulheiros e bardos; as estradas recebem os outros.
             int[] pool=forest?new int[]{6,7,6,7,3,0}:new int[]{0,1,2,3,4,5};
             spawn(w,top,pool[w.random.nextInt(pool.length)]);
         }

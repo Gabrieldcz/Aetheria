@@ -3,7 +3,7 @@ import com.google.gson.*;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.util.Identifier;
 import java.util.*;
-/** Frame the full authored geometry, including wings/tails, rather than the collision height. */
+/** Enquadra toda a geometria modelada, incluindo asas/caudas, e não a altura de colisão. */
 public final class BestiaryFraming {
     public record Frame(float pixels,float offsetX,float offsetY){}
     private record Key(String id,float scale,float height,boolean fit,float angle,float pitch){}
@@ -24,7 +24,7 @@ public final class BestiaryFraming {
                 lowX=Math.min(lowX,yawX);highX=Math.max(highX,yawX);lowY=Math.min(lowY,screenY);highY=Math.max(highY,screenY);
             }
             float unit=s/16F,width=(highX-lowX)*unit,h=(highY-lowY)*unit;
-            // Give the 3D preview more of its reserved panel without clipping wide wings or tails.
+            // Dá à prévia 3D mais do painel reservado a ela sem cortar asas ou caudas largas.
             float pixels=Math.min(310/(width*1.18F),135/(h*1.18F));
             float cx=(lowX+highX)*.5F*unit,cy=(lowY+highY)*.5F*unit;
             cy=1.501F*s-cy;

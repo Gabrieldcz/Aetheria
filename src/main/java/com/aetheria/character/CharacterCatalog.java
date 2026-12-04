@@ -7,12 +7,12 @@ import java.util.*;
 import com.aetheria.tree.*;
 import com.aetheria.skills.SkillPath;
 
-/** Shared immutable definitions: server rules and client previews use identical numbers. */
+/** Definições imutáveis compartilhadas: as regras do servidor e as prévias do cliente usam números idênticos. */
 public final class CharacterCatalog {
-    /** Owner of the shared tree every class can invest in. */
+    /** Dono da árvore compartilhada em que toda classe pode investir. */
     public static final String GENERAL="general";
     public record Ability(String id,String owner,String name,String effect,float power,double cost,int cooldown,double range,int branch,String icon,String description,boolean mana){}
-    /** col places the node left/centre/right inside its branch column; excludes lists mutually exclusive siblings (keystones). */
+    /** col posiciona o nó à esquerda/centro/direita dentro da coluna do ramo; excludes lista irmãos mutuamente exclusivos (keystones). */
     public record Talent(String id,String owner,int branch,int row,int col,int cost,int level,List<String> requires,String kind,String skill,String name,String description,double value,List<String> excludes){
         public Talent{requires=requires==null?List.of():List.copyOf(requires);excludes=excludes==null?List.of():List.copyOf(excludes);skill=skill==null?"":skill;description=description==null?"":description;}
         public boolean general(){return GENERAL.equals(owner);}
@@ -58,7 +58,7 @@ public final class CharacterCatalog {
     public static Talent talent(String id){return TALENTS.get(id);}
     public static Ability ability(String id){return ABILITIES.get(id);}
     public static List<Ability> abilities(){return List.copyOf(ABILITIES.values());}
-    /** The shared "Caminhos Comuns" tree. */
+    /** A árvore compartilhada "Caminhos Comuns". */
     public static List<Talent> general(){return GENERAL_TREE;}
     public static List<String> generalBranches(){return DATA.generalBranches()==null?List.of():List.copyOf(DATA.generalBranches());}
     private CharacterCatalog(){}

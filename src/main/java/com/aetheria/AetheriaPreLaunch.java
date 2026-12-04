@@ -7,11 +7,11 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 
 /**
- * Sets TerraBlender's overworld region size once, before TerraBlender reads its config. Size 2 (256-block region cells
- * instead of the default 512) interleaves the realm biomes with vanilla ones: a realm biome stays a few hundred blocks
- * across and even rare ones (badlands, deserts, peaks) get a realm patch within a few kilometres. An earlier build widened
- * the climate noise and set 4, which made biomes run for kilometres; the v2 marker overwrites that value once, and a player
- * who edits it afterwards keeps their choice.
+ * Define uma vez o tamanho de região do overworld do TerraBlender, antes de o TerraBlender ler sua config. Tamanho 2 (células de região de 256 blocos
+ * em vez das 512 padrão) intercala os biomas do reino com os vanilla: um bioma do reino fica com poucas centenas de blocos
+ * de largura e até os raros (badlands, desertos, picos) ganham um trecho do reino a poucos quilômetros. Uma build anterior alargava
+ * o ruído climático e usava 4, o que fazia os biomas se estenderem por quilômetros; o marcador v2 sobrescreve esse valor uma vez, e o jogador
+ * que o editar depois mantém sua escolha.
  */
 public final class AetheriaPreLaunch implements PreLaunchEntrypoint {
     public static final int REGION_SIZE = 2;

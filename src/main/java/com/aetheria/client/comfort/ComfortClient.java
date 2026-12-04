@@ -7,7 +7,7 @@ import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.fabricmc.fabric.api.client.rendering.v1.HudRenderCallback;
 
-/** Client side of the comforts (comfort/Comforts): the death-point hint. */
+/** Lado cliente dos confortos (comfort/Comforts): a dica do ponto de morte. */
 @Environment(EnvType.CLIENT)
 public final class ComfortClient {
     public static void init(){

@@ -11,7 +11,7 @@ import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.*;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-/** Transform within the vanilla push/pop pair so the camera and the other hand stay untouched. */
+/** Transforma dentro do par push/pop vanilla, para que a câmera e a outra mão fiquem intactas. */
 @Mixin(HeldItemRenderer.class)
 public abstract class FirstPersonCastMixin {
     @Inject(method="renderFirstPersonItem",at=@At("HEAD"))

@@ -10,9 +10,9 @@ import net.minecraft.text.Text;
 import net.minecraft.util.Identifier;
 
 /**
- * A chest screen of one to eight rows: vanilla's generic_54 panel cut into its header, one slot row repeated per row
- * of the pack, and the player inventory. The hotbar slot holding the open pack is shaded (it is locked). The small
- * "Organizar" button in the header sorts the pack on the server (BackpackSorting).
+ * Uma tela de baú de uma a oito fileiras: o painel generic_54 do vanilla cortado no cabeçalho, uma fileira de slots repetida por fileira
+ * da mochila, e o inventário do jogador. O slot da hotbar que guarda a mochila aberta fica sombreado (está travado). O pequeno
+ * botão "Organizar" no cabeçalho organiza a mochila no servidor (BackpackSorting).
  */
 public final class BackpackScreen extends HandledScreen<BackpackScreenHandler> {
     private static final Identifier TEXTURE=Identifier.ofVanilla("textures/gui/container/generic_54.png");

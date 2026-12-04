@@ -4,7 +4,7 @@ import net.minecraft.client.gui.screen.ingame.HandledScreen;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.gen.Accessor;
 
-/** Where a container screen's panel starts (it moves when the recipe book opens). */
+/** Onde começa o painel de uma tela de contêiner (ele se move quando o livro de receitas abre). */
 @Mixin(HandledScreen.class)
 public interface HandledScreenAccessor {
     @Accessor("x") int aetheria$x();

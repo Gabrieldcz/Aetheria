@@ -1,7 +1,0 @@
-{
-  "mode": "built-in image_gen",
-  "sha256": "9ba9509920d4c92f3a0bc64a33b95883e285e1640a1896f42a8854a5bbc6add5",
-  "reference": "inventory-atlas-original.png",
-  "conversion": "Six by four equal cells, technical resize16x16, cutoutalpha100, 24-color hardware palette",
-  "note": "RGB data under fully transparent pixels is ignored; alpha validated before integration."
-}

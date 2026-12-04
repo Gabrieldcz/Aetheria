@@ -13,9 +13,9 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 import java.util.List;
 
 /**
- * A wall, pillar or prison conjured by an elemental ability is never worth anything: however it is destroyed (a pickaxe,
- * a creeper, a piston head), it yields no items. Every drop in the game goes through this one method, so this closes
- * the duplication a temporary block would otherwise open.
+ * Uma parede, pilar ou prisão conjurada por uma habilidade elemental nunca vale nada: seja como for destruída (uma picareta,
+ * um creeper, uma cabeça de pistão), não rende itens. Todo drop do jogo passa por este único método, então isto fecha
+ * a duplicação que um bloco temporário abriria.
  */
 @Mixin(AbstractBlock.AbstractBlockState.class)
 public abstract class ConjuredBlockDropsMixin {

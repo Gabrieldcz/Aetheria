@@ -15,18 +15,18 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * Opt-in scenario for the elemental classes in an isolated, disposable world (run configs
- * {@code runServerMadrugadaQA}/{@code runClientMadrugadaQA}). A real client casts every one of the 42 new abilities at
- * real targets on a platform of real ground, sets off the seven new reactions, lets a creature of the mod hunt it and
- * meet a conjured wall, and walks the six new lineages; the server's {@code /elementalqa} and {@code /classqa}
- * commands log PASS or FAIL for each step. Nothing here runs outside {@code -Daetheria.isolatedQa=true}.
+ * Cenário opcional para as classes elementais num mundo isolado e descartável (configurações de execução
+ * {@code runServerMadrugadaQA}/{@code runClientMadrugadaQA}). Um cliente real lança cada uma das 42 habilidades novas em
+ * alvos reais numa plataforma de chão real, dispara as sete reações novas, deixa uma criatura do mod caçá-lo e
+ * esbarrar numa parede conjurada, e percorre as seis linhagens novas; os comandos {@code /elementalqa} e {@code /classqa}
+ * do servidor registram PASS ou FAIL para cada passo. Nada aqui roda fora de {@code -Daetheria.isolatedQa=true}.
  */
 @Environment(EnvType.CLIENT)
 public final class ElementalSmokeTest {
     private static final List<String> CLASSES=List.of("geomancer","pyromancer","hydromancer","aeromancer","voidblade","cryomancer");
-    /** Abilities that need a state on their target first: the opener is cast, then the ability itself. */
+    /** Habilidades que precisam de um estado no alvo antes: a abertura é lançada, depois a própria habilidade. */
     private static final Map<String,String> PRIMER=Map.of("chaincombust","emberlance","glacialprison","waterwhip","absolutezero","iceshard");
-    /** The seven new reactions: opener class and ability, finisher class and ability; index 5+i of /classqa combo. */
+    /** As sete reações novas: classe e habilidade de abertura, classe e habilidade de finalização; índice 5+i de /classqa combo. */
     private static final String[][] COMBOS={
         {"hydromancer","hydromancer_initiate","pyromancer","pyromancer_initiate"},   // Vaporização
         {"hydromancer","hydromancer_initiate","stormcaller","stormcaller_initiate"}, // Condutividade
@@ -35,25 +35,25 @@ public final class ElementalSmokeTest {
         {"geomancer","geomancer_initiate","hydromancer","hydromancer_initiate"},     // Atolamento
         {"pyromancer","pyromancer_initiate","aeromancer","aeromancer_initiate"},     // Dispersão
         {"geomancer","geomancer_initiate","geomancer","geomancer_1_0"}};             // Desmoronamento
-    /** Abilities whose effect is on or around the caster: captured from behind; everything else through the caster's eyes. */
+    /** Habilidades cujo efeito fica no conjurador ou em volta dele: capturadas por trás; todo o resto pelos olhos do conjurador. */
     private static final java.util.Set<String> SELF=java.util.Set.of("basaltskin","pillar","earthquake","ashmantle","firedash","supernova","tidesurf","restoringtide","maelstrom",
         "zephyrstep","stormeye","voidstep","shadowecho","drainblade","silenceveil","crystalarmor","blizzard","absolutezero");
     private record Step(int tick,Runnable run){}
     private final List<Step> steps=new ArrayList<>();
     private int tick,next,end,ui=Integer.MAX_VALUE,screenUntil;private boolean built,stopping,reloading;
-    /** Opens a screen the scenario itself wants to capture, and keeps the stray-screen guard off it for a while. */
+    /** Abre uma tela que o próprio cenário quer capturar, e mantém a proteção contra telas perdidas longe dela por um tempo. */
     private void open(net.minecraft.client.gui.screen.Screen screen,int ticks){screenUntil=tick+ticks;c.setScreen(screen);}
     private MinecraftClient c;
     private void cmd(String s){if(c.getNetworkHandler()!=null)c.getNetworkHandler().sendChatCommand(s);}
     private void cast(String id){ClientPlayNetworking.send(new CastSkillPayload(id));}
     private void shot(String name){c.inGameHud.getChatHud().clear(false);c.getToastManager().clear();ScreenshotRecorder.saveScreenshot(c.runDirectory,name,c.getFramebuffer(),m->Aetheria.LOGGER.info("[ElementalQA] {}",m.getString()));}
     private void at(int t,Runnable r){steps.add(new Step(t,r));}
-    /** Picks the answer of the open story conversation whose action starts with {@code tag}. */
+    /** Escolhe a resposta da conversa da história aberta cuja ação começa com {@code tag}. */
     private void say(String tag){if(c.currentScreen instanceof com.aetheria.client.DialogueScreen d)d.action(tag);}
-    /** Something the client itself observed, filed on the server with the rest of the run. */
+    /** Algo que o próprio cliente observou, registrado no servidor junto com o resto da execução. */
     private void seen(String label,boolean ok){Aetheria.LOGGER.info("[ElementalQA] client {} {}",ok?"PASS":"FAIL",label);cmd("elementalqa client "+label+" "+ok);}
     private void build(){
-        // A short run of one part alone (set AETHERIA_QA_ONLY in the launcher's environment): the swim tank at night, watched throughout.
+        // Uma execução curta de uma parte só (defina AETHERIA_QA_ONLY no ambiente do launcher): o tanque de natação à noite, observado o tempo todo.
         if("swim".equals(System.getenv("AETHERIA_QA_ONLY"))){
             at(40,()->{cmd("gamemode creative");cmd("gamerule doDaylightCycle false");cmd("gamerule doMobSpawning false");cmd("gamerule sendCommandFeedback false");cmd("time set midnight");cmd("weather clear");cmd("forceload add -32 -32 32 48");});
             at(100,()->cmd("elementalqa arena"));
@@ -69,7 +69,7 @@ public final class ElementalSmokeTest {
         at(t+=60,()->cmd("elementalqa arena"));
         at(t+=40,()->cmd("elementalqa snapshot"));
         t+=20;
-        // ---- every ability of the six classes, cast at real targets
+        // ---- todas as habilidades das seis classes, lançadas em alvos reais
         for(String id:CLASSES){
             var vocation=CharacterCatalog.vocation(id);int base=t;
             at(base,()->cmd("classqa "+id));
@@ -88,28 +88,28 @@ public final class ElementalSmokeTest {
                 if(a.effect().equals("basaltskin")||a.effect().equals("crystalarmor")||a.effect().equals("ashmantle"))at(s+30,()->cmd("elementalqa absorption 5"));
                 at(s+72,()->cmd("classqa check "+a.id()));
             }
-            // Everything conjured has run out by now: the platform must be block for block what it was.
+            // Tudo o que foi conjurado já expirou: a plataforma precisa estar bloco por bloco como era.
             at(base+20+7*80+230,()->cmd("elementalqa intact "+id));
             t=base+20+7*80+250;
         }
-        // ---- the rock on a man-made floor (a copy) and on natural ground (really torn out)
+        // ---- a rocha num piso feito pelo homem (uma cópia) e em chão natural (arrancada de verdade)
         int p=t;
         at(p,()->{cmd("classqa geomancer");cmd("classqa targets");cmd("classqa ready");cmd("elementalqa planks");});
         at(p+10,()->cast("geomancer_initiate"));at(p+15,()->cmd("elementalqa plankcheck"));
-        // (The 500-health targets count as a boss fight, where the ground is never opened: they leave first.)
+        // (Os alvos de 500 de vida contam como luta de chefe, em que o chão nunca é aberto: eles saem primeiro.)
         at(p+60,()->{cmd("kill @e[tag=classqa]");cmd("tp @s 0.5 110 0.5 0 0");cmd("elementalqa grass");cmd("classqa ready");});
         at(p+69,()->c.options.setPerspective(net.minecraft.client.option.Perspective.THIRD_PERSON_BACK));
         at(p+70,()->cast("geomancer_initiate"));at(p+75,()->cmd("elementalqa rockcheck"));
-        // The lump itself: held over the hand while the throw winds up, then in the air.
+        // O próprio pedaço: seguro sobre a mão enquanto o arremesso se prepara, depois no ar.
         at(p+77,()->shot("geomancer-rock-held.png"));at(p+82,()->shot("geomancer-rock-flying-1.png"));at(p+85,()->shot("geomancer-rock-flying-2.png"));
         at(p+90,()->c.options.setPerspective(net.minecraft.client.option.Perspective.FIRST_PERSON));
-        // ---- a rock into the Geomancer's own wall: the wall is thrown forward as boulders
+        // ---- uma rocha contra a parede do próprio Geomante: a parede é lançada para a frente como pedregulhos
         at(p+150,()->{cmd("kill @e[tag=classqa]");cmd("tp @s 0.5 110 0.5 0 0");cmd("classqa ready");});
         at(p+158,()->cast("geomancer_0_0"));at(p+192,()->cmd("elementalqa conjured"));at(p+200,()->cast("geomancer_initiate"));at(p+216,()->shot("geomancer-wall-barrage.png"));
         at(p+240,()->cmd("elementalqa counter wall_barrage 1"));
         at(p+460,()->cmd("elementalqa intact barrage"));
         t=p+480;
-        // ---- the seven new reactions
+        // ---- as sete reações novas
         at(t-1,()->c.options.setPerspective(net.minecraft.client.option.Perspective.FIRST_PERSON));
         for(int i=0;i<COMBOS.length;i++){
             int s=t+i*130;String[] k=COMBOS[i];int index=5+i;
@@ -121,7 +121,7 @@ public final class ElementalSmokeTest {
             at(s+110,()->cmd("classqa combo "+index+" check"));
         }
         t+=COMBOS.length*130+20;
-        // ---- the aim lock: never on a pet or a bystander, onto the foe ahead, across to its neighbours, on to the next when it falls
+        // ---- a trava de mira: nunca num pet ou espectador, no inimigo à frente, passando para os vizinhos, para o próximo quando ele cai
         int k=t;
         at(k,()->{c.options.setPerspective(net.minecraft.client.option.Perspective.FIRST_PERSON);cmd("kill @e[tag=classqa]");cmd("classqa hydromancer");cmd("tp @s 0.5 110 0.5 0 0");cmd("elementalqa friends");});
         at(k+12,()->{com.aetheria.client.LockOn.debugToggle(c);seen("lockSparesPetAndVillager",com.aetheria.client.LockOn.target()==null);});
@@ -131,7 +131,7 @@ public final class ElementalSmokeTest {
         at(k+32,()->{shownBefore[0]=com.aetheria.client.DamageNumbers.shown();cast("hydromancer_initiate");});
         at(k+47,()->shot("lockon-frame-and-numbers.png"));
         at(k+50,()->seen("damageNumbersFloat",com.aetheria.client.DamageNumbers.shown()>shownBefore[0]));
-        // Facing south, the mouse moving right turns the view west: the neighbour on that side stands at lower x.
+        // Virado para o sul, mover o mouse para a direita gira a visão para o oeste: o vizinho desse lado está em x menor.
         at(k+54,()->{com.aetheria.client.LockOn.debugCycle(c,1);var target=com.aetheria.client.LockOn.target();seen("lockPassesToTheRight",target!=null&&target.getX()< -1);});
         at(k+70,()->shot("lockon-switched.png"));
         at(k+72,()->{com.aetheria.client.LockOn.debugCycle(c,-1);com.aetheria.client.LockOn.debugCycle(c,-1);var target=com.aetheria.client.LockOn.target();seen("lockPassesToTheLeft",target!=null&&target.getX()>2);});
@@ -139,7 +139,7 @@ public final class ElementalSmokeTest {
         at(k+96,()->{var target=com.aetheria.client.LockOn.target();seen("lockMovesOnWhenTheFoeFalls",target!=null&&target.isAlive()&&target.getX()<2);});
         at(k+100,()->{com.aetheria.client.LockOn.debugToggle(c);seen("lockLetsGo",com.aetheria.client.LockOn.target()==null);cmd("kill @e[tag=classqa]");});
         t=k+110;
-        // ---- the dodge: asked for by the real client packet, then timed against a real blow on the server
+        // ---- a esquiva: pedida pelo pacote real do cliente, depois cronometrada contra um golpe real no servidor
         int g=t;
         at(g,()->{cmd("classqa geomancer");cmd("tp @s 0.5 110 0.5 0 0");cmd("gamemode survival");cmd("effect clear @s");});
         at(g+10,()->{cmd("classqa ready");cmd("elementalqa mark");});
@@ -150,7 +150,7 @@ public final class ElementalSmokeTest {
         at(g+72,()->cmd("elementalqa hitnow"));
         at(g+80,()->{cmd("gamemode creative");cmd("tp @s 0.5 110 0.5 0 0");});
         t=g+90;
-        // ---- a creature hunting the player: melee that lands, then an elite that breaks a conjured wall
+        // ---- uma criatura caçando o jogador: corpo a corpo que acerta, depois um elite que quebra uma parede conjurada
         int m=t;
         at(m,()->{c.options.setPerspective(net.minecraft.client.option.Perspective.THIRD_PERSON_BACK);cmd("classqa geomancer");cmd("classqa targets");cmd("kill @e[tag=classqa]");cmd("time set midnight");cmd("gamemode survival");cmd("effect give @s minecraft:regeneration 60 2 true");cmd("elementalqa health before");cmd("elementalqa hunter normal");});
         at(m+120,()->shot("mob-hunter.png"));
@@ -160,19 +160,19 @@ public final class ElementalSmokeTest {
         at(m+350,()->shot("mob-elite-wall.png"));
         at(m+400,()->shot("mob-elite-wall-later.png"));
         at(m+520,()->{cmd("elementalqa counter wall_smash 1");cmd("elementalqa clearmobs");cmd("effect give @s minecraft:instant_health 1 4 true");cmd("effect give @s minecraft:regeneration 60 3 true");cmd("tp @s 0.5 110 0.5 0 0");});
-        // ---- a leaper in the same lane: too light to break the wall, it goes over it
+        // ---- um saltador na mesma pista: leve demais para quebrar a parede, ele passa por cima
         at(m+540,()->{cmd("classqa ready");cmd("elementalqa hunter leaper");});
         at(m+560,()->cast("geomancer_0_0"));
         at(m+640,()->shot("mob-leaper-wall.png"));
         at(m+760,()->{cmd("elementalqa counter wall_vault 1");cmd("elementalqa clearmobs");cmd("effect give @s minecraft:instant_health 1 4 true");cmd("tp @s 0.5 110 0.5 0 0");});
-        // ---- a pool that burns under a hunter: it walks out of it instead of standing there
+        // ---- uma poça que queima sob um caçador: ele sai dela em vez de ficar parado ali
         at(m+780,()->cmd("elementalqa hunter normal"));
         at(m+800,()->cmd("elementalqa hazard"));
         at(m+880,()->{cmd("elementalqa counter hazard_leave 1");seen("nightAirIsDrawn",com.aetheria.client.BiomeAmbience.drawn()>0);});
         at(m+890,()->{cmd("elementalqa counters");cmd("elementalqa clearmobs");cmd("elementalqa corridor false");cmd("gamemode creative");cmd("time set noon");cmd("effect give @s minecraft:instant_health 1 4 true");});
         t=m+930;
-        // ---- creatures watched doing what they do: a flyer that stoops, a herd that runs together, birds, swimmers in a
-        // tank with things in their way, creatures of lava, and a summoned servant that defends its owner
+        // ---- criaturas observadas fazendo o que fazem: um voador que mergulha, um bando que corre junto, pássaros, nadadores num
+        // tanque com obstáculos no caminho, criaturas de lava, e um servo invocado que defende o dono
         int a=t;
         at(a,()->{cmd("behaviourqa clear");cmd("time set midnight");cmd("gamemode survival");cmd("effect give @s minecraft:regeneration 30 3 true");cmd("tp @s 0.5 110 0.5 0 0");cmd("behaviourqa baseline");cmd("elementalqa hunter flyer");cmd("behaviourqa watch 13");});
         at(a+120,()->shot("mob-flyer.png"));
@@ -191,7 +191,7 @@ public final class ElementalSmokeTest {
         at(a+1300,()->cmd("behaviourqa foe"));
         at(a+1400,()->shot("mob-companion.png"));
         at(a+1520,()->{cmd("behaviourqa companioncheck");cmd("behaviourqa clear");cmd("kill @e[tag=elementalqa]");cmd("gamemode creative");cmd("effect give @s minecraft:instant_health 1 4 true");cmd("tp @s 0.5 110 0.5 0 0");});
-        // ---- an allied dragon is not left behind when its owner is carried far across the same world
+        // ---- um dragão aliado não fica para trás quando o dono é levado para longe no mesmo mundo
         at(a+1550,()->{c.player.getAbilities().flying=true;c.player.sendAbilitiesUpdate();cmd("behaviourqa dragon");});
         at(a+1600,()->shot("mob-dragon-ally.png"));
         at(a+1630,()->{c.player.getAbilities().flying=true;c.player.sendAbilitiesUpdate();cmd("tp @s 160.5 112 0.5 90 10");});
@@ -199,7 +199,7 @@ public final class ElementalSmokeTest {
         at(a+1690,()->{cmd("behaviourqa dragoncheck");shot("mob-dragon-followed.png");});
         at(a+1700,()->{cmd("behaviourqa clear");cmd("tp @s 0.5 110 0.5 0 0");});
         t=a+1730;
-        // ---- elemental gear, a champion, a storm, a rift and the caravan: given, summoned and started by the mod's own commands
+        // ---- equipamento elemental, um campeão, uma tempestade, uma fenda e a caravana: dados, invocados e iniciados pelos próprios comandos do mod
         int g2=t;
         at(g2,()->{cmd("classqa geomancer");cmd("clear @s");cmd("aetheria elemental kit");});
         at(g2+10,()->cmd("behaviourqa gearcheck"));
@@ -209,7 +209,7 @@ public final class ElementalSmokeTest {
         at(g2+32,()->{c.setScreen(null);cmd("behaviourqa hammeruse");});
         at(g2+50,()->shot("gear-hammer.png"));
         at(g2+60,()->cmd("behaviourqa hammercheck"));
-        // The other three weapons, each from the same spot against a fresh foe.
+        // As outras três armas, cada uma do mesmo lugar contra um inimigo novo.
         String[] arms={"ember_catalyst","tide_trident","zephyr_blade"};
         for(int i=0;i<arms.length;i++){
             String arm=arms[i];int wk=g2+66+i*36;
@@ -218,7 +218,7 @@ public final class ElementalSmokeTest {
             at(wk+12,()->shot("gear-"+arm+".png"));
             at(wk+28,()->cmd("behaviourqa weaponcheck "+arm));
         }
-        // Rings and mask in their own slots, and the accessory screen that shows them.
+        // Anéis e máscara nos seus slots, e a tela de acessórios que os mostra.
         int w2=g2+66+arms.length*36;
         at(w2,()->{cmd("tp @s 0.5 110 0.5 0 0");cmd("behaviourqa wear");});
         at(w2+8,()->cmd("behaviourqa wearcheck"));
@@ -226,14 +226,14 @@ public final class ElementalSmokeTest {
         at(w2+24,()->shot("gear-accessories.png"));
         at(w2+27,()->{if(c.player!=null)c.player.closeHandledScreen();});
         at(w2+29,()->{cmd("behaviourqa unwear");cmd("behaviourqa inscriptioncheck");cmd("behaviourqa recipecheck");});
-        // The four champions: woken by command (the Living Flame by its storm), looked at from six blocks, felled, their essence counted.
+        // Os quatro campeões: despertados por comando (a Chama Viva pela sua tempestade), vistos a seis blocos, abatidos, a essência contada.
         int ch=w2+34;
         at(ch,()->cmd("aetheria campeao earth"));
         at(ch+15,()->cmd("behaviourqa championcheck earth"));
         at(ch+60,()->{c.options.setPerspective(net.minecraft.client.option.Perspective.FIRST_PERSON);cmd("behaviourqa championface front");});
         at(ch+72,()->{shot("champion-earth-close.png");cmd("behaviourqa championface side");});
         at(ch+84,()->{shot("champion-earth-side.png");cmd("behaviourqa championface release");});
-        // The Colossus fighting, through the player's eyes: a run of frames while it winds up and strikes.
+        // O Colosso lutando, pelos olhos do jogador: uma sequência de frames enquanto ele se prepara e golpeia.
         for(int i=0;i<8;i++){int frame=i;at(ch+96+i*14,()->shot("champion-earth-fight-"+(frame+1)+".png"));}
         at(ch+210,()->c.options.setPerspective(net.minecraft.client.option.Perspective.THIRD_PERSON_BACK));
         at(ch+230,()->cmd("behaviourqa championkill"));
@@ -259,11 +259,11 @@ public final class ElementalSmokeTest {
         }
         int rf=ch+462+rest.length*100;
         at(rf,()->cmd("behaviourqa eventsover"));
-        // The rift and the caravan need ground around the player: down to the floor of the flat world, well away from the platform.
+        // A fenda e a caravana precisam de chão em volta do jogador: até o piso do mundo plano, bem longe da plataforma.
         at(rf+10,()->{c.player.getAbilities().flying=true;c.player.sendAbilitiesUpdate();cmd("tp @s 300.5 -60 300.5 0 0");});
         at(rf+70,()->cmd("aetheria evento rift agora"));
         at(rf+110,()->{cmd("behaviourqa eventcheck rift");shot("event-rift.png");});
-        // Into the rift: its three waves, each felled as it comes, and what it leaves when it is sealed.
+        // Para dentro da fenda: suas três ondas, cada uma abatida quando chega, e o que ela deixa ao ser selada.
         at(rf+114,()->cmd("behaviourqa eventgo rift"));
         at(rf+150,()->{shot("event-rift-wave.png");cmd("behaviourqa eventkill");});
         for(int i=1;i<=4;i++)at(rf+150+i*30,()->cmd("behaviourqa eventkill"));
@@ -271,17 +271,17 @@ public final class ElementalSmokeTest {
         at(rf+306,()->cmd("aetheria evento parar"));
         at(rf+326,()->cmd("aetheria evento caravan"));
         at(rf+381,()->{cmd("behaviourqa eventcheck caravan");shot("event-caravan.png");});
-        // Beside the wagon: the raiders fall, the caravan is saved and pays.
+        // Ao lado da carroça: os saqueadores caem, a caravana é salva e paga.
         at(rf+385,()->cmd("behaviourqa eventgo caravan"));
         at(rf+400,()->cmd("behaviourqa eventkill"));
         at(rf+440,()->{shot("event-caravan-saved.png");cmd("behaviourqa caravancheck");});
         at(rf+446,()->cmd("aetheria evento parar"));
         at(rf+476,()->{cmd("behaviourqa eventsover");cmd("kill @e[type=minecraft:pillager,distance=..128]");cmd("kill @e[type=minecraft:wandering_trader,distance=..128]");cmd("kill @e[type=minecraft:item,distance=..64]");cmd("tp @s 0.5 110 0.5 0 0");});
-        // ---- a blow of a hostile elite's ability reaches a bystander, not only the player
+        // ---- um golpe da habilidade de um elite hostil atinge um espectador, não só o jogador
         at(rf+490,()->{cmd("gamemode survival");cmd("effect give @s minecraft:regeneration 30 4 true");cmd("effect give @s minecraft:resistance 30 2 true");cmd("behaviourqa bystander");});
         at(rf+760,()->{cmd("behaviourqa bystandercheck");cmd("gamemode creative");cmd("effect clear @s");cmd("effect give @s minecraft:instant_health 1 4 true");cmd("tp @s 0.5 110 0.5 0 0");});
         t=rf+790;
-        // ---- the six new kinds of quest objective, each advanced the way a player advances it
+        // ---- os seis tipos novos de objetivo de missão, cada um avançado do jeito que um jogador avança
         int qz=t;
         at(qz,()->{cmd("classqa geomancer");cmd("gamemode creative");cmd("classqa targets");cmd("classqa ready");cmd("aetheria quest qa setup");});
         at(qz+10,()->cast("geomancer_initiate"));
@@ -299,7 +299,7 @@ public final class ElementalSmokeTest {
         at(qz+720,()->shot("ui-quest-journal.png"));
         at(qz+725,()->c.setScreen(null));
         t=qz+740;
-        // ---- a story character who reads the class and the blood of whoever speaks to her: Brasa and an ash-forged Pyromancer
+        // ---- uma personagem da história que lê a classe e o sangue de quem fala com ela: Brasa e um Piromante forjado em cinzas
         int dl=t;
         at(dl,()->{c.options.setPerspective(net.minecraft.client.option.Perspective.FIRST_PERSON);cmd("elementalqa character pyromancer cinderborn");cmd("gamemode creative");cmd("tp @s 0.5 110 0.5 0 0");cmd("summon aetheria:npc_brasa 0.5 110 3.5 {Rotation:[180f,0f]}");});
         at(dl+25,()->{
@@ -319,23 +319,23 @@ public final class ElementalSmokeTest {
             cmd("elementalqa client dialogueKnowsTheBlood "+(!wantLine.isEmpty()&&wantLine.equals(gotLine)));shot("dialogue-lineage.png");
         });
         at(dl+206,()->{c.setScreen(null);c.options.setPerspective(net.minecraft.client.option.Perspective.THIRD_PERSON_BACK);cmd("kill @e[type=aetheria:npc_brasa]");});
-        // The six cave pieces set down under water the way generation does it (the soaked stairs of docs/BUGS.md).
+        // As seis peças de caverna colocadas debaixo d'água do jeito que a geração faz (as escadas encharcadas de docs/BUGS.md).
         at(dl+212,()->cmd("behaviourqa floodpieces"));
         t=dl+220;
-        // ---- the air of another place: over Olimpo the motes are gold and the cloud runs on the wind
+        // ---- o ar de outro lugar: sobre o Olimpo as partículas são douradas e a nuvem corre com o vento
         int o=t;int[] airBefore={0};
         at(o,()->{c.player.getAbilities().flying=true;c.player.sendAbilitiesUpdate();cmd("execute in aetheria:olympus run tp @s 0.5 260 0.5 0 20");});
         at(o+60,()->{airBefore[0]=com.aetheria.client.BiomeAmbience.drawn();c.player.getAbilities().flying=true;c.player.sendAbilitiesUpdate();});
         at(o+160,()->{seen("olympusHasItsOwnAir",com.aetheria.client.BiomeAmbience.mood()==com.aetheria.util.AmbienceRules.Mood.OLYMPUS&&com.aetheria.client.BiomeAmbience.drawn()>airBefore[0]);shot("ambience-olympus.png");});
         at(o+170,()->cmd("execute in minecraft:overworld run tp @s 0.5 110 0.5 0 0"));
         t=o+230;
-        // ---- the six new lineages: created through the real service, then their attributes read back
-        // (on foot: a player still hovering from the flight over Olimpo has no ground under them for the Terrígena to stand on)
+        // ---- as seis linhagens novas: criadas pelo serviço real, depois os atributos lidos de volta
+        // (a pé: um jogador ainda pairando do voo sobre o Olimpo não tem chão embaixo para o Terrígena ficar de pé)
         at(t-5,()->{c.player.getAbilities().flying=false;c.player.sendAbilitiesUpdate();cmd("tp @s 0.5 110 0.5 0 0");});
         List<String> lineages=List.of("cinderborn","terran","atlantean","zephyr","echoborn","titanborn");
         for(int i=0;i<lineages.size();i++){String id=lineages.get(i);at(t+i*30,()->{cmd("tp @s 0.5 110 0.5 0 0");cmd("elementalqa lineage "+id);});at(t+i*30+20,()->cmd("elementalqa lineagecheck "+id));}
         t+=lineages.size()*30+20;
-        // ---- the screens
+        // ---- as telas
         int u=t;ui=u;
         at(u,()->{c.options.setPerspective(net.minecraft.client.option.Perspective.FIRST_PERSON);cmd("tp @s 0.5 110 0.5 0 0");cmd("classqa geomancer");var s=new CharacterScreen();s.preview("geomancer","terran");c.setScreen(s);});
         at(u+25,()->shot("ui-character-all.png"));
@@ -347,7 +347,7 @@ public final class ElementalSmokeTest {
         at(u+115,()->shot("ui-lineages.png"));
         at(u+120,()->{var s=new CharacterScreen();s.preview("geomancer","titanborn");s.show(true,0);s.scrollToEnd();c.setScreen(s);});
         at(u+145,()->shot("ui-lineages-scrolled.png"));
-        // ---- the two ability sets: an ability goes to set II through the real equip packet, the swap key's code flips the bar
+        // ---- os dois conjuntos de habilidade: uma habilidade vai para o conjunto II pelo pacote real de equipar, o código da tecla de troca vira a barra
         at(u+150,()->{ClientPlayNetworking.send(new com.aetheria.network.CharacterActionPayload("equip","geomancer_2_1","4"));ClientPlayNetworking.send(new com.aetheria.network.CharacterActionPayload("equip","geomancer_2_0","5"));});
         at(u+160,()->{cmd("elementalqa slot 4 geomancer_2_1");cmd("elementalqa slot 5 geomancer_2_0");var s=new ClassTreeScreen();s.selectNode("geomancer_b2_4");c.setScreen(s);});
         at(u+185,()->shot("ui-class-tree-two-sets.png"));
@@ -361,7 +361,7 @@ public final class ElementalSmokeTest {
         at(u+214,()->{cmd("classqa targets");cmd("classqa ready");});
         at(u+218,()->cast(com.aetheria.client.ClientCharacter.active(0)));
         at(u+250,()->{cmd("classqa check geomancer_2_1");com.aetheria.client.ClientCharacter.swapSet(c.world.getTime());});
-        // ---- the same screens on a small canvas: GUI scale 4 leaves 320x200 of this window
+        // ---- as mesmas telas num canvas pequeno: escala de GUI 4 deixa 320x200 desta janela
         at(u+252,()->{c.options.getGuiScale().setValue(4);c.onResolutionChanged();c.setScreen(new com.aetheria.client.HudSettingsScreen());});
         at(u+258,()->shot("scale4-hud-options.png"));
         at(u+259,()->{var s=new CharacterScreen();s.preview("geomancer","terran");c.setScreen(s);});
@@ -371,8 +371,8 @@ public final class ElementalSmokeTest {
         at(u+270,()->{c.setScreen(null);c.options.getGuiScale().setValue(3);c.onResolutionChanged();var s=new CharacterScreen();s.preview("geomancer","terran");c.setScreen(s);});
         at(u+275,()->shot("scale3-character.png"));
         at(u+276,()->{c.setScreen(null);c.options.getGuiScale().setValue(2);c.onResolutionChanged();});
-        // ---- the same screens read in English: the texts that moved to the language files must still fit their buttons and cards
-        // ---- the four champions' own pages in the bestiary
+        // ---- as mesmas telas lidas em inglês: os textos que foram para os arquivos de idioma ainda precisam caber nos botões e cartões
+        // ---- as páginas próprias dos quatro campeões no bestiário
         String[] pages={"basalt_colossus","living_flame","tide_guardian","gale_lord"};
         for(int i=0;i<pages.length;i++){
             String page=pages[i];int pk=u+277+i*8;
@@ -399,15 +399,15 @@ public final class ElementalSmokeTest {
     }
     public void tick(MinecraftClient client){
         c=client;
-        // Once the scenario has asked the server to stop, the world going away is the end of the run: close the client too.
+        // Depois que o cenário pediu ao servidor para parar, o mundo sumindo é o fim da execução: fecha o cliente também.
         if(c.player==null||c.world==null){if(stopping)c.scheduleStop();return;}
         if(!built){build();built=true;Aetheria.LOGGER.info("[ElementalQA] scenario of {} steps, {} ticks",steps.size(),end);}
-        // The scenario's clock stands still while the resources reload (the language change): the next captures wait for it.
+        // O relógio do cenário fica parado enquanto os recursos recarregam (a troca de idioma): as próximas capturas esperam por ele.
         if(reloading){if(c.getOverlay()!=null)return;reloading=false;Aetheria.LOGGER.info("[ElementalQA] resources reloaded at scenario tick {}",tick);}
         tick++;c.getToastManager().clear();
-        // A player with no profile yet is offered the creation screen: it must not sit over the fights being captured.
+        // Um jogador ainda sem perfil recebe a tela de criação: ela não pode ficar por cima das lutas sendo capturadas.
         if(tick<ui&&tick>screenUntil&&c.currentScreen!=null)c.setScreen(null);
-        // In survival for the hunter part: a dead player simply stands up again and the scenario goes on.
+        // Em sobrevivência para a parte do caçador: um jogador morto simplesmente se levanta de novo e o cenário continua.
         if(c.player.isDead())c.player.requestRespawn();
         while(next<steps.size()&&steps.get(next).tick()<=tick){
             try{steps.get(next).run().run();}catch(RuntimeException e){Aetheria.LOGGER.error("[ElementalQA] FAIL client step at tick {}: {}",steps.get(next).tick(),e.toString());}

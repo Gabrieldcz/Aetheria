@@ -2,7 +2,7 @@ package com.aetheria.util;
 
 import net.fabricmc.loader.api.FabricLoader;
 
-/** QA profiles need a separate opt-in; a stale smoke-test flag cannot alter ordinary play. */
+/** Perfis de QA precisam de um opt-in separado; uma flag antiga de smoke test não pode alterar o jogo comum. */
 public final class DevelopmentChecks {
     public static boolean enabled(String flag) {
         return FabricLoader.getInstance().isDevelopmentEnvironment()

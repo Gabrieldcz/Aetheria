@@ -22,16 +22,16 @@ import java.util.List;
 import java.util.Random;
 
 /**
- * The houses and shops of Valcoroa (CapitalCity). Row houses stand wall to wall along every street: cottages of one
- * storey, timber-framed town houses, narrow stone houses five storeys tall, brick merchants' houses and wide manors,
- * each drawn from the seed of its lot. The seven great shops round the plaza have a counter with their keeper behind
- * it and their goods on show: armour stands in gem armour, swords and bows on the walls, rings on velvet.
+ * As casas e lojas de Valcoroa (CapitalCity). Casas geminadas ficam parede com parede ao longo de cada rua: chalés de um
+ * pavimento, sobrados de enxaimel, casas estreitas de pedra com cinco andares, casas de mercador de tijolo e solares largos,
+ * cada uma tirada da seed do seu lote. As sete grandes lojas em volta da praça têm um balcão com o lojista atrás
+ * e as mercadorias à mostra: suportes de armadura com armaduras de gema, espadas e arcos nas paredes, anéis sobre veludo.
  */
 final class CapitalBuildings {
     static final int FLAGS=Block.NOTIFY_LISTENERS|Block.SKIP_DROPS|Block.FORCE_STATE;
     static final String TAG="aetheria_capital";
 
-    /** Local frame of one lot: x runs along the street (left to right seen from it), z back from the front wall, y up from the floor. */
+    /** Referencial local de um lote: x corre ao longo da rua (da esquerda para a direita, visto dela), z para trás a partir da fachada, y para cima a partir do piso. */
     static final class Frame {
         final ServerWorld w;final BlockPos origin;final BlockRotation rot;final int W,D;
         Frame(ServerWorld w,int cornerX,int y,int cornerZ,int sx,int sz,Direction front){
@@ -44,14 +44,14 @@ final class CapitalBuildings {
         BlockPos at(int x,int y,int z){return origin.add(new BlockPos(x,y,z).rotate(rot));}
         void set(int x,int y,int z,BlockState s){var p=at(x,y,z);var rs=s.rotate(rot);if(!w.getBlockState(p).equals(rs))w.setBlockState(p,rs,FLAGS);}
         void set(int x,int y,int z,Block b){set(x,y,z,b.getDefaultState());}
-        /** Only into air or plants: eaves and trims never cut into a neighbour. */
+        /** Só em ar ou plantas: beirais e arremates nunca invadem o vizinho. */
         void soft(int x,int y,int z,BlockState s){var cur=get(x,y,z);if(cur.isAir()||cur.isReplaceable()||cur.isIn(net.minecraft.registry.tag.BlockTags.LEAVES))set(x,y,z,s);}
         BlockState get(int x,int y,int z){return w.getBlockState(at(x,y,z));}
         Direction dir(Direction local){return rot.rotate(local);}
     }
 
     enum Walls{TIMBER,BRICK,STONE,PLASTER}
-    /** Ground-floor trades of ordinary houses; those with a name hang a sign. */
+    /** Ofícios do térreo das casas comuns; os que têm nome penduram uma placa. */
     enum Trade{HOME(null),BAKERY("Padaria"),TAILOR("Alfaiataria"),FLORIST("Floricultura"),COBBLER("Sapateiro"),CARPENTER("Carpintaria"),SCRIBE("Copista"),CANDLES("Velaria"),BOOKS("Livraria"),CLOCKS("Relojoeiro");
         final String sign;Trade(String sign){this.sign=sign;}}
 
@@ -66,14 +66,14 @@ final class CapitalBuildings {
         {Blocks.RED_NETHER_BRICK_STAIRS,Blocks.RED_NETHER_BRICK_SLAB,Blocks.RED_NETHER_BRICKS},{Blocks.DEEPSLATE_TILE_STAIRS,Blocks.DEEPSLATE_TILE_SLAB,Blocks.DEEPSLATE_TILES}};
     private static final DyeColor[] COLORS={DyeColor.BLUE,DyeColor.RED,DyeColor.GREEN,DyeColor.YELLOW,DyeColor.PURPLE,DyeColor.CYAN,DyeColor.ORANGE,DyeColor.LIGHT_BLUE};
 
-    /** A house for a lot `W` wide; `zone` 0 plaza, 1 avenue, 2 street, 3 by the wall: the nearer the centre, the taller and richer. */
+    /** Uma casa para um lote de `W` de largura; `zone` 0 praça, 1 avenida, 2 rua, 3 junto à muralha: quanto mais perto do centro, mais alta e rica. */
     static House design(Random rnd,int W,int zone){
         int floors=switch(zone){
             case 0,1->3+rnd.nextInt(3);
             case 2->{int r=rnd.nextInt(20);yield r<3?1:r<9?2:r<16?3:4;}
             default->{int r=rnd.nextInt(10);yield r<4?1:r<8?2:3;}
         };
-        if(W<=5)floors=Math.max(floors,zone<=1?4:2);           // the narrowest houses grow upwards
+        if(W<=5)floors=Math.max(floors,zone<=1?4:2);           // as casas mais estreitas crescem para cima
         if(W>=11)floors=Math.min(floors,3);
         Walls walls;int r=rnd.nextInt(10);
         if(floors>=4)walls=r<5?Walls.STONE:r<8?Walls.BRICK:Walls.PLASTER;
@@ -99,21 +99,21 @@ final class CapitalBuildings {
             bed(color),carpet(color),color,walls!=Walls.TIMBER&&floors>=3&&rnd.nextInt(3)==0);
     }
 
-    // ---------------------------------------------------------------- a house
+    // ---------------------------------------------------------------- uma casa
 
-    /** Builds a house filling the frame; `left`/`right` say whether the side walls face open ground (windows) or a neighbour. */
+    /** Constrói uma casa preenchendo o referencial; `left`/`right` dizem se as paredes laterais dão para terreno aberto (janelas) ou para um vizinho. */
     static void house(Frame f,House h,Random rnd,boolean left,boolean right){
         int W=f.W,D=f.D,body=D-1,floors=h.floors(),top=floors*4,door=W/2;
         boolean jetty=h.jetty();int front=jetty?-1:0;
-        // Clear the lot to the sky.
+        // Limpa o lote até o céu.
         for(int x=0;x<W;x++)for(int z=0;z<D;z++)for(int y=1;y<=top+W/2+D/2+4;y++)if(!f.get(x,y,z).isAir())f.set(x,y,z,Blocks.AIR);
-        // Floor and foundations.
+        // Piso e fundações.
         for(int x=0;x<W;x++)for(int z=0;z<D;z++){
             boolean in=z<body,edge=x==0||x==W-1||z==0||z==body-1;
             f.set(x,0,z,!in?Blocks.COARSE_DIRT.getDefaultState():edge?h.base().getDefaultState():h.floor().getDefaultState());
             for(int y=-1;y>=-4;y--)if(f.get(x,y,z).isReplaceable()||f.get(x,y,z).isAir())f.set(x,y,z,Blocks.DIRT);
         }
-        // Storeys.
+        // Andares.
         for(int s=0;s<floors;s++){
             int y0=s*4,fz=s>0?front:0;
             for(int x=0;x<W;x++)for(int z=fz;z<body;z++){
@@ -123,25 +123,25 @@ final class CapitalBuildings {
                 boolean corner=(x==0||x==W-1)&&(z==fz||z==body-1);
                 for(int y=y0+1;y<=y0+3;y++)f.set(x,y,z,wall(h,s,x,z-fz,corner,W));
             }
-            if(s>0&&jetty){ // corbels under the jutting storey
+            if(s>0&&jetty){ // mísulas sob o andar em balanço
                 for(int x=0;x<W;x+=2)f.set(x,y0-1,-1,Blocks.SPRUCE_STAIRS.getDefaultState().with(StairsBlock.FACING,Direction.SOUTH).with(StairsBlock.HALF,BlockHalf.TOP));
                 f.set(W-1,y0-1,-1,Blocks.SPRUCE_STAIRS.getDefaultState().with(StairsBlock.FACING,Direction.SOUTH).with(StairsBlock.HALF,BlockHalf.TOP));
             }
         }
-        // Ceiling of the top storey: the attic floor, or a flat roof with a parapet.
+        // Teto do último andar: o piso do sótão, ou um terraço com parapeito.
         for(int x=0;x<W;x++)for(int z=front;z<body;z++){
             boolean edge=x==0||x==W-1||z==front||z==body-1;
             f.set(x,top,z,edge?band(h,floors,Direction.Axis.X):h.floor().getDefaultState());
         }
-        // Door with a step and lamp.
+        // Porta com degrau e lampião.
         f.set(door,1,0,h.door().getDefaultState().with(DoorBlock.FACING,Direction.NORTH).with(DoorBlock.HALF,DoubleBlockHalf.LOWER).with(DoorBlock.HINGE,DoorHinge.LEFT));
         f.set(door,2,0,h.door().getDefaultState().with(DoorBlock.FACING,Direction.NORTH).with(DoorBlock.HALF,DoubleBlockHalf.UPPER).with(DoorBlock.HINGE,DoorHinge.LEFT));
         f.set(door,3,0,h.baseAlt());
-        // A lantern on an iron bracket beside the door.
+        // Uma lanterna num suporte de ferro ao lado da porta.
         if(W>=6){if(!jetty)f.soft(door+1,4,-1,Blocks.DARK_OAK_FENCE.getDefaultState());f.soft(door+1,3,-1,wallLamp());}
-        // Windows on every storey.
+        // Janelas em todos os andares.
         for(int s=0;s<floors;s++)windows(f,h,rnd,s,left,right,body,front,door);
-        // Balcony on the second storey of tall stone and brick houses.
+        // Sacada no segundo andar das casas altas de pedra e de tijolo.
         if(h.balcony()&&!jetty&&W>=6){
             int y=5;for(int x=door-1;x<=door+1;x++){f.soft(x,y-1,-1,Blocks.STONE_BRICK_SLAB.getDefaultState().with(SlabBlock.TYPE,SlabType.TOP));f.soft(x,y,-1,Blocks.AIR.getDefaultState());}
             for(int x=door-2;x<=door+2;x++){f.soft(x,y,-2,ironRail());}f.soft(door-2,y,-1,ironRail());f.soft(door+2,y,-1,ironRail());
@@ -151,11 +151,11 @@ final class CapitalBuildings {
             f.set(door,y+1,0,h.door().getDefaultState().with(DoorBlock.FACING,Direction.NORTH).with(DoorBlock.HALF,DoubleBlockHalf.UPPER).with(DoorBlock.HINGE,DoorHinge.RIGHT));
             f.soft(door+1,y,-2,pot(rnd));
         }
-        // Roof.
+        // Telhado.
         int roofTop;
         if(h.flat()){roofTop=terrace(f,h,rnd,W,body,top);}
         else roofTop=gable(f,h,W,body,front,top);
-        // Chimney at the back with a trapdoor chimney pot.
+        // Chaminé nos fundos com um alçapão servindo de capelo.
         int cx=rnd.nextBoolean()?1:W-2,peak=roofTop+2;
         for(int y=1;y<=peak;y++)f.set(cx,y,body,h.walls()==Walls.BRICK?Blocks.STONE_BRICKS:Blocks.BRICKS);
         f.set(cx,peak+1,body,Blocks.CAMPFIRE.getDefaultState().with(CampfireBlock.LIT,true).with(CampfireBlock.SIGNAL_FIRE,false));
@@ -172,7 +172,7 @@ final class CapitalBuildings {
             default->h.baseAlt().getDefaultState();
         };
     }
-    /** The wall block at `x` along the front, `d` back from it, on storey `s`. */
+    /** O bloco de parede em `x` ao longo da fachada, `d` para trás dela, no andar `s`. */
     private static BlockState wall(House h,int s,int x,int d,boolean corner,int W){
         return switch(h.walls()){
             case TIMBER->{if(s==0)yield (corner?h.baseAlt():h.base()).getDefaultState();
@@ -182,7 +182,7 @@ final class CapitalBuildings {
             case PLASTER->(s==0?(corner?h.baseAlt():h.base()):corner?h.baseAlt():h.plaster()).getDefaultState();
         };
     }
-    /** Front, back and (when open) side windows of one storey. */
+    /** Janelas da frente, dos fundos e (quando abertas) laterais de um andar. */
     private static void windows(Frame f,House h,Random rnd,int s,boolean left,boolean right,int body,int front,int door){
         int W=f.W,y=s*4+2,fz=s>0?front:0;boolean tall=h.walls()==Walls.STONE||h.walls()==Walls.BRICK;
         if(s==0){
@@ -192,7 +192,7 @@ final class CapitalBuildings {
                 f.set(x,y,fz,pane(true));if(shop||tall)f.set(x,y-1,fz,pane(true));
                 if(!shop)box(f,h,rnd,x,y-1,fz-1,true);
             }
-            if(shop&&W>=8){ // a striped awning of the house colour over the shop front
+            if(shop&&W>=8){ // um toldo listrado na cor da casa sobre a frente da loja
                 for(int x=1;x<W-1;x++)if(Math.abs(x-door)>1)f.soft(x,3,-1,wool((x&1)==0?h.color():DyeColor.WHITE));
             }
         }else{
@@ -209,7 +209,7 @@ final class CapitalBuildings {
         for(int z=fz+2;z<body-1;z+=3){if(left)f.set(0,y,z,pane(false));if(right)f.set(W-1,y,z,pane(false));}
         if(W>=5)f.set(W/2,y,body-1,pane(true));
     }
-    /** Under a window: shutters and a flower box for wooden houses, a stone sill for stone and brick ones. */
+    /** Sob uma janela: venezianas e floreira nas casas de madeira, um peitoril de pedra nas de pedra e de tijolo. */
     private static void box(Frame f,House h,Random rnd,int x,int y,int z,boolean sill){
         if(sill){f.soft(x,y,z,Blocks.STONE_BRICK_SLAB.getDefaultState().with(SlabBlock.TYPE,SlabType.TOP));return;}
         f.soft(x,y,z,h.trapdoor().getDefaultState().with(TrapdoorBlock.HALF,BlockHalf.TOP));
@@ -223,7 +223,7 @@ final class CapitalBuildings {
         return pots[rnd.nextInt(pots.length)].getDefaultState();
     }
 
-    /** A steep gable with a soft overhang; returns the height of its ridge. */
+    /** Uma empena íngreme com beiral suave; devolve a altura da cumeeira. */
     private static int gable(Frame f,House h,int W,int body,int front,int top){
         var roof=h.roof();var stairs=roof[0].getDefaultState();var slab=roof[1].getDefaultState();var full=roof[2].getDefaultState();
         boolean back=h.ridgeBack();int span=back?W:body-front,half=(span+1)/2;
@@ -248,7 +248,7 @@ final class CapitalBuildings {
                 }
             }
         }
-        // Attic windows in the gable ends, a dormer on the street side of wide roofs.
+        // Janelas de sótão nas empenas, uma água-furtada do lado da rua nos telhados largos.
         int y=top+2;
         if(back){if(W>=7){f.set(W/2-1,y,front,pane(true));f.set(W/2+1,y,front,pane(true));}else f.set(W/2,y,front,pane(true));f.set(W/2,y,body-1,pane(true));}
         else{int mz=(front+body-1)/2;f.set(0,y,mz,pane(false));f.set(W-1,y,mz,pane(false));
@@ -257,7 +257,7 @@ final class CapitalBuildings {
         return top+half+1;
     }
     private static void put(Frame f,int x,int y,int z,BlockState s,boolean outside){if(outside)f.soft(x,y,z,s);else f.set(x,y,z,s);}
-    /** A flat roof with a crenellated parapet, potted plants and a hatch down. */
+    /** Um terraço com parapeito ameado, vasos de plantas e um alçapão para descer. */
     private static int terrace(Frame f,House h,Random rnd,int W,int body,int top){
         for(int x=0;x<W;x++)for(int z=0;z<body;z++){
             boolean edge=x==0||x==W-1||z==0||z==body-1;
@@ -269,7 +269,7 @@ final class CapitalBuildings {
         return top+2;
     }
 
-    /** Rooms on every storey; a ladder at the back right joins them. */
+    /** Cômodos em todos os andares; uma escada de mão no fundo à direita os liga. */
     private static void interior(Frame f,House h,Random rnd,int W,int body,int floors,int top,int door){
         int lx=W-2,lz=body-2;
         for(int y=1;y<top+(h.flat()?1:0);y++)f.set(lx,y,lz,Blocks.LADDER.getDefaultState().with(LadderBlock.FACING,Direction.NORTH));
@@ -279,7 +279,7 @@ final class CapitalBuildings {
         for(int s=0;s<floors;s++)f.set(cx,s*4+3,Math.max(1,body/2),wallLamp());
         if(!h.flat())f.set(cx,top+1,Math.max(1,body/2),Blocks.LANTERN);
         if(W<5||body<4)return;
-        // Ground floor.
+        // Térreo.
         int back=body-2;
         switch(h.trade()){
             case BAKERY->{f.set(1,1,back,Blocks.SMOKER.getDefaultState().with(AbstractFurnaceBlock.FACING,Direction.NORTH));if(lx>2)f.set(2,1,back,Blocks.HAY_BLOCK);f.set(1,1,1,Blocks.BARREL.getDefaultState().with(BarrelBlock.FACING,Direction.UP));table(f,W,body,Blocks.CAKE.getDefaultState());}
@@ -292,7 +292,7 @@ final class CapitalBuildings {
             case CLOCKS->{f.set(1,1,back,Blocks.CRAFTING_TABLE);f.set(1,1,1,Blocks.TARGET);table(f,W,body,Blocks.LIGHTNING_ROD.getDefaultState());}
             default->{f.set(1,1,back,Blocks.FURNACE.getDefaultState().with(AbstractFurnaceBlock.FACING,Direction.SOUTH));if(lx>2)f.set(2,1,back,Blocks.CRAFTING_TABLE);f.set(1,1,1,Blocks.BARREL.getDefaultState().with(BarrelBlock.FACING,Direction.UP));table(f,W,body,pot(rnd));}
         }
-        // Upper storeys: a bedroom, a parlour or a study in turn; the first bedroom's chest holds a few belongings.
+        // Andares de cima: quarto, sala de estar ou escritório, alternando; o baú do primeiro quarto guarda alguns pertences.
         for(int s=1;s<floors;s++){
             int y=s*4+1;int kind=(s+(int)(f.origin.asLong()&1))%3;
             if(kind==0||s==1){
@@ -319,7 +319,7 @@ final class CapitalBuildings {
         if(x+1<W-2)f.set(x+1,y,z,Blocks.OAK_STAIRS.getDefaultState().with(StairsBlock.FACING,Direction.EAST));
     }
 
-    /** A hanging sign on a bracket beside the door, the shop's name on both faces. */
+    /** Uma placa pendurada num suporte ao lado da porta, com o nome da loja nas duas faces. */
     static void sign(Frame f,String name,int door,Random rnd){
         if(name==null)return;
         int x=door-1;if(x<0)return;
@@ -336,9 +336,9 @@ final class CapitalBuildings {
     static Block carpet(DyeColor c){return net.minecraft.registry.Registries.BLOCK.get(net.minecraft.util.Identifier.ofVanilla(c.getName()+"_carpet"));}
     static Block banner(DyeColor c,boolean wall){return net.minecraft.registry.Registries.BLOCK.get(net.minecraft.util.Identifier.ofVanilla(c.getName()+(wall?"_wall_banner":"_banner")));}
 
-    // ---------------------------------------------------------------- the great shops
+    // ---------------------------------------------------------------- as grandes lojas
 
-    /** Builds one of the seven shops; returns where its keeper stands. */
+    /** Constrói uma das sete lojas; devolve onde o lojista fica. */
     static BlockPos shop(Frame f,Shops.Kind k,Random rnd){
         int W=f.W,D=f.D,body=D-1,door=W/2;
         var color=switch(k){case ARMORY->DyeColor.RED;case JEWELER->DyeColor.PURPLE;case GROCER->DyeColor.GREEN;case ARMORER->DyeColor.BLUE;case LAPIDARY->DyeColor.CYAN;case APOTHECARY->DyeColor.LIME;case TAVERN->DyeColor.ORANGE;};
@@ -348,22 +348,22 @@ final class CapitalBuildings {
             k==Shops.Kind.JEWELER?Blocks.SMOOTH_QUARTZ:Blocks.CALCITE,roof,false,false,Trade.HOME,Blocks.DARK_OAK_PLANKS,Blocks.DARK_OAK_DOOR,Blocks.DARK_OAK_TRAPDOOR,bed(color),carpet(color),color,true);
         house(f,h,rnd,false,false);
         int back=body-2,counter=Math.max(4,body-4);
-        // Ground floor emptied of the house furniture, a rug and the shop's light.
+        // Térreo sem os móveis da casa, com um tapete e a iluminação da loja.
         for(int x=1;x<W-1;x++)for(int z=1;z<body-1;z++)for(int y=1;y<=3;y++)if(!(x==W-2&&z==back))f.set(x,y,z,Blocks.AIR);
         for(int x=2;x<W-2;x++)for(int z=1;z<counter;z++)f.set(x,0,z,(x+z)%2==0?Blocks.POLISHED_ANDESITE:Blocks.DARK_OAK_PLANKS);
         for(int x=1;x<W-1;x++)for(int z=counter+1;z<body-1;z++)f.set(x,0,z,Blocks.SPRUCE_PLANKS);
-        // Two lanterns over the floor, either side of the walk so the keeper stays in view.
+        // Duas lanternas sobre o piso, uma de cada lado da passagem, para o lojista continuar à vista.
         for(int x:new int[]{2,W-3})f.set(x,3,counter/2,Blocks.LANTERN.getDefaultState().with(LanternBlock.HANGING,true));
-        // Wide show windows either side of the door.
+        // Vitrines largas dos dois lados da porta.
         for(int x=1;x<W-1;x++)if(Math.abs(x-door)>=2){f.set(x,1,0,pane(true));f.set(x,2,0,pane(true));}
-        // The counter, one gap at the right end to get behind it.
+        // O balcão, com uma abertura na ponta direita para passar para trás dele.
         for(int x=1;x<W-2;x++)f.set(x,1,counter,x==1||x==W-3?Blocks.STRIPPED_DARK_OAK_LOG.getDefaultState().with(PillarBlock.AXIS,Direction.Axis.Y):Blocks.DARK_OAK_PLANKS.getDefaultState());
         f.set(W-2,1,counter,h.trapdoor().getDefaultState().with(TrapdoorBlock.HALF,BlockHalf.TOP).with(TrapdoorBlock.OPEN,true).with(TrapdoorBlock.FACING,Direction.WEST));
-        // Shop banners, striped noble awning over the wide show windows, and the sign over the door.
+        // Estandartes da loja, toldo nobre listrado sobre as vitrines largas e a placa sobre a porta.
         for(int x=1;x<W-1;x++)if(Math.abs(x-door)>=2)f.soft(x,3,-1,wool((x&1)==0?color:DyeColor.WHITE));
         for(int x:new int[]{1,W-2})f.soft(x,4,-1,banner(color,true).getDefaultState().with(WallBannerBlock.FACING,Direction.NORTH));
         bigSign(f,k.sign,door);
-        // Goods and fittings.
+        // Mercadorias e acessórios.
         var show=new java.util.ArrayList<Runnable>();
         switch(k){
             case ARMORY->{
@@ -383,7 +383,7 @@ final class CapitalBuildings {
             }
             case JEWELER->{
                 var rings=Accessory.rings();var masks=Accessory.masks();int i=0;
-                // Two velvet showcases with the rings on top, the masks on the walls.
+                // Duas vitrines de veludo com os anéis em cima, as máscaras nas paredes.
                 for(int z:new int[]{2,4})if(z<counter-1)for(int x=door-2;x<=door+2;x++){if(x==door)continue;f.set(x,1,z,Blocks.RED_WOOL);if(i<rings.size())frame(f,x,2,z,Direction.UP,rings.get(i++));}
                 int m=0;for(int z=1;z<counter&&m<masks.size();z+=2){frame(f,1,2,z,Direction.EAST,masks.get(m++));if(m<masks.size())frame(f,W-2,2,z,Direction.WEST,masks.get(m++));}
                 for(int x=1;x<W-2;x++)if(x%2==1&&i<rings.size())frame(f,x,2,counter,Direction.UP,rings.get(i++));
@@ -421,7 +421,7 @@ final class CapitalBuildings {
         }
         return f.at(door,1,counter+1);
     }
-    /** A large hanging sign over the door with the shop's name. */
+    /** Uma grande placa pendurada sobre a porta com o nome da loja. */
     private static void bigSign(Frame f,String name,int door){
         f.soft(door,4,-1,Blocks.DARK_OAK_HANGING_SIGN.getDefaultState().with(HangingSignBlock.ROTATION,0).with(HangingSignBlock.ATTACHED,false));
         if(f.w.getBlockEntity(f.at(door,4,-1)) instanceof HangingSignBlockEntity be){
@@ -432,12 +432,12 @@ final class CapitalBuildings {
             text=text.withColor(DyeColor.YELLOW).withGlowing(true);
             be.setText(text,true);be.setText(text,false);be.setWaxed(true);be.markDirty();
         }
-        // The sign hangs from a beam out of the wall.
+        // A placa pende de uma viga que sai da parede.
         f.soft(door,5,-1,Blocks.DARK_OAK_FENCE.getDefaultState());
     }
     private static ItemStack gear(com.aetheria.gear.GemGear.Gem g,String piece){return new ItemStack(com.aetheria.gear.GemGear.GEAR.get(g.id+"_"+piece));}
 
-    /** An item frame on the face of the block behind (or under) local position, fixed so its goods cannot be taken. */
+    /** Uma moldura na face do bloco atrás (ou abaixo) da posição local, fixa para que a mercadoria não possa ser tirada. */
     static void frame(Frame f,int x,int y,int z,Direction facing,ItemStack item){
         var pos=f.at(x,y,z);var dir=facing.getAxis()==Direction.Axis.Y?facing:f.dir(facing);
         if(!f.w.getBlockState(pos).isAir())return;
@@ -446,7 +446,7 @@ final class CapitalBuildings {
         e.setHeldItemStack(item,false);e.setInvulnerable(true);e.addCommandTag(TAG);
         if(e.canStayAttached())f.w.spawnEntity(e);
     }
-    /** An armour stand in a full suit of one gem, its sword in hand; it cannot be stripped. */
+    /** Um suporte de armadura com a armadura completa de uma gema e a espada na mão; não pode ser despido. */
     static void stand(Frame f,int x,int y,int z,String gem,Direction facing){
         var pos=f.at(x,y,z);var e=new ArmorStandEntity(f.w,pos.getX()+.5,pos.getY(),pos.getZ()+.5);
         var n=new NbtCompound();n.putInt("DisabledSlots",4144959);n.putBoolean("ShowArms",true);e.readCustomDataFromNbt(n);
@@ -457,7 +457,7 @@ final class CapitalBuildings {
         e.equipStack(EquipmentSlot.MAINHAND,new ItemStack(gear.get(gem+"_sword")));
         e.setInvulnerable(true);e.addCommandTag(TAG);f.w.spawnEntity(e);
     }
-    /** The rings and masks, in shop order. */
+    /** Os anéis e as máscaras, na ordem das lojas. */
     static final class Accessory {
         static List<ItemStack> rings(){return com.aetheria.accessory.Accessories.ITEMS.entrySet().stream().filter(e->e.getKey().startsWith("ring_")).map(e->new ItemStack(e.getValue())).toList();}
         static List<ItemStack> masks(){return com.aetheria.accessory.Accessories.ITEMS.entrySet().stream().filter(e->e.getKey().startsWith("mask_")).map(e->new ItemStack(e.getValue())).toList();}

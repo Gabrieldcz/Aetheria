@@ -13,9 +13,9 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * Aetheria's own ability sound effects (tools/generate_sfx.py synthesizes them, three variants each). Every class
- * ability, creature ability and boss pattern resolves to one of these names; the server plays them so everyone
- * nearby hears the cast where it happens.
+ * Os efeitos sonoros próprios das habilidades de Aetheria (tools/generate_sfx.py os sintetiza, três variantes cada). Toda habilidade
+ * de classe, habilidade de criatura e padrão de chefe corresponde a um destes nomes; o servidor os toca para que todos
+ * por perto ouçam o uso onde ele acontece.
  */
 public final class ModSounds {
     public static final List<String> NAMES=List.of(
@@ -30,18 +30,18 @@ public final class ModSounds {
         "weapon_fire","weapon_frost","weapon_nature","weapon_light","weapon_shadow","weapon_storm","weapon_tide",
         "breath_frost","breath_fire","breath_bone","breath_bog","breath_storm","breath_tide","breath_crystal","breath_shadow","breath_verdant","breath_sand",
         "bell_toll","chain_rattle","stun_crash","ward_break","shadow_step","abyss_pulse","pressure_groan","abyss_ambient",
-        // The elemental classes, the elemental reactions and the dodge (madrugada de 25/11/2026).
+        // As classes elementais, as reações elementais e a esquiva (madrugada de 25/11/2026).
         "rock_rip","rock_impact","earth_wall","earth_fissure","basalt_plate","flame_torrent","magma_erupt","ember_dash","solar_fall",
         "water_whip","wave_crash","geyser_burst","tide_surf","tide_heal","maelstrom","wind_slice","air_deflect","tornado_howl","vacuum_pop",
         "ice_spike","ice_tomb","void_rift","void_echo","react_steam","react_mud","react_swirl","react_collapse","dodge_whoosh",
-        // The call of each elemental champion: when it wakes and before each of its signature blows (tools/generate_champion_voices.py).
+        // O chamado de cada campeão elemental: quando desperta e antes de cada um de seus golpes característicos (tools/generate_champion_voices.py).
         "champion_earth","champion_fire","champion_water","champion_air");
-    /** Boss element index (RealmBossEntity.element()) to sound suffix. */
+    /** Índice de elemento do chefe (RealmBossEntity.element()) para o sufixo do som. */
     public static final List<String> ELEMENTS=List.of("astral","cinder","tide","root","void");
-    /** Short original ocarina songs for moments of the game (rendered by tools/generate_boss_music.py). */
+    /** Canções curtas e originais de ocarina para momentos do jogo (renderizadas por tools/generate_boss_music.py). */
     public static final List<String> SONGS=List.of("quest","trial","puzzle","heart","treasure");
     private static final Map<String,SoundEvent> EVENTS=new HashMap<>();
-    /** Mobs outside the ecology catalog with their own synthesized voices (tools/generate_creature_voices.py). */
+    /** Mobs fora do catálogo de ecologia com vozes sintetizadas próprias (tools/generate_creature_voices.py). */
     public static final List<String> CREATURES=List.of("crystal_deer","root_stalker","root_warden","songbird","echo_guide","leviathan","guardian","herobrine","traveler","minotaur","naja","bellringer",
         "dragon_frost","dragon_fire","dragon_bone","dragon_bog","dragon_storm","dragon_tide","dragon_crystal","dragon_shadow","dragon_verdant","dragon_sand",
         "citizen_man","citizen_woman","guard","story_npc","echo_familiar","grove_companion","abyss");
@@ -52,16 +52,16 @@ public final class ModSounds {
         for(String name:SONGS){var id=Identifier.of("aetheria","song."+name);EVENTS.put("song."+name,Registry.register(Registries.SOUND_EVENT,id,SoundEvent.of(id)));}
     }
 
-    /** Plays one of the ocarina songs to this player only, in the music channel. */
+    /** Toca uma das canções de ocarina só para este jogador, no canal de música. */
     public static void song(net.minecraft.server.network.ServerPlayerEntity player,String name){
         var event=EVENTS.get("song."+name);
         if(event!=null)player.playSoundToPlayer(event,SoundCategory.MUSIC,1,1);
     }
 
     public static SoundEvent get(String name){return EVENTS.get(name);}
-    /** The first of these names that is a registered effect: a newer sound falls back to an older one of its family. */
+    /** O primeiro destes nomes que for um efeito registrado: um som mais novo recai sobre um mais antigo da sua família. */
     public static String first(String... names){for(String name:names)if(EVENTS.containsKey(name)||NAMES.contains(name))return name;return names[names.length-1];}
-    /** kind: ambient, hurt or death. */
+    /** kind: ambient, hurt ou death. */
     public static SoundEvent creature(String mob,String kind){return EVENTS.get("creature."+mob+"."+kind);}
 
     public static void play(ServerWorld w,Vec3d at,String name,SoundCategory category,float volume,float pitch){
@@ -69,7 +69,7 @@ public final class ModSounds {
         if(event!=null)w.playSound(null,at.x,at.y,at.z,event,category,volume,pitch*(.96F+w.random.nextFloat()*.08F));
     }
 
-    /** The wind-up sound of a class ability, by its choreography. */
+    /** O som de preparação de uma habilidade de classe, pela sua coreografia. */
     public static String cast(String effect){
         return switch(CastMotion.style(effect)){
             case SLASH->"cast_slash";case HEAVY->"cast_heavy";case BOW->"cast_bow";case BOLT->"cast_bolt";case RITUAL->"cast_ritual";
@@ -77,7 +77,7 @@ public final class ModSounds {
         };
     }
 
-    /** The sound of a class ability landing (or of its zone pulsing), by what it is made of. */
+    /** O som de uma habilidade de classe acertando (ou da sua zona pulsando), pelo material de que é feita. */
     public static String impact(String effect){
         return switch(effect){
             case "strike","sweep","execute"->"hit_blade";
@@ -98,7 +98,7 @@ public final class ModSounds {
             case "familiar","companion","procession"->"summon_appear";
             case "dash","lunge","leap"->"cast_mobility";
             case "blink"->"blink";
-            // The elemental classes; each newer sound falls back to an older one of its family until it is registered.
+            // As classes elementais; cada som mais novo recai sobre um mais antigo da sua família até ser registrado.
             case "rockthrow","rockprison"->first("rock_impact","stun_crash");
             case "earthwall","pillar"->first("earth_wall","earth_quake");
             case "fissure"->first("earth_fissure","earth_quake");
@@ -128,7 +128,7 @@ public final class ModSounds {
         };
     }
 
-    /** Creature abilities (CreatureCatalog) and projectile schools (EchoBoltEntity). */
+    /** Habilidades de criaturas (CreatureCatalog) e escolas de projéteis (EchoBoltEntity). */
     public static String creature(String ability){
         return switch(ability){
             case "fire"->"fire_burst";case "frost"->"frost_shatter";case "venom","sting"->"poison_hiss";case "roots"->"thorn_crack";
@@ -138,7 +138,7 @@ public final class ModSounds {
         };
     }
 
-    /** Plays one of these sounds from an entity, with the same slight random pitch as {@link #play}. */
+    /** Toca um destes sons a partir de uma entidade, com a mesma leve variação aleatória de tom de {@link #play}. */
     public static void play(net.minecraft.entity.Entity e,String name,SoundCategory category,float volume,float pitch){
         if(e.getWorld() instanceof ServerWorld w)play(w,e.getPos(),name,category,volume,pitch);
     }

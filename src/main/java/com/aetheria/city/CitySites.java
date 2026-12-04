@@ -5,16 +5,16 @@ import net.minecraft.server.MinecraftServer;
 import java.util.List;
 
 /**
- * Where the cities will stand before they are built: each one sits at a fixed offset from the world spawn, moved a few
- * steps away from water (CityGenerator.site, CapitalCity.site). Worldgen asks this so that the Forgotten Crypt never
- * starts under a town (CityCryptExclusionMixin). Pure geometry, tested in CitySitesTest.
+ * Onde as cidades vão ficar antes de serem construídas: cada uma fica num deslocamento fixo a partir do spawn do mundo, afastada alguns
+ * passos da água (CityGenerator.site, CapitalCity.site). O worldgen consulta isto para que a Cripta Esquecida nunca
+ * comece debaixo de uma cidade (CityCryptExclusionMixin). Geometria pura, testada em CitySitesTest.
  */
 public final class CitySites {
-    /** A candidate line: the first site and the step taken (up to three times) when it is wet. */
+    /** Uma linha de candidatos: o primeiro local e o passo dado (até três vezes) quando ele está molhado. */
     record Line(int x,int z,int stepX,int stepZ,int steps,int clear){}
     /**
-     * Limiar, Vidral, Forjaluto, Maré-Vela (offset, water step; outskirts radius 104), then Valcoroa's six candidates
-     * (radius 112). `clear` adds the crypt's own reach (max_distance_from_center 100) to the town's radius.
+     * Limiar, Vidral, Forjaluto, Maré-Vela (deslocamento, passo para fugir da água; raio dos arredores 104), depois os seis candidatos de Valcoroa
+     * (raio 112). `clear` soma o alcance da própria cripta (max_distance_from_center 100) ao raio da cidade.
      */
     static final List<Line> LINES=List.of(
         new Line(224,0,16,0,3,104+110),new Line(0,-736,0,-32,3,104+110),new Line(-832,0,-32,0,3,104+110),new Line(0,960,0,32,3,104+110),
@@ -26,7 +26,7 @@ public final class CitySites {
         ServerLifecycleEvents.SERVER_STOPPED.register(s->server=null);
     }
     public static boolean active(){var s=server;return s!=null&&s.getOverworld()!=null;}
-    /** True when a block column (x, z) of the overworld is kept for a city. */
+    /** Verdadeiro quando uma coluna de blocos (x, z) do overworld está reservada para uma cidade. */
     public static boolean reserved(int x,int z){
         var s=server;if(s==null)return false;var w=s.getOverworld();if(w==null)return false;
         var spawn=w.getLevelProperties().getSpawnPos();
@@ -39,7 +39,7 @@ public final class CitySites {
         }
         return false;
     }
-    /** Deterministic planned surface coordinates for a named city before it is built. */
+    /** Coordenadas de superfície planejadas e determinísticas de uma cidade nomeada antes de ser construída. */
     public static net.minecraft.util.math.BlockPos plannedPos(net.minecraft.server.world.ServerWorld w, String cityId) {
         if (w == null || cityId == null) return null;
         int idx = switch (cityId) {

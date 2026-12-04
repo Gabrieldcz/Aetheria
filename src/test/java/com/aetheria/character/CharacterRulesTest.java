@@ -36,7 +36,7 @@ class CharacterRulesTest {
     }
     @Test void theElementalClassesAreWholeAndEveryAbilityIsItsOwnMechanic(){
         var ids=List.of("geomancer","pyromancer","hydromancer","aeromancer","voidblade","cryomancer");
-        // They come after the fifteen older classes, so nothing an old save refers to moved.
+        // Elas vêm depois das quinze classes mais antigas, então nada a que um save antigo se refere mudou de lugar.
         assertEquals(ids,CharacterCatalog.classes().subList(15,21).stream().map(CharacterCatalog.Vocation::id).toList());
         var effects=new HashSet<String>();
         for(String id:ids){
@@ -49,9 +49,9 @@ class CharacterRulesTest {
                 assertTrue(a.description().length()>=60,a.id()+" needs a description that says what it does");
                 assertNotNull(com.aetheria.util.ComboRules.describe(a.effect(),false));
             }
-            // One element per class.
+            // Um elemento por classe.
             assertEquals(1,c.skills().stream().map(a->com.aetheria.util.AbilityMath.element(a.effect())).distinct().count(),id);
-            // The saved-node shape of the older trees, so a future migration treats all classes alike.
+            // O formato de nó salvo das árvores mais antigas, para que uma migração futura trate todas as classes igualmente.
             for(int b=0;b<3;b++)for(String suffix:List.of("1","2","p","3","a","4","5","b","k1","k2","6","c"))assertNotNull(CharacterCatalog.talent(id+"_b"+b+"_"+suffix),id+"_b"+b+"_"+suffix);
             for(var n:c.nodes())if(n.kind().equals("keystone")){assertTrue(Set.of("haste","vamp","overload","echo").contains(n.skill()),n.id());assertEquals(1,n.excludes().size());}
         }
@@ -63,7 +63,7 @@ class CharacterRulesTest {
         assertEquals(ids,CharacterCatalog.lineages().subList(9,15).stream().map(CharacterCatalog.Lineage::id).toList());
         assertEquals(Set.copyOf(ids),com.aetheria.util.LineageRules.NEW);
         for(String id:ids){var l=CharacterCatalog.lineage(id);assertFalse(l.trait().isBlank());assertTrue(l.description().startsWith(l.trait()+":"),id);assertFalse(l.lore().isBlank());}
-        // The numbers the descriptions promise (the parts that need no world).
+        // Os números que as descrições prometem (as partes que não precisam de mundo).
         var r=com.aetheria.util.LineageRules.class;assertNotNull(r);
         assertEquals(1.1F,com.aetheria.util.LineageRules.power("atlantean","tidalwave",false));assertEquals(1F,com.aetheria.util.LineageRules.power("atlantean","firebolt",false));
         assertEquals(1.1F,com.aetheria.util.LineageRules.power("terran","rockthrow",true));assertEquals(1F,com.aetheria.util.LineageRules.power("terran","rockthrow",false),"only with its feet on the ground");
@@ -80,12 +80,12 @@ class CharacterRulesTest {
         assertTrue(CharacterRules.regen(CharacterCatalog.vocation("pyromancer"),human,true)>CharacterRules.regen(CharacterCatalog.vocation("geomancer"),human,true));
         assertTrue(CharacterRules.regen(CharacterCatalog.vocation("geomancer"),human,true)>CharacterRules.regen(CharacterCatalog.vocation("aeromancer"),human,true));
         assertTrue(CharacterRules.regen(CharacterCatalog.vocation("aeromancer"),human,false)>CharacterRules.regen(CharacterCatalog.vocation("hydromancer"),human,false));
-        // Every elemental ability is paid from the pool its class actually has.
+        // Toda habilidade elemental é paga com a reserva que a classe realmente tem.
         for(String id:List.of("geomancer","pyromancer","hydromancer","cryomancer"))for(var a:CharacterCatalog.vocation(id).skills())assertTrue(a.mana(),a.id());
         for(String id:List.of("aeromancer","voidblade"))for(var a:CharacterCatalog.vocation(id).skills())assertFalse(a.mana(),a.id());
     }
     @Test void savedNodeIdsOfTheOldTreesStillExistWithTheirCosts(){
-        // Ids, costs and prerequisites of the 19-node trees are what old saves contain; the larger trees only add to them.
+        // Ids, custos e pré-requisitos das árvores de 19 nós são o que os saves antigos contêm; as árvores maiores só acrescentam a eles.
         for(var c:CharacterCatalog.classes().subList(0,10))for(int b=0;b<3;b++)for(int row=1;row<=6;row++){
             var t=CharacterCatalog.talent(c.id()+"_b"+b+"_"+row);assertNotNull(t);assertEquals(row==1?List.of(c.id()+"_origin"):List.of(c.id()+"_b"+b+"_"+(row-1)),t.requires());
             assertEquals(row<=2?1:row<=5?2:3,t.cost());
@@ -100,7 +100,7 @@ class CharacterRulesTest {
         var p=new CharacterProfile("mage","astral",List.of("mage_initiate","mage_0_0","",""),1).equip(2,"mage_0_0");assertEquals("",p.slots().get(1));assertEquals("mage_0_0",p.slots().get(2));
         var json=CharacterProfile.CODEC.encodeStart(JsonOps.INSTANCE,p).result().orElseThrow();assertEquals(p,CharacterProfile.CODEC.parse(JsonOps.INSTANCE,json).result().orElseThrow());
         assertFalse(CharacterProfile.CODEC.parse(JsonOps.INSTANCE,new com.google.gson.JsonObject()).result().orElseThrow().chosen());
-        // Slot 4 used to be out of range; it is now the first key of set II, and the range ends at SLOTS.
+        // O slot 4 ficava fora do intervalo; agora é a primeira tecla do conjunto II, e o intervalo termina em SLOTS.
         assertEquals("mage_initiate",p.equip(4,"mage_initiate").slots().get(4));assertEquals("",p.equip(4,"mage_initiate").slots().get(0));
         assertThrows(IllegalArgumentException.class,()->p.equip(CharacterProfile.SLOTS,"mage_initiate"));
     }
@@ -110,17 +110,17 @@ class CharacterRulesTest {
     }
     @Test void theAbilityBarHoldsTwoSetsAndFourSlotProfilesStillLoad(){
         assertEquals(8,CharacterProfile.SLOTS);assertEquals(4,CharacterProfile.SET);assertEquals(8,CharacterProfile.empty().slots().size());
-        // A profile written while the bar had four slots: its four abilities stay where they were and set II is empty.
+        // Um perfil gravado quando a barra tinha quatro slots: as quatro habilidades ficam onde estavam e o conjunto II fica vazio.
         var legacy=com.google.gson.JsonParser.parseString("{\"class\":\"mage\",\"lineage\":\"astral\",\"slots\":[\"mage_initiate\",\"mage_0_0\",\"\",\"mage_1_0\"],\"version\":1}");
         var p=CharacterProfile.CODEC.parse(JsonOps.INSTANCE,legacy).getOrThrow();
         assertEquals(List.of("mage_initiate","mage_0_0","","mage_1_0","","","",""),p.slots());assertEquals("mage",p.vocation());assertEquals(1,p.version());
-        // The oldest saves carried no slot list at all.
+        // Os saves mais antigos não traziam lista de slots nenhuma.
         assertEquals(8,CharacterProfile.CODEC.parse(JsonOps.INSTANCE,com.google.gson.JsonParser.parseString("{\"class\":\"mage\"}")).getOrThrow().slots().size());
-        // An ability lives in one slot only, across both sets, and the new layout survives a save and a load.
+        // Uma habilidade fica em um único slot, somando os dois conjuntos, e o novo layout sobrevive a salvar e carregar.
         var moved=p.equip(6,"mage_0_0");assertEquals("",moved.slots().get(1));assertEquals("mage_0_0",moved.slots().get(6));assertEquals("mage_initiate",moved.slots().get(0));
         assertEquals(moved,CharacterProfile.CODEC.parse(JsonOps.INSTANCE,CharacterProfile.CODEC.encodeStart(JsonOps.INSTANCE,moved).getOrThrow()).getOrThrow());
         assertThrows(IllegalArgumentException.class,()->p.equip(8,"mage_0_0"));assertThrows(IllegalArgumentException.class,()->p.equip(-1,"mage_0_0"));
-        // Seven abilities a class: with eight slots every one of them can be on a key.
+        // Sete habilidades por classe: com oito slots, todas elas podem ficar numa tecla.
         for(var c:CharacterCatalog.classes())assertTrue(c.skills().size()<=CharacterProfile.SLOTS,c.id());
     }
     @Test void everyClassAndLineageSitsInExactlyOneCreationTab(){
@@ -138,7 +138,7 @@ class CharacterRulesTest {
         }
         assertEquals(lineageIds.size(),filed);
         for(var id:lineageIds){int n=0;for(var g:CharacterGroups.LineageGroup.values())if(g!=CharacterGroups.LineageGroup.ALL&&g.holds(id))n++;assertEquals(1,n,id);assertNotEquals(CharacterGroups.LineageGroup.ALL,CharacterGroups.ofLineage(id),id);}
-        // The elemental tab is the four elements, ice and storm; the tab keys are distinct translation keys.
+        // A aba elemental tem os quatro elementos, gelo e tempestade; as teclas das abas são chaves de tradução distintas.
         assertEquals(Set.of("geomancer","pyromancer","hydromancer","aeromancer","cryomancer","stormcaller"),CharacterGroups.ClassGroup.ELEMENTAL.ids());
         var keys=new HashSet<String>();for(var g:CharacterGroups.ClassGroup.values())keys.add(g.key());for(var g:CharacterGroups.LineageGroup.values())keys.add(g.key());
         assertEquals(CharacterGroups.ClassGroup.values().length+CharacterGroups.LineageGroup.values().length-1,keys.size());
@@ -146,13 +146,13 @@ class CharacterRulesTest {
     @Test void everyClassLeavesItsOwnTrailWhenItDodges(){
         var seen=new HashSet<com.aetheria.util.DodgeRules.Trail>();
         for(var c:CharacterCatalog.classes())seen.add(com.aetheria.util.DodgeRules.trail(c.id()));
-        // All ten manners are in use, and the elemental classes shed their own element.
+        // Os dez estilos estão em uso, e as classes elementais soltam o próprio elemento.
         assertEquals(com.aetheria.util.DodgeRules.Trail.values().length,seen.size());
         assertEquals(com.aetheria.util.DodgeRules.Trail.EMBER,com.aetheria.util.DodgeRules.trail("pyromancer"));assertEquals(com.aetheria.util.DodgeRules.Trail.STONE,com.aetheria.util.DodgeRules.trail("geomancer"));
         assertEquals(com.aetheria.util.DodgeRules.Trail.WATER,com.aetheria.util.DodgeRules.trail("hydromancer"));assertEquals(com.aetheria.util.DodgeRules.Trail.WIND,com.aetheria.util.DodgeRules.trail("aeromancer"));
         assertEquals(com.aetheria.util.DodgeRules.Trail.SHADOW,com.aetheria.util.DodgeRules.trail("voidblade"));assertEquals(com.aetheria.util.DodgeRules.Trail.SHADOW,com.aetheria.util.DodgeRules.trail("assassin"));
         assertEquals(com.aetheria.util.DodgeRules.Trail.LIGHT,com.aetheria.util.DodgeRules.trail("paladin"));assertEquals(com.aetheria.util.DodgeRules.Trail.FROST,com.aetheria.util.DodgeRules.trail("cryomancer"));
-        // Someone with no class yet still dodges, in plain dust.
+        // Quem ainda não tem classe também esquiva, com poeira simples.
         assertEquals(com.aetheria.util.DodgeRules.Trail.STEEL,com.aetheria.util.DodgeRules.trail(null));assertEquals(com.aetheria.util.DodgeRules.Trail.STEEL,com.aetheria.util.DodgeRules.trail("unknown"));
     }
 }

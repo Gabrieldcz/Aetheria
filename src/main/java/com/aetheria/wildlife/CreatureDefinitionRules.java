@@ -1,7 +1,7 @@
 package com.aetheria.wildlife;
 import java.util.*;
 
-/** Growth is allowed; invalid registrations and accidental ID reuse are not. */
+/** Crescer é permitido; registros inválidos e reúso acidental de ID não são. */
 public final class CreatureDefinitionRules {
     public static List<CreatureCatalog.Spec> validate(List<CreatureCatalog.Spec> entries){
         if(entries==null||entries.isEmpty())throw new IllegalArgumentException("Empty creature catalog");

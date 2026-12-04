@@ -14,7 +14,7 @@ import net.minecraft.util.Hand;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.*;
 
-/** Integration probes registered exclusively by the development launcher. */
+/** Sondas de integração registradas exclusivamente pelo inicializador de desenvolvimento. */
 public final class AdventureTestCommands {
     public static void init() {
         CommandRegistrationCallback.EVENT.register((dispatcher,registry,environment) -> {

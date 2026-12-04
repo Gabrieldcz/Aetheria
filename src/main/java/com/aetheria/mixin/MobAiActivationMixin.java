@@ -5,8 +5,8 @@ import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.*;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 /**
- * Skips the thinking (goals, targeting, mobTick) of the mod's wildlife and citizens on their dormant ticks. The feet are
- * not skipped: a path under way is still followed every tick (AiActivation.motor), so nothing walks blind.
+ * Pula o raciocínio (goals, escolha de alvo, mobTick) da fauna e dos cidadãos do mod nos ticks dormentes deles. Os pés
+ * não são pulados: um caminho em andamento continua sendo seguido a cada tick (AiActivation.motor), então nada anda às cegas.
  */
 @Mixin(MobEntity.class)
 public abstract class MobAiActivationMixin {

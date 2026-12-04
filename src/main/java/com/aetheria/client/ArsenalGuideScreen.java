@@ -13,7 +13,7 @@ import net.minecraft.text.Text;
 import net.minecraft.util.Identifier;
 import java.util.*;
 
-/** An in-game field guide covering the full original arsenal plus the 4 forged elemental weapons. */
+/** Um guia de campo no jogo que cobre todo o arsenal original mais as 4 armas elementais forjadas. */
 @Environment(EnvType.CLIENT)
 public final class ArsenalGuideScreen extends AetheriaScreen {
     private static final int COLS = 11;

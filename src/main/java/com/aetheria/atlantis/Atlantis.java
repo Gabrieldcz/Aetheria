@@ -37,10 +37,10 @@ import java.util.*;
 import static net.minecraft.server.command.CommandManager.literal;
 
 /**
- * Atlântida: a city of glass domes on the floor of a deep ocean, one per world (AtlantisSite chooses where). It is raised
- * over a minute or two (AtlantisBuilder) once a player comes within 700 blocks or asks for it; arriving shows its title
- * and plays its own theme (the land cities' title payload and music), the first arrival brings the Blessing of the Tide,
- * and near the city every swimmer has conduit power. The people (AtlantisPeople) live inside the domes.
+ * Atlântida: uma cidade de cúpulas de vidro no fundo de um oceano profundo, uma por mundo (AtlantisSite escolhe onde). Ela é erguida
+ * ao longo de um ou dois minutos (AtlantisBuilder) quando um jogador chega a 700 blocos ou pede por ela; chegar mostra seu título
+ * e toca seu próprio tema (o payload de título e a música das cidades de terra), a primeira chegada traz a Bênção da Maré,
+ * e perto da cidade todo nadador tem o poder do conduíte. O povo (AtlantisPeople) vive dentro das cúpulas.
  */
 public final class Atlantis {
  public static final EntityType<AtlanteanEntity> ATLANTEAN=Registry.register(Registries.ENTITY_TYPE,Identifier.of(Aetheria.MOD_ID,"atlantean"),
@@ -63,7 +63,7 @@ public final class Atlantis {
   ServerLifecycleEvents.SERVER_STOPPED.register(s->{job=null;forced=false;retryAt=0;entries.clear();synced.clear();shrineCooldown.clear();AtlantisSite.reset();});
   ServerPlayConnectionEvents.DISCONNECT.register((h,s)->{entries.remove(h.player.getUuid());synced.remove(h.player.getUuid());shrineCooldown.remove(h.player.getUuid());});
   ServerTickEvents.END_SERVER_TICK.register(Atlantis::tick);
-  // Heart Shrine interaction: right-clicking the Heart dais or conduit renews the 10-minute Tide's Blessing.
+  // Interação com o Santuário do Coração: clicar com o botão direito no estrado do Coração ou no conduíte renova a Bênção da Maré de 10 minutos.
   net.fabricmc.fabric.api.event.player.UseBlockCallback.EVENT.register((player,world,hand,hit)->{
    if(world.isClient||hand!=net.minecraft.util.Hand.MAIN_HAND||!(player instanceof ServerPlayerEntity sp)||world.getRegistryKey()!=net.minecraft.world.World.OVERWORLD)return net.minecraft.util.ActionResult.PASS;
    var st=AtlantisState.get(sp.getServer().getOverworld());
@@ -75,12 +75,12 @@ public final class Atlantis {
    }
    return net.minecraft.util.ActionResult.PASS;
   });
-  // The city's stones hold back the sea: a survival player cannot break them (doors and shell above all).
+  // As pedras da cidade seguram o mar: um jogador no sobrevivência não consegue quebrá-las (sobretudo portas e casco).
   PlayerBlockBreakEvents.BEFORE.register((world,player,pos,state,be)->{
    if(!(world instanceof ServerWorld w)||player.isCreative()||!AtlantisState.get(w.getServer().getOverworld()).built||!AtlantisSite.inside(w,pos.getX()+.5,pos.getY()+.5,pos.getZ()+.5))return true;
    player.sendMessage(Text.translatable("message.aetheria.atlantis.protected").formatted(Formatting.AQUA),true);return false;
   });
-  // Guiding pearls wash up in shipwrecks, sunken treasure and ocean ruins.
+  // Pérolas-guia aparecem em naufrágios, tesouros afundados e ruínas oceânicas.
   var chances=Map.of("chests/shipwreck_map",.45F,"chests/shipwreck_treasure",.3F,"chests/buried_treasure",.35F,"chests/underwater_ruin_big",.25F,"chests/underwater_ruin_small",.12F);
   LootTableEvents.MODIFY.register((key,builder,source,registries)->{
    var id=key.getValue();if(!source.isBuiltin()||!id.getNamespace().equals("minecraft"))return;
@@ -95,12 +95,12 @@ public final class Atlantis {
   Aetheria.LOGGER.info("[Atlantis] registrada: cidade submersa, atlantes, pérolas e música.");
  }
 
- // ---------------------------------------------------------------- server tick
+ // ---------------------------------------------------------------- tick do servidor
  private static void tick(MinecraftServer s){
   var w=s.getOverworld();
   AtlantisSite.tick(s);
   var st=AtlantisState.get(w);if(st.center==null)return;
-  // A server stopped mid-build starts the passes again (each pass is idempotent).
+  // Um servidor parado no meio da construção recomeça as passadas (cada passada é idempotente).
   if(job==null&&st.building)job=new AtlantisBuilder(w,st.center);
   if(job!=null&&(forced||!com.aetheria.city.CityGenerator.busy(w)))try{
    if(job.step()){
@@ -123,14 +123,14 @@ public final class Atlantis {
   Aetheria.LOGGER.info("[Atlantis] start center={} depth={} rebuild={}",st.center,st.depth,rebuild);return true;
  }
  private static boolean anyoneNear(ServerWorld w,BlockPos c,double r){for(var p:w.getPlayers())if(p.squaredDistanceTo(c.getX(),p.getY(),c.getZ())<r*r)return true;return false;}
- /** Drowned and wild guardians do not stay in the city: the conduits' light unmakes them (never touching active Defense waves). */
+ /** Afogados e guardiões selvagens não ficam na cidade: a luz dos conduítes os desfaz (nunca tocando ondas de Defesa ativas). */
  private static void purge(ServerWorld w,BlockPos c){
   int R=AtlantisLayout.PLATFORM;
   for(var e:w.getEntitiesByClass(HostileEntity.class,new Box(c.getX()-R,c.getY()-4,c.getZ()-R,c.getX()+R,w.getSeaLevel()+2,c.getZ()+R),e->!e.isPersistent()&&!e.hasCustomName()&&!e.getCommandTags().contains(AtlantisDefense.ENTITY_TAG))){
    w.spawnParticles(ParticleTypes.GLOW,e.getX(),e.getBodyY(.5),e.getZ(),8,.3,.5,.3,0);e.discard();
   }
  }
- /** Idempotently ensures the Atlantean Waystone exists on the north spoke of the Central Dome (also for existing worlds). */
+ /** Garante, de forma idempotente, que a Pedra de Passagem Atlante exista no raio norte da Cúpula Central (também em mundos já existentes). */
  private static void ensureWaystone(ServerWorld w,BlockPos c){
   BlockPos pos=c.add(0,1,-14);
   if(!w.isChunkLoaded(pos))return;
@@ -138,7 +138,7 @@ public final class Atlantis {
    w.setBlockState(pos,com.aetheria.registry.ModBlocks.CITY_WAYSTONE.getDefaultState(),net.minecraft.block.Block.NOTIFY_ALL);
   }
  }
- /** Heart Shrine interaction: grants 10-minute Tide's Blessing with a 2-minute cooldown per player. */
+ /** Interação com o Santuário do Coração: concede a Bênção da Maré de 10 minutos, com recarga de 2 minutos por jogador. */
  public static boolean shrineBlessing(ServerPlayerEntity p){
   ServerWorld w=p.getServerWorld();long now=w.getTime();
   long next=shrineCooldown.getOrDefault(p.getUuid(),0L);
@@ -181,7 +181,7 @@ public final class Atlantis {
  static void sync(ServerPlayerEntity p,AtlantisState st){
   if(st.center!=null)ServerPlayNetworking.send(p,new AtlantisSitePayload(st.center,st.built,job==null?(st.built?1:0):(float)job.progress(),job==null?lastLeaks:job.leaks));
  }
- /** The first arrival: the Blessing of the Tide, a voice in the water and a shell to keep it. */
+ /** A primeira chegada: a Bênção da Maré, uma voz na água e uma concha para guardá-la. */
  private static void bless(ServerPlayerEntity p){
   p.addStatusEffect(new StatusEffectInstance(StatusEffects.CONDUIT_POWER,6000,0));p.addStatusEffect(new StatusEffectInstance(StatusEffects.NIGHT_VISION,6000,0));
   p.addStatusEffect(new StatusEffectInstance(StatusEffects.DOLPHINS_GRACE,1200,0));p.addStatusEffect(new StatusEffectInstance(StatusEffects.REGENERATION,200,0));
@@ -195,7 +195,7 @@ public final class Atlantis {
   var shell=new ItemStack(AtlantisItems.CONCHA_DA_MARE);if(!p.giveItemStack(shell))p.dropItem(shell,false);
   Aetheria.LOGGER.info("[Atlantis] blessing player={}",p.getUuid());
  }
- /** The oracle's errand: six prismarine crystals light a new star in the Heart; the amulet is her answer. */
+ /** A tarefa da oráculo: seis cristais de prismarinho acendem uma nova estrela no Coração; o amuleto é a resposta dela. */
  static void oracleErrand(ServerPlayerEntity p){
   var st=AtlantisState.get(p.getServer().getOverworld());int stage=st.oracle.getOrDefault(p.getUuid(),0);
   if(stage>=2)return;
@@ -212,7 +212,7 @@ public final class Atlantis {
   com.aetheria.city.CityReputation.award(w,"atlantida",p,30);
   Aetheria.LOGGER.info("[Atlantis] oracle errand done player={}",p.getUuid());
  }
- /** Once the errand is done, the queen gives her trident. */
+ /** Concluída a tarefa, a rainha entrega seu tridente. */
  static void royalGift(ServerPlayerEntity p){
   var st=AtlantisState.get(p.getServer().getOverworld());
   if(st.oracle.getOrDefault(p.getUuid(),0)<2||!st.royalGift.add(p.getUuid()))return;st.markDirty();
@@ -244,7 +244,7 @@ public final class Atlantis {
   var p=src.getPlayerOrThrow();var w=src.getServer().getOverworld();var c=AtlantisSite.locate(src.getServer());if(c==null)return 0;
   var st=AtlantisState.get(w);
   if(!st.built){forced=true;start(w,false);p.teleport(w,c.getX()+.5,w.getSeaLevel()+3,c.getZ()-100.5,Set.of(),0,30);sync(p,st);return 1;}
-  // Inside the palace dome, by its north door, looking at the Heart.
+  // Dentro da cúpula do palácio, junto à porta norte, olhando para o Coração.
   p.teleport(w,c.getX()+.5,c.getY()+1,c.getZ()-22.5,Set.of(),0,0);sync(p,st);return 2;
  }
  private Atlantis(){}

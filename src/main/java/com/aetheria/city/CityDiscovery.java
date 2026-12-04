@@ -24,8 +24,8 @@ import java.util.List;
 import java.util.Set;
 
 /**
- * Persistent per-player record of discovered cities and Atlantis waystones.
- * Used both to celebrate first arrival at a waystone and to gate the fast-travel network.
+ * Registro persistente, por jogador, das cidades e pedras de passagem de Atlântida descobertas.
+ * Usado tanto para celebrar a primeira chegada a uma pedra de passagem quanto para liberar a rede de viagem rápida.
  */
 public final class CityDiscovery {
     public static final List<String> KNOWN_DESTINATIONS = List.of("limiar", "vidral", "forjaluto", "mare_vela", "valcoroa", "atlantida");
@@ -66,7 +66,7 @@ public final class CityDiscovery {
     );
 
     public static void init() {
-        // Attachment registered statically; kept as explicit init entry for lifecycle symmetry.
+        // Attachment registrado estaticamente; mantido como entrada de init explícita por simetria do ciclo de vida.
     }
 
     public static Data get(ServerPlayerEntity player) {
@@ -82,8 +82,8 @@ public final class CityDiscovery {
     }
 
     /**
-     * Marks a destination as discovered for the player.
-     * Returns true only the first time it is unlocked.
+     * Marca um destino como descoberto para o jogador.
+     * Devolve true só na primeira vez em que é desbloqueado.
      */
     public static boolean discover(ServerPlayerEntity player, String cityId, boolean announce) {
         if (cityId == null || cityId.isBlank()) return false;
@@ -108,7 +108,7 @@ public final class CityDiscovery {
         return Text.literal(CityStreetLife.cityName(cityId));
     }
 
-    /** Identifies which city (or Atlantis) contains {@code pos}, or null if in the wilds. */
+    /** Identifica qual cidade (ou Atlântida) contém {@code pos}, ou null se estiver nos ermos. */
     public static String cityAt(ServerWorld world, BlockPos pos) {
         if (world.getRegistryKey() != World.OVERWORLD) return null;
         for (CityRegion r : CityWorldState.get(world).cities.values()) {

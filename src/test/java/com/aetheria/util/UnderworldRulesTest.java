@@ -13,18 +13,18 @@ class UnderworldRulesTest {
         assertEquals(1,phase(900,900));assertEquals(1,phase(601,900));assertEquals(2,phase(600,900));assertEquals(2,phase(301,900));assertEquals(3,phase(300,900));assertEquals(3,phase(0,900));
     }
     @Test void hadesReadsTheFight(){
-        // Up close: the bident's sweep dominates; nothing that needs range.
+        // De perto: a varrida do bidente domina; nada que precise de distância.
         var close=draws(r->hadesMove(3,0,3,1,false,0,0,r));
         assertTrue(close.getOrDefault(H_SWEEP,0)>close.getOrDefault(H_PHLEGETHON,0));assertFalse(close.containsKey(H_THROW));
-        // Far away: the thrown bident and the chains appear, the sweep does not.
+        // Longe: o bidente arremessado e as correntes aparecem, a varrida não.
         var far=draws(r->hadesMove(12,0,3,1,false,0,0,r));
         assertTrue(far.containsKey(H_THROW));assertTrue(far.containsKey(H_CHAINS));assertFalse(far.containsKey(H_SWEEP));
-        // The helm and the judgement wait for their phases.
+        // O elmo e o julgamento esperam suas fases.
         assertFalse(far.containsKey(H_HELM));assertFalse(far.containsKey(H_JUDGEMENT));
         assertTrue(draws(r->hadesMove(6,0,3,2,false,0,0,r)).containsKey(H_HELM));
         var signature=draws(r->hadesMove(6,0,3,3,true,0,0,r));
         assertTrue(signature.get(H_JUDGEMENT)>250,"phase-3 signature turn favours the judgement: "+signature);
-        // A camper draws the soul rain more often; minions are raised only when few remain.
+        // Quem fica parado atrai a chuva de almas com mais frequência; lacaios só são erguidos quando restam poucos.
         assertTrue(draws(r->hadesMove(6,60,3,1,false,0,0,r)).get(H_SOUL_RAIN)>draws(r->hadesMove(6,0,3,1,false,0,0,r)).get(H_SOUL_RAIN));
         assertFalse(draws(r->hadesMove(6,0,3,1,false,0,0,r)).containsKey(H_RAISE));
         assertTrue(draws(r->hadesMove(6,0,0,1,false,0,0,r)).containsKey(H_RAISE));
@@ -33,7 +33,7 @@ class UnderworldRulesTest {
         assertTrue(draws(r->wendigoMove(9,0,1,0,0,r)).get(W_LUNGE)>350);
         assertTrue(draws(r->wendigoMove(3,0,1,0,0,r)).get(W_BREATH)>350);
         assertTrue(draws(r->wendigoMove(6,60,1,0,0,r)).get(W_SPIKES)>draws(r->wendigoMove(6,0,1,0,0,r)).get(W_SPIKES));
-        // The hag slips away when cornered or hurt, and only raises the bog from phase 2.
+        // A bruxa escapa quando encurralada ou ferida, e só ergue o pântano a partir da fase 2.
         assertTrue(draws(r->hagMove(2,3,.9F,1,0,0,r)).get(G_BREW)>300);
         assertTrue(draws(r->hagMove(8,3,.3F,1,0,0,r)).get(G_BREW)>draws(r->hagMove(8,3,.9F,1,0,0,r)).getOrDefault(G_BREW,0));
         assertFalse(draws(r->hagMove(8,3,.9F,1,0,0,r)).containsKey(G_BOG));assertTrue(draws(r->hagMove(8,3,.9F,2,0,0,r)).containsKey(G_BOG));
@@ -46,29 +46,29 @@ class UnderworldRulesTest {
         assertTrue(draws(r->zeusMove(8,0,2,3,2,false,0,0,r)).get(Z_CHAIN)>draws(r->zeusMove(8,0,2,1,2,false,0,0,r)).get(Z_CHAIN),"chain lightning favoured with company");
         assertTrue(draws(r->zeusMove(8,0,2,1,3,true,0,0,r)).get(Z_TEMPEST)>300);
         for(double r=0;r<1;r+=.01)assertNotEquals(Z_GUST,zeusMove(3,0,2,1,1,false,Z_GUST,1,r));
-        // The tempest's spokes are a quarter turn apart and turn 30 degrees per pulse.
+        // Os raios da tempestade ficam a um quarto de volta um do outro e giram 30 graus por pulso.
         assertEquals(Math.PI/2,tempestAngle(0,1,0)-tempestAngle(0,0,0),1e-9);assertEquals(Math.PI/6,tempestAngle(1,0,0)-tempestAngle(0,0,0),1e-9);
         assertEquals(1000,health("zeus"));assertTrue(length("zeus",Z_TEMPEST)>=90);
     }
     @Test void cronosReadsTheFightAndRewinds(){
         var close=draws(r->cronosMove(3,0,3,1,false,0,0,0,r));assertTrue(close.get(T_SCYTHE)>250);assertFalse(close.containsKey(T_DEVOUR)&&close.get(T_DEVOUR)>150);
         var far=draws(r->cronosMove(12,0,3,1,false,0,0,0,r));assertTrue(far.get(T_DEVOUR)>200);assertFalse(far.containsKey(T_SCYTHE));
-        // Rewind, the stopped clock and the dial wait for their phases; the rewind also needs recent losses.
+        // O retrocesso, o relógio parado e o mostrador esperam suas fases; o retrocesso também precisa de perdas recentes.
         assertFalse(far.containsKey(T_REWIND));assertFalse(far.containsKey(T_STOP));assertFalse(far.containsKey(T_DIAL));
         assertFalse(draws(r->cronosMove(8,0,3,2,false,.01,0,0,r)).containsKey(T_REWIND));
         assertTrue(draws(r->cronosMove(8,0,3,2,false,.1,0,0,r)).get(T_REWIND)>150);
         assertTrue(draws(r->cronosMove(8,0,3,3,true,0,0,0,r)).get(T_DIAL)>300);
         for(double r=0;r<1;r+=.01)assertNotEquals(T_SCYTHE,cronosMove(3,0,3,1,false,0,T_SCYTHE,1,r));
-        // What he winds back: at most 8%, nothing when broken.
+        // O que ele faz voltar: no máximo 8%, nada quando quebrado.
         assertEquals(50,rewindHeal(50,1300,0),1e-4);assertEquals(104,rewindHeal(500,1300,0),1e-4);assertEquals(0,rewindHeal(500,1300,60),1e-4);
         assertFalse(rewindBroken(51,1300));assertTrue(rewindBroken(52,1300));
-        // The dial: hands opposite, an hour a step, and the move lasts through the last strike.
+        // O mostrador: ponteiros opostos, uma hora por passo, e o movimento dura até a última batida.
         assertEquals(Math.PI,dialAngle(0,1,0)-dialAngle(0,0,0),1e-9);assertEquals(Math.PI/6,dialAngle(1,0,0)-dialAngle(0,0,0),1e-9);
         assertTrue(length("cronos",T_DIAL)>DIAL_START+DIAL_STEP*DIAL_STEPS);
         assertEquals(1300,health("cronos"));assertTrue(finale("cronos")&&finale("zeus")&&finale("hades")&&!finale("medusa"));
     }
     @Test void medusaGazeAndMoves(){
-        // Looking straight at her turns you to stone; looking away or at the ground does not.
+        // Olhar direto para ela transforma você em pedra; olhar para outro lado ou para o chão, não.
         assertTrue(meetsGaze(0,0,1,0,0,10));assertTrue(meetsGaze(0,0,1,3,1,10));
         assertFalse(meetsGaze(0,0,-1,0,0,10));assertFalse(meetsGaze(0,-1,0,0,0,10));assertFalse(meetsGaze(1,0,0,0,0,10));
         assertTrue(draws(r->medusaMove(2,0,3,1,0,0,r)).get(M_TAIL)>300);
@@ -88,13 +88,13 @@ class UnderworldRulesTest {
     @Test void miniBossesReadDistance(){
         assertFalse(draws(r->cerberusMove(2,0,1,0,0,r)).containsKey(C_PYRES));
         assertTrue(draws(r->cerberusMove(8,0,1,0,0,r)).get(C_POUNCE)>200);
-        // Charon steps through the shadows to a target that is far or hidden.
+        // Caronte atravessa as sombras até um alvo que está longe ou escondido.
         assertTrue(draws(r->charonMove(16,0,2,1,0,0,r)).get(K_FERRY)>300);
         assertFalse(draws(r->charonMove(4,0,2,1,0,0,r)).containsKey(K_FERRY));
         assertFalse(draws(r->knightMove(3,0,1,0,0,r)).containsKey(N_CRY));
         assertTrue(draws(r->knightMove(10,0,1,0,0,r)).get(N_CHARGE)>300);
         assertFalse(draws(r->broodMove(5,4,1,0,0,r)).containsKey(B_BROOD));
-        // The scorpion pinches only up close and burrows under those who keep away.
+        // O escorpião só belisca de perto e se enterra sob quem fica longe.
         assertFalse(draws(r->scorpionMove(9,0,1,0,0,r)).containsKey(S_CLAWS));
         assertTrue(draws(r->scorpionMove(12,0,1,0,0,r)).get(S_BURROW)>400);
         assertFalse(draws(r->scorpionMove(3,0,1,0,0,r)).containsKey(S_STORM));

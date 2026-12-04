@@ -12,13 +12,13 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * Guards the biome scale. Offline sampling of the surface map (vanilla climate points, TerraBlender's region layer and the
- * realm swap) gave realm patches ~165-280 blocks across (peaks ~115) with vanilla climate and regions at 2, against ~355-740 with the
- * climate one octave wider and regions at 4, where players found biomes that seemed to never end.
+ * Protege a escala dos biomas. Uma amostragem offline do mapa de superfície (pontos de clima vanilla, a camada de regiões do TerraBlender e a
+ * troca de reino) deu manchas de reino de ~165-280 blocos de largura (picos ~115) com clima vanilla e regiões em 2, contra ~355-740 com o
+ * clima uma oitava mais largo e regiões em 4, quando os jogadores encontravam biomas que pareciam não acabar nunca.
  */
 class BiomeScaleConfigTest {
     private static final Path NOISE = Path.of("src/main/resources/data/minecraft/worldgen/noise");
-    /** Vanilla 1.21.1 first octaves; a lower value doubles every biome's width per step. */
+    /** Primeiras oitavas do vanilla 1.21.1; um valor menor dobra a largura de todo bioma a cada passo. */
     private static final Map<String, Integer> VANILLA = Map.of("temperature", -10, "vegetation", -8, "continentalness", -9, "erosion", -9);
 
     @Test void climateNoiseKeepsVanillaScale() throws Exception {
@@ -31,7 +31,7 @@ class BiomeScaleConfigTest {
     }
 
     @Test void terraBlenderRegionsStaySmall() {
-        // 2 is TerraBlender's minimum; above 3 a realm region spans kilometres and swallows whole vanilla biomes.
+        // 2 é o mínimo do TerraBlender; acima de 3 uma região de reino se estende por quilômetros e engole biomas vanilla inteiros.
         assertEquals(2, AetheriaPreLaunch.REGION_SIZE);
     }
 }

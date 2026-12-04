@@ -15,8 +15,8 @@ import net.minecraft.recipe.input.CraftingRecipeInput;
 import net.minecraft.registry.RegistryWrapper;
 
 /**
- * A shaped recipe ("aetheria:backpack_upgrade", same JSON as minecraft:crafting_shaped) whose result takes the
- * contents and custom name of the backpack in the grid: upgrading a pack keeps everything inside it.
+ * Uma receita com formato ("aetheria:backpack_upgrade", mesmo JSON de minecraft:crafting_shaped) cujo resultado herda o
+ * conteúdo e o nome personalizado da mochila na grade: melhorar uma mochila mantém tudo o que está dentro.
  */
 public final class BackpackUpgradeRecipe extends ShapedRecipe {
     private final RawShapedRecipe raw;private final ItemStack result;

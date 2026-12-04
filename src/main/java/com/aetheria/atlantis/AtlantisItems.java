@@ -18,9 +18,9 @@ import net.minecraft.world.World;
 import java.util.List;
 
 /**
- * Atlantis's own goods: the guiding pearl (found in shipwrecks and sold in the market; it turns into a compass that
- * points to the city), the pearl amulet (breathes for its wearer under water) and the tide shell (a draught of the
- * conduit's power).
+ * Os bens próprios de Atlântida: a pérola-guia (encontrada em naufrágios e vendida no mercado; vira uma bússola que
+ * aponta para a cidade), o amuleto de pérola (respira por quem o usa debaixo d'água) e a concha da maré (um gole do
+ * poder do conduíte).
  */
 public final class AtlantisItems {
  public static final Item PEROLA_GUIA=register("perola_guia",new Item(new Item.Settings().maxCount(16).rarity(Rarity.RARE)){
@@ -41,7 +41,7 @@ public final class AtlantisItems {
  });
  public static final Item AMULETO_DE_PEROLAS=register("amuleto_de_perolas",new Item(new Item.Settings().maxCount(1).rarity(Rarity.EPIC)){
   @Override public void inventoryTick(ItemStack stack,World world,Entity entity,int slot,boolean selected){
-   // Anywhere in the inventory: under water it breathes for its owner and lights the dark.
+   // Em qualquer lugar do inventário: debaixo d'água respira pelo dono e ilumina o escuro.
    if(world.isClient||!(entity instanceof PlayerEntity p)||world.getTime()%40!=0||!p.isSubmergedInWater())return;
    p.addStatusEffect(new StatusEffectInstance(StatusEffects.WATER_BREATHING,260,0,true,false,true));
    var vision=p.getStatusEffect(StatusEffects.NIGHT_VISION);if(vision==null||vision.getDuration()<240)p.addStatusEffect(new StatusEffectInstance(StatusEffects.NIGHT_VISION,420,0,true,false,true));

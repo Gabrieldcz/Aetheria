@@ -15,10 +15,10 @@ import java.util.Comparator;
 import java.util.List;
 
 /**
- * Isolated real-game client QA driver for Rodada REI (Phases 1–7).
- * Runs ONLY when {@code -Daetheria.isolatedQa=true -Daetheria.rodadaReiQa=true}.
- * Drives a real client (alongside a second real client {@code AetheriaAlly} for Clans 2.0 checks),
- * captures UI & gameplay screenshots, reports client-side checks to {@code /rodadareiqa}, and cleanly stops the server.
+ * Driver de QA de cliente de jogo real e isolado para a Rodada REI (Fases 1–7).
+ * Roda SÓ quando {@code -Daetheria.isolatedQa=true -Daetheria.rodadaReiQa=true}.
+ * Controla um cliente real (junto com um segundo cliente real {@code AetheriaAlly} para as checagens de Clãs 2.0),
+ * tira capturas de tela da UI e da jogabilidade, reporta as checagens do lado cliente para {@code /rodadareiqa} e para o servidor de forma limpa.
  */
 @Environment(EnvType.CLIENT)
 public final class RodadaReiSmokeTest {
@@ -55,7 +55,7 @@ public final class RodadaReiSmokeTest {
             cmd("time set noon");
             cmd("weather clear");
         });
-        // Teleport into Limiar & ensure loaded chunks/embellishment first, then verify everything cleanly.
+        // Teleporta para Limiar e garante chunks carregados/ornamentação primeiro, depois confere tudo de forma limpa.
         t += 120;
         at(t, () -> {
             c.options.setPerspective(Perspective.FIRST_PERSON);
@@ -65,25 +65,25 @@ public final class RodadaReiSmokeTest {
         at(t, () -> cmd("rodadareiqa city_check"));
         at(t + 25, () -> shot("01-limiar-training-dummy.png"));
 
-        // Economy, Regional Shops, Reputation, Innkeeper, Blacksmith Repair & Infusion +3, Bail, Festival
+        // Economia, Lojas Regionais, Reputação, Estalajadeiro, Reparo e Infusão +3 do Ferreiro, Fiança, Festival
         t += 45;
         at(t, () -> cmd("rodadareiqa economy_services_check"));
         at(t + 30, () -> cmd("time set 14000"));
         at(t + 65, () -> shot("03-limiar-festival-night.png"));
 
-        // 4 Elemental Inscriptions + Solo Convergence Vial on pure Warrior (also loads arena chunks around 200,115,200)
+        // 4 Inscrições Elementais + Frasco de Convergência Solo num Guerreiro puro (também carrega os chunks da arena em volta de 200,115,200)
         t += 85;
         at(t, () -> {
             cmd("time set noon");
             cmd("rodadareiqa inscriptions_vial_check");
         });
 
-        // End Ruin furnished interior (placed in already-loaded chunks beside the arena), Atlantis Heart Shrine, Underworld steles, Explorer Maps
+        // Interior mobiliado da Ruína do Fim (colocada em chunks já carregados ao lado da arena), Altar do Coração de Atlântida, estelas do Submundo, Mapas de Explorador
         t += 45;
         at(t, () -> cmd("rodadareiqa structures_realms_check"));
         at(t + 35, () -> shot("04-end-ruin-archive.png"));
 
-        // Clans 2.0 with REAL 2nd client (AetheriaAlly): real /cla lema, /cla cor, /c chat, ClanScreen, PartyHud, Lock-On ignores ally
+        // Clãs 2.0 com um 2º cliente REAL (AetheriaAlly): /cla lema, /cla cor, chat /c, ClanScreen, PartyHud reais, Lock-On ignora aliado
         t += 50;
         at(t, () -> cmd("rodadareiqa clan_setup"));
         at(t + 15, () -> {
@@ -101,13 +101,13 @@ public final class RodadaReiSmokeTest {
         });
         at(t + 80, () -> c.setScreen(null));
         at(t + 95, () -> {
-            // Test real client Lock-On staring straight at AetheriaAlly (4 blocks south)
+            // Testa o Lock-On do cliente real olhando direto para AetheriaAlly (4 blocos ao sul)
             LockOn.debugToggle(c);
             seen("lockOnIgnoresClanmate", LockOn.target() == null);
             shot("06-party-hud-with-ally.png");
         });
 
-        // All 4 Elemental Champions actively fighting in survival, executing BOTH Signature A and Signature B!
+        // Os 4 Campeões Elementais lutando de verdade em sobrevivência, executando AMBAS as Assinaturas A e B!
         t += 110;
         String[] elements = {"earth", "fire", "water", "air"};
         for (int i = 0; i < elements.length; i++) {
@@ -122,7 +122,7 @@ public final class RodadaReiSmokeTest {
         }
         t += elements.length * 270 + 20;
 
-        // Dragon 2.0: synergy mount, banking flight, DragonHud, Horn of Calling
+        // Dragão 2.0: montaria com sinergia, voo inclinado nas curvas, DragonHud, Trompa do Chamado
         at(t, () -> {
             c.options.setPerspective(Perspective.THIRD_PERSON_BACK);
             cmd("rodadareiqa dragon_setup");
@@ -134,7 +134,7 @@ public final class RodadaReiSmokeTest {
         });
         at(t + 35, () -> cmd("rodadareiqa dragon_horn_check"));
         at(t + 50, () -> shot("09-dragon-called-by-horn.png"));
-        // Fast Travel Screen (both Limiar & Vidral are built now!) + real fast-travel Limiar -> Vidral
+        // Tela de Viagem Rápida (Limiar e Vidral já estão construídas!) + viagem rápida real Limiar -> Vidral
         at(t + 62, () -> {
             c.options.setPerspective(Perspective.FIRST_PERSON);
             screenUntil = tick + 55;
@@ -149,7 +149,7 @@ public final class RodadaReiSmokeTest {
             cmd("rodadareiqa travel_execute");
         });
 
-        // UI Screens: ArsenalGuide (with 4 elemental weapons), EnchantmentGuide page 2, Bestiary Reset, KeyGuide
+        // Telas de UI: ArsenalGuide (com 4 armas elementais), EnchantmentGuide página 2, Reset do Bestiário, KeyGuide
         t += 135;
         at(t, () -> {
             c.options.setPerspective(Perspective.FIRST_PERSON);
@@ -162,7 +162,7 @@ public final class RodadaReiSmokeTest {
 
         at(t + 24, () -> {
             var ench = new EnchantmentGuideScreen(new ArsenalGuideScreen());
-            ench.setPage(1); // page 2: 4 elemental inscriptions
+            ench.setPage(1); // página 2: 4 inscrições elementais
             open(ench, 22);
         });
         at(t + 38, () -> shot("11-enchantment-guide-page2.png"));
@@ -181,7 +181,7 @@ public final class RodadaReiSmokeTest {
         at(t + 86, () -> shot("13-key-guide.png"));
         at(t + 96, () -> c.setScreen(null));
 
-        // Finish & stop server cleanly
+        // Termina e para o servidor de forma limpa
         at(t + 110, () -> cmd("rodadareiqa finish"));
         at(t + 130, () -> {
             Aetheria.LOGGER.info("[RodadaReiQA] clientScenarioFinished ticks={}", tick);

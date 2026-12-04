@@ -3,7 +3,7 @@ package com.aetheria.quests;
 import com.google.gson.*;
 import java.util.*;
 
-/** Strict, bounded data contract shared by server reload and catalog synchronization. */
+/** Contrato de dados estrito e limitado, compartilhado pelo reload do servidor e pela sincronização do catálogo. */
 public final class QuestJson {
     private static final Gson GSON = new Gson();
     public static QuestDefinition parse(JsonObject json) {

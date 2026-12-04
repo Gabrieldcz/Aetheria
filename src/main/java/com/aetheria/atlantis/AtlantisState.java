@@ -7,14 +7,14 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.PersistentState;
 import java.util.*;
 
-/** Where Atlantis lies in this world (chosen once, from the seed), whether it stands, and who has been welcomed. */
+/** Onde fica Atlântida neste mundo (escolhida uma vez, pela seed), se ela está de pé, e quem já foi recebido. */
 public final class AtlantisState extends PersistentState {
  private static final Type<AtlantisState> TYPE=new Type<>(AtlantisState::new,AtlantisState::read,null);
- /** Raised when the layout changes enough that standing cities should be raised again. */
+ /** Incrementado quando o layout muda o bastante para que as cidades já de pé devam ser erguidas de novo. */
  public static final int VERSION=1;
  public BlockPos center;public int depth;public boolean built,building;public int version;
  public final Set<UUID> blessed=new HashSet<>(),royalGift=new HashSet<>();
- /** Player -> the oracle's errand: 1 asked, 2 done. */
+ /** Jogador -> a tarefa da oráculo: 1 pedida, 2 concluída. */
  public final Map<UUID,Integer> oracle=new HashMap<>();
  public static AtlantisState get(ServerWorld overworld){return overworld.getPersistentStateManager().getOrCreate(TYPE,"aetheria_atlantis");}
  @Override public NbtCompound writeNbt(NbtCompound n,RegistryWrapper.WrapperLookup lookup){

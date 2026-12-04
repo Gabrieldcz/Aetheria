@@ -6,9 +6,9 @@ import net.minecraft.util.Identifier;
 import net.minecraft.util.math.Vec3d;
 
 /**
- * One player-ability visual (see character.AbilityFx for the kinds). The client animates it every frame from this
- * single message: projectiles are simulated from their launch velocity, so the server never streams positions.
- * entity &gt;= 0 makes the effect follow that entity; id lets a later END message retire a projectile or a trap.
+ * Um visual de habilidade de jogador (veja character.AbilityFx para os tipos). O cliente o anima a cada frame a partir desta
+ * única mensagem: os projéteis são simulados a partir da velocidade de lançamento, então o servidor nunca transmite posições.
+ * entity &gt;= 0 faz o efeito seguir aquela entidade; id permite que uma mensagem END posterior encerre um projétil ou uma armadilha.
  */
 public record AbilityFxPayload(int kind,int id,int entity,Vec3d from,Vec3d to,float radius,int color,int style,int delay,int duration) implements CustomPayload {
     public static final Id<AbilityFxPayload> ID=new Id<>(Identifier.of("aetheria","ability_fx"));

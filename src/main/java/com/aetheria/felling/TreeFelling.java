@@ -30,11 +30,11 @@ import net.minecraft.world.World;
 import java.util.*;
 
 /**
- * Breaking the bottom log of a grown tree without sneaking brings the whole tree down, one layer per tick from the
- * stump up, its wood dropped at the stump; sneaking breaks just the one log. Survival only (creative builders edit
- * freely, adventure maps keep their trees). Every log costs the tool 1 durability and 0.005 exhaustion, and the fall
- * stops before the tool would break. Builds never fall: see {@link FellingRules}. Afterwards the crown sheds its
- * orphan leaves over a couple of seconds. Gamerule {@code aetheriaTreeFelling} (default on).
+ * Quebrar o tronco de baixo de uma árvore crescida sem estar agachado derruba a árvore inteira, uma camada por tick do
+ * toco para cima, com a madeira caindo no toco; agachado, quebra só aquele tronco. Só no sobrevivência (construtores no criativo editam
+ * livremente, mapas de aventura mantêm suas árvores). Cada tronco custa 1 de durabilidade da ferramenta e 0,005 de exaustão, e a queda
+ * para antes de a ferramenta quebrar. Construções nunca caem: veja {@link FellingRules}. Depois disso a copa solta suas
+ * folhas órfãs ao longo de alguns segundos. Gamerule {@code aetheriaTreeFelling} (ligada por padrão).
  */
 public final class TreeFelling {
     public static final GameRules.Key<GameRules.BooleanRule> ENABLED=GameRuleRegistry.register("aetheriaTreeFelling",GameRules.Category.PLAYER,GameRuleFactory.createBooleanRule(true));
@@ -49,10 +49,10 @@ public final class TreeFelling {
         ServerTickEvents.END_SERVER_TICK.register(s->tick());
         ServerLifecycleEvents.SERVER_STOPPED.register(s->{FALLS.clear();SHEDS.clear();});
     }
-    /** True while a tree is still falling or shedding its crown. */
+    /** Verdadeiro enquanto uma árvore ainda está caindo ou soltando a copa. */
     public static boolean active(){return !FALLS.isEmpty()||!SHEDS.isEmpty();}
 
-    // AFTER fires once the log is gone and before the tool takes its own wear, so the fall starts next tick.
+    // AFTER dispara quando o tronco já sumiu e antes de a ferramenta sofrer o próprio desgaste, então a queda começa no próximo tick.
     private static void broken(World world,PlayerEntity player,BlockPos pos,BlockState state,BlockEntity be){
         if(busy||!(world instanceof ServerWorld w)||!(player instanceof ServerPlayerEntity p)||!state.isIn(BlockTags.LOGS)||p.isSneaking()
                 ||p.interactionManager.getGameMode()!=GameMode.SURVIVAL||!w.getGameRules().getBoolean(ENABLED))return;
@@ -72,7 +72,7 @@ public final class TreeFelling {
         }finally{busy=false;}
     }
 
-    /** One tree coming down, a layer per tick. */
+    /** Uma árvore caindo, uma camada por tick. */
     private static final class Fall{
         final ServerWorld w;final ServerPlayerEntity p;final ItemStack tool;final boolean wears;final Block log;final BlockPos stump;final boolean grown;
         final ArrayDeque<List<BlockPos>> layers=new ArrayDeque<>();final List<Pos> felled=new ArrayList<>();
@@ -84,7 +84,7 @@ public final class TreeFelling {
             if(p.isRemoved()||p.getServerWorld()!=w||layers.isEmpty())return false;
             var drops=new ArrayList<ItemStack>();
             for(var at:layers.poll()){
-                // The tool that started the cut keeps cutting; it stops one use short of breaking.
+                // A ferramenta que começou o corte continua cortando; ela para um uso antes de quebrar.
                 if(wears&&(tool.isEmpty()||tool.getDamage()>=tool.getMaxDamage()-1)){layers.clear();break;}
                 if(!w.getChunkManager().isChunkLoaded(at.getX()>>4,at.getZ()>>4))continue;
                 var s=w.getBlockState(at);if(!s.isOf(log)||!p.canModifyAt(w,at))continue;
@@ -102,7 +102,7 @@ public final class TreeFelling {
         }
     }
 
-    /** The crown of a felled tree letting go of its leaves, a few per tick, with their usual drops. */
+    /** A copa de uma árvore derrubada soltando as folhas, algumas por tick, com os drops de costume. */
     private static final class Shed{
         final ServerWorld w;final Block leaves;final boolean grown;final ArrayDeque<BlockPos> queue=new ArrayDeque<>();int wait=SHED_DELAY;
         Shed(ServerWorld w,Block log,List<Pos> orphans,boolean grown){
@@ -130,7 +130,7 @@ public final class TreeFelling {
         return out;
     }
 
-    /** The leaves that grow on this log (oak_log → oak_leaves, prism_log → prism_leaves), or air. */
+    /** As folhas que crescem neste tronco (oak_log → oak_leaves, prism_log → prism_leaves), ou ar. */
     static Block species(Block log){
         return SPECIES.computeIfAbsent(log,l->{var id=Registries.BLOCK.getId(l);
             return id.getPath().endsWith("_log")?Registries.BLOCK.getOrEmpty(Identifier.of(id.getNamespace(),id.getPath().replace("_log","_leaves"))).orElse(Blocks.AIR):Blocks.AIR;});
@@ -147,7 +147,7 @@ public final class TreeFelling {
         if(s.isIn(BlockTags.LEAVES))return Cell.LEAF;
         if(s.isIn(BlockTags.DIRT)||s.isIn(BlockTags.BASE_STONE_OVERWORLD)||s.isIn(BlockTags.BASE_STONE_NETHER)||s.isIn(BlockTags.SAND)||s.isIn(BlockTags.TERRACOTTA)
                 ||s.isIn(BlockTags.ICE)||s.isIn(BlockTags.SNOW)||s.isIn(BlockTags.NYLIUM)||s.isOf(Blocks.GRAVEL)||s.isOf(Blocks.CLAY)||s.isOf(Blocks.MUD)||s.isOf(Blocks.DIRT_PATH)||s.isOf(Blocks.CALCITE))return Cell.SOIL;
-        // What grows on or around a wild trunk (including the Wildwood giants' hidden chest and its shroomlight).
+        // O que cresce sobre ou em volta de um tronco selvagem (incluindo o baú escondido dos gigantes de Wildwood e seu shroomlight).
         if(s.isAir()||s.isReplaceable()||!s.getFluidState().isEmpty()||s.getCollisionShape(w,p).isEmpty()||s.isIn(BlockTags.WART_BLOCKS)
                 ||s.isOf(Blocks.COCOA)||s.isOf(Blocks.BEE_NEST)||s.isOf(Blocks.SHROOMLIGHT)||s.isOf(Blocks.CHEST)||s.isOf(Blocks.MOSS_CARPET)||s.isOf(Blocks.MANGROVE_ROOTS)
                 ||s.isOf(Blocks.MUDDY_MANGROVE_ROOTS)||s.isOf(Blocks.MANGROVE_PROPAGULE)||s.isOf(Blocks.BAMBOO)||s.isOf(Blocks.SWEET_BERRY_BUSH)||s.isOf(Blocks.POINTED_DRIPSTONE)

@@ -17,7 +17,7 @@ import net.minecraft.world.chunk.WorldChunk;
 import com.mojang.serialization.JsonOps;
 import com.aetheria.Aetheria;
 import java.util.*;
-/** Explicit local repair: fills empty structural cells, never loot, entities or occupied cells. */
+/** Reparo local explícito: preenche células estruturais vazias, nunca loot, entidades ou células ocupadas. */
 public final class StructureRepairs {
     private record NaturalEntrance(BlockPos connector,BlockPos outside,net.minecraft.util.math.Direction outward,boolean doorBased) {}
     private static final Map<ServerWorld,com.aetheria.util.PendingChunkChecks> PENDING_ENTRANCE_CHECKS=new IdentityHashMap<>();
@@ -127,7 +127,7 @@ public final class StructureRepairs {
         return piece.getPos().add(StructureTemplate.transformAround(new BlockPos(x,vault?9:1,vault?12:-1),
                 BlockMirror.NONE,piece.getRotation(),BlockPos.ORIGIN));
     }
-    /** Geometry depends only on the start and its template; neighbouring chunk loads ask for the same start again and again. */
+    /** A geometria depende só do início e do seu template; carregamentos de chunks vizinhos pedem o mesmo início repetidas vezes. */
     private static final Map<StructureStart,Optional<NaturalEntrance>> GEOMETRY=Collections.synchronizedMap(new WeakHashMap<>());
     private static List<net.minecraft.block.Block> doorBlocks;
     private static NaturalEntrance naturalEntranceGeometry(ServerWorld world,StructureStart start) {
@@ -185,9 +185,9 @@ public final class StructureRepairs {
                     var pos=new ChunkPos(origin.x+dx,origin.z+dz);
                     var loaded=world.getChunkManager().getWorldChunk(pos.x,pos.z);
                     if(loaded==null)continue;
-                    // StructureAccessor resolves reference chunks and may load
-                    // additional starts, re-entering the chunk-load callback.
-                    // Only inspect starts in chunks that are already loaded.
+                    // StructureAccessor resolve os chunks de referência e pode carregar
+                    // inícios adicionais, reentrando no callback de carregamento de chunk.
+                    // Só inspeciona inícios em chunks que já estão carregados.
                     for(var start:loaded.getStructureStarts().values()) {
                         if(!seen.add(start))continue;
                         var id=registry.getId(start.getStructure());
@@ -236,9 +236,9 @@ public final class StructureRepairs {
             if(pending.isEmpty())PENDING_ENTRANCE_CHECKS.remove(world);
     }
     private static void repairLoadedSurfaceEntrances(ServerWorld world,WorldChunk loaded) {
-        // Chunk-load callbacks can run before newly generated structure starts are
-        // visible through StructureAccessor. Queue only the chunk coordinate here;
-        // the end-of-tick pass reads blocks after generation and loading complete.
+        // Callbacks de carregamento de chunk podem rodar antes de os inícios de structure recém-gerados ficarem
+        // visíveis pelo StructureAccessor. Aqui só a coordenada do chunk vai para a fila;
+        // a passagem de fim de tick lê os blocos depois que a geração e o carregamento terminam.
         queueLoadedSurfaceEntranceCheck(world,loaded);
     }
     public static void init(){

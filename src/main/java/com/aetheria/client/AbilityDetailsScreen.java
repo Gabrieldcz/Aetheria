@@ -8,18 +8,18 @@ import net.minecraft.client.gui.DrawContext;
 import net.minecraft.text.Text;
 import java.util.*;
 
-/** Inspect current character formulas, with clearly labelled conditional-damage limits. */
+/** Mostra as fórmulas atuais do personagem, com os limites de dano condicional bem identificados. */
 @Environment(EnvType.CLIENT)
 public final class AbilityDetailsScreen extends AetheriaScreen {
     private final ClassTreeScreen parent;
     private final CharacterCatalog.Ability ability;
     private boolean conditions;
-    /** 0 the numbers, 1 what a hit leaves on the target, 2 the elemental combos (a page of their own: they no longer fit under the rest). */
+    /** 0 os números, 1 o que um golpe deixa no alvo, 2 os combos elementais (uma página só deles: não cabem mais junto do resto). */
     private int page;
     public AbilityDetailsScreen(ClassTreeScreen parent, CharacterCatalog.Ability ability) {
         super("screen.aetheria.ability_details",0);this.parent=parent;this.ability=ability;
     }
-    /** Opens on the page of elemental combos. */
+    /** Abre na página dos combos elementais. */
     public AbilityDetailsScreen combos() { page = 2; return this; }
     private boolean talent(String kind) {
         return ability.branch()>=0 && ClientTree.get().unlocked().stream().map(CharacterCatalog::talent)
@@ -34,7 +34,7 @@ public final class AbilityDetailsScreen extends AetheriaScreen {
         UiKit.text(c,textRenderer,ability.name(),32,68,color);
         UiKit.text(c,textRenderer,vocation.name()+" · "+Text.translatable("ui.aetheria.ability_single_rank").getString(),32,83,UiKit.TEXT_MUTED);
         if(page==2){
-            // Every reaction this ability can set off, whole: the state it leaves and what it does to each state it meets.
+            // Todas as reações que esta habilidade pode disparar, por inteiro: o estado que ela deixa e o que faz com cada estado que encontra.
             var style=com.aetheria.util.CastMotion.style(ability.effect());boolean melee=style==com.aetheria.util.CastMotion.Style.SLASH||style==com.aetheria.util.CastMotion.Style.HEAVY||style==com.aetheria.util.CastMotion.Style.MARTIAL;
             var lines=com.aetheria.util.ComboRules.describe(ability.effect(),melee);var own=com.aetheria.util.ComboRules.applies(ability.effect());
             UiKit.text(c,textRenderer,Text.translatable("ui.aetheria.combo_details").getString(),32,104,UiKit.TEXT_GOLD);
@@ -55,7 +55,7 @@ public final class AbilityDetailsScreen extends AetheriaScreen {
                 UiKit.wrapped(c,textRenderer,Text.translatable("ui.aetheria.impact_boss",AbilityMath.BOSS_HEALTH_THRESHOLD,seconds(AbilityMath.statusTicks(impact.ticks(),technique,true)),AbilityMath.statusAmplifier(impact.amplifier(),true)+1),32,220,532,UiKit.TEXT);
                 UiKit.wrapped(c,textRenderer,Text.translatable("ui.aetheria.impact_chance"),32,248,532,UiKit.TEXT_MUTED);
             }else UiKit.wrapped(c,textRenderer,Text.translatable("ui.aetheria.impact_other"),32,155,532,UiKit.TEXT);
-            // The elemental combos have a page of their own (the middle button): here, only where to find them.
+            // Os combos elementais têm uma página própria (o botão do meio): aqui, só onde encontrá-los.
             UiKit.text(c,textRenderer,Text.translatable("ui.aetheria.combo_hint").getString(),32,impact!=null?270:190,UiKit.TEXT_GREEN);
             footer(c,mx,my);return;
         }
@@ -92,7 +92,7 @@ public final class AbilityDetailsScreen extends AetheriaScreen {
     }
     private void footer(DrawContext c,int mx,int my){
         UiKit.button(c,32,288,188,20,Text.translatable((conditions||page>0)?"ui.aetheria.ability_values":"ui.aetheria.ability_conditions"),UiKit.inside(mx,my,32,288,188,20),true);
-        // The middle button names the page it leads to: impact, then combos, then back to impact.
+        // O botão do meio mostra o nome da página para onde leva: impacto, depois combos, depois de volta ao impacto.
         UiKit.button(c,230,288,175,20,Text.translatable(page==1?"ui.aetheria.combo_details":"ui.aetheria.impact_details"),UiKit.inside(mx,my,230,288,175,20),true);
         UiKit.button(c,418,288,150,20,Text.translatable("gui.back"),UiKit.inside(mx,my,418,288,150,20),true);
     }

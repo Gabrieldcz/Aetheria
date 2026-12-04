@@ -8,7 +8,7 @@ import java.util.*;
 import javax.imageio.ImageIO;
 import static org.junit.jupiter.api.Assertions.*;
 
-/** Validates the actual delivered content, not a second handwritten catalog. */
+/** Valida o conteúdo realmente entregue, não um segundo catálogo escrito à mão. */
 final class ArsenalCatalogTest {
     private static final Path RES=Path.of("src/main/resources");
     private static List<Arsenal.Spec> specs()throws Exception {try(var r=Files.newBufferedReader(RES.resolve("aetheria_arsenal.json"),StandardCharsets.UTF_8)){return List.of(new Gson().fromJson(r,Arsenal.Spec[].class));}}

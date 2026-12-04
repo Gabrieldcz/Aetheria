@@ -6,7 +6,7 @@ import com.aetheria.dialogue.DialogueService.Node;
 import net.minecraft.server.network.ServerPlayerEntity;
 import java.util.LinkedHashMap;
 
-/** The choice after the fight, in the same dialogue box as every other conversation. */
+/** A escolha depois da luta, na mesma caixa de diálogo de todas as outras conversas. */
 public final class DragonTaming {
     private static final String[] PLEAS={
         "O gelo do dragão racha. Ele abaixa a cabeça até a neve e espera, respirando devagar. Nos olhos pálidos não há medo, só cansaço.",
@@ -33,7 +33,7 @@ public final class DragonTaming {
         },"root");
     }
 
-    /** Called by DialogueService for dragon:spare / dragon:slay. */
+    /** Chamado pelo DialogueService para dragon:spare / dragon:slay. */
     public static boolean act(ServerPlayerEntity p,net.minecraft.entity.Entity speaker,String what){
         if(!(speaker instanceof ElementalDragonEntity d)||!d.subdued())return false;
         if(what.equals("spare"))d.spare(p);else d.slay(p);

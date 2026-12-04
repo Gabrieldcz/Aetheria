@@ -10,12 +10,12 @@ class TacticsTest {
     @Test void aBiteTracksThenCommitsAndGivesUpOnPreyThatFled(){
         assertEquals(Windup.TRACK,windup(0,8,0));assertEquals(Windup.TRACK,windup(3,8,.5));assertEquals(Windup.COMMIT,windup(4,8,.5));assertEquals(Windup.COMMIT,windup(8,8,2));
         assertEquals(Windup.CANCEL,windup(1,8,WINDUP_ESCAPE+.1));assertEquals(Windup.CANCEL,windup(7,8,9));
-        // Reach grows with the body and never shrinks under the vanilla wolf's.
+        // O alcance cresce com o corpo e nunca fica abaixo do do lobo vanilla.
         assertEquals(.83,meleeReach(.6),1e-9);assertTrue(meleeReach(3)>meleeReach(1.5));assertTrue(meleeReach(10)<=.83+1.1+1e-9);
         assertTrue(meleeGap(1,.9,.6)<0);assertTrue(meleeGap(4,.9,.6)>1.5);
-        // A step back is covered by the lunge; a real dodge is not; pouncers reach farther.
+        // Um passo para trás é coberto pelo bote; uma esquiva de verdade não; os que dão bote alcançam mais longe.
         assertEquals(0,lunge(-.2,.9,false));assertTrue(lunge(.8,.9,false)>.8);assertEquals(0,lunge(3,.9,false));assertTrue(lunge(1.6,.9,true)>0);assertEquals(0,lunge(1.6,.9,false));
-        // It lands in front and in reach: not behind the committed line, not on a ledge over its head, not far below it.
+        // Ele cai na frente e ao alcance: não atrás da linha comprometida, não numa saliência acima da cabeça, não muito abaixo.
         assertTrue(meleeLands(0,1,0,1));assertTrue(meleeLands(.15,.5,.5,1));assertFalse(meleeLands(.5,1,0,1));assertFalse(meleeLands(0,-.8,0,1),"prey that slipped behind the committed line");
         assertTrue(meleeLands(-1,-.8,0,1),"pressed against it");assertFalse(meleeLands(0,1,2.2,1));assertFalse(meleeLands(0,1,-3,1));
     }
@@ -30,7 +30,7 @@ class TacticsTest {
     @Test void huntersRememberWherePreyWasAndThenLoseIt(){
         var m=new Memory();assertEquals(Memory.State.LOST,m.update(false,0,0,0,5),"never seen: nothing to hunt");
         assertEquals(Memory.State.SEEN,m.update(true,10,64,0,5));assertEquals(Memory.State.SEEN,m.update(true,12,64,0,5));
-        // Sight breaks: it heads for the last sighting, never for where the prey really is.
+        // A visão se perde: ele vai para o último avistamento, nunca para onde a presa realmente está.
         assertEquals(Memory.State.TRACKING,m.update(false,30,64,30,5));double[] g=m.goal(0);assertEquals(12,g[0],1e-9);assertEquals(0,g[2],1e-9);
         m.arrived();assertEquals(Memory.State.SEARCHING,m.state());
         assertTrue(m.goal(0)[0]>12+4,"searches on along the way the prey was running");
@@ -52,7 +52,7 @@ class TacticsTest {
         assertEquals(WallMove.VAULT,wallMove(false,false,true,3,true));assertEquals(WallMove.AROUND,wallMove(false,false,true,3,false),"no headroom, no leap");
         assertEquals(WallMove.AROUND,wallMove(false,false,true,4,true));assertEquals(WallMove.AROUND,wallMove(false,false,false,1,true));
         assertTrue(heavy(.9,1.2,30,true));assertTrue(heavy(.9,1.2,240,false));assertTrue(heavy(1.8,1.7,40,false));assertFalse(heavy(.6,1.8,20,false));
-        // The leap really clears the wall: integrate it with the game's gravity (.08) and drag (.98).
+        // O salto realmente passa o muro: integre-o com a gravidade (.08) e o arrasto (.98) do jogo.
         for(int h=1;h<=3;h++){double v=vaultSpeed(h),y=0,top=0;for(int i=0;i<80&&(v>0||y>0);i++){y+=v;top=Math.max(top,y);v=(v-.08)*.98;}assertTrue(top>h+.2,"a wall "+h+" high, apex "+top);assertTrue(top<h+1.6,"and not a flight: "+top);}
         double[] d=detours(1);assertEquals(6,d.length);assertEquals(Math.PI/4,d[0],1e-9);assertEquals(-Math.PI/4,d[1],1e-9);assertEquals(Math.PI*.75,Math.abs(d[5]),1e-9);assertEquals(-Math.PI/4,detours(-1)[0],1e-9);
         assertEquals(Unreachable.KEEP,unreachable(Role.BRAWLER,2,true,0));assertEquals(Unreachable.CIRCLE,unreachable(Role.BRAWLER,3,true,20));assertEquals(Unreachable.DISENGAGE,unreachable(Role.BRAWLER,5,true,205));
@@ -63,7 +63,7 @@ class TacticsTest {
         assertEquals(Flight.CIRCLE,flight(Flight.CIRCLE,60,6,4,false,false),"the bite is not ready");
         assertEquals(Flight.DIVE,flight(Flight.DIVE,10,5,3,true,false));assertEquals(Flight.RECOVER,flight(Flight.DIVE,10,1,.3,true,true));assertEquals(Flight.RECOVER,flight(Flight.DIVE,50,5,3,true,false),"a missed stoop is not ridden into the ground");
         assertEquals(Flight.RECOVER,flight(Flight.RECOVER,5,3,2,true,false));assertEquals(Flight.CIRCLE,flight(Flight.RECOVER,30,8,3,true,false));assertEquals(Flight.CIRCLE,flight(Flight.RECOVER,12,8,5,true,false));
-        // Clear = straight on; blocked = over it, else round the free side, else under, else back.
+        // Livre = em frente; bloqueado = por cima, senão contornando pelo lado livre, senão por baixo, senão para trás.
         assertArrayEquals(new double[]{0,0},steer(false,true,true,true,true,1));
         assertEquals(2.5,steer(true,true,true,false,true,1)[1]);
         assertTrue(steer(true,false,true,true,true,-1)[0]>0);assertTrue(steer(true,true,false,true,true,1)[0]<0);
@@ -85,15 +85,15 @@ class TacticsTest {
         assertTrue(inTheWay(1.5,.9));assertFalse(inTheWay(1.5,.2));assertFalse(inTheWay(4,.99));
     }
     @Test void herobrineReadsTheFight(){
-        // Up close he answers with the combo or the wave, never a beam meant for range.
+        // De perto ele responde com o combo ou a onda, nunca com um raio feito para distância.
         int near=herobrineAttack(3,0,false,0,1,1,1,1,2,false,0,0,0);assertTrue(near==5||near==3,"near "+near);
-        // An archer at range eats the beam.
+        // Um arqueiro à distância leva o raio.
         assertEquals(2,herobrineAttack(16,0,true,0,1,1,1,1,0,false,0,0,0));
-        // Someone hiding out of sight gets the seekers, never a beam that needs a line.
+        // Quem se esconde fora da visão recebe os buscadores, nunca um raio que precisa de linha de visão.
         int hid=herobrineAttack(14,0,false,60,1,1,1,1,0,false,0,0,0);assertNotEquals(2,hid);assertEquals(4,hid);
-        // A camper at mid range is crossed or meteor'd.
+        // Quem fica parado a meia distância leva a cruz ou o meteoro.
         int camp=herobrineAttack(10,80,false,0,1,1,1,1,0,false,0,0,0);assertTrue(camp==7||camp==1||camp==8,"camp "+camp);
-        // The phase's signature wins its turn whenever it fits, and a pattern does not run three times in a row.
+        // A ação própria da fase vence a vez sempre que cabe, e um padrão não roda três vezes seguidas.
         assertEquals(8,herobrineAttack(10,0,false,0,.2F,1,1,4,8,true,0,0,0));
         assertNotEquals(5,herobrineAttack(3,0,false,0,1,1,1,1,0,false,5,1,0));
         for(double roll=0;roll<1;roll+=.05){int a=herobrineAttack(8,30,roll>.5,0,.5F,.5F,0,2,1,roll>.3,3,0,roll);assertTrue(a>=1&&a<=8);}
@@ -101,7 +101,7 @@ class TacticsTest {
     @Test void herobrineGlidesInsteadOfSnapping(){
         double[] p=hoverPoint(0,0,5,0,5,Math.PI,.1);assertEquals(5,Math.hypot(p[0],p[1]),1e-9);assertEquals(.1,Math.abs(Math.atan2(p[1],p[0])),1e-9);
         double[] s=stepToward(0,0,0,10,0,0,.3);assertEquals(.3,s[0],1e-9);double[] e=stepToward(0,0,0,.1,0,0,.3);assertEquals(.1,e[0],1e-9);
-        assertEquals(10,turn(0,90,10),1e-6);assertEquals(-10,turn(0,-90,10),1e-6);assertEquals(-190,turn(-170,170,30),1e-3); // wraps the short way (-190 is 170)
+        assertEquals(10,turn(0,90,10),1e-6);assertEquals(-10,turn(0,-90,10),1e-6);assertEquals(-190,turn(-170,170,30),1e-3); // dá a volta pelo caminho curto (-190 é 170)
     }
     @Test void abilitiesMapToArchetypesWithSaneBands(){
         assertEquals(Role.CASTER,role("arcane"));assertEquals(Role.POUNCER,role("leap"));assertEquals(Role.ZONER,role("quake"));assertEquals(Role.BRAWLER,role("bite"));
@@ -121,7 +121,7 @@ class TacticsTest {
         assertEquals(Stance.PRESS,stance(Role.BRAWLER,2,.2F,.8F,2,false,true));
         assertEquals(Stance.RETREAT,stance(Role.BRAWLER,2,.1F,.8F,2,false,true));
         assertNotEquals(Stance.RETREAT,stance(Role.BRAWLER,2,.1F,.8F,0,true,true));
-        assertEquals(Stance.PRESS,stance(Role.CASTER,3,.9F,.1F,0,false,true)); // a dying target is finished off
+        assertEquals(Stance.PRESS,stance(Role.CASTER,3,.9F,.1F,0,false,true)); // um alvo morrendo é finalizado
         assertTrue(keepRetreating(20,.9F));assertTrue(keepRetreating(100,.3F));assertFalse(keepRetreating(100,.6F));assertFalse(keepRetreating(250,.1F));
     }
     @Test void packMembersFanOutSymmetrically(){
@@ -135,15 +135,15 @@ class TacticsTest {
     }
     @Test void shotsAimedAtTheMobAreSeenAndSidesteppedAcross(){
         double[] a=closestApproach(0,1,0,0,0,1,0,1,10);assertEquals(0,a[0],1e-9);assertEquals(10,a[1],1e-9);assertTrue(incoming(a,1.5));
-        assertFalse(incoming(closestApproach(0,1,0,0,0,1,5,1,10),1.5)); // passes wide
-        assertFalse(incoming(closestApproach(0,1,0,0,0,-1,0,1,10),1.5)); // flying away
+        assertFalse(incoming(closestApproach(0,1,0,0,0,1,5,1,10),1.5)); // passa longe
+        assertFalse(incoming(closestApproach(0,1,0,0,0,-1,0,1,10),1.5)); // voando para longe
         double[] s=sidestep(0,1,.3,10);assertEquals(0,s[1],1e-9);assertEquals(1,Math.abs(s[0]),1e-9);assertTrue(s[0]>0);
         assertTrue(aimedAt(.99,12));assertFalse(aimedAt(.99,3));assertFalse(aimedAt(.8,20));
     }
     @Test void stuckNeedsRepeatedSamplesWithoutProgress(){
         var s=new Stuck();assertFalse(s.sample(0,0,true,3));assertFalse(s.sample(.1,0,true,3));assertFalse(s.sample(.1,.1,true,3));assertTrue(s.sample(.2,.1,true,3));
-        assertFalse(s.sample(3,0,true,3)); // moved: counter cleared
-        assertFalse(s.sample(3,0,false,1)); // not trying to move is never stuck
+        assertFalse(s.sample(3,0,true,3)); // se moveu: contador zerado
+        assertFalse(s.sample(3,0,false,1)); // quem não tenta se mover nunca está travado
     }
     @Test void stillnessCountsOnlyWhileTheTargetCamps(){
         var s=new Stillness();s.update(0,0,0,5);assertEquals(5,s.update(.5,0,.5,5));assertEquals(10,s.update(1,0,0,5));assertEquals(0,s.update(4,0,0,5));
@@ -151,7 +151,7 @@ class TacticsTest {
     @Test void preyFleesAwayButBendsTowardItsHerd(){
         double[] lone=fleeDirection(0,0,-5,0,0,0,false);assertEquals(1,lone[0],1e-9);
         double[] herd=fleeDirection(0,0,-5,0,5,8,true);assertTrue(herd[0]>0&&herd[1]>0);assertEquals(1,Math.hypot(herd[0],herd[1]),1e-9);
-        double[] trap=fleeDirection(0,0,-5,0,-8,0,true);assertEquals(1,trap[0],1e-9); // never toward the threat to join the herd
+        double[] trap=fleeDirection(0,0,-5,0,-8,0,true);assertEquals(1,trap[0],1e-9); // nunca na direção da ameaça para se juntar ao bando
         assertTrue(wariness(true,false,false,false)>wariness(false,false,false,false));assertEquals(0,wariness(false,false,false,false));assertTrue(wariness(false,true,false,true)<wariness(false,false,false,true));assertEquals(0,wariness(true,false,true,true));
     }
     @Test void dailyRoutineDrinksAtDawnAndDuskAndGathersBeforeRest(){
@@ -164,15 +164,15 @@ class TacticsTest {
         assertTrue(stalkSpeed(12,false,false,0)<stalkSpeed(12,true,false,0));
     }
     @Test void beastsPickMovesThatFitTheRange(){
-        assertEquals(1,beastAttack(0,12,1,0,true,0,0,0,0)); // Minotaur charges from afar
-        assertEquals(2,beastAttack(0,3,1,0,true,0,0,0,0));  // and swings up close
-        assertEquals(1,beastAttack(1,9,1,0,true,0,0,0,0));  // Naja spits at range
-        assertEquals(3,beastAttack(1,2,1,0,true,0,0,0,0));  // tail sweep when crowded
-        assertEquals(3,beastAttack(2,10,1,0,true,0,0,0,0)); // Bellringer hooks a kiter
-        assertEquals(4,beastAttack(2,6,.3F,0,true,0,0,0,0)); // and raises the dead when hurt
-        assertNotEquals(4,beastAttack(2,6,.3F,0,true,3,0,0,0)); // unless they are already up
-        assertEquals(3,beastAttack(3,8,1,0,true,0,0,0,0));  // Vigia torrents a mid-range target
-        assertNotEquals(1,beastAttack(1,9,1,0,false,0,0,0,0)); // no spit without a line of sight
+        assertEquals(1,beastAttack(0,12,1,0,true,0,0,0,0)); // o Minotauro investe de longe
+        assertEquals(2,beastAttack(0,3,1,0,true,0,0,0,0));  // e golpeia de perto
+        assertEquals(1,beastAttack(1,9,1,0,true,0,0,0,0));  // a Naja cospe à distância
+        assertEquals(3,beastAttack(1,2,1,0,true,0,0,0,0));  // varrida de cauda quando cercada
+        assertEquals(3,beastAttack(2,10,1,0,true,0,0,0,0)); // o Sineiro fisga quem foge mantendo distância
+        assertEquals(4,beastAttack(2,6,.3F,0,true,0,0,0,0)); // e ergue os mortos quando ferido
+        assertNotEquals(4,beastAttack(2,6,.3F,0,true,3,0,0,0)); // a menos que já estejam de pé
+        assertEquals(3,beastAttack(3,8,1,0,true,0,0,0,0));  // a Vigia despeja torrentes num alvo a meia distância
+        assertNotEquals(1,beastAttack(1,9,1,0,false,0,0,0,0)); // sem cuspe sem linha de visão
     }
     @Test void beastsDoNotLoopOneMoveAndPunishCampers(){
         assertNotEquals(2,beastAttack(0,3,1,0,true,0,2,1,0));
@@ -192,11 +192,11 @@ class TacticsTest {
         for(int cycle=0;cycle<60;cycle++){var seen=new HashSet<Integer>();for(int i=0;i<6;i++){int n=deck.next(rng,a->guardianFits(a,15,true,0));assertNotEquals(last,n);last=n;assertTrue(seen.add(n));}assertEquals(6,seen.size());}
     }
     @Test void dragonsChooseTheirAirMoves(){
-        assertEquals(3,dragonAttack(16,4,true,false,1,0,1,0));    // a far target on the ground gets a strafing run (breath just ran)
-        assertEquals(4,dragonAttack(10,10,true,true,1,0,0,0));    // hiding under cover: it lands to dig them out
-        assertEquals(2,dragonAttack(6,10,true,false,1,0,1,0));    // close below after a breath: dive
-        assertNotEquals(4,dragonAttack(6,10,true,true,.2F,400,0,0)); // badly hurt, it stays in the air
-        assertEquals(1,dragonAttack(6,2,false,false,1,0,0,0));    // an airborne rider meets the breath
+        assertEquals(3,dragonAttack(16,4,true,false,1,0,1,0));    // um alvo distante no chão recebe um rasante (o sopro acabou de rodar)
+        assertEquals(4,dragonAttack(10,10,true,true,1,0,0,0));    // escondido sob cobertura: ele pousa para desentocá-los
+        assertEquals(2,dragonAttack(6,10,true,false,1,0,1,0));    // logo abaixo depois de um sopro: mergulho
+        assertNotEquals(4,dragonAttack(6,10,true,true,.2F,400,0,0)); // muito ferido, ele fica no ar
+        assertEquals(1,dragonAttack(6,2,false,false,1,0,0,0));    // um cavaleiro no ar enfrenta o sopro
         assertTrue(dragonFlees(.1F,false));assertFalse(dragonFlees(.1F,true));assertFalse(dragonFlees(.5F,false));
     }
     @Test void tameDragonsFollowSensibly(){
@@ -205,39 +205,39 @@ class TacticsTest {
         assertEquals(Follow.LAND,follow(6,0,true,false,0));assertEquals(Follow.FLY,follow(6,0,true,true,0));
     }
     @Test void aWingInAFightKeepsUpWithItsPreyAndAStoopCatchesARunner(){
-        // What the move control asks for: the species' flying speed (0.35) times the speed of the manoeuvre.
+        // O que o controle de movimento pede: a velocidade de voo da espécie (0,35) vezes a velocidade da manobra.
         double circle=1.1*.35,dive=1.45*.35;
-        // The game's own push leaves a flying hunter at about half a walking pace (0.216 blocks a tick): the old defect.
+        // O empurrão do próprio jogo deixa um caçador voador a cerca de metade do passo de caminhada (0,216 bloco por tick): o defeito antigo.
         assertTrue(Tactics.wingSpeed(.02F,dive)<.216*.6);
-        // On the wing in a fight it now keeps pace with someone walking, and in the stoop it outruns a sprint (0.28).
+        // Na asa, em combate, ele agora acompanha quem anda, e no mergulho supera uma corrida (0,28).
         assertTrue(Tactics.wingSpeed(Tactics.WING_PUSH,circle)>=.19);assertTrue(Tactics.wingSpeed(Tactics.STOOP_PUSH,dive)>.28*1.4);
-        // Never a missile: well under a block a tick even with every input at its ceiling.
+        // Nunca um míssil: bem abaixo de um bloco por tick mesmo com todas as entradas no teto.
         assertTrue(Tactics.wingSpeed(Tactics.STOOP_PUSH,5)<1);assertEquals(0,Tactics.wingSpeed(Tactics.STOOP_PUSH,-1),1e-9);
-        // A stoop from the orbit (about seven blocks) is over well inside the fifty ticks a dive is allowed.
+        // Um mergulho a partir da órbita (uns sete blocos) acaba bem dentro dos cinquenta ticks permitidos a um mergulho.
         assertTrue(7.1/Tactics.wingSpeed(Tactics.STOOP_PUSH,dive)<30);
     }
     @Test void startledSwimmersTryEveryOpenWayOutAndWanderersSettleForNearerWater(){
         var ways=Tactics.escapes(3,0);
         assertEquals(15,ways.length);
-        // Straight away first, at full length; then slanted and shorter, never back toward the threat for the first ten.
+        // Primeiro direto para longe, no comprimento total; depois inclinado e mais curto, nunca de volta para a ameaça nos dez primeiros.
         assertEquals(12,ways[0][0],1e-9);assertEquals(0,ways[0][1],1e-9);
         for(int i=0;i<ways.length;i++){double l=Math.hypot(ways[i][0],ways[i][1]);assertTrue(l>=3.9&&l<=12.01);assertTrue(ways[i][0]>-.5,"way "+i+" runs at the threat");}
         double last=13;for(int i=0;i<ways.length;i+=5){double l=Math.hypot(ways[i][0],ways[i][1]);assertTrue(l<last);last=l;}
-        // No direction given (the threat is exactly on top of it): still a full set of ways.
+        // Sem direção dada (a ameaça está exatamente em cima dele): ainda um conjunto completo de caminhos.
         for(var w:Tactics.escapes(0,0))assertTrue(Double.isFinite(w[0])&&Double.isFinite(w[1]));
-        // A wandering swimmer shortens its first idea step by step, never lengthens it.
+        // Um nadador vagando encurta sua primeira ideia passo a passo, nunca a alonga.
         assertEquals(1,Tactics.SWIM_SHORTER[0],1e-9);for(int i=1;i<Tactics.SWIM_SHORTER.length;i++)assertTrue(Tactics.SWIM_SHORTER[i]<Tactics.SWIM_SHORTER[i-1]&&Tactics.SWIM_SHORTER[i]>0);
     }
     @Test void aWideSwimmerNeverReachesAPathNodeTheWayTheGameMeasuresIt(){
-        // Small fish (the catfish, the jelly, the flying fish): one block of footprint, sent to and measured at the same point.
+        // Peixes pequenos (o bagre, a água-viva, o peixe-voador): um bloco de pegada, enviados para o mesmo ponto em que são medidos.
         for(float w:new float[]{.5F,.55F,.6F,.65F,.9F})assertFalse(Tactics.wideBodyMissesNodes(w),"width "+w);
-        // From one block of width the footprint is two or more across and the two points part by 0.71 or more. The hippocampus
-        // (1.0), the frilled shark and the skelewag (1.2), the hammerhead (1.35), the orca (2.6) and the whale (3.8) are sent to a
-        // point they are never counted as having reached...
+        // A partir de um bloco de largura, a pegada tem dois ou mais de lado e os dois pontos se afastam 0,71 ou mais. O hipocampo
+        // (1,0), o tubarão-cobra e o skelewag (1,2), o tubarão-martelo (1,35), a orca (2,6) e a baleia (3,8) são enviados a um
+        // ponto que nunca contam como alcançado...
         for(float w:new float[]{1F,1.2F,1.35F,2.6F,3.8F})assertTrue(Tactics.wideBodyMissesNodes(w),"width "+w);
-        // ...while the sea bear (1.5), the tide serpent (1.6) and the giant squid (1.9) are broad enough for their own reach to cover it.
+        // ...enquanto o urso-marinho (1,5), a serpente da maré (1,6) e a lula gigante (1,9) são largos o bastante para o próprio alcance cobri-lo.
         for(float w:new float[]{1.5F,1.6F,1.9F})assertFalse(Tactics.wideBodyMissesNodes(w),"width "+w);
-        // The shark of the QA tank: sent 0.71 from where arrival is measured, and arrival asks for 0.6.
+        // O tubarão do tanque de QA: enviado a 0,71 de onde a chegada é medida, e a chegada pede 0,6.
         assertEquals(.6,Tactics.nodeReach(1.2F),1e-6);assertEquals(.5,Tactics.nodeReach(.5F),1e-6);
     }
 }

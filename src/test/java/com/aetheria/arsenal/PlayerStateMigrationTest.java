@@ -9,7 +9,7 @@ import com.mojang.serialization.*;
 import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.*;
 
-/** Legacy 0.8/0.9 records have no schema field: adding it must never reset any progress. */
+/** Registros legados da 0.8/0.9 não têm o campo de schema: adicioná-lo nunca pode zerar progresso algum. */
 final class PlayerStateMigrationTest {
     private static <T>T legacy(Codec<T> codec,String json){return codec.parse(JsonOps.INSTANCE,JsonParser.parseString(json)).getOrThrow();}
     private static <T>void savedVersionPreserves(Codec<T> codec,T value){var saved=codec.encodeStart(JsonOps.INSTANCE,value).getOrThrow();assertEquals(1,saved.getAsJsonObject().get("schema_version").getAsInt());assertEquals(value,codec.parse(JsonOps.INSTANCE,saved).getOrThrow());}

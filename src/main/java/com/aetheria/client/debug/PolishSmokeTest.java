@@ -6,7 +6,7 @@ import com.aetheria.client.config.ClientPreferences;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.util.ScreenshotRecorder;
 
-/** Explicit isolated QA profile; not attached to normal client launches. */
+/** Perfil de QA isolado e explícito; não ligado aos lançamentos normais do cliente. */
 public final class PolishSmokeTest {
     private int tick,screenshotTick;private String pendingScreenshot;
     private void cmd(MinecraftClient c,String command){c.getNetworkHandler().sendChatCommand(command);}

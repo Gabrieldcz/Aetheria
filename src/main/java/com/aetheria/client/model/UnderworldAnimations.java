@@ -8,8 +8,8 @@ import java.util.Set;
 import static com.aetheria.util.UnderworldRules.*;
 
 /**
- * Procedural motion for the original Underworld rigs (tools/generate_underworld_models.py), timed to the server's
- * committed moves: anticipation through the warning, a snapping strike on the tick the blow lands, then recovery.
+ * Movimento procedural para os rigs originais do Submundo (tools/generate_underworld_models.py), sincronizado com os
+ * golpes comprometidos do servidor: antecipação durante o aviso, um golpe seco no tick em que ele acerta, e então a recuperação.
  */
 final class UnderworldAnimations {
     static final Set<String> RIGS=Set.of("hades","cerberus","charon","brood_mother","headless_knight","scorpion_king","zeus","wendigo","swamp_hag","cronos","medusa");
@@ -35,7 +35,7 @@ final class UnderworldAnimations {
     }
     static float ramp(float t,float a,float b){return b<=a?(t>=b?1:0):MathHelper.clamp((t-a)/(b-a),0,1);}
     static float hump(float t,float at,float width){float x=(t-at)/width;return x<0||x>1?0:MathHelper.sin(x*MathHelper.PI);}
-    /** 0 before {@code at}, 1 from {@code at+len}: a fast ease-out for strikes. */
+    /** 0 antes de {@code at}, 1 a partir de {@code at+len}: um ease-out rápido para golpes. */
     static float snap(float t,float at,float len){float x=ramp(t,at,at+len);return 1-(1-x)*(1-x);}
     private static void add(Map<String,ModelPart> p,String name,float pitch,float yaw,float roll){var part=p.get(name);if(part!=null){part.pitch+=pitch;part.yaw+=yaw;part.roll+=roll;}}
     private static void lift(Map<String,ModelPart> p,String name,float dy){var part=p.get(name);if(part!=null)part.pivotY+=dy;}
@@ -88,7 +88,7 @@ final class UnderworldAnimations {
         }
     }
     private static void charon(Map<String,ModelPart> p,int move,float t,float limb,float walk,float age){
-        // The ferryman never walks: he drifts a hand above the ground.
+        // O barqueiro nunca anda: ele desliza a um palmo do chão.
         lift(p,"charon_root",-3-MathHelper.sin(age*.08F)*1.2F);
         add(p,"robe",.18F*walk+.04F*MathHelper.sin(age*.1F),0,.03F*MathHelper.sin(age*.07F));add(p,"body",.1F*walk,0,0);
         add(p,"arm_right",-.45F,0,0);add(p,"arm_left",-.7F+.05F*MathHelper.sin(age*.09F),0,0);
@@ -136,7 +136,7 @@ final class UnderworldAnimations {
     private static void scorpion(Map<String,ModelPart> p,int move,float t,float limb,float walk,float age){
         for(int i=1;i<=4;i++){float ph=(i%2==0?0:MathHelper.PI)+i*.5F,s=MathHelper.sin(limb*1.2F+ph),c=MathHelper.cos(limb*1.2F+ph);
             add(p,"leg_left"+i,0,s*.4F*walk,Math.max(0,c)*-.3F*walk);add(p,"leg_right"+i,0,-s*.4F*walk,Math.max(0,c)*.3F*walk);}
-        // The tail sways ready to strike; the claws open and close a little.
+        // A cauda balança pronta para atacar; as garras abrem e fecham um pouco.
         add(p,"tail",MathHelper.sin(age*.06F)*.06F,MathHelper.sin(age*.04F)*.12F,0);
         add(p,"pincer_left",0,.12F+.1F*MathHelper.sin(age*.2F),0);add(p,"pincer_right",0,-.12F-.1F*MathHelper.sin(age*.2F),0);
         float k=move==0?0:ramp(t,0,5)*(1-ramp(t,length("scorpion_king",move)-6,length("scorpion_king",move)));
@@ -171,7 +171,7 @@ final class UnderworldAnimations {
     }
     private static void wendigo(Map<String,ModelPart> p,int move,float t,float limb,float walk,float age){
         legs(p,limb,walk,.8F);
-        // Long arms dangle and sway; the head twitches like something listening.
+        // Braços longos pendem e balançam; a cabeça se contrai como algo que escuta.
         add(p,"arm_right",MathHelper.cos(limb*.6662F)*walk*.6F+.05F*MathHelper.sin(age*.05F),0,0);add(p,"arm_left",MathHelper.cos(limb*.6662F+MathHelper.PI)*walk*.6F-.05F*MathHelper.sin(age*.05F),0,0);
         if(MathHelper.sin(age*.3F)>.97F)add(p,"head",0,0,.25F);
         add(p,"jaw",.1F+.08F*MathHelper.sin(age*.12F),0,0);
@@ -206,7 +206,7 @@ final class UnderworldAnimations {
         add(p,"forearm_right",-.3F,0,0);add(p,"forearm_left",-.55F,0,0);
         add(p,"cape",.05F+walk*.2F+.03F*breath,0,0);add(p,"robe",walk*.06F,0,0);
         lift(p,"body",.35F*breath);
-        // The dial behind his head ticks an hour every half second; in the dial and the rewind it races.
+        // O mostrador atrás da cabeça avança uma hora a cada meio segundo; no mostrador e no rebobinar ele dispara.
         float hour=(float)Math.floor(age/10F)*MathHelper.PI/6;
         if(move==T_DIAL)hour=(float)Math.floor(Math.max(0,t-DIAL_START)/DIAL_STEP)*MathHelper.PI/6+age*.02F;
         if(move==T_REWIND)hour=-age*.45F;
@@ -230,7 +230,7 @@ final class UnderworldAnimations {
         }
     }
     private static void medusa(Map<String,ModelPart> p,int move,float t,float limb,float walk,float age){
-        // The tail slithers in a travelling wave; it quickens when she moves. The snakes of her hair never rest.
+        // A cauda serpenteia numa onda que a percorre; acelera quando ela se move. As cobras do cabelo dela nunca descansam.
         float speed=.12F+walk*.25F;
         for(int i=2;i<=5;i++)add(p,"tail"+i,0,MathHelper.sin(age*speed-i*.9F)*(.22F+walk*.15F),0);
         add(p,"tail",0,MathHelper.sin(age*speed)*.08F,0);

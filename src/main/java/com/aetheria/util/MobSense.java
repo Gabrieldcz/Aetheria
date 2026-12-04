@@ -15,11 +15,11 @@ import net.minecraft.world.RaycastContext;
 import net.minecraft.world.World;
 
 /**
- * The world-facing half of {@link Tactics}: safe footing, sidesteps, cover, rallying a pack, getting unstuck. Every
- * query is bounded (a column of a few blocks, at most eight rays, one small entity box) and the callers throttle them.
+ * A metade de {@link Tactics} voltada para o mundo: chão seguro, esquivas laterais, cobertura, reunir uma matilha, desentalar. Toda
+ * consulta é limitada (uma coluna de poucos blocos, no máximo oito raios, uma caixa pequena de entidades) e quem chama as dosa.
  */
 public final class MobSense {
-    /** The floor a mob would stand on near (x,y,z): null over lava, fire, the void or a drop deeper than {@code maxDrop}. */
+    /** O chão em que um mob ficaria perto de (x,y,z): null sobre lava, fogo, o vazio ou uma queda mais funda que {@code maxDrop}. */
     public static BlockPos footing(World w,double x,double y,double z,int maxDrop){
         BlockPos top=BlockPos.ofFloored(x,y+1,z);
         if(!w.isChunkLoaded(top))return null;
@@ -34,23 +34,23 @@ public final class MobSense {
         }
         return null;
     }
-    /** {@link #footing(World,double,double,double,int)} for a body that does not swim: wading is fine, a pond two blocks
-     *  deep is not somewhere a land animal chooses to go. */
+    /** {@link #footing(World,double,double,double,int)} para um corpo que não nada: passar com água rasa tudo bem, uma lagoa de dois blocos
+     *  de fundura não é lugar aonde um animal terrestre escolhe ir. */
     public static BlockPos footing(World w,double x,double y,double z,int maxDrop,boolean dry){
         BlockPos at=footing(w,x,y,z,maxDrop);
         if(at==null||!dry)return at;
         BlockPos top=w.getFluidState(at).isIn(FluidTags.WATER)?at:at.down();
         return w.getFluidState(top).isIn(FluidTags.WATER)&&w.getFluidState(top.down()).isIn(FluidTags.WATER)?null:at;
     }
-    /** Paths a walker to (x,z) on safe ground near its own height; false when the spot is a cliff, lava, deep water (for a
-     *  mob that is on dry land) or unloaded. */
+    /** Faz quem anda traçar caminho até (x,z) em chão seguro perto da própria altura; false quando o ponto é um penhasco, lava, água funda (para um
+     *  mob que está em terra firme) ou não carregado. */
     public static boolean walkTo(MobEntity m,double x,double z,double speed){return walkTo(m,x,m.getY(),z,speed);}
-    /** The same, looking for the floor around height y: a herd down in the valley is reached by the path, not by the cliff. */
+    /** O mesmo, procurando o chão em torno da altura y: um rebanho lá embaixo no vale é alcançado pelo caminho, não pelo penhasco. */
     public static boolean walkTo(MobEntity m,double x,double y,double z,double speed){
         var at=footing(m.getWorld(),x,y,z,3,!m.isTouchingWater());
         return at!=null&&m.getNavigation().startMovingTo(at.getX()+.5,at.getY(),at.getZ()+.5,speed);
     }
-    /** A dry place to stand right beside a water block, so an animal drinks from the bank instead of wading in. */
+    /** Um lugar seco para ficar logo ao lado de um bloco de água, para que um animal beba da margem em vez de entrar na água. */
     public static BlockPos bank(World w,BlockPos water){
         for(var d:net.minecraft.util.math.Direction.Type.HORIZONTAL){
             BlockPos side=water.offset(d);var at=footing(w,side.getX()+.5,water.getY()+1,side.getZ()+.5,1,true);
@@ -58,7 +58,7 @@ public final class MobSense {
         }
         return null;
     }
-    /** Open air (for a flyer) or water (for a swimmer) at the point, so a 3D move does not aim into rock. */
+    /** Ar livre (para quem voa) ou água (para quem nada) no ponto, para que um movimento 3D não mire dentro da rocha. */
     public static boolean open(World w,Vec3d at,boolean water){
         BlockPos p=BlockPos.ofFloored(at);
         if(!w.isChunkLoaded(p))return false;
@@ -66,8 +66,8 @@ public final class MobSense {
     }
 
     /**
-     * Sidesteps a shot about to strike, or a bow drawn and held on it: true when it moved. Only shots from players (or
-     * from its own target) count, and only those inside a ten-block box.
+     * Esquiva-se para o lado de um tiro prestes a acertar, ou de um arco puxado e apontado para ele: true quando se moveu. Só contam tiros de
+     * jogadores (ou do próprio alvo), e só os dentro de uma caixa de dez blocos.
      */
     public static boolean dodge(MobEntity m,LivingEntity target){
         Vec3d c=m.getBoundingBox().getCenter();
@@ -93,7 +93,7 @@ public final class MobSense {
         return true;
     }
 
-    /** A spot within r the threat cannot see, on safe ground, searched away from it first: somewhere to break the line. */
+    /** Um ponto dentro de r que a ameaça não consegue ver, em chão seguro, procurado primeiro longe dela: um lugar para quebrar a linha. */
     public static Vec3d cover(MobEntity m,Entity threat,int r){
         World w=m.getWorld();Vec3d eye=threat.getEyePos();
         double base=Math.atan2(m.getZ()-threat.getZ(),m.getX()-threat.getX());
@@ -106,7 +106,7 @@ public final class MobSense {
         return null;
     }
 
-    /** Calls idle pack mates within r onto the same target; the number answered. */
+    /** Chama companheiros de matilha ociosos dentro de r para o mesmo alvo; devolve quantos atenderam. */
     public static <T extends MobEntity> int rally(MobEntity m,Class<T> type,LivingEntity target,double r,java.util.function.Predicate<T> who){
         int n=0;
         for(var e:m.getWorld().getEntitiesByClass(type,m.getBoundingBox().expand(r),e->e!=m&&e.isAlive()&&e.getTarget()==null&&!e.isAiDisabled()&&who.test(e))){e.setTarget(target);n++;}
@@ -114,14 +114,14 @@ public final class MobSense {
     }
 
     /**
-     * A mob that has gone nowhere while chasing: leaps a gap or low ledge toward a target it cannot path to, hops over
-     * whatever blocks it, or steps aside so the next path starts from somewhere else.
+     * Um mob que não saiu do lugar durante uma perseguição: salta um vão ou uma borda baixa em direção a um alvo até o qual não acha caminho,
+     * pula o que o bloqueia, ou dá um passo para o lado para que o próximo caminho comece de outro lugar.
      */
     public static void unstick(PathAwareEntity m,Entity toward){unstick(m,toward,m.getRandom().nextBoolean()?1:-1);}
 
-    // ---------------------------------------------------------------- what is in the way, and the way round it
-    /** What stands one step ahead: a block to hop, a fence or wall too tall to hop, a shut door, solid rock, a pit of two
-     *  blocks or more, or a wall an ability conjured. */
+    // ---------------------------------------------------------------- o que está no caminho, e como contorná-lo
+    /** O que está um passo à frente: um bloco para pular, uma cerca ou muro alto demais para pular, uma porta fechada, rocha sólida, um buraco de dois
+     *  blocos ou mais, ou uma parede conjurada por uma habilidade. */
     public enum Obstacle { NONE, STEP, TALL, DOOR, WALL, HOLE, CONJURED }
     public static Obstacle ahead(MobEntity m,double dx,double dz){
         World w=m.getWorld();double l=Math.hypot(dx,dz);if(l<1e-6)return Obstacle.NONE;dx/=l;dz/=l;
@@ -142,17 +142,17 @@ public final class MobSense {
         for(int i=1;i<=tall;i++)if(!w.getBlockState(feet.up(i)).getCollisionShape(w,feet.up(i)).isEmpty())return Obstacle.WALL;
         return Obstacle.STEP;
     }
-    /** Room over its head to rise that far: a jump under a low ceiling only bumps the head. */
+    /** Espaço sobre a cabeça para subir essa altura: um pulo sob um teto baixo só bate a cabeça. */
     public static boolean headroom(MobEntity m,double rise){return m.getWorld().isSpaceEmpty(m,m.getBoundingBox().stretch(0,rise,0));}
-    /** The body fits all the way along a straight walk to (tx,tz); lifted by a step, so a slab or a stair is not a wall. */
+    /** O corpo cabe ao longo de toda uma caminhada reta até (tx,tz); erguido em um degrau, para que uma laje ou escada não seja parede. */
     private static boolean clearWay(MobEntity m,double tx,double tz){
         World w=m.getWorld();var box=m.getBoundingBox().contract(.04,0,.04);double dx=tx-m.getX(),dz=tz-m.getZ();
         int n=Math.max(2,(int)Math.ceil(Math.hypot(dx,dz)/.7));
         for(int i=1;i<=n;i++){double k=i/(double)n;if(!w.isSpaceEmpty(m,box.offset(dx*k,.6,dz*k)))return false;}
         return true;
     }
-    /** Walks round whatever blocks the straight line to (gx,gz): the first of ±45°, ±90°, ±135° that has safe footing and a
-     *  clear walk to it, three and a half blocks out and then closer in. False when it is boxed in. */
+    /** Contorna o que bloqueia a linha reta até (gx,gz): o primeiro entre ±45°, ±90°, ±135° que tenha chão seguro e
+     *  caminho livre até ele, a três blocos e meio e depois mais perto. False quando está encurralado. */
     public static boolean detour(PathAwareEntity m,double gx,double gz,int side,double speed){
         double base=Math.atan2(gz-m.getZ(),gx-m.getX());boolean dry=!m.isTouchingWater();
         for(double reach:new double[]{3.5,2.2})for(double turn:Tactics.detours(side)){
@@ -164,9 +164,9 @@ public final class MobSense {
     }
     public enum Unstuck { LEAPT, JUMPED, DETOURED, CONJURED, BOXED }
     /**
-     * A mob that has gone nowhere for a second: leaps the gap to a target its path cannot reach, hops the block in front
-     * when there is room over its head, and otherwise walks round, reading what is in the way first (it does not jump at
-     * a fence or a shut door). CONJURED tells the caller an ability's wall is the obstacle; BOXED that no way round exists.
+     * Um mob que não saiu do lugar por um segundo: salta o vão até um alvo que seu caminho não alcança, pula o bloco da frente
+     * quando há espaço sobre a cabeça e, caso contrário, contorna, vendo primeiro o que está no caminho (ele não pula contra
+     * uma cerca ou uma porta fechada). CONJURED avisa quem chamou que a parede de uma habilidade é o obstáculo; BOXED, que não há contorno.
      */
     public static Unstuck unstick(PathAwareEntity m,Entity toward,int side){
         if(toward!=null&&m.isOnGround()&&leapGap(m,toward))return Unstuck.LEAPT;
@@ -179,7 +179,7 @@ public final class MobSense {
         double gx=toward==null?m.getX()+d.x*4:toward.getX(),gz=toward==null?m.getZ()+d.z*4:toward.getZ();
         return detour(m,gx,gz,side,1.15)?Unstuck.DETOURED:Unstuck.BOXED;
     }
-    /** The conjured block standing between a mob and its goal within {@code reach} blocks, or null. */
+    /** O bloco conjurado entre um mob e seu objetivo dentro de {@code reach} blocos, ou null. */
     public static BlockPos conjuredBetween(MobEntity m,Vec3d goal,double reach){
         if(com.aetheria.worldcontent.ElementalTerrainService.active()==0)return null;
         World w=m.getWorld();Vec3d d=goal.subtract(m.getPos()).multiply(1,0,1);double l=d.length();if(l<1e-3)return null;d=d.multiply(1/l);
@@ -191,15 +191,15 @@ public final class MobSense {
         }
         return null;
     }
-    /** How many conjured blocks stand in the column through {@code pos}. */
+    /** Quantos blocos conjurados há na coluna que passa por {@code pos}. */
     public static int conjuredHeight(World w,BlockPos pos){
         int h=1;
         for(BlockPos p=pos.up();h<8&&com.aetheria.worldcontent.ElementalTerrainService.isTemp(w,p);p=p.up())h++;
         for(BlockPos p=pos.down();h<8&&com.aetheria.worldcontent.ElementalTerrainService.isTemp(w,p);p=p.down())h++;
         return h;
     }
-    /** Walks out of a hazard circle by the shortest safe way (straight out, then swung to either side), never into the
-     *  next pool; false when there is no free route, and then it simply fights where it stands. */
+    /** Sai de um círculo de perigo pelo caminho seguro mais curto (direto para fora, depois girado para um dos lados), nunca para dentro da
+     *  próxima poça; false quando não há rota livre, e então ele simplesmente luta onde está. */
     public static boolean leave(PathAwareEntity m,HazardZones.Zone zone,Entity awayFrom,double speed){
         World w=m.getWorld();double px=awayFrom==null?m.getX():awayFrom.getX(),pz=awayFrom==null?m.getZ():awayFrom.getZ();
         double margin=m.getWidth()/2+1,r=zone.radius()+margin;boolean dry=!m.isTouchingWater();
@@ -212,7 +212,7 @@ public final class MobSense {
         }
         return false;
     }
-    /** A free, safe place to stand within r of someone, for bringing a stranded companion back; null if there is none. */
+    /** Um lugar livre e seguro para ficar dentro de r de alguém, para trazer de volta um companheiro ilhado; null se não houver. */
     public static Vec3d beside(LivingEntity owner,MobEntity m,int r){
         World w=owner.getWorld();var rand=m.getRandom();
         for(int i=0;i<12;i++){
@@ -224,11 +224,11 @@ public final class MobSense {
         return null;
     }
 
-    // ---------------------------------------------------------------- wings and fins: steering past things
-    /** The body fits at the point: leaves stop a wing as surely as stone. */
+    // ---------------------------------------------------------------- asas e nadadeiras: desviando das coisas
+    /** O corpo cabe no ponto: folhas param uma asa tão bem quanto pedra. */
     public static boolean flightRoom(MobEntity m,Vec3d at){return m.getWorld().isSpaceEmpty(m,m.getBoundingBox().offset(at.subtract(m.getPos())).expand(.12));}
-    /** A waypoint that takes a flyer past foliage, a cliff face or a low ceiling on its way to {@code goal} (over it when
-     *  there is sky, else round the freer side), or null when the way is open. Seven small box checks, asked a few times a second. */
+    /** Um ponto de passagem que leva quem voa além de folhagem, de uma encosta ou de um teto baixo a caminho de {@code goal} (por cima quando
+     *  há céu, senão pelo lado mais livre), ou null quando o caminho está aberto. Sete pequenas checagens de caixa, feitas algumas vezes por segundo. */
     public static Vec3d flightSteer(MobEntity m,Vec3d goal,int side){
         Vec3d pos=m.getPos(),d=goal.subtract(pos);double l=d.length();if(l<1.5)return null;
         Vec3d dir=d.multiply(1/l);double look=Math.min(l,Math.max(2.5,m.getWidth()*2));
@@ -239,26 +239,26 @@ public final class MobSense {
         double[] s=Tactics.steer(true,left,right,up,down,side);
         return pos.add(flat.rotateY((float)s[0]).multiply(s[1]!=0?look*.6:look)).add(0,s[1],0);
     }
-    /** Free fluid of the given kind for the body at the point (water for swimmers, lava for the things that live in it). */
+    /** Fluido livre do tipo dado para o corpo no ponto (água para nadadores, lava para as coisas que vivem nela). */
     public static boolean fluidRoom(MobEntity m,Vec3d at,net.minecraft.registry.tag.TagKey<net.minecraft.fluid.Fluid> fluid){
         World w=m.getWorld();BlockPos p=BlockPos.ofFloored(at);
         return w.isChunkLoaded(p)&&w.getFluidState(p).isIn(fluid)&&w.isSpaceEmpty(m,m.getBoundingBox().offset(at.subtract(m.getPos())));
     }
     /**
-     * Keeps a swimmer off beaches, wrecks, pillars and walls: five short probes (ahead, to each side, above, below) and
-     * the correction to make, {degrees to add to its heading, blocks to rise}; null when the water ahead is open.
-     * {@code heading} is a yaw in degrees, as {@link Vec3d#fromPolar} reads it.
+     * Mantém um nadador longe de praias, naufrágios, pilares e paredes: cinco sondagens curtas (à frente, para cada lado, acima, abaixo) e
+     * a correção a fazer, {graus a somar ao rumo, blocos a subir}; null quando a água à frente está aberta.
+     * {@code heading} é um yaw em graus, como {@link Vec3d#fromPolar} o lê.
      */
     public static double[] swimSteer(MobEntity m,float heading,double look,int side,net.minecraft.registry.tag.TagKey<net.minecraft.fluid.Fluid> fluid){
         Vec3d pos=m.getBoundingBox().getCenter().add(0,-m.getHeight()/2,0),f=Vec3d.fromPolar(0,heading);
         if(fluidRoom(m,pos.add(f.multiply(look)),fluid)&&fluidRoom(m,pos.add(f.multiply(look*.5)),fluid))return null;
         boolean left=!fluidRoom(m,pos.add(Vec3d.fromPolar(0,heading-60).multiply(look)),fluid),right=!fluidRoom(m,pos.add(Vec3d.fromPolar(0,heading+60).multiply(look)),fluid);
         boolean up=!fluidRoom(m,pos.add(f.multiply(look*.5)).add(0,2,0),fluid),down=!fluidRoom(m,pos.add(f.multiply(look*.5)).add(0,-2,0),fluid);
-        // A swimmer goes round before it goes over: the sideways answers are asked first by pretending the sky is shut.
+        // Um nadador contorna antes de passar por cima: as respostas laterais são consultadas primeiro, fingindo que o céu está fechado.
         double[] s=Tactics.steer(true,left,right,left&&right?up:true,down,side);
         return new double[]{-Math.toDegrees(s[0]),s[1]};
     }
-    /** Jumps across to a target a few blocks off when the path cannot get there (a ravine, a moat, a step too high). */
+    /** Salta até um alvo a poucos blocos quando o caminho não chega lá (uma ravina, um fosso, um degrau alto demais). */
     public static boolean leapGap(MobEntity m,Entity target){
         Vec3d d=target.getPos().subtract(m.getPos());double h=d.horizontalLength();
         if(h<2||h>7||d.y>1.6||d.y<-5)return false;

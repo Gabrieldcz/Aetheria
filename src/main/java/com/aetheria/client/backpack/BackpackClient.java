@@ -19,8 +19,8 @@ import java.util.HashMap;
 import java.util.Map;
 
 /**
- * Client side of backpacks: the chest-like screen, the two keys (open the worn pack; put it on or take it off, both
- * decided on the server) and the pack drawn on the back of every player who wears one (BackPayload).
+ * Lado cliente das mochilas: a tela parecida com a de um baú, as duas teclas (abrir a mochila nas costas; vestir ou tirar, ambas
+ * decididas no servidor) e a mochila desenhada nas costas de todo jogador que usa uma (BackPayload).
  */
 @Environment(EnvType.CLIENT)
 public final class BackpackClient {
@@ -31,7 +31,7 @@ public final class BackpackClient {
 
     public static void init(){
         HandledScreens.register(Backpacks.SCREEN,BackpackScreen::new);
-        // B and N are already the bestiary and the arsenal journal.
+        // B e N já são o bestiário e o diário do arsenal.
         open=KeyBindingHelper.registerKeyBinding(new KeyBinding("key.aetheria.backpack_open",InputUtil.Type.KEYSYM,GLFW.GLFW_KEY_I,"category.aetheria"));
         wear=KeyBindingHelper.registerKeyBinding(new KeyBinding("key.aetheria.backpack_wear",InputUtil.Type.KEYSYM,GLFW.GLFW_KEY_U,"category.aetheria"));
         ClientTickEvents.END_CLIENT_TICK.register(c->{

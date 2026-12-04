@@ -6,7 +6,7 @@ import net.minecraft.util.math.*;
 import net.minecraft.world.gen.feature.*;
 import net.minecraft.world.gen.feature.util.FeatureContext;
 
-/** Driftwood, a lost barrel or a mat of dried kelp awash on the open sea: things to spot from a boat. */
+/** Madeira à deriva, um barril perdido ou um tapete de alga seca boiando em mar aberto: coisas para avistar de um barco. */
 public final class FlotsamFeature extends Feature<DefaultFeatureConfig> {
     public FlotsamFeature(){super(DefaultFeatureConfig.CODEC);}
     @Override public boolean generate(FeatureContext<DefaultFeatureConfig> c){
@@ -19,12 +19,12 @@ public final class FlotsamFeature extends Feature<DefaultFeatureConfig> {
         var dir=Direction.Type.HORIZONTAL.random(r);var side=dir.rotateYClockwise();int kind=r.nextInt(4);
         Block[] logs={Blocks.OAK_LOG,Blocks.STRIPPED_OAK_LOG,Blocks.SPRUCE_LOG,Blocks.STRIPPED_SPRUCE_LOG,Blocks.BIRCH_LOG};
         if(kind<2){
-            // A drift log, sometimes with a branch still attached.
+            // Um tronco à deriva, às vezes ainda com um galho preso.
             var log=logs[r.nextInt(logs.length)].getDefaultState();int len=3+r.nextInt(4);
             for(int i=0;i<len;i++)place(w,o.offset(dir,i),log.with(Properties.AXIS,dir.getAxis()));
             if(r.nextBoolean())place(w,o.offset(dir,len/2).offset(side),log.with(Properties.AXIS,side.getAxis()));
         }else if(kind==2){
-            // Cargo lost overboard: a barrel, a few planks.
+            // Carga perdida ao mar: um barril, algumas tábuas.
             place(w,o,Blocks.BARREL.getDefaultState().with(Properties.FACING,dir));
             for(int i=0;i<3;i++)place(w,o.add(r.nextInt(5)-2,0,r.nextInt(5)-2),(r.nextBoolean()?Blocks.OAK_SLAB:Blocks.SPRUCE_TRAPDOOR).getDefaultState());
         }else{

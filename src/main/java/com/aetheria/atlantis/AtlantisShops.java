@@ -20,7 +20,7 @@ import net.minecraft.util.Formatting;
 import net.minecraft.village.*;
 import java.util.*;
 
-/** The four stalls of the Pearl Market: fixed offers paid in emeralds (and sea treasure bought back), never sold out. */
+/** As quatro barracas do Mercado das Pérolas: ofertas fixas pagas em esmeraldas (e tesouros do mar comprados de volta), nunca esgotam. */
 public final class AtlantisShops {
  public enum Kind{
   PEARLS("perolas","Joias de Pérola","Joalheiro","Joalheira"),

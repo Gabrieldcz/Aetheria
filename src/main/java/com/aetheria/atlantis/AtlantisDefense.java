@@ -29,13 +29,13 @@ import net.minecraft.util.math.BlockPos;
 import java.util.*;
 
 /**
- * Optional "Defesa dos Domos" harbor wave defense encounter in Atlantis (3 waves of drowned & guardians
- * near the Harbor Dome, triggered via Queen Nerissa / Harbor Guard dialogue or {@code /aetheria atlantis defense}).
+ * Encontro opcional "Defesa dos Domos", de defesa contra ondas no porto de Atlântida (3 ondas de afogados e guardiões
+ * perto da Cúpula do Porto, iniciado pelo diálogo da Rainha Nerissa / Guarda do Porto ou por {@code /aetheria atlantis defense}).
  */
 public final class AtlantisDefense {
     public static final String ENTITY_TAG = "aetheria_atlantis_defense";
     public static final int TOTAL_WAVES = 3;
-    public static final long COOLDOWN_TICKS = 6_000L; // 5 minutes between defenses
+    public static final long COOLDOWN_TICKS = 6_000L; // 5 minutos entre defesas
 
     private static boolean active;
     private static int wave;
@@ -55,7 +55,7 @@ public final class AtlantisDefense {
         return active;
     }
 
-    /** Pure wave composition sizing: wave 1 -> 4, wave 2 -> 6, wave 3 -> 8. */
+    /** Tamanho puro da composição das ondas: onda 1 -> 4, onda 2 -> 6, onda 3 -> 8. */
     public static int waveSize(int waveIndex) {
         return 4 + Math.clamp(waveIndex, 0, TOTAL_WAVES - 1) * 2;
     }

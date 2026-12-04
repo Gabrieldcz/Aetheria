@@ -48,7 +48,7 @@ public final class CharacterService {
         SkillDataAttachment.set(p,new PlayerSkillData(d.skillPoints()+refund,List.of(c.starter()),List.of(),d.cooldowns(),List.of(c.id()+"_origin")));
         ClassCombat.cancelActions(p);p.setAttached(PROFILE,new CharacterProfile(profile.vocation(),profile.lineage(),List.of(c.starter(),"","",""),profile.version()));refresh(p);sync(p);TreeService.syncToClient(p);return true;
     }
-    /** Talent effects of this player, rebuilt only when the (immutable) skill data or the vocation changes. */
+    /** Efeitos de talento deste jogador, reconstruídos só quando os dados (imutáveis) de habilidades ou a vocação mudam. */
     public static TalentSummary summary(ServerPlayerEntity p){
         var data=SkillDataAttachment.get(p);String vocation=get(p).vocation();var m=SUMMARY.get(p.getUuid());
         if(m!=null&&m.data()==data&&m.summary().vocation().equals(vocation))return m.summary();
@@ -67,7 +67,7 @@ public final class CharacterService {
         StatsService.setModifier(p,EntityAttributes.GENERIC_ARMOR,id("lineage/stoneborn"),lineage.equals("stoneborn")?2:0);
         StatsService.setModifier(p,EntityAttributes.GENERIC_KNOCKBACK_RESISTANCE,id("lineage/stoneborn_footing"),lineage.equals("stoneborn")?.2:0);
         Lineages.refresh(p,lineage);
-        // The shared tree: one modifier per attribute, the sum of its nodes, so respec and repair just overwrite it.
+        // A árvore compartilhada: um modificador por atributo, a soma dos seus nós, então respec e reparo só o sobrescrevem.
         StatsService.setModifier(p,EntityAttributes.GENERIC_MAX_HEALTH,id("general/health"),s.general("g_health"));
         StatsService.setModifier(p,EntityAttributes.GENERIC_ARMOR,id("general/armor"),s.general("g_armor"));
         StatsService.setModifier(p,EntityAttributes.GENERIC_KNOCKBACK_RESISTANCE,id("general/knockback"),s.general("g_knockback"));
@@ -77,7 +77,7 @@ public final class CharacterService {
         int level=StatsAttachment.get(p).level(),paid=p.getAttachedOrCreate(POINT_VERSION);
         if(get(p).chosen()&&level>paid){int oldDefault=com.aetheria.util.LevelCurve.skillPointsForLevel(level)-com.aetheria.util.LevelCurve.skillPointsForLevel(paid);int extra=level-paid-oldDefault;var d=SkillDataAttachment.get(p);SkillDataAttachment.set(p,d.withSkillPoints(d.skillPoints()+Math.max(0,extra)));p.setAttached(POINT_VERSION,level);}
     }
-    /** Login repair: drops nodes the catalog no longer has (or that lost a prerequisite) and refunds them once. */
+    /** Reparo no login: remove nós que o catálogo não tem mais (ou que perderam um pré-requisito) e os reembolsa uma vez. */
     public static void recompute(ServerPlayerEntity p){
         var c=vocation(p);if(c==null)return;var d=SkillDataAttachment.get(p);
         var fixed=TalentRules.repair(d.nodes(),c.id(),CharacterCatalog::talent);

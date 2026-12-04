@@ -7,7 +7,7 @@ import net.fabricmc.loader.api.FabricLoader;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.*;
 
-/** Local visual options. Gameplay and resource amounts remain server-authoritative. */
+/** Opções visuais locais. A jogabilidade e as quantidades de recursos continuam sob autoridade do servidor. */
 @Environment(EnvType.CLIENT)
 public final class ClientPreferences {
     public String _comment = "Aetheria client visuals. HUD scale 0.65..1.25; opacity 0.25..1.0. H opens settings; keys are remappable.";
@@ -15,7 +15,7 @@ public final class ClientPreferences {
     public float hudScale = 1;
     public float opacity = .82F;
     public boolean numbers = true;
-    /** Layout revision; configs saved before the segmented vitals HUD get bar values switched on once. */
+    /** Revisão do layout; configurações salvas antes do HUD de vitais segmentado ganham os valores nas barras ligados uma vez. */
     public int hudVersion = 0;
     public boolean portrait = false;
     public boolean reducedMotion = false;
@@ -23,15 +23,15 @@ public final class ClientPreferences {
     public boolean questTracker = true;
     public boolean partyHud = true;
     public boolean dragonHud = true;
-    /** Floating numbers over what the player hits. */
+    /** Números flutuantes sobre o que o jogador acerta. */
     public boolean damageNumbers = true;
-    /** The camera jolt of heavy blows and landings (reduced motion switches it off as well). */
+    /** O solavanco de câmera dos golpes pesados e das aterrissagens (o movimento reduzido também o desliga). */
     public boolean cameraShake = true;
-    /** While locked on, a quick sideways sweep of the mouse passes the lock to the foe on that side. */
+    /** Com a trava de mira ativa, um movimento lateral rápido do mouse passa a trava para o inimigo daquele lado. */
     public boolean lockOnFlick = true;
-    /** How much of the biomes' drifting leaves, spores, embers and mist is drawn: 0 none, 1 all. */
+    /** Quanto das folhas, esporos, brasas e névoa que flutuam nos biomas é desenhado: 0 nada, 1 tudo. */
     public float ambience = 1;
-    /** The one-time chat hint about the key guide (Y) was shown. */
+    /** A dica única no chat sobre o guia de teclas (Y) já foi mostrada. */
     public boolean keyGuideHinted = false;
     private static ClientPreferences current = new ClientPreferences();
     private static Path path() { return FabricLoader.getInstance().getConfigDir().resolve("aetheria-client.json"); }

@@ -11,7 +11,7 @@ import net.minecraft.util.math.*;
 import net.minecraft.world.*;
 import java.util.*;
 
-/** Bounded replenishment in already visited habitats. Never loads chunks to make fauna. */
+/** Reposição limitada em habitats já visitados. Nunca carrega chunks para criar fauna. */
 public final class EcologyPopulation {
     public static final GameRules.Key<GameRules.IntRule> DENSITY=GameRuleRegistry.register("aetheriaWildlifeDensity",GameRules.Category.SPAWNING,GameRuleFactory.createIntRule(100,0,200));
     public static final GameRules.Key<GameRules.IntRule> LOCAL_CAP=GameRuleRegistry.register("aetheriaWildlifeLocalCap",GameRules.Category.SPAWNING,GameRuleFactory.createIntRule(24,4,48));

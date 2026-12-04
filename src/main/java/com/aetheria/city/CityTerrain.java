@@ -20,23 +20,23 @@ import net.minecraft.world.gen.feature.TreeConfiguredFeatures;
 import java.util.*;
 
 /**
- * How a city sits on its land, shared by the four cities, their outer districts and the capital.
+ * Como uma cidade se assenta no seu terreno, compartilhado pelas quatro cidades, seus distritos externos e a capital.
  *
- * <p>The walled town is levelled (its templates need a flat floor); outside the wall an apron runs back down (or up) to
- * the land it found. The apron's width follows the land all round - wider where the drop is bigger, wider still along
- * the roads out of the gates, and swelled or narrowed by a slow noise so no square shows - and it is dressed in the
- * ground each column had before (grass, sand, red sand, snow, podzol, mycelium, terracotta, stone...) over the matching
- * subsoil, with stone on the steep faces, now and then a rocky outcrop or a terraced step, snow where the biome snows and
- * its own plants and a few small trees grown back on it. Everything above a reshaped column is cleared up to the sky, and
- * a cleanup afterwards removes whatever the cut left hanging: logs no longer standing on the ground, the natural leaves
- * they held, chunks of earth left in the air and the plants on them. Placed (persistent) leaves and the city's builds stay.
+ * <p>A cidade murada é nivelada (seus templates precisam de um piso plano); fora da muralha uma rampa desce (ou sobe) de volta até
+ * o terreno que encontrou. A largura da rampa acompanha o terreno em toda a volta - mais larga onde o desnível é maior, mais larga ainda ao longo
+ * das estradas que saem dos portões, e alargada ou estreitada por um ruído lento para que nenhum quadrado apareça - e é revestida com o
+ * chão que cada coluna tinha antes (grama, areia, areia vermelha, neve, podzol, micélio, terracota, pedra...) sobre o
+ * subsolo correspondente, com pedra nas faces íngremes, de vez em quando um afloramento rochoso ou um degrau em terraço, neve onde o bioma neva e
+ * as plantas dele e algumas arvorezinhas crescidas de volta nela. Tudo acima de uma coluna remodelada é limpo até o céu, e
+ * uma limpeza depois remove o que o corte deixou pendurado: troncos que não estão mais apoiados no chão, as folhas naturais
+ * que eles seguravam, torrões de terra deixados no ar e as plantas em cima deles. Folhas colocadas (persistentes) e as construções da cidade ficam.
  */
 final class CityTerrain {
     static final int FLAGS=Block.NOTIFY_LISTENERS|Block.SKIP_DROPS;
-    /** Column kinds a site remembers. */
+    /** Tipos de coluna que um local guarda. */
     static final byte NONE=0,TOWN=1,APRON=2,ROAD=3;
 
-    // ---------------------------------------------------------------- the ground each column had
+    // ---------------------------------------------------------------- o chão que cada coluna tinha
 
     enum Soil {GRASS,PODZOL,MYCELIUM,COARSE,MOSS,MUD,SAND,RED_SAND,TERRACOTTA,SNOW,GRAVEL,STONE;
         BlockState surface(){return switch(this){
@@ -44,20 +44,20 @@ final class CityTerrain {
             case COARSE->Blocks.COARSE_DIRT.getDefaultState();case MOSS->Blocks.MOSS_BLOCK.getDefaultState();case MUD->Blocks.MUD.getDefaultState();
             case SAND->Blocks.SAND.getDefaultState();case RED_SAND->Blocks.RED_SAND.getDefaultState();case TERRACOTTA->Blocks.TERRACOTTA.getDefaultState();
             case SNOW->Blocks.SNOW_BLOCK.getDefaultState();case GRAVEL->Blocks.GRAVEL.getDefaultState();case STONE->Blocks.STONE.getDefaultState();};}
-        /** The few blocks right under the surface. */
+        /** Os poucos blocos logo abaixo da superfície. */
         BlockState sub(int y){return switch(this){
             case SAND->Blocks.SANDSTONE.getDefaultState();case RED_SAND,TERRACOTTA->band(y);case MUD->Blocks.MUD.getDefaultState();
             case SNOW->Blocks.SNOW_BLOCK.getDefaultState();case GRAVEL,STONE->Blocks.STONE.getDefaultState();default->Blocks.DIRT.getDefaultState();};}
-        /** Deeper down. */
+        /** Mais para baixo. */
         BlockState deep(int y){return switch(this){case SAND->Blocks.SANDSTONE.getDefaultState();case RED_SAND,TERRACOTTA->band(y);default->Blocks.STONE.getDefaultState();};}
-        /** Bare rock on a steep face or an outcrop. */
+        /** Rocha nua numa face íngreme ou num afloramento. */
         BlockState rock(int h,int y){return switch(this){
             case SAND->(h%4==0?Blocks.SMOOTH_SANDSTONE:Blocks.SANDSTONE).getDefaultState();
             case RED_SAND,TERRACOTTA->band(y);
             case SNOW->(h%5==0?Blocks.PACKED_ICE:h%3==0?Blocks.ANDESITE:Blocks.STONE).getDefaultState();
             case PODZOL,MOSS,MUD->(h%3==0?Blocks.MOSSY_COBBLESTONE:h%3==1?Blocks.STONE:Blocks.ANDESITE).getDefaultState();
             default->(h%7==0?Blocks.MOSSY_COBBLESTONE:h%5==0?Blocks.COBBLESTONE:h%3==0?Blocks.ANDESITE:Blocks.STONE).getDefaultState();};}
-        /** The road out of a gate: a trodden path in the middle (v 0-1), worn edges (v 2). */
+        /** A estrada que sai de um portão: uma trilha batida no meio (v 0-1), bordas gastas (v 2). */
         BlockState path(int v,int h){
             boolean sandy=this==SAND,red=this==RED_SAND||this==TERRACOTTA;
             if(v<=1)return sandy?(h%3==0?Blocks.SANDSTONE:Blocks.SMOOTH_SANDSTONE).getDefaultState():red?(h%3==0?Blocks.RED_SANDSTONE:Blocks.SMOOTH_RED_SANDSTONE).getDefaultState()
@@ -70,7 +70,7 @@ final class CityTerrain {
     }
     record Ground(int y,Soil soil,boolean water){}
 
-    /** Natural terrain: earth, sand, stone, terracotta, snow and ice, gravel, clay, ores. */
+    /** Terreno natural: terra, areia, pedra, terracota, neve e gelo, cascalho, argila, minérios. */
     static boolean natural(BlockState s){
         return s.isIn(BlockTags.DIRT)||s.isIn(BlockTags.SAND)||s.isIn(BlockTags.BASE_STONE_OVERWORLD)||s.isIn(BlockTags.TERRACOTTA)
             ||s.isOf(Blocks.GRAVEL)||s.isOf(Blocks.SANDSTONE)||s.isOf(Blocks.RED_SANDSTONE)||s.isOf(Blocks.SNOW_BLOCK)||s.isOf(Blocks.POWDER_SNOW)||s.isOf(Blocks.ICE)||s.isOf(Blocks.PACKED_ICE)
@@ -79,12 +79,12 @@ final class CityTerrain {
     static boolean logLike(BlockState s){return s.isIn(BlockTags.LOGS)||s.isOf(Blocks.MUSHROOM_STEM);}
     static boolean leafLike(BlockState s){return s.isIn(BlockTags.LEAVES)||s.isOf(Blocks.BROWN_MUSHROOM_BLOCK)||s.isOf(Blocks.RED_MUSHROOM_BLOCK)||s.isOf(Blocks.BEE_NEST);}
     static boolean persistent(BlockState s){return s.contains(LeavesBlock.PERSISTENT)&&s.get(LeavesBlock.PERSISTENT);}
-    /** Things that hang on something and drop when it goes: plants, vines, snow layers, lichen, cocoa. */
+    /** Coisas que ficam presas em algo e caem quando ele some: plantas, trepadeiras, camadas de neve, líquen, cacau. */
     static boolean plantLike(BlockState s){Block b=s.getBlock();return b instanceof PlantBlock||b instanceof VineBlock||b instanceof SnowBlock||b instanceof CocoaBlock||b instanceof MultifaceGrowthBlock||b instanceof AbstractPlantPartBlock||b instanceof HangingRootsBlock||s.isOf(Blocks.MOSS_CARPET);}
-    /** Tree and plant cover that is not ground: skipped when looking for the land under it. */
+    /** Cobertura de árvores e plantas que não é chão: ignorada ao procurar o terreno debaixo dela. */
     private static boolean cover(BlockState s){return logLike(s)||leafLike(s)||s.isOf(Blocks.PUMPKIN)||s.isOf(Blocks.MELON)||s.isOf(Blocks.MANGROVE_ROOTS)||s.isIn(BlockTags.LOGS)||s.isOf(Blocks.BAMBOO);}
 
-    /** The land under a column, below any tree, plant or snow: its height and what it is made of (water counts as ground at its surface). */
+    /** O terreno sob uma coluna, abaixo de qualquer árvore, planta ou neve: sua altura e do que é feito (água conta como chão na superfície dela). */
     static Ground survey(ServerWorld w,int x,int z){
         var m=new BlockPos.Mutable(x,0,z);
         for(int y=w.getTopY(Heightmap.Type.MOTION_BLOCKING,x,z)-1;y>w.getBottomY();y--){
@@ -109,9 +109,9 @@ final class CityTerrain {
         if(s.isOf(Blocks.SNOW_BLOCK)||s.isOf(Blocks.POWDER_SNOW)||s.isOf(Blocks.ICE)||s.isOf(Blocks.PACKED_ICE)||s.isOf(Blocks.BLUE_ICE))return Soil.SNOW;
         if(s.isOf(Blocks.GRAVEL))return Soil.GRAVEL;
         if(natural(s))return Soil.STONE;
-        return biomeSoil(w,at); // a road, a ruin, an old build: what the biome would have there
+        return biomeSoil(w,at); // uma estrada, uma ruína, uma construção antiga: o que o bioma teria ali
     }
-    /** What a new shore is made of: mud in a swamp, gravel where it snows, sand elsewhere. */
+    /** Do que é feita uma margem nova: lama num pântano, cascalho onde neva, areia no resto. */
     static Soil shore(ServerWorld w,BlockPos at){
         var b=w.getBiome(at);
         if(b.matchesKey(BiomeKeys.SWAMP)||b.matchesKey(BiomeKeys.MANGROVE_SWAMP))return Soil.MUD;
@@ -126,7 +126,7 @@ final class CityTerrain {
         return Soil.GRASS;
     }
 
-    // ---------------------------------------------------------------- noise
+    // ---------------------------------------------------------------- ruído
 
     static double hash01(long seed,int a,int b){
         long h=seed*0x9E3779B97F4A7C15L+a*0xC2B2AE3D27D4EB4FL+b*0x165667B19E3779F9L;
@@ -134,31 +134,31 @@ final class CityTerrain {
     }
     static int hash(long seed,int a,int b){return (int)(hash01(seed,a,b)*1_000_000);}
     static double smooth(double t){t=MathHelper.clamp(t,0,1);return t*t*(3-2*t);}
-    /** Smooth value noise in the plane, about one feature per unit. */
+    /** Value noise suave no plano, cerca de uma feição por unidade. */
     static double noise2(long seed,double x,double z){
         int x0=MathHelper.floor(x),z0=MathHelper.floor(z);double fx=smooth(x-x0),fz=smooth(z-z0);
         double a=MathHelper.lerp(fx,hash01(seed,x0,z0),hash01(seed,x0+1,z0)),b=MathHelper.lerp(fx,hash01(seed,x0,z0+1),hash01(seed,x0+1,z0+1));
         return MathHelper.lerp(fz,a,b);
     }
-    /** Smooth value noise around a circle: `cycles` bumps per turn. */
+    /** Value noise suave em volta de um círculo: `cycles` ondulações por volta. */
     static double noiseRing(long seed,double turn,int cycles){
         double u=(turn-Math.floor(turn))*cycles;int i=MathHelper.floor(u);double f=smooth(u-i);
         return MathHelper.lerp(f,hash01(seed,Math.floorMod(i,cycles),17),hash01(seed,Math.floorMod(i+1,cycles),17));
     }
 
-    // ---------------------------------------------------------------- a site: the columns one generator shapes
+    // ---------------------------------------------------------------- um local: as colunas que um gerador molda
 
-    /** Distance outwards from the level town floor (0 or less inside it). */
+    /** Distância para fora a partir do piso nivelado da cidade (0 ou menos dentro dele). */
     interface Reach {double at(int x,int z);}
-    /** The columns one city job shapes, centred on the city; remembers each column's new top, kind and soil. */
+    /** As colunas que um job de cidade molda, centradas na cidade; guarda o novo topo, o tipo e o solo de cada coluna. */
     static final class Site {
         final String id;final int cx,cy,cz,half,n;final double minW,maxW;final Reach reach;final long seed;
         final short[] top;final byte[] kind,soil;
         final double[] width=new double[SECTORS],terrace=new double[SECTORS];private final double[] raw=new double[SECTORS];
         int sampled,minTop=Integer.MAX_VALUE,maxClear=Integer.MIN_VALUE,waited;
         /**
-         * True when the chunk holding this column is loaded. The job's build ticket loads the site in the background;
-         * reading an unloaded chunk would generate it inside the tick (seconds). After 20 s of waiting it goes ahead anyway.
+         * Verdadeiro quando o chunk que contém esta coluna está carregado. O ticket de build do job carrega o local em segundo plano;
+         * ler um chunk não carregado o geraria dentro do tick (segundos). Depois de 20 s de espera ele segue assim mesmo.
          */
         boolean ready(ServerWorld w,int x,int z){
             if(w.getChunkManager().getWorldChunk((cx+x)>>4,(cz+z)>>4)!=null)return true;
@@ -175,7 +175,7 @@ final class CityTerrain {
         int top(int x,int z){return top[index(x,z)];}
         Soil soil(int x,int z){return Soil.values()[soil[index(x,z)]];}
         void mark(int x,int z,int y,byte k,Soil s){int i=index(x,z);top[i]=(short)y;kind[i]=k;soil[i]=(byte)s.ordinal();minTop=Math.min(minTop,y);}
-        /** Samples the land around the town, a few sectors a tick; true once the whole rim is known. */
+        /** Amostra o terreno em volta da cidade, alguns setores por tick; verdadeiro quando toda a borda é conhecida. */
         boolean sampleRim(ServerWorld w,int perTick){
             for(int k=0;k<perTick&&sampled<SECTORS;k++,sampled++){
                 double a=2*Math.PI*sampled/SECTORS,ca=Math.cos(a),sa=Math.sin(a);int g12=Integer.MIN_VALUE,g24=Integer.MIN_VALUE;
@@ -203,22 +203,22 @@ final class CityTerrain {
         double terrace(int x,int z){return sector(terrace,x,z);}
     }
 
-    /** Logs a job tick that took 50 ms or more (QA: where the worst ticks come from). */
+    /** Registra um tick de job que levou 50 ms ou mais (QA: de onde vêm os piores ticks). */
     static void slow(String what,long t0){long ms=(System.nanoTime()-t0)/1_000_000;if(ms>=50)Aetheria.LOGGER.info("[City] slow tick {} ms: {}",ms,what);}
 
-    // ---------------------------------------------------------------- shaping one column
+    // ---------------------------------------------------------------- moldando uma coluna
 
-    /** Replaces a block; a chest or spawner the world generator left unloaded is loaded first, so it goes cleanly. */
+    /** Substitui um bloco; um baú ou spawner que o gerador de mundo deixou sem carregar é carregado antes, para sair de forma limpa. */
     private static void replace(ServerWorld w,BlockPos p,BlockState old,BlockState s){if(old.hasBlockEntity())w.getBlockEntity(p);w.setBlockState(p,s,FLAGS);}
     private static void put(ServerWorld w,BlockPos p,BlockState s){var old=w.getBlockState(p);if(!old.equals(s))replace(w,p,old,s);}
-    /** Everything above the new top goes, up to the highest block the column holds (trees and overhangs included). */
+    /** Tudo acima do novo topo some, até o bloco mais alto que a coluna tem (árvores e saliências incluídas). */
     private static void clearAbove(ServerWorld w,Site s,int x,int z,int top){
         int high=w.getTopY(Heightmap.Type.WORLD_SURFACE,x,z)+1;var m=new BlockPos.Mutable(x,0,z);
         for(int y=top+1;y<=high;y++){m.setY(y);var old=w.getBlockState(m);if(!old.isAir())replace(w,m,old,Blocks.AIR.getDefaultState());}
         s.maxClear=Math.max(s.maxClear,high);
     }
     private static boolean firm(ServerWorld w,BlockPos p,BlockState s){return s.isFullCube(w,p)&&s.getFluidState().isEmpty()&&!cover(s);}
-    /** Under the top: `subDepth` blocks of subsoil (replacing natural ground too), then fill down to firm ground with the deep block. */
+    /** Sob o topo: `subDepth` blocos de subsolo (substituindo também o chão natural), depois preenche até o chão firme com o bloco profundo. */
     private static void fill(ServerWorld w,int x,int z,int top,Soil soil,BlockState sub,int subDepth,BlockState deep){
         var m=new BlockPos.Mutable(x,0,z);
         for(int y=top-1,k=1;y>w.getBottomY();y--,k++){
@@ -228,7 +228,7 @@ final class CityTerrain {
             put(w,m,deep==null?soil.deep(y):deep);
         }
     }
-    /** A column of the level town floor: grass over three of earth, then the land's own rock down to firm ground. */
+    /** Uma coluna do piso nivelado da cidade: grama sobre três de terra, depois a própria rocha do terreno até o chão firme. */
     static void town(ServerWorld w,Site s,int x,int z){
         int wx=s.cx+x,wz=s.cz+z;var g=survey(w,wx,wz);
         clearAbove(w,s,wx,wz,s.cy);
@@ -242,14 +242,14 @@ final class CityTerrain {
         return y0+(int)Math.round(q);
     }
     /**
-     * One apron column `d` blocks out from the town floor: returns false (and leaves it alone) beyond the apron's edge.
-     * `gates`: the four roads out run along the axes and get a gentler slope and a trodden path.
+     * Uma coluna da rampa a `d` blocos do piso da cidade: retorna false (e a deixa em paz) além da borda da rampa.
+     * `gates`: as quatro estradas de saída correm ao longo dos eixos e ganham uma inclinação mais suave e uma trilha batida.
      */
     static boolean apron(ServerWorld w,Site s,int x,int z,double d,boolean gates){
         double W=s.width(x,z);int v=Math.min(Math.abs(x),Math.abs(z));
         int wx=s.cx+x,wz=s.cz+z;var g=survey(w,wx,wz);int diff=Math.max(-24,g.y()-s.cy);
         if(gates){double mix=1-smooth((v-3)/9.0);if(mix>0){double road=MathHelper.clamp(10+1.6*Math.abs(diff),s.minW,s.maxW);if(road>W)W+=(road-W)*mix;}}
-        // Over a river, lake or the sea the apron is only a short shore: the water stays.
+        // Sobre um rio, lago ou o mar a rampa é só uma margem curta: a água fica.
         if(g.water())W=Math.min(W,5+Math.abs(diff));
         if(d>=W)return false;
         boolean terraced=Math.abs(diff)>=8&&v>6&&s.terrace(x,z)>0.6;
@@ -274,9 +274,9 @@ final class CityTerrain {
         return true;
     }
 
-    // ---------------------------------------------------------------- growing the apron back
+    // ---------------------------------------------------------------- fazendo a rampa crescer de volta
 
-    /** Plants, bushes and now and then a small tree of the biome on one row of the reshaped apron (never on the roads). */
+    /** Plantas, arbustos e de vez em quando uma arvorezinha do bioma numa fileira da rampa remodelada (nunca nas estradas). */
     static void regrow(ServerWorld w,Site s,int x){
         for(int z=-s.half;z<=s.half;z++){
             if(s.kind(x,z)!=APRON)continue;int v=Math.min(Math.abs(x),Math.abs(z));if(v<=5)continue;
@@ -286,13 +286,13 @@ final class CityTerrain {
             var up=w.getBlockState(above);boolean snowed=up.isOf(Blocks.SNOW);
             if(!gs.isOf(soil.surface().getBlock())||!up.isAir()&&!snowed)continue;
             var biome=w.getBiome(above);int h=hash(s.seed+11,wx,wz);
-            // One tree candidate per 7x7 cell, jittered.
+            // Um candidato a árvore por célula 7x7, com deslocamento aleatório.
             int cellX=Math.floorDiv(x,7),cellZ=Math.floorDiv(z,7),hx=hash(s.seed+13,cellX,cellZ);
             if(Math.floorMod(x,7)==hx%7&&Math.floorMod(z,7)==(hx/7)%7&&d>=5&&v>=8){
                 var tree=tree(biome,soil,hx);double chance=treeChance(biome,soil);
                 if(tree!=null&&hash01(s.seed+17,cellX,cellZ)<chance&&grow(w,tree,above,hx))continue;
             }
-            if(snowed)continue; // under snow nothing more grows
+            if(snowed)continue; // sob a neve nada mais cresce
             int p=h%1000;
             switch(soil){
                 case GRASS->{
@@ -320,7 +320,7 @@ final class CityTerrain {
             :new Block[]{Blocks.DANDELION,Blocks.POPPY,Blocks.OXEYE_DAISY,Blocks.AZURE_BLUET,Blocks.CORNFLOWER};
         return set[(h>>4)%set.length].getDefaultState();
     }
-    /** A low bush of the biome's leaves, placed (persistent) so it never decays. */
+    /** Um arbusto baixo com as folhas do bioma, colocadas (persistentes) para nunca apodrecerem. */
     private static void bush(ServerWorld w,BlockPos at,RegistryEntry<Biome> b,int h){
         Block leaves=b.isIn(BiomeTags.IS_TAIGA)||b.value().isCold(at)?Blocks.SPRUCE_LEAVES:b.isIn(BiomeTags.IS_JUNGLE)?Blocks.JUNGLE_LEAVES:b.isIn(BiomeTags.IS_SAVANNA)?Blocks.ACACIA_LEAVES:Blocks.OAK_LEAVES;
         var s=leaves.getDefaultState().with(LeavesBlock.PERSISTENT,true);
@@ -346,33 +346,33 @@ final class CityTerrain {
     private static boolean grow(ServerWorld w,RegistryKey<ConfiguredFeature<?,?>> key,BlockPos at,int h){
         var entry=w.getRegistryManager().get(RegistryKeys.CONFIGURED_FEATURE).getEntry(key);
         if(entry.isEmpty())return false;
-        // A snow layer is replaceable: the tree takes its place.
+        // Uma camada de neve é substituível: a árvore toma o lugar dela.
         try{return entry.get().value().generate(w,w.getChunkManager().getChunkGenerator(),net.minecraft.util.math.random.Random.create(h),at);}
         catch(RuntimeException e){Aetheria.LOGGER.warn("[City] apron tree {} failed at {}",key.getValue(),at,e);return false;}
     }
 
-    // ---------------------------------------------------------------- what the cut left hanging
+    // ---------------------------------------------------------------- o que o corte deixou pendurado
 
     interface ColumnTest {boolean test(int x,int z);}
-    /** Lowest Y above which a natural block with air under it is checked for support; Integer.MAX_VALUE: not checked here. */
+    /** Y mais baixo acima do qual um bloco natural com ar embaixo é verificado quanto a apoio; Integer.MAX_VALUE: não verificado aqui. */
     interface ColumnFloor {int floor(int x,int z);}
     /**
-     * Finds (and unless auditing removes), in a box, a few chunks a tick: logs no chain of logs joins to firm ground,
-     * natural leaves (and huge-mushroom caps, bee nests) more than six steps from a standing log, pieces of natural earth
-     * or rock touching nothing below, and then the plants, vines and snow left on nothing. In `built` columns logs count
-     * as standing and nothing but loose natural leaves and plants is touched.
+     * Encontra (e, salvo em auditoria, remove), numa caixa, alguns chunks por tick: troncos que nenhuma cadeia de troncos liga ao chão firme,
+     * folhas naturais (e chapéus de cogumelo gigante, colmeias) a mais de seis passos de um tronco de pé, pedaços de terra natural
+     * ou rocha sem tocar nada embaixo, e depois as plantas, trepadeiras e neve deixadas sobre o nada. Nas colunas `built` os troncos contam
+     * como de pé e só folhas naturais soltas e plantas são mexidas.
      */
     static final class Cleanup {
         static final int MARGIN=6,FLOOD=4096;
         final ServerWorld w;final String id;final boolean remove;final int minX,maxX,minZ,maxZ,minY,maxY;
         final ColumnTest built;final ColumnFloor rim;final int flood;
-        /** Only here is anything removed (null: the whole box); the audit counts everywhere. */
+        /** Só aqui algo é removido (null: a caixa inteira); a auditoria conta em todo lugar. */
         ColumnTest near;
         private int phase,chunk,column,removedAt;
         private final LongOpenHashSet logs=new LongOpenHashSet(),leaves=new LongOpenHashSet(),passable=new LongOpenHashSet();
         private final LongArrayList plants=new LongArrayList(),overhangs=new LongArrayList(),doomed=new LongArrayList();
         int floatingLogs,floatingLeaves,floatingTerrain,loosePlants;
-        /** A few of each, for the audit's log. */
+        /** Alguns de cada, para o log da auditoria. */
         final List<String> samples=new ArrayList<>();
         private void sample(String kind,BlockPos p){if(!remove&&samples.size()<24&&samples.stream().filter(x->x.startsWith(kind)).count()<6)samples.add(kind+"@"+p.getX()+","+p.getY()+","+p.getZ()+"="+net.minecraft.registry.Registries.BLOCK.getId(w.getBlockState(p).getBlock()).getPath()+"/below="+net.minecraft.registry.Registries.BLOCK.getId(w.getBlockState(p.down()).getBlock()).getPath());}
         Cleanup(ServerWorld w,String id,boolean remove,int minX,int maxX,int minZ,int maxZ,int minY,int maxY,ColumnTest built,ColumnFloor rim,int flood){
@@ -382,15 +382,15 @@ final class CityTerrain {
         boolean done(){return phase==6;}
         int total(){return floatingLogs+floatingLeaves+floatingTerrain+loosePlants;}
         private boolean inBox(int x,int z){return x>=minX&&x<=maxX&&z>=minZ&&z<=maxZ;}
-        /** One slice of work; true when finished. */
+        /** Uma fatia de trabalho; verdadeiro quando terminou. */
         boolean step(){
             switch(phase){
-                case 0->{ // logs, leaves and plants, read straight from the chunk sections that hold any
+                case 0->{ // troncos, folhas e plantas, lidos direto das seções de chunk que têm algum
                     int x0=(minX-MARGIN)>>4,x1=(maxX+MARGIN)>>4,z0=(minZ-MARGIN)>>4,z1=(maxZ+MARGIN)>>4,cw=x1-x0+1,count=cw*(z1-z0+1);
                     for(int k=0;k<6&&chunk<count;k++,chunk++)scanChunk(x0+chunk%cw,z0+chunk/cw);
                     if(chunk>=count)phase++;
                 }
-                case 1->{ // earth and rock with nothing under it, in the columns beside a cut
+                case 1->{ // terra e rocha sem nada embaixo, nas colunas ao lado de um corte
                     int w0=maxX-minX+1,count=w0*(maxZ-minZ+1);
                     for(int k=0;k<1500&&column<count;k++,column++)overhangColumn(minX+column%w0,minZ+column/w0);
                     if(column>=count)phase++;
@@ -434,7 +434,7 @@ final class CityTerrain {
         private void overhangColumn(int x,int z){
             int floor=rim.floor(x,z);if(floor==Integer.MAX_VALUE||built.test(x,z))return;
             int high=Math.min(maxY,w.getTopY(Heightmap.Type.WORLD_SURFACE,x,z));var m=new BlockPos.Mutable(x,0,z);
-            boolean below=true; // what is under the block being read: solid?
+            boolean below=true; // o que há sob o bloco sendo lido: sólido?
             m.setY(floor);below=w.getBlockState(m).isSolidBlock(w,m);
             for(int y=floor+1;y<=high;y++){m.setY(y);var s=w.getBlockState(m);boolean solid=s.isSolidBlock(w,m);
                 if(!below&&natural(s))overhangs.add(BlockPos.asLong(x,y,z));below=solid;}
@@ -448,13 +448,13 @@ final class CityTerrain {
         }
         private boolean close(BlockPos a){return near==null||near.test(a.getX(),a.getZ());}
         private void solve(){
-            // Logs: those standing on firm ground (or in the town, or outside the box) hold every log joined to them.
+            // Troncos: os que estão em chão firme (ou na cidade, ou fora da caixa) sustentam todo tronco ligado a eles.
             var standing=new LongOpenHashSet();var queue=new LongArrayFIFOQueue();
             for(long p:logs)if(anchored(p)){standing.add(p);queue.enqueue(p);}
             while(!queue.isEmpty()){long p=queue.dequeueLong();var a=BlockPos.fromLong(p);
                 for(int dx=-1;dx<=1;dx++)for(int dy=-1;dy<=1;dy++)for(int dz=-1;dz<=1;dz++){long q=BlockPos.asLong(a.getX()+dx,a.getY()+dy,a.getZ()+dz);if(logs.contains(q)&&standing.add(q))queue.enqueue(q);}}
             for(long p:logs){var a=BlockPos.fromLong(p);if(!standing.contains(p)&&inBox(a.getX(),a.getZ())&&close(a)){doomed.add(p);floatingLogs++;sample("log",a);}}
-            // Leaves: six steps from a standing log, as leaf decay counts them.
+            // Folhas: a seis passos de um tronco de pé, como o apodrecimento de folhas conta.
             var reached=new LongOpenHashSet();var frontier=new LongArrayList(standing);
             for(int depth=0;depth<6&&!frontier.isEmpty();depth++){var next=new LongArrayList();
                 for(long p:frontier)for(var d:Direction.values()){long q=BlockPos.offset(p,d);if((leaves.contains(q)||passable.contains(q))&&reached.add(q))next.add(q);}
@@ -462,7 +462,7 @@ final class CityTerrain {
             for(long p:leaves)if(!reached.contains(p)&&close(BlockPos.fromLong(p))){doomed.add(p);floatingLeaves++;sample("leaf",BlockPos.fromLong(p));}
         }
         private final LongOpenHashSet seen=new LongOpenHashSet(),held=new LongOpenHashSet();private int nextOverhang;private boolean floodsDone;
-        /** Earth and rock: a piece no wider than the flood limit that rests on nothing. About 60 000 blocks looked at a tick. */
+        /** Terra e rocha: um pedaço não mais largo que o limite de inundação que se apoia no nada. Cerca de 60 000 blocos examinados por tick. */
         private boolean floods(){
             int budget=60_000;
             for(;nextOverhang<overhangs.size()&&budget>0;nextOverhang++){long start=overhangs.getLong(nextOverhang);if(seen.contains(start))continue;
@@ -479,12 +479,12 @@ final class CityTerrain {
             floodsDone=nextOverhang>=overhangs.size();return floodsDone;
         }
         private void plants(){
-            // Leaves and logs are gone first; then whatever stood on them, a few passes for vines hanging from vines.
+            // Folhas e troncos vão primeiro; depois o que estava sobre eles, algumas passadas para trepadeiras penduradas em trepadeiras.
             for(int pass=0;pass<6;pass++){int changed=0;
                 for(int i=0;i<plants.size();i++){long p=plants.getLong(i);if(p==Long.MIN_VALUE)continue;var b=BlockPos.fromLong(p);var s=w.getBlockState(b);
                     if(!plantLike(s)){plants.set(i,Long.MIN_VALUE);continue;}
                     if(s.canPlaceAt(w,b)||!close(b))continue;
-                    // Upper halves are judged by the lower one.
+                    // Metades de cima são julgadas pela de baixo.
                     if(s.contains(TallPlantBlock.HALF)&&s.get(TallPlantBlock.HALF)==net.minecraft.block.enums.DoubleBlockHalf.UPPER&&w.getBlockState(b.down()).isOf(s.getBlock()))continue;
                     if(remove){w.setBlockState(b,Blocks.AIR.getDefaultState(),FLAGS);plants.set(i,Long.MIN_VALUE);changed++;}
                     loosePlants++;sample("plant",b);}
@@ -492,7 +492,7 @@ final class CityTerrain {
         }
     }
 
-    /** Surface mix of a ring of land outside a town, for the logs and QA: block id -> columns. */
+    /** Mistura de superfície de um anel de terreno fora de uma cidade, para os logs e o QA: id do bloco -> colunas. */
     static Map<String,Integer> surfaceMix(ServerWorld w,int cx,int cz,Reach reach,double from,double to,int half){
         var mix=new TreeMap<String,Integer>();var m=new BlockPos.Mutable();
         for(int x=-half;x<=half;x+=2)for(int z=-half;z<=half;z+=2){
@@ -506,20 +506,20 @@ final class CityTerrain {
         return mix;
     }
 
-    /** Columns beside an apron column that were left as they were: earth there resting on nothing is looked for above the cut. */
+    /** Colunas ao lado de uma coluna da rampa que ficaram como estavam: terra ali apoiada no nada é procurada acima do corte. */
     static ColumnFloor rimOf(Site s){
         return (wx,wz)->{int x=wx-s.cx,z=wz-s.cz;if(s.kind(x,z)!=NONE)return Integer.MAX_VALUE;int f=Integer.MAX_VALUE;
             for(int dx=-2;dx<=2;dx++)for(int dz=-2;dz<=2;dz++){byte k=s.kind(x+dx,z+dz);if(k==APRON||k==ROAD)f=Math.min(f,s.top(x+dx,z+dz));}
             return f;};
     }
-    /** The cleanup after a job: the site's box, from just under its lowest new top to the highest block it cleared. */
+    /** A limpeza depois de um job: a caixa do local, de logo abaixo do seu novo topo mais baixo até o bloco mais alto que ele limpou. */
     static Cleanup cleanupOf(ServerWorld w,Site s,ColumnTest alsoBuilt,CityRegion town){
         int low=Math.min(s.minTop,s.cy)-24,out=s.half+12;var builds=builtOf(w,town);
         ColumnTest built=(x,z)->s.kind(x-s.cx,z-s.cz)==TOWN||alsoBuilt.test(x,z)||builds.test(x,z);
         ColumnTest[] scope=new ColumnTest[1];
         var c=new Cleanup(w,s.id,true,s.cx-out,s.cx+out,s.cz-out,s.cz+out,low,w.getTopY()-1,built,
             (x,z)->scope[0].test(x,z)?s.cy-2:Integer.MAX_VALUE,FLOOD_JOB);
-        // Only within ten columns of a reshaped one: a village or a ruin further out is not the cut's doing.
+        // Só a até dez colunas de uma remodelada: uma vila ou ruína mais longe não é obra do corte.
         int n=s.n,R=10;boolean[] edited=new boolean[n*n],rows=new boolean[n*n],near=new boolean[n*n];
         for(int i=0;i<n*n;i++)edited[i]=s.kind[i]!=NONE;
         for(int a=0;a<n;a++){int last=-1000;for(int b=0;b<n;b++){if(edited[a*n+b])last=b;rows[a*n+b]=b-last<=R;}
@@ -529,16 +529,16 @@ final class CityTerrain {
         c.near=(x,z)->{int dx=x-s.cx,dz=z-s.cz;return s.inside(dx,dz)&&near[s.index(dx,dz)];};scope[0]=c.near;
         String key=s.id.endsWith("_outskirts")?s.id.substring(0,s.id.length()-10):s.id;
         CUTS.computeIfAbsent(key,k->new ArrayList<>());
-        if(!s.id.endsWith("_outskirts"))CUTS.get(key).clear(); // a (re)build starts the record again
+        if(!s.id.endsWith("_outskirts"))CUTS.get(key).clear(); // uma (re)construção começa o registro de novo
         CUTS.get(key).add(c.near);
         return c;
     }
-    /** QA: per town, where its jobs reshaped the land (ten columns round each reshaped one), this server session. */
+    /** QA: por cidade, onde seus jobs remodelaram o terreno (dez colunas em volta de cada remodelada), nesta sessão do servidor. */
     static final Map<String,List<ColumnTest>> CUTS=new HashMap<>();
     static ColumnTest cutOf(String town){var l=CUTS.get(town);if(l==null||l.isEmpty())return null;var copy=List.copyOf(l);return (x,z)->{for(var t:copy)if(t.test(x,z))return true;return false;};
     }
     static final int FLOOD_JOB=4096;
-    /** A town's own builds, its graveyard and every other town or sanctuary: logs there stand, nothing there is taken away. */
+    /** As construções da própria cidade, seu cemitério e toda outra cidade ou santuário: os troncos ali ficam de pé, nada ali é removido. */
     static ColumnTest builtOf(ServerWorld w,CityRegion r){
         Reach reach=reachOf(r);
         var state=CityWorldState.get(w);var cat=CityCatacombs.entrance(w,r.id());var others=new ArrayList<CityRegion>();
@@ -549,28 +549,28 @@ final class CityTerrain {
             for(var o:others)if(Math.abs(x-o.x())<=o.radius()+8&&Math.abs(z-o.z())<=o.radius()+8)return true;
             return false;};
     }
-    /** How far a column lies outside a town's level floor, for each kind of town. */
+    /** A que distância uma coluna fica fora do piso nivelado de uma cidade, para cada tipo de cidade. */
     static Reach reachOf(CityRegion r){
         if(r.id().equals(CapitalCity.ID))return (x,z)->Math.hypot(Math.max(0,Math.abs(x)-CapitalCity.R),Math.max(0,Math.abs(z)-CapitalCity.R))-4;
         if(CityOutskirts.expanded(r))return CityOutskirts::outside;
         return (x,z)->Math.hypot(Math.max(0,Math.abs(x)-56),Math.max(0,Math.abs(z)-56))-8;
     }
     /**
-     * The QA audit (`/aetheria city terrain <id>`): counts, without touching anything, what hangs in the air around a
-     * finished town - logs, natural leaves, earth and rock, loose plants - plus natural blocks left high over the town
-     * itself and the ground the land around it is now dressed in. Returns the number of floating things.
+     * A auditoria de QA (`/aetheria city terrain <id>`): conta, sem mexer em nada, o que fica pendurado no ar em volta de uma
+     * cidade pronta - troncos, folhas naturais, terra e rocha, plantas soltas - mais os blocos naturais deixados no alto sobre a
+     * própria cidade e o chão com que o terreno em volta está revestido agora. Retorna o número de coisas flutuando.
      */
     static int audit(ServerWorld w,CityRegion r){
         int reachOut=r.radius()+36;Reach reach=reachOf(r);
         var built=builtOf(w,r);
         var all=new Cleanup(w,r.id()+"/box",false,r.x()-reachOut,r.x()+reachOut,r.z()-reachOut,r.z()+reachOut,r.y()-24,w.getTopY()-1,built,(x,z)->r.y()-2,100_000);
         all.runAll();
-        // What counts: within ten columns of land this town's jobs reshaped (the rest of the box is the world as generated:
-        // ruins, villages, odd trees). Before any job ran this session (or with the old code) the whole box counts.
+        // O que conta: até dez colunas do terreno que os jobs desta cidade remodelaram (o resto da caixa é o mundo como foi gerado:
+        // ruínas, vilas, árvores esquisitas). Antes de qualquer job rodar nesta sessão (ou com o código antigo) a caixa inteira conta.
         var cut=cutOf(r.id());
         var c=all;
         if(cut!=null){c=new Cleanup(w,r.id(),false,r.x()-reachOut,r.x()+reachOut,r.z()-reachOut,r.z()+reachOut,r.y()-24,w.getTopY()-1,built,(x,z)->r.y()-2,100_000);c.near=cut;c.runAll();}
-        // Natural blocks, logs or natural leaves high over the town floor (the old cut stopped 40 blocks up).
+        // Blocos naturais, troncos ou folhas naturais muito acima do piso da cidade (o corte antigo parava 40 blocos acima).
         int aloft=0;var m=new BlockPos.Mutable();
         for(int x=-r.radius();x<=r.radius();x++)for(int z=-r.radius();z<=r.radius();z++){int wx=r.x()+x,wz=r.z()+z;
             if(reach.at(x,z)>0)continue;int high=w.getTopY(Heightmap.Type.WORLD_SURFACE,wx,wz);

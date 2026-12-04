@@ -2,8 +2,8 @@ package com.aetheria.character;
 import java.util.*;
 
 /**
- * Everything combat asks of a talent list, folded once. Server code reads it several times per hit, so it is built
- * only when the (immutable) skill data or the vocation changes.
+ * Tudo que o combate pede de uma lista de talentos, consolidado uma vez. O código do servidor lê isso várias vezes por acerto, então só é
+ * reconstruído quando os dados (imutáveis) de habilidades ou a vocação mudam.
  */
 public final class TalentSummary {
     public static final TalentSummary EMPTY=new TalentSummary("",List.of());
@@ -24,13 +24,13 @@ public final class TalentSummary {
         }
     }
     public String vocation(){return vocation;}
-    /** Class talents of a kind in a branch; branch &lt; 0 counts every branch. */
+    /** Talentos de classe de um tipo num ramo; ramo &lt; 0 conta todos os ramos. */
     public int count(String kind,int branch){return counts.getOrDefault(kind+"#"+(branch<0?"*":Integer.toString(branch)),0);}
     public double general(String kind){return general.getOrDefault(kind,0D);}
     public boolean augmented(String ability){return augments.contains(ability);}
     public String keystone(int branch){return branch>=0&&branch<3?keystones[branch]:"";}
     public boolean capstone(int branch){return branch>=0&&branch<3&&capstones[branch];}
-    /** Damage factor of every class/shared talent that scales an ability of this branch. */
+    /** Fator de dano de cada talento de classe/compartilhado que escala uma habilidade deste ramo. */
     public double powerFactor(int branch){
         double f=(1+.08*count("power",branch))*(1+general("g_power"));
         f*=switch(keystone(branch)){case "overload"->1.25;case "haste"->.9;default->1;};

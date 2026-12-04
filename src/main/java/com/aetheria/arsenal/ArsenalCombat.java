@@ -28,7 +28,7 @@ import net.minecraft.util.math.*;
 import net.minecraft.world.*;
 import java.util.*;
 
-/** Server-authoritative bounded timelines: no terrain edits, client trust or cross-world casts. */
+/** Linhas do tempo limitadas e com autoridade do servidor: sem edição de terreno, sem confiar no cliente e sem lançamentos entre mundos. */
 public final class ArsenalCombat {
     private record Cast(UUID player,Arsenal.Spec spec,Hand hand,Vec3d direction,long due,RegistryKey<World> world) { }
     private record Shot(UUID player,Arsenal.Spec spec,Vec3d position,Vec3d velocity,int age,RegistryKey<World> world) { }
@@ -55,7 +55,7 @@ public final class ArsenalCombat {
         if(remaining>0){if(feedback)p.sendMessage(Text.translatable("arsenal.aetheria.cooldown",String.format(Locale.ROOT,"%.1f",remaining/20.0)),true);return false;}
         if(!ResourceService.spend(p,s.mana()?CostType.MANA:CostType.VIGOR,s.cost(),time)){if(feedback)p.sendMessage(Text.translatable("arsenal.aetheria.resource"),true);return false;}
         SkillDataAttachment.set(p,data.withCooldown(s.cooldownGroup(),time+s.cooldown()));
-        // A bow's cooldown only gates its power shot: locking the item itself would stop the player drawing it at all.
+        // O cooldown de um arco só trava o tiro carregado: travar o próprio item impediria o jogador de puxá-lo.
         for(var other:Arsenal.SPECS)if(other.cooldownGroup().equals(s.cooldownGroup())&&!other.kind().equals("bow"))p.getItemCooldownManager().set(Arsenal.ITEMS.get(other.id()),s.cooldown());
         ResourceService.syncToClient(p);return true;
     }

@@ -19,7 +19,7 @@ import net.minecraft.util.math.*;
 import net.minecraft.world.*;
 import java.util.Comparator;
 
-/** Arena-bound ancient treant: rooted shield, aimed spells and three combat phases. */
+/** Treant ancestral preso à arena: escudo enraizado, magias miradas e três fases de combate. */
 public final class RootWardenEntity extends HostileEntity {
     private final com.aetheria.util.PathThrottle chase=new com.aetheria.util.PathThrottle();
     private static final TrackedData<Integer> PHASE = DataTracker.registerData(RootWardenEntity.class, TrackedDataHandlerRegistry.INTEGER);
@@ -110,8 +110,8 @@ public final class RootWardenEntity extends HostileEntity {
             if (windup % 4 == 0) telegraph(level);
             if (--windup == 0) { release(level, target); dataTracker.set(CASTING, false); cooldown = 105 - phase()*20; }
         } else if (--cooldown <= 0) {
-            // Chosen by the moment rather than a fixed rotation: the slam for whoever crowds it, the volley at range,
-            // roots under someone who stands still, spores once it is angry (Tactics.wardenSpell).
+            // Escolhido pelo momento em vez de uma rotação fixa: o esmagamento para quem se aproxima demais, a rajada à distância,
+            // raízes sob quem fica parado, esporos quando está furioso (Tactics.wardenSpell).
             int next = com.aetheria.util.Tactics.wardenSpell(phase(), Math.sqrt(squaredDistanceTo(target)), still.ticks(), attackCount == 0 ? -1 : spell, repeats, random.nextDouble());
             repeats = attackCount++ > 0 && next == spell ? repeats + 1 : 0; spell = next; aim = target.getPos(); windup = spell == 2 ? 30 : 22;
             dataTracker.set(CASTING, true);dataTracker.set(VISUAL_ATTACK,spell+1);dataTracker.set(VISUAL_START,level.getTime());telegraph(level);
@@ -119,8 +119,8 @@ public final class RootWardenEntity extends HostileEntity {
             target.sendMessage(Text.translatable("boss.aetheria.spell." + spell), true);
         } else if (squaredDistanceTo(target) > 5*5 || !getVisibilityCache().canSee(target)) {
             chase.chase(this, target, .8);
-            // Going nowhere for a second and a half (it took two): reads what is in the way and goes round; wedged against
-            // a root pillar or in a corner of the arena with no way round, a few steps back toward the arena's middle.
+            // Sem sair do lugar por um segundo e meio (antes eram dois): lê o que está no caminho e contorna; entalado contra
+            // um pilar de raízes ou num canto da arena sem como contornar, alguns passos de volta para o meio da arena.
             if (age % 5 == 0 && stuck.sample(getX(), getZ(), true, com.aetheria.util.GuardTactics.BOSS_STUCK_SAMPLES)) {
                 stuck.reset(); chase.reset(); int side = (age / 5 & 1) == 0 ? 1 : -1;
                 if (com.aetheria.util.MobSense.unstick(this, target, side) == com.aetheria.util.MobSense.Unstuck.BOXED) {
@@ -129,7 +129,7 @@ public final class RootWardenEntity extends HostileEntity {
                 }
             }
         } else { getNavigation().stop(); stuck.reset(); }
-        // A camper is answered sooner.
+        // Quem fica acampado recebe resposta mais cedo.
         if (windup == 0 && still.ticks() >= com.aetheria.util.Tactics.CAMPING && cooldown > 20) cooldown--;
     }
     private void release(ServerWorld level, ServerPlayerEntity target) {
@@ -139,7 +139,7 @@ public final class RootWardenEntity extends HostileEntity {
                 EchoBoltEntity bolt = ModEntities.ECHO_BOLT.create(level);
                 if (bolt == null) continue;
                 Vec3d start = getPos().add(0, 2.8, 0);
-                // The volley flies along the lanes that were warned, at the committed mark, not at wherever the player went.
+                // A rajada voa pelas faixas que foram anunciadas, no alvo fixado, não para onde o jogador foi.
                 Vec3d direction = aim.add(0, 1.4, 0).subtract(start).normalize().rotateY((i-(count-1)/2F)*.11F);
                 bolt.setOwner(this); bolt.setPalette(com.aetheria.expansion.BossEffects.SAP); bolt.setSpellDamage(6 + phase()); bolt.setPosition(start); bolt.setVelocity(direction.multiply(.6 + phase()*.12)); level.spawnEntity(bolt);
             }
@@ -157,7 +157,7 @@ public final class RootWardenEntity extends HostileEntity {
             com.aetheria.registry.ModSounds.play(level, center, spell == 3 ? "poison_hiss" : "boss_impact_root", SoundCategory.HOSTILE, 1.3F, 1);
         }
     }
-    /** The warned shape matches the struck one exactly: roots under the mark, the volley's lanes, the slam, the spores. */
+    /** A forma anunciada bate exatamente com a atingida: raízes sob o alvo, as faixas da rajada, o esmagamento, os esporos. */
     private double spellRadius(){return spell == 2 ? 5.5 : spell == 3 ? 4 : 2.8;}
     private void telegraph(ServerWorld level) {
         int left = Math.max(1, windup);

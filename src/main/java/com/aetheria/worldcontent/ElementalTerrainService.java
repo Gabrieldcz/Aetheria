@@ -37,29 +37,29 @@ import net.minecraft.world.chunk.WorldChunk;
 import java.util.*;
 
 /**
- * Every block an elemental ability changes in the world goes through here, and every one of them is put back.
+ * Todo bloco que uma habilidade elemental muda no mundo passa por aqui, e todos eles são devolvidos.
  *
- * <p>Two kinds of change exist. A <b>raised</b> block (an earth wall, a pillar, a rock or ice prison) is only ever placed
- * into air or a replaceable plant, has hit points so heavy mobs can break it, and vanishes on its own. A <b>plucked</b>
- * block (the lump of ground a Geomancer tears out to throw) leaves a hole that closes again after a few seconds.
- * Nothing here can remove a block with a block entity, bedrock, obsidian, a portal, anything unbreakable or a fluid, and
- * inside a city, a sanctuary, Atlantis, the citadel, Tartarus, Olympus, a dungeon or a boss fight nothing is removed at
- * all: the rock that flies is a copy of the floor and walls stand only in empty air.</p>
+ * <p>Existem dois tipos de mudança. Um bloco <b>erguido</b> (um muro de terra, um pilar, uma prisão de rocha ou gelo) só é colocado
+ * no ar ou numa planta substituível, tem pontos de vida para que mobs pesados possam quebrá-lo, e some sozinho. Um bloco <b>arrancado</b>
+ * (o torrão de chão que um Geomante arranca para arremessar) deixa um buraco que se fecha de novo depois de alguns segundos.
+ * Nada aqui pode remover um bloco com block entity, bedrock, obsidiana, um portal, algo inquebrável ou um fluido, e
+ * dentro de uma cidade, de um santuário, de Atlântida, da cidadela, do Tártaro, do Olimpo, de uma dungeon ou de uma luta contra chefe nada é removido
+ * em absoluto: a rocha que voa é uma cópia do chão, e os muros só se erguem no ar vazio.</p>
  *
- * <p>Restoration happens when the block expires, when its chunk unloads, when the server stops, when the owner runs past
- * the per-player limit and, for whatever a crash left behind, when the chunk next loads (the pending list is saved with
- * the world). Conjured blocks never drop items, however they are destroyed (see {@code ConjuredBlockDropsMixin}).</p>
+ * <p>A restauração acontece quando o bloco expira, quando o chunk dele é descarregado, quando o servidor para, quando o dono passa
+ * do limite por jogador e, para o que um crash tiver deixado para trás, quando o chunk for carregado de novo (a lista pendente é salva com
+ * o mundo). Blocos conjurados nunca dropam itens, seja como for que forem destruídos (ver {@code ConjuredBlockDropsMixin}).</p>
  */
 public final class ElementalTerrainService {
     public static final GameRules.Key<GameRules.BooleanRule> ENABLED=GameRuleRegistry.register("aetheriaElementalTerrain",GameRules.Category.PLAYER,GameRuleFactory.createBooleanRule(true));
     public static final GameRules.Key<GameRules.BooleanRule> RESTORE=GameRuleRegistry.register("aetheriaElementalTerrainRestore",GameRules.Category.PLAYER,GameRuleFactory.createBooleanRule(true));
     public enum Kind { WALL, PILLAR, PRISON, ICE, HOLE }
-    /** One changed block. {@code original} is what goes back; {@code placed} is what stands there meanwhile (air for a hole). */
+    /** Um bloco alterado. {@code original} é o que volta; {@code placed} é o que fica ali enquanto isso (ar, no caso de um buraco). */
     public static final class Temp {
         public final RegistryKey<World> world;public final BlockPos pos;public final BlockState original,placed;public final UUID owner;
         public final int group;public final Kind kind;public final long created;long expires;float hp;int retries;
-        /** The living surface (grass, mycelium, nylium) this block was raised onto, if any: a solid block on top of it
-         *  kills it within seconds, so it is put back when the block goes. Null when nothing under it can die. */
+        /** A superfície viva (grama, micélio, nylium) sobre a qual este bloco foi erguido, se houver: um bloco sólido em cima dela
+         *  a mata em segundos, então ela é devolvida quando o bloco some. Nulo quando nada embaixo dele pode morrer. */
         BlockState ground;
         Temp(RegistryKey<World> world,BlockPos pos,BlockState original,BlockState placed,UUID owner,int group,Kind kind,long created,long expires,float hp){
             this.world=world;this.pos=pos;this.original=original;this.placed=placed;this.owner=owner;this.group=group;this.kind=kind;this.created=created;this.expires=expires;this.hp=hp;
@@ -68,9 +68,9 @@ public final class ElementalTerrainService {
         public boolean raised(){return kind!=Kind.HOLE;}
     }
     private record Pending(RegistryKey<World> world,BlockPos pos,BlockState state,UUID owner,long due,int life,float hp,int group,Kind kind,int tries){}
-    /** Raised blocks a single player may have standing at once; the oldest group crumbles to make room. */
+    /** Blocos erguidos que um único jogador pode ter de pé ao mesmo tempo; o grupo mais antigo desmorona para abrir espaço. */
     public static final int PER_PLAYER=120;
-    /** Ticks before a plucked block grows back. */
+    /** Ticks até um bloco arrancado crescer de volta. */
     public static final int PLUCK_TICKS=160;
     private static final int FLAGS=Block.NOTIFY_LISTENERS|Block.FORCE_STATE|Block.SKIP_DROPS;
     private static final Map<RegistryKey<World>,Long2ObjectOpenHashMap<Temp>> ACTIVE=new HashMap<>();
@@ -83,11 +83,11 @@ public final class ElementalTerrainService {
     public static int group(){return ++groups;}
     public static int active(){return total;}
     public static Temp get(World w,BlockPos pos){var m=ACTIVE.get(w.getRegistryKey());return m==null?null:m.get(pos.asLong());}
-    /** A conjured block stands here (a wall, a pillar, a prison bar): the question creature AI asks about what blocks it. */
+    /** Há um bloco conjurado aqui (um muro, um pilar, uma barra de prisão): a pergunta que a IA das criaturas faz sobre o que a bloqueia. */
     public static boolean isTemp(World w,BlockPos pos){var t=get(w,pos);return t!=null&&t.raised();}
-    /** Any recorded change at all, raised or plucked. */
+    /** Qualquer mudança registrada, erguida ou arrancada. */
     public static boolean tracked(World w,BlockPos pos){return get(w,pos)!=null;}
-    /** The block standing here is one this service conjured (and not something a player later put in its place). */
+    /** O bloco que está aqui é um que este serviço conjurou (e não algo que um jogador colocou depois no lugar dele). */
     public static boolean conjured(World w,BlockPos pos,Block block){var t=get(w,pos);return t!=null&&t.raised()&&t.placed.isOf(block);}
     public static List<Temp> group(ServerWorld w,int group){
         var m=ACTIVE.get(w.getRegistryKey());if(m==null||group==0)return List.of();
@@ -95,10 +95,10 @@ public final class ElementalTerrainService {
     }
     public static int owned(UUID owner){int n=0;for(var m:ACTIVE.values())for(var t:m.values())if(t.raised()&&t.owner.equals(owner))n++;return n;}
 
-    /** Ground that is plain earth or stone: the only thing that is really torn out of the world. */
+    /** Chão que é terra ou pedra comum: a única coisa que é de fato arrancada do mundo. */
     public static boolean earthen(BlockState s){return earth(s)!=null;}
-    /** What a wall or pillar standing on this ground is built of: the ground's own stuff, made stable and worthless (no
-     *  falling sand, no melting ice, never an ore), or the dimension's bedrock stone when the floor is man-made. */
+    /** Do que é feito um muro ou pilar erguido sobre este chão: do próprio material do chão, tornado estável e sem valor (nada
+     *  de areia caindo, gelo derretendo nem minério), ou da pedra-base da dimensão quando o piso foi feito por alguém. */
     public static BlockState material(ServerWorld w,BlockPos ground){
         var s=w.getBlockState(ground);var m=earth(s);if(m!=null)return m;
         String id=net.minecraft.registry.Registries.BLOCK.getId(s.getBlock()).getPath();
@@ -107,7 +107,7 @@ public final class ElementalTerrainService {
         if(w.getRegistryKey()==World.END)return Blocks.END_STONE.getDefaultState();
         return ground.getY()<0?Blocks.DEEPSLATE.getDefaultState():Blocks.STONE.getDefaultState();
     }
-    /** The top row keeps the surface the wall rose out of (grass stays grass) so it reads as lifted ground. */
+    /** A fileira de cima mantém a superfície de onde o muro subiu (grama continua grama), para parecer chão levantado. */
     public static BlockState cap(ServerWorld w,BlockPos ground){
         var s=w.getBlockState(ground);
         if(s.isOf(Blocks.GRASS_BLOCK)||s.isOf(Blocks.PODZOL)||s.isOf(Blocks.MYCELIUM))return s.getBlock().getDefaultState();
@@ -132,7 +132,7 @@ public final class ElementalTerrainService {
             ||s.isOf(Blocks.SMOOTH_BASALT)||s.isOf(Blocks.END_STONE)||s.isOf(Blocks.CLAY))return s.getBlock().getDefaultState();
         return null;
     }
-    /** What a thrown rock shows when the ground under it cannot really be taken: a copy of the floor itself. */
+    /** O que uma rocha arremessada mostra quando o chão embaixo dela não pode ser tirado de verdade: uma cópia do próprio piso. */
     public static BlockState display(ServerWorld w,BlockPos pos){
         var s=w.getBlockState(pos);
         return !s.isAir()&&!s.hasBlockEntity()&&s.getFluidState().isEmpty()&&s.isFullCube(w,pos)?s:material(w,pos);
@@ -143,9 +143,9 @@ public final class ElementalTerrainService {
     }
 
     /**
-     * Places where the world is never opened up: the four cities and the capital, the seal sanctuaries, Atlantis, the
-     * citadel of Asphodel with its tunnels and Tartarus, the temple of thunder and the whole sky of Olympus, dungeons, and
-     * the ground around any living boss.
+     * Lugares onde o mundo nunca é aberto: as quatro cidades e a capital, os santuários dos selos, Atlântida, a
+     * cidadela de Asphodel com seus túneis e o Tártaro, o templo do trovão e todo o céu do Olimpo, as dungeons, e
+     * o chão em volta de qualquer chefe vivo.
      */
     public static boolean protectedArea(ServerWorld w,BlockPos p){
         var server=w.getServer();var key=w.getRegistryKey();int x=p.getX(),y=p.getY(),z=p.getZ();
@@ -162,7 +162,7 @@ public final class ElementalTerrainService {
             if(hall!=null&&Math.abs(y-hall.getY())<48){
                 long dx=x-hall.getX(),dz=z-hall.getZ();int reach=com.aetheria.underworld.AsphodelCitadel.TUNNEL+8;
                 if(dx*dx+dz*dz<=(long)reach*reach)return true;
-                // The corridor south to Tartarus and the pit itself.
+                // O corredor ao sul até o Tártaro e o próprio abismo.
                 int pit=com.aetheria.underworld.TartarusPit.OFFSET_Z,r=com.aetheria.underworld.TartarusPit.R+8;
                 if(Math.abs(dx)<=8&&dz>=0&&dz<=pit)return true;
                 long pz=dz-pit;if(dx*dx+pz*pz<=(long)r*r)return true;
@@ -181,19 +181,19 @@ public final class ElementalTerrainService {
     }
 
     // ---------------------------------------------------------------- plucking
-    /** The lump the Geomancer holds: the block's state, and whether it was really taken out of the ground. */
+    /** O torrão que o Geomante segura: o estado do bloco, e se ele foi de fato tirado do chão. */
     public record Plucked(BlockState state,boolean removed){}
     /**
-     * Tears the block at {@code pos} out of the ground if that is allowed there; otherwise leaves the world alone and
-     * returns a copy of the floor to throw. A real hole closes again after {@link #PLUCK_TICKS} (gamerule
-     * {@code aetheriaElementalTerrainRestore}; with it off the hole stays and nothing is recorded).
+     * Arranca do chão o bloco em {@code pos} se isso for permitido ali; caso contrário deixa o mundo em paz e
+     * devolve uma cópia do piso para arremessar. Um buraco de verdade se fecha de novo depois de {@link #PLUCK_TICKS} (gamerule
+     * {@code aetheriaElementalTerrainRestore}; com ela desligada o buraco fica e nada é registrado).
      */
     public static Plucked pluck(ServerPlayerEntity p,BlockPos pos){
         var w=p.getServerWorld();var state=w.getBlockState(pos);
         if(!enabled(w)||!earthen(state)||untouchable(w,pos,state)||!state.isFullCube(w,pos)||tracked(w,pos)||!w.getWorldBorder().contains(pos)
             ||!p.canModifyBlocks()||!p.canModifyAt(w,pos)||protectedArea(w,pos))return new Plucked(display(w,pos),false);
         boolean restore=w.getGameRules().getBoolean(RESTORE);long now=w.getTime();
-        // A flower or snow layer sitting on the lump goes with it and comes back with it, instead of popping off as an item.
+        // Uma flor ou camada de neve sobre o torrão vai junto com ele e volta junto, em vez de saltar como item.
         var above=pos.up();var top=w.getBlockState(above);
         if(!top.isAir()&&top.isReplaceable()&&top.getFluidState().isEmpty()&&!top.hasBlockEntity()&&!tracked(w,above)){
             w.setBlockState(above,Blocks.AIR.getDefaultState(),FLAGS);
@@ -205,17 +205,17 @@ public final class ElementalTerrainService {
         return new Plucked(state,true);
     }
 
-    // ---------------------------------------------------------------- raising
-    /** Whether a conjured block may stand here: empty air or a plant, never a fluid, a block entity or another conjured block. */
+    // ---------------------------------------------------------------- erguer
+    /** Se um bloco conjurado pode ficar aqui: ar vazio ou uma planta, nunca um fluido, um block entity ou outro bloco conjurado. */
     public static boolean canRaise(ServerWorld w,BlockPos pos){
         if(!w.isInBuildLimit(pos)||!w.isChunkLoaded(pos)||!w.getWorldBorder().contains(pos)||tracked(w,pos))return false;
         var s=w.getBlockState(pos);
         return s.isAir()||s.isReplaceable()&&s.getFluidState().isEmpty()&&!s.hasBlockEntity();
     }
     /**
-     * Queues one conjured block to appear after {@code delay} ticks (rows of a wall rise one after another) and to stand
-     * for {@code life} ticks with {@code hp} hit points. Returns false when the rule is off or the cell is taken; a living
-     * thing standing in the cell is nudged out and the block waits for it.
+     * Põe na fila um bloco conjurado para aparecer depois de {@code delay} ticks (as fileiras de um muro sobem uma após a outra) e ficar de pé
+     * por {@code life} ticks com {@code hp} pontos de vida. Retorna false quando a regra está desligada ou a célula está ocupada; um ser
+     * vivo parado na célula é empurrado para fora e o bloco espera por ele.
      */
     public static boolean raise(ServerPlayerEntity owner,BlockPos pos,BlockState state,int delay,int life,float hp,int group,Kind kind){
         var w=owner.getServerWorld();
@@ -229,7 +229,7 @@ public final class ElementalTerrainService {
         var box=new Box(q.pos());
         var inside=w.getOtherEntities(null,box,e->e instanceof LivingEntity l&&l.isAlive()&&!e.isSpectator());
         if(!inside.isEmpty()&&q.tries()<8){
-            // Never entomb anyone: shove them off the cell and try again a couple of ticks later.
+            // Nunca emparedar ninguém: empurra para fora da célula e tenta de novo alguns ticks depois.
             for(var e:inside){double dx=e.getX()-(q.pos().getX()+.5),dz=e.getZ()-(q.pos().getZ()+.5),l=Math.hypot(dx,dz);if(l<1e-3){dx=1;dz=0;l=1;}
                 e.addVelocity(dx/l*.3,q.kind()==Kind.PILLAR?.42:.18,dz/l*.3);e.velocityModified=true;}
             PENDING.add(new Pending(q.world(),q.pos(),q.state(),q.owner(),w.getTime()+2,q.life(),q.hp(),q.group(),q.kind(),q.tries()+1));return;
@@ -247,7 +247,7 @@ public final class ElementalTerrainService {
         if(placeSounds++<2)w.playSound(null,q.pos(),q.state().getSoundGroup().getPlaceSound(),SoundCategory.BLOCKS,.9F,.6F+w.random.nextFloat()*.2F);
     }
     private static long placeTick=-1;private static int placeSounds;
-    /** Over the per-player limit the owner's oldest group (never the one being built) crumbles first. */
+    /** Acima do limite por jogador, o grupo mais antigo do dono (nunca o que está sendo construído) desmorona primeiro. */
     private static void makeRoom(ServerWorld w,UUID owner,int building){
         if(owned(owner)<PER_PLAYER)return;
         Temp oldest=null;
@@ -257,20 +257,20 @@ public final class ElementalTerrainService {
         if(oldest.group==0)remove(world,oldest,true);else collapse(world,oldest.group);
     }
 
-    // ---------------------------------------------------------------- damage, collapse, restoration
-    /** Hits a conjured block; true when that broke it. Heavy mobs and the Geomancer's own rock use this. */
+    // ---------------------------------------------------------------- dano, desmoronamento, restauração
+    /** Golpeia um bloco conjurado; true quando isso o quebrou. Mobs pesados e a própria rocha do Geomante usam isto. */
     public static boolean damage(ServerWorld w,BlockPos pos,float amount){
         var t=get(w,pos);if(t==null||!t.raised())return false;
         t.hp-=amount;
         if(t.hp>0){w.spawnParticles(new BlockStateParticleEffect(ParticleTypes.BLOCK,t.placed),pos.getX()+.5,pos.getY()+.5,pos.getZ()+.5,6,.3,.3,.3,.05);return false;}
         remove(w,t,true);return true;
     }
-    /** Brings a whole wall, pillar or prison down at once; returns where its blocks stood. */
+    /** Derruba de uma vez um muro, pilar ou prisão inteiros; retorna onde seus blocos estavam. */
     public static List<BlockPos> collapse(ServerWorld w,int group){
         var out=new ArrayList<BlockPos>();for(var t:group(w,group)){out.add(t.pos);remove(w,t,true);}
         PENDING.removeIf(q->q.group()==group&&group!=0);return out;
     }
-    /** Everything a player still has standing or queued (class reset, leaving the class). */
+    /** Tudo o que um jogador ainda tem de pé ou na fila (reset de classe, ao sair da classe). */
     public static void collapseOwner(MinecraftServer server,UUID owner){
         PENDING.removeIf(q->q.owner().equals(owner));
         for(var e:List.copyOf(ACTIVE.entrySet())){var w=server.getWorld(e.getKey());if(w==null)continue;
@@ -284,30 +284,30 @@ public final class ElementalTerrainService {
         var m=ACTIVE.get(t.world);if(m!=null&&m.remove(t.pos.asLong())!=null)total--;
         Store.get(server).markDirty();
     }
-    /** What a living surface block turns into once a solid block sits on it; null for anything that does not die. */
+    /** No que um bloco de superfície viva se transforma quando um bloco sólido fica em cima dele; nulo para o que não morre. */
     private static Block decayed(BlockState surface){
         if(surface.getBlock() instanceof net.minecraft.block.SpreadableBlock)return Blocks.DIRT;
         if(surface.getBlock() instanceof net.minecraft.block.NyliumBlock)return Blocks.NETHERRACK;
         return null;
     }
     /**
-     * What stands there is still what this service put there: the block itself, the water conjured ice melts into, or
-     * the bare dirt a conjured grass cap withers to when a second conjuration is stacked on top of it.
+     * O que está ali ainda é o que este serviço colocou: o próprio bloco, a água em que o gelo conjurado derrete, ou
+     * a terra nua em que uma camada de grama conjurada murcha quando uma segunda conjuração é empilhada em cima dela.
      */
     private static boolean ours(BlockState placed,BlockState now){
         if(now.isOf(placed.getBlock())||placed.isOf(Blocks.ICE)&&now.isOf(Blocks.WATER))return true;
         var withered=decayed(placed);return withered!=null&&now.isOf(withered);
     }
     private static boolean stillOurs(Temp t,BlockState now){return ours(t.placed,now);}
-    /** The surface a conjured block stood on died under it: grass, mycelium or nylium goes back as it was. */
+    /** A superfície sobre a qual um bloco conjurado estava morreu embaixo dele: grama, micélio ou nylium volta a ser como era. */
     private static void revive(ServerWorld w,BlockPos pos,BlockState ground){
         if(ground==null)return;var below=pos.down();var withered=decayed(ground);
         if(withered!=null&&w.isChunkLoaded(below)&&w.getBlockState(below).isOf(withered)&&!tracked(w,below))w.setBlockState(below,ground,FLAGS);
     }
     /**
-     * While a hole stood open the game may have let grass (or mycelium, or nylium) creep onto the earth at its bottom.
-     * Under the solid block that has just gone back it would die again on its own within a minute; it is done at once,
-     * so the ground is exactly as it was the moment the hole closes.
+     * Enquanto um buraco ficou aberto, o jogo pode ter deixado a grama (ou o micélio, ou o nylium) se espalhar pela terra no fundo dele.
+     * Sob o bloco sólido que acabou de voltar ela morreria de novo sozinha em um minuto; isso é feito na hora,
+     * para que o chão fique exatamente como era no momento em que o buraco se fecha.
      */
     private static void settle(ServerWorld w,BlockPos pos,BlockState restored){
         if(!restored.isOpaqueFullCube(w,pos))return;
@@ -315,7 +315,7 @@ public final class ElementalTerrainService {
         var withered=decayed(w.getBlockState(below));
         if(withered!=null)w.setBlockState(below,withered.getDefaultState(),FLAGS);
     }
-    /** Puts the original back if the world still shows what this service put there; someone else's block is left alone. */
+    /** Devolve o original se o mundo ainda mostra o que este serviço colocou ali; o bloco de outra pessoa é deixado em paz. */
     private static void remove(ServerWorld w,Temp t,boolean effects){
         forget(t,w.getServer());
         if(!w.isChunkLoaded(t.pos))return;
@@ -350,7 +350,7 @@ public final class ElementalTerrainService {
             for(var t:e.getValue().values())if(now>=t.expires){if(done==null)done=new ArrayList<>();done.add(t);}
             if(done==null)continue;
             for(var t:done){
-                // A hole does not close on someone standing in it: wait, then lift them onto the restored ground.
+                // Um buraco não se fecha com alguém dentro dele: espera, e então ergue a pessoa para cima do chão restaurado.
                 if(!t.raised()&&w.isChunkLoaded(t.pos)){
                     var inside=w.getOtherEntities(null,new Box(t.pos),x->x instanceof LivingEntity l&&l.isAlive()&&!x.isSpectator());
                     if(!inside.isEmpty()){
@@ -362,7 +362,7 @@ public final class ElementalTerrainService {
             }
         }
     }
-    /** Called with the chunk still in memory, before it is written: its conjured blocks are undone directly in it. */
+    /** Chamado com o chunk ainda na memória, antes de ser gravado: os blocos conjurados dele são desfeitos diretamente nele. */
     private static void unload(ServerWorld w,WorldChunk chunk){
         var m=ACTIVE.get(w.getRegistryKey());if(m==null||m.isEmpty())return;
         ChunkPos cp=chunk.getPos();List<Temp> here=null;
@@ -383,7 +383,7 @@ public final class ElementalTerrainService {
         for(var e:List.copyOf(ACTIVE.entrySet())){var w=server.getWorld(e.getKey());if(w==null)continue;for(var t:List.copyOf(e.getValue().values()))remove(w,t,false);}
         ACTIVE.clear();total=0;Store.get(server).markDirty();
     }
-    /** After a crash: whatever the saved list still names is undone as soon as its chunk is back. */
+    /** Depois de um crash: o que a lista salva ainda citar é desfeito assim que o chunk dele voltar. */
     private static void recover(ServerWorld w,WorldChunk chunk){
         var store=Store.get(w.getServer());if(store.leftovers.isEmpty())return;
         ChunkPos cp=chunk.getPos();boolean changed=false;
@@ -399,7 +399,7 @@ public final class ElementalTerrainService {
         if(changed){chunk.setNeedsSaving(true);store.markDirty();}
     }
 
-    // ---------------------------------------------------------------- persistence of what is pending restoration
+    // ---------------------------------------------------------------- persistência do que está pendente de restauração
     private record Leftover(Identifier world,BlockPos pos,BlockState original,BlockState placed,boolean raised,BlockState ground){}
     private static final class Store extends PersistentState {
         private static final Type<Store> TYPE=new Type<>(Store::new,Store::read,null);
@@ -431,7 +431,7 @@ public final class ElementalTerrainService {
         ServerChunkEvents.CHUNK_LOAD.register(ElementalTerrainService::recover);
         ServerLifecycleEvents.SERVER_STARTED.register(server->{ACTIVE.clear();PENDING.clear();total=0;int n=Store.get(server).leftovers.size();if(n>0)com.aetheria.Aetheria.LOGGER.info("[Aetheria] {} bloco(s) elementais de uma sessão interrompida serão restaurados ao carregar seus chunks.",n);});
         ServerLifecycleEvents.SERVER_STOPPING.register(ElementalTerrainService::restoreAll);
-        // Mining a conjured block never yields it: it crumbles, and what stood there before comes back.
+        // Minerar um bloco conjurado nunca o rende: ele desmorona, e o que estava ali antes volta.
         PlayerBlockBreakEvents.BEFORE.register((world,player,pos,state,blockEntity)->{
             if(!(world instanceof ServerWorld w))return true;var t=get(w,pos);if(t==null||!t.raised())return true;
             remove(w,t,true);return false;

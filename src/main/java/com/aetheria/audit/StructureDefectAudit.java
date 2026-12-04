@@ -16,7 +16,7 @@ import net.minecraft.util.math.*;
 import java.nio.file.*;
 import java.util.*;
 
-/** Read-only measurements of real starts. Registered only by isolated development QA. */
+/** Medições somente leitura de starts reais. Registrado só pelo QA isolado de desenvolvimento. */
 public final class StructureDefectAudit {
     private static List<Integer> xyz(BlockPos p) { return List.of(p.getX(),p.getY(),p.getZ()); }
     public static void init() {
@@ -129,8 +129,8 @@ public final class StructureDefectAudit {
                     }
                     row.put("natural_corner_water_context",waterContext);
                     int above=0,total=0;
-                    // Reference terrain comes from generator density, never the
-                    // heightmap already modified by the placed structure.
+                    // O terreno de referência vem da densidade do gerador, nunca do
+                    // heightmap já modificado pela estrutura colocada.
                     for(int h:heights)for(int y=b.getMinY();y<=b.getMaxY();y++) {
                         total++;if(y>=h)above++;
                     }

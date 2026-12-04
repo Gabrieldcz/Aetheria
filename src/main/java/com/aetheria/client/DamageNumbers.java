@@ -20,15 +20,15 @@ import org.joml.Matrix4f;
 import java.util.ArrayDeque;
 
 /**
- * The number each of the player's blows took off its target, floating up from where it landed and fading: coloured by
- * element, larger for a critical hit or an elemental reaction, green with a plus sign for healing given. The server
- * sends each number to the striker alone, so nobody sees anyone else's. Off with one toggle in the HUD options (H).
+ * O número que cada golpe do jogador tirou do alvo, subindo de onde acertou e esmaecendo: colorido por
+ * elemento, maior num acerto crítico ou numa reação elemental, verde com sinal de mais para cura dada. O servidor
+ * manda cada número só para quem bateu, então ninguém vê os dos outros. Desliga com uma opção nas opções do HUD (H).
  */
 @Environment(EnvType.CLIENT)
 public final class DamageNumbers {
-    /** Ticks a number lives, and how many may float at once (the oldest gives way). */
+    /** Ticks que um número vive, e quantos podem flutuar ao mesmo tempo (o mais antigo dá lugar). */
     static final int LIFE=DamageNumberRules.LIFE,MAX=48;
-    /** Indexed by {@link DamageNumberPayload#element()}: steel, fire, earth, water, air, ice, void, storm, arcane, nature. */
+    /** Indexado por {@link DamageNumberPayload#element()}: aço, fogo, terra, água, ar, gelo, vazio, tempestade, arcano, natureza. */
     private static final int[] COLORS={0xF4F1E8,0xFF8A3C,0xD9A45B,0x55AAFF,0xBFF5E0,0x9FE8FF,0xB98AFF,0xFFE45C,0xF08CFF,0x86E36A};
     private static final int HEAL=0x6EE8A0;
     private static final class Floating {
@@ -38,7 +38,7 @@ public final class DamageNumbers {
         }
     }
     private static final ArrayDeque<Floating> ACTIVE=new ArrayDeque<>();
-    /** One matrix for every number of every frame (the text is written into the buffer during the call). */
+    /** Uma única matriz para todos os números de todos os frames (o texto é escrito no buffer durante a chamada). */
     private static final Matrix4f PLACE=new Matrix4f();
     private static ClientWorld world;
     private static int shown;
@@ -49,7 +49,7 @@ public final class DamageNumbers {
         WorldRenderEvents.AFTER_TRANSLUCENT.register(DamageNumbers::render);
     }
     public static void reset(){ACTIVE.clear();world=null;}
-    /** How many numbers were shown this session (QA reads it). */
+    /** Quantos números foram mostrados nesta sessão (o QA lê isto). */
     public static int shown(){return shown;}
     public static int active(){return ACTIVE.size();}
 
@@ -58,7 +58,7 @@ public final class DamageNumbers {
         var e=c.world.getEntityById(p.entity());if(e==null)return;
         if(world!=c.world){ACTIVE.clear();world=c.world;}
         var r=c.world.random;boolean calm=ClientPreferences.get().reducedMotion;
-        // In front of the body as the player sees it, so the number is never drawn inside the model.
+        // À frente do corpo como o jogador o vê, para que o número nunca seja desenhado dentro do modelo.
         Vec3d eye=c.gameRenderer.getCamera().getPos(),centre=e.getPos().add(0,e.getHeight()*.5,0),toward=eye.subtract(centre);
         double l=Math.sqrt(toward.x*toward.x+toward.z*toward.z);double fx=l<1e-3?0:toward.x/l,fz=l<1e-3?0:toward.z/l;
         double out=e.getWidth()*.5+.2,spread=calm?0:(r.nextDouble()-.5)*Math.max(.5,e.getWidth());
@@ -84,12 +84,12 @@ public final class DamageNumbers {
         var font=c.textRenderer;var immediate=c.getBufferBuilders().getEntityVertexConsumers();boolean calm=ClientPreferences.get().reducedMotion;
         for(var n:ACTIVE){
             float t=n.age+delta;
-            // A quick swell as it appears, then steady; the last third fades out.
+            // Um crescimento rápido ao aparecer, depois estável; o último terço esmaece.
             float pop=calm?1:t<4?MathHelper.lerp(t/4F,.55F,n.strong?1.3F:1.12F):t<8?MathHelper.lerp((t-4)/4F,n.strong?1.3F:1.12F,1F):1F;
             int a=(int)(DamageNumberRules.alpha(t)*255);if(a<10)continue;
             double rx=n.x+n.driftX*t-cam.x,ry=n.y+DamageNumberRules.rise(t)-cam.y,rz=n.z+n.driftZ*t-cam.z;
             float s=n.scale*pop*DamageNumberRules.distanceScale(Math.sqrt(rx*rx+ry*ry+rz*rz));
-            // Camera-relative: while the world draws, the view rotation is already applied; the quad only has to face the eye.
+            // Relativo à câmera: enquanto o mundo é desenhado, a rotação da visão já está aplicada; o quad só precisa olhar para o olho.
             Matrix4f m=PLACE.identity().translate((float)rx,(float)ry,(float)rz).rotate(camera.getRotation()).scale(s,-s,s);
             font.drawWithOutline(n.text,-n.width/2F,-4,(a<<24)|n.color,(a<<24)|0x14101A,m,immediate,LightmapTextureManager.MAX_LIGHT_COORDINATE);
         }

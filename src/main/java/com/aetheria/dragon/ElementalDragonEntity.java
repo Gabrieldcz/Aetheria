@@ -29,25 +29,25 @@ import net.minecraft.world.World;
 import java.util.UUID;
 
 /**
- * An elemental dragon. Wild: perches at its nest and now and then patrols the sky above it; it takes to the air when a
- * player comes near (or into its nest), circles above them clear of the terrain and picks its move by the situation: a
- * hovering breath, a dive, a strafing run along a warned lane, or landing to fight on foot when its prey hides under
- * cover. Badly hurt once, it breaks off to gather itself before coming back. Brought to its last breath it does not die: it lands, bows its head and waits for
- * the victor to choose (spare it as an ally, or strike the final blow). Tamed: follows its owner on foot or on the wing (see
- * tickAlly), defends them, waits on command, and flies with the owner on its back, steered by where the rider looks.
+ * Um dragão elemental. Selvagem: fica empoleirado no ninho e de vez em quando patrulha o céu acima dele; alça voo quando um
+ * jogador se aproxima (ou entra no ninho), circula acima dele longe do terreno e escolhe o movimento conforme a situação: um
+ * sopro pairando, um mergulho, uma rasante ao longo de uma faixa avisada, ou pousa para lutar a pé quando a presa se esconde sob
+ * abrigo. Muito ferido uma vez, ele se afasta para se recompor antes de voltar. Levado ao último fôlego, não morre: pousa, abaixa a cabeça e espera
+ * o vencedor escolher (poupá-lo como aliado ou dar o golpe final). Domado: segue o dono a pé ou voando (veja
+ * tickAlly), o defende, espera sob comando e voa com o dono nas costas, guiado pela direção em que o cavaleiro olha.
  */
 public final class ElementalDragonEntity extends PathAwareEntity {
     public static final String[] ELEMENTS={"frost","fire","bone","bog","storm","tide","crystal","shadow","verdant","sand"};
     public static final String[] NAMES={"Dragão do Gelo","Dragão de Fogo","Dragão de Ossos","Dragão do Charco","Dragão da Tempestade","Dragão das Marés","Dragão de Cristal","Dragão das Sombras","Dragão da Floresta","Dragão das Areias"};
     private static final TrackedData<Integer> ELEMENT=DataTracker.registerData(ElementalDragonEntity.class,TrackedDataHandlerRegistry.INTEGER);
-    /** 0 wild, 1 subdued (waiting for the choice), 2 ally. */
+    /** 0 selvagem, 1 subjugado (esperando a escolha), 2 aliado. */
     private static final TrackedData<Integer> STATE=DataTracker.registerData(ElementalDragonEntity.class,TrackedDataHandlerRegistry.INTEGER);
     private static final TrackedData<Boolean> FLYING=DataTracker.registerData(ElementalDragonEntity.class,TrackedDataHandlerRegistry.BOOLEAN);
-    /** 0 none, 1 breath, 2 dive. */
+    /** 0 nenhum, 1 sopro, 2 mergulho. */
     private static final TrackedData<Integer> ATTACK=DataTracker.registerData(ElementalDragonEntity.class,TrackedDataHandlerRegistry.INTEGER);
     private static final TrackedData<Long> ATTACK_START=DataTracker.registerData(ElementalDragonEntity.class,TrackedDataHandlerRegistry.LONG);
     private static final TrackedData<Boolean> SADDLED=DataTracker.registerData(ElementalDragonEntity.class,TrackedDataHandlerRegistry.BOOLEAN);
-    /** 0 none, 1 iron, 2 gold, 3 diamond: the horse armour the owner fitted. */
+    /** 0 nenhuma, 1 ferro, 2 ouro, 3 diamante: a armadura de cavalo que o dono colocou. */
     private static final TrackedData<Integer> ARMOR=DataTracker.registerData(ElementalDragonEntity.class,TrackedDataHandlerRegistry.INTEGER);
     private static final TrackedData<Integer> BREATH_CD=DataTracker.registerData(ElementalDragonEntity.class,TrackedDataHandlerRegistry.INTEGER);
     private static final TrackedData<Integer> BREATH_MAX=DataTracker.registerData(ElementalDragonEntity.class,TrackedDataHandlerRegistry.INTEGER);
@@ -118,7 +118,7 @@ public final class ElementalDragonEntity extends PathAwareEntity {
         return super.damage(source,amount);
     }
 
-    /** Last breath: it lands where it is, bows and waits. */
+    /** Último fôlego: pousa onde está, se curva e espera. */
     private void subdue(ServerPlayerEntity victor){
         dataTracker.set(STATE,1);endMove();fleeTicks=0;setTarget(null);setFlying(false);getNavigation().stop();
         if(getWorld() instanceof ServerWorld w){
@@ -134,7 +134,7 @@ public final class ElementalDragonEntity extends PathAwareEntity {
 
     public void spare(ServerPlayerEntity p){
         dataTracker.set(STATE,2);owner=p.getUuid();setHealth(getMaxHealth()*.5F);bar.clearPlayers();
-        com.aetheria.wildlife.FieldJournal.observe(p,"dragon_"+elementId(),true); // sparing counts as a victory in the bestiary
+        com.aetheria.wildlife.FieldJournal.observe(p,"dragon_"+elementId(),true); // poupar conta como vitória no bestiário
         com.aetheria.exploration.AetheriaAdvancements.grant(p,"tame_dragon");
         if(getWorld() instanceof ServerWorld w)w.spawnParticles(ParticleTypes.HEART,getX(),getY()+2,getZ(),16,1.4,.8,1.4,0);
         p.sendMessage(Text.translatable("message.aetheria.dragon.tamed",Text.translatable("entity.aetheria.dragon_"+elementId())).formatted(net.minecraft.util.Formatting.GOLD),false);
@@ -150,13 +150,13 @@ public final class ElementalDragonEntity extends PathAwareEntity {
         if(getWorld().isClient())return subdued()||ally()?ActionResult.SUCCESS:ActionResult.PASS;
         if(subdued()&&player instanceof ServerPlayerEntity p){DragonTaming.open(p,this);return ActionResult.SUCCESS;}
         if(ally()&&player.getUuid().equals(owner)&&player.isSneaking()&&player.getStackInHand(hand).isEmpty()){
-            // take the armour off first, then the saddle
+            // tira a armadura primeiro, depois a sela
             if(armorTier()>0){dropStack(new net.minecraft.item.ItemStack(ARMOR_ITEMS[armorTier()]));setArmorTier(0);playSound(net.minecraft.sound.SoundEvents.ENTITY_HORSE_ARMOR,1,.8F);return ActionResult.SUCCESS;}
             if(saddled()){dropStack(new net.minecraft.item.ItemStack(net.minecraft.item.Items.SADDLE));dataTracker.set(SADDLED,false);playSound(net.minecraft.sound.SoundEvents.ENTITY_HORSE_SADDLE,1,.8F);return ActionResult.SUCCESS;}
         }
         if(ally()&&player.getUuid().equals(owner)&&!player.isSneaking()){
             var held=player.getStackInHand(hand);
-            // A stick is the one command it knows: wait here, or come along again.
+            // Um graveto é o único comando que ele conhece: espere aqui, ou venha comigo de novo.
             if(held.isOf(net.minecraft.item.Items.STICK)){stay=!stay;foe=null;getNavigation().stop();
                 player.sendMessage(Text.translatable(stay?"message.aetheria.dragon.stay":"message.aetheria.dragon.follow",getName()).formatted(net.minecraft.util.Formatting.GOLD),true);return ActionResult.SUCCESS;}
             if(held.isOf(net.minecraft.item.Items.SADDLE)&&!saddled()){
@@ -175,19 +175,19 @@ public final class ElementalDragonEntity extends PathAwareEntity {
         return super.interactMob(player,hand);
     }
 
-    // ---------------------------------------------------------------- riding
+    // ---------------------------------------------------------------- montaria
     @Override public LivingEntity getControllingPassenger(){return ally()&&getFirstPassenger() instanceof PlayerEntity p?p:null;}
-    /** Render scale of the rig; the saddle seat below is measured in its model pixels. */
+    /** Escala de renderização do rig; o assento da sela abaixo é medido nos pixels do modelo. */
     public static final float MODEL_SCALE=1.2F;
-    /** Saddle seat relative to the body pivot (model pixels, y down, -z forward); the body pivot sits 2 px below the rig origin. */
+    /** Assento da sela relativo ao pivô do corpo (pixels do modelo, y para baixo, -z para a frente); o pivô do corpo fica 2 px abaixo da origem do rig. */
     private static final double SEAT_Y=-12.5,SEAT_Z=-6,BODY_PIVOT_Y=2;
     private float tilt,prevTilt,bank,prevBank,lastBankYaw;
     private boolean bankYawInit;
-    /** Body pitch in flight (nose up is negative), smoothed so the renderer, the seat and the rider's lean all agree. */
+    /** Inclinação do corpo em voo (nariz para cima é negativo), suavizada para que o renderer, o assento e a inclinação do cavaleiro concordem. */
     public float tilt(float delta){return MathHelper.lerp(delta,prevTilt,tilt);}
-    /** Body roll (banking) when turning in flight, in radians. */
+    /** Rolagem do corpo (inclinação lateral) ao fazer curvas em voo, em radianos. */
     public float bank(float delta){return MathHelper.lerp(delta,prevBank,bank);}
-    /** Vertical bob of the body in model pixels: the wingbeat in flight, the breath on the ground. */
+    /** Balanço vertical do corpo em pixels do modelo: a batida de asas em voo, a respiração no chão. */
     public float bodyBob(float age){
         if(flying()&&!isOnGround()){boolean breathing=attack()==1&&attackSeconds(0)>.8F&&attackSeconds(0)<2.3F;return MathHelper.sin(age*(breathing?.36F:.24F)-1.4F)*1.4F;}
         return MathHelper.sin(age*.07F)*.35F;
@@ -205,18 +205,18 @@ public final class ElementalDragonEntity extends PathAwareEntity {
         float wantBank=com.aetheria.util.DragonFlight.targetBank(dyaw,inAir,getVelocity().horizontalLength());
         bank=com.aetheria.util.DragonFlight.smoothBank(bank,wantBank);
     }
-    /** The rider sits on the saddle wherever the body puts it: rotated with the flight pitch and lifted with the bob. */
+    /** O cavaleiro senta na sela onde quer que o corpo a coloque: girado com a inclinação do voo e erguido com o balanço. */
     @Override protected Vec3d getPassengerAttachmentPos(Entity passenger,EntityDimensions dims,float scale){
         double c=Math.cos(tilt),s=Math.sin(tilt),k=MODEL_SCALE/16.0;
         double y=BODY_PIVOT_Y+bodyBob(age)+SEAT_Y*c-SEAT_Z*s,z=SEAT_Y*s+SEAT_Z*c;
         return new Vec3d(0,(24-y)*k,-z*k);
     }
-    /** Sits square on the saddle, facing where the dragon faces, instead of twisting with the look. */
+    /** Senta reto na sela, virado para onde o dragão está virado, em vez de torcer junto com o olhar. */
     @Override protected void updatePassengerPosition(Entity passenger,PositionUpdater updater){
         super.updatePassengerPosition(passenger,updater);
         if(passenger instanceof LivingEntity l){l.bodyYaw=bodyYaw;l.prevBodyYaw=prevBodyYaw;}
     }
-    /** Blocks of free air under the belly, up to {@code max} (more than that reads as max+1). */
+    /** Blocos de ar livre sob a barriga, até {@code max} (mais que isso conta como max+1). */
     private double clearanceBelow(int max){
         var w=getWorld();var box=getBoundingBox();
         for(int k=1;k<=max;k++)if(!w.isSpaceEmpty(this,box.offset(0,-k,0)))return k-1;
@@ -225,21 +225,21 @@ public final class ElementalDragonEntity extends PathAwareEntity {
     @Override public void travel(Vec3d input){
         if(getControllingPassenger() instanceof PlayerEntity rider){
             float forward=rider.forwardSpeed,side=rider.sidewaysSpeed;
-            // The body swings toward where the rider looks at a dragon's pace (a wide curve at speed, quick when hovering,
-            // quicker on foot) instead of snapping to the mouse; the rider's own head, and the breath, stay free.
+            // O corpo vira para onde o cavaleiro olha no ritmo de um dragão (uma curva aberta em velocidade, rápida ao pairar,
+            // mais rápida a pé) em vez de pular para o mouse; a cabeça do próprio cavaleiro e o sopro continuam livres.
             setYaw(com.aetheria.util.DragonFlight.turn(getYaw(),rider.getYaw(),flying(),getVelocity().horizontalLength()));bodyYaw=headYaw=getYaw();setPitch(rider.getPitch()*.5F);
             if(!flying()&&com.aetheria.util.DragonFlight.wantsUp(rider.getPitch(),forward)){setFlying(true);addVelocity(0,.6,0);}
             if(flying()){
-                // Thrust follows the dragon's own heading with the rider's pitch, so a turn is flown as an arc; without
-                // input it glides and slowly sinks, and holding back hovers.
+                // O impulso segue a direção do próprio dragão com a inclinação do cavaleiro, então uma curva é voada como um arco; sem
+                // comando ele plana e desce devagar, e segurar para trás o faz pairar.
                 Vec3d look=Vec3d.fromPolar(rider.getPitch(),getYaw());
                 Vec3d want=look.multiply(Math.max(0,forward)*1.1).add(Vec3d.fromPolar(0,getYaw()-90).multiply(-side*.4));
                 Vec3d v=getVelocity().multiply(.9).add(want.multiply(.12)).add(0,forward==0?-.012:0,0);
-                // Coming down it flares over the last four blocks instead of meeting the ground at diving speed.
+                // Ao descer, ele abre as asas nos últimos quatro blocos em vez de encontrar o chão na velocidade do mergulho.
                 if(v.y<-.1)v=new Vec3d(v.x,com.aetheria.util.DragonFlight.flare(v.y,clearanceBelow(4)),v.z);
                 setVelocity(v);
                 move(MovementType.SELF,getVelocity());
-                // Wings fold on touchdown with the nose down or the reins slack (the server applies the same rule).
+                // As asas se dobram ao tocar o chão com o nariz para baixo ou as rédeas soltas (o servidor aplica a mesma regra).
                 if(com.aetheria.util.DragonFlight.lands(isOnGround(),rider.getPitch(),forward))setFlying(false);
                 return;
             }
@@ -251,20 +251,20 @@ public final class ElementalDragonEntity extends PathAwareEntity {
         super.travel(input);
     }
 
-    // ---------------------------------------------------------------- brain
+    // ---------------------------------------------------------------- cérebro
     @Override public void tick(){
         super.tick();
         updateTilt();
         if(!(getWorld() instanceof ServerWorld w))return;
         if(!isAlive()){bar.clearPlayers();return;}
-        // A ridden dragon is moved by its rider's client; the server must agree that it flies (no gravity), or the
-        // vanilla anti-flight check would kick the rider for a "floating vehicle".
+        // Um dragão montado é movido pelo cliente do cavaleiro; o servidor precisa concordar que ele voa (sem gravidade), senão a
+        // checagem anti-voo vanilla expulsaria o cavaleiro por "veículo flutuando".
         if(getControllingPassenger() instanceof PlayerEntity rider){
             if(!flying()&&com.aetheria.util.DragonFlight.takesOff(isOnGround(),rider.getPitch(),rider.forwardSpeed))setFlying(true);
             else if(flying()&&com.aetheria.util.DragonFlight.lands(isOnGround(),rider.getPitch(),rider.forwardSpeed))setFlying(false);
         }
-        // A dragon on foot that finds itself under water (or in lava it is not proof against) takes wing instead of
-        // walking the bottom until it drowns. The tide dragon is at home there.
+        // Um dragão a pé que se vê debaixo d'água (ou em lava contra a qual não é imune) alça voo em vez de
+        // andar pelo fundo até se afogar. O dragão da maré está em casa ali.
         else if(!flying()&&!subdued()&&!hasPassengers()&&(isSubmergedInWater()&&element()!=5||isInLava()&&!isFireImmune())){
             setFlying(true);addVelocity(0,.7,0);getNavigation().stop();if(move==4)endMove();
         }
@@ -275,7 +275,7 @@ public final class ElementalDragonEntity extends PathAwareEntity {
         tickWild(w);
     }
 
-    /** The owner on its back asked for a breath: it answers once the last one has cooled down (15% faster with elemental synergy). */
+    /** O dono nas costas pediu um sopro: ele atende assim que o último tiver esfriado (15% mais rápido com sinergia elemental). */
     public void riderBreath(PlayerEntity rider){
         if(!ally()||getControllingPassenger()!=rider||attack()!=0||riderCooldown>0)return;
         boolean synergy=rider instanceof ServerPlayerEntity sp&&com.aetheria.util.DragonFlight.elementalSynergy(com.aetheria.character.CharacterService.get(sp).vocation(),elementId());
@@ -288,7 +288,7 @@ public final class ElementalDragonEntity extends PathAwareEntity {
             w.playSound(null,getBlockPos(),net.minecraft.sound.SoundEvents.BLOCK_AMETHYST_BLOCK_CHIME,SoundCategory.PLAYERS,.7F,1.35F);
         }
     }
-    /** Called by the Horn of Calling to bring an allied dragon safely beside its owner. */
+    /** Chamado pelo Berrante de Vínculo para trazer um dragão aliado com segurança para o lado do dono. */
     public boolean summonByHorn(ServerWorld w,ServerPlayerEntity o){
         if(!ally()||!o.getUuid().equals(owner)||stay||hasPassengers())return false;
         if(squaredDistanceTo(o)<64.0){w.spawnParticles(particle(),getX(),getY()+1.6,getZ(),16,.8,.6,.8,.05);return true;}
@@ -301,14 +301,14 @@ public final class ElementalDragonEntity extends PathAwareEntity {
         return ok;
     }
 
-    // ---------------------------------------------------------------- the tame dragon
+    // ---------------------------------------------------------------- o dragão domado
     private LivingEntity foe;private boolean guardBreath,stay,waiting,settling;private int guardCooldown,biteReady,teleportRetry,noLand;private Vec3d landSpot,waitFrom,flightGoal;
     private long ownerSeenAt=Long.MIN_VALUE/2,riddenAt=Long.MIN_VALUE/2;
     private final com.aetheria.util.Tactics.Stuck walkStuck=new com.aetheria.util.Tactics.Stuck(),fightStuck=new com.aetheria.util.Tactics.Stuck();
     private final com.aetheria.util.DragonFlight.Stall flightStall=new com.aetheria.util.DragonFlight.Stall();
     public boolean staying(){return stay;}
-    /** Dry, solid ground with room for the body beside the owner (either side first, then behind, then ahead, then
-     *  farther out), or null: it does not come down on water, on a treetop too small for it or on its owner's head. */
+    /** Chão seco e firme com espaço para o corpo ao lado do dono (um dos lados primeiro, depois atrás, depois à frente, depois
+     *  mais longe), ou null: ele não desce na água, numa copa de árvore pequena demais nem na cabeça do dono. */
     private Vec3d findLanding(ServerWorld w,PlayerEntity o){
         for(double reach:new double[]{4,6.5})for(float turn:new float[]{90,-90,180,0}){
             Vec3d side=Vec3d.fromPolar(0,o.getYaw()+turn).multiply(reach);
@@ -320,10 +320,10 @@ public final class ElementalDragonEntity extends PathAwareEntity {
         return null;
     }
     /**
-     * Brought to its owner the safe way: onto dry ground with room for its body near them, else into open air above the
-     * terrain over them. Never into rock (it used to be dropped six blocks over the owner's head whatever was there,
-     * and suffocated in cave ceilings), never into water. False when there is nowhere: then it is not moved at all.
-     * {@code openAir} false asks for the ground beside them only.
+     * Levado até o dono do jeito seguro: para chão seco com espaço para o corpo perto dele, senão para o ar livre acima do
+     * terreno sobre ele. Nunca para dentro da rocha (antes era largado seis blocos acima da cabeça do dono, houvesse o que houvesse,
+     * e sufocava em tetos de caverna), nunca na água. False quando não há lugar: aí ele nem é movido.
+     * {@code openAir} false pede só o chão ao lado dele.
      */
     private boolean teleportNear(ServerWorld w,PlayerEntity o,boolean openAir){
         Vec3d spot=com.aetheria.util.MobSense.beside(o,this,7);boolean air=false;
@@ -339,15 +339,15 @@ public final class ElementalDragonEntity extends PathAwareEntity {
         return true;
     }
     /**
-     * An ally at its owner's side (not told to wait, not carrying anyone) goes with them when they change worlds. One
-     * that was being ridden a moment ago is left alone: a dragon flown through a portal is already being moved, rider and
-     * all, by the game itself, and moving it a second time from here would leave two of it.
+     * Um aliado ao lado do dono (sem ordem de esperar, sem carregar ninguém) vai com ele quando ele troca de mundo. Um
+     * que estava sendo montado há pouco é deixado em paz: um dragão que voou por um portal já está sendo movido, com cavaleiro e
+     * tudo, pelo próprio jogo, e movê-lo uma segunda vez daqui deixaria dois dele.
      */
     boolean followsAcross(ServerPlayerEntity p){
         long now=getWorld().getTime();
         return isAlive()&&!isRemoved()&&ally()&&p.getUuid().equals(owner)&&!stay&&!hasPassengers()&&!hasVehicle()&&now-ownerSeenAt<=40&&now-riddenAt>20;
     }
-    /** Follows its owner into another world, onto a safe spot beside them; with none to be found it stays where it is. */
+    /** Segue o dono para outro mundo, para um lugar seguro ao lado dele; se não achar nenhum, fica onde está. */
     void followAcross(ServerPlayerEntity p,ServerWorld destination){
         Vec3d spot=com.aetheria.util.MobSense.beside(p,this,7);boolean air=false;
         if(spot==null&&!destination.getDimension().hasCeiling()){
@@ -363,10 +363,10 @@ public final class ElementalDragonEntity extends PathAwareEntity {
         }
     }
     /**
-     * Without a rider it keeps to its owner: it walks when near, takes wing when the owner is far, high, gliding or
-     * when its path goes nowhere, flies in behind them clear of trees and cliffs, and lands beside them rather than on
-     * top. It turns on whatever hurts its owner or closes on them (never on players), with a breath and its bite. A stick
-     * tells it to wait where it is, or to follow again.
+     * Sem cavaleiro, ele fica junto do dono: anda quando está perto, alça voo quando o dono está longe, no alto, planando ou
+     * quando seu caminho não leva a lugar nenhum, voa logo atrás dele longe de árvores e penhascos, e pousa ao lado dele em vez de em
+     * cima. Ele se volta contra o que ferir o dono ou avançar sobre ele (nunca contra jogadores), com um sopro e sua mordida. Um graveto
+     * manda que ele espere onde está, ou que volte a seguir.
      */
     private void tickAlly(ServerWorld w){
         if(riderCooldown>0){riderCooldown--;dataTracker.set(BREATH_CD,riderCooldown);}else if(dataTracker.get(BREATH_CD)!=0)dataTracker.set(BREATH_CD,0);
@@ -385,31 +385,31 @@ public final class ElementalDragonEntity extends PathAwareEntity {
         if(foe!=null&&(!stay||foe.squaredDistanceTo(this)<16*16)){waiting=settling=false;flightGoal=null;flightStall.reset();fight(w,foe);return;}
         if(stay){flightGoal=null;settling=false;if(flying())land(w);else getNavigation().stop();return;}
         boolean ownerAir=o.isFallFlying()||o.getAbilities().flying;
-        // Coming down because the air led nowhere: straight to the ground under it, and only then does it think again.
+        // Descendo porque o ar não levava a lugar nenhum: direto para o chão abaixo dele, e só então ele pensa de novo.
         if(settling){
             if(!flying()){settling=false;waiting=true;}
             else if(land(w))return;
-            else settling=false; // nothing under it to stand on after all: it keeps the air
+            else settling=false; // afinal não há nada embaixo para pisar: ele continua no ar
         }
-        // Settled like that, it waits there instead of taking off into the same roof, until its owner is back under the
-        // sky, has gone elsewhere, or has come to it.
+        // Assentado assim, ele espera ali em vez de decolar contra o mesmo teto, até o dono voltar para debaixo do
+        // céu, ir para outro lugar ou vir até ele.
         if(waiting&&com.aetheria.util.DragonFlight.stopsWaiting(w.isSkyVisible(o.getBlockPos().up()),waitFrom==null?99:Math.hypot(o.getX()-waitFrom.x,o.getZ()-waitFrom.z),d)){waiting=false;flightStall.reset();walkStuck.reset();}
         if(age%5==0){
             walkStuck.sample(getX(),getZ(),!flying()&&d>7,99);
-            // Headway in the air, in three dimensions: hanging at the end of its flight with the owner still far counts as none.
+            // Avanço no ar, em três dimensões: ficar parado no fim do voo com o dono ainda longe conta como nenhum.
             flightStall.sample(getX(),getY(),getZ(),flying()&&(d>12||flightGoal!=null&&flightGoal.squaredDistanceTo(getPos())>9),Integer.MAX_VALUE);
-            // Chosen once and kept while it stays near its owner, so it does not chase the spot round as they turn their head.
+            // Escolhido uma vez e mantido enquanto ele fica perto do dono, para não perseguir o ponto em volta quando o dono vira a cabeça.
             if(flying()&&d<14&&(landSpot==null||landSpot.squaredDistanceTo(o.getPos())>8*8))landSpot=findLanding(w,o);
         }
         if(!flying()||d>=14)landSpot=null;
         switch(com.aetheria.util.DragonFlight.follow(d,o.getY()-getY(),flying(),ownerAir,walkStuck.samples(),flightStall.samples(),landSpot!=null,waiting)){
             case TELEPORT -> {
-                // Already over its owner's head (they are under a roof, or deep below): the open air has brought it as
-                // near as it can, so only a place on the ground beside them is worth a teleport.
+                // Já sobre a cabeça do dono (ele está sob um teto, ou bem abaixo): o ar livre o trouxe o mais
+                // perto possível, então só um lugar no chão ao lado dele vale um teleporte.
                 boolean overhead=Math.hypot(o.getX()-getX(),o.getZ()-getZ())<10;
                 if(teleportRetry<=0&&teleportNear(w,o,!overhead))break;
-                // Nowhere safe beside them yet: look again in five seconds. Meanwhile it keeps after them on the wing,
-                // or comes down and waits where it is when the air leads nowhere.
+                // Ainda não há lugar seguro ao lado dele: procura de novo em cinco segundos. Enquanto isso continua atrás dele voando,
+                // ou desce e espera onde está quando o ar não leva a lugar nenhum.
                 if(teleportRetry<=0)teleportRetry=100;
                 if(overhead||flightStall.samples()>=com.aetheria.util.DragonFlight.FLIGHT_STUCK){if(flying()||!waiting)settle(w,o);else getNavigation().stop();}
                 else flyAfter(w,o,d,ownerAir);
@@ -421,10 +421,10 @@ public final class ElementalDragonEntity extends PathAwareEntity {
             }
             case HOVER -> {
                 flightGoal=null;
-                // No landing beside an owner who is under a roof (a tunnel, a house): it cannot join them, so it comes
-                // down where it is and waits there rather than beating its wings over the roof all day.
+                // Nada de pousar ao lado de um dono que está sob um teto (um túnel, uma casa): ele não consegue chegar até lá, então desce
+                // onde está e espera ali em vez de bater as asas sobre o telhado o dia todo.
                 if(!w.isSkyVisible(o.getBlockPos().up())&&w.getDimension().hasSkyLight()&&!w.getDimension().hasCeiling()){settle(w,o);break;}
-                // Nothing to stand on near them in the open (water, a treetop, a spire): it holds the air beside them, low and slow.
+                // Nada em que pisar perto dele a céu aberto (água, uma copa de árvore, um pináculo): fica no ar ao lado dele, baixo e devagar.
                 Vec3d at=o.getPos().add(Vec3d.fromPolar(0,o.getYaw()+90).multiply(5)).add(0,4,0);
                 if(at.squaredDistanceTo(getPos())>4)flyToward(at,.4);else setVelocity(getVelocity().multiply(.8));
             }
@@ -433,25 +433,25 @@ public final class ElementalDragonEntity extends PathAwareEntity {
             case STAY -> {flightGoal=null;getNavigation().stop();}
         }
     }
-    /** Follows on the wing: in behind its owner, clear of the terrain in the open, level with them under a roof. */
+    /** Segue voando: logo atrás do dono, longe do terreno a céu aberto, na mesma altura dele sob um teto. */
     private void flyAfter(ServerWorld w,PlayerEntity o,double d,boolean ownerAir){
         if(!flying()){setFlying(true);addVelocity(0,.6,0);}
         walkStuck.reset();follow.reset();waiting=settling=false;
         Vec3d at=o.getPos().add(Vec3d.fromPolar(0,o.getYaw()).multiply(-6)).add(0,ownerAir?2:5,0);
         flightGoal=new Vec3d(at.x,cruiseY(w,at,o.getPos(),3),at.z);
-        // Owner out in the open and the dragon under a canopy or a ledge: out through the nearest gap first.
+        // Dono a céu aberto e o dragão sob uma copa ou uma saliência: primeiro sai pela abertura mais próxima.
         if(w.isSkyVisible(o.getBlockPos().up()))flyOpen(w,flightGoal,d>30?1:.6);else flyToward(flightGoal,d>30?1:.6);
     }
-    /** The air leads nowhere: it comes down where it is (see {@code settling} in tickAlly) and waits for its owner there. */
+    /** O ar não leva a lugar nenhum: ele desce onde está (veja {@code settling} em tickAlly) e espera o dono ali. */
     private void settle(ServerWorld w,PlayerEntity o){
         waitFrom=o.getPos();flightGoal=null;flightStall.reset();getNavigation().stop();
         if(flying())settling=true;else waiting=true;
     }
     /**
-     * Height to fly at toward a point. In the open, the point's own height kept {@code clearance} above the terrain
-     * there. Under a roof (a cave, a hall, the whole Nether) the heightmap is the roof itself, and aiming above it pinned
-     * the dragon to the ceiling: there it holds the wanted height between the floor and the ceiling measured at
-     * {@code anchor}, a place known to be free (its owner, its prey, its nest).
+     * Altura de voo rumo a um ponto. A céu aberto, a própria altura do ponto mantida {@code clearance} acima do terreno
+     * ali. Sob um teto (uma caverna, um salão, o Nether inteiro) o heightmap é o próprio teto, e mirar acima dele prendia
+     * o dragão no teto: ali ele mantém a altura desejada entre o piso e o teto medidos em
+     * {@code anchor}, um lugar sabidamente livre (o dono, a presa, o ninho).
      */
     private double cruiseY(ServerWorld w,Vec3d at,Vec3d anchor,double clearance){
         int top=w.getTopY(Heightmap.Type.MOTION_BLOCKING,MathHelper.floor(at.x),MathHelper.floor(at.z));
@@ -462,10 +462,10 @@ public final class ElementalDragonEntity extends PathAwareEntity {
     }
     private Vec3d skyExit;private int skyExitAge;
     /**
-     * Under a canopy or an overhang with the open sky somewhere near: the nearest place at its own level where its body
-     * fits and nothing is overhead, so it flies out from under the roof instead of pressing up against the leaves. Null
-     * when it is already under the sky, in a dimension with a ceiling, or no way out lies within twelve blocks. Looked
-     * for once a second at most.
+     * Sob uma copa ou uma saliência com o céu aberto em algum lugar perto: o lugar mais próximo no mesmo nível onde o corpo
+     * cabe e não há nada em cima, para ele sair voando de debaixo do teto em vez de se espremer contra as folhas. Null
+     * quando ele já está sob o céu, numa dimensão com teto, ou não há saída em doze blocos. Procurado
+     * no máximo uma vez por segundo.
      */
     private Vec3d skyExit(ServerWorld w){
         if(w.getDimension().hasCeiling()||w.isSkyVisible(getBlockPos().up(3))){skyExit=null;return null;}
@@ -478,18 +478,18 @@ public final class ElementalDragonEntity extends PathAwareEntity {
         }
         return skyExit;
     }
-    /** {@link #flyToward}, by way of the nearest gap in the roof when it is under one and the sky is where it is going. */
+    /** {@link #flyToward}, passando pela abertura mais próxima no teto quando está sob um e o céu fica para onde ele vai. */
     private void flyOpen(ServerWorld w,Vec3d at,double speed){
         Vec3d exit=skyExit(w);
         flyToward(exit==null?at:exit.add(0,1,0),speed);
     }
-    /** Blocks of free air straight above a point (0 when the point itself is in rock), up to {@code max}. */
+    /** Blocos de ar livre logo acima de um ponto (0 quando o próprio ponto está na rocha), até {@code max}. */
     private static int roomAbove(ServerWorld w,double x,double y,double z,int max){
         var p=new net.minecraft.util.math.BlockPos.Mutable(MathHelper.floor(x),MathHelper.floor(y),MathHelper.floor(z));
         for(int i=0;i<max;i++){if(!w.getBlockState(p).getCollisionShape(w,p).isEmpty())return i;p.move(0,1,0);}
         return max;
     }
-    /** Whoever hurt the owner, whatever the owner is fighting that fights back, or a monster closing on them. */
+    /** Quem feriu o dono, qualquer coisa contra a qual o dono luta e que revida, ou um monstro avançando sobre ele. */
     private LivingEntity pickFoe(ServerWorld w,PlayerEntity o){
         if(validFoe(o.getAttacker(),o))return o.getAttacker();
         var b=o.getAttacking();if(b!=null&&o.age-o.getLastAttackTime()<100&&validFoe(b,o)&&hostileTo(b,o))return b;
@@ -506,7 +506,7 @@ public final class ElementalDragonEntity extends PathAwareEntity {
         double d=Math.sqrt(squaredDistanceTo(f));boolean sees=getVisibilityCache().canSee(f);
         getLookControl().lookAt(f,30,30);
         if(guardCooldown<=0&&d>4&&d<15&&sees){guardBreath=true;begin(1);guardCooldown=90;getNavigation().stop();return;}
-        // Teeth do not pass through a wall: the bite needs a line to its foe.
+        // Dentes não atravessam parede: a mordida precisa de uma linha até o inimigo.
         if(d<4.5+getWidth()*.3&&biteReady<=0&&sees){
             f.damage(getDamageSources().mobAttack(this),10);rider(f);com.aetheria.expansion.BossEffects.nova(w,f.getPos(),2,fxPalette());
             playSound(voice("ambient"),2,1.3F);biteReady=30;
@@ -516,16 +516,16 @@ public final class ElementalDragonEntity extends PathAwareEntity {
             flyToward(at,.7);fightStuck.reset();
             if(noLand<=0&&f.isOnGround()&&d<7&&getY()-f.getY()<3)land(w);
         }else{
-            // On foot and getting nowhere for two seconds (a ravine, a wall, a ledge): it takes wing instead of pushing
-            // at it for ever, and stays up a few seconds before it tries the ground again.
+            // A pé e sem sair do lugar por dois segundos (uma ravina, uma parede, uma saliência): alça voo em vez de forçar
+            // para sempre, e fica no alto alguns segundos antes de tentar o chão de novo.
             boolean stuck=age%5==0&&fightStuck.sample(getX(),getZ(),d>5,com.aetheria.util.Tactics.STUCK_SAMPLES*2);
             if(d>16||f.getY()-getY()>4||stuck){setFlying(true);addVelocity(0,.5,0);fightStuck.reset();if(stuck)noLand=60;}
             else follow.chase(this,f,1.25);
         }
     }
     /**
-     * Fire, teeth and claws do not pass through stone: true when a clear line runs from the mouth (or from the eye, when
-     * the mouth is pressed against a wall) to the head, the middle or the feet of the victim. Every damaging move asks.
+     * Fogo, dentes e garras não atravessam pedra: true quando uma linha livre vai da boca (ou do olho, quando
+     * a boca está encostada numa parede) até a cabeça, o meio ou os pés da vítima. Todo movimento que causa dano pergunta.
      */
     private boolean reaches(Vec3d from,LivingEntity v){
         var w=getWorld();Vec3d eye=getEyePos();
@@ -534,7 +534,7 @@ public final class ElementalDragonEntity extends PathAwareEntity {
             for(Vec3d mark:marks)if(w.raycast(new net.minecraft.world.RaycastContext(origin,mark,net.minecraft.world.RaycastContext.ShapeType.COLLIDER,net.minecraft.world.RaycastContext.FluidHandling.NONE,this)).getType()==net.minecraft.util.hit.HitResult.Type.MISS)return true;
         return false;
     }
-    /** The ally's breath: aimed at its foe through the wind-up, then committed, and it only burns what is hostile to the owner. */
+    /** O sopro do aliado: mirado no inimigo durante a preparação, depois comprometido, e só queima o que é hostil ao dono. */
     private void guardBreathTick(ServerWorld w,PlayerEntity o){
         int t=attackTicks++;
         if(flying())setVelocity(getVelocity().multiply(.7));else getNavigation().stop();
@@ -558,22 +558,22 @@ public final class ElementalDragonEntity extends PathAwareEntity {
     }
 
     /**
-     * Comes down on the solid ground actually under it. The old test read the heightmap, which is the roof wherever there
-     * is one (a cave, a hall, the Nether: it folded its wings in mid-air) and the surface of the sea over open water
-     * (it folded them there too, sank, and walked the bottom until it drowned). False when there is nothing to stand on
-     * within reach: then it holds the air.
+     * Desce no chão firme que está de fato embaixo dele. O teste antigo lia o heightmap, que é o teto onde quer que
+     * haja um (uma caverna, um salão, o Nether: ele dobrava as asas no meio do ar) e a superfície do mar sobre águas abertas
+     * (dobrava ali também, afundava e andava pelo fundo até se afogar). False quando não há nada em que pisar
+     * ao alcance: então ele fica no ar.
      */
     private boolean land(ServerWorld w){
         double floor=floorBelow(w,24);
         if(Double.isNaN(floor)){setVelocity(getVelocity().multiply(.8));return false;}
-        // Its belly on a ledge counts as down even when the column under its middle goes on falling away.
+        // A barriga numa saliência conta como no chão mesmo quando a coluna sob o meio dele continua descendo.
         if(getY()-floor>1.5&&!isOnGround())setVelocity(getVelocity().multiply(.8).add(0,-.12,0));else setFlying(false);
         return true;
     }
-    /** Top of the first solid block under the body within {@code depth} blocks, or negative infinity when it is simply
-     *  higher up than that (it keeps coming down and looks again). NaN when there is nothing to land on: lava first
-     *  (unless it is proof against fire), more than a block of water first (the tide dragon lands in the sea as it always
-     *  has: for it the water's surface is the floor), or an empty column over the void. */
+    /** Topo do primeiro bloco sólido sob o corpo dentro de {@code depth} blocos, ou infinito negativo quando ele simplesmente está
+     *  mais alto que isso (continua descendo e olha de novo). NaN quando não há onde pousar: lava primeiro
+     *  (a não ser que seja imune ao fogo), mais de um bloco de água primeiro (o dragão da maré pousa no mar como sempre
+     *  fez: para ele a superfície da água é o chão), ou uma coluna vazia sobre o vazio. */
     private double floorBelow(ServerWorld w,int depth){
         var p=new net.minecraft.util.math.BlockPos.Mutable(getBlockX(),MathHelper.floor(getY()+.5),getBlockZ());int wet=0;
         for(int i=0;i<=depth&&p.getY()>=w.getBottomY();i++){
@@ -588,10 +588,10 @@ public final class ElementalDragonEntity extends PathAwareEntity {
     }
     private int steerTicks;private Vec3d steerTo;
     /**
-     * Steers its flight toward a point. Every third tick the way ahead is read with the body's own box
-     * ({@link com.aetheria.util.MobSense#flightSteer}): over an obstacle while there is sky above it, else round the freer
-     * side, else under it, else back the way it came. It used to know one answer, climb, and so ground itself against
-     * every cave roof, overhang and canopy it met.
+     * Guia o voo rumo a um ponto. A cada terceiro tick o caminho à frente é lido com a própria caixa do corpo
+     * ({@link com.aetheria.util.MobSense#flightSteer}): por cima de um obstáculo enquanto há céu acima dele, senão pelo lado
+     * mais livre, senão por baixo, senão de volta por onde veio. Antes ele só sabia uma resposta, subir, e assim encalhava
+     * em todo teto de caverna, saliência e copa que encontrava.
      */
     private void flyToward(Vec3d at,double speed){
         Vec3d d=at.subtract(getPos());if(d.lengthSquared()<1)return;
@@ -602,29 +602,29 @@ public final class ElementalDragonEntity extends PathAwareEntity {
         Vec3d aim=d;
         if(steerTicks>0&&steerTo!=null){steerTicks--;Vec3d s=steerTo.subtract(getPos());if(s.lengthSquared()>.25)aim=s;}
         Vec3d v=getVelocity().multiply(.85).add(aim.normalize().multiply(speed*.15));
-        // Still rubbing against something with no detour chosen: slide up it, but only while there is room overhead.
+        // Ainda roçando em algo sem desvio escolhido: desliza para cima, mas só enquanto há espaço acima.
         if(horizontalCollision&&steerTicks<=0&&com.aetheria.util.MobSense.flightRoom(this,getPos().add(0,1.5,0)))v=new Vec3d(v.x*.6,Math.max(v.y,.28),v.z*.6);
         setVelocity(v);
         float yaw=(float)(MathHelper.atan2(aim.z,aim.x)*180/Math.PI)-90;setYaw(MathHelper.stepUnwrappedAngleTowards(getYaw(),yaw,6));bodyYaw=headYaw=getYaw();
     }
     private static Vec3d flat(Vec3d v){Vec3d f=v.multiply(1,0,1);return f.lengthSquared()<1e-6?new Vec3d(0,0,1):f.normalize();}
 
-    // ---------------------------------------------------------------- the wild dragon
-    /** Where it was found: it perches here, patrols the sky above it and defends it. */
+    // ---------------------------------------------------------------- o dragão selvagem
+    /** Onde ele foi encontrado: fica empoleirado aqui, patrulha o céu acima e o defende. */
     private net.minecraft.util.math.BlockPos nest;
     private boolean patrolling,fled;private int restTicks=300,move,lastMove,airTicks,fleeTicks,biteT,groundSince;private double patrolAngle,orbitDir=1;private float groundHp;
     private final com.aetheria.util.Tactics.Stillness still=new com.aetheria.util.Tactics.Stillness();
     private final com.aetheria.util.Tactics.Stuck groundStuck=new com.aetheria.util.Tactics.Stuck();
-    /** Ticks without a line to its prey: while circling, during a breath, on the ground. */
+    /** Ticks sem linha até a presa: circulando, durante um sopro, no chão. */
     private int blind,breathBlind,groundBlind;
-    /** While positive, the last landing found nothing to bite: it does not land again just to stand on a roof. */
+    /** Enquanto positivo, o último pouso não achou nada para morder: ele não pousa de novo só para ficar em cima de um teto. */
     private int futile;
-    /** The breath it gives from the ground at prey it can see but not reach (-1: none under way), and its cooldown. */
+    /** O sopro que ele dá do chão numa presa que vê mas não alcança (-1: nenhum em andamento), e sua recarga. */
     private int groundBreathT=-1,groundBreathReady;private boolean groundEngaged;
     private double orbitLift;
     private final com.aetheria.util.DragonFlight.Stall orbitStall=new com.aetheria.util.DragonFlight.Stall();
-    /** Ends the move and takes up the circle again from where it now is, instead of cutting across to wherever the
-     *  circle's clock had run on to while it was diving or on the ground. */
+    /** Encerra o movimento e retoma o círculo a partir de onde está agora, em vez de cortar caminho até onde o
+     *  relógio do círculo tinha chegado enquanto ele mergulhava ou estava no chão. */
     private void endMove(){
         move=0;begin(0);biteT=0;groundBreathT=-1;breathBlind=0;
         var t=getTarget();if(t!=null)orbit=Math.atan2(getZ()-t.getZ(),getX()-t.getX());
@@ -636,7 +636,7 @@ public final class ElementalDragonEntity extends PathAwareEntity {
         var t=getTarget();
         if(!(t instanceof PlayerEntity p)||!p.isAlive()||p.isCreative()||p.isSpectator()||squaredDistanceTo(p)>80*80){
             if(t!=null||move!=0){setTarget(null);endMove();fleeTicks=0;}
-            // Wakes for anyone who comes near, and for intruders at its nest even while it is out on patrol.
+            // Desperta para qualquer um que se aproxime, e para intrusos no ninho mesmo enquanto está em patrulha.
             var near=w.getClosestPlayer(getX(),getY(),getZ(),28,ElementalDragonEntity::prey);
             if(near==null&&age%10==0){Vec3d n=Vec3d.ofCenter(nest);near=w.getClosestPlayer(n.x,n.y,n.z,36,ElementalDragonEntity::prey);}
             if(near!=null){
@@ -661,45 +661,45 @@ public final class ElementalDragonEntity extends PathAwareEntity {
             case 4 -> {groundFight(w,p);return;}
             default -> {}
         }
-        // Circles its prey high and wide, clear of the terrain (and, under a roof or in the Nether, of the ceiling: the
-        // heightmap there is the roof, and aiming seven blocks above it used to pin the dragon to the rock). Prey it
-        // has no line to is circled lower and closer, to look under whatever hides them.
+        // Circula a presa alto e aberto, longe do terreno (e, sob um teto ou no Nether, do teto: o
+        // heightmap ali é o teto, e mirar sete blocos acima dele prendia o dragão na rocha). Uma presa até a qual ele
+        // não tem linha é circulada mais baixo e mais perto, para olhar debaixo do que a esconde.
         boolean sees=getVisibilityCache().canSee(p);blind=sees?0:blind+1;
         orbit+=.025*orbitDir;
         double radius=com.aetheria.util.DragonFlight.orbitRadius(blind);
         Vec3d at=new Vec3d(p.getX()+Math.cos(orbit)*radius,p.getY()+com.aetheria.util.DragonFlight.orbitHeight(blind)+Math.sin(orbit*2)*2+orbitLift,p.getZ()+Math.sin(orbit)*radius);
         flyOpen(w,new Vec3d(at.x,cruiseY(w,at,p.getPos(),7),at.z),.75);
         if(horizontalCollision&&age%20==0)orbitDir=-orbitDir;
-        // Wedged for two seconds (a narrow valley, the lip of an overhang): the other way round, and up out of it.
+        // Preso por dois segundos (um vale estreito, a borda de uma saliência): gira para o outro lado e sobe para sair dali.
         if(age%5==0&&orbitStall.sample(getX(),getY(),getZ(),true,8)){orbitStall.reset();orbitDir=-orbitDir;orbitLift=8;}
         if(orbitLift>0)orbitLift=Math.max(0,orbitLift-.05);
         getLookControl().lookAt(p,30,30);
         if(--cooldown<=0){
             int floor=w.getTopY(Heightmap.Type.MOTION_BLOCKING_NO_LEAVES,p.getBlockX(),p.getBlockZ());
             boolean grounded=p.isOnGround()||p.getY()-floor<2.5;
-            // "No open sky over them" only means cover where there is a sky: in the Nether (and the End) it is true of
-            // everyone always, and the dragon there never used its breath or its strafing run, only its feet.
+            // "Sem céu aberto acima deles" só significa abrigo onde existe céu: no Nether (e no End) isso vale para
+            // todo mundo sempre, e o dragão ali nunca usava o sopro nem a rasante, só os pés.
             boolean sky=w.getDimension().hasSkyLight()&&!w.getDimension().hasCeiling();
             boolean sheltered=!sees||sky&&!w.isSkyVisible(p.getBlockPos().up());
             int m=com.aetheria.util.Tactics.dragonAttack(Math.hypot(p.getX()-getX(),p.getZ()-getZ()),getY()-p.getY(),grounded,sheltered,hp,airTicks,lastMove,random.nextDouble());
-            // It does not land twice running on the roof of the same hole, nor in water it would have to wade.
+            // Ele não pousa duas vezes seguidas no teto do mesmo buraco, nem em água que teria que atravessar a pé.
             m=com.aetheria.util.DragonFlight.wildMove(m,futile>0,sees,dryLanding(w,p));
-            // Someone standing still under it gets the next pass sooner.
+            // Quem fica parado embaixo dele recebe a próxima passada mais cedo.
             cooldown=(hp<.5F?50:70)+random.nextInt(40)-(camp>=com.aetheria.util.Tactics.CAMPING?25:0);
-            if(m==0){cooldown=30;return;} // nothing worth doing from here: it keeps circling, lower and closer
+            if(m==0){cooldown=30;return;} // nada que valha a pena fazer daqui: continua circulando, mais baixo e mais perto
             move=lastMove=m;attackTicks=0;breathBlind=0;
             switch(m){case 2->{begin(2);diveFrom=getPos();}case 4->{begin(0);groundHp=getHealth();groundStuck.reset();groundBlind=0;groundEngaged=false;groundBreathT=-1;}default->begin(1);}
             attackTicks=0;
         }
     }
-    /** Where it would come down to fight on foot is ground, not open water (the tide dragon does not mind). */
+    /** Onde ele desceria para lutar a pé é chão, não água aberta (o dragão da maré não se importa). */
     private boolean dryLanding(ServerWorld w,PlayerEntity p){
         if(element()==5||w.getDimension().hasCeiling())return true;
         Vec3d spot=p.getPos().add(flat(getPos().subtract(p.getPos())).multiply(5));
         var top=new net.minecraft.util.math.BlockPos(MathHelper.floor(spot.x),w.getTopY(Heightmap.Type.MOTION_BLOCKING_NO_LEAVES,MathHelper.floor(spot.x),MathHelper.floor(spot.z))-1,MathHelper.floor(spot.z));
         return w.getFluidState(top).isEmpty();
     }
-    /** Out of a fight: perched at its nest healing, now and then a long patrol circling the sky above its territory. */
+    /** Fora de combate: empoleirado no ninho se curando, de vez em quando uma longa patrulha circulando o céu acima do território. */
     private void idle(ServerWorld w){
         if(age%30==0&&getHealth()<getMaxHealth())heal(patrolling?1:2);
         if(--restTicks<=0){patrolling=!patrolling;restTicks=patrolling?500+random.nextInt(400):800+random.nextInt(900);if(patrolling){setFlying(true);addVelocity(0,.6,0);patrolAngle=Math.atan2(getZ()-nest.getZ(),getX()-nest.getX());}}
@@ -714,7 +714,7 @@ public final class ElementalDragonEntity extends PathAwareEntity {
         if(away>4){if(!flying()){setFlying(true);addVelocity(0,.5,0);}flyToward(home.add(0,Math.min(8,away*.4)+1,0),.5);}
         else if(flying())land(w);
     }
-    /** Badly hurt once, it breaks off: high and away on the far side of its prey, gathering strength, then back in. */
+    /** Muito ferido uma vez, ele se afasta: alto e longe, do outro lado da presa, recuperando forças, e depois volta. */
     private void flee(ServerWorld w,PlayerEntity p){
         if(--fleeTicks==0){cooldown=15;playSound(voice("ambient"),4,.6F);}
         Vec3d away=flat(getPos().subtract(p.getPos()));
@@ -726,8 +726,8 @@ public final class ElementalDragonEntity extends PathAwareEntity {
 
     private Vec3d runDir=Vec3d.ZERO,runFrom=Vec3d.ZERO;private double runFloor;
     private static final int RUN_WARN=20,RUN_END=58;private static final double RUN_LEN=36,RUN_HALF=2.5;
-    /** A strafing run: it lines up, the lane through its prey is warned on the ground, then it sweeps along it low,
-     *  breathing down. The lane is fixed when the run starts; the flame only burns inside it, just behind the mouth. */
+    /** Uma rasante: ele se alinha, a faixa através da presa é avisada no chão, e então ele a varre baixo,
+     *  soprando para baixo. A faixa é fixada quando a rasante começa; a chama só queima dentro dela, logo atrás da boca. */
     private void strafeRun(ServerWorld w,PlayerEntity p){
         int t=attackTicks++;
         if(t==0){
@@ -748,7 +748,7 @@ public final class ElementalDragonEntity extends PathAwareEntity {
                 double along=getPos().subtract(runFrom).dotProduct(runDir);
                 for(var v:w.getPlayers(v->!v.isCreative()&&!v.isSpectator()&&v.isAlive())){
                     Vec3d rel=v.getPos().subtract(runFrom);double a=rel.dotProduct(runDir),side=rel.subtract(runDir.multiply(a)).multiply(1,0,1).length();
-                    // The flame comes down from the mouth: a roof over the lane keeps it off whoever stands under it.
+                    // A chama desce da boca: um teto sobre a faixa protege quem estiver debaixo dele.
                     if(a>=0&&a<=RUN_LEN&&side<RUN_HALF&&a>along-3&&a<along+7&&Math.abs(v.getY()-runFloor)<4&&reaches(mouth,v)){v.damage(getDamageSources().mobAttack(this),5);rider(v);}
                 }
             }
@@ -757,33 +757,33 @@ public final class ElementalDragonEntity extends PathAwareEntity {
         }
         if(t>=RUN_END)endMove();
     }
-    /** Its prey hides under cover or keeps to the ground: it lands beside them and fights on foot, with a warned bite,
-     *  until they get away, climb out of reach, hurt it enough, or it has stayed down long enough. */
+    /** A presa se esconde sob abrigo ou fica no chão: ele pousa ao lado dela e luta a pé, com uma mordida avisada,
+     *  até ela fugir, subir fora de alcance, feri-lo o bastante, ou ele ter ficado no chão tempo suficiente. */
     private void groundFight(ServerWorld w,PlayerEntity p){
         int t=attackTicks++;
         if(flying()){
             Vec3d spot=p.getPos().add(flat(getPos().subtract(p.getPos())).multiply(5));
-            // In the open it comes down on the surface near its prey. Where the heightmap is a ceiling (the Nether) the
-            // floor is looked for at the prey's own level: it used to "arrive" at the roof at once and fall out of the air.
+            // A céu aberto, ele desce na superfície perto da presa. Onde o heightmap é um teto (o Nether), o
+            // piso é procurado no próprio nível da presa: antes ele "chegava" ao teto na hora e caía do ar.
             double gy;
             if(w.getDimension().hasCeiling()){var f=com.aetheria.util.MobSense.footing(w,spot.x,p.getY()+2,spot.z,6);gy=f==null?p.getY():f.getY();}
             else gy=w.getTopY(Heightmap.Type.MOTION_BLOCKING_NO_LEAVES,MathHelper.floor(spot.x),MathHelper.floor(spot.z));
-            // It comes in a little above the spot and then straight down onto whatever is really under it, so a bump
-            // or a slope beside the spot no longer leaves it hovering there with "no way down".
+            // Ele chega um pouco acima do ponto e depois desce direto sobre o que está de fato embaixo, então uma saliência
+            // ou um declive ao lado do ponto não o deixa mais pairando ali "sem como descer".
             double out=Math.hypot(spot.x-getX(),spot.z-getZ());boolean down=isOnGround();
             if(out>4)flyToward(new Vec3d(spot.x,gy+3,spot.z),.6);
             else if(!down){
                 double floor=floorBelow(w,16);
-                if(Double.isNaN(floor)){if(t>60){futile=400;endMove();}return;} // water, lava or nothing under the spot
+                if(Double.isNaN(floor)){if(t>60){futile=400;endMove();}return;} // água, lava ou nada sob o ponto
                 if(getY()-floor>1.5)setVelocity(getVelocity().multiply(.8).add(0,-.14,0));else down=true;
             }
             if(down){setFlying(false);setVelocity(getVelocity().multiply(.3,0,.3));groundSince=t;groundBlind=0;w.spawnParticles(ParticleTypes.CLOUD,getX(),getY()+.2,getZ(),20,1.4,.1,1.4,.03);playSound(voice("ambient"),3,.9F);}
-            else if(t>140){futile=400;endMove();} // no way down: not tried again at once
+            else if(t>140){futile=400;endMove();} // sem como descer: não tenta de novo na hora
             return;
         }
         getLookControl().lookAt(p,30,30);if(biteReady>0)biteReady--;
         double d=Math.hypot(p.getX()-getX(),p.getZ()-getZ());
-        // A breath from the ground, at prey in plain sight that it cannot reach (see below).
+        // Um sopro do chão, numa presa bem à vista que ele não alcança (veja abaixo).
         if(groundBreathT>=0){
             getNavigation().stop();
             if(breathStep(w,p,groundBreathT++,true)!=0){groundBreathT=-1;groundBreathReady=120;dataTracker.set(ATTACK,0);}
@@ -792,7 +792,7 @@ public final class ElementalDragonEntity extends PathAwareEntity {
         if(biteT>0){
             int k=biteT++;getNavigation().stop();
             if(k==1){breathDir=flat(p.getPos().subtract(getPos()));com.aetheria.expansion.BossEffects.wedge(w,getPos(),getPos().add(breathDir),6.5,Math.acos(.4),fxPalette(),12);
-                // the jaw opens on the client 1.6 s into a "dive": back-date it so the bite lands as the jaw snaps
+                // a mandíbula abre no cliente 1,6 s depois do início de um "mergulho": antecipa para a mordida acertar quando a mandíbula fecha
                 dataTracker.set(ATTACK,2);dataTracker.set(ATTACK_START,w.getTime()-20);}
             if(k==13){
                 for(var v:w.getPlayers(v->!v.isCreative()&&!v.isSpectator()&&v.isAlive())){Vec3d to=v.getPos().subtract(getPos());
@@ -804,14 +804,14 @@ public final class ElementalDragonEntity extends PathAwareEntity {
         }
         boolean sees=getVisibilityCache().canSee(p);groundBlind=sees?0:groundBlind+1;
         boolean stuck=t%5==0&&groundStuck.sample(getX(),getZ(),d>6,6);
-        // Prey in plain sight in a hole too small for a dragon is not safe there: it is breathed on from the ground,
-        // with the same warned, outrunnable cone as in the air (and the same need of a clear line).
+        // Uma presa bem à vista num buraco pequeno demais para um dragão não está segura ali: leva um sopro dado do chão,
+        // com o mesmo cone avisado e do qual dá para fugir correndo que no ar (e a mesma exigência de uma linha livre).
         if(com.aetheria.util.DragonFlight.groundBreath(d,sees,groundBreathReady,groundStuck.samples())){
             groundBreathT=0;groundEngaged=true;breathBlind=0;getNavigation().stop();
             dataTracker.set(ATTACK,1);dataTracker.set(ATTACK_START,w.getTime());return;
         }
-        // It also leaves when it has had no sight of them for three seconds: it does not sit on the roof of their
-        // hole waiting to be shot, and it remembers the landing was for nothing.
+        // Ele também vai embora quando fica três segundos sem vê-la: não fica sentado no teto do buraco
+        // esperando levar tiro, e se lembra de que o pouso foi à toa.
         if(com.aetheria.util.DragonFlight.leavesGround(t-groundSince,d,p.getY()-getY()>4&&!p.isOnGround(),getHealth()<groundHp-getMaxHealth()*.12F,stuck,groundBlind)){
             if(!groundEngaged)futile=400;
             setFlying(true);addVelocity(0,.9,0);velocityModified=true;endMove();return;
@@ -820,26 +820,26 @@ public final class ElementalDragonEntity extends PathAwareEntity {
         else follow.chase(this,p,1.25);
     }
 
-    /** Spell palette (BossEffects) per element: frost, fire, bone, bog, storm, tide, crystal, shadow, verdant, sand. */
+    /** Paleta de feitiço (BossEffects) por elemento: gelo, fogo, osso, pântano, tempestade, maré, cristal, sombra, verdejante, areia. */
     private static final int[] FX={5,1,7,3,6,2,0,4,3,7};
     public int fxPalette(){return FX[element()];}
     private Vec3d breathDir=Vec3d.ZERO;
     private static final double BREATH_COS=.86,BREATH_REACH=16;
-    /** A cone of the dragon's element, telegraphed by a roar, an open jaw and a flickering line to its prey; the dragon
-     *  hangs in the air while it breathes. The cone is aimed when the breath starts and then only drifts after its prey,
-     *  slower than a player can run, so it can be outpaced. */
+    /** Um cone do elemento do dragão, anunciado por um rugido, a mandíbula aberta e uma linha tremeluzente até a presa; o dragão
+     *  fica parado no ar enquanto sopra. O cone é mirado quando o sopro começa e depois só acompanha a presa aos poucos,
+     *  mais devagar do que um jogador corre, então dá para escapar dele. */
     private void breath(ServerWorld w,PlayerEntity p){
         int done=breathStep(w,p,attackTicks++,false);
         if(done==0)return;
         endMove();
-        // Cut short because its prey got stone between them: it does not wait out the usual pause, it thinks again.
+        // Interrompido porque a presa pôs pedra entre os dois: ele não espera a pausa de sempre, pensa de novo.
         if(done==2)cooldown=Math.min(cooldown,25);
     }
     /**
-     * One tick of the breath, {@code t} ticks in; in the air it hangs still, on the ground it stands. Returns 0 while it
-     * goes on, 1 when it has run its course, 2 when it was cut short: the breath needs a clear line (it used to burn
-     * straight through walls and roofs), and after {@link com.aetheria.util.DragonFlight#BREATH_BLIND} ticks without
-     * one the dragon stops spending fire on a wall.
+     * Um tick do sopro, {@code t} ticks depois do início; no ar ele fica parado, no chão fica de pé. Retorna 0 enquanto
+     * continua, 1 quando terminou, 2 quando foi interrompido: o sopro precisa de uma linha livre (antes ele queimava
+     * direto através de paredes e tetos), e depois de {@link com.aetheria.util.DragonFlight#BREATH_BLIND} ticks sem
+     * ela o dragão para de gastar fogo numa parede.
      */
     private int breathStep(ServerWorld w,PlayerEntity p,int t,boolean grounded){
         if(grounded)getNavigation().stop();else setVelocity(getVelocity().multiply(.7));
@@ -866,7 +866,7 @@ public final class ElementalDragonEntity extends PathAwareEntity {
         return 1;
     }
 
-    /** The same cone as the wild breath, aimed where the rider looks, and it only burns what is hostile. */
+    /** O mesmo cone do sopro selvagem, mirado para onde o cavaleiro olha, e só queima o que é hostil. */
     private void riderBreathTick(ServerWorld w,PlayerEntity rider){
         int t=attackTicks++;
         Vec3d dir=rider.getRotationVector();
@@ -902,18 +902,18 @@ public final class ElementalDragonEntity extends PathAwareEntity {
             case 5->v.addVelocity(getRotationVector().multiply(.8).add(0,.3,0));
             case 6->{v.addStatusEffect(new StatusEffectInstance(StatusEffects.GLOWING,100,0));v.addStatusEffect(new StatusEffectInstance(StatusEffects.WEAKNESS,80,0));}
             case 7->{v.addStatusEffect(new StatusEffectInstance(StatusEffects.DARKNESS,80,0));v.addStatusEffect(new StatusEffectInstance(StatusEffects.WEAKNESS,60,0));}
-            case 8->v.addStatusEffect(new StatusEffectInstance(StatusEffects.SLOWNESS,40,3)); // roots hold the target in place
+            case 8->v.addStatusEffect(new StatusEffectInstance(StatusEffects.SLOWNESS,40,3)); // as raízes prendem o alvo no lugar
             default->{v.addStatusEffect(new StatusEffectInstance(StatusEffects.BLINDNESS,40,0));v.addStatusEffect(new StatusEffectInstance(StatusEffects.HUNGER,100,1));}
         }
     }
 
-    /** Pull up, then a steep dive at the target and a bite; the dragon climbs away afterwards. */
+    /** Sobe, depois um mergulho íngreme no alvo e uma mordida; em seguida o dragão sobe para longe. */
     private void dive(ServerWorld w,PlayerEntity p){
         int t=attackTicks++;
         if(t<14){setVelocity(getVelocity().multiply(.8).add(0,.08,0));if(t==0)playSound(voice("ambient"),4,1.2F);return;}
         if(t<44){
             flyToward(p.getPos().add(0,1,0),1.6);
-            // The bite needs a line to its prey: a dive at someone under a roof ends against the roof, not through it.
+            // A mordida precisa de uma linha até a presa: um mergulho em alguém sob um teto termina contra o teto, não através dele.
             if(squaredDistanceTo(p)<5*5&&reaches(getEyePos(),p)){
                 p.damage(getDamageSources().mobAttack(this),12);rider(p);com.aetheria.expansion.BossEffects.nova(w,p.getPos(),3,fxPalette());
                 p.takeKnockback(1.2,getX()-p.getX(),getZ()-p.getZ());
@@ -929,7 +929,7 @@ public final class ElementalDragonEntity extends PathAwareEntity {
         return switch(element()){case 0->ParticleTypes.SNOWFLAKE;case 1->ParticleTypes.FLAME;case 2->ParticleTypes.ASH;case 3->ParticleTypes.SNEEZE;case 4->ParticleTypes.ELECTRIC_SPARK;case 5->ParticleTypes.BUBBLE_POP;case 6->ParticleTypes.END_ROD;case 7->ParticleTypes.LARGE_SMOKE;case 8->ParticleTypes.CHERRY_LEAVES;default->ParticleTypes.WHITE_ASH;};
     }
 
-    /** Each element has its own voice (creature.dragon_<element>.*); the shared dragon voice is only a fallback. */
+    /** Cada elemento tem sua própria voz (creature.dragon_<element>.*); a voz compartilhada de dragão é só um fallback. */
     private SoundEvent voice(String kind){var own=com.aetheria.registry.ModSounds.creature("dragon_"+ELEMENTS[Math.floorMod(element(),ELEMENTS.length)],kind);return own!=null?own:DragonSounds.event(kind);}
     @Override protected SoundEvent getAmbientSound(){return wild()&&getTarget()==null?null:voice("ambient");}
     @Override protected SoundEvent getHurtSound(DamageSource source){return voice("hurt");}
@@ -961,6 +961,6 @@ public final class ElementalDragonEntity extends PathAwareEntity {
     @Override public void remove(RemovalReason r){bar.clearPlayers();super.remove(r);}
     @Override public void writeCustomDataToNbt(NbtCompound n){super.writeCustomDataToNbt(n);n.putInt("DragonElement",element());n.putInt("DragonState",state());n.putBoolean("DragonFlying",flying());n.putBoolean("DragonSaddled",saddled());n.putInt("DragonArmor",armorTier());n.putBoolean("DragonStay",stay);if(nest!=null)n.putLong("DragonNest",nest.asLong());if(owner!=null)n.putUuid("DragonOwner",owner);}
     @Override public void readCustomDataFromNbt(NbtCompound n){super.readCustomDataFromNbt(n);setElement(n.getInt("DragonElement"));dataTracker.set(STATE,n.getInt("DragonState"));setFlying(n.getBoolean("DragonFlying"));
-        // allies spared before saddles existed keep riding: their saddle was implied
+        // aliados poupados antes de existirem selas continuam montáveis: a sela deles era implícita
         dataTracker.set(SADDLED,n.contains("DragonSaddled")?n.getBoolean("DragonSaddled"):n.getInt("DragonState")==2);setArmorTier(Math.clamp(n.getInt("DragonArmor"),0,3));owner=n.containsUuid("DragonOwner")?n.getUuid("DragonOwner"):null;stay=n.getBoolean("DragonStay");nest=n.contains("DragonNest")?net.minecraft.util.math.BlockPos.fromLong(n.getLong("DragonNest")):null;}
 }

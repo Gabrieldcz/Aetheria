@@ -41,7 +41,7 @@ public final class BiomeValidator {
         Registry<Biome> registry = server.getRegistryManager().get(RegistryKeys.BIOME);
 
         Set<String> known = new HashSet<>();
-        // TerraBlender's internal marker is never assigned to playable terrain.
+        // O marcador interno do TerraBlender nunca é atribuído a terreno jogável.
         List<RegistryEntry.Reference<Biome>> entries = registry.streamEntries()
                 .filter(e->!e.registryKey().getValue().toString().equals("terrablender:deferred_placeholder")).toList();
         for (RegistryEntry.Reference<Biome> entry : entries) {

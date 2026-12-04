@@ -16,12 +16,12 @@ import net.minecraft.util.math.*;
 import net.minecraft.nbt.NbtOps;
 import java.util.*;
 
-/** Only registered in development. Disposable world integration checks. */
+/** Registrado só em desenvolvimento. Checagens descartáveis de integração com o mundo. */
 public final class ClassTestCommands {
     private static void require(boolean ok,String reason){if(!ok){Aetheria.LOGGER.error("[ClassQA] FAIL {}",reason);throw new IllegalStateException(reason);}}
     private record Before(Vec3d pos,float health,int effects,int companions){}
     private static Before before;private static int failures,noEffect,comboBase;
-    /** Same order as the classes- scenario's COMBO_STEPS. */
+    /** Mesma ordem dos COMBO_STEPS do cenário classes-. */
     private static final String[] COMBOS={"Sobrecarga","Choque Térmico","Estilhaço","Golpe Certeiro","Arco Voltaico",
         "Vaporização","Condutividade","Congelamento Profundo","Escória","Atolamento","Dispersão","Desmoronamento"};
     private static int companions(ServerPlayerEntity p){return p.getServerWorld().getEntitiesByClass(net.minecraft.entity.LivingEntity.class,p.getBoundingBox().expand(40),e->e instanceof ClassCompanions.Companion k&&p.getUuid().equals(k.getOwnerUuid())).size();}
@@ -54,12 +54,12 @@ public final class ClassTestCommands {
             var b=before;List<String> seen=new ArrayList<>();if(damage>0)seen.add("damage="+Math.round(damage));if(afflicted>0)seen.add("afflicted="+afflicted);if(moved>0)seen.add("displaced="+moved);
             if(b!=null){if(p.getPos().distanceTo(b.pos())>1.2)seen.add("selfMoved="+Math.round(p.getPos().distanceTo(b.pos())));if(p.getHealth()>b.health()+.4)seen.add("healed");if(p.getStatusEffects().size()>b.effects())seen.add("buffs="+(p.getStatusEffects().size()-b.effects()));if(p.getAbsorptionAmount()>0)seen.add("shield");if(companions(p)>b.companions())seen.add("summons="+(companions(p)-b.companions()));}
             if(seen.isEmpty()){Aetheria.LOGGER.warn("[ClassQA] NOEFFECT {} ({}/{})",id,a.owner(),a.effect());noEffect++;}else Aetheria.LOGGER.info("[ClassQA] PASS cast {} ({}/{}) {}",id,a.owner(),a.effect(),String.join(" ",seen));return 1;})));
-        // One combo on purpose: the baseline count before the opener, then whether the finisher set it off.
+        // Um combo de propósito: a contagem base antes da abertura, depois se o finalizador o disparou.
         root.then(CommandManager.literal("combo").then(CommandManager.argument("i",com.mojang.brigadier.arguments.IntegerArgumentType.integer(0,COMBOS.length-1)).then(CommandManager.literal("base").executes(c->{int i=com.mojang.brigadier.arguments.IntegerArgumentType.getInteger(c,"i");comboBase=ClassCombat.debugReactions().getOrDefault(COMBOS[i],0);return 1;}))
             .then(CommandManager.literal("check").executes(c->{int i=com.mojang.brigadier.arguments.IntegerArgumentType.getInteger(c,"i");int now=ClassCombat.debugReactions().getOrDefault(COMBOS[i],0);
                 if(now>comboBase)Aetheria.LOGGER.info("[ClassQA] PASS combo {}",COMBOS[i]);else{Aetheria.LOGGER.error("[ClassQA] FAIL combo {} did not trigger",COMBOS[i]);failures++;}return 1;}))));
         root.then(CommandManager.literal("summary").executes(c->{int all=CharacterCatalog.abilities().size(),done=ClassCombat.debugExecuted().size();Aetheria.LOGGER.info("[ClassQA] SUMMARY executed={}/{} failures={} noEffect={} combos={}",done,all,failures,noEffect,ClassCombat.debugReactions());if(done==all&&failures==0)Aetheria.LOGGER.info("[ClassQA] COMPLETE PASS");else Aetheria.LOGGER.error("[ClassQA] COMPLETE FAIL");return 1;}));
-        // Valcoroa's board: three offers of its own, taken and handed in only inside the walls.
+        // O quadro de Valcoroa: três ofertas próprias, aceitas e entregues só dentro das muralhas.
         root.then(CommandManager.literal("capitalboard").executes(c->{var p=c.getSource().getPlayerOrThrow();var w=p.getServerWorld();
             require(com.aetheria.exploration.VillageContracts.inCapital(p),"player inside Valcoroa");var cd=com.aetheria.exploration.VillageContracts.data(p);if(!cd.active().isEmpty())com.aetheria.exploration.VillageContracts.cancel(p,cd.active());
             var board=com.aetheria.exploration.VillageContracts.today(p,com.aetheria.exploration.ContractBoard.Board.CAPITAL);require(board.size()==3&&board.stream().map(com.aetheria.exploration.ContractBoard.Offer::id).distinct().count()==3,"three capital offers");

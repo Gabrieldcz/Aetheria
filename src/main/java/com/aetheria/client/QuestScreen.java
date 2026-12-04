@@ -21,15 +21,15 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * The quest journal. On the left, the quests of the open tab filed under their groups (main story, arcs, elemental
- * trials, side stories, errands, the old journey), in a list that scrolls. On the right, everything about the chosen
- * quest in a panel that scrolls too: the whole description, every step with its state, every reward with its icon
- * (hover one for its tooltip), or the lines its giver speaks. Nothing is cut short: long text wraps and the panel
- * scrolls. A quest under way can be pinned to the tracker.
+ * O diário de quests. À esquerda, as quests da aba aberta arquivadas nos seus grupos (história principal, arcos, provações
+ * elementais, histórias paralelas, tarefas, a jornada antiga), numa lista que rola. À direita, tudo sobre a quest
+ * escolhida num painel que também rola: a descrição inteira, cada passo com seu estado, cada recompensa com seu ícone
+ * (passe o mouse sobre uma para ver a dica), ou as falas de quem a dá. Nada é cortado: texto longo quebra a linha e o painel
+ * rola. Uma quest em andamento pode ser fixada no rastreador.
  */
 @Environment(EnvType.CLIENT)
 public final class QuestScreen extends AetheriaScreen {
-    /** The scrolling list on the left and the scrolling details on the right, in canvas pixels. */
+    /** A lista que rola à esquerda e os detalhes que rolam à direita, em pixels do canvas. */
     private static final int LX=18,LY=82,LW=350,LH=212,LBAR=370,DX=396,DY=120,DW=174,DH=156,DBAR=574;
     private static final int ROW_H=23,ROW_PITCH=26,HEADER_PITCH=16;
     private static final String[] TABS={"ui.aetheria.quest.tab.active","ui.aetheria.quest.tab.done","ui.aetheria.quest.tab.all"};
@@ -41,10 +41,10 @@ public final class QuestScreen extends AetheriaScreen {
     private float listShown;
     private QuestDefinition scrolledQuest;
     private boolean showDialogue,scrolledDialogue,dragList,dragDetail;
-    /** One line of the list: a group heading (quest == null) or a quest. */
+    /** Uma linha da lista: um título de grupo (quest == null) ou uma quest. */
     private record Row(QuestDefinition quest,QuestGroups.Group group,int y,int done,int total){}
     private final List<Row> rows=new ArrayList<>();
-    /** The quests of the list in the order shown (the rows without their headings), and the stacks drawn as icons. */
+    /** As quests da lista na ordem mostrada (as linhas sem os títulos), e os stacks desenhados como ícones. */
     private final List<QuestDefinition> order=new ArrayList<>();
     private final List<ItemStack> rewards=new ArrayList<>();
     private static final java.util.Map<String,ItemStack> ICONS=new java.util.HashMap<>();
@@ -57,7 +57,7 @@ public final class QuestScreen extends AetheriaScreen {
             case 0 -> p.isActive(q.id()); case 1 -> p.isClaimed(q.id()); default -> true;
         }).toList();
     }
-    /** Files the tab's quests under their groups; rebuilt only when the tab, the catalogue or the synced state changes. */
+    /** Arquiva as quests da aba nos seus grupos; só é refeito quando a aba, o catálogo ou o estado sincronizado mudam. */
     private void rows(PlayerQuestData p){
         var sync=ClientQuests.get();int catalog=Quests.all().size();
         if(rowsFor==sync&&rowsCategory==category&&rowsCatalog==catalog)return;
@@ -74,7 +74,7 @@ public final class QuestScreen extends AetheriaScreen {
     }
     private int listMax(){return Math.max(0,listHeight-LH);}
     private List<QuestDefinition> listed(){return order;}
-    /** Scrolls the list just far enough for the chosen quest's row (and its group heading, when it is the first) to show. */
+    /** Rola a lista só o suficiente para a linha da quest escolhida (e o título do grupo, quando ela é a primeira) aparecer. */
     private void reveal(){
         for(int i=0;i<rows.size();i++){var r=rows.get(i);if(r.quest()!=selected)continue;
             int top=i>0&&rows.get(i-1).quest()==null?rows.get(i-1).y():r.y();
@@ -114,13 +114,13 @@ public final class QuestScreen extends AetheriaScreen {
     }
     private int sx(int ux){return Math.round((float)((ux-uiX(0))*uiScale()));}
     private int sy(int uy){return Math.round((float)((uy-uiY(0))*uiScale()));}
-    /** One line, shrunk as far as 70% to fit the width; only past that is it cut, with an ellipsis. */
+    /** Uma linha, encolhida até 70% para caber na largura; só passando disso ela é cortada, com reticências. */
     private void fitted(DrawContext c,String text,int x,int y,int width,int color){
         int w=textRenderer.getWidth(text);float s=Math.max(.7F,Math.min(1F,width/(float)Math.max(1,w)));
         if(w*s>width)text=textRenderer.trimToWidth(text,(int)(width/s)-textRenderer.getWidth("…"))+"…";
         var m=c.getMatrices();m.push();m.translate(x,y+(1-s)*4,0);m.scale(s,s,1);c.drawText(textRenderer,text,0,0,color,false);m.pop();
     }
-    /** Wrapped text at the cursor; returns the cursor after it. Lines outside the viewport are skipped, not measured away. */
+    /** Texto quebrado na posição do cursor; devolve o cursor depois dele. Linhas fora da área visível são puladas, não medidas à toa. */
     private int flow(DrawContext c,Text text,int x,int y,int width,int color,int top,int bottom){
         for(OrderedText line:textRenderer.wrapLines(text,width)){if(y+9>=top&&y<=bottom)c.drawText(textRenderer,line,x,y,color,false);y+=10;}
         return y;
@@ -138,7 +138,7 @@ public final class QuestScreen extends AetheriaScreen {
         if (!list.contains(selected)) selected=list.isEmpty()?null:list.getFirst();
         for(int i=0;i<3;i++)UiKit.button(c,18+i*92,54,88,22,Text.translatable(TABS[i]),category==i||UiKit.inside(mx,my,18+i*92,54,88,22),true);
         UiKit.button(c,298,54,72,22,Text.translatable("ui.aetheria.quest.contracts"),UiKit.inside(mx,my,298,54,72,22),true);
-        // ---- the list: group headings and quests, clipped to its viewport
+        // ---- a lista: títulos de grupo e quests, recortados na sua área visível
         listScroll=Math.clamp(listScroll,0,listMax());
         float gap=listScroll-listShown;
         listShown=com.aetheria.client.config.ClientPreferences.get().reducedMotion||Math.abs(gap)<.5F?listScroll:listShown+gap*Math.min(1F,delta*.5F);
@@ -147,7 +147,7 @@ public final class QuestScreen extends AetheriaScreen {
         for(var r:rows){
             int y=LY+r.y()-off;if(y>LY+LH||y+ROW_H<LY)continue;
             if(r.quest()==null){
-                // Heading: the group's name in its colour, a rule, and how much of it is done.
+                // Título: o nome do grupo na sua cor, um filete, e quanto dele já foi concluído.
                 String name=Text.translatable(r.group().key()).getString(),count=r.done()+" / "+r.total();
                 c.fill(LX,y+5,LX+3,y+8,r.group().color);
                 UiKit.text(c,textRenderer,name,LX+7,y+2,r.group().color);
@@ -171,7 +171,7 @@ public final class QuestScreen extends AetheriaScreen {
             bar(c,LBAR,LY,LH,listMax(),listShown,dragList||UiKit.inside(mx,my,LBAR-3,LY,9,LH));
         }
         UiKit.centered(c,textRenderer,Text.translatable("ui.aetheria.quest.summary",list.size(),p.claimed().size(),Quests.all().size()).getString(),194,304,UiKit.TEXT_MUTED);
-        // ---- the details of the chosen quest
+        // ---- os detalhes da quest escolhida
         UiKit.button(c,384,54,96,22,Text.translatable(showDialogue?"ui.aetheria.quest.objective":"ui.aetheria.quest.lines"),UiKit.inside(mx,my,384,54,96,22),selected!=null);
         UiKit.button(c,486,54,96,22,Text.translatable(com.aetheria.client.config.ClientPreferences.get().questTracker?"ui.aetheria.quest.tracker_on":"ui.aetheria.quest.tracker_off"),UiKit.inside(mx,my,486,54,96,22),true);
         UiKit.card(c,384,80,198,238,selected==null?UiKit.TEXT_MUTED:color(QuestRules.state(selected,p)));
@@ -192,14 +192,14 @@ public final class QuestScreen extends AetheriaScreen {
             var said=selected.dialogue();
             if(said.isEmpty())y=flow(c,Text.translatable("ui.aetheria.quest.no_lines"),DX,y,DW,UiKit.TEXT,top,bottom);
             for(int i=0;i<said.size();i++){
-                // Story quests carry four lines (offer, reminder, hand-in, memory); errands may carry fewer.
+                // Quests da história trazem quatro falas (oferta, lembrete, entrega, memória); tarefas podem trazer menos.
                 if(said.size()==4){if(y+9>=top&&y<=bottom)UiKit.text(c,textRenderer,Text.translatable(LINE_CAPTIONS[i]).getString(),DX,y,UiKit.TEXT_GOLD);y+=11;}
                 y=flow(c,Text.literal(said.get(i)),DX,y,DW,UiKit.TEXT,top,bottom)+6;
             }
         }else{
             y=flow(c,selected.description().isEmpty()?Text.translatable("quest.aetheria."+selected.id()+".description"):Text.literal(selected.description()),DX,y,DW,UiKit.TEXT,top,bottom)+4;
             if(y+1>=top&&y<=bottom)UiKit.divider(c,DX,y,DW);y+=7;
-            // Every step, in order: done, the one under way (with its bar), and the ones still closed.
+            // Cada passo, em ordem: concluídos, o que está em andamento (com sua barra) e os que ainda estão fechados.
             int current=0;
             while(current<selected.objectives().size()-1 && p.progress(selected.id(),current)>=selected.objectives().get(current).count())current++;
             boolean started=p.isActive(selected.id())||p.isClaimed(selected.id());
@@ -218,7 +218,7 @@ public final class QuestScreen extends AetheriaScreen {
             }
             y+=2;if(y+1>=top&&y<=bottom)UiKit.divider(c,DX,y,DW);y+=7;
             if(y+9>=top&&y<=bottom)UiKit.text(c,textRenderer,Text.translatable("ui.aetheria.quest.rewards",selected.rewardXp(),selected.rewardPoints()).getString(),DX,y,UiKit.TEXT_GOLD);y+=13;
-            // Every item of the reward, with its count; the tooltip of the one under the mouse is drawn last, over everything.
+            // Cada item da recompensa, com sua quantidade; a dica do que está sob o mouse é desenhada por último, por cima de tudo.
             var items=rewards;
             for(int i=0;i<items.size();i++){
                 var stack=items.get(i);
@@ -242,7 +242,7 @@ public final class QuestScreen extends AetheriaScreen {
         var state=QuestRules.state(selected,p);
         boolean enabled=state==QuestRules.State.AVAILABLE||state==QuestRules.State.COMPLETED;
         UiKit.button(c,398,283,124,23,Text.translatable(state==QuestRules.State.COMPLETED?"ui.aetheria.claim":state==QuestRules.State.CLAIMED?"ui.aetheria.claimed":state==QuestRules.State.ACTIVE?"ui.aetheria.quest.active":"ui.aetheria.start"),UiKit.inside(mx,my,398,283,124,23),enabled);
-        // Pin: the tracker follows this quest for as long as it is under way.
+        // Fixar: o rastreador segue esta quest enquanto ela estiver em andamento.
         boolean isPinned=selected.id().equals(QuestTracker.pinned()),canPin=p.isActive(selected.id());
         UiKit.button(c,526,283,44,23,Text.translatable(isPinned?"ui.aetheria.quest.unpin":"ui.aetheria.quest.pin"),isPinned||UiKit.inside(mx,my,526,283,44,23),canPin||isPinned);
         if(!hovered.isEmpty())c.drawItemTooltip(textRenderer,hovered,mx,my);

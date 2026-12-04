@@ -1,0 +1,19 @@
+{
+  "criteria": {
+    "wood": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "aetheria:moon_log"
+          }
+        ]
+      }
+    }
+  },
+  "rewards": {
+    "recipes": [
+      "aetheria:moon_fence"
+    ]
+  }
+}

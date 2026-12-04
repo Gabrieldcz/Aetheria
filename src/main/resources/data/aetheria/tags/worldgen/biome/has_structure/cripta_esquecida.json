@@ -1,0 +1,11 @@
+{
+  "values": [
+    "#aetheria:region_plains",
+    "#aetheria:region_forest",
+    "#aetheria:region_desert",
+    "#aetheria:region_frozen",
+    "#aetheria:region_mountain",
+    "#aetheria:region_jungle",
+    "#aetheria:region_swamp"
+  ]
+}

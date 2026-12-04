@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "open=true": {
+      "model": "aetheria:block/giant_clam_open"
+    },
+    "open=false": {
+      "model": "aetheria:block/giant_clam"
+    }
+  }
+}

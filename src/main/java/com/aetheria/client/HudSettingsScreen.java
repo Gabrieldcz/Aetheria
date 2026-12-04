@@ -1,0 +1,64 @@
+package com.aetheria.client;
+
+import com.aetheria.client.config.ClientPreferences;
+import net.fabricmc.api.*;
+import net.minecraft.client.gui.DrawContext;
+import net.minecraft.client.gui.screen.Screen;
+import net.minecraft.client.gui.widget.*;
+import net.minecraft.text.Text;
+import java.util.function.*;
+
+/** Standard Minecraft widgets provide focus, keyboard navigation and narration. */
+@Environment(EnvType.CLIENT)
+public final class HudSettingsScreen extends Screen {
+    public HudSettingsScreen() { super(Text.translatable("screen.aetheria.hud_settings")); }
+    private void toggle(String key, int x, int y, BooleanSupplier read, Consumer<Boolean> write) {
+        addDrawableChild(ButtonWidget.builder(label(key, read.getAsBoolean()), b -> {
+            write.accept(!read.getAsBoolean()); b.setMessage(label(key, read.getAsBoolean()));
+        }).dimensions(x, y, 154, 20).build());
+    }
+    private static Text label(String key, boolean enabled) {
+        return Text.translatable(key).append(": ").append(Text.translatable(enabled ? "options.on" : "options.off"));
+    }
+    @Override protected void init() {
+        // Eight rows of two: on a small window they close up cleanly so every toggle stays inside the panel.
+        int x=width/2-158, y=top(), p=compact()?20:22, last=y+p*6+(compact()?22:26);
+        toggle("options.aetheria.hud",x,y,()->ClientPreferences.get().enabled,v->ClientPreferences.get().enabled=v);
+        toggle("options.aetheria.numbers",x+162,y,()->ClientPreferences.get().numbers,v->ClientPreferences.get().numbers=v);
+        toggle("options.aetheria.portrait",x,y+p,()->ClientPreferences.get().portrait,v->ClientPreferences.get().portrait=v);
+        toggle("options.aetheria.reduced_motion",x+162,y+p,()->ClientPreferences.get().reducedMotion,v->ClientPreferences.get().reducedMotion=v);
+        addDrawableChild(new PreferenceSlider(x,y+p*2,"options.aetheria.scale",.65,1.25,()->ClientPreferences.get().hudScale,v->ClientPreferences.get().hudScale=v.floatValue()));
+        addDrawableChild(new PreferenceSlider(x+162,y+p*2,"options.aetheria.opacity",.25,1,()->ClientPreferences.get().opacity,v->ClientPreferences.get().opacity=v.floatValue()));
+        toggle("options.aetheria.skill_bar",x,y+p*3,()->ClientPreferences.get().skillBar,v->ClientPreferences.get().skillBar=v);
+        toggle("options.aetheria.damage_numbers",x+162,y+p*3,()->ClientPreferences.get().damageNumbers,v->ClientPreferences.get().damageNumbers=v);
+        toggle("options.aetheria.camera_shake",x,y+p*4,()->ClientPreferences.get().cameraShake,v->ClientPreferences.get().cameraShake=v);
+        toggle("options.aetheria.lock_on_flick",x+162,y+p*4,()->ClientPreferences.get().lockOnFlick,v->ClientPreferences.get().lockOnFlick=v);
+        toggle("options.aetheria.party_hud",x,y+p*5,()->ClientPreferences.get().partyHud,v->ClientPreferences.get().partyHud=v);
+        toggle("options.aetheria.dragon_hud",x+162,y+p*5,()->ClientPreferences.get().dragonHud,v->ClientPreferences.get().dragonHud=v);
+        addDrawableChild(new PreferenceSlider(x,y+p*6,"options.aetheria.ambience",0,1,()->ClientPreferences.get().ambience,v->ClientPreferences.get().ambience=v.floatValue()));
+        addDrawableChild(ButtonWidget.builder(Text.translatable("options.aetheria.defaults"),b->{ClientPreferences.defaults();clearAndInit();}).dimensions(x+162,y+p*6,154,20).build());
+        addDrawableChild(ButtonWidget.builder(Text.translatable("key.aetheria.key_guide"),b->{ClientPreferences.save();client.setScreen(new KeyGuideScreen(this));}).dimensions(x,last,154,20).build());
+        addDrawableChild(ButtonWidget.builder(Text.translatable("gui.done"),b->close()).dimensions(x+162,last,154,20).build());
+    }
+    private boolean compact(){return height<256;}
+    /** Top of the first row: centred on a roomy window, right under the banner on a small one. */
+    private int top(){return compact()?28:Math.max(54,height/2-96);}
+    @Override public void render(DrawContext c,int x,int y,float delta) {
+        int top=top();
+        renderBackground(c,x,y,delta);
+        if(compact()){com.aetheria.client.ui.UiKit.panel(c,width/2-180,2,360,Math.max(60,height-4));com.aetheria.client.ui.UiKit.banner(c,textRenderer,title,width/2,6,0xFFFFE9B0);}
+        else{com.aetheria.client.ui.UiKit.panel(c,width/2-180,top-50,360,244);com.aetheria.client.ui.UiKit.banner(c,textRenderer,title,width/2,top-38,0xFFFFE9B0);}
+        for(var child:children())if(child instanceof net.minecraft.client.gui.Drawable d)d.render(c,x,y,delta);
+    }
+    @Override public void close() { ClientPreferences.save(); super.close(); }
+    @Override public boolean shouldPause() { return false; }
+    private static final class PreferenceSlider extends SliderWidget {
+        private final String key; private final double min,max; private final Consumer<Double> setter;
+        PreferenceSlider(int x,int y,String key,double min,double max,DoubleSupplier getter,Consumer<Double> setter) {
+            super(x,y,154,20,Text.empty(),(getter.getAsDouble()-min)/(max-min));
+            this.key=key;this.min=min;this.max=max;this.setter=setter;updateMessage();
+        }
+        @Override protected void updateMessage() { setMessage(Text.translatable(key).append(": "+Math.round((min+value*(max-min))*100)+"%")); }
+        @Override protected void applyValue() { setter.accept(min+value*(max-min)); }
+    }
+}

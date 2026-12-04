@@ -1,0 +1,52 @@
+{
+  "id": "hist_08_herobrine",
+  "title": "O guardião sem mundo",
+  "npc": "iara",
+  "tier": 7,
+  "description": "Os cinco selos estão estáveis, mas o trono da Convergência está vazio. Uma voz diz que espera onde o mundo termina. Atravesse o Portal do Fim, derrote o dragão e não recue diante do que vier depois. Depois volte a Iara em Limiar.",
+  "prerequisites": [
+    "hist_01_despertar",
+    "hist_02_mapa_partido",
+    "hist_03_selo_memoria",
+    "hist_04_selo_cinza",
+    "hist_05_selo_mare",
+    "hist_06_selo_raiz",
+    "hist_07_selo_vazio"
+  ],
+  "steps": [
+    {
+      "type": "KILL_MOB",
+      "target": "minecraft:ender_dragon",
+      "count": 1,
+      "text": "Derrotar o Dragão do Fim"
+    },
+    {
+      "type": "DEFEAT_BOSS",
+      "target": "aetheria:herobrine",
+      "count": 1,
+      "text": "Enfrentar quem desce do céu do Fim"
+    },
+    {
+      "type": "TALK_NPC",
+      "target": "iara",
+      "count": 1,
+      "text": "Voltar a Iara em Limiar e encerrar o pacto"
+    }
+  ],
+  "rewards": {
+    "experience": 1000,
+    "points": 3,
+    "items": [
+      {
+        "item": "minecraft:enchanted_golden_apple",
+        "count": 1
+      }
+    ]
+  },
+  "dialogue": {
+    "available": "Cinco selos resistem, mas o trono da Convergência está vazio. Ouvi uma voz dizer que nos espera onde o mundo termina, além do Portal do Fim, depois que o dragão cair. Não confie no silêncio depois da vitória. Volte a mim.",
+    "active": "Derrote o Dragão do Fim. Se algo descer do céu depois, lembre-se: Memória limita seus meteoros, Cinza apaga o fogo, Maré amplia o refúgio, Raiz reduz os lacaios e Vazio retarda a fúria.",
+    "completed": "O Éter voltou a circular. O guardião ouviu nossa escolha, e o pacto terminou. Não apagaremos o que perdemos. Escreveremos o que ainda pode nascer.",
+    "claimed": "A campanha terminou, Portador. As cidades guardam novas histórias: seus pedidos ainda esperam por você. Que o amanhã nunca pertença a uma só voz."
+  }
+}

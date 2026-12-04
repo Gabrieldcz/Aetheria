@@ -1,0 +1,33 @@
+{
+  "name": "aetheria:crypt/deep_ends",
+  "fallback": "minecraft:empty",
+  "elements": [
+    {
+      "weight": 3,
+      "element": {
+        "element_type": "minecraft:single_pool_element",
+        "location": "aetheria:crypt/deep/rubble",
+        "processors": "aetheria:crypt_aging",
+        "projection": "rigid"
+      }
+    },
+    {
+      "weight": 2,
+      "element": {
+        "element_type": "minecraft:single_pool_element",
+        "location": "aetheria:crypt/deep/niche",
+        "processors": "aetheria:crypt_aging",
+        "projection": "rigid"
+      }
+    },
+    {
+      "weight": 1,
+      "element": {
+        "element_type": "minecraft:single_pool_element",
+        "location": "aetheria:crypt/deep/niche_barrel",
+        "processors": "aetheria:crypt_aging",
+        "projection": "rigid"
+      }
+    }
+  ]
+}

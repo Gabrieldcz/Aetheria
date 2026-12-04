@@ -1,0 +1,28 @@
+{
+  "replace": false,
+  "values": [
+    "aetheria:coral_hippocampus",
+    "aetheria:tide_serpent",
+    "aetheria:alligator_snapping_turtle",
+    "aetheria:blobfish",
+    "aetheria:caiman",
+    "aetheria:catfish",
+    "aetheria:comb_jelly",
+    "aetheria:devils_hole_pupfish",
+    "aetheria:flying_fish",
+    "aetheria:frilled_shark",
+    "aetheria:giant_squid",
+    "aetheria:hammerhead_shark",
+    "aetheria:laviathan",
+    "aetheria:lobster",
+    "aetheria:mantis_shrimp",
+    "aetheria:mimic_octopus",
+    "aetheria:mudskipper",
+    "aetheria:platypus",
+    "aetheria:sea_bear",
+    "aetheria:skelewag",
+    "aetheria:terrapin",
+    "aetheria:triops",
+    "aetheria:warped_toad"
+  ]
+}

@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "M M",
+    "MCM",
+    "MMM"
+  ],
+  "key": {
+    "M": {
+      "item": "minecraft:iron_ingot"
+    },
+    "C": {
+      "item": "aetheria:aetherite_ingot"
+    }
+  },
+  "result": {
+    "id": "aetheria:sentinel_chestplate"
+  }
+}

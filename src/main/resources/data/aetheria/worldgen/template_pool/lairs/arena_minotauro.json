@@ -1,0 +1,15 @@
+{
+  "name": "aetheria:lairs/arena_minotauro",
+  "fallback": "minecraft:empty",
+  "elements": [
+    {
+      "weight": 1,
+      "element": {
+        "element_type": "minecraft:single_pool_element",
+        "location": "aetheria:lairs/arena_minotauro",
+        "processors": "minecraft:empty",
+        "projection": "rigid"
+      }
+    }
+  ]
+}

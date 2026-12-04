@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/cube_column",
+  "textures": {
+    "side": "aetheria:block/prism_log",
+    "end": "aetheria:block/prism_log"
+  }
+}

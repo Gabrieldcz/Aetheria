@@ -1,0 +1,21 @@
+{
+  "mode": "built-in image_gen",
+  "conversion": "Four atlas quadrants cropped at their boundary and resized to 32x32 with nearest neighbor; painted content unchanged.",
+  "assets": [
+    {
+      "wood": "prism",
+      "original": "art_sources\\prism_wood_atlas.png",
+      "prompt": "Use case: stylized-concept. Asset: original Minecraft wood material atlas for prism species, pale honey gold with very subtle muted lavender grain, a magical luminous forest hardwood. Square atlas divided into exactly FOUR equal square quadrants, no gaps, no border, no labels. Top left: bark texture with vertical natural furrows. Top right: log end grain with concentric growth rings filling the tile. Bottom left: horizontal sawn planks, four staggered rows, subtle grain and seams. Bottom right: stripped log side with vertical smooth wood grain. Each quadrant completely fills its square to the very edge, orthographic flat surface, no perspective, no illustrated objects. Cohesive crisp 32x32 pixel-art style per quadrant, restrained shading, useful seamless repeated texture. No runes, jewels, blue luminous center, symbols or text. Opaque full canvas."
+    },
+    {
+      "wood": "moon",
+      "original": "art_sources\\moon_wood_atlas.png",
+      "prompt": "Use case: stylized-concept. Asset: original Minecraft wood material atlas for moon species, deep smoky indigo brown with silver gray grain, a quiet moonlit forest hardwood. Square atlas divided into exactly FOUR equal square quadrants, no gaps, no border, no labels. Top left: bark texture with vertical natural furrows. Top right: log end grain with concentric growth rings filling the tile. Bottom left: horizontal sawn planks, four staggered rows, subtle grain and seams. Bottom right: stripped log side with vertical smooth wood grain. Each quadrant completely fills its square to the very edge, orthographic flat surface, no perspective, no illustrated objects. Cohesive crisp 32x32 pixel-art style per quadrant, restrained shading, useful seamless repeated texture. No runes, jewels, blue luminous center, symbols or text. Opaque full canvas."
+    },
+    {
+      "wood": "cinder",
+      "original": "art_sources\\cinder_wood_atlas.png",
+      "prompt": "Use case: stylized-concept. Asset: original Minecraft wood material atlas for cinder species, warm russet chestnut with charcoal brown grain, a resilient ember forest hardwood. Square atlas divided into exactly FOUR equal square quadrants, no gaps, no border, no labels. Top left: bark texture with vertical natural furrows. Top right: log end grain with concentric growth rings filling the tile. Bottom left: horizontal sawn planks, four staggered rows, subtle grain and seams. Bottom right: stripped log side with vertical smooth wood grain. Each quadrant completely fills its square to the very edge, orthographic flat surface, no perspective, no illustrated objects. Cohesive crisp 32x32 pixel-art style per quadrant, restrained shading, useful seamless repeated texture. No runes, jewels, blue luminous center, symbols or text. Opaque full canvas."
+    }
+  ]
+}

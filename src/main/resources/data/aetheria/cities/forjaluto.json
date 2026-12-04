@@ -1,0 +1,167 @@
+{
+  "id": "forjaluto",
+  "name": "Forjaluto",
+  "subtitle": "Ferro partido ainda tem uso",
+  "offsetX": -832,
+  "offsetZ": 0,
+  "waterStep": 32,
+  "radius": 64,
+  "districts": [
+    "Forja (nordeste)",
+    "Pátio de carvão (leste)",
+    "Hospedaria (noroeste)",
+    "Mercado coberto (sudeste)"
+  ],
+  "pieces": [
+    {
+      "id": "forjaluto-house-0",
+      "template": "aetheria:city/forjaluto_house_hearth_smith",
+      "x": -54,
+      "y": -16,
+      "z": -52,
+      "role": "house_hearth"
+    },
+    {
+      "id": "forjaluto-service-1",
+      "template": "aetheria:city/forjaluto_inn",
+      "x": -26,
+      "y": -16,
+      "z": -52,
+      "role": "inn"
+    },
+    {
+      "id": "forjaluto-house-1",
+      "template": "aetheria:city/forjaluto_house_archive_alchemist",
+      "x": 2,
+      "y": -16,
+      "z": -52,
+      "role": "house_archive"
+    },
+    {
+      "id": "forjaluto-service-3",
+      "template": "aetheria:city/forjaluto_forge",
+      "x": 30,
+      "y": -16,
+      "z": -52,
+      "role": "forge"
+    },
+    {
+      "id": "forjaluto-house-2",
+      "template": "aetheria:city/forjaluto_house_lodging_innkeeper",
+      "x": -54,
+      "y": -16,
+      "z": -20,
+      "role": "house_lodging"
+    },
+    {
+      "id": "forjaluto-house-3",
+      "template": "aetheria:city/forjaluto_house_tower_weaver",
+      "x": 30,
+      "y": -16,
+      "z": -20,
+      "role": "house_tower"
+    },
+    {
+      "id": "forjaluto-service-6",
+      "template": "aetheria:city/forjaluto_observatory",
+      "x": -54,
+      "y": -16,
+      "z": 12,
+      "role": "observatory"
+    },
+    {
+      "id": "forjaluto-service-7",
+      "template": "aetheria:city/forjaluto_market",
+      "x": 30,
+      "y": -16,
+      "z": 12,
+      "role": "market"
+    },
+    {
+      "id": "forjaluto-house-4",
+      "template": "aetheria:city/forjaluto_house_hearth_hunter",
+      "x": -54,
+      "y": -16,
+      "z": 40,
+      "role": "house_hearth"
+    },
+    {
+      "id": "forjaluto-service-9",
+      "template": "aetheria:city/forjaluto_arcane_hall",
+      "x": -26,
+      "y": -16,
+      "z": 40,
+      "role": "arcane_hall"
+    },
+    {
+      "id": "forjaluto-house-5",
+      "template": "aetheria:city/forjaluto_house_archive_scholar",
+      "x": 2,
+      "y": -16,
+      "z": 40,
+      "role": "house_archive"
+    },
+    {
+      "id": "forjaluto-house-6",
+      "template": "aetheria:city/forjaluto_house_lodging_smith",
+      "x": 30,
+      "y": -16,
+      "z": 40,
+      "role": "house_lodging"
+    }
+  ],
+  "plaza": "aetheria:city/plaza_forjaluto",
+  "streets": {
+    "x": [
+      -58,
+      -30,
+      -2,
+      26,
+      58
+    ],
+    "z": [
+      -55,
+      -23,
+      9,
+      37,
+      60
+    ],
+    "width": 3
+  },
+  "wall": {
+    "radius": 64,
+    "height": 4,
+    "gateHalfWidth": 3,
+    "approachLength": 32
+  },
+  "lamps": {
+    "spacing": 8
+  },
+  "gardens": [
+    {
+      "x": -22,
+      "z": 18
+    },
+    {
+      "x": 22,
+      "z": -8
+    }
+  ],
+  "residents": [
+    {
+      "type": "brasa",
+      "x": 40,
+      "z": -43
+    },
+    {
+      "type": "vespera",
+      "x": 0,
+      "z": 56
+    },
+    {
+      "type": "orun",
+      "x": 40,
+      "z": 21
+    }
+  ]
+}

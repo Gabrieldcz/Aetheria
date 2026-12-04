@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:blasting",
+  "category": "misc",
+  "ingredient": {
+    "item": "aetheria:sapphire_ore"
+  },
+  "result": {
+    "id": "aetheria:sapphire"
+  },
+  "experience": 1.0,
+  "cookingtime": 100
+}

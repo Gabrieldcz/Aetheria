@@ -1,0 +1,33 @@
+{
+  "name": "aetheria:abyss/ends",
+  "fallback": "minecraft:empty",
+  "elements": [
+    {
+      "weight": 3,
+      "element": {
+        "element_type": "minecraft:single_pool_element",
+        "location": "aetheria:abyss/halls/collapse",
+        "processors": "aetheria:abyss_aging",
+        "projection": "rigid"
+      }
+    },
+    {
+      "weight": 2,
+      "element": {
+        "element_type": "minecraft:single_pool_element",
+        "location": "aetheria:abyss/halls/sealed",
+        "processors": "aetheria:abyss_aging",
+        "projection": "rigid"
+      }
+    },
+    {
+      "weight": 1,
+      "element": {
+        "element_type": "minecraft:single_pool_element",
+        "location": "aetheria:abyss/halls/sealed_barrel",
+        "processors": "aetheria:abyss_aging",
+        "projection": "rigid"
+      }
+    }
+  ]
+}

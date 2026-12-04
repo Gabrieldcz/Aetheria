@@ -1,0 +1,513 @@
+package com.aetheria.character;
+
+import com.aetheria.resources.*;
+import com.aetheria.skills.*;
+import com.aetheria.stats.*;
+import com.aetheria.util.AbilityMath;
+import com.aetheria.util.CastMotion;
+import com.aetheria.util.ComboRules;
+import net.fabricmc.fabric.api.entity.event.v1.*;
+import net.fabricmc.fabric.api.event.lifecycle.v1.*;
+import net.fabricmc.fabric.api.networking.v1.*;
+import net.minecraft.entity.*;
+import net.minecraft.entity.damage.DamageSource;
+import net.minecraft.entity.effect.*;
+import net.minecraft.entity.mob.HostileEntity;
+import net.minecraft.entity.mob.MobEntity;
+import net.minecraft.entity.player.PlayerEntity;
+import net.minecraft.particle.*;
+import net.minecraft.registry.RegistryKey;
+import net.minecraft.registry.tag.DamageTypeTags;
+import net.minecraft.server.network.ServerPlayerEntity;
+import net.minecraft.server.world.ServerWorld;
+import net.minecraft.sound.*;
+import net.minecraft.util.*;
+import net.minecraft.util.math.*;
+import net.minecraft.text.Text;
+import net.minecraft.world.RaycastContext;
+import net.minecraft.world.World;
+import java.util.*;
+
+/** Bounded server timelines. Each cast has windup, collision-aware execution and recovery. */
+public final class ClassCombat {
+    record Cast(UUID player,CharacterCatalog.Ability skill,Vec3d origin,Vec3d direction,long start,int delay,RegistryKey<World> world,boolean echo){}
+    record Shot(UUID player,CharacterCatalog.Ability skill,Vec3d pos,Vec3d velocity,int age,Set<UUID> hit,RegistryKey<World> world,int fx,float scale,int life){}
+    record Zone(UUID player,CharacterCatalog.Ability skill,Vec3d center,long start,int pulses,RegistryKey<World> world,double radius,int maxPulses,int fx){}
+    private record Mark(UUID owner,long expires){}
+    private record Bleed(UUID owner,long until,long next){}
+    private static final Set<String> EXECUTED=new HashSet<>();
+    public record DebugExecution(UUID player,String ability,String effect,long tick) { }
+    private record DebugStart(String ability,long tick) { }
+    private static final List<DebugExecution> DEBUG_EXECUTIONS=new ArrayList<>();
+    private static final Map<UUID,DebugStart> DEBUG_STARTS=new HashMap<>();
+    public static boolean debugTimelineMatches(ServerPlayerEntity p,String ability){
+        var start=DEBUG_STARTS.get(p.getUuid());var skill=CharacterCatalog.ability(ability);
+        if(start==null||skill==null||!start.ability().equals(ability))return false;
+        var actual=DEBUG_EXECUTIONS.stream().filter(v->v.player().equals(p.getUuid())&&v.ability().equals(ability)&&v.tick()>=start.tick()).map(v->(int)(v.tick()-start.tick())).toList();
+        var expected=new ArrayList<Integer>();expected.add(AbilityMath.windupTicks(skill.effect()));
+        for(int tick:AbilityMath.followUpTicks(skill.effect()))expected.add(AbilityMath.windupTicks(skill.effect())+tick);
+        return expected.equals(actual);
+    }
+    public static Set<String> debugExecuted(){return Set.copyOf(EXECUTED);}
+    private static final Map<String,Integer> DEBUG_REACTIONS=new LinkedHashMap<>();
+    public static Map<String,Integer> debugReactions(){return Map.copyOf(DEBUG_REACTIONS);}
+    public static void clearRecoveryForTest(ServerPlayerEntity p){if(net.fabricmc.loader.api.FabricLoader.getInstance().isDevelopmentEnvironment())RECOVERY.remove(p.getUuid());}
+    static final List<Cast> CASTS=new ArrayList<>();
+    static final List<Shot> SHOTS=new ArrayList<>();
+    static final List<Zone> ZONES=new ArrayList<>();
+    private static final Map<UUID,Long> COMBAT=new HashMap<>(),RECOVERY=new HashMap<>(),COUNTER=new HashMap<>(),FURY=new HashMap<>(),SUSTAIN=new HashMap<>(),AMBUSH=new HashMap<>(),BASTION=new HashMap<>(),PREY=new HashMap<>();
+    private static final Map<UUID,Mark> MARKS=new HashMap<>();
+    private static final Map<UUID,EnumMap<ComboRules.State,Long>> STATES=new HashMap<>();
+    private static final Map<UUID,Bleed> BLEEDS=new HashMap<>();
+    private static final Map<UUID,Integer> RUNES=new HashMap<>();
+    private static final Map<UUID,Float> COUNTER_POWER=new HashMap<>();
+    static final Set<UUID> RECURSION=new HashSet<>();
+    public static boolean inCombat(ServerPlayerEntity p){return p.getServerWorld().getTime()-COMBAT.getOrDefault(p.getUuid(),-10000L)<200;}
+    public static SkillService.CastResult cast(ServerPlayerEntity p,CharacterCatalog.Ability a,long now){
+        var profile=CharacterService.get(p);var d=SkillDataAttachment.get(p);
+        if(!profile.chosen()||!profile.vocation().equals(a.owner())||!d.isLearned(a.id())||!p.isAlive()||p.isSpectator())return SkillService.CastResult.NOT_LEARNED;
+        if(d.remainingCooldown(a.id(),now)>0||now<RECOVERY.getOrDefault(p.getUuid(),0L))return SkillService.CastResult.ON_COOLDOWN;
+        var sum=CharacterService.summary(p);boolean flow=a.branch()>=0&&sum.count("flow",a.branch())>0;boolean catalyst=ClassAbilities.catalystReady(p,a,now);
+        double cost=AbilityMath.cost(a.cost(),flow)*sum.costFactor(a.branch())*(catalyst?.5:1);var type=a.mana()?CostType.MANA:CostType.VIGOR;
+        if(!ResourceService.spend(p,type,cost,now))return SkillService.CastResult.NOT_ENOUGH_RESOURCE;
+        if(catalyst)ClassAbilities.consumeCatalyst(p);
+        int cooldown=Math.max(20,(int)(AbilityMath.cooldown(a.cooldown(),flow)*sum.cooldownFactor(a.branch())*(catalyst?.6:1)));d=d.withCooldown(a.id(),now+cooldown);
+        // Ápice: casting one ability of the branch hurries its sibling.
+        if(sum.capstone(a.branch()))for(var other:CharacterService.vocation(p).skills())if(other.branch()==a.branch()&&!other.id().equals(a.id())&&d.cooldownEnd(other.id())>now)d=d.withCooldown(other.id(),Math.max(now,d.cooldownEnd(other.id())-40));
+        SkillDataAttachment.set(p,d);RECOVERY.put(p.getUuid(),now+AbilityMath.recoveryTicks());COMBAT.put(p.getUuid(),now);
+        int delay=AbilityMath.windupTicks(a.effect());ClassAbilities.remember(p,a,now);ElementalAbilities.begin(p,a,delay);
+        CASTS.add(new Cast(p.getUuid(),a,p.getEyePos().add(0,-.18,0),p.getRotationVector().normalize(),now,delay,p.getWorld().getRegistryKey(),false));
+        if(net.fabricmc.loader.api.FabricLoader.getInstance().isDevelopmentEnvironment())DEBUG_STARTS.put(p.getUuid(),new DebugStart(a.id(),now));
+        // The cast's own telegraph: a rune circle under the caster for the whole windup, larger for heavier spells.
+        var w=p.getServerWorld();var style=CastMotion.style(a.effect());
+        if(style!=CastMotion.Style.SLASH&&style!=CastMotion.Style.MARTIAL&&style!=CastMotion.Style.BOW)AbilityFx.sigil(w,p,p.getPos(),delay>=10?1.6:delay>=6?1.2:.9,color(a),motif(a),delay+8);
+        if(style==CastMotion.Style.GUARD)AbilityFx.dome(w,p,p.getPos(),1.25,color(a),0,delay+50);
+        if(catalyst)AbilityFx.burst(w,p.getPos().add(0,1,0),.8,0x7BD389);
+        p.swingHand(Hand.MAIN_HAND,true);var packet=new com.aetheria.network.SkillCastVisualPayload(p.getUuid(),a.id(),now,AbilityMath.visualTicks(a.effect()),cooldown);ServerPlayNetworking.send(p,packet);for(var observer:PlayerLookup.tracking(p))ServerPlayNetworking.send(observer,packet);
+        com.aetheria.registry.ModSounds.play(w,p.getPos(),com.aetheria.registry.ModSounds.cast(a.effect()),SoundCategory.PLAYERS,.8F,1);
+        CombatFeed.cast(p,a);
+        return SkillService.CastResult.OK;
+    }
+    // ---------- shared helpers (ClassAbilities uses them too) ----------
+    static ServerPlayerEntity player(net.minecraft.server.MinecraftServer s,UUID id){var p=s.getPlayerManager().getPlayer(id);return p!=null&&p.isAlive()&&!p.isSpectator()?p:null;}
+    /** Shared with the arsenal: monsters, animals and (with PvP) players; never pets, companions or townsfolk. */
+    static boolean enemy(ServerPlayerEntity p,LivingEntity e){return com.aetheria.util.AbilityTargets.valid(p,e);}
+    static List<LivingEntity> targets(ServerPlayerEntity p,Vec3d center,double range){return p.getServerWorld().getEntitiesByClass(LivingEntity.class,new Box(center,center).expand(range),e->enemy(p,e)&&e.getBoundingBox().getCenter().squaredDistanceTo(center)<range*range&&p.canSee(e));}
+    /** Area hits measured from a point that need not be in the caster's sight (fields, bombs), only in the point's. */
+    static List<LivingEntity> around(ServerPlayerEntity p,Vec3d center,double range){var w=p.getServerWorld();return w.getEntitiesByClass(LivingEntity.class,new Box(center,center).expand(range),e->enemy(p,e)&&e.getBoundingBox().getCenter().squaredDistanceTo(center)<range*range&&w.raycast(new RaycastContext(center.add(0,.4,0),e.getEyePos(),RaycastContext.ShapeType.COLLIDER,RaycastContext.FluidHandling.NONE,p)).getType()==net.minecraft.util.hit.HitResult.Type.MISS);}
+    static boolean ally(ServerPlayerEntity p,ServerPlayerEntity other){return other==p||com.aetheria.social.Clans.allied(p,other);}
+    static List<ServerPlayerEntity> allies(ServerPlayerEntity p,Vec3d c,double r){return p.getServerWorld().getPlayers(v->ally(p,v)&&v.isAlive()&&v.getPos().squaredDistanceTo(c)<=r*r);}
+    static double range(ServerPlayerEntity p,CharacterCatalog.Ability a){return Lineages.range(CharacterService.get(p).lineage(),a.effect(),AbilityMath.range(a.range(),a.branch()>=0&&CharacterService.summary(p).count("technique",a.branch())>0));}
+    static boolean augmented(ServerPlayerEntity p,CharacterCatalog.Ability a,AbilityMath.Augment kind){return AbilityMath.augment(a.effect())==kind&&CharacterService.summary(p).augmented(a.id());}
+    static double zoneRadius(ServerPlayerEntity p,CharacterCatalog.Ability a,double base){return augmented(p,a,AbilityMath.Augment.ZONE)?base*AbilityMath.ZONE_RADIUS:base;}
+    static int buffTicks(ServerPlayerEntity p,CharacterCatalog.Ability a,int ticks){return augmented(p,a,AbilityMath.Augment.BUFF)?Math.round(ticks*AbilityMath.BUFF_DURATION):ticks;}
+    static float power(ServerPlayerEntity p,CharacterCatalog.Ability a){var s=StatsAttachment.get(p);var c=CharacterService.vocation(p);int stat=c==null?5:switch(c.affinity()){case "strength"->s.strength();case "dexterity"->s.dexterity();case "vitality"->s.vitality();default->s.arcane();};return AbilityMath.power(a.power(),stat)*(float)CharacterService.summary(p).powerFactor(a.branch());}
+    static void mark(ServerPlayerEntity p,LivingEntity e){MARKS.put(e.getUuid(),new Mark(p.getUuid(),p.getServerWorld().getTime()+120));}
+    private static boolean marked(ServerPlayerEntity p,LivingEntity e){var m=MARKS.get(e.getUuid());return m!=null&&m.owner().equals(p.getUuid())&&m.expires()>p.getServerWorld().getTime();}
+    static void status(ServerPlayerEntity p,CharacterCatalog.Ability a,LivingEntity e,net.minecraft.registry.entry.RegistryEntry<StatusEffect> type,int ticks,int amplifier){boolean technique=a.branch()>=0&&CharacterService.summary(p).count("technique",a.branch())>0;boolean boss=boss(e);ticks=AbilityMath.statusTicks(ticks,technique,boss);amplifier=AbilityMath.statusAmplifier(amplifier,boss);e.addStatusEffect(new StatusEffectInstance(type,ticks,amplifier,false,true));}
+    static boolean boss(LivingEntity e){return e.getMaxHealth()>=AbilityMath.BOSS_HEALTH_THRESHOLD;}
+    static void state(LivingEntity e,ComboRules.State s,long now){var m=STATES.computeIfAbsent(e.getUuid(),k->new EnumMap<>(ComboRules.State.class));Long before=m.put(s,now+ComboRules.STATE_TICKS);
+        // Zones re-apply every tick: tell watchers only when the state is new or its timer moved by a second or more.
+        if(before==null||before<=now||now+ComboRules.STATE_TICKS-before>=20)syncStates(e,now);}
+    /** Sends the entity's whole state set (expired ones dropped) to everyone tracking it; clients expire them alone. */
+    private static void syncStates(LivingEntity e,long now){if(!(e.getWorld() instanceof ServerWorld))return;var m=STATES.get(e.getUuid());var enc=com.aetheria.util.ComboStateMask.encode(m==null?Map.of():m,now);var packet=new com.aetheria.network.ComboStatePayload(e.getId(),enc.mask(),enc.ticks());
+        for(var observer:PlayerLookup.tracking(e))if(ServerPlayNetworking.canSend(observer,com.aetheria.network.ComboStatePayload.ID))ServerPlayNetworking.send(observer,packet);
+        if(e instanceof ServerPlayerEntity self&&ServerPlayNetworking.canSend(self,com.aetheria.network.ComboStatePayload.ID))ServerPlayNetworking.send(self,packet);}
+    private static Set<ComboRules.State> states(LivingEntity e,long now){var m=STATES.get(e.getUuid());if(m==null)return Set.of();m.values().removeIf(t->t<=now);return m.isEmpty()?Set.of():EnumSet.copyOf(m.keySet());}
+    static Set<ComboRules.State> statesOf(LivingEntity e,long now){return states(e,now);}
+    static boolean has(LivingEntity e,ComboRules.State s,long now){var m=STATES.get(e.getUuid());return m!=null&&m.getOrDefault(s,0L)>now;}
+    /** The live elemental states of anything, for the lock-on HUD and tests (server clock). */
+    public static Set<ComboRules.State> statesFor(LivingEntity e){return e.getWorld() instanceof ServerWorld w?states(e,w.getTime()):Set.of();}
+    /**
+     * Applies an elemental touch from an elemental weapon, elemental inscription, or Convergence Vial:
+     * triggers a genuine {@link ComboRules} reaction if a compatible state is already present (crediting
+     * {@link CombatFeed#reaction} and quests), or otherwise primes the element's state on the target.
+     */
+    public static ComboRules.Reaction applyElementalTouch(ServerPlayerEntity p, LivingEntity target, String element, float bonusDamage) {
+        if (p == null || target == null || !target.isAlive() || !enemy(p, target)) return null;
+        String effect = switch (element == null ? "" : element) {
+            case "earth" -> "fissure";
+            case "fire" -> "emberlance";
+            case "water" -> "waterwhip";
+            case "air" -> "windblade";
+            default -> "";
+        };
+        if (effect.isEmpty()) return null;
+        ServerWorld w = p.getServerWorld();
+        long now = w.getTime();
+        var reaction = ComboRules.react(effect, false, states(target, now));
+        if (reaction != null) {
+            if (net.fabricmc.loader.api.FabricLoader.getInstance().isDevelopmentEnvironment()) {
+                DEBUG_REACTIONS.merge(reaction.name(), 1, Integer::sum);
+            }
+            var m = STATES.get(target.getUuid());
+            if (m != null && !reaction.consumed().isEmpty()) {
+                reaction.consumed().forEach(m::remove);
+                syncStates(target, now);
+            }
+            AbilityFx.burst(w, target.getBoundingBox().getCenter(), reaction.splash() ? 2.0 : 1.2, reaction.color());
+            com.aetheria.registry.ModSounds.play(w, target.getPos(),
+                    reaction.splash() ? "stun_crash" : "frost_shatter", SoundCategory.PLAYERS, 0.75F, 1.15F);
+            Lineages.reacted(p, now);
+            CombatFeed.reaction(p, reaction);
+            p.sendMessage(Text.literal("✦ ").append(Text.translatable("combo.aetheria.reaction." + reaction.kind().name().toLowerCase(Locale.ROOT)))
+                    .styled(t -> t.withColor(reaction.color())), true);
+            float reactDmg = Math.min(12.0F, Math.max(2.0F, bonusDamage) * Math.max(0.25F, reaction.multiplier() - 1.0F) * 2.5F);
+            if (reactDmg > 0.1F && !RECURSION.contains(target.getUuid())) {
+                RECURSION.add(target.getUuid());
+                try {
+                    target.timeUntilRegen = 0;
+                    target.damage(p.getDamageSources().indirectMagic(p, p), reactDmg);
+                } finally {
+                    RECURSION.remove(target.getUuid());
+                }
+            }
+            if (reaction.splash()) {
+                for (var other : around(p, target.getBoundingBox().getCenter(), 2.5)) {
+                    if (other != target && !RECURSION.contains(other.getUuid())) {
+                        RECURSION.add(other.getUuid());
+                        try { other.damage(p.getDamageSources().indirectMagic(p, p), reactDmg * 0.5F); } finally { RECURSION.remove(other.getUuid()); }
+                    }
+                }
+            }
+            return reaction;
+        }
+        var own = ComboRules.applies(effect);
+        if (own != null) state(target, own, now);
+        return null;
+    }
+    /** Raw ability damage with the class damage source; returns whether it landed. */
+    static boolean deal(ServerPlayerEntity p,LivingEntity e,CharacterCatalog.Ability a,float damage){
+        RECURSION.add(e.getUuid());try{return e.damage(a.mana()?p.getDamageSources().indirectMagic(p,p):p.getDamageSources().playerAttack(p),damage);}finally{RECURSION.remove(e.getUuid());}
+    }
+    static float hit(ServerPlayerEntity p,LivingEntity e,CharacterCatalog.Ability a,float multiplier){
+        if(!enemy(p,e)||!p.canSee(e)&&!ClassAbilities.unseenAllowed(a))return 0;var w=p.getServerWorld();long now=w.getTime();
+        float damage=power(p,a)*multiplier;String kind=a.effect();var sum=CharacterService.summary(p);
+        if(kind.equals("execute")&&e.getHealth()/e.getMaxHealth()<.35)damage*=1.5F;
+        if(marked(p,e)&&(a.owner().equals("artificer")||Set.of("curseburst","harvest","drain").contains(kind)))damage*=1.25F;
+        boolean mastery=a.branch()>=0&&sum.count("mastery",a.branch())>0;
+        if(mastery){
+            if(a.owner().equals("berserker")&&p.getHealth()<p.getMaxHealth()*.5F)damage*=1.2F;
+            if(a.owner().equals("assassin")&&(e.hasStatusEffect(StatusEffects.POISON)||e.getRotationVector().dotProduct(p.getPos().subtract(e.getPos()).normalize())<-.3))damage*=1.25F;
+            if(a.owner().equals("warrior"))status(p,a,e,StatusEffects.WEAKNESS,50,0);
+            if(a.owner().equals("ranger")||a.owner().equals("artificer"))mark(p,e);
+            if(a.owner().equals("lancer")&&!p.isOnGround())damage*=1.2F;
+            if(a.owner().equals("pyromancer")&&(e.isOnFire()||has(e,ComboRules.State.BURN,now)))damage*=1.15F;
+            if(a.owner().equals("voidblade")&&has(e,ComboRules.State.EXPOSE,now))damage*=1.2F;
+        }
+        String lineage=CharacterService.get(p).lineage();
+        if(lineage.equals("draconic")&&e.isOnFire())damage*=1.1F;
+        if(lineage.equals("umbral")&&w.getLightLevel(p.getBlockPos())<=7)damage*=1.12F;
+        damage*=Lineages.power(p,lineage,kind);
+        // Elemental rings, the mask, weapons and inscriptions, times an elemental storm blowing where the blow lands.
+        damage*=(float)com.aetheria.gear.ElementalGear.abilityPower(p,e.getPos(),kind);
+        if(AMBUSH.getOrDefault(p.getUuid(),0L)>now){damage*=1.3F;AMBUSH.remove(p.getUuid());}
+        var style=CastMotion.style(kind);boolean melee=style==CastMotion.Style.SLASH||style==CastMotion.Style.HEAVY||style==CastMotion.Style.MARTIAL;
+        var reaction=ComboRules.react(kind,melee,states(e,now));
+        if(reaction!=null){if(net.fabricmc.loader.api.FabricLoader.getInstance().isDevelopmentEnvironment())DEBUG_REACTIONS.merge(reaction.name(),1,Integer::sum);damage*=reaction.multiplier();var m=STATES.get(e.getUuid());if(m!=null&&!reaction.consumed().isEmpty()){reaction.consumed().forEach(m::remove);syncStates(e,now);}
+            AbilityFx.burst(w,e.getBoundingBox().getCenter(),reaction.splash()?2.2:1.3,reaction.color());
+            // The five original reactions keep their sound; the elemental ones bring their own with their mechanics.
+            if(reaction.kind().ordinal()<=ComboRules.Kind.ARC.ordinal())com.aetheria.registry.ModSounds.play(w,e.getPos(),reaction.splash()?"stun_crash":"frost_shatter",SoundCategory.PLAYERS,.8F,1.2F);
+            ElementalAbilities.reaction(p,e,a,reaction,damage,now);Lineages.reacted(p,now);CombatFeed.reaction(p,reaction);
+            p.sendMessage(Text.literal("✦ ").append(Text.translatable("combo.aetheria.reaction."+reaction.kind().name().toLowerCase(Locale.ROOT))).styled(t->t.withColor(reaction.color())),true);
+            if(reaction.splash())for(var other:around(p,e.getBoundingBox().getCenter(),2.5))if(other!=e)deal(p,other,a,Math.min(38,damage*.5F));
+        }
+        boolean crit=sum.general("g_crit")>0&&w.random.nextFloat()<sum.general("g_crit");if(crit){damage*=1.5F+(float)sum.general("g_critdmg");AbilityFx.burst(w,e.getEyePos(),.7,0xFFF2C8);}
+        if(marked(p,e))damage+=2;
+        damage=Math.min(e instanceof PlayerEntity?e.getMaxHealth()*.2F:38,damage);
+        float before=e.getHealth()+e.getAbsorptionAmount();
+        if(!deal(p,e,a,damage))return 0;
+        float shown=Math.max(0,before-(e.getHealth()+e.getAbsorptionAmount()));
+        ClassCompanions.focus(p,e);
+        if(kind.equals("firebolt")||kind.equals("flask")||AbilityMath.ELEMENTAL.contains(kind)&&AbilityMath.element(kind).equals("fire"))e.setOnFireFor(3);
+        Lineages.struck(p,lineage,kind,e,now);
+        if(ElementalAbilities.draining(p,now))sustain(p,Math.min(3,damage*.15F),4);
+        CombatFeed.damage(p,e,shown,kind,crit,reaction!=null);
+        var impact=AbilityMath.impactStatus(kind);
+        if(impact!=null)status(p,a,e,switch(impact.kind()){
+            case "slowness"->StatusEffects.SLOWNESS;case "poison"->StatusEffects.POISON;case "weakness"->StatusEffects.WEAKNESS;
+            default->throw new IllegalStateException("Unknown impact status "+impact.kind());
+        },impact.ticks(),impact.amplifier());
+        var own=ComboRules.applies(kind);if(own!=null&&reaction==null)state(e,own,now);
+        if(Set.of("sparkbolt","mark","curse").contains(kind))mark(p,e);
+        if(Set.of("drainbolt","drain","harvest").contains(kind)||mastery&&a.owner().equals("necromancer"))sustain(p,Math.min(2,damage*.16F),0);
+        if(mastery){
+            if(a.owner().equals("paladin"))sustain(p,1,0);
+            if(a.owner().equals("druid"))p.addStatusEffect(new StatusEffectInstance(StatusEffects.REGENERATION,40,0));
+            if(a.owner().equals("monk"))sustain(p,0,3);
+            if(a.owner().equals("stormcaller")){state(e,ComboRules.State.SHOCK,now);var next=around(p,e.getBoundingBox().getCenter(),4).stream().filter(o->o!=e).findFirst().orElse(null);if(next!=null&&deal(p,next,a,Math.min(38,damage*.3F)))AbilityFx.beam(w,e.getBoundingBox().getCenter(),next.getBoundingBox().getCenter(),.15,0xB9D4FF,true,6);}
+            if(a.owner().equals("bard"))for(var friend:allies(p,p.getPos(),6))friend.addStatusEffect(new StatusEffectInstance(StatusEffects.SPEED,40,0,false,true));
+            if(a.owner().equals("chronomancer"))status(p,a,e,StatusEffects.SLOWNESS,30,1);
+            if(a.owner().equals("alchemist"))status(p,a,e,StatusEffects.POISON,40,0);
+            // The elemental masteries. A state a reaction has just consumed is not put straight back by the same blow.
+            switch(a.owner()){
+                case "geomancer" -> {if(reaction==null)state(e,ComboRules.State.FRACTURED,now);absorb(p,Math.min(6,p.getAbsorptionAmount()+1),200);}
+                case "pyromancer" -> e.setOnFireFor(5);
+                case "hydromancer" -> {if(reaction==null)state(e,ComboRules.State.SOAKED,now);sustain(p,1,0);}
+                case "aeromancer" -> {if(reaction==null)state(e,ComboRules.State.WINDSWEPT,now);sustain(p,0,3);}
+                case "voidblade" -> sustain(p,1,0);
+                case "cryomancer" -> {if(reaction==null)state(e,ComboRules.State.CHILL,now);status(p,a,e,StatusEffects.SLOWNESS,30,1);}
+                default -> {}
+            }
+        }
+        if(sum.keystone(a.branch()).equals("vamp"))p.heal(Math.min(3,damage*.12F));
+        if(FURY.getOrDefault(p.getUuid(),0L)>now)p.heal(.5F);
+        int runes=RUNES.getOrDefault(p.getUuid(),0);if(runes>0){mark(p,e);if(runes==1)RUNES.remove(p.getUuid());else RUNES.put(p.getUuid(),runes-1);}
+        if(augmented(p,a,AbilityMath.Augment.MELEE))BLEEDS.put(e.getUuid(),new Bleed(p.getUuid(),now+AbilityMath.BLEED_TICKS,now+20));
+        particles(w,e.getBoundingBox().getCenter(),a,4,.22);return damage;
+    }
+    static void sustain(ServerPlayerEntity p,float heal,double vigor){long now=p.getServerWorld().getTime();if(now<SUSTAIN.getOrDefault(p.getUuid(),0L))return;SUSTAIN.put(p.getUuid(),now+25);p.heal(heal);var r=ResourcesAttachment.get(p);ResourcesAttachment.set(p,r.withVigor(r.vigor()+vigor,ResourceService.maxVigor(p)));}
+    static void cleanse(LivingEntity e){for(var effect:List.copyOf(e.getStatusEffects()))if(effect.getEffectType().value().getCategory()==StatusEffectCategory.HARMFUL)e.removeStatusEffect(effect.getEffectType());}
+    static void absorb(LivingEntity e,float amount){absorb(e,amount,240);}
+    /**
+     * Absorption hearts that really exist. Since 1.20.2 {@code setAbsorptionAmount} is clamped to the max-absorption
+     * attribute, which is 0 unless the Absorption effect raises it, so setting the amount alone (what this helper used to
+     * do) granted nothing at all. The effect is applied at the level that fits the amount, hidden, and the amount is
+     * then trimmed to exactly what the ability promises.
+     */
+    static void absorb(LivingEntity e,float amount,int ticks){
+        if(amount<=0||e.getAbsorptionAmount()>=amount)return;
+        e.addStatusEffect(new StatusEffectInstance(StatusEffects.ABSORPTION,ticks,Math.max(0,(int)Math.ceil(amount/4F)-1),false,false,true));
+        e.setAbsorptionAmount(amount);
+    }
+    public static float adjustDamage(LivingEntity victim,DamageSource source,float amount){
+        if(victim instanceof ServerPlayerEntity p){
+            if(FURY.getOrDefault(p.getUuid(),0L)>p.getServerWorld().getTime())amount*=1.15F;
+            var profile=CharacterService.get(p);
+            if(profile.chosen()){String lineage=profile.lineage();var sum=CharacterService.summary(p);
+                if(lineage.equals("draconic")&&source.isIn(DamageTypeTags.IS_FIRE))amount*=.6F;
+                if(source.isIn(DamageTypeTags.IS_FALL)){if(ElementalAbilities.softLanding(p))return 0;amount*=(lineage.equals("fey")?.5F:1)*(float)(1-Math.min(.6,sum.general("g_fall")));}
+                amount=Lineages.taken(p,lineage,source,amount);
+                if(sum.general("g_dodge")>0&&source.getAttacker() instanceof LivingEntity&&source.getSource()==source.getAttacker()&&!source.isIn(DamageTypeTags.IS_PROJECTILE)&&p.getRandom().nextFloat()<sum.general("g_dodge")){AbilityFx.streak(p.getServerWorld(),p.getPos(),p.getPos().add(0,1.8,0),.5,0xDDEEFF,false,6);return 0;}
+            }
+        }
+        if(source.getAttacker() instanceof ServerPlayerEntity p){
+            if(!RECURSION.contains(victim.getUuid())&&marked(p,victim)&&enemy(p,victim))amount+=2;
+            var m=STATES.get(victim.getUuid());if(m!=null&&m.getOrDefault(ComboRules.State.EXPOSE,0L)>victim.getWorld().getTime())amount*=ComboRules.EXPOSE_BONUS;
+        }
+        return amount;
+    }
+    // ---------- visuals ----------
+    /** One dust effect per ability, built once: rings and trails ask for it once per particle point. */
+    private static final Map<String,ParticleEffect> DUST=new java.util.concurrent.ConcurrentHashMap<>();
+    private static ParticleEffect dust(CharacterCatalog.Ability a){return DUST.computeIfAbsent(a.id(),id->buildDust(a));}
+    private static ParticleEffect buildDust(CharacterCatalog.Ability a){int c=color(a);return new DustParticleEffect(new org.joml.Vector3f(((c>>16)&255)/255F,((c>>8)&255)/255F,(c&255)/255F),CastMotion.style(a.effect())==CastMotion.Style.BOW?.3F:.7F);}
+    static void particles(ServerWorld w,Vec3d p,CharacterCatalog.Ability a,int count,double spread){w.spawnParticles(dust(a),p.x,p.y,p.z,count,spread,spread,spread,.01);}
+    /** Element colour of an ability's light, falling back to its class colour. */
+    static int color(CharacterCatalog.Ability a){
+        return switch(a.effect()){
+            case "firebolt","meteor","flask","firepool","bigbomb","fury" -> 0xFF7A2E;
+            case "frostbolt","frostflask","stasis" -> 0x8FE3FF;
+            case "poisonbolt","poisoncloud","acidflask" -> 0x8BE05A;
+            case "holybolt","holywave","smite","ward","aura","heal" -> a.owner().equals("druid")?0x9BE07A:0xFFE08A;
+            case "drainbolt","drain","curse","curseburst","harvest","familiar","procession" -> 0x9BE0A8;
+            case "chain","sparkbolt","stormbolt","thunder","tempest","stormdash","cyclone","balllightning","staticfield","turret" -> 0xB9D4FF;
+            default -> {
+                if(AbilityMath.ELEMENTAL.contains(a.effect()))yield switch(AbilityMath.element(a.effect())){case "earth"->0xD9A45B;case "fire"->0xFF7A2E;case "water"->0x3F9BFF;case "air"->0xBFF5E0;case "ice"->0x9FE8FF;default->0xA05CFF;};
+                var v=CharacterCatalog.vocation(a.owner());yield v==null?0xFFFFFF:v.color();
+            }
+        };
+    }
+    /** Sigil motif drawn by the client: 0 runes, 1 clock, 2 notes, 3 storm, 4 flame, 5 leaves. */
+    static int motif(CharacterCatalog.Ability a){return switch(a.owner()){case "chronomancer"->1;case "bard"->2;case "stormcaller","aeromancer"->3;case "alchemist","berserker","pyromancer"->4;case "druid","ranger","geomancer"->5;default->0;};}
+    private static void execute(ServerPlayerEntity p,Cast cast){
+        var a=cast.skill();if(net.fabricmc.loader.api.FabricLoader.getInstance().isDevelopmentEnvironment()){
+            EXECUTED.add(a.id());DEBUG_EXECUTIONS.add(new DebugExecution(p.getUuid(),a.id(),a.effect(),p.getServerWorld().getTime()));if(DEBUG_EXECUTIONS.size()>256)DEBUG_EXECUTIONS.removeFirst();
+        }var w=p.getServerWorld();var o=p.getEyePos().add(0,-.18,0);var dir=cast.direction();double r=range(p,a);String effect=a.effect();int col=color(a);
+        if(!cast.echo()&&AbilityMath.echoable(effect)&&CharacterService.summary(p).keystone(a.branch()).equals("echo"))CASTS.add(new Cast(p.getUuid(),derived(a,effect,a.range(),AbilityMath.ECHO_POWER),o,dir,w.getTime(),AbilityMath.ECHO_DELAY,w.getRegistryKey(),true));
+        var family=CastMotion.style(effect);
+        if(!AbilityMath.isProjectile(effect)&&!Set.of("strike","sweep","palm","smite","execute","smash").contains(effect))com.aetheria.registry.ModSounds.play(w,p.getPos(),impactSound(effect),SoundCategory.PLAYERS,.85F,1);
+        if(family==CastMotion.Style.RESTORE)AbilityFx.ring(w,p.getPos().add(0,.05,0),Math.max(1.5,Math.min(3,r)),col,16);
+        if(AbilityMath.isProjectile(effect)){
+            int count=AbilityMath.shotCount(effect);double spread=effect.equals("volley")?.09:effect.equals("icelance")?.1:.14;boolean split=augmented(p,a,AbilityMath.Augment.PROJECTILE);
+            double speed=Set.of("arrow","pierce","volley","harpoon","icelance").contains(effect)?1.5:effect.equals("windblade")?1.6:Set.of("stormbolt","emberlance","iceshard").contains(effect)?1.35:1;
+            for(int i=0;i<count;i++)launch(p,a,o.add(dir.multiply(.45)),dir.rotateY((float)((i-(count-1)/2.0)*spread)).multiply(speed),1,0);
+            if(split)for(int side:new int[]{-1,1})launch(p,a,o.add(dir.multiply(.45)),dir.rotateY(side*.22F).multiply(speed),AbilityMath.SPLIT_POWER,0);
+            return;
+        }
+        if(ClassAbilities.execute(p,cast,o,dir,r)||ElementalAbilities.execute(p,cast,o,dir,r))return;
+        if(Set.of("strike","sweep","palm","smite","execute","smash").contains(effect)){
+            cone(p,a,dir,r,1);
+            AbilityFx.slash(w,p,dir,Math.max(2.2,Math.min(4.5,r)),col,effect.equals("smash")||effect.equals("smite")?AbilityFx.OVERHEAD:effect.equals("sweep")?AbilityFx.SWEEP_LEFT:AbilityFx.SWEEP_RIGHT,effect.equals("sweep")?9:7);
+            if(effect.equals("smash")){AbilityFx.ring(w,p.getPos().add(dir.multiply(1.6)).add(0,.05,0),2.4,col,12);AbilityFx.burst(w,p.getPos().add(dir.multiply(1.8)).add(0,.3,0),1.2,col);}
+            return;
+        }
+        switch(effect){
+            case "dash","lunge","leap"->{Vec3d from=p.getPos();SkillEffects.dash(p,effect.equals("lunge")?1:1.15,effect.equals("leap")?.55:.1);AbilityFx.streak(w,from.add(0,1,0),from.add(new Vec3d(dir.x,0,dir.z).normalize().multiply(4)).add(0,1,0),.5,col,false,10);
+                for(int after:AbilityMath.followUpTicks(effect))CASTS.add(new Cast(p.getUuid(),derived(a,"strike",Math.min(4,r),.65F),o,dir,w.getTime(),after,w.getRegistryKey(),true));
+                ClassAbilities.arrive(p,a,10);}
+            case "blink"->{Vec3d from=p.getPos(),goal=path(p,dir,r);
+                if(teleport(p,goal)){AbilityFx.burst(w,from.add(0,1,0),1,col);AbilityFx.streak(w,from.add(0,1,0),goal.add(0,1,0),.35,col,false,8);AbilityFx.burst(w,goal.add(0,1,0),1,col);p.addStatusEffect(new StatusEffectInstance(StatusEffects.INVISIBILITY,20,0,false,false));AMBUSH.put(p.getUuid(),w.getTime()+60);ClassAbilities.arrive(p,a,1);}}
+            case "guard"->{int t=buffTicks(p,a,60);p.addStatusEffect(new StatusEffectInstance(StatusEffects.RESISTANCE,t,1));absorb(p,4+(augmented(p,a,AbilityMath.Augment.BUFF)?4:0));
+                for(var e:targets(p,p.getPos(),8))if(e instanceof MobEntity mob)mob.setTarget(p);AbilityFx.ring(w,p.getPos().add(0,.05,0),8,col,14);}
+            case "counter"->{int t=buffTicks(p,a,60);COUNTER.put(p.getUuid(),w.getTime()+t);COUNTER_POWER.put(p.getUuid(),Math.max(6,power(p,a)));p.addStatusEffect(new StatusEffectInstance(StatusEffects.RESISTANCE,t,0));if(augmented(p,a,AbilityMath.Augment.BUFF))absorb(p,4);}
+            case "heal","secondwind"->{float amount=Math.min(7,power(p,a))*(augmented(p,a,AbilityMath.Augment.HEAL)?AbilityMath.HEAL_BONUS:1);healAllies(p,p.getPos(),Math.max(1,r),amount,augmented(p,a,AbilityMath.Augment.HEAL));
+                if(effect.equals("secondwind")){var resource=ResourcesAttachment.get(p);ResourcesAttachment.set(p,resource.withVigor(resource.vigor()+18,ResourceService.maxVigor(p)));p.removeStatusEffect(StatusEffects.SLOWNESS);p.removeStatusEffect(StatusEffects.WEAKNESS);if(augmented(p,a,AbilityMath.Augment.BUFF))absorb(p,4);}
+                AbilityFx.aura(w,p,p.getPos(),1.1,col,1,24);}
+            case "meditate"->{ZONES.add(new Zone(p.getUuid(),a,p.getPos(),w.getTime(),0,w.getRegistryKey(),1,1,0));AbilityFx.aura(w,p,p.getPos(),1.2,col,1,60);}
+            case "rally"->{for(var e:targets(p,p.getPos(),r)){e.takeKnockback(.5,p.getX()-e.getX(),p.getZ()-e.getZ());status(p,a,e,StatusEffects.WEAKNESS,50,0);}
+                for(var friend:allies(p,p.getPos(),r)){friend.addStatusEffect(new StatusEffectInstance(StatusEffects.RESISTANCE,buffTicks(p,a,100),0));cleanse(friend);}AbilityFx.ring(w,p.getPos().add(0,.05,0),r,col,16);AbilityFx.burst(w,p.getEyePos(),1.4,col);}
+            case "aspect"->{int t=buffTicks(p,a,140);p.addStatusEffect(new StatusEffectInstance(StatusEffects.SPEED,t,0));p.addStatusEffect(new StatusEffectInstance(StatusEffects.JUMP_BOOST,t,0));var resource=ResourcesAttachment.get(p);ResourcesAttachment.set(p,resource.withVigor(resource.vigor()+15,ResourceService.maxVigor(p)));if(augmented(p,a,AbilityMath.Augment.BUFF))absorb(p,4);AbilityFx.aura(w,p,p.getPos(),1,col,0,t);}
+            case "fury"->{int t=buffTicks(p,a,140);FURY.put(p.getUuid(),w.getTime()+t);p.addStatusEffect(new StatusEffectInstance(StatusEffects.STRENGTH,t,0));p.addStatusEffect(new StatusEffectInstance(StatusEffects.SPEED,t,0));if(augmented(p,a,AbilityMath.Augment.BUFF))absorb(p,4);AbilityFx.aura(w,p,p.getPos(),1,col,4,t);AbilityFx.burst(w,p.getEyePos(),1.5,col);}
+            case "enchant"->{int t=buffTicks(p,a,120);p.addStatusEffect(new StatusEffectInstance(StatusEffects.STRENGTH,t,0));p.addStatusEffect(new StatusEffectInstance(StatusEffects.RESISTANCE,t,0));RUNES.put(p.getUuid(),3);if(augmented(p,a,AbilityMath.Augment.BUFF))absorb(p,4);AbilityFx.aura(w,p,p.getPos(),1,col,0,t);}
+            case "mark","curse","drain"->{var target=SkillEffects.findTarget(w,p,o,dir,r,.94);if(target!=null&&enemy(p,target)){hit(p,target,a,1);mark(p,target);AbilityFx.beam(w,o,target.getEyePos(),.18,col,false,10);AbilityFx.burst(w,target.getEyePos(),.8,col);
+                if(augmented(p,a,AbilityMath.Augment.TARGETED)){var extra=around(p,target.getPos(),6).stream().filter(e->e!=target).findFirst().orElse(null);if(extra!=null){hit(p,extra,a,AbilityMath.TARGET_EXTRA_POWER);mark(p,extra);AbilityFx.beam(w,target.getEyePos(),extra.getEyePos(),.14,col,false,10);}}}}
+            case "chain"->{var first=SkillEffects.findTarget(w,p,o,dir,r,.93);if(first==null||!enemy(p,first))break;var seen=new HashSet<UUID>();LivingEntity current=first;Vec3d from=o;int jumps=4+(augmented(p,a,AbilityMath.Augment.TARGETED)?2:0);
+                for(int i=0;i<jumps&&current!=null;i++){hit(p,current,a,Math.max(.4F,1-i*.15F));seen.add(current.getUuid());Vec3d to=current.getBoundingBox().getCenter();AbilityFx.beam(w,from,to,.16,col,true,8);from=to;current=around(p,from,5).stream().filter(e->!seen.contains(e.getUuid())).findFirst().orElse(null);}}
+            case "flurry"->{cone(p,a,dir,r,.65F);AbilityFx.slash(w,p,dir,Math.max(2,r),col,AbilityFx.SWEEP_RIGHT,6);for(int after:AbilityMath.followUpTicks(effect))CASTS.add(new Cast(p.getUuid(),derived(a,"palm",r,.65F),o,dir,w.getTime(),after,w.getRegistryKey(),true));}
+            case "familiar","companion","procession"->{boolean deep=augmented(p,a,AbilityMath.Augment.SUMMON);ClassCompanions.summon(p,a,effect.equals("procession")?2:1,deep?600:400,deep?AbilityMath.SUMMON_BONUS_DAMAGE:0);AbilityFx.pillar(w,p.getPos().add(p.getRotationVector().multiply(1.3)),1,col,1,24);}
+            case "wave","holywave","nova","harvest","roots","curseburst","runeburst"->{double radius=zoneRadius(p,a,Math.min(7,r));ZONES.add(new Zone(p.getUuid(),a,p.getPos(),w.getTime(),0,w.getRegistryKey(),radius,1,0));
+                if(Set.of("wave","holywave","runeburst").contains(effect))AbilityFx.ring(w,p.getPos().add(0,.05,0),radius,col,22);
+                else if(effect.equals("roots"))AbilityFx.sigil(w,null,p.getPos(),radius,col,5,28);
+                else{AbilityFx.vortex(w,p.getPos(),radius,col,0,20);if(effect.equals("nova"))for(var e:targets(p,p.getPos(),radius))if(!boss(e))e.setVelocity(p.getPos().subtract(e.getPos()).normalize().multiply(.45).add(0,.1,0));}}
+            case "meteor","trap","runetrap","thorns","poisoncloud","turret"->{Vec3d center=ground(p,o,dir,r);boolean trap=effect.equals("trap")||effect.equals("runetrap");
+                double radius=zoneRadius(p,a,trap?2.2:effect.equals("meteor")?3.2:Math.min(7,r));boolean deep=augmented(p,a,AbilityMath.Augment.SUMMON);int pulses=effect.equals("meteor")?3:trap?1:effect.equals("turret")?(deep?6:4):4+(augmented(p,a,AbilityMath.Augment.ZONE)?1:0);
+                int fx=0;
+                if(effect.equals("meteor")){AbilityFx.telegraph(w,center,radius,col,20,4);var sky=center.add(-3,14,-2);AbilityFx.orb(w,sky,center.subtract(sky).multiply(1/20.0),.9,col,AbilityFx.ORB_GLOW,20);ClassAbilities.warn(p,center,radius,20);}
+                else if(trap)fx=AbilityFx.sigil(w,null,center,radius,col,effect.equals("trap")?5:0,200);
+                else if(effect.equals("turret"))AbilityFx.pillar(w,center,.6,col,1,pulses*22+10);
+                else{AbilityFx.sigil(w,null,center,radius,col,motif(a),pulses*20+10);AbilityFx.aura(w,null,center,radius,col,effect.equals("thorns")?5:2,pulses*20+10);com.aetheria.util.HazardZones.add(w,center,radius,pulses*20+10,p.getUuid(),false);}
+                ZONES.add(new Zone(p.getUuid(),a,center,w.getTime(),0,w.getRegistryKey(),radius,pulses,fx));}
+            case "ward","aura"->{double radius=zoneRadius(p,a,Math.min(7,r));int pulses=4+(augmented(p,a,AbilityMath.Augment.HEAL)?1:0);ZONES.add(new Zone(p.getUuid(),a,p.getPos(),w.getTime(),0,w.getRegistryKey(),radius,pulses,0));AbilityFx.dome(w,null,p.getPos(),radius,col,1,pulses*30+10);}
+            default->throw new IllegalStateException("Unimplemented class ability "+effect);
+        }
+    }
+    /** The jolt of a heavy blow landing at a point, felt by everyone near it in proportion to the ability's weight. */
+    static void shake(ServerWorld w,String effect,Vec3d at,double radius){float k=AbilityMath.shake(effect);if(k>0)AbilityFx.shake(w,at,radius+12,8,k);}
+    static String impactSound(String effect){
+        return switch(effect){
+            case "stormbolt","thunder","tempest","stormdash","balllightning","staticfield","cyclone" -> "spark_zap";
+            case "notebolt","echonote","anthem","ballad","lullaby","crescendo" -> "holy_chime";
+            case "dissonance" -> "sonic_wave";
+            case "chronobolt","stasis","haste","recast" -> "arcane_ping";
+            case "rewind","paradox" -> "blink";
+            case "delayedblast","bigbomb" -> "fire_burst";
+            case "flask","firepool" -> "fire_burst";
+            case "acidflask" -> "poison_hiss";
+            case "frostflask" -> "frost_shatter";
+            case "elixir","catalyst" -> "heal_sparkle";
+            case "impale","whirl" -> "hit_blade";
+            case "jumpslam","skydive" -> "earth_quake";
+            case "harpoon" -> "chain_rattle";
+            case "spearrain" -> "arrow_hit";
+            case "updraft" -> "wind_gust";
+            default -> com.aetheria.registry.ModSounds.impact(effect);
+        };
+    }
+    static CharacterCatalog.Ability derived(CharacterCatalog.Ability a,String effect,double range,float factor){return new CharacterCatalog.Ability(a.id(),a.owner(),a.name(),effect,a.power()*factor,a.cost(),a.cooldown(),range,a.branch(),a.icon(),a.description(),a.mana());}
+    static void cone(ServerPlayerEntity p,CharacterCatalog.Ability a,Vec3d dir,double r,float scale){
+        for(var e:targets(p,p.getEyePos(),r)){Vec3d to=e.getBoundingBox().getCenter().subtract(p.getEyePos());if(to.lengthSquared()<.01||dir.dotProduct(to.normalize())>.35)hit(p,e,a,scale);}
+        com.aetheria.registry.ModSounds.play(p.getServerWorld(),p.getPos().add(dir.multiply(Math.min(2,r))),impactSound(a.effect()),SoundCategory.PLAYERS,.85F,1);
+    }
+    static void healAllies(ServerPlayerEntity p,Vec3d center,double r,float health,boolean purify){for(var friend:p.getServerWorld().getPlayers(v->ally(p,v)&&v.getPos().squaredDistanceTo(center)<=r*r&&p.canSee(v))){friend.heal(health);if(purify)cleanse(friend);}}
+    /** Farthest free standing point along the look, stopping at walls and the world border. */
+    static Vec3d path(ServerPlayerEntity p,Vec3d dir,double r){var w=p.getServerWorld();Vec3d goal=p.getPos();for(double i=.5;i<=r;i+=.5){Vec3d next=p.getPos().add(dir.multiply(i));if(!w.isSpaceEmpty(p,p.getBoundingBox().offset(next.subtract(p.getPos())))||!w.getWorldBorder().contains(BlockPos.ofFloored(next)))break;goal=next;}return goal;}
+    static boolean teleport(ServerPlayerEntity p,Vec3d goal){var core=com.aetheria.dungeon.DungeonService.find(p.getServerWorld(),p.getBlockPos()).orElse(null);if(core!=null&&!core.permitsTeleport(p,goal))return false;p.requestTeleport(goal.x,goal.y,goal.z);return true;}
+    /** Where the look meets the ground within range, snapped down onto the floor. */
+    static Vec3d ground(ServerPlayerEntity p,Vec3d o,Vec3d dir,double r){var w=p.getServerWorld();
+        var hit=w.raycast(new RaycastContext(o,o.add(dir.multiply(r)),RaycastContext.ShapeType.COLLIDER,RaycastContext.FluidHandling.NONE,p));Vec3d center=hit.getPos().add(0,.15,0);if(center.distanceTo(o)>r)center=o.add(dir.multiply(r));
+        var floor=w.raycast(new RaycastContext(center.add(0,1,0),center.add(0,-8,0),RaycastContext.ShapeType.COLLIDER,RaycastContext.FluidHandling.NONE,p));if(floor.getType()!=net.minecraft.util.hit.HitResult.Type.MISS)center=floor.getPos().add(0,.1,0);return center;}
+    /** Starts a projectile and its client-simulated model. */
+    static void launch(ServerPlayerEntity p,CharacterCatalog.Ability a,Vec3d from,Vec3d velocity,float scale,int bounces){
+        var w=p.getServerWorld();String e=a.effect();boolean flask=AbilityMath.isFlask(e);double speed=Math.max(.05,velocity.length());
+        int life=flask?60:(int)Math.ceil(range(p,a)/speed)+1;
+        int style=flask?AbilityFx.ORB_FLASK:e.equals("balllightning")?AbilityFx.ORB_STORM:e.equals("harpoon")?AbilityFx.ORB_SPEAR:Set.of("arrow","pierce","volley","chronobolt").contains(e)?AbilityFx.ORB_NEEDLE
+            :e.equals("windblade")?AbilityFx.ORB_WINDBLADE:e.equals("iceshard")||e.equals("icelance")?AbilityFx.ORB_SHARD:e.equals("emberlance")?AbilityFx.ORB_EMBER:AbilityFx.ORB_GLOW;
+        double size=e.equals("balllightning")?.55:e.equals("bigbomb")?.4:flask?.25:style==AbilityFx.ORB_NEEDLE?.18:style==AbilityFx.ORB_WINDBLADE?.7:e.equals("icelance")?.34:.26;
+        int fx=AbilityFx.orb(w,from,velocity,size,color(a),style,life);
+        SHOTS.add(new Shot(p.getUuid(),a,from,velocity,bounces,new HashSet<>(),w.getRegistryKey(),fx,scale,life));
+    }
+    private static void tick(net.minecraft.server.MinecraftServer server){
+        // Copy/drain due casts before executing: actions may enqueue later combo hits.
+        var due=new ArrayList<Cast>();for(var it=CASTS.iterator();it.hasNext();){var c=it.next();var p=player(server,c.player());if(p==null||p.getWorld().getRegistryKey()!=c.world()){it.remove();continue;}long age=p.getServerWorld().getTime()-c.start();if(age>=c.delay()){due.add(c);it.remove();}}
+        due.forEach(c->{var p=player(server,c.player());if(p!=null&&p.getWorld().getRegistryKey().equals(c.world())&&CharacterService.get(p).vocation().equals(c.skill().owner()))execute(p,c);});
+        tickShots(server);tickZones(server);ClassAbilities.tick(server);ElementalAbilities.tick(server);Lineages.tick(server);
+        long ticks=server.getTicks();
+        if(ticks%20==0){
+            MARKS.entrySet().removeIf(e->{var owner=server.getPlayerManager().getPlayer(e.getValue().owner());return owner==null||owner.getServerWorld().getTime()>e.getValue().expires();});
+            STATES.values().removeIf(m->m.isEmpty());if(STATES.size()>2048)STATES.clear();
+            for(var it=BLEEDS.entrySet().iterator();it.hasNext();){var e=it.next();var p=player(server,e.getValue().owner());if(p==null){it.remove();continue;}var target=p.getServerWorld().getEntity(e.getKey());long now=p.getServerWorld().getTime();
+                if(!(target instanceof LivingEntity living)||!living.isAlive()||now>e.getValue().until()){it.remove();continue;}
+                if(now>=e.getValue().next()){RECURSION.add(living.getUuid());try{living.timeUntilRegen=0;living.damage(p.getDamageSources().playerAttack(p),1);}finally{RECURSION.remove(living.getUuid());}p.getServerWorld().spawnParticles(new BlockStateParticleEffect(ParticleTypes.BLOCK,net.minecraft.block.Blocks.REDSTONE_BLOCK.getDefaultState()),living.getX(),living.getBodyY(.6),living.getZ(),5,.2,.3,.2,.05);e.setValue(new Bleed(e.getValue().owner(),e.getValue().until(),now+20));}}
+        }
+        if(ticks%40==0)for(var p:server.getPlayerManager().getPlayerList()){var profile=CharacterService.get(p);if(!profile.chosen())continue;String lineage=profile.lineage();
+            if(lineage.equals("abyssal")&&p.isSubmergedInWater()&&p.getAir()<p.getMaxAir())p.setAir(Math.min(p.getMaxAir(),p.getAir()+16));
+            ambient(p,lineage);}
+        ClassCompanions.tick(server);
+    }
+    /** A faint, lineage-coloured motif around the player so ancestry reads at a glance (never while hidden). */
+    private static void ambient(ServerPlayerEntity p,String lineage){
+        if(p.isInvisible()||p.isSneaking()||p.isSpectator())return;var w=p.getServerWorld();var r=w.random;double x=p.getX()+(r.nextDouble()-.5)*.8,y=p.getY()+.4+r.nextDouble()*1.2,z=p.getZ()+(r.nextDouble()-.5)*.8;
+        ParticleEffect particle=switch(lineage){case "draconic"->ParticleTypes.SMALL_FLAME;case "stoneborn"->ParticleTypes.WHITE_ASH;case "umbral"->ParticleTypes.SMOKE;case "fey"->ParticleTypes.GLOW;case "astral"->ParticleTypes.ENCHANT;case "sylvan"->ParticleTypes.SPORE_BLOSSOM_AIR;case "abyssal"->p.isTouchingWater()?ParticleTypes.BUBBLE:ParticleTypes.DRIPPING_WATER;default->null;};
+        if(particle!=null)w.spawnParticles(particle,x,y,z,1,0,.02,0,0);
+    }
+    private static void tickShots(net.minecraft.server.MinecraftServer server){
+        var nextShots=new ArrayList<Shot>();var current=new ArrayList<>(SHOTS);SHOTS.clear();
+        for(var shot:current){var p=player(server,shot.player());if(p==null||p.getWorld().getRegistryKey()!=shot.world()||shot.age()>shot.life()+4)continue;var w=p.getServerWorld();var a=shot.skill();String e=a.effect();
+            boolean flask=AbilityMath.isFlask(e),ball=e.equals("balllightning");Vec3d to=shot.pos().add(shot.velocity());
+            var wall=w.raycast(new RaycastContext(shot.pos(),to,RaycastContext.ShapeType.COLLIDER,RaycastContext.FluidHandling.NONE,p));Vec3d end=wall.getPos();boolean stop=false;Vec3d stopAt=end;
+            if(ball){if(shot.age()%5==0)for(var t:around(p,shot.pos(),zoneRadius(p,a,3)))if(hit(p,t,a,shot.scale())>0)AbilityFx.beam(w,shot.pos(),t.getBoundingBox().getCenter(),.12,color(a),true,5);}
+            else{var candidates=w.getEntitiesByClass(LivingEntity.class,new Box(shot.pos(),end).expand(.7),v->enemy(p,v)&&!shot.hit().contains(v.getUuid()));candidates.sort(Comparator.comparingDouble(v->v.squaredDistanceTo(shot.pos())));
+                for(var t:candidates){var box=t.getBoundingBox().expand(.25);var at=box.raycast(shot.pos(),end);if(at.isEmpty()&&!box.contains(shot.pos()))continue;
+                    if(flask){stop=true;stopAt=at.orElse(shot.pos());break;}
+                    boolean through=ElementalAbilities.pierces(e,t,w.getTime());
+                    hit(p,t,a,AbilityMath.shotScale(e)*shot.scale());com.aetheria.registry.ModSounds.play(w,t.getPos(),impactSound(e),SoundCategory.PLAYERS,.8F,1);shot.hit().add(t.getUuid());
+                    if(e.equals("firebolt")||a.branch()>=0&&CharacterService.summary(p).count("mastery",a.branch())>0&&a.owner().equals("mage"))for(var other:targets(p,t.getPos(),1.8))if(other!=t)hit(p,other,a,.35F*shot.scale());
+                    if(e.equals("harpoon")&&!boss(t)){t.setVelocity(p.getPos().subtract(t.getPos()).normalize().multiply(Math.min(1.6,.25+t.distanceTo(p)*.11)).add(0,.3,0));t.velocityModified=true;AbilityFx.beam(w,p.getEyePos().add(0,-.3,0),t.getBoundingBox().getCenter(),.06,0xC9C2B0,false,10);}
+                    if(e.equals("echonote")){int max=5+(augmented(p,a,AbilityMath.Augment.TARGETED)?2:0);var hitSoFar=shot.hit();var next=around(p,t.getBoundingBox().getCenter(),7).stream().filter(v->!hitSoFar.contains(v.getUuid())).min(Comparator.comparingDouble(v->v.squaredDistanceTo(t))).orElse(null);
+                        if(next!=null&&hitSoFar.size()<max){Vec3d from=t.getBoundingBox().getCenter();Vec3d v=next.getBoundingBox().getCenter().subtract(from).normalize();int fx=AbilityFx.orb(w,from,v,.24,color(a),AbilityFx.ORB_GLOW,12);nextShots.add(new Shot(shot.player(),a,from,v,0,hitSoFar,shot.world(),fx,shot.scale()*.9F,12));}}
+                    if(!through||shot.hit().size()>=AbilityMath.pierceLimit(e)){stop=true;stopAt=t.getBoundingBox().getCenter();break;}}}
+            double segment=shot.pos().distanceTo(end);
+            if(!flask&&!ball)for(double dd=0;dd<segment;dd+=.9)particles(w,shot.pos().add(shot.velocity().normalize().multiply(dd)),a,1,.015);
+            boolean alive=!stop&&wall.getType()==net.minecraft.util.hit.HitResult.Type.MISS&&(flask?shot.age()<shot.life():shot.age()*shot.velocity().length()<range(p,a));
+            if(alive)nextShots.add(new Shot(shot.player(),a,to,flask?shot.velocity().add(0,-AbilityMath.FLASK_GRAVITY,0):shot.velocity(),shot.age()+1,shot.hit(),shot.world(),shot.fx(),shot.scale(),shot.life()));
+            else{Vec3d at=stop?stopAt:end;AbilityFx.end(w,shot.fx(),at,flask?.5:ball?1:.6,color(a));
+                if(flask)ClassAbilities.shatter(p,a,at.add(shot.velocity().normalize().multiply(-.2)),shot.scale());
+                else if(!e.equals("echonote")||shot.hit().isEmpty())particles(w,at,a,5,.1);}
+        }SHOTS.addAll(nextShots);
+    }
+    private static void tickZones(net.minecraft.server.MinecraftServer server){
+        var nextZones=new ArrayList<Zone>();for(var z:ZONES){var p=player(server,z.player());if(p==null||p.getWorld().getRegistryKey()!=z.world())continue;var w=p.getServerWorld();long age=w.getTime()-z.start();String kind=z.skill().effect();boolean trap=kind.equals("trap")||kind.equals("runetrap");double radius=z.radius();
+            int interval=kind.equals("turret")?22:kind.equals("ward")||kind.equals("aura")?30:20;int pulses=z.pulses();boolean done=false;
+            if(trap){var found=around(p,z.center(),radius);if(!found.isEmpty()){found.forEach(e->hit(p,e,z.skill(),1));AbilityFx.end(w,z.fx(),z.center(),radius,color(z.skill()));AbilityFx.burst(w,z.center().add(0,.4,0),radius*.7,color(z.skill()));com.aetheria.registry.ModSounds.play(w,z.center(),impactSound(kind),SoundCategory.PLAYERS,.8F,1);done=true;}if(age>200){AbilityFx.end(w,z.fx(),z.center(),.5,color(z.skill()));done=true;}}
+            else if(kind.equals("meditate")){if(p.getPos().squaredDistanceTo(z.center())>.7||p.hurtTime>0||age>60)done=true;else if(age%15==0){var resource=ResourcesAttachment.get(p);ResourcesAttachment.set(p,new PlayerResources(Math.min(ResourceService.maxVigor(p),resource.vigor()+6),Math.min(ResourceService.maxMana(p),resource.mana()+5),resource.lastUseTick()));p.heal(.5F);}}
+            else if(age>=interval&&age%interval==0){
+                var a=z.skill();int col=color(a);
+                if(kind.equals("turret")){var found=around(p,z.center(),8);if(!found.isEmpty()){var e=found.getFirst();Vec3d from=z.center().add(0,.9,0);launch(p,derived(a,"sparkbolt",12,1),from,e.getEyePos().subtract(from).normalize(),1,0);}}
+                else if(kind.equals("ward")||kind.equals("aura")){boolean bless=augmented(p,a,AbilityMath.Augment.HEAL);healAllies(p,z.center(),radius,2*(bless?AbilityMath.HEAL_BONUS:1),bless);for(var friend:allies(p,z.center(),radius))friend.addStatusEffect(new StatusEffectInstance(StatusEffects.RESISTANCE,45,0));AbilityFx.ring(w,z.center().add(0,.05,0),radius,col,14);}
+                else if(kind.equals("meteor")){boolean impact=pulses==0;for(var e:around(p,z.center(),radius)){hit(p,e,a,impact?1:.3F);e.setOnFireFor(2);}
+                    if(impact){AbilityFx.burst(w,z.center().add(0,.5,0),radius,col);AbilityFx.ring(w,z.center().add(0,.05,0),radius*1.3,col,16);AbilityFx.sigil(w,null,z.center(),radius*.8,col,4,44);}
+                    w.spawnParticles(ParticleTypes.FLAME,z.center().x,z.center().y+.2,z.center().z,impact?30:8,radius*.4,.1,radius*.4,.03);}
+                else{for(var e:around(p,z.center(),radius)){hit(p,e,a,Set.of("thorns","poisoncloud").contains(kind)?.45F:1);if(kind.equals("holywave"))e.takeKnockback(.5,p.getX()-e.getX(),p.getZ()-e.getZ());}
+                    if(Set.of("nova","harvest","curseburst").contains(kind)){AbilityFx.burst(w,z.center().add(0,1,0),radius*.6,col);AbilityFx.ring(w,z.center().add(0,.05,0),radius,col,14);}
+                    else if(kind.equals("thorns")||kind.equals("poisoncloud"))AbilityFx.ring(w,z.center().add(0,.05,0),radius,col,10);}
+                com.aetheria.registry.ModSounds.play(w,z.center(),impactSound(kind),SoundCategory.PLAYERS,.6F,1);shake(w,kind,z.center(),radius);
+                pulses++;done=pulses>=z.maxPulses();
+            }
+            if(!done&&age<240)nextZones.add(new Zone(z.player(),z.skill(),z.center(),z.start(),pulses,z.world(),z.radius(),z.maxPulses(),z.fx()));
+        }ZONES.clear();ZONES.addAll(nextZones);
+    }
+    public static void cancelActions(ServerPlayerEntity p){UUID id=p.getUuid();CASTS.removeIf(c->c.player().equals(id));SHOTS.removeIf(c->c.player().equals(id));ZONES.removeIf(c->c.player().equals(id));ClassAbilities.cancel(id);ElementalAbilities.cancel(p);com.aetheria.util.HazardZones.forget(id);ClassCompanions.dismiss(p);}
+    public static void init(){
+        ClassCompanions.init();ElementalAbilities.init();ServerTickEvents.END_SERVER_TICK.register(ClassCombat::tick);
+        ServerLivingEntityEvents.AFTER_DAMAGE.register((victim,source,base,taken,blocked)->{
+            if(taken<=0)return;ClassAbilities.damaged(victim,taken);if(RECURSION.contains(victim.getUuid()))return;
+            ElementalAbilities.damaged(victim,source,taken);
+            if(source.getAttacker() instanceof ServerPlayerEntity striker&&striker!=victim){CombatFeed.weapon(striker,victim,taken);Lineages.weapon(striker,victim);}
+            if(victim instanceof ServerPlayerEntity p){long now=p.getServerWorld().getTime();COMBAT.put(p.getUuid(),now);
+                if(COUNTER.getOrDefault(p.getUuid(),0L)>now&&source.getAttacker() instanceof LivingEntity e&&enemy(p,e)&&p.squaredDistanceTo(e)<25&&p.canSee(e)){COUNTER.remove(p.getUuid());RECURSION.add(e.getUuid());try{e.damage(p.getDamageSources().playerAttack(p),Math.min(20,COUNTER_POWER.getOrDefault(p.getUuid(),6F)));}finally{RECURSION.remove(e.getUuid());}
+                    if(!boss(e))e.addStatusEffect(new StatusEffectInstance(StatusEffects.SLOWNESS,20,3));var vocation=CharacterService.vocation(p);int col=vocation==null?0xFFFFFF:vocation.color();AbilityFx.slash(p.getServerWorld(),p,e.getPos().subtract(p.getPos()).normalize(),2.6,col,AbilityFx.SWEEP_LEFT,7);AbilityFx.burst(p.getServerWorld(),e.getBoundingBox().getCenter(),1,col);com.aetheria.registry.ModSounds.play(p.getServerWorld(),e.getPos(),"stun_crash",SoundCategory.PLAYERS,.8F,1);}
+                var sum=CharacterService.summary(p);double bastion=sum.general("g_bastion");
+                if(bastion>0&&p.getHealth()<p.getMaxHealth()*.3F&&now>=BASTION.getOrDefault(p.getUuid(),0L)){BASTION.put(p.getUuid(),now+2400);absorb(p,(float)bastion);AbilityFx.dome(p.getServerWorld(),p,p.getPos(),1.3,0xE8C46A,0,40);}
+            }
+        });
+        ServerLivingEntityEvents.AFTER_DEATH.register((victim,source)->{
+            if(!(source.getAttacker() instanceof ServerPlayerEntity p)||!enemy(p,victim)&&!(victim instanceof HostileEntity))return;var profile=CharacterService.get(p);if(!profile.chosen())return;long now=p.getServerWorld().getTime();
+            if(profile.lineage().equals("beastkin")&&now>=PREY.getOrDefault(p.getUuid(),0L)){PREY.put(p.getUuid(),now+60);p.heal(2);var r=ResourcesAttachment.get(p);ResourcesAttachment.set(p,r.withVigor(r.vigor()+10,ResourceService.maxVigor(p)));}
+            double feast=CharacterService.summary(p).general("g_kill");if(feast>0&&RECURSION.contains(victim.getUuid()))p.heal((float)feast);
+        });
+        ServerPlayConnectionEvents.DISCONNECT.register((handler,server)->{UUID id=handler.player.getUuid();CASTS.removeIf(c->c.player().equals(id));SHOTS.removeIf(c->c.player().equals(id));ZONES.removeIf(c->c.player().equals(id));ClassAbilities.cancel(id);ElementalAbilities.cancel(id);Lineages.forget(id);for(var m:List.of(COMBAT,RECOVERY,COUNTER,FURY,SUSTAIN,AMBUSH,BASTION,PREY))m.remove(id);COUNTER_POWER.remove(id);RUNES.remove(id);});
+        ServerLifecycleEvents.SERVER_STOPPED.register(s->{CASTS.clear();SHOTS.clear();ZONES.clear();MARKS.clear();STATES.clear();BLEEDS.clear();RUNES.clear();COUNTER_POWER.clear();for(var m:List.of(COMBAT,RECOVERY,COUNTER,FURY,SUSTAIN,AMBUSH,BASTION,PREY))m.clear();DEBUG_EXECUTIONS.clear();DEBUG_STARTS.clear();ClassAbilities.clear();ElementalAbilities.clear();Lineages.clear();});
+    }
+    private ClassCombat(){}
+}

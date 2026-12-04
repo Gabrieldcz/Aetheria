@@ -1,0 +1,8 @@
+{
+  "replace": false,
+  "values": [
+    "aetheria:prism_pressure_plate",
+    "aetheria:moon_pressure_plate",
+    "aetheria:cinder_pressure_plate"
+  ]
+}

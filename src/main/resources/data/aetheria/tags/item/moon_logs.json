@@ -1,0 +1,9 @@
+{
+  "replace": false,
+  "values": [
+    "aetheria:moon_log",
+    "aetheria:moon_wood",
+    "aetheria:moon_stripped_log",
+    "aetheria:moon_stripped_wood"
+  ]
+}

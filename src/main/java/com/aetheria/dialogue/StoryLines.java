@@ -1,0 +1,208 @@
+package com.aetheria.dialogue;
+
+import com.aetheria.character.CharacterGroups;
+import com.aetheria.dialogue.DialogueService.Choice;
+import com.aetheria.dialogue.DialogueService.Node;
+import com.aetheria.quests.PlayerQuestData;
+import com.aetheria.quests.QuestDefinition;
+import com.aetheria.quests.QuestRules;
+import com.aetheria.quests.StoryNpcs;
+import com.google.gson.JsonObject;
+import com.google.gson.JsonParser;
+
+import java.io.InputStreamReader;
+import java.nio.charset.StandardCharsets;
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Locale;
+import java.util.Objects;
+
+/**
+ * The conversation of a story character, built from plain facts about the player: the quests between them, the
+ * class and lineage the player chose, and the answers the player once gave. No server types here, so the whole tree
+ * is unit-tested. Text lives in data/aetheria/dialogue/story_npcs.json.
+ *
+ * <p>A page never offers more than {@link #MAX_CHOICES} answers (the conversation packet carries six): the first
+ * page shows the two most pressing tasks, "the other tasks" behind one answer, small talk behind another, and at most
+ * one question the character wants to ask.</p>
+ */
+public final class StoryLines {
+    public static final int MAX_CHOICES = 6;
+    private static final JsonObject LORE;
+    static {
+        try (var in = StoryLines.class.getResourceAsStream("/data/aetheria/dialogue/story_npcs.json")) {
+            LORE = JsonParser.parseReader(new InputStreamReader(Objects.requireNonNull(in), StandardCharsets.UTF_8)).getAsJsonObject();
+        } catch (java.io.IOException e) { throw new IllegalStateException(e); }
+    }
+
+    public static JsonObject lore(String npc) { return LORE.getAsJsonObject(npc); }
+
+    /** What this character says about the player's class: its own line, its group's line, or the general one. */
+    public static String classLine(String npc, String vocation) {
+        var lore = lore(npc); var lines = lore.getAsJsonObject("classes");
+        if (vocation != null && lines.has(vocation)) return lines.get(vocation).getAsString();
+        var group = vocation == null ? CharacterGroups.ClassGroup.ALL : CharacterGroups.ofClass(vocation);
+        String key = "#" + group.name().toLowerCase(Locale.ROOT);
+        return group != CharacterGroups.ClassGroup.ALL && lines.has(key) ? lines.get(key).getAsString() : lore.get("path_default").getAsString();
+    }
+
+    /** What this character says about the player's lineage, or an empty string when it has nothing to say. */
+    public static String lineageLine(String npc, String lineage) {
+        var lines = lore(npc).getAsJsonObject("lineages");
+        if (lineage == null || lineage.isEmpty()) return "";
+        if (lines.has(lineage)) return lines.get(lineage).getAsString();
+        var group = CharacterGroups.ofLineage(lineage);
+        String key = "#" + group.name().toLowerCase(Locale.ROOT);
+        return group != CharacterGroups.LineageGroup.ALL && lines.has(key) ? lines.get(key).getAsString() : "";
+    }
+
+    /** Ids of every decision any character can ask for, in file order (tests and the journal use it). */
+    public static List<String> decisions() {
+        var out = new ArrayList<String>();
+        for (String npc : LORE.keySet()) if (lore(npc).has("decisions")) for (var d : lore(npc).getAsJsonArray("decisions")) out.add(d.getAsJsonObject().get("id").getAsString());
+        return out;
+    }
+
+    private static int urgency(QuestRules.State state) {
+        return switch (state) { case COMPLETED -> 0; case ACTIVE -> 1; case AVAILABLE -> 2; default -> 3; };
+    }
+
+    /**
+     * @param quests   the quests between this character and the player (never LOCKED ones), in catalogue order; quest
+     *                 {@code i} lives on page {@code "q" + i}, which the automated clients open directly
+     * @param vocation the player's class id, or an empty string before a character is created
+     * @param day      the world's day number (greetings and farewells rotate with it)
+     * @param rumor    0-2, which rumour comes up first today
+     * @param focus    which quest the conversation reports as its main one
+     */
+    public static DialogueService.Tree build(String id, PlayerQuestData data, List<QuestDefinition> quests, String vocation, String lineage, long day, int rumor, int focus) {
+        var lore = lore(id);
+        var nodes = new LinkedHashMap<String, Node>();
+        record Task(int order, Choice choice) {}
+        var tasks = new ArrayList<Task>();
+        for (int i = 0; i < quests.size(); i++) {
+            var q = quests.get(i); var state = QuestRules.state(q, data);
+            var lines = q.dialogue();
+            String line = lines.get(Math.min(switch (state) { case AVAILABLE -> 0; case ACTIVE -> 1; case COMPLETED -> 2; default -> 3; }, lines.size() - 1));
+            Choice choice;
+            switch (state) {
+                case AVAILABLE -> {
+                    choice = new Choice(tasks.isEmpty() ? "Posso ajudar em algo?" : "Mais alguma coisa? (" + q.title() + ")", "q" + i);
+                    nodes.put("q" + i, Node.say(line, new Choice("Pode contar comigo.", "accepted", "quest_start:" + q.id()), new Choice("Agora não posso.", "declined")));
+                }
+                case ACTIVE -> {
+                    choice = new Choice("Sobre \"" + q.title() + "\"…", "q" + i);
+                    nodes.put("q" + i, Node.say(line, new Choice("O que eu precisava fazer mesmo?", "hint" + i), new Choice("Já volto com isso.", "end")));
+                    nodes.put("hint" + i, Node.say(q.description(), new Choice("Entendi.", "root")));
+                }
+                case COMPLETED -> {
+                    choice = new Choice("Terminei \"" + q.title() + "\".", "q" + i);
+                    nodes.put("q" + i, Node.say(line, new Choice("Aqui está.", "thanks" + i, "quest_claim:" + q.id()), new Choice("Ainda não, um momento.", "root")));
+                    nodes.put("thanks" + i, Node.say(lines.get(lines.size() - 1)));
+                }
+                default -> {
+                    choice = new Choice("Lembra de \"" + q.title() + "\"?", "q" + i);
+                    nodes.put("q" + i, Node.say(line, new Choice("Lembro.", "root")));
+                }
+            }
+            tasks.add(new Task(urgency(state) * 1000 + i, choice));
+        }
+        // What can be handed in comes first, then what is under way, then what is on offer; memories last.
+        tasks.sort(Comparator.comparingInt(Task::order));
+        var root = new ArrayList<Choice>();
+        if (tasks.size() <= 2) for (var t : tasks) root.add(t.choice());
+        else {
+            root.add(tasks.get(0).choice());
+            root.add(new Choice("Sobre as outras tarefas…", "tasks"));
+            var rest = new ArrayList<Choice>();
+            for (var t : tasks.subList(1, Math.min(tasks.size(), MAX_CHOICES))) rest.add(t.choice());
+            rest.add(new Choice("Voltar.", "root"));
+            nodes.put("tasks", new Node("Uma coisa de cada vez. Qual delas?", rest));
+        }
+        root.add(new Choice("Vamos conversar.", "talk"));
+
+        // ---- small talk: who they are, the place, rumours, what they see in the player, what was said between them
+        var talk = new ArrayList<Choice>();
+        talk.add(new Choice("Quem é você?", "about"));
+        talk.add(new Choice("Fale deste lugar.", "place"));
+        talk.add(new Choice("Ouviu algum boato?", "rumor"));
+        if (vocation != null && !vocation.isEmpty()) {
+            talk.add(new Choice("O que você vê em mim?", "path"));
+            String blood = lineageLine(id, lineage);
+            if (blood.isEmpty()) nodes.put("path", Node.say(classLine(id, vocation), new Choice("Entendi.", "talk")));
+            else {
+                nodes.put("path", Node.say(classLine(id, vocation), new Choice("E o sangue que eu carrego?", "blood"), new Choice("Entendi.", "talk")));
+                nodes.put("blood", Node.say(blood, new Choice("Vou lembrar disso.", "talk")));
+            }
+        }
+
+        // ---- decisions: a question asked once, at a marked moment; the answer is kept and comes back in conversation
+        var memory = new StringBuilder();
+        boolean asking = false;
+        if (lore.has("decisions")) {
+            var list = lore.getAsJsonArray("decisions");
+            for (int k = 0; k < list.size(); k++) {
+                var d = list.get(k).getAsJsonObject();
+                String decision = d.get("id").getAsString();
+                if (d.has("after") && !data.isClaimed(d.get("after").getAsString())) continue;
+                var options = d.getAsJsonArray("options");
+                int made = data.choice(decision);
+                if (made == 0) {
+                    if (asking) continue; // one question at a time
+                    asking = true;
+                    root.add(new Choice(d.get("offer").getAsString(), "ask" + k));
+                    var answers = new ArrayList<Choice>();
+                    for (int v = 1; v <= options.size(); v++) {
+                        var o = options.get(v - 1).getAsJsonObject();
+                        String action = "choice:" + decision + ":" + v + (o.has("action") ? "|" + o.get("action").getAsString() : "");
+                        answers.add(new Choice(o.get("text").getAsString(), "told" + k + "_" + v, action));
+                        nodes.put("told" + k + "_" + v, Node.say(o.get("reply").getAsString()));
+                    }
+                    nodes.put("ask" + k, new Node(d.get("ask").getAsString(), answers));
+                } else if (made <= options.size()) {
+                    if (memory.length() > 0) memory.append(' ');
+                    memory.append(options.get(made - 1).getAsJsonObject().get("echo").getAsString());
+                }
+            }
+        }
+        // What the others told this character about the player's answers (at most two, to fit a page).
+        if (lore.has("hears")) {
+            int heard = 0;
+            for (var el : lore.getAsJsonArray("hears")) {
+                var h = el.getAsJsonObject();
+                if (heard >= 2 || data.choice(h.get("decision").getAsString()) != h.get("value").getAsInt()) continue;
+                if (memory.length() > 0) memory.append(' ');
+                memory.append(h.get("line").getAsString()); heard++;
+            }
+        }
+        if (memory.length() > 0) {
+            talk.add(new Choice("Sobre o que eu disse…", "memory"));
+            nodes.put("memory", Node.say(memory.toString(), new Choice("É isso mesmo.", "talk")));
+        }
+        talk.add(new Choice("Voltar.", "root"));
+        nodes.put("talk", new Node(pick(lore, "greetings", day + 1), talk));
+
+        root.add(new Choice("Até mais.", "bye"));
+        nodes.put("root", new Node(pick(lore, "greetings", day), root));
+        nodes.put("about", Node.say(lore.get("about").getAsString(), new Choice("Interessante.", "talk")));
+        nodes.put("place", Node.say(lore.get("place").getAsString(), new Choice("Entendi.", "talk")));
+        nodes.put("rumor", Node.say(pick(lore, "rumors", day + rumor), new Choice("Vou lembrar disso.", "talk"), new Choice("Mais algum?", "rumor2")));
+        nodes.put("rumor2", Node.say(pick(lore, "rumors", day + rumor + 1), new Choice("Obrigado.", "talk")));
+        nodes.put("accepted", Node.say(lore.get("accept").getAsString()));
+        nodes.put("declined", Node.say(lore.get("decline").getAsString()));
+        nodes.put("fail", Node.say("Ainda não é a hora para isso. Talvez outra tarefa precise vir antes."));
+        nodes.put("bye", Node.say(pick(lore, "farewell", day)));
+        var main = quests.isEmpty() ? null : quests.get(Math.floorMod(focus, quests.size()));
+        return new DialogueService.Tree(StoryNpcs.NAMES.get(id), lore.get("voice").getAsFloat(), nodes, main == null ? "" : main.id(), main == null ? "DEFAULT" : QuestRules.state(main, data).name());
+    }
+
+    private static String pick(JsonObject lore, String key, long seed) {
+        var a = lore.getAsJsonArray(key);
+        return a.get((int) Math.floorMod(seed, a.size())).getAsString();
+    }
+
+    private StoryLines() {
+    }
+}

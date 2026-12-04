@@ -1,0 +1,33 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "F A",
+    "GDG",
+    "E W"
+  ],
+  "key": {
+    "F": {
+      "item": "aetheria:essence_fire"
+    },
+    "A": {
+      "item": "aetheria:essence_air"
+    },
+    "E": {
+      "item": "aetheria:essence_earth"
+    },
+    "W": {
+      "item": "aetheria:essence_water"
+    },
+    "G": {
+      "item": "minecraft:gold_ingot"
+    },
+    "D": {
+      "item": "minecraft:diamond"
+    }
+  },
+  "result": {
+    "id": "aetheria:convergence_mask",
+    "count": 1
+  }
+}

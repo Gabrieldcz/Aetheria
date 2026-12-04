@@ -1,0 +1,36 @@
+{
+  "id": "trv_cristal_raro",
+  "title": "Fragmentos de cristal",
+  "description": "Os cervos de cristal deixam fragmentos onde dormem. Traga três e eu troco por algo que achei num santuário: uma semente viva.",
+  "npc": "aetheria:traveler",
+  "prerequisites": [],
+  "steps": [
+    {
+      "type": "DELIVER_ITEM",
+      "target": "aetheria:fragmento_de_cristal",
+      "count": 3,
+      "text": "Entregar 3 fragmentos de cristal a um viajante",
+      "npc": "aetheria:traveler"
+    }
+  ],
+  "rewards": {
+    "experience": 110,
+    "points": 0,
+    "items": [
+      {
+        "item": "aetheria:semente_de_vida",
+        "count": 1
+      },
+      {
+        "item": "minecraft:emerald",
+        "count": 2
+      }
+    ]
+  },
+  "dialogue": {
+    "available": "Os cervos de cristal deixam fragmentos onde dormem. Traga três e eu troco por algo que achei num santuário: uma semente viva.",
+    "active": "Os cervos são tímidos. Ande devagar e olhe para o chão.",
+    "completed": "Três fragmentos! Como prometi: esta semente pulsa como um coração pequeno. Cuide dela.",
+    "claimed": "Ainda sinto a semente pulsando na memória. Espero que tenha florescido."
+  }
+}

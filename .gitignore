@@ -1,0 +1,35 @@
+# Gradle
+.gradle/
+build/
+!gradle/wrapper/gradle-wrapper.jar
+
+# Ambiente de execucao do Minecraft
+run/
+!run/eula.txt
+!run/server.properties
+
+# IDE
+.idea/
+*.iml
+.vscode/
+.settings/
+.classpath
+.project
+
+# Logs
+*.log
+build-log.txt
+server-log.txt
+
+# OS
+Thumbs.db
+.DS_Store
+
+# Isolated QA and Python caches
+run-*/
+__pycache__/
+*.pyc
+
+# Historical launcher output
+*-log.txt
+*-err.txt

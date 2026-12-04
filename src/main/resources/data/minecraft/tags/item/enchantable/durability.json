@@ -1,0 +1,24 @@
+{
+  "replace": false,
+  "values": [
+    "aetheria:aetherite_sword",
+    "aetheria:aetherite_pickaxe",
+    "aetheria:aetherite_helmet",
+    "aetheria:aetherite_chestplate",
+    "aetheria:aetherite_leggings",
+    "aetheria:aetherite_boots",
+    "aetheria:embersteel_sword",
+    "aetheria:embersteel_pickaxe",
+    "aetheria:embersteel_helmet",
+    "aetheria:embersteel_chestplate",
+    "aetheria:embersteel_leggings",
+    "aetheria:embersteel_boots",
+    "aetheria:copper_bow",
+    "aetheria:amethyst_bow",
+    "aetheria:emerald_bow",
+    "aetheria:topaz_bow",
+    "aetheria:sapphire_bow",
+    "aetheria:ruby_bow",
+    "aetheria:obsidian_bow"
+  ]
+}

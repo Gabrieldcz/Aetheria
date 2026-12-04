@@ -1,0 +1,65 @@
+package com.aetheria.client.config;
+
+import com.aetheria.Aetheria;
+import com.google.gson.GsonBuilder;
+import net.fabricmc.api.*;
+import net.fabricmc.loader.api.FabricLoader;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.*;
+
+/** Local visual options. Gameplay and resource amounts remain server-authoritative. */
+@Environment(EnvType.CLIENT)
+public final class ClientPreferences {
+    public String _comment = "Aetheria client visuals. HUD scale 0.65..1.25; opacity 0.25..1.0. H opens settings; keys are remappable.";
+    public boolean enabled = true;
+    public float hudScale = 1;
+    public float opacity = .82F;
+    public boolean numbers = true;
+    /** Layout revision; configs saved before the segmented vitals HUD get bar values switched on once. */
+    public int hudVersion = 0;
+    public boolean portrait = false;
+    public boolean reducedMotion = false;
+    public boolean skillBar = true;
+    public boolean questTracker = true;
+    public boolean partyHud = true;
+    public boolean dragonHud = true;
+    /** Floating numbers over what the player hits. */
+    public boolean damageNumbers = true;
+    /** The camera jolt of heavy blows and landings (reduced motion switches it off as well). */
+    public boolean cameraShake = true;
+    /** While locked on, a quick sideways sweep of the mouse passes the lock to the foe on that side. */
+    public boolean lockOnFlick = true;
+    /** How much of the biomes' drifting leaves, spores, embers and mist is drawn: 0 none, 1 all. */
+    public float ambience = 1;
+    /** The one-time chat hint about the key guide (Y) was shown. */
+    public boolean keyGuideHinted = false;
+    private static ClientPreferences current = new ClientPreferences();
+    private static Path path() { return FabricLoader.getInstance().getConfigDir().resolve("aetheria-client.json"); }
+    public static ClientPreferences get() { return current; }
+    public static void defaults() { current = new ClientPreferences(); }
+    public static void load() {
+        if (!Files.exists(path())) return;
+        try {
+            var loaded = new com.google.gson.Gson().fromJson(Files.readString(path(), StandardCharsets.UTF_8), ClientPreferences.class);
+            if (loaded != null) { loaded.validate(); current = loaded; }
+        } catch (Exception error) {
+            Aetheria.LOGGER.warn("[Aetheria] Invalid client visual settings; using defaults: {}", error.getMessage());
+        }
+    }
+    public void validate() {
+        hudScale = Float.isFinite(hudScale) ? Math.clamp(hudScale, .65F, 1.25F) : 1;
+        opacity = Float.isFinite(opacity) ? Math.clamp(opacity, .25F, 1F) : .82F;
+        ambience = Float.isFinite(ambience) ? Math.clamp(ambience, 0F, 1F) : 1F;
+        if (hudVersion < 2) { numbers = true; hudVersion = 2; }
+    }
+    public static void save() {
+        current.validate();
+        try {
+            Files.createDirectories(path().getParent());
+            var temporary = path().resolveSibling("aetheria-client.json.tmp");
+            Files.writeString(temporary, new GsonBuilder().setPrettyPrinting().create().toJson(current), StandardCharsets.UTF_8);
+            try { Files.move(temporary, path(), StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.ATOMIC_MOVE); }
+            catch (AtomicMoveNotSupportedException ignored) { Files.move(temporary, path(), StandardCopyOption.REPLACE_EXISTING); }
+        } catch (Exception error) { Aetheria.LOGGER.error("[Aetheria] Could not save client visual settings", error); }
+    }
+}

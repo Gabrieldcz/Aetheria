@@ -1,0 +1,45 @@
+{
+  "id": "side_02_rotas_perdidas",
+  "title": "Rotas perdidas",
+  "description": "O mapa perdeu duas rotas. Observe o deserto e as montanhas e volte com caminhos seguros.",
+  "npc": "nilo",
+  "prerequisites": [
+    "hist_02_mapa_partido"
+  ],
+  "steps": [
+    {
+      "type": "VISIT_BIOME",
+      "target": "minecraft:desert",
+      "count": 1,
+      "text": "Explorar a região indicada"
+    },
+    {
+      "type": "VISIT_BIOME",
+      "target": "#minecraft:is_mountain",
+      "count": 1,
+      "text": "Explorar a região indicada"
+    },
+    {
+      "type": "TALK_NPC",
+      "target": "nilo",
+      "count": 1,
+      "text": "Relatar a nilo"
+    }
+  ],
+  "rewards": {
+    "experience": 110,
+    "points": 0,
+    "items": [
+      {
+        "item": "minecraft:compass",
+        "count": 1
+      }
+    ]
+  },
+  "dialogue": {
+    "available": "O mapa perdeu duas rotas. Observe o deserto e as montanhas e volte com caminhos seguros.",
+    "active": "Faltam rastros no mapa. Se encontrar um rei perdido, marque como obstáculo.",
+    "completed": "Dois caminhos de volta. Vale mais que uma estrada prometida. Esta bússola é sua.",
+    "claimed": "As rotas continuam abertas. Mapas mentem menos quando alguém volta para corrigi-los."
+  }
+}

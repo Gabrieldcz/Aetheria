@@ -1,0 +1,9 @@
+{
+  "id": "base_matar",
+  "title": "A primeira vigília",
+  "description": "Exemplo temporário: afaste dois zumbis dos caminhos e resgate sua recompensa no diário.",
+  "prerequisites": [],
+  "steps": [{"type": "KILL_MOB", "target": "minecraft:zombie", "count": 2, "text": "Derrote 2 zumbis"}],
+  "rewards": {"items": [{"item": "minecraft:iron_ingot", "count": 2}], "experience": 30, "points": 1},
+  "dialogue": ["A estrada respira por mais uma noite."]
+}

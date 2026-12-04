@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:smelting",
+  "category": "misc",
+  "ingredient": {
+    "item": "aetheria:raw_embersteel"
+  },
+  "result": {
+    "id": "aetheria:embersteel_ingot"
+  },
+  "experience": 1.0,
+  "cookingtime": 200
+}

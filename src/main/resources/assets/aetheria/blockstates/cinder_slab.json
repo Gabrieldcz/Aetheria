@@ -1,0 +1,13 @@
+{
+  "variants": {
+    "type=bottom": {
+      "model": "aetheria:block/cinder_slab"
+    },
+    "type=double": {
+      "model": "aetheria:block/cinder_planks"
+    },
+    "type=top": {
+      "model": "aetheria:block/cinder_slab_top"
+    }
+  }
+}

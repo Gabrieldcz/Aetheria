@@ -1,0 +1,273 @@
+{
+  "width": 64,
+  "height": 64,
+  "nodes": [
+    {
+      "name": "body",
+      "pivot": [
+        0,
+        24,
+        0
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "boxes": [
+        {
+          "from": [
+            -4.0,
+            -21,
+            -2.5
+          ],
+          "size": [
+            8,
+            12,
+            5
+          ],
+          "uv": [
+            0,
+            0
+          ]
+        }
+      ],
+      "children": []
+    },
+    {
+      "name": "head",
+      "pivot": [
+        0,
+        24,
+        0
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "boxes": [
+        {
+          "from": [
+            -3.5,
+            -29,
+            -3.5
+          ],
+          "size": [
+            7,
+            8,
+            7
+          ],
+          "uv": [
+            32,
+            0
+          ]
+        }
+      ],
+      "children": []
+    },
+    {
+      "name": "leg-3.5",
+      "pivot": [
+        0,
+        24,
+        0
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "boxes": [
+        {
+          "from": [
+            -3.5,
+            -9,
+            -2
+          ],
+          "size": [
+            3,
+            9,
+            4
+          ],
+          "uv": [
+            0,
+            32
+          ]
+        }
+      ],
+      "children": []
+    },
+    {
+      "name": "leg0.5",
+      "pivot": [
+        0,
+        24,
+        0
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "boxes": [
+        {
+          "from": [
+            0.5,
+            -9,
+            -2
+          ],
+          "size": [
+            3,
+            9,
+            4
+          ],
+          "uv": [
+            0,
+            32
+          ]
+        }
+      ],
+      "children": []
+    },
+    {
+      "name": "arm-7.0",
+      "pivot": [
+        0,
+        24,
+        0
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "boxes": [
+        {
+          "from": [
+            -7.0,
+            -21,
+            -2
+          ],
+          "size": [
+            3,
+            12,
+            4
+          ],
+          "uv": [
+            16,
+            32
+          ]
+        }
+      ],
+      "children": []
+    },
+    {
+      "name": "arm4.0",
+      "pivot": [
+        0,
+        24,
+        0
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "boxes": [
+        {
+          "from": [
+            4.0,
+            -21,
+            -2
+          ],
+          "size": [
+            3,
+            12,
+            4
+          ],
+          "uv": [
+            16,
+            32
+          ]
+        }
+      ],
+      "children": []
+    },
+    {
+      "name": "mantle",
+      "pivot": [
+        0,
+        24,
+        0
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "boxes": [
+        {
+          "from": [
+            -5,
+            -21,
+            2
+          ],
+          "size": [
+            10,
+            17,
+            2
+          ],
+          "uv": [
+            0,
+            0
+          ]
+        }
+      ],
+      "children": []
+    },
+    {
+      "name": "pages",
+      "pivot": [
+        0,
+        24,
+        0
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "boxes": [
+        {
+          "from": [
+            -6,
+            -13,
+            -4
+          ],
+          "size": [
+            4,
+            5,
+            2
+          ],
+          "uv": [
+            48,
+            32
+          ]
+        }
+      ],
+      "children": []
+    }
+  ],
+  "license": "Original Aetheria",
+  "source": "Original authored geometry",
+  "bounds": [
+    -7.0,
+    -5.0,
+    -4.0,
+    7.0,
+    24.0,
+    4.0
+  ],
+  "unitHeightScale": 1
+}

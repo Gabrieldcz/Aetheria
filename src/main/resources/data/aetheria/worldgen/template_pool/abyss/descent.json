@@ -1,0 +1,15 @@
+{
+  "name": "aetheria:abyss/descent",
+  "fallback": "minecraft:empty",
+  "elements": [
+    {
+      "weight": 1,
+      "element": {
+        "element_type": "minecraft:single_pool_element",
+        "location": "aetheria:abyss/descent",
+        "processors": "aetheria:abyss_aging",
+        "projection": "rigid"
+      }
+    }
+  ]
+}

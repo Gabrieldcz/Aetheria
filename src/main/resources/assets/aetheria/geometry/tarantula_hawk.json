@@ -1,0 +1,822 @@
+{
+  "width": 128,
+  "height": 128,
+  "nodes": [
+    {
+      "name": "root",
+      "pivot": [
+        0.0,
+        24.0,
+        0.0
+      ],
+      "rotation": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "boxes": [],
+      "children": [
+        {
+          "name": "body",
+          "pivot": [
+            0.0,
+            -15.0,
+            0.0
+          ],
+          "rotation": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "boxes": [
+            {
+              "from": [
+                -3.0,
+                -3.0,
+                -5.0
+              ],
+              "size": [
+                6.0,
+                6.0,
+                10.0
+              ],
+              "uv": [
+                33.0,
+                54.0
+              ],
+              "mirror": false,
+              "inflate": 0.0
+            }
+          ],
+          "children": [
+            {
+              "name": "wing_left",
+              "pivot": [
+                1.0,
+                -3.0,
+                -3.0
+              ],
+              "rotation": [
+                0.0,
+                0.0,
+                -0.1309
+              ],
+              "boxes": [
+                {
+                  "from": [
+                    0.0,
+                    0.0,
+                    -1.0
+                  ],
+                  "size": [
+                    20.0,
+                    0.0,
+                    21.0
+                  ],
+                  "uv": [
+                    0.0,
+                    0.0
+                  ],
+                  "mirror": false,
+                  "inflate": 0.0
+                }
+              ],
+              "children": []
+            },
+            {
+              "name": "wing_right",
+              "pivot": [
+                -1.0,
+                -3.0,
+                -3.0
+              ],
+              "rotation": [
+                0.0,
+                0.0,
+                0.1309
+              ],
+              "boxes": [
+                {
+                  "from": [
+                    -20.0,
+                    0.0,
+                    -1.0
+                  ],
+                  "size": [
+                    20.0,
+                    0.0,
+                    21.0
+                  ],
+                  "uv": [
+                    0.0,
+                    0.0
+                  ],
+                  "mirror": true,
+                  "inflate": 0.0
+                }
+              ],
+              "children": []
+            },
+            {
+              "name": "legback_left",
+              "pivot": [
+                2.0,
+                3.0,
+                3.0
+              ],
+              "rotation": [
+                0.0,
+                -0.3054,
+                0.0
+              ],
+              "boxes": [
+                {
+                  "from": [
+                    0.0,
+                    -3.0,
+                    0.0
+                  ],
+                  "size": [
+                    21.0,
+                    15.0,
+                    0.0
+                  ],
+                  "uv": [
+                    0.0,
+                    41.0
+                  ],
+                  "mirror": false,
+                  "inflate": 0.0
+                }
+              ],
+              "children": []
+            },
+            {
+              "name": "legback_right",
+              "pivot": [
+                -2.0,
+                3.0,
+                3.0
+              ],
+              "rotation": [
+                0.0,
+                0.3054,
+                0.0
+              ],
+              "boxes": [
+                {
+                  "from": [
+                    -21.0,
+                    -3.0,
+                    0.0
+                  ],
+                  "size": [
+                    21.0,
+                    15.0,
+                    0.0
+                  ],
+                  "uv": [
+                    0.0,
+                    41.0
+                  ],
+                  "mirror": true,
+                  "inflate": 0.0
+                }
+              ],
+              "children": []
+            },
+            {
+              "name": "legmid_left",
+              "pivot": [
+                2.0,
+                3.0,
+                0.0
+              ],
+              "rotation": [
+                0.0,
+                0.0,
+                0.0
+              ],
+              "boxes": [
+                {
+                  "from": [
+                    0.0,
+                    -3.0,
+                    0.0
+                  ],
+                  "size": [
+                    19.0,
+                    15.0,
+                    0.0
+                  ],
+                  "uv": [
+                    43.0,
+                    38.0
+                  ],
+                  "mirror": false,
+                  "inflate": 0.0
+                }
+              ],
+              "children": []
+            },
+            {
+              "name": "legmid_right",
+              "pivot": [
+                -2.0,
+                3.0,
+                0.0
+              ],
+              "rotation": [
+                0.0,
+                0.0,
+                0.0
+              ],
+              "boxes": [
+                {
+                  "from": [
+                    -19.0,
+                    -3.0,
+                    0.0
+                  ],
+                  "size": [
+                    19.0,
+                    15.0,
+                    0.0
+                  ],
+                  "uv": [
+                    43.0,
+                    38.0
+                  ],
+                  "mirror": true,
+                  "inflate": 0.0
+                }
+              ],
+              "children": []
+            },
+            {
+              "name": "legfront_left",
+              "pivot": [
+                2.0,
+                3.0,
+                -3.0
+              ],
+              "rotation": [
+                0.0,
+                0.2618,
+                0.0
+              ],
+              "boxes": [
+                {
+                  "from": [
+                    0.0,
+                    -3.0,
+                    0.0
+                  ],
+                  "size": [
+                    19.0,
+                    15.0,
+                    0.0
+                  ],
+                  "uv": [
+                    41.0,
+                    22.0
+                  ],
+                  "mirror": false,
+                  "inflate": 0.0
+                }
+              ],
+              "children": []
+            },
+            {
+              "name": "legfront_right",
+              "pivot": [
+                -2.0,
+                3.0,
+                -3.0
+              ],
+              "rotation": [
+                0.0,
+                -0.2618,
+                0.0
+              ],
+              "boxes": [
+                {
+                  "from": [
+                    -19.0,
+                    -3.0,
+                    0.0
+                  ],
+                  "size": [
+                    19.0,
+                    15.0,
+                    0.0
+                  ],
+                  "uv": [
+                    41.0,
+                    22.0
+                  ],
+                  "mirror": true,
+                  "inflate": 0.0
+                }
+              ],
+              "children": []
+            },
+            {
+              "name": "head",
+              "pivot": [
+                0.0,
+                0.0,
+                -5.0
+              ],
+              "rotation": [
+                0.0,
+                0.0,
+                0.0
+              ],
+              "boxes": [
+                {
+                  "from": [
+                    -4.0,
+                    -2.0,
+                    -4.0
+                  ],
+                  "size": [
+                    8.0,
+                    7.0,
+                    4.0
+                  ],
+                  "uv": [
+                    0.0,
+                    57.0
+                  ],
+                  "mirror": false,
+                  "inflate": 0.0
+                }
+              ],
+              "children": [
+                {
+                  "name": "fang_left",
+                  "pivot": [
+                    1.0,
+                    4.5,
+                    -3.3
+                  ],
+                  "rotation": [
+                    0.0,
+                    0.0,
+                    0.0
+                  ],
+                  "boxes": [
+                    {
+                      "from": [
+                        -1.0,
+                        -1.0,
+                        -1.0
+                      ],
+                      "size": [
+                        3.0,
+                        4.0,
+                        1.0
+                      ],
+                      "uv": [
+                        0.0,
+                        22.0
+                      ],
+                      "mirror": false,
+                      "inflate": 0.0
+                    }
+                  ],
+                  "children": []
+                },
+                {
+                  "name": "fang_right",
+                  "pivot": [
+                    -1.0,
+                    4.5,
+                    -3.3
+                  ],
+                  "rotation": [
+                    0.0,
+                    0.0,
+                    0.0
+                  ],
+                  "boxes": [
+                    {
+                      "from": [
+                        -2.0,
+                        -1.0,
+                        -1.0
+                      ],
+                      "size": [
+                        3.0,
+                        4.0,
+                        1.0
+                      ],
+                      "uv": [
+                        0.0,
+                        22.0
+                      ],
+                      "mirror": true,
+                      "inflate": 0.0
+                    }
+                  ],
+                  "children": []
+                },
+                {
+                  "name": "antenna_left",
+                  "pivot": [
+                    1.0,
+                    -2.0,
+                    -4.0
+                  ],
+                  "rotation": [
+                    0.0,
+                    -0.3927,
+                    -0.3491
+                  ],
+                  "boxes": [
+                    {
+                      "from": [
+                        0.0,
+                        0.0,
+                        -8.0
+                      ],
+                      "size": [
+                        0.0,
+                        11.0,
+                        8.0
+                      ],
+                      "uv": [
+                        0.0,
+                        0.0
+                      ],
+                      "mirror": false,
+                      "inflate": 0.0
+                    }
+                  ],
+                  "children": []
+                },
+                {
+                  "name": "antenna_right",
+                  "pivot": [
+                    -1.0,
+                    -2.0,
+                    -4.0
+                  ],
+                  "rotation": [
+                    0.0,
+                    0.3927,
+                    0.3491
+                  ],
+                  "boxes": [
+                    {
+                      "from": [
+                        0.0,
+                        0.0,
+                        -8.0
+                      ],
+                      "size": [
+                        0.0,
+                        11.0,
+                        8.0
+                      ],
+                      "uv": [
+                        0.0,
+                        0.0
+                      ],
+                      "mirror": true,
+                      "inflate": 0.0
+                    }
+                  ],
+                  "children": []
+                }
+              ]
+            },
+            {
+              "name": "abdomen",
+              "pivot": [
+                0.0,
+                -2.0,
+                5.0
+              ],
+              "rotation": [
+                0.0,
+                0.0,
+                0.0
+              ],
+              "boxes": [
+                {
+                  "from": [
+                    -4.0,
+                    0.0,
+                    0.0
+                  ],
+                  "size": [
+                    8.0,
+                    6.0,
+                    12.0
+                  ],
+                  "uv": [
+                    0.0,
+                    22.0
+                  ],
+                  "mirror": false,
+                  "inflate": 0.0
+                }
+              ],
+              "children": [
+                {
+                  "name": "stinger",
+                  "pivot": [
+                    0.0,
+                    3.0,
+                    12.0
+                  ],
+                  "rotation": [
+                    0.0,
+                    0.0,
+                    0.0
+                  ],
+                  "boxes": [
+                    {
+                      "from": [
+                        0.0,
+                        0.0,
+                        0.0
+                      ],
+                      "size": [
+                        0.0,
+                        1.0,
+                        5.0
+                      ],
+                      "uv": [
+                        9.0,
+                        0.0
+                      ],
+                      "mirror": false,
+                      "inflate": 0.0
+                    }
+                  ],
+                  "children": []
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "bounds": [
+    -22.028261938854918,
+    3.3894700859652165,
+    -16.391033448737705,
+    22.028261938854918,
+    24.0,
+    22.0
+  ],
+  "animationBounds": [
+    -28.616268795484206,
+    -0.759379308469248,
+    -20.19715964030393,
+    28.616268795484206,
+    30.20296511796642,
+    22.0
+  ],
+  "unitHeightScale": 0.7763022138069708,
+  "statePoses": {
+    "fly": {
+      "body": {
+        "rotation": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "position": [
+          0.0,
+          -3.0,
+          -2.0
+        ]
+      },
+      "legfront_right": {
+        "rotation": [
+          0.6108652381980153,
+          0.3490658503988659,
+          -0.5235987755982988
+        ],
+        "position": [
+          0.0,
+          -1.0,
+          2.0
+        ]
+      },
+      "legfront_left": {
+        "rotation": [
+          0.6108652381980153,
+          -0.3490658503988659,
+          0.5235987755982988
+        ],
+        "position": [
+          0.0,
+          -1.0,
+          2.0
+        ]
+      },
+      "legmid_left": {
+        "rotation": [
+          0.6108652381980153,
+          -0.6108652381980153,
+          0.3490658503988659
+        ],
+        "position": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "legmid_right": {
+        "rotation": [
+          0.6108652381980153,
+          0.6108652381980153,
+          -0.3490658503988659
+        ],
+        "position": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "legback_left": {
+        "rotation": [
+          0.6108652381980153,
+          -0.6108652381980153,
+          0.3490658503988659
+        ],
+        "position": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "legback_right": {
+        "rotation": [
+          0.6108652381980153,
+          0.6108652381980153,
+          -0.3490658503988659
+        ],
+        "position": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "wing_left": {
+        "rotation": [
+          0.0,
+          0.6108652381980153,
+          0.0
+        ],
+        "position": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "wing_right": {
+        "rotation": [
+          0.0,
+          -0.6108652381980153,
+          0.0
+        ],
+        "position": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "head": {
+        "rotation": [
+          -0.3490658503988659,
+          0.0,
+          0.0
+        ],
+        "position": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      }
+    },
+    "rest": {
+      "body": {
+        "rotation": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "position": [
+          0.0,
+          7.0,
+          0.0
+        ]
+      },
+      "legfront_right": {
+        "rotation": [
+          0.0,
+          -0.4363323129985824,
+          0.47123889803846897
+        ],
+        "position": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "legfront_left": {
+        "rotation": [
+          0.0,
+          0.4363323129985824,
+          -0.47123889803846897
+        ],
+        "position": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "legmid_right": {
+        "rotation": [
+          0.0,
+          0.0,
+          0.3665191429188092
+        ],
+        "position": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "legmid_left": {
+        "rotation": [
+          0.0,
+          0.0,
+          -0.3665191429188092
+        ],
+        "position": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "legback_right": {
+        "rotation": [
+          0.0,
+          0.4363323129985824,
+          0.47123889803846897
+        ],
+        "position": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "legback_left": {
+        "rotation": [
+          0.0,
+          -0.4363323129985824,
+          -0.47123889803846897
+        ],
+        "position": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "head": {
+        "rotation": [
+          -0.3490658503988659,
+          0.0,
+          0.0
+        ],
+        "position": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      }
+    }
+  },
+  "cycles": [],
+  "animations": {},
+  "license": "LGPL-3.0-only",
+  "source": "Alex’s Mobs",
+  "originalModel": "src/main/java/com/github/alexthe666/alexsmobs/client/model/ModelTarantulaHawk.java",
+  "modifications": {
+    "omitted_optional_parts": [],
+    "ground_alignment": 0.0,
+    "adaptations": [],
+    "animation": "Resolved native cycles/keyframes and flight/swim/rest transitions converted to data; remaining poses authored in Aetheria."
+  },
+  "texture_source": "src/main/resources/assets/alexsmobs/textures/entity/tarantula_hawk.png",
+  "source_commit": "09755dade2cfbdf14839e026d3af446f9d3ff843",
+  "source_sha256": "6bc13c383ae1facf02938a927267caeff9096872a72fc4b957b7dd9a157b124f"
+}

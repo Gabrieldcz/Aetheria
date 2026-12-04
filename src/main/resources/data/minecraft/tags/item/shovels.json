@@ -1,0 +1,12 @@
+{
+  "replace": false,
+  "values": [
+    "aetheria:copper_shovel",
+    "aetheria:amethyst_shovel",
+    "aetheria:emerald_shovel",
+    "aetheria:topaz_shovel",
+    "aetheria:sapphire_shovel",
+    "aetheria:ruby_shovel",
+    "aetheria:obsidian_shovel"
+  ]
+}

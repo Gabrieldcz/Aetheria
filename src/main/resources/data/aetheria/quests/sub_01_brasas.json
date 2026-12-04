@@ -1,0 +1,44 @@
+{
+  "id": "sub_01_brasas",
+  "title": "Brasas que sussurram",
+  "npc": "brasa",
+  "tier": 5,
+  "description": "Desde que o selo de Cinza se firmou, as brasas da forja de Brasa sussurram nomes de mortos e apontam para baixo. Desça ao Nether: o diário aponta a Cidadela de Asfódelo, a uns duzentos blocos do centro do Nether. Alguém espera lá.",
+  "prerequisites": [
+    "hist_04_selo_cinza"
+  ],
+  "steps": [
+    {
+      "type": "REACH_LOCATION",
+      "target": "aetheria:asphodel;0;1;0;32",
+      "count": 1,
+      "text": "Encontrar a Cidadela de Asfódelo no Nether"
+    },
+    {
+      "type": "TALK_NPC",
+      "target": "persefone",
+      "count": 1,
+      "text": "Falar com a prisioneira do jardim"
+    }
+  ],
+  "rewards": {
+    "experience": 500,
+    "points": 1,
+    "items": [
+      {
+        "item": "aetheria:obol",
+        "count": 6
+      },
+      {
+        "item": "aetheria:pomegranate",
+        "count": 1
+      }
+    ]
+  },
+  "dialogue": {
+    "available": "Minhas brasas não deveriam falar. Desde Cinza, elas sussurram nomes de gente que já morreu, e todas apontam para baixo. Desça ao Nether e descubra quem está chamando.",
+    "active": "Siga o diário até a Cidadela de Asfódelo. Leve água... não, esqueça a água. Leve coragem e comida.",
+    "completed": "Uma prisioneira com um jardim no meio do fogo? Então as brasas tinham razão. Ajude-a. Eu cuido das suas lâminas quando voltar.",
+    "claimed": "Perséfone. Até o nome dela tem cheiro de primavera. Faça o que ela pedir; eu mantenho a forja acesa."
+  }
+}

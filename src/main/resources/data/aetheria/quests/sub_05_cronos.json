@@ -1,0 +1,55 @@
+{
+  "id": "sub_05_cronos",
+  "title": "O relógio do Tártaro",
+  "npc": "persefone",
+  "tier": 8,
+  "description": "Com Hades caído e o trovão de Zeus calado, as correntes do Tártaro afrouxaram. Cronos, o Titã que devora o tempo, acordou sob a cidadela. Desça pelo túnel sul de Asfódelo, vença-o no salão do relógio e volte a Perséfone.",
+  "prerequisites": [
+    "sub_04_hades",
+    "sky_01_trovao"
+  ],
+  "steps": [
+    {
+      "type": "REACH_LOCATION",
+      "target": "aetheria:tartarus;0;1;0;22",
+      "count": 1,
+      "text": "Descer ao Tártaro pelo túnel sul de Asfódelo"
+    },
+    {
+      "type": "DEFEAT_BOSS",
+      "target": "aetheria:cronos",
+      "count": 1,
+      "text": "Vencer Cronos no salão do relógio"
+    },
+    {
+      "type": "TALK_NPC",
+      "target": "persefone",
+      "count": 1,
+      "text": "Contar a Perséfone que o tempo voltou a correr"
+    }
+  ],
+  "rewards": {
+    "experience": 2000,
+    "points": 3,
+    "items": [
+      {
+        "item": "minecraft:enchanted_golden_apple",
+        "count": 2
+      },
+      {
+        "item": "minecraft:netherite_ingot",
+        "count": 2
+      },
+      {
+        "item": "aetheria:pomegranate",
+        "count": 4
+      }
+    ]
+  },
+  "dialogue": {
+    "available": "Sente o chão? Ele bate como um relógio. Meu marido prendia o pai dele lá embaixo, e o trovão de Zeus trancava a porta. Os dois caíram. Cronos acordou.",
+    "active": "Quando ele girar a areia, saia do círculo. Se ele rebobinar o tempo, bata forte e quebre o feitiço. No fim, os ponteiros cortam o salão: fique entre eles.",
+    "completed": "O chão parou de bater. Ouço os passos dos vivos lá em cima de novo, no tempo certo. Obrigada.",
+    "claimed": "Plantei uma romã no salão do relógio. Lá embaixo, agora, ela cresce na velocidade certa."
+  }
+}

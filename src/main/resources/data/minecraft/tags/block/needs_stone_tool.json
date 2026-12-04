@@ -1,0 +1,15 @@
+{
+  "replace": false,
+  "values": [
+    "aetheria:carved_limestone",
+    "aetheria:carved_limestone_slab",
+    "aetheria:carved_limestone_stairs",
+    "aetheria:carved_limestone_pillar",
+    "aetheria:mossbound_bricks",
+    "aetheria:mossbound_bricks_slab",
+    "aetheria:mossbound_bricks_stairs",
+    "aetheria:mossbound_bricks_pillar",
+    "aetheria:bronze_grille",
+    "aetheria:amber_sconce"
+  ]
+}

@@ -1,0 +1,57 @@
+{
+  "id": "val_01_portoes_de_valcoroa",
+  "title": "Os portões de Valcoroa",
+  "npc": "orun",
+  "tier": 2,
+  "description": "Valcoroa, a capital das mil janelas, fica a oeste do spawn, a uns quinhentos blocos. Orun quer um sócio lá dentro. Entre pela muralha, fale com um morador ou lojista e forje uma espada de aetherita: a guarda da capital paga bem por lâmina que não quebra.",
+  "prerequisites": [
+    "hist_02_mapa_partido"
+  ],
+  "steps": [
+    {
+      "type": "REACH_LOCATION",
+      "target": "aetheria:city_valcoroa;0;1;0;80",
+      "count": 1,
+      "text": "Chegar a Valcoroa, a capital murada a oeste do spawn"
+    },
+    {
+      "type": "TALK_NPC",
+      "target": "minecraft:villager",
+      "count": 1,
+      "text": "Falar com um morador ou lojista de Valcoroa"
+    },
+    {
+      "type": "CRAFT_ITEM",
+      "target": "aetheria:aetherite_sword",
+      "count": 1,
+      "text": "Forjar uma espada de aetherita (2 lingotes de aetherita e 1 graveto)"
+    },
+    {
+      "type": "DELIVER_ITEM",
+      "target": "aetheria:aetherite_sword",
+      "count": 1,
+      "text": "Entregar a espada a Orun",
+      "npc": "orun"
+    }
+  ],
+  "rewards": {
+    "experience": 450,
+    "points": 1,
+    "items": [
+      {
+        "item": "minecraft:emerald",
+        "count": 16
+      },
+      {
+        "item": "aetheria:topaz",
+        "count": 1
+      }
+    ]
+  },
+  "dialogue": {
+    "available": "Valcoroa compra tudo e paga em dia. Preciso de alguém com cara honesta lá dentro. A sua serve. Vá, olhe as lojas e me traga uma lâmina de aetherita.",
+    "active": "A oeste do spawn, uns quinhentos blocos. Você vai ver as torres antes dos portões. Fale com quem vende e forje a espada você mesmo: eu confiro o fio.",
+    "completed": "Bom fio. A guarda de Valcoroa vai pagar o dobro e eu fico com a metade. Aqui está a sua parte, que é a maior. Quase sempre é.",
+    "claimed": "Meu sócio de Valcoroa! Os lojistas perguntam por você. Eu digo que é caro. Faz bem ao negócio."
+  }
+}

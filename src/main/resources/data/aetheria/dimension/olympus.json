@@ -1,0 +1,18 @@
+{
+  "type": "aetheria:olympus",
+  "generator": {
+    "type": "minecraft:flat",
+    "settings": {
+      "biome": "aetheria:olympus_heights",
+      "layers": [
+        {
+          "block": "minecraft:air",
+          "height": 1
+        }
+      ],
+      "lakes": false,
+      "features": false,
+      "structure_overrides": []
+    }
+  }
+}

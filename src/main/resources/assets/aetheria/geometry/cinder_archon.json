@@ -1,0 +1,865 @@
+{
+  "width": 1024,
+  "height": 1024,
+  "nodes": [
+    {
+      "name": "scene",
+      "pivot": [
+        0,
+        24,
+        0
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "boxes": [],
+      "children": [
+        {
+          "name": "bipedBody",
+          "pivot": [
+            0,
+            -48,
+            0
+          ],
+          "rotation": [
+            0.0,
+            -0.0,
+            -0.0
+          ],
+          "boxes": [],
+          "children": [
+            {
+              "name": "armorBody",
+              "pivot": [
+                0,
+                0,
+                0
+              ],
+              "rotation": [
+                0.0,
+                -0.0,
+                -0.0
+              ],
+              "boxes": [],
+              "children": []
+            }
+          ]
+        },
+        {
+          "name": "body",
+          "pivot": [
+            0,
+            -24,
+            0
+          ],
+          "rotation": [
+            0.0,
+            -0.0,
+            -0.0
+          ],
+          "boxes": [],
+          "children": [
+            {
+              "name": "torso",
+              "pivot": [
+                0,
+                -24,
+                0
+              ],
+              "rotation": [
+                0.0,
+                -0.0,
+                -0.0
+              ],
+              "boxes": [],
+              "children": [
+                {
+                  "name": "torso_c2c6d4d1",
+                  "pivot": [
+                    -6,
+                    22,
+                    -2
+                  ],
+                  "rotation": [
+                    -0.2181661564992912,
+                    -0.0,
+                    -0.0
+                  ],
+                  "boxes": [
+                    {
+                      "from": [
+                        -2,
+                        -11.0,
+                        -7.0
+                      ],
+                      "size": [
+                        16,
+                        33,
+                        8
+                      ],
+                      "uv": [
+                        2,
+                        2
+                      ],
+                      "inflate": 2.0
+                    }
+                  ],
+                  "children": []
+                },
+                {
+                  "name": "torso_20df4a66",
+                  "pivot": [
+                    0,
+                    48,
+                    0
+                  ],
+                  "rotation": [
+                    0.0,
+                    -0.0,
+                    -0.0
+                  ],
+                  "boxes": [
+                    {
+                      "from": [
+                        -18,
+                        -50,
+                        -8
+                      ],
+                      "size": [
+                        36,
+                        14,
+                        16
+                      ],
+                      "uv": [
+                        54,
+                        2
+                      ],
+                      "inflate": 0.2
+                    }
+                  ],
+                  "children": []
+                },
+                {
+                  "name": "torso_54fc7423",
+                  "pivot": [
+                    0,
+                    48,
+                    0
+                  ],
+                  "rotation": [
+                    0.0,
+                    -0.0,
+                    -0.0
+                  ],
+                  "boxes": [
+                    {
+                      "from": [
+                        -12,
+                        -46,
+                        -8
+                      ],
+                      "size": [
+                        8,
+                        42,
+                        16
+                      ],
+                      "uv": [
+                        162,
+                        2
+                      ],
+                      "inflate": -0.2
+                    }
+                  ],
+                  "children": []
+                },
+                {
+                  "name": "torso_58b4a9ca",
+                  "pivot": [
+                    0,
+                    48,
+                    0
+                  ],
+                  "rotation": [
+                    0.0,
+                    -0.0,
+                    -0.0
+                  ],
+                  "boxes": [
+                    {
+                      "from": [
+                        4,
+                        -46,
+                        -8
+                      ],
+                      "size": [
+                        8,
+                        42,
+                        16
+                      ],
+                      "uv": [
+                        214,
+                        2
+                      ],
+                      "inflate": -0.2
+                    }
+                  ],
+                  "children": []
+                },
+                {
+                  "name": "torso_83724d34",
+                  "pivot": [
+                    0,
+                    48,
+                    0
+                  ],
+                  "rotation": [
+                    0.0,
+                    -0.0,
+                    -0.0
+                  ],
+                  "boxes": [
+                    {
+                      "from": [
+                        -8,
+                        -26,
+                        -6
+                      ],
+                      "size": [
+                        16,
+                        4,
+                        10
+                      ],
+                      "uv": [
+                        266,
+                        2
+                      ],
+                      "inflate": 1.5
+                    }
+                  ],
+                  "children": []
+                },
+                {
+                  "name": "torso_1094700f",
+                  "pivot": [
+                    0,
+                    48,
+                    0
+                  ],
+                  "rotation": [
+                    0.0,
+                    -0.0,
+                    -0.0
+                  ],
+                  "boxes": [
+                    {
+                      "from": [
+                        -8,
+                        -26,
+                        -4
+                      ],
+                      "size": [
+                        16,
+                        4,
+                        8
+                      ],
+                      "uv": [
+                        322,
+                        2
+                      ],
+                      "inflate": 1.2
+                    }
+                  ],
+                  "children": []
+                },
+                {
+                  "name": "torso_b1798bcf",
+                  "pivot": [
+                    0,
+                    48,
+                    0
+                  ],
+                  "rotation": [
+                    0.0,
+                    -0.0,
+                    -0.0
+                  ],
+                  "boxes": [
+                    {
+                      "from": [
+                        -8,
+                        -48,
+                        -4
+                      ],
+                      "size": [
+                        16,
+                        26,
+                        8
+                      ],
+                      "uv": [
+                        374,
+                        2
+                      ],
+                      "inflate": 1.0
+                    }
+                  ],
+                  "children": []
+                }
+              ]
+            },
+            {
+              "name": "head",
+              "pivot": [
+                0,
+                -24,
+                0
+              ],
+              "rotation": [
+                0.0,
+                -0.0,
+                -0.0
+              ],
+              "boxes": [],
+              "children": [
+                {
+                  "name": "head_9be87b61",
+                  "pivot": [
+                    0,
+                    48,
+                    0
+                  ],
+                  "rotation": [
+                    0.0,
+                    -0.0,
+                    -0.0
+                  ],
+                  "boxes": [
+                    {
+                      "from": [
+                        -8,
+                        -64,
+                        -8
+                      ],
+                      "size": [
+                        16,
+                        16,
+                        16
+                      ],
+                      "uv": [
+                        426,
+                        2
+                      ],
+                      "inflate": 0.0
+                    }
+                  ],
+                  "children": []
+                },
+                {
+                  "name": "armorHead",
+                  "pivot": [
+                    0,
+                    0,
+                    0
+                  ],
+                  "rotation": [
+                    0.0,
+                    -0.0,
+                    -0.0
+                  ],
+                  "boxes": [],
+                  "children": [
+                    {
+                      "name": "armorHead_5917605f",
+                      "pivot": [
+                        0,
+                        48,
+                        0
+                      ],
+                      "rotation": [
+                        0.0,
+                        -0.0,
+                        -0.0
+                      ],
+                      "boxes": [
+                        {
+                          "from": [
+                            -8,
+                            -64,
+                            -8
+                          ],
+                          "size": [
+                            16,
+                            22,
+                            16
+                          ],
+                          "uv": [
+                            494,
+                            2
+                          ],
+                          "inflate": 2.0
+                        }
+                      ],
+                      "children": []
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "name": "rightArm",
+              "pivot": [
+                10,
+                -20,
+                0
+              ],
+              "rotation": [
+                0.0,
+                -0.0,
+                -0.0
+              ],
+              "boxes": [],
+              "children": [
+                {
+                  "name": "armorRightArm",
+                  "pivot": [
+                    0,
+                    0,
+                    0
+                  ],
+                  "rotation": [
+                    0.0,
+                    -0.0,
+                    -0.0
+                  ],
+                  "boxes": [],
+                  "children": [
+                    {
+                      "name": "armorRightArm_fbd50b70",
+                      "pivot": [
+                        -10,
+                        44,
+                        0
+                      ],
+                      "rotation": [
+                        0.0,
+                        -0.0,
+                        -0.0
+                      ],
+                      "boxes": [
+                        {
+                          "from": [
+                            8,
+                            -48,
+                            -4
+                          ],
+                          "size": [
+                            8,
+                            24,
+                            8
+                          ],
+                          "uv": [
+                            562,
+                            2
+                          ],
+                          "inflate": 1.4
+                        }
+                      ],
+                      "children": []
+                    },
+                    {
+                      "name": "armorRightArm_cc7219cb",
+                      "pivot": [
+                        -10,
+                        44,
+                        0
+                      ],
+                      "rotation": [
+                        0.0,
+                        -0.0,
+                        -0.0
+                      ],
+                      "boxes": [
+                        {
+                          "from": [
+                            8,
+                            -48,
+                            -4
+                          ],
+                          "size": [
+                            8,
+                            24,
+                            8
+                          ],
+                          "uv": [
+                            598,
+                            2
+                          ],
+                          "inflate": 0.0
+                        }
+                      ],
+                      "children": []
+                    }
+                  ]
+                },
+                {
+                  "name": "itemBone",
+                  "pivot": [
+                    2,
+                    16,
+                    0
+                  ],
+                  "rotation": [
+                    -0.8726646259971648,
+                    -0.0,
+                    -0.0
+                  ],
+                  "boxes": [],
+                  "children": []
+                }
+              ]
+            },
+            {
+              "name": "leftArm",
+              "pivot": [
+                -10,
+                -20,
+                0
+              ],
+              "rotation": [
+                0.0,
+                -0.0,
+                -0.0
+              ],
+              "boxes": [],
+              "children": [
+                {
+                  "name": "armorLeftArm",
+                  "pivot": [
+                    0,
+                    0,
+                    0
+                  ],
+                  "rotation": [
+                    0.0,
+                    -0.0,
+                    -0.0
+                  ],
+                  "boxes": [],
+                  "children": [
+                    {
+                      "name": "armorLeftArm_7a472111",
+                      "pivot": [
+                        10,
+                        44,
+                        0
+                      ],
+                      "rotation": [
+                        0.0,
+                        -0.0,
+                        -0.0
+                      ],
+                      "boxes": [
+                        {
+                          "from": [
+                            -16,
+                            -48,
+                            -4
+                          ],
+                          "size": [
+                            8,
+                            24,
+                            8
+                          ],
+                          "uv": [
+                            634,
+                            2
+                          ],
+                          "inflate": 1.4
+                        }
+                      ],
+                      "children": []
+                    },
+                    {
+                      "name": "armorLeftArm_1e62e0f2",
+                      "pivot": [
+                        10,
+                        44,
+                        0
+                      ],
+                      "rotation": [
+                        0.0,
+                        -0.0,
+                        -0.0
+                      ],
+                      "boxes": [
+                        {
+                          "from": [
+                            -16,
+                            -48,
+                            -4
+                          ],
+                          "size": [
+                            8,
+                            24,
+                            8
+                          ],
+                          "uv": [
+                            670,
+                            2
+                          ],
+                          "inflate": 0.0
+                        }
+                      ],
+                      "children": []
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "name": "rightLeg",
+              "pivot": [
+                3.8,
+                0,
+                0
+              ],
+              "rotation": [
+                0.0,
+                -0.0,
+                -0.0
+              ],
+              "boxes": [],
+              "children": [
+                {
+                  "name": "armorRightLeg",
+                  "pivot": [
+                    0.0,
+                    0,
+                    0
+                  ],
+                  "rotation": [
+                    0.0,
+                    -0.0,
+                    -0.0
+                  ],
+                  "boxes": [],
+                  "children": [
+                    {
+                      "name": "armorRightLeg_6db3ab62",
+                      "pivot": [
+                        -3.8,
+                        24,
+                        0
+                      ],
+                      "rotation": [
+                        0.0,
+                        -0.0,
+                        -0.0
+                      ],
+                      "boxes": [
+                        {
+                          "from": [
+                            0,
+                            -24,
+                            -4
+                          ],
+                          "size": [
+                            8,
+                            24,
+                            8
+                          ],
+                          "uv": [
+                            706,
+                            2
+                          ],
+                          "inflate": 1.02
+                        }
+                      ],
+                      "children": []
+                    }
+                  ]
+                },
+                {
+                  "name": "armorRightBoot",
+                  "pivot": [
+                    0.0,
+                    0,
+                    0
+                  ],
+                  "rotation": [
+                    0.0,
+                    -0.0,
+                    -0.0
+                  ],
+                  "boxes": [],
+                  "children": [
+                    {
+                      "name": "armorRightBoot_8495e17a",
+                      "pivot": [
+                        -3.8,
+                        24,
+                        0
+                      ],
+                      "rotation": [
+                        0.0,
+                        -0.0,
+                        -0.0
+                      ],
+                      "boxes": [
+                        {
+                          "from": [
+                            0,
+                            -4,
+                            -4
+                          ],
+                          "size": [
+                            8,
+                            4,
+                            8
+                          ],
+                          "uv": [
+                            742,
+                            2
+                          ],
+                          "inflate": 1.4
+                        }
+                      ],
+                      "children": []
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "name": "leftLeg",
+              "pivot": [
+                -3.8,
+                0,
+                0
+              ],
+              "rotation": [
+                0.0,
+                -0.0,
+                -0.0
+              ],
+              "boxes": [],
+              "children": [
+                {
+                  "name": "armorLeftLeg",
+                  "pivot": [
+                    0.0,
+                    0,
+                    0
+                  ],
+                  "rotation": [
+                    0.0,
+                    -0.0,
+                    -0.0
+                  ],
+                  "boxes": [],
+                  "children": [
+                    {
+                      "name": "armorLeftLeg_a5ec4da2",
+                      "pivot": [
+                        3.8,
+                        24,
+                        0
+                      ],
+                      "rotation": [
+                        0.0,
+                        -0.0,
+                        -0.0
+                      ],
+                      "boxes": [
+                        {
+                          "from": [
+                            -8,
+                            -24,
+                            -4
+                          ],
+                          "size": [
+                            8,
+                            24,
+                            8
+                          ],
+                          "uv": [
+                            778,
+                            2
+                          ],
+                          "inflate": 1.02
+                        }
+                      ],
+                      "children": []
+                    }
+                  ]
+                },
+                {
+                  "name": "armorLeftBoot",
+                  "pivot": [
+                    0.0,
+                    0,
+                    0
+                  ],
+                  "rotation": [
+                    0.0,
+                    -0.0,
+                    -0.0
+                  ],
+                  "boxes": [],
+                  "children": [
+                    {
+                      "name": "armorLeftBoot_2ca35698",
+                      "pivot": [
+                        3.8,
+                        24,
+                        0
+                      ],
+                      "rotation": [
+                        0.0,
+                        -0.0,
+                        -0.0
+                      ],
+                      "boxes": [
+                        {
+                          "from": [
+                            -8,
+                            -4,
+                            -4
+                          ],
+                          "size": [
+                            8,
+                            4,
+                            8
+                          ],
+                          "uv": [
+                            814,
+                            2
+                          ],
+                          "inflate": 1.4
+                        }
+                      ],
+                      "children": []
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "license": "MIT",
+  "source": "cleannrooster",
+  "originalModel": "archmagefire.bbmodel",
+  "bounds": [
+    -18.2,
+    -42.0,
+    -15.981214798593868,
+    18.2,
+    25.4,
+    10.0
+  ],
+  "unitHeightScale": 0.2373887240356083
+}

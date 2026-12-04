@@ -1,0 +1,50 @@
+{
+  "id": "sub_03_caronte",
+  "title": "O barqueiro sem rio",
+  "npc": "persefone",
+  "tier": 6,
+  "description": "Caronte cobra um óbolo de cada alma. Ele marca o chão sob seus pés: saia do círculo ou tenha uma moeda para pagar. Suas ondas correm pelo chão; pule quando passarem. Guarde um óbolo e vença o barqueiro.",
+  "prerequisites": [
+    "sub_02_cerbero"
+  ],
+  "steps": [
+    {
+      "type": "COLLECT_ITEM",
+      "target": "aetheria:obol",
+      "count": 1,
+      "text": "Guardar ao menos um óbolo para o pedágio"
+    },
+    {
+      "type": "DEFEAT_BOSS",
+      "target": "aetheria:charon",
+      "count": 1,
+      "text": "Vencer Caronte no salão"
+    },
+    {
+      "type": "TALK_NPC",
+      "target": "persefone",
+      "count": 1,
+      "text": "Contar a Perséfone"
+    }
+  ],
+  "rewards": {
+    "experience": 800,
+    "points": 1,
+    "items": [
+      {
+        "item": "aetheria:obol",
+        "count": 4
+      },
+      {
+        "item": "minecraft:netherite_scrap",
+        "count": 1
+      }
+    ]
+  },
+  "dialogue": {
+    "available": "Caronte nunca deixou ninguém atravessar de graça. Leve um óbolo: ouro com areia das almas faz três. Ele aparece quando você estiver no salão.",
+    "active": "Quando ele marcar seus pés, saia do círculo ou pague. Quando o chão ondular, pule. E não deixe as sombras dele cercarem você.",
+    "completed": "O rio parou. Pela primeira vez, ouço o silêncio daqui. Só resta ele.",
+    "claimed": "Hades sabe que você vem. Descanse, coma uma romã e volte ao salão quando estiver pronto."
+  }
+}

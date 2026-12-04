@@ -1,0 +1,50 @@
+{
+  "id": "hist_02_mapa_partido",
+  "title": "A dívida dos guardiões",
+  "npc": "nilo",
+  "tier": 1,
+  "description": "Ouça o testemunho de Nilo e visite o observatório de Limiar. Herobrine foi um guardião antes de querer um mundo imóvel. Elian, em Vidral, conhece o primeiro selo.",
+  "prerequisites": [
+    "hist_01_despertar"
+  ],
+  "steps": [
+    {
+      "type": "TALK_NPC",
+      "target": "nilo",
+      "count": 1,
+      "text": "Levar a Nilo o testemunho de Iara"
+    },
+    {
+      "type": "REACH_LOCATION",
+      "target": "aetheria:city_limiar;40;1;-43;9",
+      "count": 1,
+      "text": "Visitar o observatório de Limiar"
+    },
+    {
+      "type": "TALK_NPC",
+      "target": "nilo",
+      "count": 1,
+      "text": "Ouvir a dívida dos antigos guardiões"
+    }
+  ],
+  "rewards": {
+    "experience": 120,
+    "points": 1,
+    "items": [
+      {
+        "item": "minecraft:compass",
+        "count": 1
+      },
+      {
+        "item": "aetheria:owlsight_draught",
+        "count": 1
+      }
+    ]
+  },
+  "dialogue": {
+    "available": "Iara ouviu cinco luzes? Meu mapa tem cinco feridas. Visite este observatório e veja o que os guardiões esconderam.",
+    "active": "Herobrine guardava os Ecos. Depois decidiu que nada devia mudar. Nem os cartógrafos costumam ser tão teimosos. Observe o arquivo e volte.",
+    "completed": "Cinco selos dividem sua presença. Memória está em (+1024,-1024) do spawn. Primeiro procure Elian em Vidral, ao norte.",
+    "claimed": "Elian, em Vidral, orientará o rito de Memória. Nilo e Sálvia têm novos pedidos. Marque a volta: mapas são menos úteis quando você não volta."
+  }
+}

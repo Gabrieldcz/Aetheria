@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "M M",
+    "MCM"
+  ],
+  "key": {
+    "M": {
+      "item": "minecraft:phantom_membrane"
+    },
+    "C": {
+      "item": "aetheria:aetherite_ingot"
+    }
+  },
+  "result": {
+    "id": "aetheria:weaver_boots"
+  }
+}

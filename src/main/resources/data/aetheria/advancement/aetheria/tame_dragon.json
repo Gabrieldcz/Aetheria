@@ -1,0 +1,28 @@
+{
+  "display": {
+    "icon": {
+      "id": "aetheria:horn_of_calling"
+    },
+    "title": {
+      "translate": "advancements.aetheria.aetheria.tame_dragon.title"
+    },
+    "description": {
+      "translate": "advancements.aetheria.aetheria.tame_dragon.description"
+    },
+    "frame": "challenge",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "requirements": [
+    [
+      "done"
+    ]
+  ],
+  "parent": "aetheria:aetheria/root"
+}

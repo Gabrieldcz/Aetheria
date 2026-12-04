@@ -1,0 +1,63 @@
+{
+  "id": "hist_04_selo_cinza",
+  "title": "O preço da ordem",
+  "npc": "brasa",
+  "tier": 3,
+  "description": "Ouça Brasa em Forjaluto. No santuário de Cinza em (-1536,-768) do spawn, vença o Arconte. Entregue dois ferros à forja e estabilize o segundo selo com o testemunho de Brasa.",
+  "prerequisites": [
+    "hist_03_selo_memoria"
+  ],
+  "steps": [
+    {
+      "type": "TALK_NPC",
+      "target": "brasa",
+      "count": 1,
+      "text": "Ouvir Brasa na forja de Forjaluto"
+    },
+    {
+      "type": "REACH_LOCATION",
+      "target": "aetheria:seal_2;0;1;0;24",
+      "count": 1,
+      "text": "Chegar a Cinza: spawn (-1536,-768)"
+    },
+    {
+      "type": "DEFEAT_BOSS",
+      "target": "aetheria:cinder_archon",
+      "count": 1,
+      "text": "Vencer o Arconte invocado neste santuário"
+    },
+    {
+      "type": "DELIVER_ITEM",
+      "target": "minecraft:iron_ingot",
+      "count": 2,
+      "text": "Entregar dois ferros a Brasa",
+      "npc": "brasa"
+    },
+    {
+      "type": "TALK_NPC",
+      "target": "brasa",
+      "count": 1,
+      "text": "Estabilizar Cinza na forja"
+    }
+  ],
+  "rewards": {
+    "experience": 500,
+    "points": 2,
+    "items": [
+      {
+        "item": "aetheria:embersteel_ingot",
+        "count": 4
+      },
+      {
+        "item": "aetheria:cinder_draught",
+        "count": 2
+      }
+    ]
+  },
+  "dialogue": {
+    "available": "O Arconte conserva uma ordem que ninguém mais pediu. O santuário está em (-1536,-768) do spawn. Ouça-me antes de partir; volte inteiro.",
+    "active": "Vença o Arconte no santuário de Cinza, em (-1536,-768). Depois traga dois ferros à minha forja. O resto eu conserto. Se o resto colaborar.",
+    "completed": "As cidades compraram segurança com o amanhã. Não repetiremos a troca. Cinza resiste. Mael espera no cais de Maré-Vela, ao sul.",
+    "claimed": "Procure Mael em Maré-Vela; o selo de Maré fica em (+1024,+1536) do spawn. A forja e a ronda também precisam de ajuda."
+  }
+}

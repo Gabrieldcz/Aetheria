@@ -1,0 +1,6 @@
+{
+  "parent": "aetheria:item/topaz_bow",
+  "textures": {
+    "layer0": "aetheria:item/topaz_bow_pulling_0"
+  }
+}

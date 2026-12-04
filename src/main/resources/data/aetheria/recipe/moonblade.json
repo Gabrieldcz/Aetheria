@@ -1,0 +1,23 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    " S ",
+    " I ",
+    " H "
+  ],
+  "key": {
+    "S": {
+      "item": "aetheria:astral_sigil"
+    },
+    "I": {
+      "item": "aetheria:aetherite_ingot"
+    },
+    "H": {
+      "item": "minecraft:blaze_rod"
+    }
+  },
+  "result": {
+    "id": "aetheria:moonblade",
+    "count": 1
+  }
+}

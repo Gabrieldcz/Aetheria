@@ -1,0 +1,17 @@
+{
+  "replace": false,
+  "values": [
+    "aetheria:caves_vault",
+    "aetheria:desert_vault",
+    "aetheria:end_vault",
+    "aetheria:forest_vault",
+    "aetheria:frozen_vault",
+    "aetheria:jungle_vault",
+    "aetheria:mountain_vault",
+    "aetheria:nether_vault",
+    "aetheria:ocean_vault",
+    "aetheria:plains_vault",
+    "aetheria:raizfundia",
+    "aetheria:swamp_vault"
+  ]
+}

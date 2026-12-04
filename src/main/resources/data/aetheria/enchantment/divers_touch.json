@@ -1,0 +1,35 @@
+{
+  "anvil_cost": 4,
+  "description": {
+    "translate": "enchantment.aetheria.divers_touch"
+  },
+  "supported_items": "#minecraft:enchantable/head_armor",
+  "primary_items": "#minecraft:enchantable/head_armor",
+  "slots": [
+    "head"
+  ],
+  "weight": 3,
+  "max_level": 2,
+  "min_cost": {
+    "base": 12,
+    "per_level_above_first": 12
+  },
+  "max_cost": {
+    "base": 32,
+    "per_level_above_first": 12
+  },
+  "effects": {
+    "minecraft:attributes": [
+      {
+        "id": "aetheria:enchantment.divers_touch",
+        "attribute": "minecraft:player.submerged_mining_speed",
+        "amount": {
+          "type": "minecraft:linear",
+          "base": 0.15,
+          "per_level_above_first": 0.15
+        },
+        "operation": "add_value"
+      }
+    ]
+  }
+}

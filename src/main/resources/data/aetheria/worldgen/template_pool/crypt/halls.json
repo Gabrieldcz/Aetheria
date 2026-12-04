@@ -1,0 +1,114 @@
+{
+  "name": "aetheria:crypt/halls",
+  "fallback": "aetheria:crypt/ends",
+  "elements": [
+    {
+      "weight": 8,
+      "element": {
+        "element_type": "minecraft:single_pool_element",
+        "location": "aetheria:crypt/upper/corridor",
+        "processors": "aetheria:crypt_aging",
+        "projection": "rigid"
+      }
+    },
+    {
+      "weight": 3,
+      "element": {
+        "element_type": "minecraft:single_pool_element",
+        "location": "aetheria:crypt/upper/ossuary",
+        "processors": "aetheria:crypt_aging",
+        "projection": "rigid"
+      }
+    },
+    {
+      "weight": 2,
+      "element": {
+        "element_type": "minecraft:single_pool_element",
+        "location": "aetheria:crypt/upper/ossuary_spawner",
+        "processors": "aetheria:crypt_aging",
+        "projection": "rigid"
+      }
+    },
+    {
+      "weight": 5,
+      "element": {
+        "element_type": "minecraft:single_pool_element",
+        "location": "aetheria:crypt/upper/corner",
+        "processors": "aetheria:crypt_aging",
+        "projection": "rigid"
+      }
+    },
+    {
+      "weight": 4,
+      "element": {
+        "element_type": "minecraft:single_pool_element",
+        "location": "aetheria:crypt/upper/junction",
+        "processors": "aetheria:crypt_aging",
+        "projection": "rigid"
+      }
+    },
+    {
+      "weight": 3,
+      "element": {
+        "element_type": "minecraft:single_pool_element",
+        "location": "aetheria:crypt/upper/crossroads",
+        "processors": "aetheria:crypt_aging",
+        "projection": "rigid"
+      }
+    },
+    {
+      "weight": 3,
+      "element": {
+        "element_type": "minecraft:single_pool_element",
+        "location": "aetheria:crypt/upper/guard_room",
+        "processors": "aetheria:crypt_aging",
+        "projection": "rigid"
+      }
+    },
+    {
+      "weight": 2,
+      "element": {
+        "element_type": "minecraft:single_pool_element",
+        "location": "aetheria:crypt/upper/library",
+        "processors": "aetheria:crypt_aging",
+        "projection": "rigid"
+      }
+    },
+    {
+      "weight": 2,
+      "element": {
+        "element_type": "minecraft:single_pool_element",
+        "location": "aetheria:crypt/upper/cells",
+        "processors": "aetheria:crypt_aging",
+        "projection": "rigid"
+      }
+    },
+    {
+      "weight": 3,
+      "element": {
+        "element_type": "minecraft:single_pool_element",
+        "location": "aetheria:crypt/upper/trap",
+        "processors": "aetheria:crypt_aging",
+        "projection": "rigid"
+      }
+    },
+    {
+      "weight": 2,
+      "element": {
+        "element_type": "minecraft:single_pool_element",
+        "location": "aetheria:crypt/upper/tomb_hall",
+        "processors": "aetheria:crypt_aging",
+        "projection": "rigid"
+      }
+    },
+    {
+      "weight": 2,
+      "element": {
+        "element_type": "minecraft:single_pool_element",
+        "location": "aetheria:crypt/upper/chapel",
+        "processors": "aetheria:crypt_aging",
+        "projection": "rigid"
+      }
+    }
+  ]
+}

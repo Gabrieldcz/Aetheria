@@ -1,0 +1,28 @@
+{
+  "display": {
+    "icon": {
+      "id": "aetheria:ember_catalyst"
+    },
+    "title": {
+      "translate": "advancements.aetheria.aetheria.infuse_max.title"
+    },
+    "description": {
+      "translate": "advancements.aetheria.aetheria.infuse_max.description"
+    },
+    "frame": "challenge",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "requirements": [
+    [
+      "done"
+    ]
+  ],
+  "parent": "aetheria:aetheria/forge_elemental"
+}

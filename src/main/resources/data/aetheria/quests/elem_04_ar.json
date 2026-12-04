@@ -1,0 +1,57 @@
+{
+  "id": "elem_04_ar",
+  "title": "Provação do Ar",
+  "npc": "nilo",
+  "tier": 3,
+  "description": "Sobre o santuário de Memória sopra um vento que não vem de lugar nenhum, e os instrumentos de Nilo enlouquecem. Volte a Memória, em (+1024,-1024) do spawn, toque a pedra do selo, enfrente os ecos alados que o vento soltar e use suas habilidades até o ar assentar. Provação opcional.",
+  "prerequisites": [
+    "hist_03_selo_memoria"
+  ],
+  "steps": [
+    {
+      "type": "INTERACT_RITUAL",
+      "target": "aetheria:seal_1;0;1;0;10",
+      "count": 1,
+      "text": "Tocar a pedra do selo de Memória (botão direito) e aguardar o rito"
+    },
+    {
+      "type": "DEFEND_POINT",
+      "target": "aetheria:seal_1;0;1;0;14",
+      "count": 2,
+      "text": "Enfrentar duas ondas de ecos alados no santuário de Memória",
+      "npc": "minecraft:vex"
+    },
+    {
+      "type": "USE_ABILITY",
+      "target": "any",
+      "count": 12,
+      "text": "Usar habilidades 12 vezes (cada reação elemental vale por três)"
+    },
+    {
+      "type": "TALK_NPC",
+      "target": "nilo",
+      "count": 1,
+      "text": "Levar as medições a Nilo, no observatório de Limiar"
+    }
+  ],
+  "rewards": {
+    "experience": 600,
+    "points": 1,
+    "items": [
+      {
+        "item": "aetheria:ring_swiftness",
+        "count": 1
+      },
+      {
+        "item": "minecraft:phantom_membrane",
+        "count": 4
+      }
+    ]
+  },
+  "dialogue": {
+    "available": "Há um vento sobre Memória que não consta em mapa nenhum. Minhas agulhas giram sozinhas. Vá medir com o corpo, que o papel não aguenta.",
+    "active": "Vento não fere muito, mas carrega: um alvo Em Vendaval espalha chama, raio, gelo ou água aos vizinhos. Chamam isso de Dispersão.",
+    "completed": "As agulhas pararam! Anotei tudo. Este anel caiu do céu enquanto você lutava; pela lei dos cartógrafos, é de quem estava embaixo.",
+    "claimed": "Desenhei o vento de Memória no mapa. Ficou parecendo um rabisco. Era um rabisco."
+  }
+}

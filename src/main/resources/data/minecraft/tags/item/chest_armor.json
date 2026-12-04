@@ -1,0 +1,17 @@
+{
+  "replace": false,
+  "values": [
+    "aetheria:aetherite_chestplate",
+    "aetheria:embersteel_chestplate",
+    "aetheria:wayfarer_chestplate",
+    "aetheria:sentinel_chestplate",
+    "aetheria:weaver_chestplate",
+    "aetheria:copper_chestplate",
+    "aetheria:amethyst_chestplate",
+    "aetheria:emerald_chestplate",
+    "aetheria:topaz_chestplate",
+    "aetheria:sapphire_chestplate",
+    "aetheria:ruby_chestplate",
+    "aetheria:obsidian_chestplate"
+  ]
+}

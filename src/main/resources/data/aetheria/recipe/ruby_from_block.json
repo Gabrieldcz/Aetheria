@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "aetheria:ruby_block"
+    }
+  ],
+  "result": {
+    "id": "aetheria:ruby",
+    "count": 9
+  }
+}

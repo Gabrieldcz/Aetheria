@@ -1,0 +1,40 @@
+{
+  "required": true,
+  "package": "com.aetheria.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "mixins": [
+    "RegionalWaterSiteMixin",
+    "CitySpawnProtectionMixin",
+    "CityEcologyProtectionMixin",
+    "VillageRoadProtectionMixin",
+    "ArenaTeleportMixin",
+    "ClassDamageMixin",
+    "SurveyorScopeMixin",
+    "AccessoryHungerMixin",
+    "ShopMerchantSoundMixin",
+    "MobAiActivationMixin",
+    "CityCryptExclusionMixin",
+    "ItemEntityBackpackMixin",
+    "ConjuredBlockDropsMixin",
+    "ConjuredBlockPistonMixin"
+  ],
+  "client": [
+    "OverlayMessageMixin",
+    "BossBarHudAccessor",
+    "ModelPartAccessor",
+    "CombatCameraMixin",
+    "DragonRiderCameraMixin",
+    "DragonRiderPoseMixin",
+    "BossMusicMixMixin",
+    "PlayerCastPoseMixin",
+    "FirstPersonCastMixin",
+    "UnifiedHudMixin",
+    "HandledScreenAccessor",
+    "ParticleManagerAccessor",
+    "WorldRendererAccessor",
+    "ParticleFrustumMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

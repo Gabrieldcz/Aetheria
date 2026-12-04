@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "aetheria:sea_pearl"
+    },
+    {
+      "item": "aetheria:sea_pearl"
+    },
+    {
+      "item": "aetheria:sea_pearl"
+    }
+  ],
+  "result": {
+    "id": "minecraft:emerald",
+    "count": 1
+  }
+}

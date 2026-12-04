@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "S  ",
+    "SS ",
+    "SSS"
+  ],
+  "key": {
+    "S": {
+      "item": "aetheria:mossbound_bricks"
+    }
+  },
+  "result": {
+    "id": "aetheria:mossbound_bricks_stairs",
+    "count": 4
+  }
+}

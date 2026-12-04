@@ -1,0 +1,13 @@
+{
+  "variants": {
+    "type=bottom": {
+      "model": "aetheria:block/moon_slab"
+    },
+    "type=double": {
+      "model": "aetheria:block/moon_planks"
+    },
+    "type=top": {
+      "model": "aetheria:block/moon_slab_top"
+    }
+  }
+}

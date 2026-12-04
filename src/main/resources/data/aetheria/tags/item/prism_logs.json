@@ -1,0 +1,9 @@
+{
+  "replace": false,
+  "values": [
+    "aetheria:prism_log",
+    "aetheria:prism_wood",
+    "aetheria:prism_stripped_log",
+    "aetheria:prism_stripped_wood"
+  ]
+}

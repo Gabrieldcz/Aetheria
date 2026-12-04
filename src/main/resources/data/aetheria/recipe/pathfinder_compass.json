@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    {
+      "item": "minecraft:compass"
+    },
+    {
+      "item": "minecraft:emerald"
+    },
+    {
+      "item": "aetheria:ancient_heart"
+    }
+  ],
+  "result": {
+    "id": "aetheria:pathfinder_compass",
+    "count": 1
+  }
+}

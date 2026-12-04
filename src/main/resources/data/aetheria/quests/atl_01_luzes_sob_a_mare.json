@@ -1,0 +1,56 @@
+{
+  "id": "atl_01_luzes_sob_a_mare",
+  "title": "Luzes sob a maré",
+  "npc": "mael",
+  "tier": 5,
+  "description": "Desde o rito dos nomes, pescadores veem luzes no fundo, longe da costa. Mael entrega uma bússola de agulha de pérola. Fabrique uma Lanterna do Naturalista para levar luz, desça até a cidade submersa de Atlântida, toque a pedra da praça e volte para contar.",
+  "prerequisites": [
+    "hist_05_selo_mare"
+  ],
+  "steps": [
+    {
+      "type": "CRAFT_ITEM",
+      "target": "aetheria:seed_lantern",
+      "count": 1,
+      "text": "Fabricar uma Lanterna do Naturalista (lanterna, bagas luminosas e ametista)"
+    },
+    {
+      "type": "REACH_LOCATION",
+      "target": "aetheria:atlantis;0;2;0;60",
+      "count": 1,
+      "text": "Seguir a bússola de pérola e descer até Atlântida"
+    },
+    {
+      "type": "INTERACT_RITUAL",
+      "target": "aetheria:atlantis;0;2;0;18",
+      "count": 1,
+      "text": "Tocar a pedra da praça de Atlântida (botão direito) e aguardar o rito"
+    },
+    {
+      "type": "TALK_NPC",
+      "target": "mael",
+      "count": 1,
+      "text": "Voltar a Mael, em Maré-Vela, e contar o que há lá embaixo"
+    }
+  ],
+  "rewards": {
+    "experience": 700,
+    "points": 1,
+    "items": [
+      {
+        "item": "aetheria:sea_pearl",
+        "count": 4
+      },
+      {
+        "item": "minecraft:golden_carrot",
+        "count": 8
+      }
+    ]
+  },
+  "dialogue": {
+    "available": "Tem luz no fundo, longe da costa. Não é peixe: peixe não acende janela. Leve esta bússola; a agulha é de pérola e só aponta para lá.",
+    "active": "Leve fôlego e luz. A cidade fica onde o mar escurece; a bússola leva até em cima dela. Lá embaixo, toque a pedra do meio da praça.",
+    "completed": "Uma cidade inteira, com gente dentro? E a pedra respondeu? Então os nomes que recitamos tinham endereço. Sente-se. Conte devagar.",
+    "claimed": "Os atlantes mandaram uma concha pela maré. Dentro, só o barulho do mar. Acho que era um obrigado."
+  }
+}

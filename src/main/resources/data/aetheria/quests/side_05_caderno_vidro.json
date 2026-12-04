@@ -1,0 +1,46 @@
+{
+  "id": "side_05_caderno_vidro",
+  "title": "O caderno de vidro",
+  "description": "Visite o Bosque Prismático e traga dois fragmentos de cristal. Meu caderno precisa de evidências, não de brilho.",
+  "npc": "elian",
+  "prerequisites": [
+    "hist_03_selo_memoria"
+  ],
+  "steps": [
+    {
+      "type": "VISIT_BIOME",
+      "target": "aetheria:prism_forest",
+      "count": 1,
+      "text": "Explorar a região indicada"
+    },
+    {
+      "type": "DELIVER_ITEM",
+      "target": "aetheria:fragmento_de_cristal",
+      "count": 2,
+      "text": "Entregar a elian",
+      "npc": "elian"
+    },
+    {
+      "type": "TALK_NPC",
+      "target": "elian",
+      "count": 1,
+      "text": "Relatar a elian"
+    }
+  ],
+  "rewards": {
+    "experience": 150,
+    "points": 0,
+    "items": [
+      {
+        "item": "aetheria:aetherite_ingot",
+        "count": 2
+      }
+    ]
+  },
+  "dialogue": {
+    "available": "Visite o Bosque Prismático e traga dois fragmentos de cristal. Meu caderno precisa de evidências, não de brilho.",
+    "active": "O bosque guarda ecos. Observe-o e volte com os dois fragmentos; sem caçar por curiosidade.",
+    "completed": "As marcas do cristal confirmam seu relato. Há memória até nas rachaduras. Estes lingotes ajudarão.",
+    "claimed": "O caderno de vidro ganhou uma página. Por sorte, a capa continua sendo de couro."
+  }
+}

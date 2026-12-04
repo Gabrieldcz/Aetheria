@@ -1,0 +1,40 @@
+{
+  "id": "side_08_carga_mael",
+  "title": "Carga sem dono",
+  "description": "Há uma carga sem dono em Maré-Vela. Traga dezesseis algas para conservá-la enquanto buscamos seus nomes.",
+  "npc": "mael",
+  "prerequisites": [
+    "hist_05_selo_mare"
+  ],
+  "steps": [
+    {
+      "type": "DELIVER_ITEM",
+      "target": "minecraft:kelp",
+      "count": 16,
+      "text": "Entregar a mael",
+      "npc": "mael"
+    },
+    {
+      "type": "TALK_NPC",
+      "target": "mael",
+      "count": 1,
+      "text": "Relatar a mael"
+    }
+  ],
+  "rewards": {
+    "experience": 120,
+    "points": 0,
+    "items": [
+      {
+        "item": "minecraft:prismarine_shard",
+        "count": 8
+      }
+    ]
+  },
+  "dialogue": {
+    "available": "Há uma carga sem dono em Maré-Vela. Traga dezesseis algas para conservá-la enquanto buscamos seus nomes.",
+    "active": "Ainda preciso das algas. A maré devolve coisas; a papelada ela deixa comigo.",
+    "completed": "A carga pode esperar pelos seus. Leve estes fragmentos; nada precisa desaparecer duas vezes.",
+    "claimed": "Anotamos cada objeto. Quando alguém voltar, encontrará mais que uma caixa vazia."
+  }
+}

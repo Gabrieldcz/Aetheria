@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    {
+      "item": "aetheria:prism_planks"
+    },
+    {
+      "item": "aetheria:prism_planks"
+    },
+    {
+      "item": "minecraft:amethyst_shard"
+    },
+    {
+      "item": "minecraft:amethyst_shard"
+    },
+    {
+      "item": "aetheria:aetherite_ingot"
+    }
+  ],
+  "result": {
+    "id": "aetheria:tempest_staff",
+    "count": 1
+  }
+}

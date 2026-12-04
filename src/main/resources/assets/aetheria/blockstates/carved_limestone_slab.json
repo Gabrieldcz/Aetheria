@@ -1,0 +1,13 @@
+{
+  "variants": {
+    "type=bottom": {
+      "model": "aetheria:block/carved_limestone_slab"
+    },
+    "type=top": {
+      "model": "aetheria:block/carved_limestone_slab_top"
+    },
+    "type=double": {
+      "model": "aetheria:block/carved_limestone"
+    }
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "LL",
+    "LL"
+  ],
+  "key": {
+    "L": {
+      "item": "aetheria:prism_stripped_log"
+    }
+  },
+  "result": {
+    "id": "aetheria:prism_stripped_wood",
+    "count": 3
+  }
+}

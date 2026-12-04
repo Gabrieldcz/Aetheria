@@ -1,0 +1,51 @@
+{
+  "id": "elem_05_convergencia",
+  "title": "Convergência",
+  "npc": "iara",
+  "tier": 7,
+  "description": "Quatro provações, quatro elementos. Iara quer ver os elementos conversando: dispare três reações elementais em combate. Use suas habilidades, o Frasco de Convergência entregue por Iara, armas/inscrições elementais ou um aliado de clã por perto (até 20 blocos). Opcional.",
+  "prerequisites": [
+    "elem_01_terra",
+    "elem_02_fogo",
+    "elem_03_agua",
+    "elem_04_ar"
+  ],
+  "steps": [
+    {
+      "type": "TRIGGER_COMBO",
+      "target": "any",
+      "count": 3,
+      "text": "Disparar 3 reações elementais (solo com habilidades/Frasco de Convergência ou com aliado de clã)"
+    },
+    {
+      "type": "TALK_NPC",
+      "target": "iara",
+      "count": 1,
+      "text": "Contar a Iara como os elementos responderam"
+    }
+  ],
+  "rewards": {
+    "experience": 500,
+    "points": 1,
+    "items": [
+      {
+        "item": "aetheria:ruby",
+        "count": 1
+      },
+      {
+        "item": "aetheria:sapphire",
+        "count": 1
+      },
+      {
+        "item": "aetheria:topaz",
+        "count": 1
+      }
+    ]
+  },
+  "dialogue": {
+    "available": "Terra, fogo, água e ar já ouviram você, cada um por vez. Agora quero vê-los conversando. Faça dois deles se encontrarem num inimigo, três vezes.",
+    "active": "Um elemento prepara, o outro responde. Use o Frasco de Convergência que lhe dei, suas armas elementais ou leve alguém do seu clã: qualquer reação verdadeira vale.",
+    "completed": "Eu ouvi daqui. Três vezes o mundo respondeu em duas vozes. Tome as três pedras: cada uma lembra um pedaço da conversa.",
+    "claimed": "As pedras da praça ainda vibram quando você passa. Convergência não se desaprende."
+  }
+}

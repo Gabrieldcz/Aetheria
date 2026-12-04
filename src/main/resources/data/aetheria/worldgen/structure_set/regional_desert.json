@@ -1,0 +1,38 @@
+{
+  "structures": [
+    {
+      "structure": "aetheria:desert_waystation",
+      "weight": 1
+    },
+    {
+      "structure": "aetheria:desert_lookout",
+      "weight": 1
+    },
+    {
+      "structure": "aetheria:desert_workshop",
+      "weight": 1
+    },
+    {
+      "structure": "aetheria:desert_sanctuary",
+      "weight": 1
+    },
+    {
+      "structure": "aetheria:desert_ruin",
+      "weight": 1
+    },
+    {
+      "structure": "aetheria:desert_vault",
+      "weight": 1
+    }
+  ],
+  "placement": {
+    "type": "minecraft:random_spread",
+    "spacing": 32,
+    "separation": 8,
+    "salt": 19295634,
+    "exclusion_zone": {
+      "other_set": "minecraft:villages",
+      "chunk_count": 6
+    }
+  }
+}

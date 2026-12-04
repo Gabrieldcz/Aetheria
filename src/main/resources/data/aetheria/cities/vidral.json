@@ -1,0 +1,167 @@
+{
+  "id": "vidral",
+  "name": "Vidral",
+  "subtitle": "O silêncio também é um registro",
+  "offsetX": 0,
+  "offsetZ": -736,
+  "waterStep": 32,
+  "radius": 64,
+  "districts": [
+    "Salão dos Ecos",
+    "Jardim de ervas",
+    "Casas dos observadores",
+    "Trilha lunar"
+  ],
+  "pieces": [
+    {
+      "id": "vidral-house-0",
+      "template": "aetheria:city/house_hearth_hunter",
+      "x": -54,
+      "y": -16,
+      "z": -52,
+      "role": "house_hearth"
+    },
+    {
+      "id": "vidral-service-1",
+      "template": "aetheria:enchanted_village/taiga/inn",
+      "x": -26,
+      "y": -16,
+      "z": -52,
+      "role": "inn"
+    },
+    {
+      "id": "vidral-house-1",
+      "template": "aetheria:city/house_archive_scholar",
+      "x": 2,
+      "y": -16,
+      "z": -52,
+      "role": "house_archive"
+    },
+    {
+      "id": "vidral-service-3",
+      "template": "aetheria:enchanted_village/taiga/observatory",
+      "x": 30,
+      "y": -16,
+      "z": -52,
+      "role": "observatory"
+    },
+    {
+      "id": "vidral-house-2",
+      "template": "aetheria:city/house_lodging_smith",
+      "x": -54,
+      "y": -16,
+      "z": -20,
+      "role": "house_lodging"
+    },
+    {
+      "id": "vidral-house-3",
+      "template": "aetheria:city/house_tower_alchemist",
+      "x": 30,
+      "y": -16,
+      "z": -20,
+      "role": "house_tower"
+    },
+    {
+      "id": "vidral-service-6",
+      "template": "aetheria:enchanted_village/taiga/forge",
+      "x": -54,
+      "y": -16,
+      "z": 12,
+      "role": "forge"
+    },
+    {
+      "id": "vidral-service-7",
+      "template": "aetheria:enchanted_village/taiga/arcane_hall",
+      "x": 30,
+      "y": -16,
+      "z": 12,
+      "role": "arcane_hall"
+    },
+    {
+      "id": "vidral-house-4",
+      "template": "aetheria:city/house_hearth_innkeeper",
+      "x": -54,
+      "y": -16,
+      "z": 40,
+      "role": "house_hearth"
+    },
+    {
+      "id": "vidral-service-9",
+      "template": "aetheria:enchanted_village/taiga/market",
+      "x": -26,
+      "y": -16,
+      "z": 40,
+      "role": "market"
+    },
+    {
+      "id": "vidral-house-5",
+      "template": "aetheria:city/house_archive_weaver",
+      "x": 2,
+      "y": -16,
+      "z": 40,
+      "role": "house_archive"
+    },
+    {
+      "id": "vidral-house-6",
+      "template": "aetheria:city/house_lodging_hunter",
+      "x": 30,
+      "y": -16,
+      "z": 40,
+      "role": "house_lodging"
+    }
+  ],
+  "plaza": "aetheria:city/plaza_vidral",
+  "streets": {
+    "x": [
+      -58,
+      -30,
+      -2,
+      26,
+      58
+    ],
+    "z": [
+      -55,
+      -23,
+      9,
+      37,
+      60
+    ],
+    "width": 3
+  },
+  "wall": {
+    "radius": 64,
+    "height": 4,
+    "gateHalfWidth": 3,
+    "approachLength": 32
+  },
+  "lamps": {
+    "spacing": 8
+  },
+  "gardens": [
+    {
+      "x": -22,
+      "z": 18
+    },
+    {
+      "x": 22,
+      "z": -8
+    }
+  ],
+  "residents": [
+    {
+      "type": "elian",
+      "x": 40,
+      "z": -7
+    },
+    {
+      "type": "salvia",
+      "x": -18,
+      "z": 22
+    },
+    {
+      "type": "nilo",
+      "x": 40,
+      "z": -43
+    }
+  ]
+}

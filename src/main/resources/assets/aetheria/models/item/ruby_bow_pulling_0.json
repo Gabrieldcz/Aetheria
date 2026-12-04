@@ -1,0 +1,6 @@
+{
+  "parent": "aetheria:item/ruby_bow",
+  "textures": {
+    "layer0": "aetheria:item/ruby_bow_pulling_0"
+  }
+}

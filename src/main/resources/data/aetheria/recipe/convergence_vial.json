@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    " F ",
+    "EGE",
+    " W "
+  ],
+  "key": {
+    "F": {
+      "item": "aetheria:essence_fire"
+    },
+    "W": {
+      "item": "aetheria:essence_water"
+    },
+    "E": {
+      "item": "minecraft:amethyst_shard"
+    },
+    "G": {
+      "item": "minecraft:glass_bottle"
+    }
+  },
+  "result": {
+    "id": "aetheria:convergence_vial",
+    "count": 1
+  }
+}

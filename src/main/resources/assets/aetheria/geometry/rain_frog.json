@@ -1,0 +1,363 @@
+{
+  "width": 64,
+  "height": 64,
+  "nodes": [
+    {
+      "name": "root",
+      "pivot": [
+        0.0,
+        24.0,
+        0.0
+      ],
+      "rotation": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "boxes": [],
+      "children": [
+        {
+          "name": "body",
+          "pivot": [
+            0.0,
+            -3.0,
+            -0.5
+          ],
+          "rotation": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "boxes": [
+            {
+              "from": [
+                -3.5,
+                -3.0,
+                -4.5
+              ],
+              "size": [
+                7.0,
+                5.0,
+                9.0
+              ],
+              "uv": [
+                0.0,
+                0.0
+              ],
+              "mirror": false,
+              "inflate": 0.0
+            }
+          ],
+          "children": [
+            {
+              "name": "tongue",
+              "pivot": [
+                0.0,
+                -1.0,
+                -4.5
+              ],
+              "rotation": [
+                0.0,
+                0.0,
+                0.0
+              ],
+              "boxes": [
+                {
+                  "from": [
+                    -1.0,
+                    0.0,
+                    -2.0
+                  ],
+                  "size": [
+                    2.0,
+                    0.0,
+                    2.0
+                  ],
+                  "uv": [
+                    0.0,
+                    0.0
+                  ],
+                  "mirror": false,
+                  "inflate": 0.0
+                }
+              ],
+              "children": []
+            },
+            {
+              "name": "left_arm",
+              "pivot": [
+                3.5,
+                0.0,
+                -3.0
+              ],
+              "rotation": [
+                0.0,
+                0.0,
+                0.0
+              ],
+              "boxes": [
+                {
+                  "from": [
+                    -3.0,
+                    -0.01,
+                    -2.0
+                  ],
+                  "size": [
+                    4.0,
+                    3.0,
+                    4.0
+                  ],
+                  "uv": [
+                    0.0,
+                    15.0
+                  ],
+                  "mirror": false,
+                  "inflate": 0.0
+                }
+              ],
+              "children": []
+            },
+            {
+              "name": "right_arm",
+              "pivot": [
+                -3.5,
+                0.0,
+                -3.0
+              ],
+              "rotation": [
+                0.0,
+                0.0,
+                0.0
+              ],
+              "boxes": [
+                {
+                  "from": [
+                    -1.0,
+                    -0.01,
+                    -2.0
+                  ],
+                  "size": [
+                    4.0,
+                    3.0,
+                    4.0
+                  ],
+                  "uv": [
+                    0.0,
+                    15.0
+                  ],
+                  "mirror": true,
+                  "inflate": 0.0
+                }
+              ],
+              "children": []
+            },
+            {
+              "name": "left_leg",
+              "pivot": [
+                2.5,
+                1.25,
+                2.25
+              ],
+              "rotation": [
+                0.0,
+                0.0,
+                0.0
+              ],
+              "boxes": [
+                {
+                  "from": [
+                    -0.5,
+                    -1.25,
+                    -0.25
+                  ],
+                  "size": [
+                    2.0,
+                    3.0,
+                    2.0
+                  ],
+                  "uv": [
+                    15.0,
+                    21.0
+                  ],
+                  "mirror": false,
+                  "inflate": 0.0
+                },
+                {
+                  "from": [
+                    -0.5,
+                    1.749,
+                    -2.25
+                  ],
+                  "size": [
+                    4.0,
+                    0.0,
+                    4.0
+                  ],
+                  "uv": [
+                    17.0,
+                    15.0
+                  ],
+                  "mirror": false,
+                  "inflate": 0.0
+                }
+              ],
+              "children": []
+            },
+            {
+              "name": "right_leg",
+              "pivot": [
+                -2.5,
+                1.25,
+                2.25
+              ],
+              "rotation": [
+                0.0,
+                0.0,
+                0.0
+              ],
+              "boxes": [
+                {
+                  "from": [
+                    -1.5,
+                    -1.25,
+                    -0.25
+                  ],
+                  "size": [
+                    2.0,
+                    3.0,
+                    2.0
+                  ],
+                  "uv": [
+                    15.0,
+                    21.0
+                  ],
+                  "mirror": true,
+                  "inflate": 0.0
+                },
+                {
+                  "from": [
+                    -3.5,
+                    1.749,
+                    -2.25
+                  ],
+                  "size": [
+                    4.0,
+                    0.0,
+                    4.0
+                  ],
+                  "uv": [
+                    17.0,
+                    15.0
+                  ],
+                  "mirror": true,
+                  "inflate": 0.0
+                }
+              ],
+              "children": []
+            },
+            {
+              "name": "left_eye",
+              "pivot": [
+                1.5,
+                -3.0,
+                -2.5
+              ],
+              "rotation": [
+                0.0,
+                0.0,
+                0.0
+              ],
+              "boxes": [
+                {
+                  "from": [
+                    -1.0,
+                    -1.0,
+                    -2.0
+                  ],
+                  "size": [
+                    2.0,
+                    1.0,
+                    3.0
+                  ],
+                  "uv": [
+                    0.0,
+                    23.0
+                  ],
+                  "mirror": false,
+                  "inflate": 0.0
+                }
+              ],
+              "children": []
+            },
+            {
+              "name": "right_eye",
+              "pivot": [
+                -1.5,
+                -3.0,
+                -2.5
+              ],
+              "rotation": [
+                0.0,
+                0.0,
+                0.0
+              ],
+              "boxes": [
+                {
+                  "from": [
+                    -1.0,
+                    -1.0,
+                    -2.0
+                  ],
+                  "size": [
+                    2.0,
+                    1.0,
+                    3.0
+                  ],
+                  "uv": [
+                    0.0,
+                    23.0
+                  ],
+                  "mirror": true,
+                  "inflate": 0.0
+                }
+              ],
+              "children": []
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "bounds": [
+    -6.0,
+    17.0,
+    -7.0,
+    6.0,
+    24.0,
+    4.0
+  ],
+  "animationBounds": [
+    -6.0,
+    17.0,
+    -7.0,
+    6.0,
+    24.0,
+    4.0
+  ],
+  "unitHeightScale": 2.2857142857142856,
+  "statePoses": {},
+  "cycles": [],
+  "animations": {},
+  "license": "LGPL-3.0-only",
+  "source": "Alex’s Mobs",
+  "originalModel": "src/main/java/com/github/alexthe666/alexsmobs/client/model/ModelRainFrog.java",
+  "modifications": {
+    "omitted_optional_parts": [],
+    "ground_alignment": 0.0,
+    "adaptations": [],
+    "animation": "Resolved native cycles/keyframes and flight/swim/rest transitions converted to data; remaining poses authored in Aetheria."
+  },
+  "texture_source": "src/main/resources/assets/alexsmobs/textures/entity/rain_frog_0.png",
+  "source_commit": "09755dade2cfbdf14839e026d3af446f9d3ff843",
+  "source_sha256": "71abd1bfc6632d533b53cffd2b4edaabc90f5711528820b473302bf5f0ce5ef3"
+}

@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "GGG",
+    "GGG",
+    "GGG"
+  ],
+  "key": {
+    "G": {
+      "item": "aetheria:sapphire"
+    }
+  },
+  "result": {
+    "id": "aetheria:sapphire_block",
+    "count": 1
+  }
+}

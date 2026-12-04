@@ -1,0 +1,37 @@
+{
+  "id": "trv_bosque_prisma",
+  "title": "Luz entre as folhas",
+  "description": "Dizem que existe um bosque onde as folhas são de vidro e a luz faz música. Vá vê-lo e me conte se é verdade.",
+  "npc": "aetheria:traveler",
+  "prerequisites": [],
+  "steps": [
+    {
+      "type": "VISIT_BIOME",
+      "target": "aetheria:prism_forest",
+      "count": 1,
+      "text": "Visitar o Bosque Prismático"
+    },
+    {
+      "type": "TALK_NPC",
+      "target": "aetheria:traveler",
+      "count": 1,
+      "text": "Contar a um viajante"
+    }
+  ],
+  "rewards": {
+    "experience": 80,
+    "points": 0,
+    "items": [
+      {
+        "item": "minecraft:emerald",
+        "count": 3
+      }
+    ]
+  },
+  "dialogue": {
+    "available": "Dizem que existe um bosque onde as folhas são de vidro e a luz faz música. Vá vê-lo e me conte se é verdade.",
+    "active": "Já viu o bosque? Não me conte pela metade.",
+    "completed": "Então é verdade... folhas de vidro. Vou escrever isso antes que pareça sonho.",
+    "claimed": "Escrevi sobre o bosque. Coloquei você na história, de um jeito heroico."
+  }
+}

@@ -1,0 +1,18 @@
+{
+  "structures": [
+    {
+      "structure": "aetheria:tidal_sanctum",
+      "weight": 1
+    }
+  ],
+  "placement": {
+    "type": "minecraft:random_spread",
+    "spacing": 26,
+    "separation": 12,
+    "salt": 736216,
+    "exclusion_zone": {
+      "other_set": "minecraft:ocean_monuments",
+      "chunk_count": 6
+    }
+  }
+}

@@ -1,0 +1,34 @@
+{
+  "structures": [
+    {
+      "structure": "aetheria:nether_waystation",
+      "weight": 1
+    },
+    {
+      "structure": "aetheria:nether_lookout",
+      "weight": 1
+    },
+    {
+      "structure": "aetheria:nether_workshop",
+      "weight": 1
+    },
+    {
+      "structure": "aetheria:nether_sanctuary",
+      "weight": 1
+    },
+    {
+      "structure": "aetheria:nether_ruin",
+      "weight": 1
+    },
+    {
+      "structure": "aetheria:nether_vault",
+      "weight": 1
+    }
+  ],
+  "placement": {
+    "type": "minecraft:random_spread",
+    "spacing": 32,
+    "separation": 8,
+    "salt": 18883846
+  }
+}

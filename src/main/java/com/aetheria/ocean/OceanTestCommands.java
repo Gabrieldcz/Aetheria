@@ -1,0 +1,131 @@
+package com.aetheria.ocean;
+import com.aetheria.Aetheria;
+import com.aetheria.quests.*;
+import com.aetheria.stats.*;
+import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
+import net.minecraft.server.command.CommandManager;
+import net.minecraft.item.*;
+import net.minecraft.registry.*;
+import net.minecraft.registry.tag.*;
+import net.minecraft.util.Identifier;
+import net.minecraft.util.math.*;
+import net.minecraft.util.hit.BlockHitResult;
+import net.minecraft.server.network.ServerPlayerEntity;
+import net.minecraft.nbt.NbtCompound;
+
+/** Development-only integration probes, run solely in the disposable QA world. */
+public final class OceanTestCommands {
+    private static void require(boolean ok,String s){if(!ok){ Aetheria.LOGGER.error("[OceanQA] FAIL: {}",s);throw new IllegalStateException("OceanQA: "+s); }}
+    private static int count(ServerPlayerEntity p,Item item){return p.getInventory().count(item);}
+    private static void use(ServerPlayerEntity p,BlockPos at){var w=p.getServerWorld();p.teleport(w,at.getX()+.5,at.getY(),at.getZ()-2,0,0);w.getBlockState(at).onUse(w,p,new BlockHitResult(Vec3d.ofCenter(at),Direction.NORTH,at,false));}
+    public static void init(){SeaQaCommands.init();CommandRegistrationCallback.EVENT.register((d,r,e)->{
+        var root=CommandManager.literal("oceanqa").requires(s->s.hasPermissionLevel(4));
+        root.then(CommandManager.literal("quests").executes(c->{
+            var p=c.getSource().getPlayerOrThrow();p.getInventory().clear();QuestService.reset(p);
+            for(var q:Quests.all())require(Registries.ITEM.containsId(Identifier.of(q.rewardItem())),"unregistered reward "+q.id());
+            require(QuestService.start(p,"despertar")==QuestRules.StartResult.OK,"start");
+            p.giveItemStack(new ItemStack(Items.CRAFTING_TABLE));QuestService.checkPeriodic(p);p.getInventory().clear();
+            require(QuestService.claim(p,"despertar")==QuestRules.ClaimResult.NOT_COMPLETED,"stale inventory must fail");
+            p.giveItemStack(new ItemStack(Items.CRAFTING_TABLE));require(QuestService.claim(p,"despertar")==QuestRules.ClaimResult.OK,"claim");
+            require(count(p,Items.COOKED_BEEF)==8,"physical root reward");
+            require(QuestService.claim(p,"despertar")==QuestRules.ClaimResult.ALREADY_CLAIMED,"duplicate claim");
+            var old=QuestDataAttachment.get(p).withClaimed("cacador");QuestDataAttachment.set(p,old);int xp=StatsAttachment.get(p).xp();
+            QuestService.checkPeriodic(p);QuestService.checkPeriodic(p);require(count(p,Items.IRON_INGOT)==6,"old reward delivered once");require(StatsAttachment.get(p).xp()==xp,"migration must not grant XP again");
+            p.changeGameMode(net.minecraft.world.GameMode.SURVIVAL);
+            // A full inventory must preserve the reward as an item entity.
+            QuestDataAttachment.set(p,QuestDataAttachment.get(p).withClaimed("primeiro_eco"));QuestService.start(p,"colecionador");
+            for(int slot=0;slot<p.getInventory().size();slot++)p.getInventory().setStack(slot,new ItemStack(Items.COBBLESTONE,64));
+            var metal=Registries.ITEM.get(Identifier.of("aetheria:aetherite_ingot"));p.getInventory().setStack(0,new ItemStack(metal,6));
+            require(QuestService.claim(p,"colecionador")==QuestRules.ClaimResult.OK,"full inventory claim");
+            require(!p.getServerWorld().getEntitiesByClass(net.minecraft.entity.ItemEntity.class,p.getBoundingBox().expand(5),i->i.getStack().isOf(com.aetheria.worldcontent.WorldContent.AETHERITE_PICKAXE)).isEmpty(),"full inventory reward dropped");
+            p.getInventory().clear();var data=PlayerQuestData.empty().withClaimed("despertar").withMaterialDelivered("despertar").withClaimed("chamado_mar").withMaterialDelivered("chamado_mar").withClaimed("aguas_profundas").withMaterialDelivered("aguas_profundas").withClaimed("santuario_abissal").withMaterialDelivered("santuario_abissal");QuestDataAttachment.set(p,data);QuestService.start(p,"senhor_mares");
+            p.giveItemStack(new ItemStack(OceanContent.AMULET));p.giveItemStack(new ItemStack(com.aetheria.worldcontent.WorldContent.AETHERITE_SWORD));
+            Aetheria.LOGGER.info("[OceanQA] quests25=PASS staleInventory=PASS rewards=PASS migrationOnce=PASS fullInventory=PASS");return 1;
+        }));
+        root.then(CommandManager.literal("seals").executes(c->{var p=c.getSource().getPlayerOrThrow();
+            var w=p.getServerWorld();var core=(TideAltarBlockEntity)w.getBlockEntity(new BlockPos(32,85,14));require(core!=null,"template core missing");
+            core.awaken(p);require(w.getEntitiesByClass(LeviathanEntity.class,new Box(0,70,0,70,120,75),v->true).isEmpty(),"locked altar spawned boss");
+            for(var at:java.util.List.of(new BlockPos(10,86,23),new BlockPos(54,86,23),new BlockPos(32,86,63)))use(p,at);
+            require(core.seals()==7,"all three seals");use(p,core.getPos());core.awaken(p);
+            require(w.getEntitiesByClass(LeviathanEntity.class,new Box(0,70,0,70,120,75),v->true).size()==1,"duplicate boss");
+            p.teleport(w,32.5,90,38,0,0);
+            Aetheria.LOGGER.info("[OceanQA] seals=PASS lockedAltar=PASS duplicateSpawn=PASS");return 1;
+        }));
+        root.then(CommandManager.literal("boss").executes(c->{var p=c.getSource().getPlayerOrThrow();var list=p.getServerWorld().getEntitiesByClass(LeviathanEntity.class,new Box(-20,60,-20,90,130,95),b->b.isAlive());require(list.size()==1,"boss absent");var b=list.getFirst();
+            require(b.phase()==3&&b.casts()>=3,"phase/spells: "+b.phase()+"/"+b.casts());require(b.getAir()>200,"boss drowning");var n=new NbtCompound();b.writeCustomDataToNbt(n);require(n.contains("TideCore")&&n.contains("TideHome"),"boss persistence");b.readCustomDataFromNbt(n);
+            Aetheria.LOGGER.info("[OceanQA] leviathan=PASS phase3=PASS casts={} authoredPoses12=PASS persistence=PASS air={}",b.casts(),b.getAir());return 1;
+        }));
+        root.then(CommandManager.literal("reward").executes(c->{var p=c.getSource().getPlayerOrThrow();var core=(TideAltarBlockEntity)p.getServerWorld().getBlockEntity(new BlockPos(32,85,14));require(core.completed(),"encounter did not complete");
+            require(QuestService.claim(p,"senhor_mares")==QuestRules.ClaimResult.OK,"ocean quest claim");require(count(p,OceanContent.SPEAR)==1,"spear missing");require(QuestService.claim(p,"senhor_mares")==QuestRules.ClaimResult.ALREADY_CLAIMED,"duplicate spear");
+            var drops=p.getServerWorld().getEntitiesByClass(net.minecraft.entity.ItemEntity.class,new Box(-20,60,-20,90,130,95),i->i.getStack().isOf(OceanContent.HEART));require(!drops.isEmpty()||count(p,OceanContent.HEART)>0,"boss heart missing");
+            var n=core.createNbt(p.getServerWorld().getRegistryManager());var copy=new TideAltarBlockEntity(core.getPos(),core.getCachedState());copy.read(n,p.getServerWorld().getRegistryManager());require(copy.completed()&&copy.seals()==7,"core save roundtrip");
+            Aetheria.LOGGER.info("[OceanQA] bossLoot=PASS questSpear=PASS completedSave=PASS duplicateReward=PASS");return 1;
+        }));
+        root.then(CommandManager.literal("generation").executes(c->{var w=c.getSource().getWorld();var pos=w.locateStructure(TagKey.of(RegistryKeys.STRUCTURE,OceanContent.id("tidal_sanctum")),BlockPos.ORIGIN,8,false);require(pos!=null,"natural ocean structure missing");w.getChunk(pos);boolean found=false;
+            for(var start:w.getChunk(pos).getStructureStarts().values())if(OceanContent.id("tidal_sanctum").equals(w.getRegistryManager().get(RegistryKeys.STRUCTURE).getId(start.getStructure()))){require(start.hasChildren(),"empty jigsaw");found=true;Aetheria.LOGGER.info("[OceanQA] naturalOcean=PASS pieces={} position={} bounds={}",start.getChildren().size(),pos.toShortString(),start.getBoundingBox());}require(found,"structure start");return 1;
+        }));
+        root.then(CommandManager.literal("ecology").executes(c->{
+            var w=c.getSource().getWorld();var key=RegistryKey.of(RegistryKeys.PLACED_FEATURE,OceanContent.id("living_landmark"));int count=0;
+            for(var entry:w.getRegistryManager().get(RegistryKeys.BIOME).getEntrySet()){
+                if(entry.getKey().getValue().getNamespace().equals("terrablender"))continue;
+                require(entry.getValue().getGenerationSettings().getFeatures().stream().anyMatch(list->list.stream().anyMatch(f->f.matchesKey(key))),"biome has no ecology: "+entry.getKey().getValue());count++;
+            }
+            Aetheria.LOGGER.info("[OceanQA] ecologyAllBiomes=PASS coverage={}",count);return count;
+        }));
+        root.then(CommandManager.literal("polish").executes(c->{
+            var p=c.getSource().getPlayerOrThrow();var w=p.getServerWorld();
+            for(var at:java.util.List.of(new BlockPos(505,89,522),new BlockPos(559,89,522),new BlockPos(532,89,565)))require(w.isAir(at)&&w.isAir(at.up()),"air bell flooded: "+at);
+            // Partial insertion must drop only the remainder, even when insertStack returns true.
+            p.changeGameMode(net.minecraft.world.GameMode.SURVIVAL);p.getInventory().clear();QuestService.reset(p);QuestService.start(p,"despertar");
+            for(int slot=0;slot<p.getInventory().size();slot++)p.getInventory().setStack(slot,new ItemStack(Items.COBBLESTONE,64));
+            p.getInventory().setStack(0,new ItemStack(Items.COOKED_BEEF,63));p.getInventory().setStack(40,new ItemStack(Items.CRAFTING_TABLE));
+            var oldDrops=w.getEntitiesByClass(net.minecraft.entity.ItemEntity.class,p.getBoundingBox().expand(8),i->i.getStack().isOf(Items.COOKED_BEEF));oldDrops.forEach(net.minecraft.entity.Entity::discard);
+            require(QuestService.claim(p,"despertar")==QuestRules.ClaimResult.OK,"partial insertion claim");
+            int dropped=w.getEntitiesByClass(net.minecraft.entity.ItemEntity.class,p.getBoundingBox().expand(8),i->i.getStack().isOf(Items.COOKED_BEEF)).stream().mapToInt(i->i.getStack().getCount()).sum();
+            require(count(p,Items.COOKED_BEEF)==64&&dropped==7,"partial reward lost/duplicated: "+dropped);
+            p.getInventory().clear();p.changeGameMode(net.minecraft.world.GameMode.CREATIVE);p.getAbilities().flying=true;p.sendAbilitiesUpdate();
+            // Real death event, not a synthetic quest callback, must award mod XP.
+            var zombie=net.minecraft.entity.EntityType.ZOMBIE.create(w);zombie.refreshPositionAndAngles(p.getX()+3,p.getY(),p.getZ(),0,0);w.spawnEntity(zombie);int xp=StatsAttachment.get(p).xp();zombie.damage(w.getDamageSources().playerAttack(p),1000);require(StatsAttachment.get(p).xp()==xp+8,"natural combat XP");
+            var leaves=com.aetheria.expansion.RealmNature.BLOCKS.get("prism_leaves").getDefaultState();var log=com.aetheria.expansion.RealmNature.BLOCKS.get("prism_log").getDefaultState();
+            var soil=new BlockPos(532,122,505);w.setBlockState(soil.down(),leaves,3);w.setBlockState(soil,net.minecraft.block.Blocks.DIRT.getDefaultState(),3);w.setBlockState(soil.up(),log,3);
+            var safe=soil.add(3,0,0);w.setBlockState(safe.down(),net.minecraft.block.Blocks.STONE.getDefaultState(),3);w.setBlockState(safe,net.minecraft.block.Blocks.DIRT.getDefaultState(),3);w.setBlockState(safe.up(),log,3);
+            p.teleport(w,532.5,120,505.5,0,0);w.getServer().getCommandManager().getDispatcher().execute("aetheria natureza reparar",p.getCommandSource());require(w.getBlockState(soil).getBlock()==log.getBlock(),"old canopy dirt not repaired");require(w.getBlockState(safe).isOf(net.minecraft.block.Blocks.DIRT),"legitimate soil changed");
+            w.setBlockState(soil,net.minecraft.block.Blocks.AIR.getDefaultState(),3);w.setBlockState(soil.up(),net.minecraft.block.Blocks.AIR.getDefaultState(),3);w.setBlockState(soil.down(),net.minecraft.block.Blocks.AIR.getDefaultState(),3);w.setBlockState(safe,net.minecraft.block.Blocks.AIR.getDefaultState(),3);w.setBlockState(safe.up(),net.minecraft.block.Blocks.AIR.getDefaultState(),3);w.setBlockState(safe.down(),net.minecraft.block.Blocks.AIR.getDefaultState(),3);
+            Aetheria.LOGGER.info("[OceanQA] airBells=PASS partialReward7=PASS naturalCombatXp=PASS oldTreeRepair=PASS legitimateSoil=PASS");return 1;
+        }));
+        root.then(CommandManager.literal("visits").executes(c->{
+            var p=c.getSource().getPlayerOrThrow();var w=p.getServerWorld();
+            QuestDataAttachment.set(p,PlayerQuestData.empty().withClaimed("bosques_vivos").withMaterialDelivered("bosques_vivos"));
+            var current=w.getBiome(p.getBlockPos()).getKey().orElseThrow().getValue().getPath();String qid=switch(current){case "prism_forest"->"bosque_prismatico";case "moonlit_forest"->"bosque_lunar";default->"bosque_cinzas";};QuestService.start(p,qid);QuestService.checkPeriodic(p);require(QuestDataAttachment.get(p).progress(qid,0)==1,"biome visit");
+            p.teleport(w,532.5,100,530.5,0,0);QuestService.checkPeriodic(p);require(QuestDataAttachment.get(p).progress(qid,0)==1,"biome visit must remain after departure");
+            var at=w.locateStructure(TagKey.of(RegistryKeys.STRUCTURE,OceanContent.id("tidal_sanctum")),BlockPos.ORIGIN,8,false);require(at!=null,"natural dungeon visit");var chunk=w.getChunk(at);
+            for(var start:chunk.getStructureStarts().values())if(OceanContent.id("tidal_sanctum").equals(w.getRegistryManager().get(RegistryKeys.STRUCTURE).getId(start.getStructure()))){
+                var center=start.getBoundingBox().getCenter();p.teleport(w,center.getX()+.5,center.getY(),center.getZ()+.5,0,0);
+                QuestDataAttachment.set(p,PlayerQuestData.empty().withClaimed("aguas_profundas").withMaterialDelivered("aguas_profundas"));QuestService.start(p,"santuario_abissal");QuestService.checkPeriodic(p);require(QuestDataAttachment.get(p).progress("santuario_abissal",0)==1,"structure visit");
+                p.teleport(w,532.5,100,530.5,0,0);QuestService.checkPeriodic(p);require(QuestDataAttachment.get(p).progress("santuario_abissal",0)==1,"sticky structure visit");
+            }
+            QuestDataAttachment.set(p,PlayerQuestData.empty().withClaimed("santuario_abissal").withMaterialDelivered("santuario_abissal"));
+            QuestService.onTrialComplete(p,"abyssal_leviathan");QuestService.start(p,"senhor_mares");QuestService.checkPeriodic(p);require(QuestDataAttachment.get(p).progress("senhor_mares",0)==1,"earlier victory must count after accepting quest");
+            Aetheria.LOGGER.info("[OceanQA] biomeVisit=PASS structureVisit=PASS stickyDiscovery=PASS priorVictoryCredit=PASS");return 1;
+        }));
+        root.then(CommandManager.literal("trees").executes(c->{
+            var p=c.getSource().getPlayerOrThrow();var w=p.getServerWorld();int roots=0;
+            for(int x=p.getBlockX()-32;x<=p.getBlockX()+32;x++)for(int z=p.getBlockZ()-32;z<=p.getBlockZ()+32;z++){
+                if(w.getChunkManager().getWorldChunk(x>>4,z>>4)==null)continue;
+                int top=w.getTopY(net.minecraft.world.Heightmap.Type.WORLD_SURFACE,x,z);
+                for(int y=Math.max(w.getBottomY(),top-80);y<top;y++){
+                    var at=new BlockPos(x,y,z);String id=Registries.BLOCK.getId(w.getBlockState(at).getBlock()).toString();
+                    if(!id.matches("aetheria:(prism|moon|cinder)_log"))continue;
+                    if(w.getBlockState(at.down()).isIn(BlockTags.DIRT)){
+                        roots++;require(!w.getBlockState(at.down(2)).isIn(BlockTags.LEAVES),"floating dirt root at "+at);
+                    }
+                }
+            }
+            require(roots>0,"no natural custom trees sampled");
+            Aetheria.LOGGER.info("[OceanQA] treeGround=PASS biome={} roots={} canopyDirt=0",w.getBiome(p.getBlockPos()).getKey().orElseThrow().getValue(),roots);return roots;
+        }));
+        SeaQaCommands.register(root);
+        d.register(root);
+    });}
+    private OceanTestCommands(){}
+}

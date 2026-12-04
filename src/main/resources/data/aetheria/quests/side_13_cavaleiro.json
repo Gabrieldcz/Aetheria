@@ -1,0 +1,44 @@
+{
+  "id": "side_13_cavaleiro",
+  "title": "Cascos sem cavaleiro",
+  "npc": "vespera",
+  "tier": 3,
+  "description": "Patrulhas relatam um cavaleiro sem cabeça nas estradas à noite, com uma abóbora acesa no punho. Saia à noite, longe das muralhas: ele vai encontrar você. Vença-o e volte a Véspera.",
+  "prerequisites": [
+    "hist_02_mapa_partido"
+  ],
+  "steps": [
+    {
+      "type": "KILL_MOB",
+      "target": "aetheria:headless_knight",
+      "count": 1,
+      "text": "Vencer o Cavaleiro Sem Cabeça (aparece à noite)"
+    },
+    {
+      "type": "TALK_NPC",
+      "target": "vespera",
+      "count": 1,
+      "text": "Relatar a Véspera"
+    }
+  ],
+  "rewards": {
+    "experience": 200,
+    "points": 1,
+    "items": [
+      {
+        "item": "minecraft:emerald",
+        "count": 8
+      },
+      {
+        "item": "minecraft:golden_carrot",
+        "count": 6
+      }
+    ]
+  },
+  "dialogue": {
+    "available": "Três patrulhas voltaram brancas como cera. Um cavaleiro sem cabeça, cascos sem cavalo, uma abóbora acesa. Quero isso fora das minhas estradas.",
+    "active": "Saia à noite, longe das muralhas. Ele carrega à frente numa faixa de fogo e arremessa abóboras: não fique parado onde a sombra delas cai.",
+    "completed": "Uma lanterna? Ele deixou só uma lanterna? Guarde. Coisas assim enxergam o que a gente não vê.",
+    "claimed": "As estradas estão quietas. Quietas demais, mas eu aceito."
+  }
+}

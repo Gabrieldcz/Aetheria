@@ -1,0 +1,23 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    " S ",
+    " I ",
+    " H "
+  ],
+  "key": {
+    "S": {
+      "item": "aetheria:cinder_sigil"
+    },
+    "I": {
+      "item": "aetheria:embersteel_ingot"
+    },
+    "H": {
+      "item": "minecraft:blaze_rod"
+    }
+  },
+  "result": {
+    "id": "aetheria:sunblade",
+    "count": 1
+  }
+}

@@ -1,0 +1,32 @@
+{
+  "id": "err_peixe_fresco",
+  "title": "Peixe para o mercado",
+  "description": "A banca de peixe está vazia e o gato já desistiu de mim. Seis bacalhaus devolvem a dignidade aos dois.",
+  "npc": "minecraft:villager",
+  "prerequisites": [],
+  "steps": [
+    {
+      "type": "DELIVER_ITEM",
+      "target": "minecraft:cod",
+      "count": 6,
+      "text": "Entregar 6 bacalhaus crus a um morador",
+      "npc": "minecraft:villager"
+    }
+  ],
+  "rewards": {
+    "experience": 60,
+    "points": 0,
+    "items": [
+      {
+        "item": "minecraft:emerald",
+        "count": 3
+      }
+    ]
+  },
+  "dialogue": {
+    "available": "A banca de peixe está vazia e o gato já desistiu de mim. Seis bacalhaus devolvem a dignidade aos dois.",
+    "active": "Nada de peixe ainda? O gato está me olhando de um jeito acusador.",
+    "completed": "Bacalhau fresco! O gato voltou a me amar. Fique com isto.",
+    "claimed": "O gato agora segue você. Considere isso uma honra rara."
+  }
+}

@@ -1,0 +1,78 @@
+{
+  "name": "aetheria:abyss/halls",
+  "fallback": "aetheria:abyss/ends",
+  "elements": [
+    {
+      "weight": 8,
+      "element": {
+        "element_type": "minecraft:single_pool_element",
+        "location": "aetheria:abyss/halls/corridor",
+        "processors": "aetheria:abyss_aging",
+        "projection": "rigid"
+      }
+    },
+    {
+      "weight": 4,
+      "element": {
+        "element_type": "minecraft:single_pool_element",
+        "location": "aetheria:abyss/halls/aquarium_gallery",
+        "processors": "aetheria:abyss_aging",
+        "projection": "rigid"
+      }
+    },
+    {
+      "weight": 5,
+      "element": {
+        "element_type": "minecraft:single_pool_element",
+        "location": "aetheria:abyss/halls/corner",
+        "processors": "aetheria:abyss_aging",
+        "projection": "rigid"
+      }
+    },
+    {
+      "weight": 4,
+      "element": {
+        "element_type": "minecraft:single_pool_element",
+        "location": "aetheria:abyss/halls/junction",
+        "processors": "aetheria:abyss_aging",
+        "projection": "rigid"
+      }
+    },
+    {
+      "weight": 2,
+      "element": {
+        "element_type": "minecraft:single_pool_element",
+        "location": "aetheria:abyss/halls/reservoir",
+        "processors": "aetheria:abyss_aging",
+        "projection": "rigid"
+      }
+    },
+    {
+      "weight": 2,
+      "element": {
+        "element_type": "minecraft:single_pool_element",
+        "location": "aetheria:abyss/halls/barracks",
+        "processors": "aetheria:abyss_aging",
+        "projection": "rigid"
+      }
+    },
+    {
+      "weight": 2,
+      "element": {
+        "element_type": "minecraft:single_pool_element",
+        "location": "aetheria:abyss/halls/pearl_shrine",
+        "processors": "aetheria:abyss_aging",
+        "projection": "rigid"
+      }
+    },
+    {
+      "weight": 2,
+      "element": {
+        "element_type": "minecraft:single_pool_element",
+        "location": "aetheria:abyss/halls/archives",
+        "processors": "aetheria:abyss_aging",
+        "projection": "rigid"
+      }
+    }
+  ]
+}

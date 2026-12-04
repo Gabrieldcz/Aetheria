@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "I I",
+    "I I"
+  ],
+  "key": {
+    "I": {
+      "item": "aetheria:aetherite_ingot"
+    }
+  },
+  "result": {
+    "id": "aetheria:aetherite_boots",
+    "count": 1
+  }
+}

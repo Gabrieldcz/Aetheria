@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/inner_stairs",
+  "textures": {
+    "bottom": "aetheria:block/carved_limestone",
+    "top": "aetheria:block/carved_limestone",
+    "side": "aetheria:block/carved_limestone"
+  }
+}

@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "lit=false": {
+      "model": "aetheria:block/tide_seal_storm"
+    },
+    "lit=true": {
+      "model": "minecraft:block/sea_lantern"
+    }
+  }
+}

@@ -1,0 +1,32 @@
+{
+  "id": "err_la_tecelao",
+  "title": "Lã para o inverno",
+  "description": "O tear parou no meio de um cobertor. Oito novelos de lã branca e ninguém passa frio quando a neve chegar.",
+  "npc": "minecraft:villager",
+  "prerequisites": [],
+  "steps": [
+    {
+      "type": "DELIVER_ITEM",
+      "target": "minecraft:white_wool",
+      "count": 8,
+      "text": "Entregar 8 lãs brancas a um morador",
+      "npc": "minecraft:villager"
+    }
+  ],
+  "rewards": {
+    "experience": 60,
+    "points": 0,
+    "items": [
+      {
+        "item": "minecraft:emerald",
+        "count": 3
+      }
+    ]
+  },
+  "dialogue": {
+    "available": "O tear parou no meio de um cobertor. Oito novelos de lã branca e ninguém passa frio quando a neve chegar.",
+    "active": "O tear continua esperando. Ele é paciente; eu, nem tanto.",
+    "completed": "Lã macia! Vou tecer um cobertor com o seu nome bordado. Bem pequeno, prometo.",
+    "claimed": "O cobertor ficou pronto. Seu nome ficou torto, mas ficou."
+  }
+}

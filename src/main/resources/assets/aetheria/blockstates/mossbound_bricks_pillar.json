@@ -1,0 +1,16 @@
+{
+  "variants": {
+    "axis=y": {
+      "model": "aetheria:block/mossbound_bricks_pillar"
+    },
+    "axis=x": {
+      "model": "aetheria:block/mossbound_bricks_pillar",
+      "x": 90,
+      "y": 90
+    },
+    "axis=z": {
+      "model": "aetheria:block/mossbound_bricks_pillar",
+      "x": 90
+    }
+  }
+}

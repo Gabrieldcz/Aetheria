@@ -1,0 +1,33 @@
+{
+  "display": {
+    "icon": {
+      "id": "aetheria:pomegranate"
+    },
+    "title": {
+      "translate": "advancements.aetheria.underworld.pomegranate.title"
+    },
+    "description": {
+      "translate": "advancements.aetheria.underworld.pomegranate.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "eat": {
+      "trigger": "minecraft:consume_item",
+      "conditions": {
+        "item": {
+          "items": "aetheria:pomegranate"
+        }
+      }
+    }
+  },
+  "requirements": [
+    [
+      "eat"
+    ]
+  ],
+  "parent": "aetheria:underworld/root"
+}

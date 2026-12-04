@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "SS",
+    "SC"
+  ],
+  "key": {
+    "S": {
+      "item": "minecraft:stone_bricks"
+    },
+    "C": {
+      "item": "aetheria:aetherite_ingot"
+    }
+  },
+  "result": {
+    "id": "aetheria:moonstone_bricks",
+    "count": 8
+  }
+}

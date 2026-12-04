@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    {
+      "item": "aetheria:prism_log"
+    }
+  ],
+  "result": {
+    "id": "aetheria:prism_planks",
+    "count": 4
+  }
+}

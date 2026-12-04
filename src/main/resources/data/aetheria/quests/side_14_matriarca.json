@@ -1,0 +1,44 @@
+{
+  "id": "side_14_matriarca",
+  "title": "A teia sob as raízes",
+  "npc": "salvia",
+  "tier": 3,
+  "description": "As ervas de Sálvia secam de baixo para cima: algo enorme tece nas cavernas sob Vidral. Desça às cavernas ou saia à noite; a Matriarca Aracnídea vem até quem invade a teia. Vença-a e volte a Sálvia.",
+  "prerequisites": [
+    "hist_02_mapa_partido"
+  ],
+  "steps": [
+    {
+      "type": "KILL_MOB",
+      "target": "aetheria:brood_mother",
+      "count": 1,
+      "text": "Vencer a Matriarca Aracnídea (cavernas ou à noite)"
+    },
+    {
+      "type": "TALK_NPC",
+      "target": "salvia",
+      "count": 1,
+      "text": "Voltar a Sálvia"
+    }
+  ],
+  "rewards": {
+    "experience": 200,
+    "points": 1,
+    "items": [
+      {
+        "item": "minecraft:emerald",
+        "count": 8
+      },
+      {
+        "item": "minecraft:honey_bottle",
+        "count": 4
+      }
+    ]
+  },
+  "dialogue": {
+    "available": "Minhas raízes estão sendo sugadas por baixo. Teias grossas como corda nas cavernas. Uma aranha não faz isso sozinha. Uma mãe faz.",
+    "active": "Ela cospe teia em linha reta: saia da linha. Quando o chão ficar verde, saia também. E cuidado com as filhas dela.",
+    "completed": "As raízes voltaram a beber. Obrigada. Essa presa dela... use com cuidado, o veneno não escolhe lado.",
+    "claimed": "As ervas brotaram de novo. Vou guardar um pouco para você na próxima estação."
+  }
+}

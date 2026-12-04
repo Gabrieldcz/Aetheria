@@ -1,0 +1,38 @@
+{
+  "structures": [
+    {
+      "structure": "aetheria:jungle_waystation",
+      "weight": 1
+    },
+    {
+      "structure": "aetheria:jungle_lookout",
+      "weight": 1
+    },
+    {
+      "structure": "aetheria:jungle_workshop",
+      "weight": 1
+    },
+    {
+      "structure": "aetheria:jungle_sanctuary",
+      "weight": 1
+    },
+    {
+      "structure": "aetheria:jungle_ruin",
+      "weight": 1
+    },
+    {
+      "structure": "aetheria:jungle_vault",
+      "weight": 1
+    }
+  ],
+  "placement": {
+    "type": "minecraft:random_spread",
+    "spacing": 32,
+    "separation": 8,
+    "salt": 18590843,
+    "exclusion_zone": {
+      "other_set": "minecraft:villages",
+      "chunk_count": 6
+    }
+  }
+}

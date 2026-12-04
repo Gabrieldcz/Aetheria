@@ -1,0 +1,48 @@
+{
+  "id": "hist_01_despertar",
+  "title": "A voz sob a pedra",
+  "npc": "iara",
+  "tier": 0,
+  "description": "O mundo esqueceu seu nome, mas a pedra não. Ouça Iara em Limiar, reúna um fragmento de cristal e retorne. Depois procure Nilo no observatório de Limiar.",
+  "prerequisites": [],
+  "steps": [
+    {
+      "type": "TALK_NPC",
+      "target": "iara",
+      "count": 1,
+      "text": "Ouvir Iara na Praça da Vigília"
+    },
+    {
+      "type": "COLLECT_ITEM",
+      "target": "aetheria:fragmento_de_cristal",
+      "count": 1,
+      "text": "Reunir um fragmento de cristal"
+    },
+    {
+      "type": "TALK_NPC",
+      "target": "iara",
+      "count": 1,
+      "text": "Retornar a Iara e contar o sonho"
+    }
+  ],
+  "rewards": {
+    "experience": 80,
+    "points": 1,
+    "items": [
+      {
+        "item": "minecraft:bread",
+        "count": 8
+      },
+      {
+        "item": "aetheria:trail_ration",
+        "count": 3
+      }
+    ]
+  },
+  "dialogue": {
+    "available": "Você ouviu a pedra também. Cinco luzes enfraquecem; talvez você seja quem ainda consegue responder. Traga um fragmento de cristal.",
+    "active": "O Eco não exige sangue: exige que alguém escute. Encontre um fragmento de cristal e volte a mim, na Praça da Vigília.",
+    "completed": "Portador de Eco... assim a pedra o chamou. Cinco luzes ainda resistem. Procure Nilo no observatório de Limiar, a nordeste da praça.",
+    "claimed": "Nilo guarda o mapa partido no observatório de Limiar. A vigília também precisa de pão e de braços; Iara e Véspera têm novos pedidos."
+  }
+}

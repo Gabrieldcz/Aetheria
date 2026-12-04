@@ -1,0 +1,8 @@
+{
+  "type": "aetheria:shipwreck",
+  "biomes": "#aetheria:region_ocean",
+  "step": "surface_structures",
+  "spawn_overrides": {},
+  "terrain_adaptation": "none",
+  "kind": "galleon"
+}

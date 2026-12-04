@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "S  ",
+    "SS ",
+    "SSS"
+  ],
+  "key": {
+    "S": {
+      "item": "aetheria:carved_limestone"
+    }
+  },
+  "result": {
+    "id": "aetheria:carved_limestone_stairs",
+    "count": 4
+  }
+}

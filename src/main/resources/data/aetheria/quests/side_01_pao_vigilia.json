@@ -1,0 +1,40 @@
+{
+  "id": "side_01_pao_vigilia",
+  "title": "Pão para a vigília",
+  "description": "A vigília divide o último pão. Traga doze trigos à hospedaria; até os sinos parecem famintos.",
+  "npc": "iara",
+  "prerequisites": [
+    "hist_01_despertar"
+  ],
+  "steps": [
+    {
+      "type": "DELIVER_ITEM",
+      "target": "minecraft:wheat",
+      "count": 12,
+      "text": "Entregar a iara",
+      "npc": "iara"
+    },
+    {
+      "type": "TALK_NPC",
+      "target": "iara",
+      "count": 1,
+      "text": "Relatar a iara"
+    }
+  ],
+  "rewards": {
+    "experience": 70,
+    "points": 0,
+    "items": [
+      {
+        "item": "minecraft:emerald",
+        "count": 4
+      }
+    ]
+  },
+  "dialogue": {
+    "available": "A vigília divide o último pão. Traga doze trigos à hospedaria; até os sinos parecem famintos.",
+    "active": "Os vigias ainda esperam o trigo. Prometi pão, não uma receita de coragem.",
+    "completed": "A massa cresce. Talvez a esperança também. Receba o agradecimento da vigília.",
+    "claimed": "Ainda repartimos o pão que você trouxe. Ninguém enfrentou a noite sozinho."
+  }
+}

@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/cube_column",
+  "textures": {
+    "side": "aetheria:block/moon_log",
+    "end": "aetheria:block/moon_log"
+  }
+}

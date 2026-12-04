@@ -1,0 +1,11 @@
+{
+  "replace": false,
+  "values": [
+    "aetheria:prism_log",
+    "aetheria:prism_planks",
+    "aetheria:moon_log",
+    "aetheria:moon_planks",
+    "aetheria:cinder_log",
+    "aetheria:cinder_planks"
+  ]
+}

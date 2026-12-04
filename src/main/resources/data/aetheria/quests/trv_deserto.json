@@ -1,0 +1,37 @@
+{
+  "id": "trv_deserto",
+  "title": "Mapas de areia",
+  "description": "Preciso saber se o deserto ao sul ainda engole estradas. Vá até lá, veja a areia e volte inteiro.",
+  "npc": "aetheria:traveler",
+  "prerequisites": [],
+  "steps": [
+    {
+      "type": "VISIT_BIOME",
+      "target": "minecraft:desert",
+      "count": 1,
+      "text": "Visitar um deserto"
+    },
+    {
+      "type": "TALK_NPC",
+      "target": "aetheria:traveler",
+      "count": 1,
+      "text": "Contar a um viajante"
+    }
+  ],
+  "rewards": {
+    "experience": 70,
+    "points": 0,
+    "items": [
+      {
+        "item": "minecraft:emerald",
+        "count": 3
+      }
+    ]
+  },
+  "dialogue": {
+    "available": "Preciso saber se o deserto ao sul ainda engole estradas. Vá até lá, veja a areia e volte inteiro.",
+    "active": "O deserto ainda está lá? Desertos raramente vão embora.",
+    "completed": "Areia em todo lugar, imagino. Obrigado pelo relato, vou desenhar novas rotas.",
+    "claimed": "Minhas novas rotas evitam as dunas que andam. Graças a você."
+  }
+}

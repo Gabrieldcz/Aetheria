@@ -1,0 +1,39 @@
+{
+  "parent": "aetheria:underworld/root",
+  "display": {
+    "icon": {
+      "id": "aetheria:royal_stinger"
+    },
+    "title": {
+      "translate": "advancements.aetheria.underworld.scorpion_king.title"
+    },
+    "description": {
+      "translate": "advancements.aetheria.underworld.scorpion_king.description"
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "kill": {
+      "trigger": "minecraft:player_killed_entity",
+      "conditions": {
+        "entity": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "type": "aetheria:scorpion_king"
+            }
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "kill"
+    ]
+  ]
+}

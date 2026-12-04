@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/slab",
+  "textures": {
+    "bottom": "aetheria:block/mossbound_bricks",
+    "top": "aetheria:block/mossbound_bricks",
+    "side": "aetheria:block/mossbound_bricks"
+  }
+}

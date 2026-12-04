@@ -1,0 +1,40 @@
+{
+  "id": "side_12_ultima_lanterna",
+  "title": "A última lanterna",
+  "description": "Leve uma lanterna a Véspera e escute sua despedida antes da Convergência. Hoje, luz vale mais que palavras.",
+  "npc": "iara",
+  "prerequisites": [
+    "hist_07_selo_vazio"
+  ],
+  "steps": [
+    {
+      "type": "DELIVER_ITEM",
+      "target": "minecraft:lantern",
+      "count": 1,
+      "text": "Entregar a vespera",
+      "npc": "vespera"
+    },
+    {
+      "type": "TALK_NPC",
+      "target": "vespera",
+      "count": 1,
+      "text": "Relatar a vespera"
+    }
+  ],
+  "rewards": {
+    "experience": 200,
+    "points": 1,
+    "items": [
+      {
+        "item": "minecraft:golden_apple",
+        "count": 1
+      }
+    ]
+  },
+  "dialogue": {
+    "available": "Leve uma lanterna a Véspera e escute sua despedida antes da Convergência. Hoje, luz vale mais que palavras.",
+    "active": "Véspera espera pela lanterna. Não deixe que ela se despeça falando com a escuridão.",
+    "completed": "Eu guardo a retaguarda. Se a noite chamar seu nome, lembre que ainda há quem espere sua volta. Leve esta maçã.",
+    "claimed": "A lanterna continua acesa. Minha ronda acaba quando todos voltam."
+  }
+}

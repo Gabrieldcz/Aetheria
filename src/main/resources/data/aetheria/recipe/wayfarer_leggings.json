@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "MMM",
+    "MCM",
+    "M M"
+  ],
+  "key": {
+    "M": {
+      "item": "minecraft:leather"
+    },
+    "C": {
+      "item": "aetheria:aetherite_ingot"
+    }
+  },
+  "result": {
+    "id": "aetheria:wayfarer_leggings"
+  }
+}

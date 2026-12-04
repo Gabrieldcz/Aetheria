@@ -1,0 +1,189 @@
+package com.aetheria.underworld;
+
+import com.aetheria.Aetheria;
+import com.aetheria.quests.QuestDataAttachment;
+import com.aetheria.util.SkyMountain;
+import net.minecraft.block.Block;
+import net.minecraft.block.BlockState;
+import net.minecraft.block.Blocks;
+import net.minecraft.entity.effect.StatusEffectInstance;
+import net.minecraft.entity.effect.StatusEffects;
+import net.minecraft.nbt.NbtCompound;
+import net.minecraft.registry.RegistryKey;
+import net.minecraft.registry.RegistryKeys;
+import net.minecraft.registry.RegistryWrapper;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.network.ServerPlayerEntity;
+import net.minecraft.server.world.ServerWorld;
+import net.minecraft.text.Text;
+import net.minecraft.util.Formatting;
+import net.minecraft.util.Identifier;
+import net.minecraft.util.math.BlockPos;
+import net.minecraft.world.PersistentState;
+import net.minecraft.world.World;
+import java.util.Set;
+
+/**
+ * The Céu do Olimpo: a dimension of open sky (datapack {@code aetheria:olympus}, a void with one biome) where Mount
+ * Olympus floats, its summit at y 250, far above the clouds, crowned by Zeus's temple. The overworld Templo do Trovão
+ * becomes its gate: the gold on that altar lifts whoever walks Nilo's chapter (or finished it) to the summit, the gold
+ * on the summit altar takes them back down, and whoever falls off the mountain drops out of the clouds over the gate
+ * with slow falling instead of into the void.
+ *
+ * The mountain is raised once, chunk by chunk, within a time budget per tick (a few milliseconds), only after someone
+ * opens the chapter; its progress is saved so a restart resumes it. Only a crust is laid (see {@link SkyMountain}).
+ */
+public final class OlympusSky {
+    public static final RegistryKey<World> KEY=RegistryKey.of(RegistryKeys.WORLD,Identifier.of(Aetheria.MOD_ID,"olympus"));
+    public static final BlockPos SUMMIT=new BlockPos(0,SkyMountain.TOP,0);
+    private static final int CHUNK_SPAN=(SkyMountain.EXTENT>>4)+1,CHUNK_SIDE=2*CHUNK_SPAN+1;
+    private static final long BUDGET_NANOS=4_000_000L;
+    private static final int FLAGS=Block.NOTIFY_LISTENERS|Block.FORCE_STATE|Block.SKIP_DROPS;
+
+    public static final class State extends PersistentState {
+        private static final Type<State> TYPE=new Type<>(State::new,State::read,null);
+        public boolean requested,mountain,temple;public int chunk;
+        static State get(MinecraftServer s){return s.getOverworld().getPersistentStateManager().getOrCreate(TYPE,"aetheria_olympus_sky");}
+        private static State read(NbtCompound n,RegistryWrapper.WrapperLookup l){var s=new State();s.requested=n.getBoolean("requested");s.mountain=n.getBoolean("mountain");s.temple=n.getBoolean("temple");s.chunk=n.getInt("chunk");return s;}
+        @Override public NbtCompound writeNbt(NbtCompound n,RegistryWrapper.WrapperLookup l){n.putBoolean("requested",requested);n.putBoolean("mountain",mountain);n.putBoolean("temple",temple);n.putInt("chunk",chunk);return n;}
+    }
+    private static int column,templeColumn=-1;private static boolean failed;
+
+    public static ServerWorld world(MinecraftServer s){return s.getWorld(KEY);}
+    public static boolean ready(MinecraftServer s){var st=State.get(s);return st.mountain&&st.temple&&world(s)!=null;}
+    /** 0..100 for the "the mountain is still rising" message. */
+    public static int progress(MinecraftServer s){var st=State.get(s);if(st.temple)return 100;return Math.min(99,st.chunk*95/(CHUNK_SIDE*CHUNK_SIDE)+(st.mountain?4:0));}
+    public static void request(MinecraftServer s){var st=State.get(s);if(!st.requested){st.requested=true;st.markDirty();Aetheria.LOGGER.info("[OlympusSky] raising the mountain");}}
+
+    public static void init(){
+        net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents.END_SERVER_TICK.register(OlympusSky::tick);
+        net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents.SERVER_STOPPED.register(s->{column=0;templeColumn=-1;failed=false;});
+    }
+    private static void tick(MinecraftServer s){
+        if(failed)return;
+        try{
+            var sky=world(s);if(sky==null)return;
+            // Whoever falls off the mountain drops out of the clouds over the gate, never into the void.
+            if(s.getTicks()%5==0)for(var p:sky.getPlayers(p->p.getY()<-24&&p.isAlive()&&!p.isSpectator()))fallHome(s,p);
+            var st=State.get(s);
+            if(st.mountain&&st.temple)return;
+            if(!st.requested){if(s.getTicks()%100==60&&anyoneOnTheWay(s))request(s);return;}
+            long until=System.nanoTime()+BUDGET_NANOS;
+            if(!st.mountain)mountain(sky,st,until);
+            else temple(s,sky,st,until);
+        }catch(Exception e){failed=true;Aetheria.LOGGER.error("[OlympusSky] failed",e);}
+    }
+    private static boolean anyoneOnTheWay(MinecraftServer s){
+        for(var p:s.getPlayerManager().getPlayerList()){var d=QuestDataAttachment.get(p);if(d.isActive(OlympusTemple.QUEST)||d.isClaimed(OlympusTemple.QUEST))return true;}
+        return false;
+    }
+
+    // ---------------------------------------------------------------- raising the mountain
+    private static void mountain(ServerWorld w,State st,long until){
+        int total=CHUNK_SIDE*CHUNK_SIDE;
+        while(st.chunk<total){
+            int cx=st.chunk%CHUNK_SIDE-CHUNK_SPAN,cz=st.chunk/CHUNK_SIDE-CHUNK_SPAN;
+            // Corner chunks the mountain never reaches are skipped without loading them.
+            int nx=Math.max(Math.abs(cx*16+8)-8,0),nz=Math.max(Math.abs(cz*16+8)-8,0);
+            if(nx*nx+nz*nz>SkyMountain.EXTENT*SkyMountain.EXTENT){st.chunk++;column=0;st.markDirty();continue;}
+            // Ask for the next chunks ahead so generation (trivial: they are empty) overlaps with building.
+            int[][] ahead=new int[3][];for(int i=0;i<3;i++){int k=Math.min(total-1,st.chunk+i);ahead[i]=new int[]{(k%CHUNK_SIDE-CHUNK_SPAN)*16,(k/CHUNK_SIDE-CHUNK_SPAN)*16};}
+            if(!com.aetheria.util.ChunkPrefetch.ready(w,ahead)&&!w.getChunkManager().isChunkLoaded(cx,cz))return;
+            for(;column<256;column++){
+                if((column&15)==0&&System.nanoTime()>until)return;
+                column(w,cx*16+(column&15),cz*16+(column>>4));
+            }
+            column=0;st.chunk++;st.markDirty();
+            if(System.nanoTime()>until)return;
+        }
+        st.mountain=true;st.markDirty();Aetheria.LOGGER.info("[OlympusSky] mountain raised");
+    }
+    private static void set(ServerWorld w,BlockPos.Mutable at,int x,int y,int z,BlockState b){w.setBlockState(at.set(x,y,z),b,FLAGS);}
+    /** Cheap per-column noise for material speckle. */
+    private static int hash(int x,int y,int z){int h=x*73856093^y*19349663^z*83492791;h^=h>>>13;h*=0x5bd1e995;return (h^h>>>15)&1023;}
+    static void column(ServerWorld w,int x,int z){
+        int top=SkyMountain.top(x,z);if(top==SkyMountain.NONE)return;
+        int bottom=SkyMountain.bottom(x,z),drop=SkyMountain.drop(x,z,top);
+        int upper=Math.max(bottom,SkyMountain.crustFloor(x,z,top)),lower=Math.min(top,SkyMountain.crustCeiling(x,z,bottom));
+        boolean plateau=(long)x*x+(long)z*z<=(long)SkyMountain.PLATEAU*SkyMountain.PLATEAU;
+        var at=new BlockPos.Mutable();
+        for(int y=top;y>=upper;y--)set(w,at,x,y,z,upperBlock(x,y,z,top,drop,plateau));
+        for(int y=Math.min(lower,upper-1);y>=bottom;y--)set(w,at,x,y,z,y==bottom&&hash(x,y,z)<300?Blocks.TUFF.getDefaultState():hash(x,y,z)<160?Blocks.ANDESITE.getDefaultState():Blocks.STONE.getDefaultState());
+        // Olive trees here and there on the gentle grass of the foot, kept inside their chunk.
+        int lx=x&15,lz=z&15;
+        if(top<128&&drop<=1&&!plateau&&lx>=2&&lx<=13&&lz>=2&&lz<=13&&hash(x,7,z)<9)olive(w,at,x,top+1,z);
+    }
+    private static BlockState upperBlock(int x,int y,int z,int top,int drop,boolean plateau){
+        int depth=top-y,h=hash(x,y,z);
+        if(plateau)return depth==0?(h<200?Blocks.SNOW_BLOCK:Blocks.CALCITE).getDefaultState():depth<3?Blocks.CALCITE.getDefaultState():Blocks.STONE.getDefaultState();
+        boolean cliff=drop>=4;
+        if(depth==0){
+            if(cliff)return (h<300?Blocks.ANDESITE:h<360?Blocks.TUFF:Blocks.STONE).getDefaultState();
+            if(top>=205)return Blocks.SNOW_BLOCK.getDefaultState();
+            if(top>=165)return (h<220?Blocks.GRAVEL:h<500?Blocks.ANDESITE:Blocks.STONE).getDefaultState();
+            if(top>=125)return (h<260?Blocks.COARSE_DIRT:h<330?Blocks.STONE:Blocks.GRASS_BLOCK).getDefaultState();
+            return (h<40?Blocks.COARSE_DIRT:Blocks.GRASS_BLOCK).getDefaultState();
+        }
+        // Dirt only under gentle grass; where a step shows its side, the side is rock (terraces, not walls of dirt).
+        if(drop<=1&&depth<=3&&top<165)return Blocks.DIRT.getDefaultState();
+        if(!cliff&&depth<=2&&top>=205)return Blocks.SNOW_BLOCK.getDefaultState();
+        return (h<140?Blocks.ANDESITE:h<180?Blocks.DIORITE:Blocks.STONE).getDefaultState();
+    }
+    private static void olive(ServerWorld w,BlockPos.Mutable at,int x,int y,int z){
+        for(int i=0;i<4;i++)set(w,at,x,y+i,z,Blocks.OAK_LOG.getDefaultState());
+        var leaves=Blocks.AZALEA_LEAVES.getDefaultState().with(net.minecraft.block.LeavesBlock.PERSISTENT,true);
+        for(int dx=-2;dx<=2;dx++)for(int dz=-2;dz<=2;dz++)for(int dy=3;dy<=5;dy++){
+            int r=Math.abs(dx)+Math.abs(dz)+(dy==5?1:0);if(r>3||dx==0&&dz==0&&dy<4)continue;set(w,at,x+dx,y+dy,z+dz,leaves);
+        }
+    }
+    /** The temple on the summit: the gate temple's own columns and ornaments, then the sky's touches. */
+    private static void temple(MinecraftServer s,ServerWorld w,State st,long until){
+        if(!com.aetheria.util.ChunkPrefetch.area(w,0,0,OlympusTemple.CLEAR+2))return;
+        int sx=2*OlympusTemple.CLEAR+1;if(templeColumn<0)templeColumn=0;
+        for(;templeColumn<sx*sx;templeColumn++){
+            if(System.nanoTime()>until)return;
+            int x=templeColumn%sx-OlympusTemple.CLEAR,z=templeColumn/sx-OlympusTemple.CLEAR;
+            if(Math.abs(x)>OlympusTemple.HX+3||Math.abs(z)>OlympusTemple.HZ+3)continue;
+            OlympusTemple.column(w,SUMMIT,x,z);
+        }
+        OlympusTemple.ornaments(w,SUMMIT);
+        // Gold rings on the summit around the temple and four lightning rods: the sky answers here.
+        var at=new BlockPos.Mutable();
+        for(int a=0;a<360;a+=3){double r=Math.toRadians(a);int x=(int)Math.round(Math.cos(r)*31),z=(int)Math.round(Math.sin(r)*31);set(w,at,x,SkyMountain.TOP,z,Blocks.GOLD_BLOCK.getDefaultState());}
+        for(int[] c:new int[][]{{-31,0},{31,0},{0,-31},{0,31}}){for(int y=1;y<=5;y++)set(w,at,c[0],SkyMountain.TOP+y,c[1],(y==5?Blocks.CHISELED_QUARTZ_BLOCK:Blocks.QUARTZ_PILLAR).getDefaultState());set(w,at,c[0],SkyMountain.TOP+6,c[1],Blocks.LIGHTNING_ROD.getDefaultState());}
+        st.temple=true;st.markDirty();templeColumn=-1;s.getOverworld().getPersistentStateManager().save();
+        Aetheria.LOGGER.info("[OlympusSky] summit temple complete");
+        for(var p:s.getPlayerManager().getPlayerList())com.aetheria.quests.QuestService.syncToClient(p);
+    }
+
+    // ---------------------------------------------------------------- travel
+    /** Up from the gate altar: to the summit, or a word on how far the mountain has risen. */
+    public static boolean ascend(ServerPlayerEntity p){
+        var s=p.getServer();var sky=world(s);
+        if(sky==null){p.sendMessage(Text.translatable("olympus.aetheria.missing").formatted(Formatting.RED),true);return false;}
+        if(!ready(s)){request(s);p.sendMessage(Text.translatable("olympus.aetheria.rising",progress(s)).formatted(Formatting.GOLD),true);return false;}
+        p.teleport(sky,SUMMIT.getX()+.5,SUMMIT.getY()+1,SUMMIT.getZ()+OlympusTemple.HZ-3.5,Set.of(),180,0);
+        p.addStatusEffect(new StatusEffectInstance(StatusEffects.SLOW_FALLING,100,0,false,false));
+        sky.playSound(null,p.getBlockPos(),net.minecraft.sound.SoundEvents.ENTITY_LIGHTNING_BOLT_THUNDER,net.minecraft.sound.SoundCategory.WEATHER,1.5F,1.2F);
+        p.networkHandler.sendPacket(new net.minecraft.network.packet.s2c.play.TitleFadeS2CPacket(10,50,20));
+        p.networkHandler.sendPacket(new net.minecraft.network.packet.s2c.play.TitleS2CPacket(Text.translatable("olympus.aetheria.title").formatted(Formatting.GOLD)));
+        p.networkHandler.sendPacket(new net.minecraft.network.packet.s2c.play.SubtitleS2CPacket(Text.translatable("olympus.aetheria.subtitle").formatted(Formatting.WHITE)));
+        return true;
+    }
+    /** Down from the summit altar to the gate (or the world spawn if the gate is not raised). */
+    public static void descend(ServerPlayerEntity p){
+        var s=p.getServer();var gate=OlympusTemple.center(s);var o=s.getOverworld();
+        if(gate!=null)p.teleport(o,gate.getX()+.5,gate.getY()+1,gate.getZ()+OlympusTemple.HZ-3.5,Set.of(),180,0);
+        else{var sp=o.getSpawnPos();p.teleport(o,sp.getX()+.5,o.getTopY(net.minecraft.world.Heightmap.Type.MOTION_BLOCKING,sp.getX(),sp.getZ())+1,sp.getZ()+.5,Set.of(),p.getYaw(),0);}
+    }
+    private static void fallHome(MinecraftServer s,ServerPlayerEntity p){
+        var gate=OlympusTemple.center(s);var o=s.getOverworld();
+        double x=gate!=null?gate.getX()+.5:o.getSpawnPos().getX()+.5,z=gate!=null?gate.getZ()+OlympusTemple.HZ-3.5:o.getSpawnPos().getZ()+.5;
+        double y=Math.min(o.getTopY()-8,(gate!=null?gate.getY():o.getTopY(net.minecraft.world.Heightmap.Type.MOTION_BLOCKING,(int)x,(int)z))+60);
+        p.fallDistance=0;p.addStatusEffect(new StatusEffectInstance(StatusEffects.SLOW_FALLING,400,0,false,true));
+        p.teleport(o,x,y,z,Set.of(),p.getYaw(),p.getPitch());
+        p.sendMessage(Text.translatable("olympus.aetheria.fell").formatted(Formatting.GRAY),true);
+    }
+    public static String status(MinecraftServer s){var st=State.get(s);return "Céu: dimension="+(world(s)!=null)+" requested="+st.requested+" mountain="+st.mountain+" chunk="+st.chunk+"/"+CHUNK_SIDE*CHUNK_SIDE+" temple="+st.temple;}
+    private OlympusSky(){}
+}

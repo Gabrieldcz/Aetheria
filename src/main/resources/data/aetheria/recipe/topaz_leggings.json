@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "MMM",
+    "M M",
+    "M M"
+  ],
+  "key": {
+    "M": {
+      "item": "aetheria:topaz"
+    }
+  },
+  "result": {
+    "id": "aetheria:topaz_leggings",
+    "count": 1
+  }
+}

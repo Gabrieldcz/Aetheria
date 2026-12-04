@@ -1,0 +1,16 @@
+{
+  "variants": {
+    "axis=y": {
+      "model": "aetheria:block/etched_timber"
+    },
+    "axis=x": {
+      "model": "aetheria:block/etched_timber",
+      "x": 90,
+      "y": 90
+    },
+    "axis=z": {
+      "model": "aetheria:block/etched_timber",
+      "x": 90
+    }
+  }
+}

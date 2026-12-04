@@ -1,0 +1,36 @@
+{
+  "id": "err_mel_doce",
+  "title": "Mel para a curandeira",
+  "description": "A curandeira da vila faz um xarope que acalma tosse e saudade. Falta mel. Duas garrafas bastam.",
+  "npc": "minecraft:villager",
+  "prerequisites": [],
+  "steps": [
+    {
+      "type": "DELIVER_ITEM",
+      "target": "minecraft:honey_bottle",
+      "count": 2,
+      "text": "Entregar 2 garrafas de mel a um morador",
+      "npc": "minecraft:villager"
+    }
+  ],
+  "rewards": {
+    "experience": 90,
+    "points": 0,
+    "items": [
+      {
+        "item": "aetheria:semente_de_vida",
+        "count": 1
+      },
+      {
+        "item": "minecraft:emerald",
+        "count": 2
+      }
+    ]
+  },
+  "dialogue": {
+    "available": "A curandeira da vila faz um xarope que acalma tosse e saudade. Falta mel. Duas garrafas bastam.",
+    "active": "As abelhas não dão mel a quem tem pressa. Mas tente.",
+    "completed": "Mel! Ela mandou isto para você: uma semente que guarda um pedaço de vida.",
+    "claimed": "Ninguém tossiu esta semana. Nem de saudade."
+  }
+}

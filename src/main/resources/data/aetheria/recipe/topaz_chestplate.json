@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "M M",
+    "MMM",
+    "MMM"
+  ],
+  "key": {
+    "M": {
+      "item": "aetheria:topaz"
+    }
+  },
+  "result": {
+    "id": "aetheria:topaz_chestplate",
+    "count": 1
+  }
+}

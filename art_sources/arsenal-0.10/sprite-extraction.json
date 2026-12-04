@@ -1,0 +1,662 @@
+[
+  {
+    "id": "wayfarer_helmet",
+    "atlas_cell": [
+      0,
+      0,
+      157,
+      164
+    ],
+    "alpha_bounds_in_cell": [
+      25,
+      29,
+      148,
+      157
+    ]
+  },
+  {
+    "id": "wayfarer_chestplate",
+    "atlas_cell": [
+      157,
+      0,
+      314,
+      164
+    ],
+    "alpha_bounds_in_cell": [
+      19,
+      33,
+      153,
+      156
+    ]
+  },
+  {
+    "id": "wayfarer_leggings",
+    "atlas_cell": [
+      314,
+      0,
+      470,
+      164
+    ],
+    "alpha_bounds_in_cell": [
+      31,
+      32,
+      133,
+      157
+    ]
+  },
+  {
+    "id": "wayfarer_boots",
+    "atlas_cell": [
+      470,
+      0,
+      627,
+      164
+    ],
+    "alpha_bounds_in_cell": [
+      12,
+      40,
+      128,
+      158
+    ]
+  },
+  {
+    "id": "sentinel_helmet",
+    "atlas_cell": [
+      627,
+      0,
+      784,
+      164
+    ],
+    "alpha_bounds_in_cell": [
+      26,
+      22,
+      134,
+      156
+    ]
+  },
+  {
+    "id": "sentinel_chestplate",
+    "atlas_cell": [
+      784,
+      0,
+      940,
+      164
+    ],
+    "alpha_bounds_in_cell": [
+      6,
+      30,
+      152,
+      158
+    ]
+  },
+  {
+    "id": "sentinel_leggings",
+    "atlas_cell": [
+      940,
+      0,
+      1097,
+      164
+    ],
+    "alpha_bounds_in_cell": [
+      31,
+      32,
+      123,
+      156
+    ]
+  },
+  {
+    "id": "sentinel_boots",
+    "atlas_cell": [
+      1097,
+      0,
+      1254,
+      164
+    ],
+    "alpha_bounds_in_cell": [
+      12,
+      40,
+      125,
+      156
+    ]
+  },
+  {
+    "id": "weaver_helmet",
+    "atlas_cell": [
+      0,
+      164,
+      157,
+      323
+    ],
+    "alpha_bounds_in_cell": [
+      25,
+      21,
+      148,
+      152
+    ]
+  },
+  {
+    "id": "weaver_chestplate",
+    "atlas_cell": [
+      157,
+      164,
+      314,
+      323
+    ],
+    "alpha_bounds_in_cell": [
+      21,
+      17,
+      151,
+      152
+    ]
+  },
+  {
+    "id": "weaver_leggings",
+    "atlas_cell": [
+      314,
+      164,
+      470,
+      323
+    ],
+    "alpha_bounds_in_cell": [
+      35,
+      17,
+      134,
+      148
+    ]
+  },
+  {
+    "id": "weaver_boots",
+    "atlas_cell": [
+      470,
+      164,
+      627,
+      323
+    ],
+    "alpha_bounds_in_cell": [
+      16,
+      28,
+      127,
+      148
+    ]
+  },
+  {
+    "id": "ember_blade",
+    "atlas_cell": [
+      627,
+      164,
+      784,
+      323
+    ],
+    "alpha_bounds_in_cell": [
+      11,
+      11,
+      143,
+      152
+    ]
+  },
+  {
+    "id": "rime_blade",
+    "atlas_cell": [
+      784,
+      164,
+      940,
+      323
+    ],
+    "alpha_bounds_in_cell": [
+      6,
+      10,
+      147,
+      152
+    ]
+  },
+  {
+    "id": "briar_blade",
+    "atlas_cell": [
+      940,
+      164,
+      1097,
+      323
+    ],
+    "alpha_bounds_in_cell": [
+      11,
+      10,
+      144,
+      159
+    ]
+  },
+  {
+    "id": "dawn_blade",
+    "atlas_cell": [
+      1097,
+      164,
+      1254,
+      323
+    ],
+    "alpha_bounds_in_cell": [
+      7,
+      9,
+      143,
+      152
+    ]
+  },
+  {
+    "id": "dusk_blade",
+    "atlas_cell": [
+      0,
+      323,
+      157,
+      484
+    ],
+    "alpha_bounds_in_cell": [
+      21,
+      12,
+      152,
+      155
+    ]
+  },
+  {
+    "id": "tempest_blade",
+    "atlas_cell": [
+      157,
+      323,
+      314,
+      484
+    ],
+    "alpha_bounds_in_cell": [
+      19,
+      8,
+      152,
+      158
+    ]
+  },
+  {
+    "id": "undertow_blade",
+    "atlas_cell": [
+      314,
+      323,
+      470,
+      484
+    ],
+    "alpha_bounds_in_cell": [
+      16,
+      12,
+      151,
+      158
+    ]
+  },
+  {
+    "id": "ember_staff",
+    "atlas_cell": [
+      470,
+      323,
+      627,
+      484
+    ],
+    "alpha_bounds_in_cell": [
+      12,
+      6,
+      132,
+      161
+    ]
+  },
+  {
+    "id": "rime_staff",
+    "atlas_cell": [
+      627,
+      323,
+      784,
+      484
+    ],
+    "alpha_bounds_in_cell": [
+      16,
+      7,
+      131,
+      161
+    ]
+  },
+  {
+    "id": "briar_staff",
+    "atlas_cell": [
+      784,
+      323,
+      940,
+      484
+    ],
+    "alpha_bounds_in_cell": [
+      14,
+      2,
+      146,
+      161
+    ]
+  },
+  {
+    "id": "dawn_staff",
+    "atlas_cell": [
+      940,
+      323,
+      1097,
+      484
+    ],
+    "alpha_bounds_in_cell": [
+      14,
+      0,
+      138,
+      161
+    ]
+  },
+  {
+    "id": "dusk_staff",
+    "atlas_cell": [
+      1097,
+      323,
+      1254,
+      484
+    ],
+    "alpha_bounds_in_cell": [
+      15,
+      0,
+      135,
+      161
+    ]
+  },
+  {
+    "id": "tempest_staff",
+    "atlas_cell": [
+      0,
+      484,
+      157,
+      668
+    ],
+    "alpha_bounds_in_cell": [
+      18,
+      11,
+      141,
+      177
+    ]
+  },
+  {
+    "id": "undertow_staff",
+    "atlas_cell": [
+      157,
+      484,
+      314,
+      668
+    ],
+    "alpha_bounds_in_cell": [
+      22,
+      14,
+      145,
+      174
+    ]
+  },
+  {
+    "id": "pathfinder_compass",
+    "atlas_cell": [
+      0,
+      668,
+      157,
+      827
+    ],
+    "alpha_bounds_in_cell": [
+      25,
+      3,
+      144,
+      149
+    ]
+  },
+  {
+    "id": "ivy_talisman",
+    "atlas_cell": [
+      157,
+      668,
+      314,
+      827
+    ],
+    "alpha_bounds_in_cell": [
+      26,
+      6,
+      146,
+      153
+    ]
+  },
+  {
+    "id": "gill_charm",
+    "atlas_cell": [
+      314,
+      668,
+      470,
+      827
+    ],
+    "alpha_bounds_in_cell": [
+      28,
+      6,
+      133,
+      147
+    ]
+  },
+  {
+    "id": "seed_lantern",
+    "atlas_cell": [
+      470,
+      668,
+      627,
+      827
+    ],
+    "alpha_bounds_in_cell": [
+      25,
+      3,
+      132,
+      151
+    ]
+  },
+  {
+    "id": "sentinel_bell",
+    "atlas_cell": [
+      627,
+      668,
+      784,
+      827
+    ],
+    "alpha_bounds_in_cell": [
+      26,
+      6,
+      135,
+      157
+    ]
+  },
+  {
+    "id": "wind_fan",
+    "atlas_cell": [
+      784,
+      668,
+      940,
+      827
+    ],
+    "alpha_bounds_in_cell": [
+      19,
+      5,
+      155,
+      155
+    ]
+  },
+  {
+    "id": "obsidian_ward",
+    "atlas_cell": [
+      940,
+      668,
+      1097,
+      827
+    ],
+    "alpha_bounds_in_cell": [
+      35,
+      3,
+      123,
+      154
+    ]
+  },
+  {
+    "id": "surveyor_scope",
+    "atlas_cell": [
+      1097,
+      668,
+      1254,
+      827
+    ],
+    "alpha_bounds_in_cell": [
+      4,
+      22,
+      134,
+      138
+    ]
+  },
+  {
+    "id": "amber_draught",
+    "atlas_cell": [
+      0,
+      827,
+      157,
+      990
+    ],
+    "alpha_bounds_in_cell": [
+      32,
+      9,
+      135,
+      144
+    ]
+  },
+  {
+    "id": "moon_draught",
+    "atlas_cell": [
+      157,
+      827,
+      314,
+      990
+    ],
+    "alpha_bounds_in_cell": [
+      33,
+      9,
+      138,
+      163
+    ]
+  },
+  {
+    "id": "ranger_draught",
+    "atlas_cell": [
+      314,
+      827,
+      470,
+      990
+    ],
+    "alpha_bounds_in_cell": [
+      28,
+      10,
+      123,
+      143
+    ]
+  },
+  {
+    "id": "herbal_antidote",
+    "atlas_cell": [
+      470,
+      827,
+      627,
+      990
+    ],
+    "alpha_bounds_in_cell": [
+      28,
+      12,
+      127,
+      144
+    ]
+  },
+  {
+    "id": "silver_salve",
+    "atlas_cell": [
+      627,
+      827,
+      784,
+      990
+    ],
+    "alpha_bounds_in_cell": [
+      25,
+      32,
+      131,
+      135
+    ]
+  },
+  {
+    "id": "cinder_draught",
+    "atlas_cell": [
+      784,
+      827,
+      940,
+      990
+    ],
+    "alpha_bounds_in_cell": [
+      29,
+      9,
+      132,
+      142
+    ]
+  },
+  {
+    "id": "gill_draught",
+    "atlas_cell": [
+      940,
+      827,
+      1097,
+      990
+    ],
+    "alpha_bounds_in_cell": [
+      27,
+      9,
+      134,
+      144
+    ]
+  },
+  {
+    "id": "owlsight_draught",
+    "atlas_cell": [
+      1097,
+      827,
+      1254,
+      990
+    ],
+    "alpha_bounds_in_cell": [
+      28,
+      9,
+      121,
+      144
+    ]
+  },
+  {
+    "id": "trail_ration",
+    "atlas_cell": [
+      0,
+      990,
+      157,
+      1130
+    ],
+    "alpha_bounds_in_cell": [
+      20,
+      8,
+      153,
+      119
+    ]
+  },
+  {
+    "id": "smoke_pouch",
+    "atlas_cell": [
+      157,
+      990,
+      314,
+      1130
+    ],
+    "alpha_bounds_in_cell": [
+      22,
+      0,
+      146,
+      119
+    ]
+  }
+]

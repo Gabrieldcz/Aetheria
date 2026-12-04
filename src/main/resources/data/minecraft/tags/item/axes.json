@@ -1,0 +1,12 @@
+{
+  "replace": false,
+  "values": [
+    "aetheria:copper_axe",
+    "aetheria:amethyst_axe",
+    "aetheria:emerald_axe",
+    "aetheria:topaz_axe",
+    "aetheria:sapphire_axe",
+    "aetheria:ruby_axe",
+    "aetheria:obsidian_axe"
+  ]
+}

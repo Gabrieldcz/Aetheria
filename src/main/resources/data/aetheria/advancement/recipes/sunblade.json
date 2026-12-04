@@ -1,0 +1,19 @@
+{
+  "criteria": {
+    "victory": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "aetheria:cinder_sigil"
+          }
+        ]
+      }
+    }
+  },
+  "rewards": {
+    "recipes": [
+      "aetheria:sunblade"
+    ]
+  }
+}

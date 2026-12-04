@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "aetheria:topaz_block"
+    }
+  ],
+  "result": {
+    "id": "aetheria:topaz",
+    "count": 9
+  }
+}

@@ -1,0 +1,76 @@
+package com.aetheria.util;
+
+import org.junit.jupiter.api.Test;
+import static org.junit.jupiter.api.Assertions.*;
+import static com.aetheria.util.GuardTactics.*;
+
+class GuardTacticsTest {
+    @Test void arrowsLandOnTheMarkAtEveryRangeAnArcherShootsFrom(){
+        // A street archer (1.6) and a tower sentinel (2.4), level, uphill and downhill: the raised shot passes within
+        // three quarters of a block of the mark at every range, so a spider's back is hit as surely as a zombie's chest.
+        for(double speed:new double[]{1.6,2.4})for(double h=6;h<=(speed>2?40:20);h+=2)for(double dy:new double[]{-6,-1,0,2}){
+            double[] v=launch(h,dy,0,speed);
+            assertEquals(speed,Math.sqrt(v[0]*v[0]+v[1]*v[1]+v[2]*v[2]),1e-9);
+            assertTrue(Math.abs(miss(v,h,dy))<.75,"speed "+speed+" h "+h+" dy "+dy+" misses by "+miss(v,h,dy));
+        }
+        // The old street formula (aim raised by a fifth of the distance) sailed over anything low at mid range.
+        double h=10,old=Math.hypot(h,-.87+h*.2),k=1.6/old;
+        assertTrue(miss(new double[]{h*k,(-.87+h*.2)*k,0},h,-.87)>.7);
+    }
+    @Test void theFlightIsTheLineThatMustBeClear(){
+        double[] v=launch(16,0,0,1.6);double[][] f=flight(v,16,2);
+        assertArrayEquals(new double[]{0,0,0},f[0],1e-12);
+        assertTrue(f.length>=5&&f.length<=12,"legs "+f.length);
+        // It rises above the line of sight on the way (what a lintel or an overhanging floor catches) and comes back down.
+        double top=0;for(var p:f)top=Math.max(top,p[1]);
+        assertTrue(top>.6&&top<3,"apex "+top);
+        assertTrue(Math.hypot(f[f.length-1][0],f[f.length-1][2])>=16);
+        // Strides only thin the samples: the last point is the same.
+        double[][] fine=flight(v,16,1);assertArrayEquals(fine[fine.length-1],f[f.length-1],1e-9);
+        // A shot with no speed does not loop for ever.
+        assertEquals(2,flight(new double[]{0,0,0},10,1).length);
+        assertArrayEquals(new double[]{0,0,0},launch(0,0,0,1.6),1e-12);
+    }
+    @Test void anArcherWithoutALineSidestepsThenClosesIn(){
+        assertEquals(1,lineSide(0,1));assertEquals(-1,lineSide(1,1));assertEquals(1,lineSide(2,1));assertEquals(-1,lineSide(0,-1));
+        assertEquals(3,NO_LINE_CLOSE_IN);
+    }
+    @Test void guardsLeaveAFoeTheyCannotReachAndComeBackToItLater(){
+        assertFalse(givesUp(0));assertFalse(givesUp(3));assertTrue(givesUp(4));assertTrue(givesUp(9));
+        assertTrue(SHUN_TICKS>=100&&SHUN_TICKS<=600);
+    }
+    @Test void aWedgedCitizenReadsReplansAndNeverPushesAtAWallForLong(){
+        assertEquals(Wedge.NONE,wedge(0,true));
+        assertEquals(Wedge.READ,wedge(1,false));assertEquals(Wedge.READ,wedge(1,true));
+        assertEquals(Wedge.NONE,wedge(2,false));
+        assertEquals(Wedge.REPATH,wedge(3,false));
+        // Nobody watching: put at the end of the leg after six seconds. Watched: the leg is given up after eight.
+        assertEquals(Wedge.JUMP_AHEAD,wedge(6,true));assertEquals(Wedge.NONE,wedge(6,false));assertEquals(Wedge.NONE,wedge(7,false));
+        assertEquals(Wedge.ABANDON,wedge(8,false));assertEquals(Wedge.JUMP_AHEAD,wedge(8,true));
+        for(int s=1;s<40;s++)assertNotNull(wedge(s,s%2==0));
+        assertTrue(WEDGED_LEGS>=2);
+    }
+    @Test void oneOfTwoInANarrowWayAlwaysYields(){
+        assertTrue(yields(9,4));assertFalse(yields(4,9));
+        for(int a=0;a<20;a++)for(int b=0;b<20;b++)if(a!=b)assertNotEquals(yields(a,b),yields(b,a));
+        assertTrue(DOOR_HOLD>20);
+        // Straight back first, then slanting to either side, never forward.
+        assertEquals(0,BACK_OFF[0],1e-12);for(double a:BACK_OFF)assertTrue(Math.abs(a)<=Math.PI/2+1e-9);
+    }
+    @Test void aWedgedBossStepsBackTowardTheMiddleOfItsArena(){
+        // Pressed against a pillar east of the centre: the step has a clear westward part, swung to the chosen side.
+        double[] left=unwedge(10,0,0,0,14,0,1),right=unwedge(10,0,0,0,14,0,-1);
+        assertEquals(1,Math.hypot(left[0],left[1]),1e-9);assertEquals(1,Math.hypot(right[0],right[1]),1e-9);
+        assertTrue(left[0]<-.7&&right[0]<-.7);assertTrue(left[1]*right[1]<0,"the two sides differ");
+        // Standing on the centre itself it steps at its target instead of nowhere.
+        double[] mid=unwedge(0,0,0,0,6,0,1);assertTrue(mid[0]>.7);
+        double[] none=unwedge(0,0,0,0,0,0,1);assertEquals(1,Math.hypot(none[0],none[1]),1e-9);
+        assertTrue(BOSS_STUCK_SAMPLES*5>=20);
+    }
+    @Test void aBossDoesNotForgetWhoItWasFightingBehindAPillar(){
+        assertTrue(holdsTarget(0,true,true));assertTrue(holdsTarget(BOSS_GRUDGE_TICKS,true,true));
+        assertFalse(holdsTarget(BOSS_GRUDGE_TICKS+1,true,true));
+        // Dead, or gone from the arena, is let go at once: no fight is made harder to leave.
+        assertFalse(holdsTarget(10,false,true));assertFalse(holdsTarget(10,true,false));
+    }
+}

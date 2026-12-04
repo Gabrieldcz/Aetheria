@@ -1,0 +1,28 @@
+{
+  "display": {
+    "icon": {
+      "id": "aetheria:convergence_vial"
+    },
+    "title": {
+      "translate": "advancements.aetheria.aetheria.five_reactions.title"
+    },
+    "description": {
+      "translate": "advancements.aetheria.aetheria.five_reactions.description"
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "requirements": [
+    [
+      "done"
+    ]
+  ],
+  "parent": "aetheria:aetheria/root"
+}

@@ -1,0 +1,149 @@
+package com.aetheria.registry;
+
+import com.aetheria.util.CastMotion;
+import net.minecraft.registry.Registries;
+import net.minecraft.registry.Registry;
+import net.minecraft.server.world.ServerWorld;
+import net.minecraft.sound.SoundCategory;
+import net.minecraft.sound.SoundEvent;
+import net.minecraft.util.Identifier;
+import net.minecraft.util.math.Vec3d;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+
+/**
+ * Aetheria's own ability sound effects (tools/generate_sfx.py synthesizes them, three variants each). Every class
+ * ability, creature ability and boss pattern resolves to one of these names; the server plays them so everyone
+ * nearby hears the cast where it happens.
+ */
+public final class ModSounds {
+    public static final List<String> NAMES=List.of(
+        "cast_slash","cast_heavy","cast_bow","cast_bolt","cast_ritual","cast_guard","cast_restore","cast_summon","cast_mobility","cast_martial",
+        "hit_blade","hit_heavy","hit_martial","arrow_hit","fire_burst","frost_shatter","poison_hiss","holy_chime","shadow_drain",
+        "thorn_crack","spark_zap","arcane_ping","heal_sparkle","ward_hum","blink","summon_appear","stone_skin","mist_veil","power_up",
+        "echo_strike","wind_gust","earth_quake","water_splash","creature_lunge","creature_charge","boss_phase","boss_beam","boss_arena","boss_blink",
+        "boss_charge_astral","boss_charge_cinder","boss_charge_tide","boss_charge_root","boss_charge_void",
+        "boss_impact_astral","boss_impact_cinder","boss_impact_tide","boss_impact_root","boss_impact_void","voice_blip",
+        "boss_roar","creature_roar","sonic_wave","arena_rise","cave_omen","ominous_wake","portal_rise",
+        "cue_meteor","cue_beam","cue_wave","cue_mirror","cue_gust","cue_summon","cue_curse",
+        "weapon_fire","weapon_frost","weapon_nature","weapon_light","weapon_shadow","weapon_storm","weapon_tide",
+        "breath_frost","breath_fire","breath_bone","breath_bog","breath_storm","breath_tide","breath_crystal","breath_shadow","breath_verdant","breath_sand",
+        "bell_toll","chain_rattle","stun_crash","ward_break","shadow_step","abyss_pulse","pressure_groan","abyss_ambient",
+        // The elemental classes, the elemental reactions and the dodge (madrugada de 25/11/2026).
+        "rock_rip","rock_impact","earth_wall","earth_fissure","basalt_plate","flame_torrent","magma_erupt","ember_dash","solar_fall",
+        "water_whip","wave_crash","geyser_burst","tide_surf","tide_heal","maelstrom","wind_slice","air_deflect","tornado_howl","vacuum_pop",
+        "ice_spike","ice_tomb","void_rift","void_echo","react_steam","react_mud","react_swirl","react_collapse","dodge_whoosh",
+        // The call of each elemental champion: when it wakes and before each of its signature blows (tools/generate_champion_voices.py).
+        "champion_earth","champion_fire","champion_water","champion_air");
+    /** Boss element index (RealmBossEntity.element()) to sound suffix. */
+    public static final List<String> ELEMENTS=List.of("astral","cinder","tide","root","void");
+    /** Short original ocarina songs for moments of the game (rendered by tools/generate_boss_music.py). */
+    public static final List<String> SONGS=List.of("quest","trial","puzzle","heart","treasure");
+    private static final Map<String,SoundEvent> EVENTS=new HashMap<>();
+    /** Mobs outside the ecology catalog with their own synthesized voices (tools/generate_creature_voices.py). */
+    public static final List<String> CREATURES=List.of("crystal_deer","root_stalker","root_warden","songbird","echo_guide","leviathan","guardian","herobrine","traveler","minotaur","naja","bellringer",
+        "dragon_frost","dragon_fire","dragon_bone","dragon_bog","dragon_storm","dragon_tide","dragon_crystal","dragon_shadow","dragon_verdant","dragon_sand",
+        "citizen_man","citizen_woman","guard","story_npc","echo_familiar","grove_companion","abyss");
+
+    public static void init(){
+        for(String name:NAMES){var id=Identifier.of("aetheria","sfx."+name);EVENTS.put(name,Registry.register(Registries.SOUND_EVENT,id,SoundEvent.of(id)));}
+        for(String mob:CREATURES)for(String kind:List.of("ambient","hurt","death")){var id=Identifier.of("aetheria","creature."+mob+"."+kind);EVENTS.put("creature."+mob+"."+kind,Registry.register(Registries.SOUND_EVENT,id,SoundEvent.of(id)));}
+        for(String name:SONGS){var id=Identifier.of("aetheria","song."+name);EVENTS.put("song."+name,Registry.register(Registries.SOUND_EVENT,id,SoundEvent.of(id)));}
+    }
+
+    /** Plays one of the ocarina songs to this player only, in the music channel. */
+    public static void song(net.minecraft.server.network.ServerPlayerEntity player,String name){
+        var event=EVENTS.get("song."+name);
+        if(event!=null)player.playSoundToPlayer(event,SoundCategory.MUSIC,1,1);
+    }
+
+    public static SoundEvent get(String name){return EVENTS.get(name);}
+    /** The first of these names that is a registered effect: a newer sound falls back to an older one of its family. */
+    public static String first(String... names){for(String name:names)if(EVENTS.containsKey(name)||NAMES.contains(name))return name;return names[names.length-1];}
+    /** kind: ambient, hurt or death. */
+    public static SoundEvent creature(String mob,String kind){return EVENTS.get("creature."+mob+"."+kind);}
+
+    public static void play(ServerWorld w,Vec3d at,String name,SoundCategory category,float volume,float pitch){
+        var event=EVENTS.get(name);
+        if(event!=null)w.playSound(null,at.x,at.y,at.z,event,category,volume,pitch*(.96F+w.random.nextFloat()*.08F));
+    }
+
+    /** The wind-up sound of a class ability, by its choreography. */
+    public static String cast(String effect){
+        return switch(CastMotion.style(effect)){
+            case SLASH->"cast_slash";case HEAVY->"cast_heavy";case BOW->"cast_bow";case BOLT->"cast_bolt";case RITUAL->"cast_ritual";
+            case GUARD->"cast_guard";case RESTORE->"cast_restore";case SUMMON->"cast_summon";case MOBILITY->"cast_mobility";case MARTIAL->"cast_martial";
+        };
+    }
+
+    /** The sound of a class ability landing (or of its zone pulsing), by what it is made of. */
+    public static String impact(String effect){
+        return switch(effect){
+            case "strike","sweep","execute"->"hit_blade";
+            case "smash","meteor"->effect.equals("meteor")?"fire_burst":"hit_heavy";
+            case "palm","flurry"->"hit_martial";
+            case "arrow","pierce","volley"->"arrow_hit";
+            case "firebolt"->"fire_burst";
+            case "frostbolt"->"frost_shatter";
+            case "poisonbolt","poisoncloud"->"poison_hiss";
+            case "holybolt","holywave","smite"->"holy_chime";
+            case "drainbolt","drain","curse","mark","curseburst","harvest"->"shadow_drain";
+            case "thornbolt","roots","thorns"->"thorn_crack";
+            case "sparkbolt","chain","turret"->"spark_zap";
+            case "bolt","nova","wave","runeburst","trap","runetrap"->"arcane_ping";
+            case "guard","counter","ward","aura"->"ward_hum";
+            case "heal","secondwind","meditate","enchant"->"heal_sparkle";
+            case "rally","fury","aspect"->"power_up";
+            case "familiar","companion","procession"->"summon_appear";
+            case "dash","lunge","leap"->"cast_mobility";
+            case "blink"->"blink";
+            // The elemental classes; each newer sound falls back to an older one of its family until it is registered.
+            case "rockthrow","rockprison"->first("rock_impact","stun_crash");
+            case "earthwall","pillar"->first("earth_wall","earth_quake");
+            case "fissure"->first("earth_fissure","earth_quake");
+            case "earthquake"->"earth_quake";
+            case "basaltskin"->first("basalt_plate","stone_skin");
+            case "emberlance","chaincombust","ashmantle","flametorrent"->"fire_burst";
+            case "magmaeruption","supernova"->first("magma_erupt","fire_burst");
+            case "firedash"->first("ember_dash","fire_burst");
+            case "waterwhip"->first("water_whip","water_splash");
+            case "tidalwave"->first("wave_crash","water_splash");
+            case "geyser"->first("geyser_burst","water_splash");
+            case "tidesurf"->first("tide_surf","water_splash");
+            case "restoringtide"->first("tide_heal","heal_sparkle");
+            case "maelstrom"->first("maelstrom","water_splash");
+            case "glacialprison","frozentomb","crystalarmor"->first("ice_tomb","frost_shatter");
+            case "iceshard","icelance","frostspikes"->first("ice_spike","frost_shatter");
+            case "blizzard","absolutezero"->"frost_shatter";
+            case "windblade","galebarrage"->first("wind_slice","wind_gust");
+            case "gustdeflect"->first("air_deflect","wind_gust");
+            case "tornado","stormeye"->first("tornado_howl","wind_gust");
+            case "vacuum"->first("vacuum_pop","wind_gust");
+            case "zephyrstep"->"wind_gust";
+            case "riftslash","voidstep","voidrend","silenceveil"->first("void_rift","shadow_step");
+            case "gravitywell","shadowecho"->first("void_echo","abyss_pulse");
+            case "drainblade"->"shadow_drain";
+            default->"arcane_ping";
+        };
+    }
+
+    /** Creature abilities (CreatureCatalog) and projectile schools (EchoBoltEntity). */
+    public static String creature(String ability){
+        return switch(ability){
+            case "fire"->"fire_burst";case "frost"->"frost_shatter";case "venom","sting"->"poison_hiss";case "roots"->"thorn_crack";
+            case "gust","feathers"->"wind_gust";case "quake"->"earth_quake";case "tide"->"water_splash";case "mist"->"mist_veil";
+            case "gaze"->"shadow_drain";case "leap","charge","burrow","ram"->"creature_lunge";case "heal","glow"->"heal_sparkle";
+            default->"arcane_ping";
+        };
+    }
+
+    /** Plays one of these sounds from an entity, with the same slight random pitch as {@link #play}. */
+    public static void play(net.minecraft.entity.Entity e,String name,SoundCategory category,float volume,float pitch){
+        if(e.getWorld() instanceof ServerWorld w)play(w,e.getPos(),name,category,volume,pitch);
+    }
+    public static String bossCharge(int element){return "boss_charge_"+ELEMENTS.get(Math.floorMod(element,5));}
+    public static String bossImpact(int element){return "boss_impact_"+ELEMENTS.get(Math.floorMod(element,5));}
+
+    private ModSounds(){}
+}

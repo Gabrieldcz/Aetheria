@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:smelting",
+  "category": "misc",
+  "ingredient": {
+    "item": "aetheria:ruby_ore"
+  },
+  "result": {
+    "id": "aetheria:ruby"
+  },
+  "experience": 1.0,
+  "cookingtime": 200
+}

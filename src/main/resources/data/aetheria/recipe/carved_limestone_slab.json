@@ -1,0 +1,15 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "SSS"
+  ],
+  "key": {
+    "S": {
+      "item": "aetheria:carved_limestone"
+    }
+  },
+  "result": {
+    "id": "aetheria:carved_limestone_slab",
+    "count": 6
+  }
+}

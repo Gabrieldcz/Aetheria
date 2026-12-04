@@ -1,0 +1,50 @@
+{
+  "id": "drg_01_pacto_draconico",
+  "title": "O pacto dracônico",
+  "npc": "elian",
+  "tier": 4,
+  "description": "Os arquivos de Valcoroa falam de cavaleiros que não venceram seus dragões: foram aceitos por eles. Encontre um dragão elemental, registre-o no diário de campo, vença-o e, quando ele se render, poupe-o. Um dragão poupado faz o pacto. Elian quer cada detalhe.",
+  "prerequisites": [
+    "val_01_portoes_de_valcoroa"
+  ],
+  "steps": [
+    {
+      "type": "OBSERVE_CREATURE",
+      "target": "#aetheria:dragon",
+      "count": 1,
+      "text": "Registrar um dragão elemental no diário de campo"
+    },
+    {
+      "type": "CLEAR_TRIAL",
+      "target": "dragon_pact",
+      "count": 1,
+      "text": "Vencer um dragão, poupá-lo e ficar ao lado dele: o pacto"
+    },
+    {
+      "type": "TALK_NPC",
+      "target": "elian",
+      "count": 1,
+      "text": "Descrever o pacto a Elian, em Vidral"
+    }
+  ],
+  "rewards": {
+    "experience": 1000,
+    "points": 2,
+    "items": [
+      {
+        "item": "aetheria:mask_dragon",
+        "count": 1
+      },
+      {
+        "item": "aetheria:ruby",
+        "count": 2
+      }
+    ]
+  },
+  "dialogue": {
+    "available": "Li nos arquivos de Valcoroa: os antigos cavaleiros não domavam dragões, eram escolhidos. Preciso de uma testemunha viva. De preferência você, e viva.",
+    "active": "Observe antes de desembainhar: registre o dragão no diário. Depois vença-o sem ódio. Quando ele se render, a escolha é sua. Escolha o pacto.",
+    "completed": "Ele deixou você montar? E esperou do lado de fora? Vou precisar de três cadernos. Esta máscara estava nos arquivos; ela é de quem tem dragão.",
+    "claimed": "Escrevi o capítulo do pacto. Seu dragão aparece na página doze. Pedi que não a queime."
+  }
+}

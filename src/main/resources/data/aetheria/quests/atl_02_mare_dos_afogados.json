@@ -1,0 +1,45 @@
+{
+  "id": "atl_02_mare_dos_afogados",
+  "title": "A maré dos afogados",
+  "npc": "mael",
+  "tier": 6,
+  "description": "A pedra de Atlântida acordou mais do que luzes: os afogados das fossas sobem contra a praça. Volte à cidade submersa e segure o centro da praça por três ondas, ao lado dos atlantes. Depois conte a Mael que o porto de baixo resistiu.",
+  "prerequisites": [
+    "atl_01_luzes_sob_a_mare"
+  ],
+  "steps": [
+    {
+      "type": "DEFEND_POINT",
+      "target": "aetheria:atlantis;0;2;0;18",
+      "count": 3,
+      "text": "Defender a praça de Atlântida por três ondas de afogados",
+      "npc": "minecraft:drowned"
+    },
+    {
+      "type": "TALK_NPC",
+      "target": "mael",
+      "count": 1,
+      "text": "Avisar Mael, em Maré-Vela, de que a praça resistiu"
+    }
+  ],
+  "rewards": {
+    "experience": 900,
+    "points": 2,
+    "items": [
+      {
+        "item": "minecraft:heart_of_the_sea",
+        "count": 1
+      },
+      {
+        "item": "aetheria:sea_pearl",
+        "count": 6
+      }
+    ]
+  },
+  "dialogue": {
+    "available": "A concha de hoje veio rachada e com lodo. Os de baixo pedem ajuda do único jeito que sabem. Os afogados estão subindo contra a praça.",
+    "active": "Fique no meio da praça, perto da pedra: eles vêm de todos os lados. Não saia do círculo, ou a maré entende que você desistiu.",
+    "completed": "Três ondas e a praça de pé. Os atlantes deixaram isto na minha rede: um coração do mar. Não sei o preço. Sei que é seu.",
+    "claimed": "O porto de cima e o porto de baixo agora trocam conchas toda lua cheia. Eu sou o carteiro. Não reclamo."
+  }
+}

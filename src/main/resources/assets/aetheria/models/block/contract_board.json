@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/orientable",
+  "textures": {
+    "top": "aetheria:block/contract_board_side",
+    "front": "aetheria:block/contract_board_front",
+    "side": "aetheria:block/contract_board_side"
+  }
+}

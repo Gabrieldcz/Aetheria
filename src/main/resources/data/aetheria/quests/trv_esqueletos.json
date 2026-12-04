@@ -1,0 +1,41 @@
+{
+  "id": "trv_esqueletos",
+  "title": "Arcos na estrada",
+  "description": "Esqueletos montaram tocaia na estrada do norte. Derrube cinco e qualquer viajante pode passar. Nós, viajantes, nos ajudamos.",
+  "npc": "aetheria:traveler",
+  "prerequisites": [],
+  "steps": [
+    {
+      "type": "KILL_MOB",
+      "target": "minecraft:skeleton",
+      "count": 5,
+      "text": "Derrotar 5 esqueletos"
+    },
+    {
+      "type": "TALK_NPC",
+      "target": "aetheria:traveler",
+      "count": 1,
+      "text": "Contar a um viajante"
+    }
+  ],
+  "rewards": {
+    "experience": 90,
+    "points": 0,
+    "items": [
+      {
+        "item": "minecraft:emerald",
+        "count": 4
+      },
+      {
+        "item": "minecraft:arrow",
+        "count": 16
+      }
+    ]
+  },
+  "dialogue": {
+    "available": "Esqueletos montaram tocaia na estrada do norte. Derrube cinco e qualquer viajante pode passar. Nós, viajantes, nos ajudamos.",
+    "active": "Ainda há flechas voando na estrada? Ande abaixado.",
+    "completed": "Estrada livre! Fique com estas flechas, as minhas já cansaram de errar.",
+    "claimed": "Dizem que a estrada do norte está tranquila. Dizem também que foi você."
+  }
+}

@@ -1,0 +1,32 @@
+{
+  "id": "err_ferro_ferradura",
+  "title": "Ferro para ferraduras",
+  "description": "As ferraduras dos cavalos gastaram até virar história. Quatro barras de ferro e eles voltam a correr.",
+  "npc": "minecraft:villager",
+  "prerequisites": [],
+  "steps": [
+    {
+      "type": "DELIVER_ITEM",
+      "target": "minecraft:iron_ingot",
+      "count": 4,
+      "text": "Entregar 4 barras de ferro a um morador",
+      "npc": "minecraft:villager"
+    }
+  ],
+  "rewards": {
+    "experience": 80,
+    "points": 0,
+    "items": [
+      {
+        "item": "minecraft:emerald",
+        "count": 4
+      }
+    ]
+  },
+  "dialogue": {
+    "available": "As ferraduras dos cavalos gastaram até virar história. Quatro barras de ferro e eles voltam a correr.",
+    "active": "Os cavalos ainda mancam. Eles não reclamam, o que é pior.",
+    "completed": "Ferro bom! Os cavalos vão correr tão rápido que vão chegar ontem.",
+    "claimed": "Os cavalos correm de novo. Um deles insiste em me levar aonde quer."
+  }
+}

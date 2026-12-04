@@ -1,0 +1,172 @@
+{
+  "id": "limiar",
+  "name": "Limiar",
+  "subtitle": "Ainda guardamos o amanhã",
+  "offsetX": 224,
+  "offsetZ": 0,
+  "waterStep": 16,
+  "radius": 64,
+  "districts": [
+    "Praça da Vigília",
+    "Hospedaria",
+    "Arquivo do observatório",
+    "Mercado"
+  ],
+  "pieces": [
+    {
+      "id": "limiar-house-0",
+      "template": "aetheria:city/house_hearth_smith",
+      "x": -54,
+      "y": -16,
+      "z": -52,
+      "role": "house_hearth"
+    },
+    {
+      "id": "limiar-service-1",
+      "template": "aetheria:enchanted_village/plains/inn",
+      "x": -26,
+      "y": -16,
+      "z": -52,
+      "role": "inn"
+    },
+    {
+      "id": "limiar-house-1",
+      "template": "aetheria:city/house_archive_alchemist",
+      "x": 2,
+      "y": -16,
+      "z": -52,
+      "role": "house_archive"
+    },
+    {
+      "id": "limiar-service-3",
+      "template": "aetheria:enchanted_village/plains/observatory",
+      "x": 30,
+      "y": -16,
+      "z": -52,
+      "role": "observatory"
+    },
+    {
+      "id": "limiar-house-2",
+      "template": "aetheria:city/house_lodging_innkeeper",
+      "x": -54,
+      "y": -16,
+      "z": -20,
+      "role": "house_lodging"
+    },
+    {
+      "id": "limiar-house-3",
+      "template": "aetheria:city/house_tower_weaver",
+      "x": 30,
+      "y": -16,
+      "z": -20,
+      "role": "house_tower"
+    },
+    {
+      "id": "limiar-service-6",
+      "template": "aetheria:enchanted_village/plains/forge",
+      "x": -54,
+      "y": -16,
+      "z": 12,
+      "role": "forge"
+    },
+    {
+      "id": "limiar-service-7",
+      "template": "aetheria:enchanted_village/plains/arcane_hall",
+      "x": 30,
+      "y": -16,
+      "z": 12,
+      "role": "arcane_hall"
+    },
+    {
+      "id": "limiar-house-4",
+      "template": "aetheria:city/house_hearth_hunter",
+      "x": -54,
+      "y": -16,
+      "z": 40,
+      "role": "house_hearth"
+    },
+    {
+      "id": "limiar-service-9",
+      "template": "aetheria:enchanted_village/plains/market",
+      "x": -26,
+      "y": -16,
+      "z": 40,
+      "role": "market"
+    },
+    {
+      "id": "limiar-house-5",
+      "template": "aetheria:city/house_archive_scholar",
+      "x": 2,
+      "y": -16,
+      "z": 40,
+      "role": "house_archive"
+    },
+    {
+      "id": "limiar-house-6",
+      "template": "aetheria:city/house_lodging_smith",
+      "x": 30,
+      "y": -16,
+      "z": 40,
+      "role": "house_lodging"
+    }
+  ],
+  "plaza": "aetheria:city/plaza_limiar",
+  "streets": {
+    "x": [
+      -58,
+      -30,
+      -2,
+      26,
+      58
+    ],
+    "z": [
+      -55,
+      -23,
+      9,
+      37,
+      60
+    ],
+    "width": 3
+  },
+  "wall": {
+    "radius": 64,
+    "height": 4,
+    "gateHalfWidth": 3,
+    "approachLength": 32
+  },
+  "lamps": {
+    "spacing": 8
+  },
+  "gardens": [
+    {
+      "x": -22,
+      "z": 18
+    },
+    {
+      "x": 22,
+      "z": -8
+    }
+  ],
+  "residents": [
+    {
+      "type": "iara",
+      "x": -17,
+      "z": 2
+    },
+    {
+      "type": "nilo",
+      "x": 40,
+      "z": -43
+    },
+    {
+      "type": "vespera",
+      "x": 0,
+      "z": 56
+    },
+    {
+      "type": "orun",
+      "x": -17,
+      "z": 48
+    }
+  ]
+}

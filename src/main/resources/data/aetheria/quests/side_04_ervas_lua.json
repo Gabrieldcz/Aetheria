@@ -1,0 +1,40 @@
+{
+  "id": "side_04_ervas_lua",
+  "title": "Remédio sem sono",
+  "description": "Preciso de oito bagas brilhantes para quem já esqueceu o sono. Colha o bastante; deixe raízes.",
+  "npc": "salvia",
+  "prerequisites": [
+    "hist_02_mapa_partido"
+  ],
+  "steps": [
+    {
+      "type": "DELIVER_ITEM",
+      "target": "minecraft:glow_berries",
+      "count": 8,
+      "text": "Entregar a salvia",
+      "npc": "salvia"
+    },
+    {
+      "type": "TALK_NPC",
+      "target": "salvia",
+      "count": 1,
+      "text": "Relatar a salvia"
+    }
+  ],
+  "rewards": {
+    "experience": 90,
+    "points": 0,
+    "items": [
+      {
+        "item": "minecraft:bread",
+        "count": 6
+      }
+    ]
+  },
+  "dialogue": {
+    "available": "Preciso de oito bagas brilhantes para quem já esqueceu o sono. Colha o bastante; deixe raízes.",
+    "active": "As bolsas ainda estão vazias. Não confunda bagas com olhos na escuridão.",
+    "completed": "A luz das bagas vai atravessar esta noite. Separei pão para sua caminhada.",
+    "claimed": "Alguns voltaram a dormir. A floresta ainda vigia; nós aprendemos a revezar."
+  }
+}

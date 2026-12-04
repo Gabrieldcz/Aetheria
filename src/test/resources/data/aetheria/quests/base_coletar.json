@@ -1,0 +1,9 @@
+{
+  "id": "base_coletar",
+  "title": "Provisões do retorno",
+  "description": "Exemplo temporário: reúna quatro troncos de carvalho. O marco registrado permanece depois da morte.",
+  "prerequisites": [],
+  "steps": [{"type": "COLLECT_ITEM", "target": "minecraft:oak_log", "count": 4, "text": "Reúna 4 troncos de carvalho"}],
+  "rewards": {"items": [{"item": "minecraft:torch", "count": 8}], "experience": 25, "points": 1},
+  "dialogue": ["Mesmo um abrigo pequeno mantém a noite do lado de fora."]
+}

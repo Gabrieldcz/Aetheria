@@ -1,0 +1,37 @@
+{
+  "id": "trv_creepers",
+  "title": "Silêncio que explode",
+  "description": "Três daquelas criaturas verdes que chiam antes de explodir rondam as fazendas. Ninguém merece perder a colheita num estalo.",
+  "npc": "aetheria:traveler",
+  "prerequisites": [],
+  "steps": [
+    {
+      "type": "KILL_MOB",
+      "target": "minecraft:creeper",
+      "count": 3,
+      "text": "Derrotar 3 creepers"
+    },
+    {
+      "type": "TALK_NPC",
+      "target": "aetheria:traveler",
+      "count": 1,
+      "text": "Contar a um viajante"
+    }
+  ],
+  "rewards": {
+    "experience": 100,
+    "points": 0,
+    "items": [
+      {
+        "item": "minecraft:emerald",
+        "count": 5
+      }
+    ]
+  },
+  "dialogue": {
+    "available": "Três daquelas criaturas verdes que chiam antes de explodir rondam as fazendas. Ninguém merece perder a colheita num estalo.",
+    "active": "Ouviu algum chiado? Corra primeiro, pergunte depois.",
+    "completed": "As fazendas estão de pé! Tome, e mantenha distância de qualquer coisa que chie.",
+    "claimed": "Um fazendeiro me pediu para agradecer a você. Ele ainda treme quando ouve chiado."
+  }
+}

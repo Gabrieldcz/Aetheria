@@ -1,0 +1,38 @@
+{
+  "structures": [
+    {
+      "structure": "aetheria:wreck_fishing_boat",
+      "weight": 4
+    },
+    {
+      "structure": "aetheria:wreck_caravel",
+      "weight": 4
+    },
+    {
+      "structure": "aetheria:wreck_cog",
+      "weight": 3
+    },
+    {
+      "structure": "aetheria:wreck_galleon",
+      "weight": 3
+    },
+    {
+      "structure": "aetheria:wreck_warship",
+      "weight": 2
+    },
+    {
+      "structure": "aetheria:wreck_graveyard",
+      "weight": 1
+    }
+  ],
+  "placement": {
+    "type": "minecraft:random_spread",
+    "spacing": 20,
+    "separation": 7,
+    "salt": 61022917,
+    "exclusion_zone": {
+      "other_set": "minecraft:ocean_monuments",
+      "chunk_count": 4
+    }
+  }
+}

@@ -1,0 +1,2098 @@
+{
+ "texture_size": [
+  128,
+  128
+ ],
+ "bones": [
+  {
+   "name": "helmet",
+   "anchor": "head",
+   "pivot": [
+    0,
+    0,
+    0
+   ],
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "cubes": [
+    {
+     "origin": [
+      -4,
+      -9.5,
+      -4
+     ],
+     "size": [
+      8,
+      2,
+      8
+     ],
+     "dilation": 0.8,
+     "uv": [
+      0,
+      0
+     ]
+    },
+    {
+     "origin": [
+      -4,
+      -8,
+      -4
+     ],
+     "size": [
+      8,
+      3,
+      8
+     ],
+     "dilation": 0.95,
+     "uv": [
+      32,
+      0
+     ]
+    },
+    {
+     "origin": [
+      -6,
+      -7.4,
+      -6
+     ],
+     "size": [
+      12,
+      1,
+      12
+     ],
+     "dilation": 0,
+     "uv": [
+      64,
+      0
+     ]
+    }
+   ]
+  },
+  {
+   "name": "plume",
+   "anchor": "head",
+   "pivot": [
+    0,
+    -11.2,
+    1.5
+   ],
+   "rotation": [
+    -28,
+    0,
+    0
+   ],
+   "cubes": [
+    {
+     "origin": [
+      -0.5,
+      -5,
+      -1
+     ],
+     "size": [
+      1,
+      5,
+      3
+     ],
+     "dilation": 0,
+     "uv": [
+      112,
+      0
+     ]
+    },
+    {
+     "origin": [
+      -0.5,
+      -8,
+      0.5
+     ],
+     "size": [
+      1,
+      4,
+      2
+     ],
+     "dilation": -0.1,
+     "uv": [
+      120,
+      0
+     ]
+    }
+   ]
+  },
+  {
+   "name": "pauldron_r",
+   "anchor": "right_arm",
+   "pivot": [
+    0,
+    0,
+    0
+   ],
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "cubes": [
+    {
+     "origin": [
+      -3.6,
+      -2.8,
+      -2.6
+     ],
+     "size": [
+      5,
+      3,
+      5
+     ],
+     "dilation": 0,
+     "uv": [
+      0,
+      13
+     ]
+    },
+    {
+     "origin": [
+      -3.4,
+      0.2,
+      -2.4
+     ],
+     "size": [
+      5,
+      1,
+      5
+     ],
+     "dilation": 0,
+     "uv": [
+      20,
+      13
+     ]
+    }
+   ]
+  },
+  {
+   "name": "pauldron_l",
+   "anchor": "left_arm",
+   "pivot": [
+    0,
+    0,
+    0
+   ],
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "cubes": [
+    {
+     "origin": [
+      -1.4,
+      -2.8,
+      -2.6
+     ],
+     "size": [
+      5,
+      3,
+      5
+     ],
+     "dilation": 0,
+     "uv": [
+      40,
+      13
+     ]
+    },
+    {
+     "origin": [
+      -1.6,
+      0.2,
+      -2.4
+     ],
+     "size": [
+      5,
+      1,
+      5
+     ],
+     "dilation": 0,
+     "uv": [
+      60,
+      13
+     ]
+    }
+   ]
+  },
+  {
+   "name": "cape",
+   "anchor": "body",
+   "pivot": [
+    0,
+    0.2,
+    2.6
+   ],
+   "rotation": [
+    6,
+    0,
+    0
+   ],
+   "cubes": [
+    {
+     "origin": [
+      -4,
+      0,
+      0
+     ],
+     "size": [
+      8,
+      18,
+      1
+     ],
+     "dilation": 0.15,
+     "uv": [
+      80,
+      13
+     ]
+    },
+    {
+     "origin": [
+      -4.5,
+      -0.6,
+      -0.4
+     ],
+     "size": [
+      9,
+      1,
+      2
+     ],
+     "dilation": 0,
+     "uv": [
+      98,
+      13
+     ]
+    }
+   ]
+  },
+  {
+   "name": "hat_wide",
+   "anchor": "head",
+   "pivot": [
+    0,
+    0,
+    0
+   ],
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "cubes": [
+    {
+     "origin": [
+      -4,
+      -11,
+      -4
+     ],
+     "size": [
+      8,
+      3,
+      8
+     ],
+     "dilation": 0.8,
+     "uv": [
+      0,
+      32
+     ]
+    },
+    {
+     "origin": [
+      -7,
+      -8.6,
+      -7
+     ],
+     "size": [
+      14,
+      1,
+      14
+     ],
+     "dilation": 0,
+     "uv": [
+      32,
+      32
+     ]
+    },
+    {
+     "origin": [
+      -4,
+      -9.2,
+      -4
+     ],
+     "size": [
+      8,
+      1,
+      8
+     ],
+     "dilation": 0.95,
+     "uv": [
+      88,
+      32
+     ]
+    }
+   ]
+  },
+  {
+   "name": "hat_feather",
+   "anchor": "head",
+   "pivot": [
+    0,
+    0,
+    0
+   ],
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "cubes": [
+    {
+     "origin": [
+      -4,
+      -11,
+      -4
+     ],
+     "size": [
+      8,
+      3,
+      8
+     ],
+     "dilation": 0.8,
+     "uv": [
+      0,
+      47
+     ]
+    },
+    {
+     "origin": [
+      -6,
+      -8.6,
+      -6
+     ],
+     "size": [
+      12,
+      1,
+      12
+     ],
+     "dilation": 0,
+     "uv": [
+      32,
+      47
+     ]
+    },
+    {
+     "origin": [
+      -4,
+      -9.2,
+      -4
+     ],
+     "size": [
+      8,
+      1,
+      8
+     ],
+     "dilation": 0.95,
+     "uv": [
+      80,
+      47
+     ]
+    }
+   ]
+  },
+  {
+   "name": "feather",
+   "anchor": "head",
+   "pivot": [
+    5,
+    -10,
+    -1
+   ],
+   "rotation": [
+    -20,
+    0,
+    15
+   ],
+   "cubes": [
+    {
+     "origin": [
+      -0.5,
+      -7,
+      0
+     ],
+     "size": [
+      1,
+      7,
+      3
+     ],
+     "dilation": 0,
+     "uv": [
+      112,
+      47
+     ]
+    }
+   ]
+  },
+  {
+   "name": "toque",
+   "anchor": "head",
+   "pivot": [
+    0,
+    0,
+    0
+   ],
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "cubes": [
+    {
+     "origin": [
+      -3.5,
+      -13,
+      -3.5
+     ],
+     "size": [
+      7,
+      4,
+      7
+     ],
+     "dilation": 0.3,
+     "uv": [
+      0,
+      60
+     ]
+    },
+    {
+     "origin": [
+      -4,
+      -9.4,
+      -4
+     ],
+     "size": [
+      8,
+      2,
+      8
+     ],
+     "dilation": 0.85,
+     "uv": [
+      28,
+      60
+     ]
+    }
+   ]
+  },
+  {
+   "name": "cap",
+   "anchor": "head",
+   "pivot": [
+    0,
+    0,
+    0
+   ],
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "cubes": [
+    {
+     "origin": [
+      -4,
+      -9,
+      -4
+     ],
+     "size": [
+      8,
+      2,
+      8
+     ],
+     "dilation": 0.85,
+     "uv": [
+      60,
+      60
+     ]
+    },
+    {
+     "origin": [
+      -3,
+      -8.2,
+      -7.5
+     ],
+     "size": [
+      6,
+      1,
+      3
+     ],
+     "dilation": 0,
+     "uv": [
+      92,
+      60
+     ]
+    }
+   ]
+  },
+  {
+   "name": "hood",
+   "anchor": "head",
+   "pivot": [
+    0,
+    0,
+    0
+   ],
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "cubes": [
+    {
+     "origin": [
+      -4,
+      -8.6,
+      -4.2
+     ],
+     "size": [
+      8,
+      1,
+      9
+     ],
+     "dilation": 0.85,
+     "uv": [
+      0,
+      71
+     ]
+    },
+    {
+     "origin": [
+      -5.1,
+      -8,
+      -4.2
+     ],
+     "size": [
+      1,
+      8,
+      9
+     ],
+     "dilation": 0.1,
+     "uv": [
+      34,
+      71
+     ]
+    },
+    {
+     "origin": [
+      4.1,
+      -8,
+      -4.2
+     ],
+     "size": [
+      1,
+      8,
+      9
+     ],
+     "dilation": 0.1,
+     "uv": [
+      54,
+      71
+     ]
+    },
+    {
+     "origin": [
+      -4,
+      -8,
+      4.4
+     ],
+     "size": [
+      8,
+      9,
+      1
+     ],
+     "dilation": 0.6,
+     "uv": [
+      74,
+      71
+     ]
+    },
+    {
+     "origin": [
+      -2,
+      -10,
+      3
+     ],
+     "size": [
+      4,
+      2,
+      3
+     ],
+     "dilation": 0,
+     "uv": [
+      92,
+      71
+     ]
+    }
+   ]
+  },
+  {
+   "name": "hood_cowl",
+   "anchor": "body",
+   "pivot": [
+    0,
+    0,
+    0
+   ],
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "cubes": [
+    {
+     "origin": [
+      -4.5,
+      -0.5,
+      -2.6
+     ],
+     "size": [
+      9,
+      3,
+      5
+     ],
+     "dilation": 0.3,
+     "uv": [
+      0,
+      88
+     ]
+    }
+   ]
+  },
+  {
+   "name": "pack",
+   "anchor": "body",
+   "pivot": [
+    0,
+    0,
+    0
+   ],
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "cubes": [
+    {
+     "origin": [
+      -3,
+      1,
+      2.5
+     ],
+     "size": [
+      6,
+      7,
+      3
+     ],
+     "dilation": 0,
+     "uv": [
+      28,
+      88
+     ]
+    },
+    {
+     "origin": [
+      -3.5,
+      0.5,
+      2.3
+     ],
+     "size": [
+      7,
+      2,
+      4
+     ],
+     "dilation": 0,
+     "uv": [
+      46,
+      88
+     ]
+    }
+   ]
+  },
+  {
+   "name": "satchel",
+   "anchor": "body",
+   "pivot": [
+    0,
+    0,
+    0
+   ],
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "cubes": [
+    {
+     "origin": [
+      1,
+      8,
+      -3.5
+     ],
+     "size": [
+      3,
+      3,
+      1
+     ],
+     "dilation": 0,
+     "uv": [
+      68,
+      88
+     ]
+    },
+    {
+     "origin": [
+      -4.4,
+      0,
+      -2.4
+     ],
+     "size": [
+      9,
+      1,
+      5
+     ],
+     "dilation": 0.4,
+     "uv": [
+      76,
+      88
+     ]
+    }
+   ]
+  }
+ ],
+ "variants": [
+  {
+   "id": "guard_limiar_0",
+   "role": "guard",
+   "city": "limiar",
+   "female": false,
+   "slim": false,
+   "accessories": [
+    "helmet",
+    "plume",
+    "pauldron_r",
+    "pauldron_l",
+    "cape"
+   ],
+   "tint": {
+    "plume": "9B2A26",
+    "cape": "9B2A26"
+   },
+   "main": "minecraft:iron_sword",
+   "off": "shield"
+  },
+  {
+   "id": "guard_limiar_1",
+   "role": "guard",
+   "city": "limiar",
+   "female": false,
+   "slim": false,
+   "accessories": [
+    "helmet",
+    "plume",
+    "pauldron_r",
+    "pauldron_l",
+    "cape"
+   ],
+   "tint": {
+    "plume": "9B2A26",
+    "cape": "9B2A26"
+   },
+   "main": "minecraft:iron_sword",
+   "off": "shield"
+  },
+  {
+   "id": "guard_limiar_2",
+   "role": "guard",
+   "city": "limiar",
+   "female": false,
+   "slim": false,
+   "accessories": [
+    "helmet",
+    "plume",
+    "pauldron_r",
+    "pauldron_l",
+    "cape"
+   ],
+   "tint": {
+    "plume": "9B2A26",
+    "cape": "9B2A26"
+   },
+   "main": "minecraft:iron_sword",
+   "off": "shield"
+  },
+  {
+   "id": "guard_limiar_3",
+   "role": "guard",
+   "city": "limiar",
+   "female": true,
+   "slim": true,
+   "accessories": [
+    "helmet",
+    "plume",
+    "pauldron_r",
+    "pauldron_l",
+    "cape"
+   ],
+   "tint": {
+    "plume": "9B2A26",
+    "cape": "9B2A26"
+   },
+   "main": "minecraft:iron_sword",
+   "off": "shield"
+  },
+  {
+   "id": "guard_vidral_0",
+   "role": "guard",
+   "city": "vidral",
+   "female": false,
+   "slim": false,
+   "accessories": [
+    "helmet",
+    "plume",
+    "pauldron_r",
+    "pauldron_l",
+    "cape"
+   ],
+   "tint": {
+    "plume": "5B3A8C",
+    "cape": "5B3A8C"
+   },
+   "main": "minecraft:iron_sword",
+   "off": "shield"
+  },
+  {
+   "id": "guard_vidral_1",
+   "role": "guard",
+   "city": "vidral",
+   "female": false,
+   "slim": false,
+   "accessories": [
+    "helmet",
+    "plume",
+    "pauldron_r",
+    "pauldron_l",
+    "cape"
+   ],
+   "tint": {
+    "plume": "5B3A8C",
+    "cape": "5B3A8C"
+   },
+   "main": "minecraft:iron_sword",
+   "off": "shield"
+  },
+  {
+   "id": "guard_vidral_2",
+   "role": "guard",
+   "city": "vidral",
+   "female": false,
+   "slim": false,
+   "accessories": [
+    "helmet",
+    "plume",
+    "pauldron_r",
+    "pauldron_l",
+    "cape"
+   ],
+   "tint": {
+    "plume": "5B3A8C",
+    "cape": "5B3A8C"
+   },
+   "main": "minecraft:iron_sword",
+   "off": "shield"
+  },
+  {
+   "id": "guard_vidral_3",
+   "role": "guard",
+   "city": "vidral",
+   "female": true,
+   "slim": true,
+   "accessories": [
+    "helmet",
+    "plume",
+    "pauldron_r",
+    "pauldron_l",
+    "cape"
+   ],
+   "tint": {
+    "plume": "5B3A8C",
+    "cape": "5B3A8C"
+   },
+   "main": "minecraft:iron_sword",
+   "off": "shield"
+  },
+  {
+   "id": "guard_forjaluto_0",
+   "role": "guard",
+   "city": "forjaluto",
+   "female": false,
+   "slim": false,
+   "accessories": [
+    "helmet",
+    "plume",
+    "pauldron_r",
+    "pauldron_l",
+    "cape"
+   ],
+   "tint": {
+    "plume": "C4621F",
+    "cape": "C4621F"
+   },
+   "main": "minecraft:iron_sword",
+   "off": "shield"
+  },
+  {
+   "id": "guard_forjaluto_1",
+   "role": "guard",
+   "city": "forjaluto",
+   "female": false,
+   "slim": false,
+   "accessories": [
+    "helmet",
+    "plume",
+    "pauldron_r",
+    "pauldron_l",
+    "cape"
+   ],
+   "tint": {
+    "plume": "C4621F",
+    "cape": "C4621F"
+   },
+   "main": "minecraft:iron_sword",
+   "off": "shield"
+  },
+  {
+   "id": "guard_forjaluto_2",
+   "role": "guard",
+   "city": "forjaluto",
+   "female": false,
+   "slim": false,
+   "accessories": [
+    "helmet",
+    "plume",
+    "pauldron_r",
+    "pauldron_l",
+    "cape"
+   ],
+   "tint": {
+    "plume": "C4621F",
+    "cape": "C4621F"
+   },
+   "main": "minecraft:iron_sword",
+   "off": "shield"
+  },
+  {
+   "id": "guard_forjaluto_3",
+   "role": "guard",
+   "city": "forjaluto",
+   "female": true,
+   "slim": true,
+   "accessories": [
+    "helmet",
+    "plume",
+    "pauldron_r",
+    "pauldron_l",
+    "cape"
+   ],
+   "tint": {
+    "plume": "C4621F",
+    "cape": "C4621F"
+   },
+   "main": "minecraft:iron_sword",
+   "off": "shield"
+  },
+  {
+   "id": "guard_mare_vela_0",
+   "role": "guard",
+   "city": "mare_vela",
+   "female": false,
+   "slim": false,
+   "accessories": [
+    "helmet",
+    "plume",
+    "pauldron_r",
+    "pauldron_l",
+    "cape"
+   ],
+   "tint": {
+    "plume": "1F7F8A",
+    "cape": "1F7F8A"
+   },
+   "main": "minecraft:iron_sword",
+   "off": "shield"
+  },
+  {
+   "id": "guard_mare_vela_1",
+   "role": "guard",
+   "city": "mare_vela",
+   "female": false,
+   "slim": false,
+   "accessories": [
+    "helmet",
+    "plume",
+    "pauldron_r",
+    "pauldron_l",
+    "cape"
+   ],
+   "tint": {
+    "plume": "1F7F8A",
+    "cape": "1F7F8A"
+   },
+   "main": "minecraft:iron_sword",
+   "off": "shield"
+  },
+  {
+   "id": "guard_mare_vela_2",
+   "role": "guard",
+   "city": "mare_vela",
+   "female": false,
+   "slim": false,
+   "accessories": [
+    "helmet",
+    "plume",
+    "pauldron_r",
+    "pauldron_l",
+    "cape"
+   ],
+   "tint": {
+    "plume": "1F7F8A",
+    "cape": "1F7F8A"
+   },
+   "main": "minecraft:iron_sword",
+   "off": "shield"
+  },
+  {
+   "id": "guard_mare_vela_3",
+   "role": "guard",
+   "city": "mare_vela",
+   "female": true,
+   "slim": true,
+   "accessories": [
+    "helmet",
+    "plume",
+    "pauldron_r",
+    "pauldron_l",
+    "cape"
+   ],
+   "tint": {
+    "plume": "1F7F8A",
+    "cape": "1F7F8A"
+   },
+   "main": "minecraft:iron_sword",
+   "off": "shield"
+  },
+  {
+   "id": "merchant_0",
+   "role": "merchant",
+   "city": null,
+   "female": false,
+   "slim": false,
+   "accessories": [
+    "hat_wide",
+    "satchel"
+   ],
+   "tint": {
+    "hat_wide": "5A3A26",
+    "hat_feather": "5A3A26",
+    "feather": "F0E6C8",
+    "satchel": "7A5634"
+   },
+   "main": "minecraft:emerald",
+   "off": null
+  },
+  {
+   "id": "merchant_1",
+   "role": "merchant",
+   "city": null,
+   "female": true,
+   "slim": true,
+   "accessories": [
+    "hat_wide",
+    "satchel"
+   ],
+   "tint": {
+    "hat_wide": "2E2A36",
+    "hat_feather": "2E2A36",
+    "feather": "F0E6C8",
+    "satchel": "7A5634"
+   },
+   "main": "minecraft:emerald",
+   "off": null
+  },
+  {
+   "id": "merchant_2",
+   "role": "merchant",
+   "city": null,
+   "female": false,
+   "slim": false,
+   "accessories": [
+    "hat_feather",
+    "feather",
+    "satchel"
+   ],
+   "tint": {
+    "hat_wide": "6A4A2A",
+    "hat_feather": "6A4A2A",
+    "feather": "F0E6C8",
+    "satchel": "7A5634"
+   },
+   "main": "minecraft:emerald",
+   "off": null
+  },
+  {
+   "id": "merchant_3",
+   "role": "merchant",
+   "city": null,
+   "female": true,
+   "slim": true,
+   "accessories": [
+    "hat_wide",
+    "satchel"
+   ],
+   "tint": {
+    "hat_wide": "3A2E4A",
+    "hat_feather": "3A2E4A",
+    "feather": "F0E6C8",
+    "satchel": "7A5634"
+   },
+   "main": "minecraft:emerald",
+   "off": null
+  },
+  {
+   "id": "merchant_4",
+   "role": "merchant",
+   "city": null,
+   "female": false,
+   "slim": false,
+   "accessories": [
+    "hat_wide",
+    "satchel"
+   ],
+   "tint": {
+    "hat_wide": "5A2A22",
+    "hat_feather": "5A2A22",
+    "feather": "F0E6C8",
+    "satchel": "7A5634"
+   },
+   "main": "minecraft:emerald",
+   "off": null
+  },
+  {
+   "id": "merchant_5",
+   "role": "merchant",
+   "city": null,
+   "female": true,
+   "slim": true,
+   "accessories": [
+    "hat_feather",
+    "feather",
+    "satchel"
+   ],
+   "tint": {
+    "hat_wide": "2A3A3A",
+    "hat_feather": "2A3A3A",
+    "feather": "F0E6C8",
+    "satchel": "7A5634"
+   },
+   "main": "minecraft:emerald",
+   "off": null
+  },
+  {
+   "id": "townsfolk_farmer_0",
+   "role": "townsfolk",
+   "city": null,
+   "female": false,
+   "slim": false,
+   "accessories": [
+    "hat_wide"
+   ],
+   "tint": {
+    "hat_wide": "E2C875"
+   },
+   "main": "minecraft:wooden_hoe",
+   "off": null
+  },
+  {
+   "id": "townsfolk_baker_1",
+   "role": "townsfolk",
+   "city": null,
+   "female": true,
+   "slim": true,
+   "accessories": [
+    "toque"
+   ],
+   "tint": {
+    "toque": "F6F2EA"
+   },
+   "main": "minecraft:bread",
+   "off": null
+  },
+  {
+   "id": "townsfolk_smith_2",
+   "role": "townsfolk",
+   "city": null,
+   "female": false,
+   "slim": false,
+   "accessories": [],
+   "tint": {},
+   "main": null,
+   "off": null
+  },
+  {
+   "id": "townsfolk_fisher_3",
+   "role": "townsfolk",
+   "city": null,
+   "female": true,
+   "slim": true,
+   "accessories": [
+    "cap"
+   ],
+   "tint": {
+    "cap": "3B5D78"
+   },
+   "main": "minecraft:fishing_rod",
+   "off": null
+  },
+  {
+   "id": "townsfolk_scholar_4",
+   "role": "townsfolk",
+   "city": null,
+   "female": false,
+   "slim": false,
+   "accessories": [
+    "hood",
+    "hood_cowl"
+   ],
+   "tint": {
+    "hood": "3A3458",
+    "hood_cowl": "3A3458"
+   },
+   "main": "minecraft:book",
+   "off": null
+  },
+  {
+   "id": "townsfolk_washer_5",
+   "role": "townsfolk",
+   "city": null,
+   "female": true,
+   "slim": true,
+   "accessories": [],
+   "tint": {},
+   "main": null,
+   "off": null
+  },
+  {
+   "id": "townsfolk_herbalist_6",
+   "role": "townsfolk",
+   "city": null,
+   "female": false,
+   "slim": false,
+   "accessories": [
+    "satchel"
+   ],
+   "tint": {
+    "satchel": "8B6A44"
+   },
+   "main": "minecraft:poppy",
+   "off": null
+  },
+  {
+   "id": "townsfolk_burgher_7",
+   "role": "townsfolk",
+   "city": null,
+   "female": true,
+   "slim": true,
+   "accessories": [
+    "hat_feather",
+    "feather"
+   ],
+   "tint": {
+    "hat_feather": "3A2E2A",
+    "feather": "E8E2D0"
+   },
+   "main": null,
+   "off": null
+  },
+  {
+   "id": "townsfolk_laborer_8",
+   "role": "townsfolk",
+   "city": null,
+   "female": false,
+   "slim": false,
+   "accessories": [
+    "pack"
+   ],
+   "tint": {
+    "pack": "8A6A46"
+   },
+   "main": null,
+   "off": null
+  },
+  {
+   "id": "townsfolk_weaver_9",
+   "role": "townsfolk",
+   "city": null,
+   "female": true,
+   "slim": true,
+   "accessories": [],
+   "tint": {},
+   "main": "minecraft:white_wool",
+   "off": null
+  },
+  {
+   "id": "townsfolk_farmer_10",
+   "role": "townsfolk",
+   "city": null,
+   "female": false,
+   "slim": false,
+   "accessories": [
+    "hat_wide"
+   ],
+   "tint": {
+    "hat_wide": "E2C875"
+   },
+   "main": "minecraft:wooden_hoe",
+   "off": null
+  },
+  {
+   "id": "townsfolk_baker_11",
+   "role": "townsfolk",
+   "city": null,
+   "female": true,
+   "slim": true,
+   "accessories": [
+    "toque"
+   ],
+   "tint": {
+    "toque": "F6F2EA"
+   },
+   "main": "minecraft:bread",
+   "off": null
+  },
+  {
+   "id": "townsfolk_smith_12",
+   "role": "townsfolk",
+   "city": null,
+   "female": false,
+   "slim": false,
+   "accessories": [],
+   "tint": {},
+   "main": null,
+   "off": null
+  },
+  {
+   "id": "townsfolk_fisher_13",
+   "role": "townsfolk",
+   "city": null,
+   "female": true,
+   "slim": true,
+   "accessories": [
+    "cap"
+   ],
+   "tint": {
+    "cap": "3B5D78"
+   },
+   "main": "minecraft:fishing_rod",
+   "off": null
+  },
+  {
+   "id": "townsfolk_scholar_14",
+   "role": "townsfolk",
+   "city": null,
+   "female": false,
+   "slim": false,
+   "accessories": [
+    "hood",
+    "hood_cowl"
+   ],
+   "tint": {
+    "hood": "3A3458",
+    "hood_cowl": "3A3458"
+   },
+   "main": "minecraft:book",
+   "off": null
+  },
+  {
+   "id": "townsfolk_washer_15",
+   "role": "townsfolk",
+   "city": null,
+   "female": true,
+   "slim": true,
+   "accessories": [],
+   "tint": {},
+   "main": null,
+   "off": null
+  },
+  {
+   "id": "townsfolk_herbalist_16",
+   "role": "townsfolk",
+   "city": null,
+   "female": false,
+   "slim": false,
+   "accessories": [
+    "satchel"
+   ],
+   "tint": {
+    "satchel": "8B6A44"
+   },
+   "main": "minecraft:poppy",
+   "off": null
+  },
+  {
+   "id": "townsfolk_burgher_17",
+   "role": "townsfolk",
+   "city": null,
+   "female": true,
+   "slim": true,
+   "accessories": [
+    "hat_feather",
+    "feather"
+   ],
+   "tint": {
+    "hat_feather": "3A2E2A",
+    "feather": "E8E2D0"
+   },
+   "main": null,
+   "off": null
+  },
+  {
+   "id": "townsfolk_laborer_18",
+   "role": "townsfolk",
+   "city": null,
+   "female": false,
+   "slim": false,
+   "accessories": [
+    "pack"
+   ],
+   "tint": {
+    "pack": "8A6A46"
+   },
+   "main": null,
+   "off": null
+  },
+  {
+   "id": "townsfolk_weaver_19",
+   "role": "townsfolk",
+   "city": null,
+   "female": true,
+   "slim": true,
+   "accessories": [],
+   "tint": {},
+   "main": "minecraft:white_wool",
+   "off": null
+  },
+  {
+   "id": "townsfolk_farmer_20",
+   "role": "townsfolk",
+   "city": null,
+   "female": false,
+   "slim": false,
+   "accessories": [
+    "hat_wide"
+   ],
+   "tint": {
+    "hat_wide": "E2C875"
+   },
+   "main": "minecraft:wooden_hoe",
+   "off": null
+  },
+  {
+   "id": "townsfolk_baker_21",
+   "role": "townsfolk",
+   "city": null,
+   "female": true,
+   "slim": true,
+   "accessories": [
+    "toque"
+   ],
+   "tint": {
+    "toque": "F6F2EA"
+   },
+   "main": "minecraft:bread",
+   "off": null
+  },
+  {
+   "id": "townsfolk_smith_22",
+   "role": "townsfolk",
+   "city": null,
+   "female": false,
+   "slim": false,
+   "accessories": [],
+   "tint": {},
+   "main": null,
+   "off": null
+  },
+  {
+   "id": "townsfolk_fisher_23",
+   "role": "townsfolk",
+   "city": null,
+   "female": true,
+   "slim": true,
+   "accessories": [
+    "cap"
+   ],
+   "tint": {
+    "cap": "3B5D78"
+   },
+   "main": "minecraft:fishing_rod",
+   "off": null
+  },
+  {
+   "id": "townsfolk_scholar_24",
+   "role": "townsfolk",
+   "city": null,
+   "female": false,
+   "slim": false,
+   "accessories": [
+    "hood",
+    "hood_cowl"
+   ],
+   "tint": {
+    "hood": "3A3458",
+    "hood_cowl": "3A3458"
+   },
+   "main": "minecraft:book",
+   "off": null
+  },
+  {
+   "id": "townsfolk_washer_25",
+   "role": "townsfolk",
+   "city": null,
+   "female": true,
+   "slim": true,
+   "accessories": [],
+   "tint": {},
+   "main": null,
+   "off": null
+  },
+  {
+   "id": "townsfolk_herbalist_26",
+   "role": "townsfolk",
+   "city": null,
+   "female": false,
+   "slim": false,
+   "accessories": [
+    "satchel"
+   ],
+   "tint": {
+    "satchel": "8B6A44"
+   },
+   "main": "minecraft:poppy",
+   "off": null
+  },
+  {
+   "id": "townsfolk_burgher_27",
+   "role": "townsfolk",
+   "city": null,
+   "female": true,
+   "slim": true,
+   "accessories": [
+    "hat_feather",
+    "feather"
+   ],
+   "tint": {
+    "hat_feather": "3A2E2A",
+    "feather": "E8E2D0"
+   },
+   "main": null,
+   "off": null
+  },
+  {
+   "id": "townsfolk_laborer_28",
+   "role": "townsfolk",
+   "city": null,
+   "female": false,
+   "slim": false,
+   "accessories": [
+    "pack"
+   ],
+   "tint": {
+    "pack": "8A6A46"
+   },
+   "main": null,
+   "off": null
+  },
+  {
+   "id": "townsfolk_weaver_29",
+   "role": "townsfolk",
+   "city": null,
+   "female": true,
+   "slim": true,
+   "accessories": [],
+   "tint": {},
+   "main": "minecraft:white_wool",
+   "off": null
+  },
+  {
+   "id": "townsfolk_farmer_30",
+   "role": "townsfolk",
+   "city": null,
+   "female": false,
+   "slim": false,
+   "accessories": [
+    "hat_wide"
+   ],
+   "tint": {
+    "hat_wide": "E2C875"
+   },
+   "main": "minecraft:wooden_hoe",
+   "off": null
+  },
+  {
+   "id": "townsfolk_baker_31",
+   "role": "townsfolk",
+   "city": null,
+   "female": true,
+   "slim": true,
+   "accessories": [
+    "toque"
+   ],
+   "tint": {
+    "toque": "F6F2EA"
+   },
+   "main": "minecraft:bread",
+   "off": null
+  },
+  {
+   "id": "townsfolk_smith_32",
+   "role": "townsfolk",
+   "city": null,
+   "female": false,
+   "slim": false,
+   "accessories": [],
+   "tint": {},
+   "main": null,
+   "off": null
+  },
+  {
+   "id": "townsfolk_fisher_33",
+   "role": "townsfolk",
+   "city": null,
+   "female": true,
+   "slim": true,
+   "accessories": [
+    "cap"
+   ],
+   "tint": {
+    "cap": "3B5D78"
+   },
+   "main": "minecraft:fishing_rod",
+   "off": null
+  },
+  {
+   "id": "townsfolk_scholar_34",
+   "role": "townsfolk",
+   "city": null,
+   "female": false,
+   "slim": false,
+   "accessories": [
+    "hood",
+    "hood_cowl"
+   ],
+   "tint": {
+    "hood": "3A3458",
+    "hood_cowl": "3A3458"
+   },
+   "main": "minecraft:book",
+   "off": null
+  },
+  {
+   "id": "townsfolk_washer_35",
+   "role": "townsfolk",
+   "city": null,
+   "female": true,
+   "slim": true,
+   "accessories": [],
+   "tint": {},
+   "main": null,
+   "off": null
+  },
+  {
+   "id": "townsfolk_herbalist_36",
+   "role": "townsfolk",
+   "city": null,
+   "female": false,
+   "slim": false,
+   "accessories": [
+    "satchel"
+   ],
+   "tint": {
+    "satchel": "8B6A44"
+   },
+   "main": "minecraft:poppy",
+   "off": null
+  },
+  {
+   "id": "townsfolk_burgher_37",
+   "role": "townsfolk",
+   "city": null,
+   "female": true,
+   "slim": true,
+   "accessories": [
+    "hat_feather",
+    "feather"
+   ],
+   "tint": {
+    "hat_feather": "3A2E2A",
+    "feather": "E8E2D0"
+   },
+   "main": null,
+   "off": null
+  },
+  {
+   "id": "townsfolk_laborer_38",
+   "role": "townsfolk",
+   "city": null,
+   "female": false,
+   "slim": false,
+   "accessories": [
+    "pack"
+   ],
+   "tint": {
+    "pack": "8A6A46"
+   },
+   "main": null,
+   "off": null
+  },
+  {
+   "id": "townsfolk_weaver_39",
+   "role": "townsfolk",
+   "city": null,
+   "female": true,
+   "slim": true,
+   "accessories": [],
+   "tint": {},
+   "main": "minecraft:white_wool",
+   "off": null
+  },
+  {
+   "id": "townsfolk_lamplighter_limiar_0",
+   "role": "townsfolk",
+   "city": "limiar",
+   "female": false,
+   "slim": false,
+   "accessories": [
+    "hat_feather",
+    "feather"
+   ],
+   "tint": {
+    "hat_feather": "4A2A22",
+    "feather": "D8B14A"
+   },
+   "main": "minecraft:lantern",
+   "off": null
+  },
+  {
+   "id": "townsfolk_lamplighter_limiar_1",
+   "role": "townsfolk",
+   "city": "limiar",
+   "female": true,
+   "slim": true,
+   "accessories": [
+    "hat_feather",
+    "feather"
+   ],
+   "tint": {
+    "hat_feather": "4A2A22",
+    "feather": "D8B14A"
+   },
+   "main": "minecraft:lantern",
+   "off": null
+  },
+  {
+   "id": "townsfolk_lamplighter_limiar_2",
+   "role": "townsfolk",
+   "city": "limiar",
+   "female": false,
+   "slim": false,
+   "accessories": [
+    "hat_feather",
+    "feather"
+   ],
+   "tint": {
+    "hat_feather": "4A2A22",
+    "feather": "D8B14A"
+   },
+   "main": "minecraft:lantern",
+   "off": null
+  },
+  {
+   "id": "townsfolk_lamplighter_limiar_3",
+   "role": "townsfolk",
+   "city": "limiar",
+   "female": true,
+   "slim": true,
+   "accessories": [
+    "hat_feather",
+    "feather"
+   ],
+   "tint": {
+    "hat_feather": "4A2A22",
+    "feather": "D8B14A"
+   },
+   "main": "minecraft:lantern",
+   "off": null
+  },
+  {
+   "id": "townsfolk_glassblower_vidral_0",
+   "role": "townsfolk",
+   "city": "vidral",
+   "female": false,
+   "slim": false,
+   "accessories": [
+    "cap"
+   ],
+   "tint": {
+    "cap": "5B3A8C"
+   },
+   "main": "minecraft:glass_bottle",
+   "off": null
+  },
+  {
+   "id": "townsfolk_glassblower_vidral_1",
+   "role": "townsfolk",
+   "city": "vidral",
+   "female": true,
+   "slim": true,
+   "accessories": [
+    "cap"
+   ],
+   "tint": {
+    "cap": "5B3A8C"
+   },
+   "main": "minecraft:glass_bottle",
+   "off": null
+  },
+  {
+   "id": "townsfolk_glassblower_vidral_2",
+   "role": "townsfolk",
+   "city": "vidral",
+   "female": false,
+   "slim": false,
+   "accessories": [
+    "cap"
+   ],
+   "tint": {
+    "cap": "5B3A8C"
+   },
+   "main": "minecraft:glass_bottle",
+   "off": null
+  },
+  {
+   "id": "townsfolk_glassblower_vidral_3",
+   "role": "townsfolk",
+   "city": "vidral",
+   "female": true,
+   "slim": true,
+   "accessories": [
+    "cap"
+   ],
+   "tint": {
+    "cap": "5B3A8C"
+   },
+   "main": "minecraft:glass_bottle",
+   "off": null
+  },
+  {
+   "id": "townsfolk_foundryman_forjaluto_0",
+   "role": "townsfolk",
+   "city": "forjaluto",
+   "female": false,
+   "slim": false,
+   "accessories": [
+    "cap"
+   ],
+   "tint": {
+    "cap": "2B2724"
+   },
+   "main": "minecraft:iron_pickaxe",
+   "off": null
+  },
+  {
+   "id": "townsfolk_foundryman_forjaluto_1",
+   "role": "townsfolk",
+   "city": "forjaluto",
+   "female": true,
+   "slim": true,
+   "accessories": [
+    "cap"
+   ],
+   "tint": {
+    "cap": "2B2724"
+   },
+   "main": "minecraft:iron_pickaxe",
+   "off": null
+  },
+  {
+   "id": "townsfolk_foundryman_forjaluto_2",
+   "role": "townsfolk",
+   "city": "forjaluto",
+   "female": false,
+   "slim": false,
+   "accessories": [
+    "cap"
+   ],
+   "tint": {
+    "cap": "2B2724"
+   },
+   "main": "minecraft:iron_pickaxe",
+   "off": null
+  },
+  {
+   "id": "townsfolk_foundryman_forjaluto_3",
+   "role": "townsfolk",
+   "city": "forjaluto",
+   "female": true,
+   "slim": true,
+   "accessories": [
+    "cap"
+   ],
+   "tint": {
+    "cap": "2B2724"
+   },
+   "main": "minecraft:iron_pickaxe",
+   "off": null
+  },
+  {
+   "id": "townsfolk_sailor_mare_vela_0",
+   "role": "townsfolk",
+   "city": "mare_vela",
+   "female": false,
+   "slim": false,
+   "accessories": [
+    "cap"
+   ],
+   "tint": {
+    "cap": "1F7F8A"
+   },
+   "main": null,
+   "off": null
+  },
+  {
+   "id": "townsfolk_sailor_mare_vela_1",
+   "role": "townsfolk",
+   "city": "mare_vela",
+   "female": true,
+   "slim": true,
+   "accessories": [
+    "cap"
+   ],
+   "tint": {
+    "cap": "1F7F8A"
+   },
+   "main": null,
+   "off": null
+  },
+  {
+   "id": "townsfolk_sailor_mare_vela_2",
+   "role": "townsfolk",
+   "city": "mare_vela",
+   "female": false,
+   "slim": false,
+   "accessories": [
+    "cap"
+   ],
+   "tint": {
+    "cap": "1F7F8A"
+   },
+   "main": null,
+   "off": null
+  },
+  {
+   "id": "townsfolk_sailor_mare_vela_3",
+   "role": "townsfolk",
+   "city": "mare_vela",
+   "female": true,
+   "slim": true,
+   "accessories": [
+    "cap"
+   ],
+   "tint": {
+    "cap": "1F7F8A"
+   },
+   "main": null,
+   "off": null
+  },
+  {
+   "id": "townsfolk_priest_0",
+   "role": "townsfolk",
+   "city": null,
+   "female": false,
+   "slim": false,
+   "accessories": [
+    "hood",
+    "hood_cowl"
+   ],
+   "tint": {
+    "hood": "E8E0CC",
+    "hood_cowl": "C9A54A"
+   },
+   "main": "minecraft:book",
+   "off": null
+  },
+  {
+   "id": "townsfolk_priest_1",
+   "role": "townsfolk",
+   "city": null,
+   "female": true,
+   "slim": true,
+   "accessories": [
+    "hood",
+    "hood_cowl"
+   ],
+   "tint": {
+    "hood": "E8E0CC",
+    "hood_cowl": "C9A54A"
+   },
+   "main": "minecraft:book",
+   "off": null
+  },
+  {
+   "id": "townsfolk_priest_2",
+   "role": "townsfolk",
+   "city": null,
+   "female": false,
+   "slim": false,
+   "accessories": [
+    "hood",
+    "hood_cowl"
+   ],
+   "tint": {
+    "hood": "E8E0CC",
+    "hood_cowl": "C9A54A"
+   },
+   "main": "minecraft:book",
+   "off": null
+  },
+  {
+   "id": "townsfolk_priest_3",
+   "role": "townsfolk",
+   "city": null,
+   "female": true,
+   "slim": true,
+   "accessories": [
+    "hood",
+    "hood_cowl"
+   ],
+   "tint": {
+    "hood": "E8E0CC",
+    "hood_cowl": "C9A54A"
+   },
+   "main": "minecraft:book",
+   "off": null
+  }
+ ]
+}

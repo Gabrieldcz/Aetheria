@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    {
+      "item": "minecraft:spyglass"
+    },
+    {
+      "item": "minecraft:leather"
+    },
+    {
+      "item": "aetheria:aetherite_ingot"
+    }
+  ],
+  "result": {
+    "id": "aetheria:surveyor_scope",
+    "count": 1
+  }
+}

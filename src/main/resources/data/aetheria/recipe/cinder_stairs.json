@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "P  ",
+    "PP ",
+    "PPP"
+  ],
+  "key": {
+    "P": {
+      "item": "aetheria:cinder_planks"
+    }
+  },
+  "result": {
+    "id": "aetheria:cinder_stairs",
+    "count": 4
+  }
+}

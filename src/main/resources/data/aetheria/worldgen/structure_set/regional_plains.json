@@ -1,0 +1,38 @@
+{
+  "structures": [
+    {
+      "structure": "aetheria:plains_waystation",
+      "weight": 1
+    },
+    {
+      "structure": "aetheria:plains_lookout",
+      "weight": 1
+    },
+    {
+      "structure": "aetheria:plains_workshop",
+      "weight": 1
+    },
+    {
+      "structure": "aetheria:plains_sanctuary",
+      "weight": 1
+    },
+    {
+      "structure": "aetheria:plains_ruin",
+      "weight": 1
+    },
+    {
+      "structure": "aetheria:plains_vault",
+      "weight": 1
+    }
+  ],
+  "placement": {
+    "type": "minecraft:random_spread",
+    "spacing": 32,
+    "separation": 8,
+    "salt": 18994712,
+    "exclusion_zone": {
+      "other_set": "minecraft:villages",
+      "chunk_count": 6
+    }
+  }
+}

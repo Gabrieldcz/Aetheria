@@ -1,0 +1,39 @@
+{
+  "id": "side_03_guarda_limiar",
+  "title": "A noite da ponte",
+  "description": "Cinco mortos rondam a estrada da ponte. Afaste-os e venha me contar; a ronda precisa de vivos.",
+  "npc": "vespera",
+  "prerequisites": [
+    "hist_01_despertar"
+  ],
+  "steps": [
+    {
+      "type": "KILL_MOB",
+      "target": "minecraft:zombie",
+      "count": 5,
+      "text": "Proteger a rota"
+    },
+    {
+      "type": "TALK_NPC",
+      "target": "vespera",
+      "count": 1,
+      "text": "Relatar a vespera"
+    }
+  ],
+  "rewards": {
+    "experience": 100,
+    "points": 0,
+    "items": [
+      {
+        "item": "minecraft:iron_ingot",
+        "count": 6
+      }
+    ]
+  },
+  "dialogue": {
+    "available": "Cinco mortos rondam a estrada da ponte. Afaste-os e venha me contar; a ronda precisa de vivos.",
+    "active": "Ainda ouço passos na estrada. Não quero heroísmo: quero você de volta.",
+    "completed": "A ponte está quieta. Desta vez, é um silêncio que podemos aceitar. Leve este ferro.",
+    "claimed": "Minha ronda continua. Hoje, ao menos, ninguém precisou correr pela ponte."
+  }
+}

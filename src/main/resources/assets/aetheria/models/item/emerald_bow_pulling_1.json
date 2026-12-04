@@ -1,0 +1,6 @@
+{
+  "parent": "aetheria:item/emerald_bow",
+  "textures": {
+    "layer0": "aetheria:item/emerald_bow_pulling_1"
+  }
+}

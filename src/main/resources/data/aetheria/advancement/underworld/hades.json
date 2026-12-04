@@ -1,0 +1,39 @@
+{
+  "display": {
+    "icon": {
+      "id": "aetheria:hades_bident"
+    },
+    "title": {
+      "translate": "advancements.aetheria.underworld.hades.title"
+    },
+    "description": {
+      "translate": "advancements.aetheria.underworld.hades.description"
+    },
+    "frame": "challenge",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "kill": {
+      "trigger": "minecraft:player_killed_entity",
+      "conditions": {
+        "entity": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "type": "aetheria:hades"
+            }
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "kill"
+    ]
+  ],
+  "parent": "aetheria:underworld/charon"
+}

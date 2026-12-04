@@ -1,0 +1,800 @@
+[
+  {
+    "id": "eco_feathered_wyrm_reagent",
+    "species": "feathered_wyrm",
+    "name_pt": "Pluma de serpe",
+    "species_name": "Serpe Emplumada",
+    "habitat": "jungle"
+  },
+  {
+    "id": "eco_thorn_cockatrice_reagent",
+    "species": "thorn_cockatrice",
+    "name_pt": "Escama petrificada",
+    "species_name": "Cocatriz dos Espinhos",
+    "habitat": "savanna"
+  },
+  {
+    "id": "eco_runic_cyclops_reagent",
+    "species": "runic_cyclops",
+    "name_pt": "Pedra ocular",
+    "species_name": "Ciclope Rúnico",
+    "habitat": "mountain"
+  },
+  {
+    "id": "eco_dune_maw_reagent",
+    "species": "dune_maw",
+    "name_pt": "Presa escavadora",
+    "species_name": "Mandíbula das Dunas",
+    "habitat": "desert"
+  },
+  {
+    "id": "eco_frost_beast_reagent",
+    "species": "frost_beast",
+    "name_pt": "Pele glacial",
+    "species_name": "Fera da Geada",
+    "habitat": "snow"
+  },
+  {
+    "id": "eco_crypt_ghoul_reagent",
+    "species": "crypt_ghoul",
+    "name_pt": "Osso sepulcral",
+    "species_name": "Carniçal das Criptas",
+    "habitat": "cave"
+  },
+  {
+    "id": "eco_root_scuttler_reagent",
+    "species": "root_scuttler",
+    "name_pt": "Garra radicular",
+    "species_name": "Rastejante das Raízes",
+    "habitat": "swamp"
+  },
+  {
+    "id": "eco_lantern_wraith_reagent",
+    "species": "lantern_wraith",
+    "name_pt": "Mecha espectral",
+    "species_name": "Espectro da Lanterna",
+    "habitat": "cave"
+  },
+  {
+    "id": "eco_moon_gorgon_reagent",
+    "species": "moon_gorgon",
+    "name_pt": "Olho lunar",
+    "species_name": "Górgona Lunar",
+    "habitat": "swamp"
+  },
+  {
+    "id": "eco_coral_hippocampus_reagent",
+    "species": "coral_hippocampus",
+    "name_pt": "Escama de coral",
+    "species_name": "Hipocampo de Coral",
+    "habitat": "ocean"
+  },
+  {
+    "id": "eco_cloud_hippogryph_reagent",
+    "species": "cloud_hippogryph",
+    "name_pt": "Pluma nebulosa",
+    "species_name": "Hipogrifo das Nuvens",
+    "habitat": "mountain"
+  },
+  {
+    "id": "eco_amber_drone_reagent",
+    "species": "amber_drone",
+    "name_pt": "Asa de âmbar",
+    "species_name": "Zangão de Âmbar",
+    "habitat": "desert"
+  },
+  {
+    "id": "eco_amber_soldier_reagent",
+    "species": "amber_soldier",
+    "name_pt": "Mandíbula de âmbar",
+    "species_name": "Soldado de Âmbar",
+    "habitat": "desert"
+  },
+  {
+    "id": "eco_amber_worker_reagent",
+    "species": "amber_worker",
+    "name_pt": "Resina dourada",
+    "species_name": "Operário de Âmbar",
+    "habitat": "desert"
+  },
+  {
+    "id": "eco_amber_queen_reagent",
+    "species": "amber_queen",
+    "name_pt": "Ovo de âmbar",
+    "species_name": "Matriarca de Âmbar",
+    "habitat": "cave"
+  },
+  {
+    "id": "eco_amber_sentinel_reagent",
+    "species": "amber_sentinel",
+    "name_pt": "Lâmina quitinosa",
+    "species_name": "Louva-a-deus Esmeralda",
+    "habitat": "jungle"
+  },
+  {
+    "id": "eco_glade_pixie_reagent",
+    "species": "glade_pixie",
+    "name_pt": "Pó de fada",
+    "species_name": "Fada da Clareira",
+    "habitat": "forest"
+  },
+  {
+    "id": "eco_bronze_raptor_reagent",
+    "species": "bronze_raptor",
+    "name_pt": "Pluma de bronze",
+    "species_name": "Ave de Bronze",
+    "habitat": "swamp"
+  },
+  {
+    "id": "eco_moss_troll_reagent",
+    "species": "moss_troll",
+    "name_pt": "Musgo ancestral",
+    "species_name": "Troll Musgoso",
+    "habitat": "forest"
+  },
+  {
+    "id": "eco_ember_drake_reagent",
+    "species": "ember_drake",
+    "name_pt": "Escama de brasa",
+    "species_name": "Draco de Brasa",
+    "habitat": "badlands"
+  },
+  {
+    "id": "eco_frost_drake_reagent",
+    "species": "frost_drake",
+    "name_pt": "Escama boreal",
+    "species_name": "Draco Boreal",
+    "habitat": "snow"
+  },
+  {
+    "id": "eco_tide_serpent_reagent",
+    "species": "tide_serpent",
+    "name_pt": "Membrana das marés",
+    "species_name": "Serpente das Marés",
+    "habitat": "ocean"
+  },
+  {
+    "id": "eco_river_crab_reagent",
+    "species": "river_crab",
+    "name_pt": "Tenaz de cristal",
+    "species_name": "Caranguejo de Cristal",
+    "habitat": "beach"
+  },
+  {
+    "id": "eco_aurora_reindeer_reagent",
+    "species": "aurora_reindeer",
+    "name_pt": "Galhada da aurora",
+    "species_name": "Rena da Aurora",
+    "habitat": "snow"
+  },
+  {
+    "id": "eco_rune_ibex_reagent",
+    "species": "rune_ibex",
+    "name_pt": "Chifre gravado",
+    "species_name": "Íbex das Runas",
+    "habitat": "mountain"
+  },
+  {
+    "id": "eco_walking_sapling_reagent",
+    "species": "walking_sapling",
+    "name_pt": "Broto vivo",
+    "species_name": "Broto Andarilho",
+    "habitat": "forest"
+  },
+  {
+    "id": "eco_cicaptera_reagent",
+    "species": "cicaptera",
+    "name_pt": "Asa sonora",
+    "species_name": "Cicáptera",
+    "habitat": "forest"
+  },
+  {
+    "id": "eco_velvet_lurker_reagent",
+    "species": "velvet_lurker",
+    "name_pt": "Pele aveludada",
+    "species_name": "Espreitador Aveludado",
+    "habitat": "taiga"
+  },
+  {
+    "id": "eco_glade_plumper_reagent",
+    "species": "glade_plumper",
+    "name_pt": "Pétala macia",
+    "species_name": "Plumper da Clareira",
+    "habitat": "plains"
+  },
+  {
+    "id": "eco_vrontausaurus_reagent",
+    "species": "vrontausaurus",
+    "name_pt": "Escama primitiva",
+    "species_name": "Vrontossauro",
+    "habitat": "savanna"
+  },
+  {
+    "id": "eco_alligator_snapping_turtle_reagent",
+    "species": "alligator_snapping_turtle",
+    "name_pt": "Escama serrilhada",
+    "species_name": "Tartaruga-mordedora",
+    "habitat": "swamp"
+  },
+  {
+    "id": "eco_anteater_reagent",
+    "species": "anteater",
+    "name_pt": "Cerda de tamanduá",
+    "species_name": "Tamanduá",
+    "habitat": "savanna"
+  },
+  {
+    "id": "eco_bald_eagle_reagent",
+    "species": "bald_eagle",
+    "name_pt": "Pena de águia",
+    "species_name": "Águia-de-cabeça-branca",
+    "habitat": "mountain"
+  },
+  {
+    "id": "eco_banana_slug_reagent",
+    "species": "banana_slug",
+    "name_pt": "Muco de lesma",
+    "species_name": "Lesma-banana",
+    "habitat": "forest"
+  },
+  {
+    "id": "eco_bison_reagent",
+    "species": "bison",
+    "name_pt": "Lã de bisão",
+    "species_name": "Bisão",
+    "habitat": "plains"
+  },
+  {
+    "id": "eco_blobfish_reagent",
+    "species": "blobfish",
+    "name_pt": "Gelatina pelágica",
+    "species_name": "Peixe-bolha",
+    "habitat": "deep_ocean"
+  },
+  {
+    "id": "eco_blue_jay_reagent",
+    "species": "blue_jay",
+    "name_pt": "Pena azulada",
+    "species_name": "Gaio-azul",
+    "habitat": "forest"
+  },
+  {
+    "id": "eco_bunfungus_reagent",
+    "species": "bunfungus",
+    "name_pt": "Esporo aveludado",
+    "species_name": "Coelho dos Fungos",
+    "habitat": "mushroom"
+  },
+  {
+    "id": "eco_cachalot_whale_reagent",
+    "species": "cachalot_whale",
+    "name_pt": "Âmbar-cinzento",
+    "species_name": "Cachalote",
+    "habitat": "deep_ocean"
+  },
+  {
+    "id": "eco_caiman_reagent",
+    "species": "caiman",
+    "name_pt": "Escama de jacaré",
+    "species_name": "Jacaré",
+    "habitat": "swamp"
+  },
+  {
+    "id": "eco_capuchin_monkey_reagent",
+    "species": "capuchin_monkey",
+    "name_pt": "Semente lapidada",
+    "species_name": "Macaco-prego",
+    "habitat": "jungle"
+  },
+  {
+    "id": "eco_catfish_reagent",
+    "species": "catfish",
+    "name_pt": "Bigode de bagre",
+    "species_name": "Bagre",
+    "habitat": "river"
+  },
+  {
+    "id": "eco_cockroach_reagent",
+    "species": "cockroach",
+    "name_pt": "Quitina escura",
+    "species_name": "Barata das Cavernas",
+    "habitat": "cave"
+  },
+  {
+    "id": "eco_comb_jelly_reagent",
+    "species": "comb_jelly",
+    "name_pt": "Filamento iridescente",
+    "species_name": "Água-viva-de-pente",
+    "habitat": "ocean"
+  },
+  {
+    "id": "eco_cosmaw_reagent",
+    "species": "cosmaw",
+    "name_pt": "Barbilhão astral",
+    "species_name": "Arraia Cósmica",
+    "habitat": "end"
+  },
+  {
+    "id": "eco_cosmic_cod_reagent",
+    "species": "cosmic_cod",
+    "name_pt": "Escama cósmica",
+    "species_name": "Bacalhau Cósmico",
+    "habitat": "end"
+  },
+  {
+    "id": "eco_crimson_mosquito_reagent",
+    "species": "crimson_mosquito",
+    "name_pt": "Sangue carmesim",
+    "species_name": "Mosquito Carmesim",
+    "habitat": "nether"
+  },
+  {
+    "id": "eco_crocodile_reagent",
+    "species": "crocodile",
+    "name_pt": "Couraça de crocodilo",
+    "species_name": "Crocodilo",
+    "habitat": "jungle"
+  },
+  {
+    "id": "eco_crow_reagent",
+    "species": "crow",
+    "name_pt": "Pena de corvo",
+    "species_name": "Corvo",
+    "habitat": "forest"
+  },
+  {
+    "id": "eco_devils_hole_pupfish_reagent",
+    "species": "devils_hole_pupfish",
+    "name_pt": "Escama de nascente",
+    "species_name": "Peixe das Nascentes",
+    "habitat": "desert_water"
+  },
+  {
+    "id": "eco_drop_bear_reagent",
+    "species": "drop_bear",
+    "name_pt": "Garra curvada",
+    "species_name": "Coala das Sombras",
+    "habitat": "jungle"
+  },
+  {
+    "id": "eco_elephant_reagent",
+    "species": "elephant",
+    "name_pt": "Pelo de cauda",
+    "species_name": "Elefante",
+    "habitat": "savanna"
+  },
+  {
+    "id": "eco_emu_reagent",
+    "species": "emu",
+    "name_pt": "Pluma de emu",
+    "species_name": "Emu",
+    "habitat": "savanna"
+  },
+  {
+    "id": "eco_endergrade_reagent",
+    "species": "endergrade",
+    "name_pt": "Cutícula etérea",
+    "species_name": "Tardígrado do End",
+    "habitat": "end"
+  },
+  {
+    "id": "eco_enderiophage_reagent",
+    "species": "enderiophage",
+    "name_pt": "Membrana do vácuo",
+    "species_name": "Enderiófago",
+    "habitat": "end"
+  },
+  {
+    "id": "eco_farseer_reagent",
+    "species": "farseer",
+    "name_pt": "Lente do vigia",
+    "species_name": "Vigia do Vazio",
+    "habitat": "end"
+  },
+  {
+    "id": "eco_flutter_reagent",
+    "species": "flutter",
+    "name_pt": "Pólen alado",
+    "species_name": "Flor Alada",
+    "habitat": "magic_forest"
+  },
+  {
+    "id": "eco_fly_reagent",
+    "species": "fly",
+    "name_pt": "Resina de asa",
+    "species_name": "Mosca",
+    "habitat": "swamp"
+  },
+  {
+    "id": "eco_flying_fish_reagent",
+    "species": "flying_fish",
+    "name_pt": "Barbatana alada",
+    "species_name": "Peixe-voador",
+    "habitat": "warm_ocean"
+  },
+  {
+    "id": "eco_frilled_shark_reagent",
+    "species": "frilled_shark",
+    "name_pt": "Dente serrilhado",
+    "species_name": "Tubarão-cobra",
+    "habitat": "deep_ocean"
+  },
+  {
+    "id": "eco_froststalker_reagent",
+    "species": "froststalker",
+    "name_pt": "Chifre da geada",
+    "species_name": "Caçador da Geada",
+    "habitat": "snow"
+  },
+  {
+    "id": "eco_gazelle_reagent",
+    "species": "gazelle",
+    "name_pt": "Chifre de gazela",
+    "species_name": "Gazela",
+    "habitat": "savanna"
+  },
+  {
+    "id": "eco_gelada_monkey_reagent",
+    "species": "gelada_monkey",
+    "name_pt": "Fibra de peito",
+    "species_name": "Gelada",
+    "habitat": "mountain"
+  },
+  {
+    "id": "eco_giant_squid_reagent",
+    "species": "giant_squid",
+    "name_pt": "Tinta abissal",
+    "species_name": "Lula-gigante",
+    "habitat": "deep_ocean"
+  },
+  {
+    "id": "eco_gorilla_reagent",
+    "species": "gorilla",
+    "name_pt": "Fibra de ninho",
+    "species_name": "Gorila",
+    "habitat": "jungle"
+  },
+  {
+    "id": "eco_grizzly_bear_reagent",
+    "species": "grizzly_bear",
+    "name_pt": "Pelagem de urso",
+    "species_name": "Urso-pardo",
+    "habitat": "taiga"
+  },
+  {
+    "id": "eco_guster_reagent",
+    "species": "guster",
+    "name_pt": "Areia rodopiante",
+    "species_name": "Vórtice das Dunas",
+    "habitat": "desert"
+  },
+  {
+    "id": "eco_hammerhead_shark_reagent",
+    "species": "hammerhead_shark",
+    "name_pt": "Dente de martelo",
+    "species_name": "Tubarão-martelo",
+    "habitat": "warm_ocean"
+  },
+  {
+    "id": "eco_hummingbird_reagent",
+    "species": "hummingbird",
+    "name_pt": "Pluma de néctar",
+    "species_name": "Beija-flor",
+    "habitat": "jungle"
+  },
+  {
+    "id": "eco_jerboa_reagent",
+    "species": "jerboa",
+    "name_pt": "Tufo das dunas",
+    "species_name": "Jerboa",
+    "habitat": "desert"
+  },
+  {
+    "id": "eco_kangaroo_reagent",
+    "species": "kangaroo",
+    "name_pt": "Couro de canguru",
+    "species_name": "Canguru",
+    "habitat": "savanna"
+  },
+  {
+    "id": "eco_komodo_dragon_reagent",
+    "species": "komodo_dragon",
+    "name_pt": "Peçonha de komodo",
+    "species_name": "Dragão-de-komodo",
+    "habitat": "savanna"
+  },
+  {
+    "id": "eco_laviathan_reagent",
+    "species": "laviathan",
+    "name_pt": "Escama de magma",
+    "species_name": "Laviatã",
+    "habitat": "nether"
+  },
+  {
+    "id": "eco_leafcutter_ant_reagent",
+    "species": "leafcutter_ant",
+    "name_pt": "Casulo foliar",
+    "species_name": "Formiga-cortadeira",
+    "habitat": "jungle"
+  },
+  {
+    "id": "eco_lobster_reagent",
+    "species": "lobster",
+    "name_pt": "Carapaça de lagosta",
+    "species_name": "Lagosta",
+    "habitat": "ocean"
+  },
+  {
+    "id": "eco_maned_wolf_reagent",
+    "species": "maned_wolf",
+    "name_pt": "Crina dourada",
+    "species_name": "Lobo-guará",
+    "habitat": "savanna"
+  },
+  {
+    "id": "eco_mantis_shrimp_reagent",
+    "species": "mantis_shrimp",
+    "name_pt": "Clava de coral",
+    "species_name": "Camarão-louva-a-deus",
+    "habitat": "warm_ocean"
+  },
+  {
+    "id": "eco_mimic_octopus_reagent",
+    "species": "mimic_octopus",
+    "name_pt": "Pele mimética",
+    "species_name": "Polvo-mímico",
+    "habitat": "warm_ocean"
+  },
+  {
+    "id": "eco_mimicube_reagent",
+    "species": "mimicube",
+    "name_pt": "Gel do espelho",
+    "species_name": "Mímico Gelatinoso",
+    "habitat": "end"
+  },
+  {
+    "id": "eco_moose_reagent",
+    "species": "moose",
+    "name_pt": "Galhada de alce",
+    "species_name": "Alce",
+    "habitat": "taiga"
+  },
+  {
+    "id": "eco_mudskipper_reagent",
+    "species": "mudskipper",
+    "name_pt": "Membrana do mangue",
+    "species_name": "Saltador-do-lodo",
+    "habitat": "swamp"
+  },
+  {
+    "id": "eco_mungus_reagent",
+    "species": "mungus",
+    "name_pt": "Nódulo micelial",
+    "species_name": "Fungo Errante",
+    "habitat": "mushroom"
+  },
+  {
+    "id": "eco_orca_reagent",
+    "species": "orca",
+    "name_pt": "Dente de orca",
+    "species_name": "Orca",
+    "habitat": "cold_ocean"
+  },
+  {
+    "id": "eco_platypus_reagent",
+    "species": "platypus",
+    "name_pt": "Fibra impermeável",
+    "species_name": "Ornitorrinco",
+    "habitat": "river"
+  },
+  {
+    "id": "eco_potoo_reagent",
+    "species": "potoo",
+    "name_pt": "Pena de urutau",
+    "species_name": "Urutau",
+    "habitat": "jungle"
+  },
+  {
+    "id": "eco_raccoon_reagent",
+    "species": "raccoon",
+    "name_pt": "Pelo anelado",
+    "species_name": "Guaxinim",
+    "habitat": "forest"
+  },
+  {
+    "id": "eco_rain_frog_reagent",
+    "species": "rain_frog",
+    "name_pt": "Gota de orvalho",
+    "species_name": "Rã-da-chuva",
+    "habitat": "desert"
+  },
+  {
+    "id": "eco_rattlesnake_reagent",
+    "species": "rattlesnake",
+    "name_pt": "Guizo de cascavel",
+    "species_name": "Cascavel",
+    "habitat": "badlands"
+  },
+  {
+    "id": "eco_rhinoceros_reagent",
+    "species": "rhinoceros",
+    "name_pt": "Fragmento de queratina",
+    "species_name": "Rinoceronte",
+    "habitat": "savanna"
+  },
+  {
+    "id": "eco_roadrunner_reagent",
+    "species": "roadrunner",
+    "name_pt": "Pena veloz",
+    "species_name": "Papa-léguas",
+    "habitat": "desert"
+  },
+  {
+    "id": "eco_rocky_roller_reagent",
+    "species": "rocky_roller",
+    "name_pt": "Placa rochosa",
+    "species_name": "Tatú Rochoso",
+    "habitat": "cave"
+  },
+  {
+    "id": "eco_sea_bear_reagent",
+    "species": "sea_bear",
+    "name_pt": "Nácar profundo",
+    "species_name": "Urso das Profundezas",
+    "habitat": "deep_ocean"
+  },
+  {
+    "id": "eco_seagull_reagent",
+    "species": "seagull",
+    "name_pt": "Pena salina",
+    "species_name": "Gaivota",
+    "habitat": "beach"
+  },
+  {
+    "id": "eco_seal_reagent",
+    "species": "seal",
+    "name_pt": "Pelagem impermeável",
+    "species_name": "Foca",
+    "habitat": "cold_ocean"
+  },
+  {
+    "id": "eco_shoebill_reagent",
+    "species": "shoebill",
+    "name_pt": "Pena do brejo",
+    "species_name": "Bico-de-sapato",
+    "habitat": "swamp"
+  },
+  {
+    "id": "eco_skelewag_reagent",
+    "species": "skelewag",
+    "name_pt": "Osso salgado",
+    "species_name": "Corsário Esquelético",
+    "habitat": "ocean"
+  },
+  {
+    "id": "eco_skreecher_reagent",
+    "species": "skreecher",
+    "name_pt": "Eco cristalizado",
+    "species_name": "Gritador das Profundezas",
+    "habitat": "cave"
+  },
+  {
+    "id": "eco_skunk_reagent",
+    "species": "skunk",
+    "name_pt": "Essência pungente",
+    "species_name": "Gambá-listrado",
+    "habitat": "forest"
+  },
+  {
+    "id": "eco_snow_leopard_reagent",
+    "species": "snow_leopard",
+    "name_pt": "Pelagem nevada",
+    "species_name": "Leopardo-das-neves",
+    "habitat": "snow"
+  },
+  {
+    "id": "eco_soul_vulture_reagent",
+    "species": "soul_vulture",
+    "name_pt": "Pena de alma",
+    "species_name": "Abutre das Almas",
+    "habitat": "nether"
+  },
+  {
+    "id": "eco_spectre_reagent",
+    "species": "spectre",
+    "name_pt": "Fio espectral",
+    "species_name": "Espectro Celeste",
+    "habitat": "end"
+  },
+  {
+    "id": "eco_straddler_reagent",
+    "species": "straddler",
+    "name_pt": "Fragmento basáltico",
+    "species_name": "Arqueiro Basáltico",
+    "habitat": "nether"
+  },
+  {
+    "id": "eco_stradpole_reagent",
+    "species": "stradpole",
+    "name_pt": "Gema termal",
+    "species_name": "Girino de Lava",
+    "habitat": "nether"
+  },
+  {
+    "id": "eco_sugar_glider_reagent",
+    "species": "sugar_glider",
+    "name_pt": "Membrana de planagem",
+    "species_name": "Petauro",
+    "habitat": "forest"
+  },
+  {
+    "id": "eco_sunbird_reagent",
+    "species": "sunbird",
+    "name_pt": "Pluma solar",
+    "species_name": "Ave Solar",
+    "habitat": "mountain"
+  },
+  {
+    "id": "eco_tarantula_hawk_reagent",
+    "species": "tarantula_hawk",
+    "name_pt": "Asa de vespa",
+    "species_name": "Vespa-caçadora",
+    "habitat": "desert"
+  },
+  {
+    "id": "eco_tasmanian_devil_reagent",
+    "species": "tasmanian_devil",
+    "name_pt": "Tufo noturno",
+    "species_name": "Diabo-da-tasmânia",
+    "habitat": "taiga"
+  },
+  {
+    "id": "eco_terrapin_reagent",
+    "species": "terrapin",
+    "name_pt": "Escama de cágado",
+    "species_name": "Cágado",
+    "habitat": "river"
+  },
+  {
+    "id": "eco_tiger_reagent",
+    "species": "tiger",
+    "name_pt": "Garra listrada",
+    "species_name": "Tigre",
+    "habitat": "jungle"
+  },
+  {
+    "id": "eco_toucan_reagent",
+    "species": "toucan",
+    "name_pt": "Pluma tropical",
+    "species_name": "Tucano",
+    "habitat": "jungle"
+  },
+  {
+    "id": "eco_triops_reagent",
+    "species": "triops",
+    "name_pt": "Carapaça fóssil",
+    "species_name": "Triops",
+    "habitat": "river"
+  },
+  {
+    "id": "eco_tusklin_reagent",
+    "species": "tusklin",
+    "name_pt": "Presa cinérea",
+    "species_name": "Javali Cinéreo",
+    "habitat": "nether"
+  },
+  {
+    "id": "eco_warped_mosco_reagent",
+    "species": "warped_mosco",
+    "name_pt": "Hemolinfa distorcida",
+    "species_name": "Moscardo Distorcido",
+    "habitat": "nether"
+  },
+  {
+    "id": "eco_warped_toad_reagent",
+    "species": "warped_toad",
+    "name_pt": "Glândula distorcida",
+    "species_name": "Sapo Distorcido",
+    "habitat": "nether"
+  }
+]

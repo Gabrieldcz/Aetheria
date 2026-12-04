@@ -1,0 +1,44 @@
+{
+  "id": "sub_02_cerbero",
+  "title": "O cão dos três portões",
+  "npc": "persefone",
+  "tier": 5,
+  "description": "Perséfone pede que você enfrente Cérbero, o cão de três cabeças que guarda o salão. Ele salta pelas faixas de fogo, cospe chamas pelas três bocas e uiva para derrubar quem está perto. Vença-o em Asfódelo e volte a ela.",
+  "prerequisites": [
+    "sub_01_brasas"
+  ],
+  "steps": [
+    {
+      "type": "DEFEAT_BOSS",
+      "target": "aetheria:cerberus",
+      "count": 1,
+      "text": "Vencer Cérbero no salão de Asfódelo"
+    },
+    {
+      "type": "TALK_NPC",
+      "target": "persefone",
+      "count": 1,
+      "text": "Voltar a Perséfone"
+    }
+  ],
+  "rewards": {
+    "experience": 700,
+    "points": 1,
+    "items": [
+      {
+        "item": "aetheria:pomegranate",
+        "count": 2
+      },
+      {
+        "item": "minecraft:golden_apple",
+        "count": 2
+      }
+    ]
+  },
+  "dialogue": {
+    "available": "Cérbero não é mau; é fiel a quem o alimenta. Enquanto ele guardar o portão, nenhum vivo sai daqui. Ele vem quando você estiver pronto no salão.",
+    "active": "Corra através do fogo dele, nunca junto. E quando as três cabeças olharem para o alto, afaste-se: o uivo derruba.",
+    "completed": "Ouvi o portão gemer. Ele vai dormir muito tempo. Obrigada. Agora falta o rio.",
+    "claimed": "O portão está aberto. Caronte ainda rema no escuro, cobrando de quem não deve nada."
+  }
+}

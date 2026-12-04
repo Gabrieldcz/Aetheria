@@ -1,0 +1,57 @@
+{
+  "id": "elem_02_fogo",
+  "title": "Provação do Fogo",
+  "npc": "brasa",
+  "tier": 4,
+  "description": "A arena de Cinza esfriou depressa demais, e fogo que esfria depressa guarda rancor. Volte a Cinza, em (-1536,-768) do spawn, acenda o selo com as mãos, aguente os Arqueiros Basálticos que a brasa chamar e gaste suas habilidades até a arena aquecer. Provação opcional.",
+  "prerequisites": [
+    "hist_04_selo_cinza"
+  ],
+  "steps": [
+    {
+      "type": "INTERACT_RITUAL",
+      "target": "aetheria:seal_2;0;1;0;10",
+      "count": 1,
+      "text": "Tocar a pedra do selo de Cinza (botão direito) e aguardar o rito"
+    },
+    {
+      "type": "DEFEND_POINT",
+      "target": "aetheria:seal_2;0;1;0;14",
+      "count": 2,
+      "text": "Aguentar duas ondas de Arqueiros Basálticos na arena de Cinza",
+      "npc": "aetheria:straddler"
+    },
+    {
+      "type": "USE_ABILITY",
+      "target": "any",
+      "count": 12,
+      "text": "Usar habilidades 12 vezes (cada reação elemental vale por três)"
+    },
+    {
+      "type": "TALK_NPC",
+      "target": "brasa",
+      "count": 1,
+      "text": "Voltar a Brasa, em Forjaluto"
+    }
+  ],
+  "rewards": {
+    "experience": 600,
+    "points": 1,
+    "items": [
+      {
+        "item": "aetheria:ring_ember",
+        "count": 1
+      },
+      {
+        "item": "aetheria:ruby",
+        "count": 2
+      }
+    ]
+  },
+  "dialogue": {
+    "available": "Cinza esfriou rápido demais. Não gosto. Vá lá, acenda o selo e aguente o que vier. Forja boa se testa quente.",
+    "active": "Fogo conversa com tudo: no Eletrizado vira Sobrecarga, no Encharcado vira vapor, no Trincado vira Escória. E vento espalha chama. Use isso.",
+    "completed": "A arena está morna de novo, do jeito certo. Tome: este anel eu não vendo, só entrego a quem voltou chamuscado.",
+    "claimed": "Passei em Cinza ontem. O selo estala baixinho, como brasa satisfeita."
+  }
+}

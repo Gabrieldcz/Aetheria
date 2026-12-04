@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "M M",
+    "M M"
+  ],
+  "key": {
+    "M": {
+      "item": "aetheria:ruby"
+    }
+  },
+  "result": {
+    "id": "aetheria:ruby_boots",
+    "count": 1
+  }
+}

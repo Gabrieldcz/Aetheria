@@ -1,0 +1,44 @@
+{
+  "id": "side_16_wendigo",
+  "title": "A fome das neves",
+  "npc": "elian",
+  "tier": 3,
+  "description": "Elian anotou pegadas de cervo que andam em duas pernas nas neves, sempre à noite. Os caçadores que foram atrás não voltaram com fome; não voltaram. Vá às terras nevadas à noite e vença o Wendigo.",
+  "prerequisites": [
+    "hist_02_mapa_partido"
+  ],
+  "steps": [
+    {
+      "type": "KILL_MOB",
+      "target": "aetheria:wendigo",
+      "count": 1,
+      "text": "Vencer o Wendigo (terras nevadas, à noite)"
+    },
+    {
+      "type": "TALK_NPC",
+      "target": "elian",
+      "count": 1,
+      "text": "Voltar a Elian"
+    }
+  ],
+  "rewards": {
+    "experience": 200,
+    "points": 1,
+    "items": [
+      {
+        "item": "minecraft:emerald",
+        "count": 8
+      },
+      {
+        "item": "minecraft:cooked_beef",
+        "count": 8
+      }
+    ]
+  },
+  "dialogue": {
+    "available": "Pegadas de cervo em duas patas. Um uivo que imita voz de gente. Meu caderno tem um nome para isso, e eu queria que não tivesse.",
+    "active": "À noite, na neve. Quando ele soprar, saia do cone; quando ele uivar, afaste-se dos que ele chamar. E não fique parado: o gelo sobe do chão.",
+    "completed": "Um coração congelado... ainda frio. Leve com você; o frio vai respeitar quem o carrega.",
+    "claimed": "Risquei o nome do caderno. A neve ficou só neve de novo."
+  }
+}

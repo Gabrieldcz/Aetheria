@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/cube_column",
+  "textures": {
+    "end": "aetheria:block/city_waystone_top",
+    "side": "aetheria:block/city_waystone_side"
+  }
+}

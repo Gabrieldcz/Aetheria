@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:blasting",
+  "category": "misc",
+  "ingredient": {
+    "item": "aetheria:raw_aetherite"
+  },
+  "result": {
+    "id": "aetheria:aetherite_ingot"
+  },
+  "experience": 1.0,
+  "cookingtime": 100
+}

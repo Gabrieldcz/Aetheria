@@ -1,0 +1,16 @@
+{
+  "variants": {
+    "axis=y": {
+      "model": "aetheria:block/prism_log"
+    },
+    "axis=x": {
+      "model": "aetheria:block/prism_log_horizontal",
+      "x": 90,
+      "y": 90
+    },
+    "axis=z": {
+      "model": "aetheria:block/prism_log_horizontal",
+      "x": 90
+    }
+  }
+}

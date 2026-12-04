@@ -1,0 +1,16 @@
+{
+  "type": "aetheria:submerged_regional",
+  "biomes": "#aetheria:region_ocean",
+  "step": "top_layer_modification",
+  "spawn_overrides": {},
+  "terrain_adaptation": "none",
+  "start_pool": "aetheria:regional/ocean_waystation",
+  "entrance_x": 5,
+  "buried_vault": false,
+  "min_water_cover": 8,
+  "air_refuge": [
+    4,
+    5,
+    8
+  ]
+}

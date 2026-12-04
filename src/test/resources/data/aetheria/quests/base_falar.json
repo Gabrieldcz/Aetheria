@@ -1,0 +1,9 @@
+{
+  "id": "base_falar",
+  "title": "Uma voz conhecida",
+  "description": "Exemplo temporário: converse com um Guia dos Ecos para reconhecer o chamado.",
+  "prerequisites": [],
+  "steps": [{"type": "TALK_NPC", "target": "aetheria:echo_guide", "count": 1, "text": "Fale com um Guia dos Ecos"}],
+  "rewards": {"items": [{"item": "minecraft:bread", "count": 2}], "experience": 20, "points": 1},
+  "dialogue": ["O Eco encontrou você. Guarde esta lembrança antes de seguir."]
+}

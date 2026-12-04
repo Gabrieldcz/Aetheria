@@ -1,0 +1,40 @@
+{
+  "id": "side_11_mercadoria_memoria",
+  "title": "Memória à venda",
+  "description": "Quatro esmeraldas recuperam relatos da caravana. Já negociei coisas demais que não me pertenciam.",
+  "npc": "orun",
+  "prerequisites": [
+    "hist_06_selo_raiz"
+  ],
+  "steps": [
+    {
+      "type": "DELIVER_ITEM",
+      "target": "minecraft:emerald",
+      "count": 4,
+      "text": "Entregar a orun",
+      "npc": "orun"
+    },
+    {
+      "type": "TALK_NPC",
+      "target": "orun",
+      "count": 1,
+      "text": "Relatar a orun"
+    }
+  ],
+  "rewards": {
+    "experience": 120,
+    "points": 0,
+    "items": [
+      {
+        "item": "minecraft:ender_pearl",
+        "count": 2
+      }
+    ]
+  },
+  "dialogue": {
+    "available": "Quatro esmeraldas recuperam relatos da caravana. Já negociei coisas demais que não me pertenciam.",
+    "active": "Os relatos ainda estão retidos. Desta vez, o pagamento compra a liberdade deles.",
+    "completed": "Aqui estão as memórias. Leve estas pérolas; há distâncias que também quero aprender a vencer.",
+    "claimed": "Há coisas que não voltarei a vender. Esta é a primeira promessa sem letras pequenas."
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "replace": false,
+  "values": [
+    "aetheria:aetherite_boots",
+    "aetheria:embersteel_boots",
+    "aetheria:wayfarer_boots",
+    "aetheria:sentinel_boots",
+    "aetheria:weaver_boots",
+    "aetheria:copper_boots",
+    "aetheria:amethyst_boots",
+    "aetheria:emerald_boots",
+    "aetheria:topaz_boots",
+    "aetheria:sapphire_boots",
+    "aetheria:ruby_boots",
+    "aetheria:obsidian_boots"
+  ]
+}

@@ -1,0 +1,34 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_reagent": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "aetheria:eco_platypus_reagent"
+            ]
+          }
+        ]
+      }
+    },
+    "has_recipe": {
+      "trigger": "minecraft:recipe_unlocked",
+      "conditions": {
+        "recipe": "aetheria:ecology/platypus"
+      }
+    }
+  },
+  "requirements": [
+    [
+      "has_reagent",
+      "has_recipe"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "aetheria:ecology/platypus"
+    ]
+  }
+}

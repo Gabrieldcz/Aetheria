@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "EIE",
+    " S ",
+    " S "
+  ],
+  "key": {
+    "E": {
+      "item": "aetheria:essence_earth"
+    },
+    "I": {
+      "item": "minecraft:iron_block"
+    },
+    "S": {
+      "item": "minecraft:stick"
+    }
+  },
+  "result": {
+    "id": "aetheria:tectonic_hammer",
+    "count": 1
+  }
+}

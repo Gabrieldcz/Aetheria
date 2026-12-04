@@ -1,0 +1,35 @@
+package com.aetheria.util;
+import org.junit.jupiter.api.Test;
+import static org.junit.jupiter.api.Assertions.*;
+final class AbilityMathTest {
+    @Test void impactDurationPreservesTechniqueRoundingAndBossControlLimits(){
+        var roots=AbilityMath.impactStatus("roots");
+        assertEquals("slowness",roots.kind());
+        assertEquals(65,AbilityMath.statusTicks(roots.ticks(),false,false));
+        assertEquals(75,AbilityMath.statusTicks(roots.ticks(),true,false));
+        assertEquals(35,AbilityMath.statusTicks(roots.ticks(),true,true));
+        assertEquals(0,AbilityMath.statusAmplifier(roots.amplifier(),true));
+        assertEquals(3,AbilityMath.statusAmplifier(roots.amplifier(),false));
+        assertEquals(23,AbilityMath.statusTicks(20,true,true));
+        assertNull(AbilityMath.impactStatus("heal"));
+    }
+    @Test void castTimingRetainsMeleeProjectileAndAreaTelegraphs(){
+        assertEquals(3,AbilityMath.windupTicks("strike"));
+        assertEquals(6,AbilityMath.windupTicks("firebolt"));
+        assertEquals(14,AbilityMath.windupTicks("meteor"));
+        assertEquals(12,AbilityMath.recoveryTicks());
+        assertTrue(AbilityMath.isProjectile("volley"));
+        assertFalse(AbilityMath.isProjectile("wave"));
+    }
+    @Test void branchBonusesAffectTheRealResourceBudget(){
+        assertEquals(18,AbilityMath.cost(20,true));
+        assertEquals(184,AbilityMath.cooldown(200,true));
+        assertEquals(13.8,AbilityMath.range(12,true),1e-8);
+    }
+    @Test void PowerFloorAndCeilingPreventNegativeStatsAndRunawayScaling(){
+        assertEquals(8,AbilityMath.power(8,-10));
+        assertEquals(9.6F,AbilityMath.power(8,10),1e-5);
+        assertEquals(30,AbilityMath.power(8,1000));
+        assertEquals(20,AbilityMath.cooldown(1,true));
+    }
+}

@@ -1,0 +1,8 @@
+{
+  "type": "aetheria:shipwreck",
+  "biomes": "#minecraft:is_beach",
+  "step": "surface_structures",
+  "spawn_overrides": {},
+  "terrain_adaptation": "none",
+  "kind": "beached"
+}

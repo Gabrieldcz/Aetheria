@@ -1,0 +1,14 @@
+{
+  "replace": false,
+  "values": [
+    "aetheria:aetherite_pickaxe",
+    "aetheria:embersteel_pickaxe",
+    "aetheria:copper_pickaxe",
+    "aetheria:amethyst_pickaxe",
+    "aetheria:emerald_pickaxe",
+    "aetheria:topaz_pickaxe",
+    "aetheria:sapphire_pickaxe",
+    "aetheria:ruby_pickaxe",
+    "aetheria:obsidian_pickaxe"
+  ]
+}

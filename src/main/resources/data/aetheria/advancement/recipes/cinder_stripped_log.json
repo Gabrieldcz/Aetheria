@@ -1,0 +1,14 @@
+{
+  "criteria": {
+    "wood": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "aetheria:cinder_log"
+          }
+        ]
+      }
+    }
+  }
+}

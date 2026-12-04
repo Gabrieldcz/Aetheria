@@ -1,0 +1,35 @@
+[
+  {
+    "family": "wayfarer",
+    "mode": "built-in image_gen",
+    "source_sha256": "6c726eeb5935d3656e9fb187b55b8b0888653ab28e7ea5ba08c31fd0f50ebfb6",
+    "conversion": "Resize64x64; use existing armor UV mask only to clip unused padding; split into two64x32layers; binaryalpha100; 32-colorpalette.",
+    "runtime_layers": [
+      "aetheria:textures/models/armor/wayfarer_layer_1.png",
+      "aetheria:textures/models/armor/wayfarer_layer_2.png"
+    ],
+    "review": "Reviewed original full armor sets on real Minecraft models, front/back/sides in journal and day/night in world; qa-final-0.10/visual."
+  },
+  {
+    "family": "sentinel",
+    "mode": "built-in image_gen",
+    "source_sha256": "bbc20df5e9dfb17b6ea7eaacbbcb9fe61e8e0c7d548926b4f698debdb4daf9de",
+    "conversion": "Resize64x64; use existing armor UV mask only to clip unused padding; split into two64x32layers; binaryalpha100; 32-colorpalette.",
+    "runtime_layers": [
+      "aetheria:textures/models/armor/sentinel_layer_1.png",
+      "aetheria:textures/models/armor/sentinel_layer_2.png"
+    ],
+    "review": "Reviewed original full armor sets on real Minecraft models, front/back/sides in journal and day/night in world; qa-final-0.10/visual."
+  },
+  {
+    "family": "weaver",
+    "mode": "built-in image_gen",
+    "source_sha256": "8b0410712eaa44972c2fd522be7c69117037b92c66980baf5d5e0b8bab4fae63",
+    "conversion": "Resize64x64; use existing armor UV mask only to clip unused padding; split into two64x32layers; binaryalpha100; 32-colorpalette.",
+    "runtime_layers": [
+      "aetheria:textures/models/armor/weaver_layer_1.png",
+      "aetheria:textures/models/armor/weaver_layer_2.png"
+    ],
+    "review": "Reviewed original full armor sets on real Minecraft models, front/back/sides in journal and day/night in world; qa-final-0.10/visual."
+  }
+]

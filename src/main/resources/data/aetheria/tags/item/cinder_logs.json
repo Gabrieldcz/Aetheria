@@ -1,0 +1,9 @@
+{
+  "replace": false,
+  "values": [
+    "aetheria:cinder_log",
+    "aetheria:cinder_wood",
+    "aetheria:cinder_stripped_log",
+    "aetheria:cinder_stripped_wood"
+  ]
+}

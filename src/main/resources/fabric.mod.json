@@ -1,0 +1,43 @@
+{
+  "schemaVersion": 1,
+  "id": "aetheria",
+  "version": "${version}",
+  "name": "Ecos de Aetheria",
+  "description": "RPG com HUD medieval unificado, florestas densas, madeiras próprias, estruturas reparadas, 21 classes (incluindo as quatro elementais), 15 linhagens e 147 habilidades.",
+  "authors": [
+    "Aetheria Team"
+  ],
+  "contact": {},
+  "license": [
+    "MIT",
+    "LGPL-3.0-only",
+    "CC-BY-4.0",
+    "CC0-1.0"
+  ],
+  "icon": "assets/aetheria/icon.png",
+  "environment": "*",
+  "mixins": [
+    "aetheria.mixins.json"
+  ],
+  "entrypoints": {
+    "preLaunch": [
+      "com.aetheria.AetheriaPreLaunch"
+    ],
+    "main": [
+      "com.aetheria.Aetheria"
+    ],
+    "client": [
+      "com.aetheria.client.AetheriaClient"
+    ],
+    "terrablender": [
+      "com.aetheria.expansion.EnchantedBiomes"
+    ]
+  },
+  "depends": {
+    "fabricloader": ">=0.16.0",
+    "minecraft": "~1.21.1",
+    "java": ">=21",
+    "fabric-api": "*",
+    "terrablender": ">=4.1.0.8"
+  }
+}

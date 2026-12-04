@@ -1,0 +1,13 @@
+{
+  "replace": false,
+  "values": [
+    "aetheria:carved_limestone", "aetheria:carved_limestone_slab", "aetheria:carved_limestone_stairs", "aetheria:carved_limestone_pillar",
+    "aetheria:mossbound_bricks", "aetheria:mossbound_bricks_slab", "aetheria:mossbound_bricks_stairs", "aetheria:mossbound_bricks_pillar",
+    "aetheria:etched_timber", "aetheria:bronze_grille", "aetheria:amber_sconce",
+    "minecraft:stone_bricks", "minecraft:mossy_stone_bricks", "minecraft:stone_brick_stairs", "minecraft:smooth_stone",
+    "minecraft:cobblestone", "minecraft:mossy_cobblestone", "minecraft:polished_andesite", "minecraft:calcite",
+    "minecraft:sandstone", "minecraft:cut_sandstone", "minecraft:smooth_sandstone", "minecraft:chiseled_sandstone",
+    "#minecraft:planks", "#minecraft:wooden_doors", "#minecraft:stairs", "#minecraft:slabs",
+    "minecraft:bell", "minecraft:lantern", "minecraft:chest", "minecraft:barrel", "minecraft:bookshelf"
+  ]
+}

@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "aetheria:sapphire_block"
+    }
+  ],
+  "result": {
+    "id": "aetheria:sapphire",
+    "count": 9
+  }
+}

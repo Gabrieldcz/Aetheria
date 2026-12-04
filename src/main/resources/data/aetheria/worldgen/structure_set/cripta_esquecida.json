@@ -1,0 +1,14 @@
+{
+  "structures": [
+    {
+      "structure": "aetheria:cripta_esquecida",
+      "weight": 1
+    }
+  ],
+  "placement": {
+    "type": "minecraft:random_spread",
+    "spacing": 28,
+    "separation": 10,
+    "salt": 52710391
+  }
+}

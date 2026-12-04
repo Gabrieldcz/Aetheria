@@ -1,0 +1,17 @@
+{
+  "replace": false,
+  "values": [
+    "aetheria:aetherite_helmet",
+    "aetheria:embersteel_helmet",
+    "aetheria:wayfarer_helmet",
+    "aetheria:sentinel_helmet",
+    "aetheria:weaver_helmet",
+    "aetheria:copper_helmet",
+    "aetheria:amethyst_helmet",
+    "aetheria:emerald_helmet",
+    "aetheria:topaz_helmet",
+    "aetheria:sapphire_helmet",
+    "aetheria:ruby_helmet",
+    "aetheria:obsidian_helmet"
+  ]
+}

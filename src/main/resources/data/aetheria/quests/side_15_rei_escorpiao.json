@@ -1,0 +1,44 @@
+{
+  "id": "side_15_rei_escorpiao",
+  "title": "O rei da areia",
+  "npc": "orun",
+  "tier": 3,
+  "description": "As caravanas de Orun somem nas dunas. Um escorpião do tamanho de uma carroça cava sob a areia e surge debaixo de quem passa. Vá a um deserto ou às terras áridas: ele vem até você. Vença-o e volte a Orun.",
+  "prerequisites": [
+    "hist_02_mapa_partido"
+  ],
+  "steps": [
+    {
+      "type": "KILL_MOB",
+      "target": "aetheria:scorpion_king",
+      "count": 1,
+      "text": "Vencer o Rei Escorpião (desertos e terras áridas)"
+    },
+    {
+      "type": "TALK_NPC",
+      "target": "orun",
+      "count": 1,
+      "text": "Voltar a Orun"
+    }
+  ],
+  "rewards": {
+    "experience": 200,
+    "points": 1,
+    "items": [
+      {
+        "item": "minecraft:emerald",
+        "count": 10
+      },
+      {
+        "item": "minecraft:golden_apple",
+        "count": 1
+      }
+    ]
+  },
+  "dialogue": {
+    "available": "Três caravanas, nenhuma volta. Os camelos voltam sozinhos, tremendo. Algo cava sob a areia. Aceito pagar bem por estradas que não comem gente.",
+    "active": "Quando a areia afundar sob você, corra para fora do círculo. E nunca fique parado: o ferrão dele sabe esperar.",
+    "completed": "Um ferrão desse tamanho... Fique com ele. Eu fico com a estrada de volta.",
+    "claimed": "As caravanas voltaram a cantar no deserto. Isso vale mais que esmeraldas. Quase."
+  }
+}

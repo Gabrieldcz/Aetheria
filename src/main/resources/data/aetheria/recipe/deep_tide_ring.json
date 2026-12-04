@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    " E ",
+    "G G",
+    " G "
+  ],
+  "key": {
+    "E": {
+      "item": "aetheria:essence_water"
+    },
+    "G": {
+      "item": "minecraft:gold_ingot"
+    }
+  },
+  "result": {
+    "id": "aetheria:deep_tide_ring",
+    "count": 1
+  }
+}

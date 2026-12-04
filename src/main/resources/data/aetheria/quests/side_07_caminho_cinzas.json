@@ -1,0 +1,45 @@
+{
+  "id": "side_07_caminho_cinzas",
+  "title": "Passos nas cinzas",
+  "description": "Reconheça a Floresta de Cinzas e afaste três esqueletos da rota. Depois, reporte a ronda.",
+  "npc": "vespera",
+  "prerequisites": [
+    "hist_04_selo_cinza"
+  ],
+  "steps": [
+    {
+      "type": "VISIT_BIOME",
+      "target": "aetheria:cinder_forest",
+      "count": 1,
+      "text": "Explorar a região indicada"
+    },
+    {
+      "type": "KILL_MOB",
+      "target": "minecraft:skeleton",
+      "count": 3,
+      "text": "Proteger a rota"
+    },
+    {
+      "type": "TALK_NPC",
+      "target": "vespera",
+      "count": 1,
+      "text": "Relatar a vespera"
+    }
+  ],
+  "rewards": {
+    "experience": 140,
+    "points": 0,
+    "items": [
+      {
+        "item": "aetheria:embersteel_ingot",
+        "count": 2
+      }
+    ]
+  },
+  "dialogue": {
+    "available": "Reconheça a Floresta de Cinzas e afaste três esqueletos da rota. Depois, reporte a ronda.",
+    "active": "Primeiro a rota, depois os arqueiros. Até a cinza merece um caminho seguro.",
+    "completed": "Podemos mandar suprimentos outra vez. O embersteel é pouco; minha gratidão pesa mais.",
+    "claimed": "Os rastros nas cinzas agora levam para casa. Que continuem assim."
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    {
+      "item": "aetheria:moon_log"
+    }
+  ],
+  "result": {
+    "id": "aetheria:moon_planks",
+    "count": 4
+  }
+}

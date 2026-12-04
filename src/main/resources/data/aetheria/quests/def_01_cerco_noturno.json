@@ -1,0 +1,47 @@
+{
+  "id": "def_01_cerco_noturno",
+  "title": "Cerco noturno",
+  "description": "Os batedores ouviram tambores na escuridão: uma horda vai marchar contra uma das cidades. Fique perto das muralhas de uma cidade ao anoitecer, lute ao lado da guarda e dos arqueiros das torres até a última onda cair, e venha me contar.",
+  "npc": "vespera",
+  "prerequisites": [
+    "hist_01_despertar"
+  ],
+  "steps": [
+    {
+      "type": "CLEAR_TRIAL",
+      "target": "city_raid",
+      "count": 1,
+      "text": "Defender uma cidade de um ataque noturno"
+    },
+    {
+      "type": "TALK_NPC",
+      "target": "vespera",
+      "count": 1,
+      "text": "Relatar a Véspera"
+    }
+  ],
+  "rewards": {
+    "experience": 400,
+    "points": 1,
+    "items": [
+      {
+        "item": "aetheria:ruby",
+        "count": 2
+      },
+      {
+        "item": "aetheria:sapphire",
+        "count": 1
+      },
+      {
+        "item": "minecraft:emerald",
+        "count": 10
+      }
+    ]
+  },
+  "dialogue": {
+    "available": "Os batedores ouviram tambores na escuridão. Uma horda vai marchar contra uma das cidades, e os arqueiros das torres não seguram tudo sozinhos. Fique perto das muralhas ao anoitecer e lute até a última onda cair.",
+    "active": "Quando cair a noite, fique perto das muralhas de uma cidade. Eles vêm pelos portões; os sinos avisam de qual lado. Fique onde os arqueiros te veem.",
+    "completed": "Ouvi os sinos de vitória daqui. Muralha de pé, guarda inteira e você também. Leve estas pedras: a cidade não esquece quem a segurou.",
+    "claimed": "Desde aquela noite os arqueiros te cumprimentam lá de cima. Eu também, mas daqui de baixo."
+  }
+}

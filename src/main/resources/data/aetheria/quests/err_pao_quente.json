@@ -1,0 +1,32 @@
+{
+  "id": "err_pao_quente",
+  "title": "Pão para a casa",
+  "description": "O forno apagou com a chuva e a família inteira jura que não está com fome. Mentem mal. Seis pães resolveriam.",
+  "npc": "minecraft:villager",
+  "prerequisites": [],
+  "steps": [
+    {
+      "type": "DELIVER_ITEM",
+      "target": "minecraft:bread",
+      "count": 6,
+      "text": "Entregar 6 pães a um morador",
+      "npc": "minecraft:villager"
+    }
+  ],
+  "rewards": {
+    "experience": 60,
+    "points": 0,
+    "items": [
+      {
+        "item": "minecraft:emerald",
+        "count": 3
+      }
+    ]
+  },
+  "dialogue": {
+    "available": "O forno apagou com a chuva e a família inteira jura que não está com fome. Mentem mal. Seis pães resolveriam.",
+    "active": "Ainda sem pão? Meu estômago já aprendeu a cantar.",
+    "completed": "Pão quente! Agora sim a casa volta a fazer barulho. Tome, é pouco, mas é sincero.",
+    "claimed": "Ainda falam do seu pão lá em casa. Viramos gente educada de tanto agradecer."
+  }
+}

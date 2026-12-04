@@ -1,0 +1,44 @@
+{
+  "id": "side_17_bruxa",
+  "title": "O caldeirão do brejo",
+  "npc": "mael",
+  "tier": 3,
+  "description": "Os barqueiros de Mael evitam os pântanos: luzes verdes, sapos que não são sapos e frascos que explodem em fumaça. Uma bruxa ferve alguma coisa no brejo. Vá aos pântanos e vença a Bruxa do Pântano.",
+  "prerequisites": [
+    "hist_02_mapa_partido"
+  ],
+  "steps": [
+    {
+      "type": "KILL_MOB",
+      "target": "aetheria:swamp_hag",
+      "count": 1,
+      "text": "Vencer a Bruxa do Pântano (pântanos)"
+    },
+    {
+      "type": "TALK_NPC",
+      "target": "mael",
+      "count": 1,
+      "text": "Voltar a Mael"
+    }
+  ],
+  "rewards": {
+    "experience": 200,
+    "points": 1,
+    "items": [
+      {
+        "item": "minecraft:emerald",
+        "count": 8
+      },
+      {
+        "item": "minecraft:golden_carrot",
+        "count": 6
+      }
+    ]
+  },
+  "dialogue": {
+    "available": "Meus barqueiros não entram mais no brejo. Dizem que uma velha joga frascos em quem passa e some na fumaça. Pântano já é ruim sem feitiço.",
+    "active": "Ela foge quando você chega perto: corra atrás. Saia de onde os frascos vão cair, e pule a lama quando o chão ondular.",
+    "completed": "Frascos da bruxa? Cheiram mal, mas curam. Fique com eles; eu fico com o rio limpo.",
+    "claimed": "Os barcos voltaram ao brejo. Ninguém viu mais luz verde."
+  }
+}

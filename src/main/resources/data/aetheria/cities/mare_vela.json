@@ -1,0 +1,167 @@
+{
+  "id": "mare_vela",
+  "name": "Maré-Vela",
+  "subtitle": "A maré devolve objetos; nomes, nem sempre",
+  "offsetX": 0,
+  "offsetZ": 960,
+  "waterStep": 32,
+  "radius": 64,
+  "districts": [
+    "Cais (sul da praça)",
+    "Mercado de sal (sudoeste)",
+    "Casa das rotas (nordeste)",
+    "Praça das lanternas (centro)"
+  ],
+  "pieces": [
+    {
+      "id": "mare_vela-house-0",
+      "template": "aetheria:city/mare_vela_house_hearth_hunter",
+      "x": -54,
+      "y": -16,
+      "z": -52,
+      "role": "house_hearth"
+    },
+    {
+      "id": "mare_vela-service-1",
+      "template": "aetheria:city/mare_vela_inn",
+      "x": -26,
+      "y": -16,
+      "z": -52,
+      "role": "inn"
+    },
+    {
+      "id": "mare_vela-house-1",
+      "template": "aetheria:city/mare_vela_house_archive_scholar",
+      "x": 2,
+      "y": -16,
+      "z": -52,
+      "role": "house_archive"
+    },
+    {
+      "id": "mare_vela-service-3",
+      "template": "aetheria:city/mare_vela_observatory",
+      "x": 30,
+      "y": -16,
+      "z": -52,
+      "role": "observatory"
+    },
+    {
+      "id": "mare_vela-house-2",
+      "template": "aetheria:city/mare_vela_house_lodging_smith",
+      "x": -54,
+      "y": -16,
+      "z": -20,
+      "role": "house_lodging"
+    },
+    {
+      "id": "mare_vela-house-3",
+      "template": "aetheria:city/mare_vela_house_tower_alchemist",
+      "x": 30,
+      "y": -16,
+      "z": -20,
+      "role": "house_tower"
+    },
+    {
+      "id": "mare_vela-service-6",
+      "template": "aetheria:city/mare_vela_forge",
+      "x": -54,
+      "y": -16,
+      "z": 12,
+      "role": "forge"
+    },
+    {
+      "id": "mare_vela-service-7",
+      "template": "aetheria:city/mare_vela_arcane_hall",
+      "x": 30,
+      "y": -16,
+      "z": 12,
+      "role": "arcane_hall"
+    },
+    {
+      "id": "mare_vela-house-4",
+      "template": "aetheria:city/mare_vela_house_hearth_innkeeper",
+      "x": -54,
+      "y": -16,
+      "z": 40,
+      "role": "house_hearth"
+    },
+    {
+      "id": "mare_vela-service-9",
+      "template": "aetheria:city/mare_vela_market",
+      "x": -26,
+      "y": -16,
+      "z": 40,
+      "role": "market"
+    },
+    {
+      "id": "mare_vela-house-5",
+      "template": "aetheria:city/mare_vela_house_archive_weaver",
+      "x": 2,
+      "y": -16,
+      "z": 40,
+      "role": "house_archive"
+    },
+    {
+      "id": "mare_vela-house-6",
+      "template": "aetheria:city/mare_vela_house_lodging_hunter",
+      "x": 30,
+      "y": -16,
+      "z": 40,
+      "role": "house_lodging"
+    }
+  ],
+  "plaza": "aetheria:city/plaza_mare_vela",
+  "streets": {
+    "x": [
+      -58,
+      -30,
+      -2,
+      26,
+      58
+    ],
+    "z": [
+      -55,
+      -23,
+      9,
+      37,
+      60
+    ],
+    "width": 3
+  },
+  "wall": {
+    "radius": 64,
+    "height": 4,
+    "gateHalfWidth": 3,
+    "approachLength": 32
+  },
+  "lamps": {
+    "spacing": 8
+  },
+  "gardens": [
+    {
+      "x": -22,
+      "z": 18
+    },
+    {
+      "x": 22,
+      "z": -8
+    }
+  ],
+  "residents": [
+    {
+      "type": "mael",
+      "x": 12,
+      "z": 33
+    },
+    {
+      "type": "nilo",
+      "x": 40,
+      "z": -43
+    },
+    {
+      "type": "orun",
+      "x": -17,
+      "z": 48
+    }
+  ]
+}

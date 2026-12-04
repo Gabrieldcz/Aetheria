@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:smelting",
+  "category": "misc",
+  "ingredient": {
+    "item": "aetheria:topaz_ore"
+  },
+  "result": {
+    "id": "aetheria:topaz"
+  },
+  "experience": 1.0,
+  "cookingtime": 200
+}

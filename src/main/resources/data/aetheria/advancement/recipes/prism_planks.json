@@ -1,0 +1,22 @@
+{
+  "criteria": {
+    "has_wood": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "aetheria:prism_log",
+              "aetheria:prism_planks"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "rewards": {
+    "recipes": [
+      "aetheria:prism_planks"
+    ]
+  }
+}

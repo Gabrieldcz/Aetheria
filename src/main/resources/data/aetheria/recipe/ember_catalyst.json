@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "E E",
+    " B ",
+    " B "
+  ],
+  "key": {
+    "E": {
+      "item": "aetheria:essence_fire"
+    },
+    "B": {
+      "item": "minecraft:blaze_rod"
+    }
+  },
+  "result": {
+    "id": "aetheria:ember_catalyst",
+    "count": 1
+  }
+}

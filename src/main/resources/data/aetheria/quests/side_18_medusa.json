@@ -1,0 +1,44 @@
+{
+  "id": "side_18_medusa",
+  "title": "Estátuas na praia",
+  "npc": "mael",
+  "tier": 5,
+  "description": "Pescadores de Mael viram estátuas novas nas praias, todas com cara de espanto. Uma górgona caça na costa e transforma em pedra quem a encara. Vá às praias, vença a Medusa e volte a Mael. Não olhe nos olhos dela.",
+  "prerequisites": [
+    "hist_05_selo_mare"
+  ],
+  "steps": [
+    {
+      "type": "KILL_MOB",
+      "target": "aetheria:medusa",
+      "count": 1,
+      "text": "Vencer a Medusa (praias e costas de pedra)"
+    },
+    {
+      "type": "TALK_NPC",
+      "target": "mael",
+      "count": 1,
+      "text": "Voltar a Mael"
+    }
+  ],
+  "rewards": {
+    "experience": 200,
+    "points": 1,
+    "items": [
+      {
+        "item": "minecraft:emerald",
+        "count": 10
+      },
+      {
+        "item": "minecraft:spectral_arrow",
+        "count": 16
+      }
+    ]
+  },
+  "dialogue": {
+    "available": "Três barcos voltaram sem remador. Na areia, estátuas que não estavam lá ontem, com a mesma cara de susto. Alguém na praia olha de volta.",
+    "active": "Quando ela sibilar e os olhos brilharem, vire o rosto ou olhe para o chão. Quem encara vira pedra. As flechas dela seguem linhas: saia delas.",
+    "completed": "Uma cabeça de górgona num saco? Mantenha o saco fechado, por favor. E longe do meu barco.",
+    "claimed": "As estátuas continuam na praia. Os pescadores deixaram flores nelas."
+  }
+}

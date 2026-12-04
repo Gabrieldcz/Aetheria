@@ -1,0 +1,34 @@
+{
+  "structures": [
+    {
+      "structure": "aetheria:caves_waystation",
+      "weight": 1
+    },
+    {
+      "structure": "aetheria:caves_lookout",
+      "weight": 1
+    },
+    {
+      "structure": "aetheria:caves_workshop",
+      "weight": 1
+    },
+    {
+      "structure": "aetheria:caves_sanctuary",
+      "weight": 1
+    },
+    {
+      "structure": "aetheria:caves_ruin",
+      "weight": 1
+    },
+    {
+      "structure": "aetheria:caves_vault",
+      "weight": 1
+    }
+  ],
+  "placement": {
+    "type": "minecraft:random_spread",
+    "spacing": 32,
+    "separation": 8,
+    "salt": 13823605
+  }
+}

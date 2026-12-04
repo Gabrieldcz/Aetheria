@@ -1,0 +1,33 @@
+{
+  "replace": false,
+  "values": [
+    "aetheria:copper_helmet",
+    "aetheria:copper_chestplate",
+    "aetheria:copper_leggings",
+    "aetheria:copper_boots",
+    "aetheria:amethyst_helmet",
+    "aetheria:amethyst_chestplate",
+    "aetheria:amethyst_leggings",
+    "aetheria:amethyst_boots",
+    "aetheria:emerald_helmet",
+    "aetheria:emerald_chestplate",
+    "aetheria:emerald_leggings",
+    "aetheria:emerald_boots",
+    "aetheria:topaz_helmet",
+    "aetheria:topaz_chestplate",
+    "aetheria:topaz_leggings",
+    "aetheria:topaz_boots",
+    "aetheria:sapphire_helmet",
+    "aetheria:sapphire_chestplate",
+    "aetheria:sapphire_leggings",
+    "aetheria:sapphire_boots",
+    "aetheria:ruby_helmet",
+    "aetheria:ruby_chestplate",
+    "aetheria:ruby_leggings",
+    "aetheria:ruby_boots",
+    "aetheria:obsidian_helmet",
+    "aetheria:obsidian_chestplate",
+    "aetheria:obsidian_leggings",
+    "aetheria:obsidian_boots"
+  ]
+}

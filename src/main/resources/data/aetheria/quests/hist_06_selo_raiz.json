@@ -1,0 +1,57 @@
+{
+  "id": "hist_06_selo_raiz",
+  "title": "O pacto dos vivos",
+  "npc": "salvia",
+  "tier": 5,
+  "description": "Visite o santuário de Raiz em (-1024,+1536) do spawn, na trilha da lua. Entregue oito bagas brilhantes a Sálvia em Vidral e leve seu testemunho a Véspera, no portão sul de Limiar. O Arauto das Raízes desperta quando você chega: vença-o antes do pacto.",
+  "prerequisites": [
+    "hist_05_selo_mare"
+  ],
+  "steps": [
+    {
+      "type": "REACH_LOCATION",
+      "target": "aetheria:seal_4;0;1;0;24",
+      "count": 1,
+      "text": "Chegar a Raiz: spawn (-1024,+1536)"
+    },
+    {
+      "type": "DEFEAT_BOSS",
+      "target": "aetheria:root_herald",
+      "count": 1,
+      "text": "Vencer o Arauto das Raízes no santuário"
+    },
+    {
+      "type": "DELIVER_ITEM",
+      "target": "minecraft:glow_berries",
+      "count": 8,
+      "text": "Entregar oito bagas a Sálvia em Vidral",
+      "npc": "salvia"
+    },
+    {
+      "type": "TALK_NPC",
+      "target": "vespera",
+      "count": 1,
+      "text": "Ouvir Véspera em Limiar e estabilizar Raiz"
+    }
+  ],
+  "rewards": {
+    "experience": 460,
+    "points": 1,
+    "items": [
+      {
+        "item": "aetheria:moon_sapling",
+        "count": 4
+      },
+      {
+        "item": "aetheria:herbal_antidote",
+        "count": 2
+      }
+    ]
+  },
+  "dialogue": {
+    "available": "A memória pertence aos vivos. Visite Raiz em (-1024,+1536) do spawn; depois traga oito bagas brilhantes. Deixe raízes para quem vem depois.",
+    "active": "Raiz espera em (-1024,+1536). Entregue oito bagas a mim em Vidral e ouça Véspera no portão sul de Limiar. A ronda também é uma promessa.",
+    "completed": "Guardaremos quem ainda pode voltar. Raiz se firma. Nilo espera em Limiar; o último santuário está no End, em (0,-2560) do spawn original.",
+    "claimed": "Raiz resiste. Procure Nilo no observatório de Limiar. Elian e Orun têm relatos novos; nenhum deles precisa de mais animais mortos."
+  }
+}

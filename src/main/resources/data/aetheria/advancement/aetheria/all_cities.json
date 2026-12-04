@@ -1,0 +1,28 @@
+{
+  "display": {
+    "icon": {
+      "id": "aetheria:city_waystone"
+    },
+    "title": {
+      "translate": "advancements.aetheria.aetheria.all_cities.title"
+    },
+    "description": {
+      "translate": "advancements.aetheria.aetheria.all_cities.description"
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "requirements": [
+    [
+      "done"
+    ]
+  ],
+  "parent": "aetheria:aetheria/root"
+}

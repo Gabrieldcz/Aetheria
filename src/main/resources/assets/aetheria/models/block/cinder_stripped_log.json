@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/cube_column",
+  "textures": {
+    "side": "aetheria:block/cinder_stripped_log",
+    "end": "aetheria:block/cinder_log_top"
+  }
+}

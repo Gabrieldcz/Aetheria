@@ -1,0 +1,57 @@
+{
+  "id": "hist_03_selo_memoria",
+  "title": "O céu que não esquece",
+  "npc": "elian",
+  "tier": 2,
+  "description": "Encontre o santuário de Memória em (+1024,-1024) do spawn. Vença sua Sentinela dentro da arena e volte a Elian em Vidral com um fragmento de cristal. Não destrua o selo: estabilize-o.",
+  "prerequisites": [
+    "hist_02_mapa_partido"
+  ],
+  "steps": [
+    {
+      "type": "REACH_LOCATION",
+      "target": "aetheria:seal_1;0;1;0;24",
+      "count": 1,
+      "text": "Chegar a Memória: spawn (+1024,-1024)"
+    },
+    {
+      "type": "DEFEAT_BOSS",
+      "target": "aetheria:astral_sentinel",
+      "count": 1,
+      "text": "Vencer a Sentinela invocada neste santuário"
+    },
+    {
+      "type": "DELIVER_ITEM",
+      "target": "aetheria:fragmento_de_cristal",
+      "count": 1,
+      "text": "Entregar um fragmento a Elian em Vidral",
+      "npc": "elian"
+    },
+    {
+      "type": "TALK_NPC",
+      "target": "elian",
+      "count": 1,
+      "text": "Testemunhar e estabilizar Memória"
+    }
+  ],
+  "rewards": {
+    "experience": 500,
+    "points": 2,
+    "items": [
+      {
+        "item": "aetheria:aetherite_ingot",
+        "count": 4
+      },
+      {
+        "item": "aetheria:moon_draught",
+        "count": 2
+      }
+    ]
+  },
+  "dialogue": {
+    "available": "A Sentinela guarda a noite em que os guardiões traíram sua própria promessa. Vá a (+1024,-1024) do spawn; ela despertará no santuário.",
+    "active": "O santuário de Memória está em (+1024,-1024). Vença a Sentinela ali, traga um fragmento de cristal a Vidral e eu preservarei seu testemunho.",
+    "completed": "O céu recorda: Herobrine chamou sua prisão de paz. Memória se estabiliza porque alguém aceita lembrar. Brasa espera em Forjaluto, a oeste.",
+    "claimed": "Memória resiste. Brasa, na forja de Forjaluto, conhece Cinza em (-1536,-768) do spawn. Meu caderno perdido agora também pode ser recuperado."
+  }
+}

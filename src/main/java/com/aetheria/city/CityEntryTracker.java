@@ -1,0 +1,13 @@
+package com.aetheria.city;
+import java.util.*;
+/** A suppressed entry is consumed: waiting inside never repeats the title. */
+public final class CityEntryTracker {
+    private String current="";
+    private final Map<String,Long> last=new HashMap<>();
+    public boolean enter(String id,long tick){
+        if(id.equals(current))return false;
+        current=id;
+        if(id.isEmpty() || tick-last.getOrDefault(id,Long.MIN_VALUE/2)<1200)return false;
+        last.put(id,tick);return true;
+    }
+}

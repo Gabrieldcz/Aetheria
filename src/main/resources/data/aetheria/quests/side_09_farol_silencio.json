@@ -1,0 +1,39 @@
+{
+  "id": "side_09_farol_silencio",
+  "title": "O farol em silêncio",
+  "description": "Visite um mirante oceânico e volte. O farol ficou em silêncio; preciso saber se o caminho permanece.",
+  "npc": "nilo",
+  "prerequisites": [
+    "hist_05_selo_mare"
+  ],
+  "steps": [
+    {
+      "type": "VISIT_STRUCTURE",
+      "target": "aetheria:ocean_lookout",
+      "count": 1,
+      "text": "Visitar o mirante oceânico"
+    },
+    {
+      "type": "TALK_NPC",
+      "target": "nilo",
+      "count": 1,
+      "text": "Relatar a nilo"
+    }
+  ],
+  "rewards": {
+    "experience": 160,
+    "points": 0,
+    "items": [
+      {
+        "item": "minecraft:golden_carrot",
+        "count": 4
+      }
+    ]
+  },
+  "dialogue": {
+    "available": "Visite um mirante oceânico e volte. O farol ficou em silêncio; preciso saber se o caminho permanece.",
+    "active": "Procure o mirante oceânico existente. Não acrescente monstros ao relato para valorizar a viagem.",
+    "completed": "O mirante ainda marca a costa. Sua volta é o sinal que faltava. Guarde provisões para a próxima rota.",
+    "claimed": "Marquei o farol no mapa. Há lugares que iluminam mesmo em silêncio."
+  }
+}

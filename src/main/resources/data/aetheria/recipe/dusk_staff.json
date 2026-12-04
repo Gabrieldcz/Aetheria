@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    {
+      "item": "aetheria:moon_planks"
+    },
+    {
+      "item": "aetheria:moon_planks"
+    },
+    {
+      "item": "minecraft:ender_pearl"
+    },
+    {
+      "item": "minecraft:ender_pearl"
+    },
+    {
+      "item": "aetheria:aetherite_ingot"
+    }
+  ],
+  "result": {
+    "id": "aetheria:dusk_staff",
+    "count": 1
+  }
+}

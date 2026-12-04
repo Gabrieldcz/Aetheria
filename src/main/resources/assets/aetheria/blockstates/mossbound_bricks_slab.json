@@ -1,0 +1,13 @@
+{
+  "variants": {
+    "type=bottom": {
+      "model": "aetheria:block/mossbound_bricks_slab"
+    },
+    "type=top": {
+      "model": "aetheria:block/mossbound_bricks_slab_top"
+    },
+    "type=double": {
+      "model": "aetheria:block/mossbound_bricks"
+    }
+  }
+}

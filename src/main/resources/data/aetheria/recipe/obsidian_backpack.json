@@ -1,0 +1,21 @@
+{
+  "type": "aetheria:backpack_upgrade",
+  "category": "equipment",
+  "pattern": [
+    "MMM",
+    "MBM",
+    "MMM"
+  ],
+  "key": {
+    "M": {
+      "item": "minecraft:obsidian"
+    },
+    "B": {
+      "item": "aetheria:emerald_backpack"
+    }
+  },
+  "result": {
+    "id": "aetheria:obsidian_backpack",
+    "count": 1
+  }
+}

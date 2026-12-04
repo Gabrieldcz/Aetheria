@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    " CG",
+    "CAG",
+    "L  "
+  ],
+  "key": {
+    "C": { "item": "minecraft:copper_ingot" },
+    "G": { "item": "minecraft:gold_ingot" },
+    "A": { "item": "minecraft:amethyst_shard" },
+    "L": { "item": "minecraft:leather" }
+  },
+  "result": {
+    "id": "aetheria:horn_of_calling",
+    "count": 1
+  }
+}

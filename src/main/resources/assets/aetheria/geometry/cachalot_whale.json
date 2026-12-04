@@ -1,0 +1,500 @@
+{
+  "width": 512,
+  "height": 512,
+  "nodes": [
+    {
+      "name": "root",
+      "pivot": [
+        0.0,
+        24.0,
+        0.0
+      ],
+      "rotation": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "boxes": [],
+      "children": [
+        {
+          "name": "body",
+          "pivot": [
+            0.0,
+            -30.0,
+            0.0
+          ],
+          "rotation": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "boxes": [
+            {
+              "from": [
+                -21.0,
+                -30.0,
+                -60.0
+              ],
+              "size": [
+                42.0,
+                60.0,
+                112.0
+              ],
+              "uv": [
+                0.0,
+                0.0
+              ],
+              "mirror": false,
+              "inflate": 0.0
+            }
+          ],
+          "children": [
+            {
+              "name": "top_fin",
+              "pivot": [
+                0.0,
+                -34.0,
+                42.0
+              ],
+              "rotation": [
+                0.0,
+                0.0,
+                0.0
+              ],
+              "boxes": [
+                {
+                  "from": [
+                    -3.0,
+                    -4.0,
+                    -10.0
+                  ],
+                  "size": [
+                    6.0,
+                    8.0,
+                    20.0
+                  ],
+                  "uv": [
+                    0.0,
+                    0.0
+                  ],
+                  "mirror": false,
+                  "inflate": 0.0
+                }
+              ],
+              "children": []
+            },
+            {
+              "name": "arm_left",
+              "pivot": [
+                21.0,
+                26.0,
+                -38.0
+              ],
+              "rotation": [
+                0.0,
+                0.0,
+                0.0
+              ],
+              "boxes": [
+                {
+                  "from": [
+                    0.0,
+                    -2.0,
+                    -3.0
+                  ],
+                  "size": [
+                    36.0,
+                    4.0,
+                    21.0
+                  ],
+                  "uv": [
+                    304.0,
+                    220.0
+                  ],
+                  "mirror": false,
+                  "inflate": 0.0
+                }
+              ],
+              "children": []
+            },
+            {
+              "name": "arm_right",
+              "pivot": [
+                -21.0,
+                26.0,
+                -38.0
+              ],
+              "rotation": [
+                0.0,
+                0.0,
+                0.0
+              ],
+              "boxes": [
+                {
+                  "from": [
+                    -36.0,
+                    -2.0,
+                    -3.0
+                  ],
+                  "size": [
+                    36.0,
+                    4.0,
+                    21.0
+                  ],
+                  "uv": [
+                    304.0,
+                    220.0
+                  ],
+                  "mirror": true,
+                  "inflate": 0.0
+                }
+              ],
+              "children": []
+            },
+            {
+              "name": "tail1",
+              "pivot": [
+                0.0,
+                -1.0,
+                52.0
+              ],
+              "rotation": [
+                0.0,
+                0.0,
+                0.0
+              ],
+              "boxes": [
+                {
+                  "from": [
+                    -15.0,
+                    -22.0,
+                    0.0
+                  ],
+                  "size": [
+                    30.0,
+                    45.0,
+                    80.0
+                  ],
+                  "uv": [
+                    163.0,
+                    227.0
+                  ],
+                  "mirror": false,
+                  "inflate": 0.0
+                }
+              ],
+              "children": [
+                {
+                  "name": "tail2",
+                  "pivot": [
+                    0.0,
+                    -1.0,
+                    80.0
+                  ],
+                  "rotation": [
+                    0.0,
+                    0.0,
+                    0.0
+                  ],
+                  "boxes": [
+                    {
+                      "from": [
+                        -9.0,
+                        -14.0,
+                        0.0
+                      ],
+                      "size": [
+                        18.0,
+                        28.0,
+                        65.0
+                      ],
+                      "uv": [
+                        197.0,
+                        0.0
+                      ],
+                      "mirror": false,
+                      "inflate": 0.0
+                    }
+                  ],
+                  "children": [
+                    {
+                      "name": "tail3",
+                      "pivot": [
+                        0.0,
+                        2.0,
+                        56.0
+                      ],
+                      "rotation": [
+                        0.0,
+                        0.0,
+                        0.0
+                      ],
+                      "boxes": [
+                        {
+                          "from": [
+                            -33.0,
+                            -5.0,
+                            -5.0
+                          ],
+                          "size": [
+                            66.0,
+                            9.0,
+                            37.0
+                          ],
+                          "uv": [
+                            158.0,
+                            173.0
+                          ],
+                          "mirror": false,
+                          "inflate": 0.0
+                        }
+                      ],
+                      "children": []
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "name": "head",
+              "pivot": [
+                0.0,
+                -2.0,
+                -60.0
+              ],
+              "rotation": [
+                0.0,
+                0.0,
+                0.0
+              ],
+              "boxes": [
+                {
+                  "from": [
+                    -18.0,
+                    -28.0,
+                    -85.0
+                  ],
+                  "size": [
+                    36.0,
+                    48.0,
+                    85.0
+                  ],
+                  "uv": [
+                    0.0,
+                    173.0
+                  ],
+                  "mirror": false,
+                  "inflate": 0.0
+                }
+              ],
+              "children": [
+                {
+                  "name": "jaw",
+                  "pivot": [
+                    0.0,
+                    20.0,
+                    0.0
+                  ],
+                  "rotation": [
+                    0.0,
+                    0.0,
+                    0.0
+                  ],
+                  "boxes": [
+                    {
+                      "from": [
+                        -7.0,
+                        0.0,
+                        -71.0
+                      ],
+                      "size": [
+                        14.0,
+                        9.0,
+                        71.0
+                      ],
+                      "uv": [
+                        293.0,
+                        23.0
+                      ],
+                      "mirror": false,
+                      "inflate": 0.0
+                    }
+                  ],
+                  "children": [
+                    {
+                      "name": "teeth",
+                      "pivot": [
+                        0.0,
+                        0.0,
+                        -7.0
+                      ],
+                      "rotation": [
+                        0.0,
+                        0.0,
+                        0.0
+                      ],
+                      "boxes": [
+                        {
+                          "from": [
+                            -4.0,
+                            -4.0,
+                            -59.0
+                          ],
+                          "size": [
+                            8.0,
+                            4.0,
+                            60.0
+                          ],
+                          "uv": [
+                            32.0,
+                            370.0
+                          ],
+                          "mirror": false,
+                          "inflate": 0.0
+                        }
+                      ],
+                      "children": []
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "bounds": [
+    -57.0,
+    -44.0,
+    -145.0,
+    57.0,
+    24.0,
+    220.0
+  ],
+  "animationBounds": [
+    -57.0,
+    -44.0,
+    -145.0,
+    57.0,
+    24.0,
+    220.0
+  ],
+  "unitHeightScale": 0.23529411764705882,
+  "statePoses": {},
+  "cycles": [
+    {
+      "bone": "arm_left",
+      "kind": "swing",
+      "speed": 0.05,
+      "degree": 0.08000000000000002,
+      "invert": true,
+      "phase": 1.0,
+      "weight": 0.0,
+      "drive": "idle"
+    },
+    {
+      "bone": "arm_right",
+      "kind": "flap",
+      "speed": 0.05,
+      "degree": 0.08000000000000002,
+      "invert": true,
+      "phase": 3.0,
+      "weight": 0.06,
+      "drive": "idle"
+    },
+    {
+      "bone": "jaw",
+      "kind": "walk",
+      "speed": 0.05,
+      "degree": 0.08000000000000002,
+      "invert": true,
+      "phase": 2.0,
+      "weight": 0.06,
+      "drive": "idle"
+    },
+    {
+      "bone": "tail1",
+      "kind": "walk",
+      "speed": 0.05,
+      "degree": 0.08000000000000002,
+      "invert": false,
+      "phase": 4.0,
+      "weight": 0.06,
+      "drive": "idle"
+    },
+    {
+      "bone": "tail2",
+      "kind": "walk",
+      "speed": 0.05,
+      "degree": 0.08000000000000002,
+      "invert": false,
+      "phase": 4.0,
+      "weight": 0.06,
+      "drive": "idle"
+    },
+    {
+      "bone": "arm_left",
+      "kind": "swing",
+      "speed": 0.2,
+      "degree": 0.08000000000000002,
+      "invert": true,
+      "phase": 0.0,
+      "weight": 0.0,
+      "drive": "walk"
+    },
+    {
+      "bone": "arm_right",
+      "kind": "swing",
+      "speed": 0.2,
+      "degree": 0.08000000000000002,
+      "invert": true,
+      "phase": 0.0,
+      "weight": 0.0,
+      "drive": "walk"
+    },
+    {
+      "bone": "arm_left",
+      "kind": "flap",
+      "speed": 0.2,
+      "degree": 0.5599999999999999,
+      "invert": true,
+      "phase": 2.5,
+      "weight": 0.0,
+      "drive": "walk"
+    },
+    {
+      "bone": "arm_right",
+      "kind": "flap",
+      "speed": 0.2,
+      "degree": 0.5599999999999999,
+      "invert": false,
+      "phase": 2.5,
+      "weight": 0.0,
+      "drive": "walk"
+    },
+    {
+      "bone": "head",
+      "kind": "walk",
+      "speed": 0.2,
+      "degree": 0.04000000000000001,
+      "invert": false,
+      "phase": 2.0,
+      "weight": 0.0,
+      "drive": "walk"
+    }
+  ],
+  "animations": {},
+  "license": "LGPL-3.0-only",
+  "source": "Alex’s Mobs",
+  "originalModel": "src/main/java/com/github/alexthe666/alexsmobs/client/model/ModelCachalotWhale.java",
+  "modifications": {
+    "omitted_optional_parts": [],
+    "ground_alignment": 0.0,
+    "adaptations": [],
+    "animation": "Resolved native cycles/keyframes and flight/swim/rest transitions converted to data; remaining poses authored in Aetheria."
+  },
+  "texture_source": "src/main/resources/assets/alexsmobs/textures/entity/cachalot/cachalot_whale.png",
+  "source_commit": "09755dade2cfbdf14839e026d3af446f9d3ff843",
+  "source_sha256": "b8a59198ce04380dee217174dcef54c8bb19545b6f4807e612463f00b8daa45a"
+}

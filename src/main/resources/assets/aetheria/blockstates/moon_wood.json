@@ -1,0 +1,16 @@
+{
+  "variants": {
+    "axis=y": {
+      "model": "aetheria:block/moon_wood"
+    },
+    "axis=x": {
+      "model": "aetheria:block/moon_wood",
+      "x": 90,
+      "y": 90
+    },
+    "axis=z": {
+      "model": "aetheria:block/moon_wood",
+      "x": 90
+    }
+  }
+}

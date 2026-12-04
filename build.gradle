@@ -1,0 +1,1562 @@
+plugins {
+    id 'fabric-loom' version '1.9.2'
+}
+
+version = project.mod_version
+group = project.maven_group
+
+base {
+    archivesName = project.archives_base_name
+}
+
+repositories {
+    maven {
+        name = 'Fabric'
+        url = 'https://maven.fabricmc.net/'
+    }
+    maven { url 'https://maven.minecraftforge.net/' }
+    mavenCentral()
+    exclusiveContent {
+        forRepository { maven { name = 'Modrinth'; url = 'https://api.modrinth.com/maven' } }
+        filter { includeGroup 'maven.modrinth' }
+    }
+}
+
+dependencies {
+    minecraft "com.mojang:minecraft:${project.minecraft_version}"
+    mappings "net.fabricmc:yarn:${project.yarn_mappings}:v2"
+    modImplementation "net.fabricmc:fabric-loader:${project.loader_version}"
+    modImplementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_version}"
+
+    include(modImplementation("com.github.glitchfiend:TerraBlender-fabric:1.21.1-4.1.0.8"))
+    // Bundled client extras: Sodium (rendering performance) and EMI (recipe and usage viewer).
+    include(modRuntimeOnly("maven.modrinth:sodium:mc1.21.1-0.6.13-fabric"))
+    include(modRuntimeOnly("maven.modrinth:emi:1.1.24+1.21.1+fabric"))
+
+    testImplementation platform('org.junit:junit-bom:5.10.2')
+    testImplementation 'org.junit.jupiter:junit-jupiter'
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+}
+
+test {
+    useJUnitPlatform()
+}
+
+tasks.named('runServer', JavaExec) {
+    standardInput = System.in
+}
+
+// Run config de verificacao visual: entra direto no mundo "teste".
+// Uso: gradlew runClientTest
+loom {
+    runs {
+        serverBossBattleQA {
+            server()
+            runDir "run-boss-${project.findProperty('qaBossRun') ?: 'UNSET'}-server"
+            vmArg "-Daetheria.isolatedQa=true"
+            vmArg "-Daetheria.bossBattleQa=${!project.hasProperty('qaQuest') || (project.findProperty('qaBossRun') ?: '').contains('story-final-')}"
+            vmArg "-Daetheria.respawnQa=${project.hasProperty('qaRespawn')}"
+            vmArg "-Daetheria.finalDirectQa=${(project.findProperty('qaBossRun') ?: '').startsWith('final-direct-')}"
+            programArgs "--nogui"
+            // CPU sampling for optimisation passes: -PqaJfr (or ORG_GRADLE_PROJECT_qaJfr) records server.jfr in the run dir.
+            if (project.hasProperty('qaJfr')) vmArg "-XX:StartFlightRecording=filename=server.jfr,settings=profile,dumponexit=true"
+            if (project.hasProperty('qaNoCull')) vmArg "-Daetheria.noCull=true"
+        }
+        clientBossBattleQA {
+            client()
+            vmArg "-Daetheria.uiSmokeTest=${project.hasProperty('qaQuest')}"
+            vmArg "-Daetheria.questSmokeTest=${project.hasProperty('qaQuest')}"
+            runDir "run-boss-${project.findProperty('qaBossRun') ?: 'UNSET'}-client"
+            vmArg "-Daetheria.isolatedQa=true"
+            vmArg "-Daetheria.bossBattleQa=${!project.hasProperty('qaQuest')}"
+            vmArg "-Daetheria.respawnQa=${project.hasProperty('qaRespawn')}"
+            vmArg "-Daetheria.finalDirectQa=${(project.findProperty('qaBossRun') ?: '').startsWith('final-direct-')}"
+            vmArg "-Daetheria.bossQaControls=${project.hasProperty('qaBossControls')}"
+            vmArg "-Daetheria.bossQaSkillsOnly=${project.hasProperty('qaBossSkillsOnly')}"
+            programArgs "--quickPlayMultiplayer", "127.0.0.1:25603", "--width", "1280", "--height", "800", "--username", "BossQA"
+            if (project.hasProperty('qaJfr')) vmArg "-XX:StartFlightRecording=filename=client.jfr,settings=profile,dumponexit=true"
+            if (project.hasProperty('qaNoCull')) vmArg "-Daetheria.noCull=true"
+        }
+        serverStructureDefectsQA {
+            server()
+            if (project.findProperty('qaWaterSiteControl') == 'true') vmArg "-Daetheria.waterSiteControl=true"
+            if (project.findProperty('qaNoEntranceRepair') == 'true') vmArg "-Daetheria.noEntranceRepairQa=true"
+            runDir "run-structure-defects-${project.findProperty('qaDefectPhase') ?: 'before'}"
+            vmArg "-Daetheria.isolatedQa=true"
+            vmArg "-Daetheria.structureSiteAudit=true"
+            vmArg "-Daetheria.auditOutput=${project.file('docs/qa-attempts/structure-defects-2026-10-23/' + (project.findProperty('qaDefectPhase') ?: 'before')).absolutePath}"
+            programArgs "--nogui"
+        }
+        serverEcologyTest {
+            server()
+            runDir "run-ecology-server"
+            vmArg "-Daetheria.isolatedQa=true"
+            vmArg "-Daetheria.ecologySmokeTest=true"
+        }
+        clientEcologyTest {
+            client()
+            runDir "run-ecology-client"
+            vmArg "-Daetheria.isolatedQa=true"
+            vmArg "-Daetheria.ecologySmokeTest=true"
+            programArgs "--quickPlayMultiplayer", "127.0.0.1:25599", "--width", "1280", "--height", "800", "--username", "AetheriaEcology"
+        }
+        clientEcologyBehaviorTest {
+            client()
+            runDir "run-ecology-behavior-client"
+            vmArg "-Daetheria.isolatedQa=true"
+            vmArg "-Daetheria.ecologySmokeTest=true"
+            vmArg "-Daetheria.ecologyBehaviorOnly=true"
+            programArgs "--quickPlayMultiplayer", "127.0.0.1:25599", "--width", "1280", "--height", "800", "--username", "AetheriaEcology"
+        }
+        serverEcologyVerification {
+            server()
+            runDir "run-ecology-server-v12b"
+            vmArg "-Daetheria.isolatedQa=true"
+            vmArg "-Daetheria.ecologySmokeTest=true"
+        }
+        serverRegionalStructureSmoke {
+            server()
+            runDir "run-regional-structures-smoke-v4"
+            vmArg "-Daetheria.isolatedQa=true"
+            programArgs "--nogui"
+        }
+        serverEcologyCoverageAudit {
+            server()
+            runDir "run-ecology-coverage-audit-v2"
+            vmArg "-Daetheria.isolatedQa=true"
+            vmArg "-Daetheria.ecologySmokeTest=true"
+            vmArg "-Daetheria.contentAudit=true"
+            programArgs "--nogui"
+        }
+        serverNaturalStructureAccessAudit {
+            server()
+            runDir "run-ecology-coverage-audit-v2"
+            vmArg "-Daetheria.isolatedQa=true"
+            vmArg "-Daetheria.structureSiteAudit=true"
+            vmArg "-Daetheria.structureAuditOutput=${project.file('docs/qa-attempts/ecology-0.12-19/natural-structure-access-observations.json').absolutePath}"
+            programArgs "--nogui"
+        }
+        serverNaturalStructureAccessAuditV2 {
+            server()
+            runDir "run-ecology-structures-audit-v2"
+            vmArg "-Daetheria.isolatedQa=true"
+            vmArg "-Daetheria.structureSiteAudit=true"
+            vmArg "-Daetheria.structureAuditQueue=${project.file('docs/qa-attempts/ecology-0.12-19/natural-structure-access-queue.txt').absolutePath}"
+            vmArg "-Daetheria.structureAuditOutput=${project.file('docs/qa-attempts/ecology-0.12-19/natural-structure-access-observations-v2.json').absolutePath}"
+            programArgs "--nogui"
+        }
+        serverNaturalStructureStartRecheck {
+            server()
+            runDir "run-ecology-structures-audit-v3"
+            vmArg "-Daetheria.isolatedQa=true"
+            vmArg "-Daetheria.structureSiteAudit=true"
+            vmArg "-Daetheria.structureAuditQueue=${project.file('docs/qa-attempts/ecology-0.12-19/natural-structure-start-recheck-queue.txt').absolutePath}"
+            vmArg "-Daetheria.structureAuditOutput=${project.file('docs/qa-attempts/ecology-0.12-19/natural-structure-start-recheck-observations.json').absolutePath}"
+            programArgs "--nogui"
+        }
+        serverNaturalStructureLegacyCandidateRecheck {
+            server()
+            runDir "run-ecology-structures-audit-v4"
+            vmArg "-Daetheria.isolatedQa=true"
+            vmArg "-Daetheria.structureSiteAudit=true"
+            vmArg "-Daetheria.structureAuditQueue=${project.file('docs/qa-attempts/ecology-0.12-19/natural-structure-legacy-candidate-recheck-queue.txt').absolutePath}"
+            vmArg "-Daetheria.structureAuditOutput=${project.file('docs/qa-attempts/ecology-0.12-19/natural-structure-legacy-candidate-recheck-observations.json').absolutePath}"
+            programArgs "--nogui"
+        }
+        serverNaturalStructureCurrentLocate {
+            server()
+            runDir "run-ecology-structures-current-v5"
+            vmArg "-Daetheria.isolatedQa=true"
+            vmArg "-Daetheria.structureSiteAudit=true"
+            vmArg "-Daetheria.structureAuditQueue=${project.file('docs/qa-attempts/ecology-0.12-19/natural-structure-current-locate-queue.txt').absolutePath}"
+            programArgs "--nogui"
+        }
+        serverNaturalStructureSecondLocate {
+            server()
+            runDir "run-ecology-structures-second-sample-v1"
+            vmArg "-Daetheria.isolatedQa=true"
+            vmArg "-Daetheria.structureSiteAudit=true"
+            vmArg "-Daetheria.structureAuditQueue=${project.file('docs/qa-attempts/ecology-0.12-22/second-locate-queue.txt').absolutePath}"
+            programArgs "--nogui"
+        }
+        serverNaturalStructureSecondAccess {
+            server()
+            runDir "run-ecology-structures-second-sample-v1"
+            vmArg "-Daetheria.isolatedQa=true"
+            vmArg "-Daetheria.structureSiteAudit=true"
+            vmArg "-Daetheria.structureAuditQueue=${project.file('docs/qa-attempts/ecology-0.12-22/second-access-queue.txt').absolutePath}"
+            vmArg "-Daetheria.structureAuditOutput=${project.file('docs/qa-attempts/ecology-0.12-22/natural-structure-second-access-observations.json').absolutePath}"
+            programArgs "--nogui"
+        }
+        serverNaturalStructureCurrentHashAccess {
+            server()
+            runDir "run-ecology-structures-second-sample-v1"
+            vmArg "-Daetheria.isolatedQa=true"
+            vmArg "-Daetheria.structureSiteAudit=true"
+            vmArg "-Daetheria.structureAuditQueue=${project.file('docs/qa-attempts/ecology-0.12-22/current-hash-access-queue.txt').absolutePath}"
+            vmArg "-Daetheria.structureAuditOutput=${project.file('docs/qa-attempts/ecology-0.12-22/natural-structure-current-hash-access-observations.json').absolutePath}"
+            programArgs "--nogui"
+        }
+        serverNaturalStructureLateEntranceRecheck {
+            server()
+            runDir "run-ecology-structures-second-sample-v1"
+            vmArg "-Daetheria.isolatedQa=true"
+            vmArg "-Daetheria.structureSiteAudit=true"
+            vmArg "-Daetheria.structureAuditQueue=${project.file('docs/qa-attempts/ecology-0.12-22/late-entrance-recheck-queue.txt').absolutePath}"
+            vmArg "-Daetheria.structureAuditOutput=${project.file('docs/qa-attempts/ecology-0.12-22/natural-structure-late-entrance-recheck.json').absolutePath}"
+            programArgs "--nogui"
+        }
+        serverNaturalStructureThirdLocate {
+            server()
+            runDir "run-ecology-structures-second-sample-v1"
+            vmArg "-Daetheria.isolatedQa=true"
+            vmArg "-Daetheria.structureSiteAudit=true"
+            vmArg "-Daetheria.structureAuditQueue=${project.file('docs/qa-attempts/ecology-0.12-23/third-locate-queue.txt').absolutePath}"
+            programArgs "--nogui"
+        }
+        serverNaturalStructureThirdAccess {
+            server()
+            runDir "run-ecology-structures-second-sample-v1"
+            vmArg "-Daetheria.isolatedQa=true"
+            vmArg "-Daetheria.structureSiteAudit=true"
+            vmArg "-Daetheria.structureAuditQueue=${project.file('docs/qa-attempts/ecology-0.12-23/third-access-queue.txt').absolutePath}"
+            vmArg "-Daetheria.structureAuditOutput=${project.file('docs/qa-attempts/ecology-0.12-23/natural-structure-third-access-observations.json').absolutePath}"
+            programArgs "--nogui"
+        }
+        serverNaturalStructureThirdLateRecheck {
+            server()
+            runDir "run-ecology-structures-second-sample-v1"
+            vmArg "-Daetheria.isolatedQa=true"
+            vmArg "-Daetheria.structureSiteAudit=true"
+            vmArg "-Daetheria.structureAuditQueue=${project.file('docs/qa-attempts/ecology-0.12-23/third-late-recheck-queue.txt').absolutePath}"
+            vmArg "-Daetheria.structureAuditOutput=${project.file('docs/qa-attempts/ecology-0.12-23/natural-structure-third-late-recheck.json').absolutePath}"
+            programArgs "--nogui"
+        }
+        serverNaturalStructureSwampFreshLocate {
+            server()
+            runDir "run-ecology-structure-swamp-fresh-v1"
+            vmArg "-Daetheria.isolatedQa=true"
+            vmArg "-Daetheria.structureSiteAudit=true"
+            vmArg "-Daetheria.structureAuditQueue=${project.file('docs/qa-attempts/ecology-0.12-23/swamp-fresh-locate-queue.txt').absolutePath}"
+            programArgs "--nogui"
+        }
+        serverNaturalStructureSwampFreshAccess {
+            server()
+            runDir "run-ecology-structure-swamp-fresh-v1"
+            vmArg "-Daetheria.isolatedQa=true"
+            vmArg "-Daetheria.structureSiteAudit=true"
+            vmArg "-Daetheria.structureAuditQueue=${project.file('docs/qa-attempts/ecology-0.12-23/swamp-fresh-access-queue.txt').absolutePath}"
+            vmArg "-Daetheria.structureAuditOutput=${project.file('docs/qa-attempts/ecology-0.12-23/natural-structure-swamp-fresh-access.json').absolutePath}"
+            programArgs "--nogui"
+        }
+        serverNaturalStructureFourthLocate {
+            server()
+            runDir "run-ecology-structures-second-sample-v1"
+            vmArg "-Daetheria.isolatedQa=true"
+            vmArg "-Daetheria.structureSiteAudit=true"
+            vmArg "-Daetheria.structureAuditQueue=${project.file('docs/qa-attempts/ecology-0.12-24/fourth-locate-queue.txt').absolutePath}"
+            programArgs "--nogui"
+        }
+        serverNaturalStructureFourthAccess {
+            server()
+            runDir "run-ecology-structures-second-sample-v1"
+            vmArg "-Daetheria.isolatedQa=true"
+            vmArg "-Daetheria.structureSiteAudit=true"
+            vmArg "-Daetheria.structureAuditQueue=${project.file('docs/qa-attempts/ecology-0.12-24/fourth-access-queue.txt').absolutePath}"
+            vmArg "-Daetheria.structureAuditOutput=${project.file('docs/qa-attempts/ecology-0.12-24/natural-structure-fourth-access-observations.json').absolutePath}"
+            programArgs "--nogui"
+        }
+        serverNaturalStructureFourthLateRecheck {
+            server()
+            runDir "run-ecology-structures-second-sample-v1"
+            vmArg "-Daetheria.isolatedQa=true"
+            vmArg "-Daetheria.structureSiteAudit=true"
+            vmArg "-Daetheria.structureAuditQueue=${project.file('docs/qa-attempts/ecology-0.12-24/fourth-late-recheck-queue.txt').absolutePath}"
+            vmArg "-Daetheria.structureAuditOutput=${project.file('docs/qa-attempts/ecology-0.12-24/natural-structure-fourth-late-recheck.json').absolutePath}"
+            programArgs "--nogui"
+        }
+        serverNaturalStructureFifthLocate {
+            server()
+            runDir "run-ecology-structures-second-sample-v1"
+            vmArg "-Daetheria.isolatedQa=true"
+            vmArg "-Daetheria.structureSiteAudit=true"
+            vmArg "-Daetheria.structureAuditQueue=${project.file('docs/qa-attempts/ecology-0.12-25/fifth-locate-queue.txt').absolutePath}"
+            programArgs "--nogui"
+        }
+        serverNaturalStructureFifthAccess {
+            server()
+            runDir "run-ecology-structures-second-sample-v1"
+            vmArg "-Daetheria.isolatedQa=true"
+            vmArg "-Daetheria.structureSiteAudit=true"
+            vmArg "-Daetheria.structureAuditQueue=${project.file('docs/qa-attempts/ecology-0.12-25/fifth-access-queue.txt').absolutePath}"
+            vmArg "-Daetheria.structureAuditOutput=${project.file('docs/qa-attempts/ecology-0.12-25/natural-structure-fifth-access-observations.json').absolutePath}"
+            programArgs "--nogui"
+        }
+        serverNaturalStructureFifthLateRecheck {
+            server()
+            runDir "run-ecology-structures-second-sample-v1"
+            vmArg "-Daetheria.isolatedQa=true"
+            vmArg "-Daetheria.structureSiteAudit=true"
+            vmArg "-Daetheria.structureAuditQueue=${project.file('docs/qa-attempts/ecology-0.12-25/fifth-late-recheck-queue.txt').absolutePath}"
+            vmArg "-Daetheria.structureAuditOutput=${project.file('docs/qa-attempts/ecology-0.12-25/natural-structure-fifth-late-recheck.json').absolutePath}"
+            programArgs "--nogui"
+        }
+        serverNaturalStructureFifthMarkerRecheck {
+            server()
+            runDir "run-ecology-structures-second-sample-v1"
+            vmArg "-Daetheria.isolatedQa=true"
+            vmArg "-Daetheria.structureSiteAudit=true"
+            vmArg "-Daetheria.structureAuditQueue=${project.file('docs/qa-attempts/ecology-0.12-25/fifth-late-recheck-queue.txt').absolutePath}"
+            vmArg "-Daetheria.structureAuditOutput=${project.file('docs/qa-attempts/ecology-0.12-25/natural-structure-fifth-marker-recheck.json').absolutePath}"
+            programArgs "--nogui"
+        }
+        serverNaturalStructureFifthDoorRecheck {
+            server()
+            runDir "run-ecology-structures-second-sample-v1"
+            vmArg "-Daetheria.isolatedQa=true"
+            vmArg "-Daetheria.structureSiteAudit=true"
+            vmArg "-Daetheria.structureAuditQueue=${project.file('docs/qa-attempts/ecology-0.12-25/fifth-late-recheck-queue.txt').absolutePath}"
+            vmArg "-Daetheria.structureAuditOutput=${project.file('docs/qa-attempts/ecology-0.12-25/natural-structure-fifth-door-recheck.json').absolutePath}"
+            programArgs "--nogui"
+        }
+        serverNaturalStructureTemplateRefreshLocate {
+            server()
+            runDir "run-ecology-structures-template-refresh-v1"
+            vmArg "-Daetheria.isolatedQa=true"
+            vmArg "-Daetheria.structureSiteAudit=true"
+            vmArg "-Daetheria.structureAuditQueue=${project.file('docs/qa-attempts/ecology-0.12-26/locate-queue.txt').absolutePath}"
+            programArgs "--nogui"
+        }
+        serverNaturalStructureTemplateRefreshAccess {
+            server()
+            runDir "run-ecology-structures-template-refresh-v1"
+            vmArg "-Daetheria.isolatedQa=true"
+            vmArg "-Daetheria.structureSiteAudit=true"
+            vmArg "-Daetheria.structureAuditQueue=${project.file('docs/qa-attempts/ecology-0.12-26/access-queue.txt').absolutePath}"
+            vmArg "-Daetheria.structureAuditOutput=${project.file('docs/qa-attempts/ecology-0.12-26/access-observations.json').absolutePath}"
+            programArgs "--nogui"
+        }
+        serverNaturalStructureTemplateRefreshRecheck {
+            server()
+            runDir "run-ecology-structures-template-refresh-v1"
+            vmArg "-Daetheria.isolatedQa=true"
+            vmArg "-Daetheria.structureSiteAudit=true"
+            vmArg "-Daetheria.structureAuditQueue=${project.file('docs/qa-attempts/ecology-0.12-26/recheck-queue.txt').absolutePath}"
+            vmArg "-Daetheria.structureAuditOutput=${project.file('docs/qa-attempts/ecology-0.12-26/recheck-observations.json').absolutePath}"
+            programArgs "--nogui"
+        }
+        serverNaturalStructureTemplateRefreshLocate2 {
+            server()
+            runDir "run-ecology-structures-template-refresh-v1"
+            vmArg "-Daetheria.isolatedQa=true"
+            vmArg "-Daetheria.structureSiteAudit=true"
+            vmArg "-Daetheria.structureAuditQueue=${project.file('docs/qa-attempts/ecology-0.12-26/locate-queue-sample2.txt').absolutePath}"
+            programArgs "--nogui"
+        }
+        serverNaturalStructureTemplateRefreshAccess2 {
+            server()
+            runDir "run-ecology-structures-template-refresh-v1"
+            vmArg "-Daetheria.isolatedQa=true"
+            vmArg "-Daetheria.structureSiteAudit=true"
+            vmArg "-Daetheria.structureAuditQueue=${project.file('docs/qa-attempts/ecology-0.12-26/access-queue-sample2.txt').absolutePath}"
+            vmArg "-Daetheria.structureAuditOutput=${project.file('docs/qa-attempts/ecology-0.12-26/access-observations-sample2.json').absolutePath}"
+            programArgs "--nogui"
+        }
+        serverNaturalStructureTemplateRefreshRecheck2 {
+            server()
+            runDir "run-ecology-structures-template-refresh-v1"
+            vmArg "-Daetheria.isolatedQa=true"
+            vmArg "-Daetheria.structureSiteAudit=true"
+            vmArg "-Daetheria.structureAuditQueue=${project.file('docs/qa-attempts/ecology-0.12-26/recheck-queue-sample2.txt').absolutePath}"
+            vmArg "-Daetheria.structureAuditOutput=${project.file('docs/qa-attempts/ecology-0.12-26/recheck-observations-sample2.json').absolutePath}"
+            programArgs "--nogui"
+        }
+        serverNaturalWaystationTemplateFixLocate {
+            server()
+            runDir "run-ecology-waystation-entrance-fix-v1"
+            vmArg "-Daetheria.isolatedQa=true"
+            vmArg "-Daetheria.structureSiteAudit=true"
+            vmArg "-Daetheria.structureAuditQueue=${project.file('docs/qa-attempts/ecology-0.12-27/locate-queue.txt').absolutePath}"
+            programArgs "--nogui"
+        }
+        serverNaturalWaystationTemplateFixAccess {
+            server()
+            runDir "run-ecology-waystation-entrance-fix-v1"
+            vmArg "-Daetheria.isolatedQa=true"
+            vmArg "-Daetheria.structureSiteAudit=true"
+            vmArg "-Daetheria.structureAuditQueue=${project.file('docs/qa-attempts/ecology-0.12-27/access-queue.txt').absolutePath}"
+            vmArg "-Daetheria.structureAuditOutput=${project.file('docs/qa-attempts/ecology-0.12-27/access-observations.json').absolutePath}"
+            programArgs "--nogui"
+        }
+        serverNaturalWaystationTemplateFixRecheck {
+            server()
+            runDir "run-ecology-waystation-entrance-fix-v1"
+            vmArg "-Daetheria.isolatedQa=true"
+            vmArg "-Daetheria.structureSiteAudit=true"
+            vmArg "-Daetheria.structureAuditQueue=${project.file('docs/qa-attempts/ecology-0.12-27/recheck-queue.txt').absolutePath}"
+            vmArg "-Daetheria.structureAuditOutput=${project.file('docs/qa-attempts/ecology-0.12-27/recheck-observations.json').absolutePath}"
+            programArgs "--nogui"
+        }
+        serverNaturalStructureCurrentTemplateSample3Locate {
+            server()
+            runDir "run-ecology-waystation-entrance-fix-v1"
+            vmArg "-Daetheria.isolatedQa=true"
+            vmArg "-Daetheria.structureSiteAudit=true"
+            vmArg "-Daetheria.structureAuditQueue=${project.file('docs/qa-attempts/ecology-0.12-28/locate-queue-sample3.txt').absolutePath}"
+            programArgs "--nogui"
+        }
+        serverNaturalStructureCurrentTemplateSample3Access {
+            server()
+            runDir "run-ecology-waystation-entrance-fix-v1"
+            vmArg "-Daetheria.isolatedQa=true"
+            vmArg "-Daetheria.structureSiteAudit=true"
+            vmArg "-Daetheria.structureAuditQueue=${project.file('docs/qa-attempts/ecology-0.12-28/access-queue-sample3.txt').absolutePath}"
+            vmArg "-Daetheria.structureAuditOutput=${project.file('docs/qa-attempts/ecology-0.12-28/access-observations-sample3.json').absolutePath}"
+            programArgs "--nogui"
+        }
+        serverNaturalStructureCurrentTemplateSample3Recheck {
+            server()
+            runDir "run-ecology-waystation-entrance-fix-v1"
+            vmArg "-Daetheria.isolatedQa=true"
+            vmArg "-Daetheria.structureSiteAudit=true"
+            vmArg "-Daetheria.structureAuditQueue=${project.file('docs/qa-attempts/ecology-0.12-28/recheck-queue-sample3.txt').absolutePath}"
+            vmArg "-Daetheria.structureAuditOutput=${project.file('docs/qa-attempts/ecology-0.12-28/recheck-observations-sample3.json').absolutePath}"
+            programArgs "--nogui"
+        }
+        serverNaturalStructureCurrentTemplateSample4Locate {
+            server()
+            runDir "run-ecology-waystation-entrance-fix-v1"
+            vmArg "-Daetheria.isolatedQa=true"
+            vmArg "-Daetheria.structureSiteAudit=true"
+            vmArg "-Daetheria.structureAuditQueue=${project.file('docs/qa-attempts/ecology-0.12-28/locate-queue-sample4.txt').absolutePath}"
+            programArgs "--nogui"
+        }
+        serverNaturalStructureCurrentTemplateSample4Access {
+            server()
+            runDir "run-ecology-waystation-entrance-fix-v1"
+            vmArg "-Daetheria.isolatedQa=true"
+            vmArg "-Daetheria.structureSiteAudit=true"
+            vmArg "-Daetheria.structureAuditQueue=${project.file('docs/qa-attempts/ecology-0.12-28/access-queue-sample4.txt').absolutePath}"
+            vmArg "-Daetheria.structureAuditOutput=${project.file('docs/qa-attempts/ecology-0.12-28/access-observations-sample4.json').absolutePath}"
+            programArgs "--nogui"
+        }
+        serverNaturalStructureCurrentTemplateSample4Recheck {
+            server()
+            runDir "run-ecology-waystation-entrance-fix-v1"
+            vmArg "-Daetheria.isolatedQa=true"
+            vmArg "-Daetheria.structureSiteAudit=true"
+            vmArg "-Daetheria.structureAuditQueue=${project.file('docs/qa-attempts/ecology-0.12-28/recheck-queue-sample4.txt').absolutePath}"
+            vmArg "-Daetheria.structureAuditOutput=${project.file('docs/qa-attempts/ecology-0.12-28/recheck-observations-sample4.json').absolutePath}"
+            programArgs "--nogui"
+        }
+        serverNaturalStructureCurrentTemplateSample5Locate {
+            server()
+            runDir "run-ecology-waystation-entrance-fix-v1"
+            vmArg "-Daetheria.isolatedQa=true"
+            vmArg "-Daetheria.structureSiteAudit=true"
+            vmArg "-Daetheria.structureAuditQueue=${project.file('docs/qa-attempts/ecology-0.12-28/locate-queue-sample5.txt').absolutePath}"
+            programArgs "--nogui"
+        }
+        serverNaturalStructureCurrentTemplateSample5Access {
+            server()
+            runDir "run-ecology-waystation-entrance-fix-v1"
+            vmArg "-Daetheria.isolatedQa=true"
+            vmArg "-Daetheria.structureSiteAudit=true"
+            vmArg "-Daetheria.structureAuditQueue=${project.file('docs/qa-attempts/ecology-0.12-28/access-queue-sample5.txt').absolutePath}"
+            vmArg "-Daetheria.structureAuditOutput=${project.file('docs/qa-attempts/ecology-0.12-28/access-observations-sample5.json').absolutePath}"
+            programArgs "--nogui"
+        }
+        serverNaturalStructureCurrentTemplateSample5Recheck {
+            server()
+            runDir "run-ecology-waystation-entrance-fix-v1"
+            vmArg "-Daetheria.isolatedQa=true"
+            vmArg "-Daetheria.structureSiteAudit=true"
+            vmArg "-Daetheria.structureAuditQueue=${project.file('docs/qa-attempts/ecology-0.12-28/recheck-queue-sample5.txt').absolutePath}"
+            vmArg "-Daetheria.structureAuditOutput=${project.file('docs/qa-attempts/ecology-0.12-28/recheck-observations-sample5.json').absolutePath}"
+            programArgs "--nogui"
+        }
+        serverNaturalStructureCurrentTemplateSample6Locate {
+            server()
+            runDir "run-ecology-waystation-entrance-fix-v1"
+            vmArg "-Daetheria.isolatedQa=true"
+            vmArg "-Daetheria.structureSiteAudit=true"
+            vmArg "-Daetheria.structureAuditQueue=${project.file('docs/qa-attempts/ecology-0.12-28/locate-queue-sample6.txt').absolutePath}"
+            programArgs "--nogui"
+        }
+        serverNaturalStructureCurrentTemplateSample6Access {
+            server()
+            runDir "run-ecology-waystation-entrance-fix-v1"
+            vmArg "-Daetheria.isolatedQa=true"
+            vmArg "-Daetheria.structureSiteAudit=true"
+            vmArg "-Daetheria.structureAuditQueue=${project.file('docs/qa-attempts/ecology-0.12-28/access-queue-sample6.txt').absolutePath}"
+            vmArg "-Daetheria.structureAuditOutput=${project.file('docs/qa-attempts/ecology-0.12-28/access-observations-sample6.json').absolutePath}"
+            programArgs "--nogui"
+        }
+        serverNaturalStructureCurrentTemplateSample6Recheck {
+            server()
+            runDir "run-ecology-waystation-entrance-fix-v1"
+            vmArg "-Daetheria.isolatedQa=true"
+            vmArg "-Daetheria.structureSiteAudit=true"
+            vmArg "-Daetheria.structureAuditQueue=${project.file('docs/qa-attempts/ecology-0.12-28/recheck-queue-sample6.txt').absolutePath}"
+            vmArg "-Daetheria.structureAuditOutput=${project.file('docs/qa-attempts/ecology-0.12-28/recheck-observations-sample6.json').absolutePath}"
+            programArgs "--nogui"
+        }
+        serverNaturalStructureCurrentTemplateSample7Locate {
+            server()
+            runDir "run-ecology-waystation-entrance-fix-v1"
+            vmArg "-Daetheria.isolatedQa=true"
+            vmArg "-Daetheria.structureSiteAudit=true"
+            vmArg "-Daetheria.structureAuditQueue=${project.file('docs/qa-attempts/ecology-0.12-28/locate-queue-sample7.txt').absolutePath}"
+            programArgs "--nogui"
+        }
+        serverNaturalStructureCurrentTemplateSample7Access {
+            server()
+            runDir "run-ecology-waystation-entrance-fix-v1"
+            vmArg "-Daetheria.isolatedQa=true"
+            vmArg "-Daetheria.structureSiteAudit=true"
+            vmArg "-Daetheria.structureAuditQueue=${project.file('docs/qa-attempts/ecology-0.12-28/access-queue-sample7.txt').absolutePath}"
+            vmArg "-Daetheria.structureAuditOutput=${project.file('docs/qa-attempts/ecology-0.12-28/access-observations-sample7.json').absolutePath}"
+            programArgs "--nogui"
+        }
+        serverNaturalStructureCurrentTemplateSample7Recheck {
+            server()
+            runDir "run-ecology-waystation-entrance-fix-v1"
+            vmArg "-Daetheria.isolatedQa=true"
+            vmArg "-Daetheria.structureSiteAudit=true"
+            vmArg "-Daetheria.structureAuditQueue=${project.file('docs/qa-attempts/ecology-0.12-28/recheck-queue-sample7.txt').absolutePath}"
+            vmArg "-Daetheria.structureAuditOutput=${project.file('docs/qa-attempts/ecology-0.12-28/recheck-observations-sample7.json').absolutePath}"
+            programArgs "--nogui"
+        }
+        serverNaturalStructureAccessCurrentHashQA31 {
+            server()
+            runDir "run-ecology-waystation-entrance-fix-v1"
+            vmArg "-Daetheria.isolatedQa=true"
+            vmArg "-Daetheria.structureSiteAudit=true"
+            vmArg "-Daetheria.structureAuditQueue=${project.file('docs/qa-attempts/ecology-0.12-31/access-queue.txt').absolutePath}"
+            vmArg "-Daetheria.structureAuditOutput=${project.file('docs/qa-attempts/ecology-0.12-31/access-observations.json').absolutePath}"
+            programArgs "--nogui"
+        }
+        serverNaturalStructureMissingContainerDebug {
+            server()
+            runDir "run-ecology-waystation-entrance-fix-v1"
+            vmArg "-Daetheria.isolatedQa=true"
+            vmArg "-Daetheria.structureSiteAudit=true"
+            vmArg "-Daetheria.structureAuditQueue=${project.file('docs/qa-attempts/ecology-0.12-28/missing-container-debug-queue.txt').absolutePath}"
+            vmArg "-Daetheria.structureAuditOutput=${project.file('docs/qa-attempts/ecology-0.12-28/missing-container-debug-observations.json').absolutePath}"
+            programArgs "--nogui"
+        }
+        serverNaturalStructureFrozenIceSupportRecheck {
+            server()
+            runDir "run-ecology-waystation-entrance-fix-v1"
+            vmArg "-Daetheria.isolatedQa=true"
+            vmArg "-Daetheria.structureSiteAudit=true"
+            vmArg "-Daetheria.structureAuditQueue=${project.file('docs/qa-attempts/ecology-0.12-28/frozen-ice-support-recheck-queue.txt').absolutePath}"
+            vmArg "-Daetheria.structureAuditOutput=${project.file('docs/qa-attempts/ecology-0.12-28/frozen-ice-support-recheck.json').absolutePath}"
+            programArgs "--nogui"
+        }
+        serverNaturalStructureNetherLookoutDebug {
+            server()
+            runDir "run-ecology-waystation-entrance-fix-v1"
+            vmArg "-Daetheria.isolatedQa=true"
+            vmArg "-Daetheria.structureSiteAudit=true"
+            vmArg "-Daetheria.structureAuditQueue=${project.file('docs/qa-attempts/ecology-0.12-28/nether-lookout-debug-queue.txt').absolutePath}"
+            vmArg "-Daetheria.structureAuditOutput=${project.file('docs/qa-attempts/ecology-0.12-28/nether-lookout-debug-observations.json').absolutePath}"
+            programArgs "--nogui"
+        }
+        serverNaturalStructureCurrentStartAudit {
+            server()
+            runDir "run-ecology-structures-current-${project.findProperty('qaCurrentStartVersion') ?: 'v5'}"
+            vmArg "-Daetheria.isolatedQa=true"
+            vmArg "-Daetheria.structureSiteAudit=true"
+            def currentStartQueue = project.findProperty('qaCurrentStartQueue') ?: 'docs/qa-attempts/ecology-0.12-19/natural-structure-current-start-queue.txt'
+            vmArg "-Daetheria.guideRouteAudit=${project.findProperty('qaGuideRouteAudit') ?: 'false'}"
+            def currentStartOutput = project.findProperty('qaCurrentStartOutput') ?: 'docs/qa-attempts/ecology-0.12-19/natural-structure-current-start-observations.json'
+            vmArg "-Daetheria.structureAuditQueue=${project.file(currentStartQueue).absolutePath}"
+            vmArg "-Daetheria.structureAuditOutput=${project.file(currentStartOutput).absolutePath}"
+            programArgs "--nogui"
+        }
+        serverNaturalStructureCurrentEntranceDiagnostics {
+            server()
+            runDir "run-ecology-structures-current-v5"
+            vmArg "-Daetheria.isolatedQa=true"
+            vmArg "-Daetheria.structureSiteAudit=true"
+            vmArg "-Daetheria.structureAuditQueue=${project.file('docs/qa-attempts/ecology-0.12-19/natural-structure-current-entrance-diagnostic-queue.txt').absolutePath}"
+            vmArg "-Daetheria.structureAuditOutput=${project.file('docs/qa-attempts/ecology-0.12-19/natural-structure-current-entrance-diagnostics.json').absolutePath}"
+            programArgs "--nogui"
+        }
+        serverNaturalStructureEntryFixVerification {
+            server()
+            runDir "run-ecology-structures-entry-fix-v8"
+            vmArg "-Daetheria.isolatedQa=true"
+            vmArg "-Daetheria.structureSiteAudit=true"
+            vmArg "-Daetheria.structureAuditQueue=${project.file('docs/qa-attempts/ecology-0.12-19/natural-structure-entry-fix-verification-queue.txt').absolutePath}"
+            vmArg "-Daetheria.structureAuditOutput=${project.file('docs/qa-attempts/ecology-0.12-19/natural-structure-entry-fix-verification.json').absolutePath}"
+            programArgs "--nogui"
+        }
+        serverNaturalStructureEntryFixVerificationV2 {
+            server()
+            runDir "run-ecology-structures-entry-fix-v9"
+            vmArg "-Daetheria.isolatedQa=true"
+            vmArg "-Daetheria.structureSiteAudit=true"
+            vmArg "-Daetheria.structureAuditQueue=${project.file('docs/qa-attempts/ecology-0.12-19/natural-structure-entry-fix-verification-queue.txt').absolutePath}"
+            vmArg "-Daetheria.structureAuditOutput=${project.file('docs/qa-attempts/ecology-0.12-19/natural-structure-entry-fix-verification-v2.json').absolutePath}"
+            programArgs "--nogui"
+        }
+        serverNaturalStructureEntryFixVerificationV3 {
+            server()
+            runDir "run-ecology-structures-entry-fix-v10"
+            vmArg "-Daetheria.isolatedQa=true"
+            vmArg "-Daetheria.structureSiteAudit=true"
+            vmArg "-Daetheria.structureAuditQueue=${project.file('docs/qa-attempts/ecology-0.12-19/natural-structure-entry-fix-verification-queue.txt').absolutePath}"
+            vmArg "-Daetheria.structureAuditOutput=${project.file('docs/qa-attempts/ecology-0.12-19/natural-structure-entry-fix-verification-v3.json').absolutePath}"
+            programArgs "--nogui"
+        }
+        serverNaturalStructureEntryFixVerificationV4 {
+            server()
+            runDir "run-ecology-structures-entry-fix-v11"
+            vmArg "-Daetheria.isolatedQa=true"
+            vmArg "-Daetheria.structureSiteAudit=true"
+            vmArg "-Daetheria.structureAuditQueue=${project.file('docs/qa-attempts/ecology-0.12-19/natural-structure-entry-fix-verification-queue.txt').absolutePath}"
+            vmArg "-Daetheria.structureAuditOutput=${project.file('docs/qa-attempts/ecology-0.12-19/natural-structure-entry-fix-verification-v4.json').absolutePath}"
+            programArgs "--nogui"
+        }
+        serverNaturalStructureEntryFixVerificationV5 {
+            server()
+            runDir "run-ecology-structures-entry-fix-v12"
+            vmArg "-Daetheria.isolatedQa=true"
+            vmArg "-Daetheria.structureSiteAudit=true"
+            vmArg "-Daetheria.structureAuditQueue=${project.file('docs/qa-attempts/ecology-0.12-19/natural-structure-entry-fix-verification-queue-v5.txt').absolutePath}"
+            vmArg "-Daetheria.structureAuditOutput=${project.file('docs/qa-attempts/ecology-0.12-19/natural-structure-entry-fix-verification-v5.json').absolutePath}"
+            programArgs "--nogui"
+        }
+        serverNaturalStructureLegacyFailureRecheck {
+            server()
+            runDir "run-ecology-structures-entry-fix-v13"
+            vmArg "-Daetheria.isolatedQa=true"
+            vmArg "-Daetheria.structureSiteAudit=true"
+            vmArg "-Daetheria.structureAuditQueue=${project.file('docs/qa-attempts/ecology-0.12-19/natural-structure-legacy-failure-recheck-queue.txt').absolutePath}"
+            vmArg "-Daetheria.structureAuditOutput=${project.file('docs/qa-attempts/ecology-0.12-19/natural-structure-legacy-failure-recheck.json').absolutePath}"
+            programArgs "--nogui"
+        }
+        serverNaturalStructureEntranceFinalSmoke {
+            server()
+            runDir "run-ecology-structures-entry-fix-v14"
+            vmArg "-Daetheria.isolatedQa=true"
+            vmArg "-Daetheria.structureSiteAudit=true"
+            vmArg "-Daetheria.structureAuditQueue=${project.file('docs/qa-attempts/ecology-0.12-19/natural-structure-legacy-failure-recheck-queue.txt').absolutePath}"
+            vmArg "-Daetheria.structureAuditOutput=${project.file('docs/qa-attempts/ecology-0.12-19/natural-structure-entrance-final-smoke.json').absolutePath}"
+            programArgs "--nogui"
+        }
+        serverEcologyPopulationSmokeTest {
+            server()
+            runDir "run-ecology-population-server"
+            vmArg "-Daetheria.isolatedQa=true"
+            vmArg "-Daetheria.ecologyPopulationSmokeTest=true"
+            vmArg "-Daetheria.auditOutput=${project.file('docs/qa-attempts/ecology-0.12-18').absolutePath}"
+            programArgs "--nogui"
+        }
+        clientEcologyPopulationSmokeTest {
+            client()
+            runDir "run-ecology-population-client"
+            vmArg "-Daetheria.isolatedQa=true"
+            vmArg "-Daetheria.ecologyPopulationSmokeTest=true"
+            programArgs "--width", "1280", "--height", "800", "--username", "AetheriaQA"
+        }
+        serverEcologyDesertNaturalSpawnQA {
+            server()
+            runDir "run-ecology-natural-spawn-desert-v1"
+            vmArg "-Daetheria.isolatedQa=true"
+            vmArg "-Daetheria.ecologyPopulationSmokeTest=true"
+            vmArg "-Daetheria.auditOutput=${project.file('docs/qa-attempts/ecology-0.12-20/desert').absolutePath}"
+            vmArg "-Daetheria.auditWorldName=ecology-natural-spawn-desert-disposable"
+            vmArg "-Daetheria.ecologySpawnSite=-296,63,3732"
+            programArgs "--nogui"
+        }
+        clientEcologyDesertNaturalSpawnQA {
+            client()
+            runDir "run-ecology-client-desert-spawn-v1"
+            vmArg "-Daetheria.isolatedQa=true"
+            vmArg "-Daetheria.ecologyPopulationSmokeTest=true"
+            vmArg "-Daetheria.ecologySpawnSite=-296,63,3732"
+            programArgs "--width", "1280", "--height", "800", "--username", "AetheriaQA"
+        }
+        serverEcologyDesertNaturalSpawnQA33 {
+            server()
+            runDir "run-ecology-natural-spawn-desert-v2"
+            vmArg "-Daetheria.isolatedQa=true"
+            vmArg "-Daetheria.ecologyPopulationSmokeTest=true"
+            vmArg "-Daetheria.auditOutput=${project.file('docs/qa-attempts/ecology-0.12-33/desert').absolutePath}"
+            vmArg "-Daetheria.auditWorldName=ecology-natural-spawn-desert-followup-disposable"
+            vmArg "-Daetheria.ecologySpawnSite=-296,63,3732"
+            programArgs "--nogui"
+        }
+        clientEcologyDesertNaturalSpawnQA33 {
+            client()
+            runDir "run-ecology-client-desert-spawn-v2"
+            vmArg "-Daetheria.isolatedQa=true"
+            vmArg "-Daetheria.ecologyPopulationSmokeTest=true"
+            vmArg "-Daetheria.ecologySpawnSite=-296,63,3732"
+            programArgs "--width", "1280", "--height", "800", "--username", "AetheriaQA"
+        }
+        serverEcologyDesertNaturalSpawnQA34 {
+            server()
+            runDir "run-ecology-natural-spawn-desert-v3"
+            vmArg "-Daetheria.isolatedQa=true"
+            vmArg "-Daetheria.ecologyPopulationSmokeTest=true"
+            vmArg "-Daetheria.auditOutput=${project.file('docs/qa-attempts/ecology-0.12-34/desert').absolutePath}"
+            vmArg "-Daetheria.auditWorldName=ecology-natural-spawn-desert-remote-disposable"
+            vmArg "-Daetheria.ecologySpawnBiome=minecraft:desert"
+            vmArg "-Daetheria.ecologySpawnSite=30000,80,30000"
+            programArgs "--nogui"
+        }
+        clientEcologyDesertNaturalSpawnQA34 {
+            client()
+            runDir "run-ecology-client-desert-spawn-v3"
+            vmArg "-Daetheria.isolatedQa=true"
+            vmArg "-Daetheria.ecologyPopulationSmokeTest=true"
+            vmArg "-Daetheria.ecologySpawnServer=127.0.0.1:25610"
+            vmArg "-Daetheria.ecologySpawnSite=30000,80,30000"
+            programArgs "--width", "1280", "--height", "800", "--username", "AetheriaQA"
+        }
+        serverEcologyBadlandsNaturalSpawnQA35 {
+            server()
+            runDir "run-ecology-natural-spawn-badlands-v1"
+            vmArg "-Daetheria.isolatedQa=true"
+            vmArg "-Daetheria.ecologyPopulationSmokeTest=true"
+            vmArg "-Daetheria.auditOutput=${project.file('docs/qa-attempts/ecology-0.12-35/badlands').absolutePath}"
+            vmArg "-Daetheria.auditWorldName=ecology-natural-spawn-badlands-census-disposable"
+            vmArg "-Daetheria.ecologySpawnBiome=minecraft:badlands"
+            vmArg "-Daetheria.ecologySpawnSite=28750,80,31220"
+            programArgs "--nogui"
+        }
+        clientEcologyBadlandsNaturalSpawnQA35 {
+            client()
+            runDir "run-ecology-client-badlands-v1"
+            vmArg "-Daetheria.isolatedQa=true"
+            vmArg "-Daetheria.ecologyPopulationSmokeTest=true"
+            vmArg "-Daetheria.ecologySpawnServer=127.0.0.1:25611"
+            vmArg "-Daetheria.ecologySpawnSite=28750,80,31220"
+            programArgs "--width", "1280", "--height", "800", "--username", "AetheriaQA"
+        }
+        serverEcologyBadlandsNaturalSpawnQA36 {
+            server()
+            runDir "run-ecology-natural-spawn-badlands-v2"
+            vmArg "-Daetheria.isolatedQa=true"
+            vmArg "-Daetheria.ecologyPopulationSmokeTest=true"
+            vmArg "-Daetheria.auditOutput=${project.file('docs/qa-attempts/ecology-0.12-36/badlands').absolutePath}"
+            vmArg "-Daetheria.auditWorldName=ecology-natural-spawn-badlands-remote-disposable"
+            vmArg "-Daetheria.ecologySpawnBiome=minecraft:badlands"
+            vmArg "-Daetheria.ecologySpawnSite=50000,80,50000"
+            programArgs "--nogui"
+        }
+        clientEcologyBadlandsNaturalSpawnQA36 {
+            client()
+            runDir "run-ecology-client-badlands-v2"
+            vmArg "-Daetheria.isolatedQa=true"
+            vmArg "-Daetheria.ecologyPopulationSmokeTest=true"
+            vmArg "-Daetheria.ecologySpawnServer=127.0.0.1:25612"
+            vmArg "-Daetheria.ecologySpawnSite=50000,80,50000"
+            programArgs "--width", "1280", "--height", "800", "--username", "AetheriaQA"
+        }
+        serverEcologyBadlandsNaturalSpawnQA37 {
+            server()
+            runDir "run-ecology-natural-spawn-badlands-v3"
+            vmArg "-Daetheria.isolatedQa=true"
+            vmArg "-Daetheria.ecologyPopulationSmokeTest=true"
+            vmArg "-Daetheria.auditOutput=${project.file('docs/qa-attempts/ecology-0.12-37/badlands').absolutePath}"
+            vmArg "-Daetheria.auditWorldName=ecology-natural-spawn-badlands-coverage-disposable"
+            vmArg "-Daetheria.ecologySpawnBiome=minecraft:badlands"
+            vmArg "-Daetheria.ecologySpawnSite=50000,80,50000"
+            programArgs "--nogui"
+        }
+        clientEcologyBadlandsNaturalSpawnQA37 {
+            client()
+            runDir "run-ecology-client-badlands-v3"
+            vmArg "-Daetheria.isolatedQa=true"
+            vmArg "-Daetheria.ecologyPopulationSmokeTest=true"
+            vmArg "-Daetheria.ecologySpawnServer=127.0.0.1:25613"
+            vmArg "-Daetheria.ecologySpawnSite=50000,80,50000"
+            programArgs "--width", "1280", "--height", "800", "--username", "AetheriaQA"
+        }
+        serverEcologyBadlandsNaturalSpawnQA38 {
+            server()
+            runDir "run-ecology-natural-spawn-badlands-v4"
+            vmArg "-Daetheria.isolatedQa=true"
+            vmArg "-Daetheria.ecologyPopulationSmokeTest=true"
+            vmArg "-Daetheria.auditOutput=${project.file('docs/qa-attempts/ecology-0.12-38/badlands').absolutePath}"
+            vmArg "-Daetheria.auditWorldName=ecology-natural-spawn-badlands-fast-search-disposable"
+            vmArg "-Daetheria.ecologySpawnBiome=minecraft:badlands"
+            vmArg "-Daetheria.ecologySpawnSite=50000,80,50000"
+            programArgs "--nogui"
+        }
+        clientEcologyBadlandsNaturalSpawnQA38 {
+            client()
+            runDir "run-ecology-client-badlands-v4"
+            vmArg "-Daetheria.isolatedQa=true"
+            vmArg "-Daetheria.ecologyPopulationSmokeTest=true"
+            vmArg "-Daetheria.ecologySpawnServer=127.0.0.1:25614"
+            vmArg "-Daetheria.ecologySpawnSite=50000,80,50000"
+            programArgs "--width", "1280", "--height", "800", "--username", "AetheriaQA"
+        }
+        serverEcologyBadlandsNaturalSpawnQA39 {
+            server()
+            runDir "run-ecology-natural-spawn-badlands-v5"
+            vmArg "-Daetheria.isolatedQa=true"
+            vmArg "-Daetheria.ecologyPopulationSmokeTest=true"
+            vmArg "-Daetheria.auditOutput=${project.file('docs/qa-attempts/ecology-0.12-39/badlands').absolutePath}"
+            vmArg "-Daetheria.auditWorldName=ecology-natural-spawn-badlands-biome-probe-disposable"
+            vmArg "-Daetheria.ecologySpawnBiome=minecraft:badlands"
+            vmArg "-Daetheria.ecologySpawnSite=50000,80,50000"
+            programArgs "--nogui"
+        }
+        clientEcologyBadlandsNaturalSpawnQA39 {
+            client()
+            runDir "run-ecology-client-badlands-v5"
+            vmArg "-Daetheria.isolatedQa=true"
+            vmArg "-Daetheria.ecologyPopulationSmokeTest=true"
+            vmArg "-Daetheria.ecologySpawnServer=127.0.0.1:25615"
+            vmArg "-Daetheria.ecologySpawnSite=50000,80,50000"
+            programArgs "--width", "1280", "--height", "800", "--username", "AetheriaQA"
+        }
+        serverEcologyCinderForestNaturalSpawnQA40 {
+            server()
+            runDir "run-ecology-natural-spawn-cinder-v1"
+            vmArg "-Daetheria.isolatedQa=true"
+            vmArg "-Daetheria.ecologyPopulationSmokeTest=true"
+            vmArg "-Daetheria.auditOutput=${project.file('docs/qa-attempts/ecology-0.12-40/cinder').absolutePath}"
+            vmArg "-Daetheria.auditWorldName=ecology-natural-spawn-cinder-forest-disposable"
+            vmArg "-Daetheria.ecologySpawnBiome=aetheria:cinder_forest"
+            vmArg "-Daetheria.ecologySpawnSite=50000,80,50000"
+            programArgs "--nogui"
+        }
+        clientEcologyCinderForestNaturalSpawnQA40 {
+            client()
+            runDir "run-ecology-client-cinder-v1"
+            vmArg "-Daetheria.isolatedQa=true"
+            vmArg "-Daetheria.ecologyPopulationSmokeTest=true"
+            vmArg "-Daetheria.ecologySpawnServer=127.0.0.1:25616"
+            vmArg "-Daetheria.ecologySpawnSite=50000,80,50000"
+            programArgs "--width", "1280", "--height", "800", "--username", "AetheriaQA"
+        }
+        serverEcologyCinderForestNaturalSpawnQA41 {
+            server()
+            runDir "run-ecology-natural-spawn-cinder-v2"
+            vmArg "-Daetheria.isolatedQa=true"
+            vmArg "-Daetheria.ecologyPopulationSmokeTest=true"
+            vmArg "-Daetheria.auditOutput=${project.file('docs/qa-attempts/ecology-0.12-41/cinder').absolutePath}"
+            vmArg "-Daetheria.auditWorldName=ecology-natural-spawn-cinder-forest-followup-disposable"
+            vmArg "-Daetheria.ecologySpawnBiome=aetheria:cinder_forest"
+            vmArg "-Daetheria.ecologySpawnSite=50000,80,50000"
+            programArgs "--nogui"
+        }
+        clientEcologyCinderForestNaturalSpawnQA41 {
+            client()
+            runDir "run-ecology-client-cinder-v2"
+            vmArg "-Daetheria.isolatedQa=true"
+            vmArg "-Daetheria.ecologyPopulationSmokeTest=true"
+            vmArg "-Daetheria.ecologySpawnServer=127.0.0.1:25617"
+            vmArg "-Daetheria.ecologySpawnSite=50000,80,50000"
+            programArgs "--width", "1280", "--height", "800", "--username", "AetheriaQA"
+        }
+        serverEcologyMoonlitForestNaturalSpawnQA42 {
+            server()
+            runDir "run-ecology-natural-spawn-moonlit-v1"
+            vmArg "-Daetheria.isolatedQa=true"
+            vmArg "-Daetheria.ecologyPopulationSmokeTest=true"
+            vmArg "-Daetheria.auditOutput=${project.file('docs/qa-attempts/ecology-0.12-42/moonlit').absolutePath}"
+            vmArg "-Daetheria.auditWorldName=ecology-natural-spawn-moonlit-forest-disposable"
+            vmArg "-Daetheria.ecologySpawnBiome=aetheria:moonlit_forest"
+            vmArg "-Daetheria.ecologySpawnSite=50000,80,50000"
+            programArgs "--nogui"
+        }
+        clientEcologyMoonlitForestNaturalSpawnQA42 {
+            client()
+            runDir "run-ecology-client-moonlit-v1"
+            vmArg "-Daetheria.isolatedQa=true"
+            vmArg "-Daetheria.ecologyPopulationSmokeTest=true"
+            vmArg "-Daetheria.ecologySpawnServer=127.0.0.1:25618"
+            vmArg "-Daetheria.ecologySpawnSite=50000,80,50000"
+            programArgs "--width", "1280", "--height", "800", "--username", "AetheriaQA"
+        }
+        serverEcologyPrismForestNaturalSpawnQA43 {
+            server()
+            runDir "run-ecology-natural-spawn-prism-v1"
+            vmArg "-Daetheria.isolatedQa=true"
+            vmArg "-Daetheria.ecologyPopulationSmokeTest=true"
+            vmArg "-Daetheria.auditOutput=${project.file('docs/qa-attempts/ecology-0.12-43/prism').absolutePath}"
+            vmArg "-Daetheria.auditWorldName=ecology-natural-spawn-prism-forest-disposable"
+            vmArg "-Daetheria.ecologySpawnBiome=aetheria:prism_forest"
+            vmArg "-Daetheria.ecologySpawnSite=50000,80,50000"
+            programArgs "--nogui"
+        }
+        clientEcologyPrismForestNaturalSpawnQA43 {
+            client()
+            runDir "run-ecology-client-prism-v1"
+            vmArg "-Daetheria.isolatedQa=true"
+            vmArg "-Daetheria.ecologyPopulationSmokeTest=true"
+            vmArg "-Daetheria.ecologySpawnServer=127.0.0.1:25619"
+            vmArg "-Daetheria.ecologySpawnSite=50000,80,50000"
+            programArgs "--width", "1280", "--height", "800", "--username", "AetheriaQA"
+        }
+        serverEcologyOldGrowthBirchForestNaturalSpawnQA44 {
+            server()
+            runDir "run-ecology-natural-spawn-old-growth-birch-v1"
+            vmArg "-Daetheria.isolatedQa=true"
+            vmArg "-Daetheria.ecologyPopulationSmokeTest=true"
+            vmArg "-Daetheria.auditOutput=${project.file('docs/qa-attempts/ecology-0.12-44/old-growth-birch').absolutePath}"
+            vmArg "-Daetheria.auditWorldName=ecology-natural-spawn-old-growth-birch-forest-disposable"
+            vmArg "-Daetheria.ecologySpawnBiome=minecraft:old_growth_birch_forest"
+            vmArg "-Daetheria.ecologySpawnSite=50000,80,50000"
+            programArgs "--nogui"
+        }
+        clientEcologyOldGrowthBirchForestNaturalSpawnQA44 {
+            client()
+            runDir "run-ecology-client-old-growth-birch-v1"
+            vmArg "-Daetheria.isolatedQa=true"
+            vmArg "-Daetheria.ecologyPopulationSmokeTest=true"
+            vmArg "-Daetheria.ecologySpawnServer=127.0.0.1:25620"
+            vmArg "-Daetheria.ecologySpawnSite=50000,80,50000"
+            programArgs "--width", "1280", "--height", "800", "--username", "AetheriaQA"
+        }
+        serverEcologyOldGrowthSpruceTaigaNaturalSpawnQA45 {
+            server()
+            runDir "run-ecology-natural-spawn-old-growth-spruce-v1"
+            vmArg "-Daetheria.isolatedQa=true"
+            vmArg "-Daetheria.ecologyPopulationSmokeTest=true"
+            vmArg "-Daetheria.auditOutput=${project.file('docs/qa-attempts/ecology-0.12-45/old-growth-spruce').absolutePath}"
+            vmArg "-Daetheria.auditWorldName=ecology-natural-spawn-old-growth-spruce-disposable"
+            vmArg "-Daetheria.ecologySpawnBiome=minecraft:old_growth_spruce_taiga"
+            vmArg "-Daetheria.ecologySpawnSite=50000,80,50000"
+            programArgs "--nogui"
+        }
+        clientEcologyOldGrowthSpruceTaigaNaturalSpawnQA45 {
+            client()
+            runDir "run-ecology-client-old-growth-spruce-v1"
+            vmArg "-Daetheria.isolatedQa=true"
+            vmArg "-Daetheria.ecologyPopulationSmokeTest=true"
+            vmArg "-Daetheria.ecologySpawnServer=127.0.0.1:25621"
+            vmArg "-Daetheria.ecologySpawnSite=50000,80,50000"
+            programArgs "--width", "1280", "--height", "800", "--username", "AetheriaQA"
+        }
+        serverEcologyOldGrowthSpruceTaigaNaturalSpawnQA46 {
+            server()
+            runDir "run-ecology-natural-spawn-old-growth-spruce-v2"
+            vmArg "-Daetheria.isolatedQa=true"
+            vmArg "-Daetheria.ecologyPopulationSmokeTest=true"
+            vmArg "-Daetheria.auditOutput=${project.file('docs/qa-attempts/ecology-0.12-46/old-growth-spruce').absolutePath}"
+            vmArg "-Daetheria.auditWorldName=ecology-natural-spawn-old-growth-spruce-selector-disposable"
+            vmArg "-Daetheria.ecologySpawnBiome=minecraft:old_growth_spruce_taiga"
+            vmArg "-Daetheria.ecologySpawnSite=50000,80,50000"
+            programArgs "--nogui"
+        }
+        clientEcologyOldGrowthSpruceTaigaNaturalSpawnQA46 {
+            client()
+            runDir "run-ecology-client-old-growth-spruce-v2"
+            vmArg "-Daetheria.isolatedQa=true"
+            vmArg "-Daetheria.ecologyPopulationSmokeTest=true"
+            vmArg "-Daetheria.ecologySpawnServer=127.0.0.1:25622"
+            vmArg "-Daetheria.ecologySpawnSite=50000,80,50000"
+            programArgs "--width", "1280", "--height", "800", "--username", "AetheriaQA"
+        }
+        serverEcologySavannaNaturalSpawnQA47 {
+            server()
+            runDir "run-ecology-natural-spawn-savanna-v1"
+            vmArg "-Daetheria.isolatedQa=true"
+            vmArg "-Daetheria.ecologyPopulationSmokeTest=true"
+            vmArg "-Daetheria.auditOutput=${project.file('docs/qa-attempts/ecology-0.12-47/savanna').absolutePath}"
+            vmArg "-Daetheria.auditWorldName=ecology-natural-spawn-savanna-disposable"
+            vmArg "-Daetheria.ecologySpawnBiome=minecraft:savanna"
+            vmArg "-Daetheria.ecologySpawnSite=50000,80,50000"
+            programArgs "--nogui"
+        }
+        clientEcologySavannaNaturalSpawnQA47 {
+            client()
+            runDir "run-ecology-client-savanna-v1"
+            vmArg "-Daetheria.isolatedQa=true"
+            vmArg "-Daetheria.ecologyPopulationSmokeTest=true"
+            vmArg "-Daetheria.ecologySpawnServer=127.0.0.1:25623"
+            vmArg "-Daetheria.ecologySpawnSite=50000,80,50000"
+            programArgs "--width", "1280", "--height", "800", "--username", "AetheriaQA"
+        }
+        serverEcologyFlowerForestNaturalSpawnQA48 {
+            server()
+            runDir "run-ecology-natural-spawn-flower-forest-v1"
+            vmArg "-Daetheria.isolatedQa=true"
+            vmArg "-Daetheria.ecologyPopulationSmokeTest=true"
+            vmArg "-Daetheria.auditOutput=${project.file('docs/qa-attempts/ecology-0.12-48/flower-forest').absolutePath}"
+            vmArg "-Daetheria.auditWorldName=ecology-natural-spawn-flower-forest-disposable"
+            vmArg "-Daetheria.ecologySpawnBiome=minecraft:flower_forest"
+            vmArg "-Daetheria.ecologySpawnSite=50000,80,50000"
+            programArgs "--nogui"
+        }
+        clientEcologyFlowerForestNaturalSpawnQA48 {
+            client()
+            runDir "run-ecology-client-flower-forest-v1"
+            vmArg "-Daetheria.isolatedQa=true"
+            vmArg "-Daetheria.ecologyPopulationSmokeTest=true"
+            vmArg "-Daetheria.ecologySpawnServer=127.0.0.1:25624"
+            vmArg "-Daetheria.ecologySpawnSite=50000,80,50000"
+            programArgs "--width", "1280", "--height", "800", "--username", "AetheriaQA"
+        }
+        serverEcologyFlowerForestSelectorFixQA49 {
+            server()
+            runDir "run-ecology-natural-spawn-flower-forest-v2"
+            vmArg "-Daetheria.isolatedQa=true"
+            vmArg "-Daetheria.ecologyPopulationSmokeTest=true"
+            vmArg "-Daetheria.auditOutput=${project.file('docs/qa-attempts/ecology-0.12-49/flower-forest').absolutePath}"
+            vmArg "-Daetheria.auditWorldName=ecology-natural-spawn-flower-forest-selector-disposable"
+            vmArg "-Daetheria.ecologySpawnBiome=minecraft:flower_forest"
+            vmArg "-Daetheria.ecologySpawnSite=50000,80,50000"
+            programArgs "--nogui"
+        }
+        clientEcologyFlowerForestSelectorFixQA49 {
+            client()
+            runDir "run-ecology-client-flower-forest-v2"
+            vmArg "-Daetheria.isolatedQa=true"
+            vmArg "-Daetheria.ecologyPopulationSmokeTest=true"
+            vmArg "-Daetheria.ecologySpawnServer=127.0.0.1:25625"
+            vmArg "-Daetheria.ecologySpawnSite=50000,80,50000"
+            programArgs "--width", "1280", "--height", "800", "--username", "AetheriaQA"
+        }
+        serverEcologyNaturalSpawnReusableQA {
+            server()
+            runDir(project.findProperty('ecologyQaServerRunDir') ?: "run-ecology-natural-spawn-reusable")
+            vmArg "-Daetheria.isolatedQa=true"
+            vmArg "-Daetheria.ecologyPopulationSmokeTest=true"
+            vmArg "-Daetheria.auditOutput=${project.file(project.findProperty('ecologyQaOutput') ?: 'docs/runtime-audit').absolutePath}"
+            vmArg "-Daetheria.auditWorldName=${project.findProperty('ecologyQaWorld') ?: 'ecology-natural-spawn-disposable'}"
+            vmArg "-Daetheria.ecologySpawnBiome=${project.findProperty('ecologyQaBiome') ?: 'minecraft:jungle'}"
+            vmArg "-Daetheria.ecologySpawnSite=${project.findProperty('ecologyQaSite') ?: '50000,80,50000'}"
+            vmArg "-Daetheria.ecologySpawnHover=${project.findProperty('ecologyQaHover') ?: 'false'}"
+            programArgs "--nogui"
+        }
+        clientEcologyNaturalSpawnReusableQA {
+            client()
+            runDir(project.findProperty('ecologyQaClientRunDir') ?: "run-ecology-client-reusable")
+            vmArg "-Daetheria.isolatedQa=true"
+            vmArg "-Daetheria.ecologyPopulationSmokeTest=true"
+            vmArg "-Daetheria.ecologySpawnServer=127.0.0.1:${project.findProperty('ecologyQaPort') ?: '25626'}"
+            vmArg "-Daetheria.ecologySpawnSite=${project.findProperty('ecologyQaSite') ?: '50000,80,50000'}"
+            programArgs "--width", "1280", "--height", "800", "--username", "AetheriaQA"
+        }
+        serverEcologySpawnPlacementBefore {
+            server()
+            runDir "run-ecology-spawn-placement-v1"
+            vmArg "-Daetheria.isolatedQa=true"
+            vmArg "-Daetheria.ecologySpawnPlacementTest=true"
+            vmArg "-Daetheria.auditOutput=${project.file('docs/qa-attempts/ecology-0.12-29/placement-before').absolutePath}"
+            programArgs "--nogui"
+        }
+        serverEcologySpawnPlacementAfter {
+            server()
+            runDir "run-ecology-spawn-placement-v1"
+            vmArg "-Daetheria.isolatedQa=true"
+            vmArg "-Daetheria.ecologySpawnPlacementTest=true"
+            vmArg "-Daetheria.auditOutput=${project.file('docs/qa-attempts/ecology-0.12-29/placement-after').absolutePath}"
+            programArgs "--nogui"
+        }
+        serverEcologyOceanNaturalSpawnQA {
+            server()
+            runDir "run-ecology-natural-spawn-ocean-v1"
+            vmArg "-Daetheria.isolatedQa=true"
+            vmArg "-Daetheria.ecologyPopulationSmokeTest=true"
+            vmArg "-Daetheria.ecologySpawnHover=true"
+            vmArg "-Daetheria.auditOutput=${project.file('docs/qa-attempts/ecology-0.12-29/ocean').absolutePath}"
+            programArgs "--nogui"
+        }
+        serverEcologyOceanNaturalSpawnFixedQA {
+            server()
+            runDir "run-ecology-natural-spawn-ocean-v2"
+            vmArg "-Daetheria.isolatedQa=true"
+            vmArg "-Daetheria.ecologyPopulationSmokeTest=true"
+            vmArg "-Daetheria.ecologySpawnHover=true"
+            vmArg "-Daetheria.auditOutput=${project.file('docs/qa-attempts/ecology-0.12-29/ocean-after-placement-fix').absolutePath}"
+            programArgs "--nogui"
+        }
+        clientEcologyOceanNaturalSpawnQA {
+            client()
+            runDir "run-ecology-client-ocean-spawn-v1"
+            vmArg "-Daetheria.isolatedQa=true"
+            vmArg "-Daetheria.ecologyPopulationSmokeTest=true"
+            vmArg "-Daetheria.ecologySpawnServer=127.0.0.1:25621"
+            vmArg "-Daetheria.ecologySpawnSite=438943,67,439003"
+            programArgs "--width", "1280", "--height", "800", "--username", "AetheriaQA"
+        }
+        serverEcologySwampNaturalSpawnQA {
+            server()
+            runDir "run-ecology-natural-spawn-swamp-v2"
+            vmArg "-Daetheria.isolatedQa=true"
+            vmArg "-Daetheria.ecologyPopulationSmokeTest=true"
+            vmArg "-Daetheria.ecologySpawnHover=true"
+            vmArg "-Daetheria.ecologySpawnBiome=minecraft:swamp"
+            vmArg "-Daetheria.auditOutput=${project.file('docs/qa-attempts/ecology-0.12-30/swamp-after-queue-fix').absolutePath}"
+            programArgs "--nogui"
+        }
+        clientEcologySwampNaturalSpawnQA {
+            client()
+            runDir "run-ecology-client-swamp-spawn-v2"
+            vmArg "-Daetheria.isolatedQa=true"
+            vmArg "-Daetheria.ecologyPopulationSmokeTest=true"
+            vmArg "-Daetheria.ecologySpawnCapture=true"
+            vmArg "-Daetheria.ecologySpawnServer=127.0.0.1:25623"
+            vmArg "-Daetheria.ecologySpawnSite=0,80,0"
+            programArgs "--width", "1280", "--height", "800", "--username", "AetheriaQA"
+        }
+        serverEcologyDarkForestNaturalSpawnQA {
+            server()
+            runDir "run-ecology-natural-spawn-dark-forest-v1"
+            vmArg "-Daetheria.isolatedQa=true"
+            vmArg "-Daetheria.ecologyPopulationSmokeTest=true"
+            vmArg "-Daetheria.ecologySpawnHover=true"
+            vmArg "-Daetheria.ecologySpawnBiome=minecraft:dark_forest"
+            vmArg "-Daetheria.auditOutput=${project.file('docs/qa-attempts/ecology-0.12-30/dark-forest').absolutePath}"
+            programArgs "--nogui"
+        }
+        clientEcologyDarkForestNaturalSpawnQA {
+            client()
+            runDir "run-ecology-client-dark-forest-spawn-v1"
+            vmArg "-Daetheria.isolatedQa=true"
+            vmArg "-Daetheria.ecologyPopulationSmokeTest=true"
+            vmArg "-Daetheria.ecologySpawnCapture=true"
+            vmArg "-Daetheria.ecologySpawnServer=127.0.0.1:25625"
+            vmArg "-Daetheria.ecologySpawnSite=0,80,0"
+            programArgs "--width", "1280", "--height", "800", "--username", "AetheriaQA"
+        }
+        serverEcologyDarkForestNaturalSpawnQA32 {
+            server()
+            runDir "run-ecology-natural-spawn-dark-forest-v1"
+            vmArg "-Daetheria.isolatedQa=true"
+            vmArg "-Daetheria.ecologyPopulationSmokeTest=true"
+            vmArg "-Daetheria.ecologySpawnHover=true"
+            vmArg "-Daetheria.ecologySpawnBiome=minecraft:dark_forest"
+            vmArg "-Daetheria.auditOutput=${project.file('docs/qa-attempts/ecology-0.12-32/dark-forest-followup').absolutePath}"
+            programArgs "--nogui"
+        }
+        clientEcologyDarkForestNaturalSpawnQA32 {
+            client()
+            runDir "run-ecology-client-dark-forest-spawn-v2"
+            vmArg "-Daetheria.isolatedQa=true"
+            vmArg "-Daetheria.ecologyPopulationSmokeTest=true"
+            vmArg "-Daetheria.ecologySpawnCapture=true"
+            vmArg "-Daetheria.ecologySpawnServer=127.0.0.1:25625"
+            vmArg "-Daetheria.ecologySpawnSite=0,80,0"
+            programArgs "--width", "1280", "--height", "800", "--username", "AetheriaQA"
+        }
+        serverEcologyLavaNaturalSpawnQA {
+            server()
+            runDir "run-ecology-natural-spawn-lava-v2"
+            vmArg "-Daetheria.isolatedQa=true"
+            vmArg "-Daetheria.ecologyPopulationSmokeTest=true"
+            vmArg "-Daetheria.ecologySpawnHover=true"
+            vmArg "-Daetheria.ecologySpawnDimension=minecraft:the_nether"
+            vmArg "-Daetheria.ecologySpawnBiome=minecraft:nether_wastes"
+            vmArg "-Daetheria.ecologySpawnPreferLava=true"
+            vmArg "-Daetheria.auditOutput=${project.file('docs/qa-attempts/ecology-0.12-30/lava-after-capture-fix').absolutePath}"
+            programArgs "--nogui"
+        }
+        clientEcologyLavaNaturalSpawnQA {
+            client()
+            runDir "run-ecology-client-lava-spawn-v2"
+            vmArg "-Daetheria.isolatedQa=true"
+            vmArg "-Daetheria.ecologyPopulationSmokeTest=true"
+            vmArg "-Daetheria.ecologySpawnCapture=true"
+            vmArg "-Daetheria.ecologySpawnServer=127.0.0.1:25624"
+            vmArg "-Daetheria.ecologySpawnSite=0,32,0"
+            programArgs "--width", "1280", "--height", "800", "--username", "AetheriaQA"
+        }
+        serverNetherCavernVerification {
+            server()
+            runDir "run-nether-cavern-verification"
+            vmArg "-Daetheria.isolatedQa=true"
+            vmArg "-Daetheria.contentAudit=true"
+            vmArg "-Daetheria.structureSiteAudit=true"
+            programArgs "--nogui"
+        }
+        // Madrugada de 25/11/2026: classes elementais, terreno, linhagens e IA, sempre em mundo descartável novo.
+        // Uso: gradlew runServerMadrugadaQA -PqaRun=<nome>  e  gradlew runClientMadrugadaQA -PqaRun=<nome>
+        serverMadrugadaQA {
+            server()
+            runDir "run-madrugada-${project.findProperty('qaRun') ?: 'UNSET'}-server"
+            vmArg "-Daetheria.isolatedQa=true"
+            vmArg "-Daetheria.elementalQa=true"
+            programArgs "--nogui"
+        }
+        clientMadrugadaQA {
+            client()
+            runDir "run-madrugada-${project.findProperty('qaRun') ?: 'UNSET'}-client"
+            vmArg "-Daetheria.isolatedQa=true"
+            vmArg "-Daetheria.elementalQa=true"
+            programArgs "--quickPlayMultiplayer", "127.0.0.1:25641", "--width", "1280", "--height", "800", "--username", "AetheriaQA"
+        }
+        // Rodada REI (26/11/2026): Cidades Vivas 2.0, economia, festivais, estruturas, 4 Campeões, Infusão, Dragões 2.0, Clãs 2.0 com 2 clientes reais.
+        serverRodadaReiQA {
+            server()
+            runDir "run-rodadarei-${project.findProperty('qaRun') ?: 'UNSET'}-server"
+            vmArg "-Daetheria.isolatedQa=true"
+            vmArg "-Daetheria.rodadaReiQa=true"
+            programArgs "--nogui"
+        }
+        clientRodadaReiQA {
+            client()
+            runDir "run-rodadarei-${project.findProperty('qaRun') ?: 'UNSET'}-client"
+            vmArg "-Daetheria.isolatedQa=true"
+            vmArg "-Daetheria.rodadaReiQa=true"
+            programArgs "--quickPlayMultiplayer", "127.0.0.1:25643", "--width", "1280", "--height", "800", "--username", "AetheriaQA"
+        }
+        clientRodadaReiQAAlly {
+            client()
+            runDir "run-rodadarei-${project.findProperty('qaRun') ?: 'UNSET'}-ally"
+            vmArg "-Daetheria.isolatedQa=true"
+            programArgs "--quickPlayMultiplayer", "127.0.0.1:25643", "--width", "640", "--height", "400", "--username", "AetheriaAlly"
+        }
+        serverClassTest {
+            server()
+            runDir "run-class-server"
+            vmArg "-Daetheria.isolatedQa=true"
+            vmArg "-Daetheria.classSmokeTest=true"
+            vmArg "-Daetheria.contentAudit=true"
+            programArgs "--nogui"
+        }
+        serverVillageVisualQA {
+            server()
+            runDir "run-village-visual-server-v1"
+            vmArg "-Daetheria.isolatedQa=true"
+            vmArg "-Daetheria.classSmokeTest=true"
+            vmArg "-Daetheria.contentAudit=true"
+            programArgs "--nogui"
+        }
+        serverAdventureTestQA {
+            server()
+            runDir "run-adventure-qa-server-v1"
+            vmArg "-Daetheria.isolatedQa=true"
+            vmArg "-Daetheria.classSmokeTest=true"
+            vmArg "-Daetheria.contentAudit=true"
+            programArgs "--nogui"
+        }
+        serverNaturalStructureVisualQA {
+            server()
+            runDir "run-structure-visual-server-v1"
+            vmArg "-Daetheria.isolatedQa=true"
+            programArgs "--nogui"
+        }
+        serverStructurePaletteVisualQA {
+            server()
+            runDir "run-structure-palette-server-${project.findProperty('qaStructurePaletteVersion') ?: 'v1'}"
+            vmArg "-Daetheria.isolatedQa=true"
+            programArgs "--nogui"
+        }
+        clientEcologyPortugueseVerification {
+            client()
+            runDir "run-ecology-client-pt-qa-v1"
+            vmArg "-Daetheria.isolatedQa=true"
+            vmArg "-Daetheria.ecologySmokeTest=true"
+            vmArg "-Daetheria.ecologyBehaviorOnly=true"
+            programArgs "--quickPlayMultiplayer", "127.0.0.1:25606", "--width", "1280", "--height", "800", "--username", "AetheriaQA"
+        }
+        clientEcologyStructureExplorer {
+            client()
+            runDir "run-ecology-structure-explorer"
+            vmArg "-Daetheria.isolatedQa=true"
+            programArgs "--quickPlayMultiplayer", "127.0.0.1:${providers.gradleProperty('qaPort').getOrElse('25606')}", "--width", "1280", "--height", "800", "--username", providers.gradleProperty('qaUsername').getOrElse('AetheriaStruct')
+        }
+        clientEcologyPortugueseGallery {
+            client()
+            runDir "run-ecology-client-pt-gallery-v1"
+            vmArg "-Daetheria.isolatedQa=true"
+            vmArg "-Daetheria.ecologySmokeTest=true"
+            programArgs "--quickPlayMultiplayer", "127.0.0.1:25606", "--width", "1280", "--height", "800", "--username", "AetheriaQA"
+        }
+        clientEcologyVerification {
+            client()
+            runDir "run-ecology-client-v12b"
+            vmArg "-Daetheria.isolatedQa=true"
+            vmArg "-Daetheria.ecologySmokeTest=true"
+            vmArg "-Daetheria.ecologyBehaviorOnly=true"
+            programArgs "--quickPlayMultiplayer", "127.0.0.1:25600", "--width", "1280", "--height", "800", "--username", "AetheriaEcology"
+        }
+        serverWoodworkTest {
+            server()
+            runDir "run-woodwork-server"
+            vmArg "-Daetheria.isolatedQa=true"
+            vmArg "-Daetheria.woodworkSmokeTest=true"
+        }
+        clientWoodworkTest {
+            client()
+            runDir "run-woodwork-client"
+            vmArg "-Daetheria.isolatedQa=true"
+            vmArg "-Daetheria.woodworkSmokeTest=true"
+            programArgs "--quickPlayMultiplayer", "127.0.0.1:25598", "--width", "1280", "--height", "800", "--username", "AetheriaWoodwork"
+        }
+        clientArsenalGalleryTest {
+            client()
+            runDir "run-arsenal-client"
+            vmArg "-Daetheria.isolatedQa=true"
+            vmArg "-Daetheria.arsenalSmokeTest=true"
+            vmArg "-Daetheria.arsenalVisualOnly=true"
+            vmArg "-Daetheria.arsenalVisualGalleryOnly=true"
+            programArgs "--quickPlayMultiplayer", "127.0.0.1:25597", "--width", "1280", "--height", "800", "--username", "AetheriaArsenal"
+        }
+        serverArsenalMultiplayerTest {
+            server()
+            runDir "run-arsenal-server"
+            vmArg "-Daetheria.isolatedQa=true"
+            vmArg "-Daetheria.arsenalSmokeTest=true"
+            vmArg "-Daetheria.arsenalMultiplayerTest=true"
+        }
+        clientArsenalVisualTest {
+            client()
+            runDir "run-arsenal-client"
+            vmArg "-Daetheria.isolatedQa=true"
+            vmArg "-Daetheria.arsenalSmokeTest=true"
+            vmArg "-Daetheria.arsenalVisualOnly=true"
+            programArgs "--quickPlayMultiplayer", "127.0.0.1:25597", "--width", "1280", "--height", "800", "--username", "AetheriaArsenal"
+        }
+        clientArsenalObserverTest {
+            client()
+            runDir "run-arsenal-observer"
+            vmArg "-Daetheria.isolatedQa=true"
+            vmArg "-Daetheria.arsenalObserverTest=true"
+            programArgs "--quickPlayMultiplayer", "127.0.0.1:25597", "--width", "960", "--height", "600", "--username", "AetheriaObserver"
+        }
+        serverArsenalTest {
+            server()
+            runDir "run-arsenal-server"
+            vmArg "-Daetheria.isolatedQa=true"
+            vmArg "-Daetheria.arsenalSmokeTest=true"
+            vmArg "-Daetheria.contentAudit=true"
+        }
+        clientArsenalTest {
+            client()
+            runDir "run-arsenal-client"
+            vmArg "-Daetheria.isolatedQa=true"
+            vmArg "-Daetheria.arsenalSmokeTest=true"
+            programArgs "--quickPlayMultiplayer", "127.0.0.1:25597", "--width", "1280", "--height", "800", "--username", "AetheriaArsenal"
+        }
+        clientIsolationCheck {
+            client()
+            runDir "run-isolation-client"
+            vmArg "-Daetheria.isolationCheck=true"
+            vmArg "-Daetheria.worldSmokeTest=true"
+            vmArg "-Daetheria.isolatedQa=false"
+            programArgs "--quickPlayMultiplayer", "127.0.0.1:25596", "--width", "960", "--height", "600", "--username", "AetheriaIsolate"
+        }
+        clientPolishTest {
+            client()
+            runDir "run-polish-client"
+            vmArg "-Daetheria.polishSmokeTest=true"
+            programArgs "--quickPlayMultiplayer", "127.0.0.1:25596", "--width", "1280", "--height", "800", "--username", "AetheriaQA"
+        }
+        clientWorldTest {
+            client()
+            runDir "run-world-client"
+            vmArg "-Daetheria.worldSmokeTest=true"
+            programArgs "--quickPlayMultiplayer", "127.0.0.1:25586", "--width", "1280", "--height", "800", "--username", "AetheriaQA"
+        }
+        clientClassVisual {
+            client()
+            runDir "run-class-client"
+            vmArg "-Daetheria.classSmokeTest=true"
+            vmArg "-Daetheria.classVisualOnly=true"
+            programArgs "--quickPlayMultiplayer", "127.0.0.1:${providers.gradleProperty('qaPort').getOrElse('25586')}", "--width", "1280", "--height", "800", "--username", providers.gradleProperty('qaUsername').getOrElse('AetheriaQA')
+        }
+        clientVillageVisualQA {
+            client()
+            runDir "run-village-visual-client-v1"
+            vmArg "-Daetheria.classSmokeTest=true"
+            vmArg "-Daetheria.classVisualOnly=true"
+            programArgs "--quickPlayMultiplayer", "127.0.0.1:25619", "--width", "1280", "--height", "800", "--username", "AetheriaQA"
+        }
+        clientClassTest {
+            client()
+            runDir "run-class-client"
+            vmArg "-Daetheria.classSmokeTest=true"
+            programArgs "--quickPlayMultiplayer", "127.0.0.1:${providers.gradleProperty('qaPort').getOrElse('25586')}", "--width", "1280", "--height", "800", "--username", providers.gradleProperty('qaUsername').getOrElse('AetheriaQA')
+        }
+        clientOceanPolishTest {
+            client()
+            runDir "run-ocean-client"
+            vmArg "-Daetheria.oceanSmokeTest=true"
+            vmArg "-Daetheria.oceanPolishOnly=true"
+            programArgs "--quickPlayMultiplayer", "127.0.0.1:25586", "--width", "1280", "--height", "800", "--username", "AetheriaQA"
+        }
+        clientOceanTest {
+            client()
+            runDir "run-ocean-client"
+            vmArg "-Daetheria.oceanSmokeTest=true"
+            programArgs "--quickPlayMultiplayer", "127.0.0.1:25586", "--width", "1280", "--height", "800", "--username", "AetheriaQA"
+        }
+        clientCatalogTest {
+            client()
+            runDir "run-realm-client"
+            vmArg "-Daetheria.realmSmokeTest=true"
+            vmArg "-Daetheria.catalogPreview=true"
+            vmArg "-Daetheria.bossPreview=${project.hasProperty('bossPreview')}"
+            programArgs "--quickPlayMultiplayer", "127.0.0.1:25586", "--width", "1280", "--height", "800", "--username", "AetheriaQA"
+        }
+        clientRealmVisual {
+            client()
+            runDir "run-realm-client"
+            vmArg "-Daetheria.realmSmokeTest=true"
+            vmArg "-Daetheria.realmVisualOnly=true"
+            programArgs "--quickPlayMultiplayer", "127.0.0.1:25586", "--width", "1280", "--height", "800", "--username", "AetheriaQA"
+        }
+        clientRealmTest {
+            client()
+            runDir "run-realm-client"
+            vmArg "-Daetheria.realmSmokeTest=true"
+            programArgs "--quickPlayMultiplayer", "127.0.0.1:25586", "--width", "1280", "--height", "800", "--username", "AetheriaQA"
+        }
+        clientTest {
+            client()
+            runDir "run"
+            programArgs "--quickPlaySingleplayer", "teste"
+        }
+        clientServer {
+            client()
+            runDir "run"
+            programArgs "--quickPlayMultiplayer", "127.0.0.1:25565"
+        }
+        clientUiTest {
+            client()
+            runDir "run-client-ui"
+            vmArg "-Daetheria.uiSmokeTest=true"
+            programArgs "--quickPlayMultiplayer", "127.0.0.1:25576", "--width", "1280", "--height", "800"
+        }
+        clientAdventureTest {
+            client()
+            runDir "run-adventure-client"
+            vmArg "-Daetheria.adventureSmokeTest=true"
+            programArgs "--quickPlayMultiplayer", "127.0.0.1:25586", "--width", "1280", "--height", "800", "--username", "AetheriaQA"
+        }
+        clientAdventureTestQA {
+            client()
+            runDir "run-adventure-qa-client-v1"
+            vmArg "-Daetheria.adventureSmokeTest=true"
+            programArgs "--quickPlayMultiplayer", "127.0.0.1:${project.findProperty('qaAdventurePort') ?: '25636'}", "--width", "1280", "--height", "800", "--username", "AetheriaQA"
+        }
+        clientAdventureVillageQA {
+            client()
+            runDir "run-adventure-qa-client-${project.findProperty('qaAdventureClientVersion') ?: 'v1'}"
+            vmArg "-Daetheria.guideOnly=${project.findProperty('qaGuideOnly') ?: 'false'}"
+            vmArg "-Daetheria.abilityDetailsOnly=${project.findProperty('qaAbilityDetailsOnly') ?: 'false'}"
+            vmArg "-Daetheria.impactDetailsOnly=${project.findProperty('qaImpactDetailsOnly') ?: 'false'}"
+            vmArg "-Daetheria.castMotionOnly=${project.findProperty('qaCastMotionOnly') ?: 'false'}"
+            vmArg "-Daetheria.castMotionEffect=${project.findProperty('qaCastMotionEffect') ?: ''}"
+            vmArg "-Daetheria.firstPersonMotionOnly=${project.findProperty('qaFirstPersonMotionOnly') ?: 'false'}"
+            vmArg "-Daetheria.networkCastMotion=${project.findProperty('qaNetworkCastMotion') ?: 'false'}"
+            vmArg "-Daetheria.adventureSmokeTest=true"
+            vmArg "-Daetheria.fantasyOnly=true"
+            programArgs "--quickPlayMultiplayer", "127.0.0.1:${project.findProperty('qaAdventurePort') ?: '25636'}", "--width", "1280", "--height", "800", "--username", "AetheriaQA"
+        }
+        clientNaturalStructureVisualQA {
+            client()
+            def visualClientVersion = project.findProperty('qaStructureVisualClientVersion') ?: 'v3'
+            def visualQueue = project.findProperty('qaStructureVisualQueue') ?: 'docs/qa-attempts/ecology-0.12-59/structure-visual/visual-queue.tsv'
+            def visualPort = project.findProperty('qaStructureVisualPort') ?: '25624'
+            runDir "run-structure-visual-client-${visualClientVersion}"
+            vmArg "-Daetheria.isolatedQa=true"
+            vmArg "-Daetheria.naturalStructureVisualSmokeTest=true"
+            vmArg "-Daetheria.ecologySpawnCapture=true"
+            vmArg "-Daetheria.structureVisualServer=127.0.0.1:${visualPort}"
+            vmArg "-Daetheria.structureVisualNightOnly=${project.findProperty('qaStructureVisualNightOnly') ?: 'false'}"
+            vmArg "-Daetheria.structureVisualSingleView=${project.findProperty('qaStructureVisualSingleView') ?: '-1'}"
+            vmArg "-Daetheria.structureVisualSurvivalApproach=${project.findProperty('qaBossApproach') ?: 'false'}"
+            vmArg "-Daetheria.structureVisualQueue=${project.file(visualQueue).absolutePath}"
+            programArgs "--width", "1280", "--height", "800", "--username", "AetheriaQA"
+        }
+        clientStructurePaletteVisualQA {
+            client()
+            runDir "run-structure-palette-client-${project.findProperty('qaStructurePaletteVersion') ?: 'v1'}"
+            vmArg "-Daetheria.isolatedQa=true"
+            vmArg "-Daetheria.naturalStructureVisualSmokeTest=true"
+            vmArg "-Daetheria.ecologySpawnCapture=true"
+            vmArg "-Daetheria.structureVisualForcePlacement=true"
+            vmArg "-Daetheria.structureVisualServer=127.0.0.1:${project.findProperty('qaStructurePalettePort') ?: '25626'}"
+            def paletteQueue = project.findProperty('qaStructurePaletteQueue') ?: 'docs/qa-attempts/ecology-0.12-60/structure-palette/forced-visual-queue.tsv'
+            vmArg "-Daetheria.structureVisualQueue=${project.file(paletteQueue).absolutePath}"
+            programArgs "--width", "1280", "--height", "800", "--username", "AetheriaQA"
+        }
+        clientNaturalStructureNightVisualQA {
+            client()
+            runDir "run-structure-visual-night-client-v1"
+            vmArg "-Daetheria.isolatedQa=true"
+            vmArg "-Daetheria.ecologySpawnCapture=true"
+            vmArg "-Daetheria.naturalStructureVisualSmokeTest=true"
+            vmArg "-Daetheria.structureVisualNightOnly=true"
+            vmArg "-Daetheria.structureVisualQueue=${project.file('docs/qa-attempts/ecology-0.12-59/structure-visual/visual-queue-waystation-pairs.tsv').absolutePath}"
+            programArgs "--quickPlayMultiplayer", "127.0.0.1:${project.findProperty('qaStructureVisualPort') ?: '25624'}", "--width", "1280", "--height", "800", "--username", "AetheriaQA"
+        }
+        clientFantasyTest {
+            client()
+            runDir "run-adventure-client"
+            vmArg "-Daetheria.adventureSmokeTest=true"
+            vmArg "-Daetheria.fantasyOnly=true"
+            programArgs "--quickPlayMultiplayer", "127.0.0.1:25586", "--width", "1280", "--height", "800", "--username", "AetheriaQA"
+        }
+    }
+}
+
+tasks.matching { it.name == 'runServerNaturalStructureAccessAudit' }.configureEach {
+    standardInput = System.in
+}
+
+tasks.matching { it.name == 'runServerNaturalStructureAccessAuditV2' }.configureEach {
+    standardInput = System.in
+}
+
+tasks.matching { it.name == 'runServerNaturalStructureStartRecheck' }.configureEach {
+    standardInput = System.in
+}
+
+tasks.matching { it.name == 'runServerNaturalStructureLegacyCandidateRecheck' }.configureEach {
+    standardInput = System.in
+}
+
+processResources {
+    inputs.property "version", project.version
+
+    filesMatching("fabric.mod.json") {
+        expand "version": project.version
+    }
+}
+
+tasks.withType(JavaCompile).configureEach {
+    it.options.release = 21
+    it.options.encoding = 'UTF-8'
+}
+
+java {
+    withSourcesJar()
+    sourceCompatibility = JavaVersion.VERSION_21
+    targetCompatibility = JavaVersion.VERSION_21
+}
+
+jar {
+    from("LICENSE") {
+        rename { "${it}_${project.base.archivesName.get()}" }
+    }
+}
+
+tasks.withType(JavaExec).configureEach {
+    if (name.startsWith('runClient') && !(name in ['runClient', 'runClientTest', 'runClientServer', 'runClientIsolationCheck'])) {
+        systemProperty 'aetheria.isolatedQa', 'true'
+    }
+}
+tasks.named('runServer', JavaExec) {
+    systemProperty 'aetheria.contentAudit', providers.gradleProperty('contentAudit').getOrElse('false')
+    systemProperty 'aetheria.auditOutput', file('docs/runtime-audit').absolutePath
+}
+
+// Every build drops the fresh mod jar on the Desktop, replacing the previous Aetheria jar there.
+def desktopDir = file("${System.getProperty('user.home')}/OneDrive/Desktop").exists() ? file("${System.getProperty('user.home')}/OneDrive/Desktop") : file("${System.getProperty('user.home')}/Desktop")
+tasks.register('copyJarToDesktop') {
+    dependsOn tasks.named('remapJar')
+    doLast {
+        fileTree(desktopDir) { include "${project.base.archivesName.get()}-*.jar" }.each { it.delete() }
+        copy {
+            from tasks.named('remapJar').flatMap { it.archiveFile }
+            into desktopDir
+        }
+    }
+}
+tasks.named('remapJar') { finalizedBy 'copyJarToDesktop' }

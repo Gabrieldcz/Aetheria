@@ -1,0 +1,209 @@
+{
+  "width": 64,
+  "height": 64,
+  "nodes": [
+    {
+      "name": "head",
+      "pivot": [
+        0,
+        0,
+        0
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "boxes": [
+        {
+          "from": [
+            -4,
+            -8,
+            -4
+          ],
+          "size": [
+            8,
+            8,
+            8
+          ],
+          "uv": [
+            0,
+            0
+          ]
+        }
+      ],
+      "children": []
+    },
+    {
+      "name": "body",
+      "pivot": [
+        0,
+        0,
+        0
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "boxes": [
+        {
+          "from": [
+            -4,
+            0,
+            -2
+          ],
+          "size": [
+            8,
+            12,
+            4
+          ],
+          "uv": [
+            16,
+            16
+          ]
+        }
+      ],
+      "children": []
+    },
+    {
+      "name": "arm_left",
+      "pivot": [
+        5,
+        2,
+        0
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "boxes": [
+        {
+          "from": [
+            -1,
+            -2,
+            -2
+          ],
+          "size": [
+            4,
+            12,
+            4
+          ],
+          "uv": [
+            32,
+            48
+          ]
+        }
+      ],
+      "children": []
+    },
+    {
+      "name": "arm_right",
+      "pivot": [
+        -5,
+        2,
+        0
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "boxes": [
+        {
+          "from": [
+            -3,
+            -2,
+            -2
+          ],
+          "size": [
+            4,
+            12,
+            4
+          ],
+          "uv": [
+            40,
+            16
+          ]
+        }
+      ],
+      "children": []
+    },
+    {
+      "name": "leg_left",
+      "pivot": [
+        1.9,
+        12,
+        0
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "boxes": [
+        {
+          "from": [
+            -2,
+            0,
+            -2
+          ],
+          "size": [
+            4,
+            12,
+            4
+          ],
+          "uv": [
+            16,
+            48
+          ]
+        }
+      ],
+      "children": []
+    },
+    {
+      "name": "leg_right",
+      "pivot": [
+        -1.9,
+        12,
+        0
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "boxes": [
+        {
+          "from": [
+            -2,
+            0,
+            -2
+          ],
+          "size": [
+            4,
+            12,
+            4
+          ],
+          "uv": [
+            0,
+            16
+          ]
+        }
+      ],
+      "children": []
+    }
+  ],
+  "bounds": [
+    -8.0,
+    -8.0,
+    -4.0,
+    8.0,
+    24.0,
+    4.0
+  ],
+  "unitHeightScale": 0.5,
+  "license": "Minecraft built-in rig; hbmod skin Public Domain",
+  "source": "https://modrinth.com/mod/hbmod/version/1.0.0a"
+}

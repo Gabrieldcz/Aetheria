@@ -1,0 +1,68 @@
+{
+  "display": {
+    "icon": {
+      "id": "aetheria:tectonic_hammer"
+    },
+    "title": {
+      "translate": "advancements.aetheria.aetheria.forge_elemental.title"
+    },
+    "description": {
+      "translate": "advancements.aetheria.aetheria.forge_elemental.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "parent": "aetheria:aetheria/five_reactions",
+  "criteria": {
+    "hammer": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "aetheria:tectonic_hammer"
+          }
+        ]
+      }
+    },
+    "catalyst": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "aetheria:ember_catalyst"
+          }
+        ]
+      }
+    },
+    "trident": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "aetheria:tide_trident"
+          }
+        ]
+      }
+    },
+    "blade": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "aetheria:zephyr_blade"
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "hammer",
+      "catalyst",
+      "trident",
+      "blade"
+    ]
+  ]
+}

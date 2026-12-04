@@ -1,0 +1,2120 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "aetheria:item/aetherite_ingot"
+  },
+  "overrides": [
+    {
+      "predicate": {
+        "custom_model_data": 91000
+      },
+      "model": "aetheria:spell/sigil_0_0"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 91001
+      },
+      "model": "aetheria:spell/sigil_0_1"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 91002
+      },
+      "model": "aetheria:spell/sigil_0_2"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 91003
+      },
+      "model": "aetheria:spell/sigil_0_3"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 91004
+      },
+      "model": "aetheria:spell/sigil_0_4"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 91005
+      },
+      "model": "aetheria:spell/sigil_0_5"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 91006
+      },
+      "model": "aetheria:spell/sigil_0_6"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 91007
+      },
+      "model": "aetheria:spell/sigil_0_7"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 91008
+      },
+      "model": "aetheria:spell/sigil_1_0"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 91009
+      },
+      "model": "aetheria:spell/sigil_1_1"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 91010
+      },
+      "model": "aetheria:spell/sigil_1_2"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 91011
+      },
+      "model": "aetheria:spell/sigil_1_3"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 91012
+      },
+      "model": "aetheria:spell/sigil_1_4"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 91013
+      },
+      "model": "aetheria:spell/sigil_1_5"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 91014
+      },
+      "model": "aetheria:spell/sigil_1_6"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 91015
+      },
+      "model": "aetheria:spell/sigil_1_7"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 91016
+      },
+      "model": "aetheria:spell/sigil_2_0"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 91017
+      },
+      "model": "aetheria:spell/sigil_2_1"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 91018
+      },
+      "model": "aetheria:spell/sigil_2_2"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 91019
+      },
+      "model": "aetheria:spell/sigil_2_3"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 91020
+      },
+      "model": "aetheria:spell/sigil_2_4"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 91021
+      },
+      "model": "aetheria:spell/sigil_2_5"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 91022
+      },
+      "model": "aetheria:spell/sigil_2_6"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 91023
+      },
+      "model": "aetheria:spell/sigil_2_7"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 91024
+      },
+      "model": "aetheria:spell/sigil_3_0"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 91025
+      },
+      "model": "aetheria:spell/sigil_3_1"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 91026
+      },
+      "model": "aetheria:spell/sigil_3_2"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 91027
+      },
+      "model": "aetheria:spell/sigil_3_3"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 91028
+      },
+      "model": "aetheria:spell/sigil_3_4"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 91029
+      },
+      "model": "aetheria:spell/sigil_3_5"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 91030
+      },
+      "model": "aetheria:spell/sigil_3_6"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 91031
+      },
+      "model": "aetheria:spell/sigil_3_7"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 91032
+      },
+      "model": "aetheria:spell/beam_0_0"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 91033
+      },
+      "model": "aetheria:spell/beam_0_1"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 91034
+      },
+      "model": "aetheria:spell/beam_0_2"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 91035
+      },
+      "model": "aetheria:spell/beam_0_3"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 91036
+      },
+      "model": "aetheria:spell/beam_0_4"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 91037
+      },
+      "model": "aetheria:spell/beam_0_5"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 91038
+      },
+      "model": "aetheria:spell/beam_0_6"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 91039
+      },
+      "model": "aetheria:spell/beam_0_7"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 91040
+      },
+      "model": "aetheria:spell/beam_1_0"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 91041
+      },
+      "model": "aetheria:spell/beam_1_1"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 91042
+      },
+      "model": "aetheria:spell/beam_1_2"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 91043
+      },
+      "model": "aetheria:spell/beam_1_3"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 91044
+      },
+      "model": "aetheria:spell/beam_1_4"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 91045
+      },
+      "model": "aetheria:spell/beam_1_5"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 91046
+      },
+      "model": "aetheria:spell/beam_1_6"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 91047
+      },
+      "model": "aetheria:spell/beam_1_7"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 91048
+      },
+      "model": "aetheria:spell/beam_2_0"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 91049
+      },
+      "model": "aetheria:spell/beam_2_1"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 91050
+      },
+      "model": "aetheria:spell/beam_2_2"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 91051
+      },
+      "model": "aetheria:spell/beam_2_3"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 91052
+      },
+      "model": "aetheria:spell/beam_2_4"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 91053
+      },
+      "model": "aetheria:spell/beam_2_5"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 91054
+      },
+      "model": "aetheria:spell/beam_2_6"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 91055
+      },
+      "model": "aetheria:spell/beam_2_7"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 91056
+      },
+      "model": "aetheria:spell/beam_3_0"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 91057
+      },
+      "model": "aetheria:spell/beam_3_1"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 91058
+      },
+      "model": "aetheria:spell/beam_3_2"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 91059
+      },
+      "model": "aetheria:spell/beam_3_3"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 91060
+      },
+      "model": "aetheria:spell/beam_3_4"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 91061
+      },
+      "model": "aetheria:spell/beam_3_5"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 91062
+      },
+      "model": "aetheria:spell/beam_3_6"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 91063
+      },
+      "model": "aetheria:spell/beam_3_7"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 91064
+      },
+      "model": "aetheria:spell/orb_0_0"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 91065
+      },
+      "model": "aetheria:spell/orb_0_1"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 91066
+      },
+      "model": "aetheria:spell/orb_0_2"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 91067
+      },
+      "model": "aetheria:spell/orb_0_3"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 91068
+      },
+      "model": "aetheria:spell/orb_0_4"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 91069
+      },
+      "model": "aetheria:spell/orb_0_5"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 91070
+      },
+      "model": "aetheria:spell/orb_0_6"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 91071
+      },
+      "model": "aetheria:spell/orb_0_7"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 91072
+      },
+      "model": "aetheria:spell/orb_1_0"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 91073
+      },
+      "model": "aetheria:spell/orb_1_1"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 91074
+      },
+      "model": "aetheria:spell/orb_1_2"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 91075
+      },
+      "model": "aetheria:spell/orb_1_3"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 91076
+      },
+      "model": "aetheria:spell/orb_1_4"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 91077
+      },
+      "model": "aetheria:spell/orb_1_5"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 91078
+      },
+      "model": "aetheria:spell/orb_1_6"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 91079
+      },
+      "model": "aetheria:spell/orb_1_7"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 91080
+      },
+      "model": "aetheria:spell/orb_2_0"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 91081
+      },
+      "model": "aetheria:spell/orb_2_1"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 91082
+      },
+      "model": "aetheria:spell/orb_2_2"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 91083
+      },
+      "model": "aetheria:spell/orb_2_3"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 91084
+      },
+      "model": "aetheria:spell/orb_2_4"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 91085
+      },
+      "model": "aetheria:spell/orb_2_5"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 91086
+      },
+      "model": "aetheria:spell/orb_2_6"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 91087
+      },
+      "model": "aetheria:spell/orb_2_7"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 91088
+      },
+      "model": "aetheria:spell/orb_3_0"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 91089
+      },
+      "model": "aetheria:spell/orb_3_1"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 91090
+      },
+      "model": "aetheria:spell/orb_3_2"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 91091
+      },
+      "model": "aetheria:spell/orb_3_3"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 91092
+      },
+      "model": "aetheria:spell/orb_3_4"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 91093
+      },
+      "model": "aetheria:spell/orb_3_5"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 91094
+      },
+      "model": "aetheria:spell/orb_3_6"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 91095
+      },
+      "model": "aetheria:spell/orb_3_7"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 91096
+      },
+      "model": "aetheria:spell/wave_0_0"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 91097
+      },
+      "model": "aetheria:spell/wave_0_1"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 91098
+      },
+      "model": "aetheria:spell/wave_0_2"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 91099
+      },
+      "model": "aetheria:spell/wave_0_3"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 91100
+      },
+      "model": "aetheria:spell/wave_0_4"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 91101
+      },
+      "model": "aetheria:spell/wave_0_5"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 91102
+      },
+      "model": "aetheria:spell/wave_0_6"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 91103
+      },
+      "model": "aetheria:spell/wave_0_7"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 91104
+      },
+      "model": "aetheria:spell/wave_1_0"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 91105
+      },
+      "model": "aetheria:spell/wave_1_1"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 91106
+      },
+      "model": "aetheria:spell/wave_1_2"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 91107
+      },
+      "model": "aetheria:spell/wave_1_3"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 91108
+      },
+      "model": "aetheria:spell/wave_1_4"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 91109
+      },
+      "model": "aetheria:spell/wave_1_5"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 91110
+      },
+      "model": "aetheria:spell/wave_1_6"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 91111
+      },
+      "model": "aetheria:spell/wave_1_7"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 91112
+      },
+      "model": "aetheria:spell/wave_2_0"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 91113
+      },
+      "model": "aetheria:spell/wave_2_1"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 91114
+      },
+      "model": "aetheria:spell/wave_2_2"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 91115
+      },
+      "model": "aetheria:spell/wave_2_3"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 91116
+      },
+      "model": "aetheria:spell/wave_2_4"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 91117
+      },
+      "model": "aetheria:spell/wave_2_5"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 91118
+      },
+      "model": "aetheria:spell/wave_2_6"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 91119
+      },
+      "model": "aetheria:spell/wave_2_7"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 91120
+      },
+      "model": "aetheria:spell/wave_3_0"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 91121
+      },
+      "model": "aetheria:spell/wave_3_1"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 91122
+      },
+      "model": "aetheria:spell/wave_3_2"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 91123
+      },
+      "model": "aetheria:spell/wave_3_3"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 91124
+      },
+      "model": "aetheria:spell/wave_3_4"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 91125
+      },
+      "model": "aetheria:spell/wave_3_5"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 91126
+      },
+      "model": "aetheria:spell/wave_3_6"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 91127
+      },
+      "model": "aetheria:spell/wave_3_7"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 91128
+      },
+      "model": "aetheria:spell/slash_0_0"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 91129
+      },
+      "model": "aetheria:spell/slash_0_1"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 91130
+      },
+      "model": "aetheria:spell/slash_0_2"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 91131
+      },
+      "model": "aetheria:spell/slash_0_3"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 91132
+      },
+      "model": "aetheria:spell/slash_0_4"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 91133
+      },
+      "model": "aetheria:spell/slash_0_5"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 91134
+      },
+      "model": "aetheria:spell/slash_0_6"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 91135
+      },
+      "model": "aetheria:spell/slash_0_7"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 91136
+      },
+      "model": "aetheria:spell/slash_1_0"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 91137
+      },
+      "model": "aetheria:spell/slash_1_1"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 91138
+      },
+      "model": "aetheria:spell/slash_1_2"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 91139
+      },
+      "model": "aetheria:spell/slash_1_3"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 91140
+      },
+      "model": "aetheria:spell/slash_1_4"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 91141
+      },
+      "model": "aetheria:spell/slash_1_5"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 91142
+      },
+      "model": "aetheria:spell/slash_1_6"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 91143
+      },
+      "model": "aetheria:spell/slash_1_7"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 91144
+      },
+      "model": "aetheria:spell/slash_2_0"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 91145
+      },
+      "model": "aetheria:spell/slash_2_1"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 91146
+      },
+      "model": "aetheria:spell/slash_2_2"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 91147
+      },
+      "model": "aetheria:spell/slash_2_3"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 91148
+      },
+      "model": "aetheria:spell/slash_2_4"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 91149
+      },
+      "model": "aetheria:spell/slash_2_5"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 91150
+      },
+      "model": "aetheria:spell/slash_2_6"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 91151
+      },
+      "model": "aetheria:spell/slash_2_7"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 91152
+      },
+      "model": "aetheria:spell/slash_3_0"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 91153
+      },
+      "model": "aetheria:spell/slash_3_1"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 91154
+      },
+      "model": "aetheria:spell/slash_3_2"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 91155
+      },
+      "model": "aetheria:spell/slash_3_3"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 91156
+      },
+      "model": "aetheria:spell/slash_3_4"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 91157
+      },
+      "model": "aetheria:spell/slash_3_5"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 91158
+      },
+      "model": "aetheria:spell/slash_3_6"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 91159
+      },
+      "model": "aetheria:spell/slash_3_7"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 91160
+      },
+      "model": "aetheria:spell/impact_0_0"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 91161
+      },
+      "model": "aetheria:spell/impact_0_1"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 91162
+      },
+      "model": "aetheria:spell/impact_0_2"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 91163
+      },
+      "model": "aetheria:spell/impact_0_3"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 91164
+      },
+      "model": "aetheria:spell/impact_0_4"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 91165
+      },
+      "model": "aetheria:spell/impact_0_5"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 91166
+      },
+      "model": "aetheria:spell/impact_0_6"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 91167
+      },
+      "model": "aetheria:spell/impact_0_7"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 91168
+      },
+      "model": "aetheria:spell/impact_1_0"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 91169
+      },
+      "model": "aetheria:spell/impact_1_1"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 91170
+      },
+      "model": "aetheria:spell/impact_1_2"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 91171
+      },
+      "model": "aetheria:spell/impact_1_3"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 91172
+      },
+      "model": "aetheria:spell/impact_1_4"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 91173
+      },
+      "model": "aetheria:spell/impact_1_5"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 91174
+      },
+      "model": "aetheria:spell/impact_1_6"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 91175
+      },
+      "model": "aetheria:spell/impact_1_7"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 91176
+      },
+      "model": "aetheria:spell/impact_2_0"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 91177
+      },
+      "model": "aetheria:spell/impact_2_1"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 91178
+      },
+      "model": "aetheria:spell/impact_2_2"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 91179
+      },
+      "model": "aetheria:spell/impact_2_3"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 91180
+      },
+      "model": "aetheria:spell/impact_2_4"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 91181
+      },
+      "model": "aetheria:spell/impact_2_5"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 91182
+      },
+      "model": "aetheria:spell/impact_2_6"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 91183
+      },
+      "model": "aetheria:spell/impact_2_7"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 91184
+      },
+      "model": "aetheria:spell/impact_3_0"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 91185
+      },
+      "model": "aetheria:spell/impact_3_1"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 91186
+      },
+      "model": "aetheria:spell/impact_3_2"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 91187
+      },
+      "model": "aetheria:spell/impact_3_3"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 91188
+      },
+      "model": "aetheria:spell/impact_3_4"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 91189
+      },
+      "model": "aetheria:spell/impact_3_5"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 91190
+      },
+      "model": "aetheria:spell/impact_3_6"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 91191
+      },
+      "model": "aetheria:spell/impact_3_7"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 91192
+      },
+      "model": "aetheria:spell/trail_0_0"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 91193
+      },
+      "model": "aetheria:spell/trail_0_1"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 91194
+      },
+      "model": "aetheria:spell/trail_0_2"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 91195
+      },
+      "model": "aetheria:spell/trail_0_3"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 91196
+      },
+      "model": "aetheria:spell/trail_0_4"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 91197
+      },
+      "model": "aetheria:spell/trail_0_5"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 91198
+      },
+      "model": "aetheria:spell/trail_0_6"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 91199
+      },
+      "model": "aetheria:spell/trail_0_7"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 91200
+      },
+      "model": "aetheria:spell/trail_1_0"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 91201
+      },
+      "model": "aetheria:spell/trail_1_1"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 91202
+      },
+      "model": "aetheria:spell/trail_1_2"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 91203
+      },
+      "model": "aetheria:spell/trail_1_3"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 91204
+      },
+      "model": "aetheria:spell/trail_1_4"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 91205
+      },
+      "model": "aetheria:spell/trail_1_5"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 91206
+      },
+      "model": "aetheria:spell/trail_1_6"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 91207
+      },
+      "model": "aetheria:spell/trail_1_7"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 91208
+      },
+      "model": "aetheria:spell/trail_2_0"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 91209
+      },
+      "model": "aetheria:spell/trail_2_1"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 91210
+      },
+      "model": "aetheria:spell/trail_2_2"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 91211
+      },
+      "model": "aetheria:spell/trail_2_3"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 91212
+      },
+      "model": "aetheria:spell/trail_2_4"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 91213
+      },
+      "model": "aetheria:spell/trail_2_5"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 91214
+      },
+      "model": "aetheria:spell/trail_2_6"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 91215
+      },
+      "model": "aetheria:spell/trail_2_7"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 91216
+      },
+      "model": "aetheria:spell/trail_3_0"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 91217
+      },
+      "model": "aetheria:spell/trail_3_1"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 91218
+      },
+      "model": "aetheria:spell/trail_3_2"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 91219
+      },
+      "model": "aetheria:spell/trail_3_3"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 91220
+      },
+      "model": "aetheria:spell/trail_3_4"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 91221
+      },
+      "model": "aetheria:spell/trail_3_5"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 91222
+      },
+      "model": "aetheria:spell/trail_3_6"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 91223
+      },
+      "model": "aetheria:spell/trail_3_7"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 91224
+      },
+      "model": "aetheria:spell/portal_0_0"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 91225
+      },
+      "model": "aetheria:spell/portal_0_1"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 91226
+      },
+      "model": "aetheria:spell/portal_0_2"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 91227
+      },
+      "model": "aetheria:spell/portal_0_3"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 91228
+      },
+      "model": "aetheria:spell/portal_0_4"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 91229
+      },
+      "model": "aetheria:spell/portal_0_5"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 91230
+      },
+      "model": "aetheria:spell/portal_0_6"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 91231
+      },
+      "model": "aetheria:spell/portal_0_7"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 91232
+      },
+      "model": "aetheria:spell/portal_1_0"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 91233
+      },
+      "model": "aetheria:spell/portal_1_1"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 91234
+      },
+      "model": "aetheria:spell/portal_1_2"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 91235
+      },
+      "model": "aetheria:spell/portal_1_3"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 91236
+      },
+      "model": "aetheria:spell/portal_1_4"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 91237
+      },
+      "model": "aetheria:spell/portal_1_5"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 91238
+      },
+      "model": "aetheria:spell/portal_1_6"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 91239
+      },
+      "model": "aetheria:spell/portal_1_7"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 91240
+      },
+      "model": "aetheria:spell/portal_2_0"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 91241
+      },
+      "model": "aetheria:spell/portal_2_1"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 91242
+      },
+      "model": "aetheria:spell/portal_2_2"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 91243
+      },
+      "model": "aetheria:spell/portal_2_3"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 91244
+      },
+      "model": "aetheria:spell/portal_2_4"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 91245
+      },
+      "model": "aetheria:spell/portal_2_5"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 91246
+      },
+      "model": "aetheria:spell/portal_2_6"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 91247
+      },
+      "model": "aetheria:spell/portal_2_7"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 91248
+      },
+      "model": "aetheria:spell/portal_3_0"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 91249
+      },
+      "model": "aetheria:spell/portal_3_1"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 91250
+      },
+      "model": "aetheria:spell/portal_3_2"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 91251
+      },
+      "model": "aetheria:spell/portal_3_3"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 91252
+      },
+      "model": "aetheria:spell/portal_3_4"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 91253
+      },
+      "model": "aetheria:spell/portal_3_5"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 91254
+      },
+      "model": "aetheria:spell/portal_3_6"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 91255
+      },
+      "model": "aetheria:spell/portal_3_7"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 91256
+      },
+      "model": "aetheria:spell/shield_0_0"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 91257
+      },
+      "model": "aetheria:spell/shield_0_1"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 91258
+      },
+      "model": "aetheria:spell/shield_0_2"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 91259
+      },
+      "model": "aetheria:spell/shield_0_3"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 91260
+      },
+      "model": "aetheria:spell/shield_0_4"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 91261
+      },
+      "model": "aetheria:spell/shield_0_5"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 91262
+      },
+      "model": "aetheria:spell/shield_0_6"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 91263
+      },
+      "model": "aetheria:spell/shield_0_7"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 91264
+      },
+      "model": "aetheria:spell/shield_1_0"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 91265
+      },
+      "model": "aetheria:spell/shield_1_1"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 91266
+      },
+      "model": "aetheria:spell/shield_1_2"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 91267
+      },
+      "model": "aetheria:spell/shield_1_3"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 91268
+      },
+      "model": "aetheria:spell/shield_1_4"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 91269
+      },
+      "model": "aetheria:spell/shield_1_5"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 91270
+      },
+      "model": "aetheria:spell/shield_1_6"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 91271
+      },
+      "model": "aetheria:spell/shield_1_7"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 91272
+      },
+      "model": "aetheria:spell/shield_2_0"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 91273
+      },
+      "model": "aetheria:spell/shield_2_1"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 91274
+      },
+      "model": "aetheria:spell/shield_2_2"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 91275
+      },
+      "model": "aetheria:spell/shield_2_3"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 91276
+      },
+      "model": "aetheria:spell/shield_2_4"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 91277
+      },
+      "model": "aetheria:spell/shield_2_5"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 91278
+      },
+      "model": "aetheria:spell/shield_2_6"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 91279
+      },
+      "model": "aetheria:spell/shield_2_7"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 91280
+      },
+      "model": "aetheria:spell/shield_3_0"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 91281
+      },
+      "model": "aetheria:spell/shield_3_1"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 91282
+      },
+      "model": "aetheria:spell/shield_3_2"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 91283
+      },
+      "model": "aetheria:spell/shield_3_3"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 91284
+      },
+      "model": "aetheria:spell/shield_3_4"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 91285
+      },
+      "model": "aetheria:spell/shield_3_5"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 91286
+      },
+      "model": "aetheria:spell/shield_3_6"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 91287
+      },
+      "model": "aetheria:spell/shield_3_7"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 91288
+      },
+      "model": "aetheria:spell/fletch_0_0"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 91289
+      },
+      "model": "aetheria:spell/fletch_0_1"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 91290
+      },
+      "model": "aetheria:spell/fletch_0_2"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 91291
+      },
+      "model": "aetheria:spell/fletch_0_3"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 91292
+      },
+      "model": "aetheria:spell/fletch_0_4"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 91293
+      },
+      "model": "aetheria:spell/fletch_0_5"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 91294
+      },
+      "model": "aetheria:spell/fletch_0_6"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 91295
+      },
+      "model": "aetheria:spell/fletch_0_7"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 91296
+      },
+      "model": "aetheria:spell/fletch_1_0"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 91297
+      },
+      "model": "aetheria:spell/fletch_1_1"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 91298
+      },
+      "model": "aetheria:spell/fletch_1_2"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 91299
+      },
+      "model": "aetheria:spell/fletch_1_3"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 91300
+      },
+      "model": "aetheria:spell/fletch_1_4"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 91301
+      },
+      "model": "aetheria:spell/fletch_1_5"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 91302
+      },
+      "model": "aetheria:spell/fletch_1_6"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 91303
+      },
+      "model": "aetheria:spell/fletch_1_7"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 91304
+      },
+      "model": "aetheria:spell/fletch_2_0"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 91305
+      },
+      "model": "aetheria:spell/fletch_2_1"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 91306
+      },
+      "model": "aetheria:spell/fletch_2_2"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 91307
+      },
+      "model": "aetheria:spell/fletch_2_3"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 91308
+      },
+      "model": "aetheria:spell/fletch_2_4"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 91309
+      },
+      "model": "aetheria:spell/fletch_2_5"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 91310
+      },
+      "model": "aetheria:spell/fletch_2_6"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 91311
+      },
+      "model": "aetheria:spell/fletch_2_7"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 91312
+      },
+      "model": "aetheria:spell/fletch_3_0"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 91313
+      },
+      "model": "aetheria:spell/fletch_3_1"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 91314
+      },
+      "model": "aetheria:spell/fletch_3_2"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 91315
+      },
+      "model": "aetheria:spell/fletch_3_3"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 91316
+      },
+      "model": "aetheria:spell/fletch_3_4"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 91317
+      },
+      "model": "aetheria:spell/fletch_3_5"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 91318
+      },
+      "model": "aetheria:spell/fletch_3_6"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 91319
+      },
+      "model": "aetheria:spell/fletch_3_7"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 91320
+      },
+      "model": "aetheria:spell/palm_0_0"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 91321
+      },
+      "model": "aetheria:spell/palm_0_1"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 91322
+      },
+      "model": "aetheria:spell/palm_0_2"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 91323
+      },
+      "model": "aetheria:spell/palm_0_3"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 91324
+      },
+      "model": "aetheria:spell/palm_0_4"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 91325
+      },
+      "model": "aetheria:spell/palm_0_5"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 91326
+      },
+      "model": "aetheria:spell/palm_0_6"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 91327
+      },
+      "model": "aetheria:spell/palm_0_7"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 91328
+      },
+      "model": "aetheria:spell/palm_1_0"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 91329
+      },
+      "model": "aetheria:spell/palm_1_1"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 91330
+      },
+      "model": "aetheria:spell/palm_1_2"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 91331
+      },
+      "model": "aetheria:spell/palm_1_3"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 91332
+      },
+      "model": "aetheria:spell/palm_1_4"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 91333
+      },
+      "model": "aetheria:spell/palm_1_5"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 91334
+      },
+      "model": "aetheria:spell/palm_1_6"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 91335
+      },
+      "model": "aetheria:spell/palm_1_7"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 91336
+      },
+      "model": "aetheria:spell/palm_2_0"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 91337
+      },
+      "model": "aetheria:spell/palm_2_1"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 91338
+      },
+      "model": "aetheria:spell/palm_2_2"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 91339
+      },
+      "model": "aetheria:spell/palm_2_3"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 91340
+      },
+      "model": "aetheria:spell/palm_2_4"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 91341
+      },
+      "model": "aetheria:spell/palm_2_5"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 91342
+      },
+      "model": "aetheria:spell/palm_2_6"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 91343
+      },
+      "model": "aetheria:spell/palm_2_7"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 91344
+      },
+      "model": "aetheria:spell/palm_3_0"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 91345
+      },
+      "model": "aetheria:spell/palm_3_1"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 91346
+      },
+      "model": "aetheria:spell/palm_3_2"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 91347
+      },
+      "model": "aetheria:spell/palm_3_3"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 91348
+      },
+      "model": "aetheria:spell/palm_3_4"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 91349
+      },
+      "model": "aetheria:spell/palm_3_5"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 91350
+      },
+      "model": "aetheria:spell/palm_3_6"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 91351
+      },
+      "model": "aetheria:spell/palm_3_7"
+    }
+  ]
+}

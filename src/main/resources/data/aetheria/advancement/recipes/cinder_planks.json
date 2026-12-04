@@ -1,0 +1,22 @@
+{
+  "criteria": {
+    "has_wood": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "aetheria:cinder_log",
+              "aetheria:cinder_planks"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "rewards": {
+    "recipes": [
+      "aetheria:cinder_planks"
+    ]
+  }
+}

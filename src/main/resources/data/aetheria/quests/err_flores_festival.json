@@ -1,0 +1,36 @@
+{
+  "id": "err_flores_festival",
+  "title": "Flores para o festival",
+  "description": "O festival da colheita precisa de flores vermelhas, e as nossas murcharam de vergonha. Seis papoulas, por favor.",
+  "npc": "minecraft:villager",
+  "prerequisites": [],
+  "steps": [
+    {
+      "type": "DELIVER_ITEM",
+      "target": "minecraft:poppy",
+      "count": 6,
+      "text": "Entregar 6 papoulas a um morador",
+      "npc": "minecraft:villager"
+    }
+  ],
+  "rewards": {
+    "experience": 60,
+    "points": 0,
+    "items": [
+      {
+        "item": "minecraft:emerald",
+        "count": 2
+      },
+      {
+        "item": "minecraft:cake",
+        "count": 1
+      }
+    ]
+  },
+  "dialogue": {
+    "available": "O festival da colheita precisa de flores vermelhas, e as nossas murcharam de vergonha. Seis papoulas, por favor.",
+    "active": "Sem flores, o festival vai parecer um velório animado.",
+    "completed": "Papoulas! O festival vai ser lindo. Leve este bolo, feito com o resto da farinha da vila.",
+    "claimed": "Dançaram até de manhã. Você deveria ter ficado."
+  }
+}

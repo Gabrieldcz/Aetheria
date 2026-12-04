@@ -1,0 +1,37 @@
+{
+  "id": "err_aranhas_celeiro",
+  "title": "Teias no celeiro",
+  "description": "Aranhas tomaram o celeiro e estão cobrando aluguel em teias. Quatro delas a menos e o feno volta a ser nosso.",
+  "npc": "minecraft:villager",
+  "prerequisites": [],
+  "steps": [
+    {
+      "type": "KILL_MOB",
+      "target": "minecraft:spider",
+      "count": 4,
+      "text": "Derrotar 4 aranhas"
+    },
+    {
+      "type": "TALK_NPC",
+      "target": "minecraft:villager",
+      "count": 1,
+      "text": "Contar a um morador"
+    }
+  ],
+  "rewards": {
+    "experience": 80,
+    "points": 0,
+    "items": [
+      {
+        "item": "minecraft:emerald",
+        "count": 3
+      }
+    ]
+  },
+  "dialogue": {
+    "available": "Aranhas tomaram o celeiro e estão cobrando aluguel em teias. Quatro delas a menos e o feno volta a ser nosso.",
+    "active": "As teias continuam lá. Uma delas parece ter o formato do meu rosto.",
+    "completed": "O celeiro é nosso de novo! Tome. E leve um pouco de feno, se quiser.",
+    "claimed": "Ainda acho teia no chapéu às vezes. É lembrança."
+  }
+}

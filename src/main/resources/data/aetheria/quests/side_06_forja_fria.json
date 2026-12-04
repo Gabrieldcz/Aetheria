@@ -1,0 +1,40 @@
+{
+  "id": "side_06_forja_fria",
+  "title": "Uma forja fria",
+  "description": "Minha forja esfriou. Doze carvões bastam para recomeçar; ainda há portas e promessas para consertar.",
+  "npc": "brasa",
+  "prerequisites": [
+    "hist_04_selo_cinza"
+  ],
+  "steps": [
+    {
+      "type": "DELIVER_ITEM",
+      "target": "minecraft:coal",
+      "count": 12,
+      "text": "Entregar a brasa",
+      "npc": "brasa"
+    },
+    {
+      "type": "TALK_NPC",
+      "target": "brasa",
+      "count": 1,
+      "text": "Relatar a brasa"
+    }
+  ],
+  "rewards": {
+    "experience": 130,
+    "points": 0,
+    "items": [
+      {
+        "item": "minecraft:iron_ingot",
+        "count": 4
+      }
+    ]
+  },
+  "dialogue": {
+    "available": "Minha forja esfriou. Doze carvões bastam para recomeçar; ainda há portas e promessas para consertar.",
+    "active": "Falta carvão. Suspirar perto da fornalha ajuda pouco, já tentei.",
+    "completed": "Ouça o fogo. Ainda sabe trabalhar para os vivos. Leve este ferro antes que eu invente outra tarefa.",
+    "claimed": "A forja está acesa. Volte inteiro; o resto eu conserto."
+  }
+}

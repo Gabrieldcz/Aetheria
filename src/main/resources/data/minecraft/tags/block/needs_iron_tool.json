@@ -1,0 +1,17 @@
+{
+  "replace": false,
+  "values": [
+    "aetheria:aetherite_ore",
+    "aetheria:deepslate_aetherite_ore",
+    "aetheria:embersteel_ore",
+    "aetheria:ruby_ore",
+    "aetheria:sapphire_ore",
+    "aetheria:topaz_ore",
+    "aetheria:deepslate_ruby_ore",
+    "aetheria:deepslate_sapphire_ore",
+    "aetheria:deepslate_topaz_ore",
+    "aetheria:ruby_block",
+    "aetheria:sapphire_block",
+    "aetheria:topaz_block"
+  ]
+}

@@ -1,0 +1,57 @@
+{
+  "id": "elem_03_agua",
+  "title": "Provação da Água",
+  "npc": "mael",
+  "tier": 5,
+  "description": "Depois do rito dos nomes, a maré do santuário não baixou. Volte a Maré, em (+1024,+1536) do spawn, toque a pedra do selo, resista aos afogados que a água devolver e deixe suas habilidades correrem até ela se acalmar. Provação opcional.",
+  "prerequisites": [
+    "hist_05_selo_mare"
+  ],
+  "steps": [
+    {
+      "type": "INTERACT_RITUAL",
+      "target": "aetheria:seal_3;0;1;0;10",
+      "count": 1,
+      "text": "Tocar a pedra do selo de Maré (botão direito) e aguardar o rito"
+    },
+    {
+      "type": "DEFEND_POINT",
+      "target": "aetheria:seal_3;0;1;0;14",
+      "count": 2,
+      "text": "Resistir a duas ondas de afogados no santuário de Maré",
+      "npc": "minecraft:drowned"
+    },
+    {
+      "type": "USE_ABILITY",
+      "target": "any",
+      "count": 12,
+      "text": "Usar habilidades 12 vezes (cada reação elemental vale por três)"
+    },
+    {
+      "type": "TALK_NPC",
+      "target": "mael",
+      "count": 1,
+      "text": "Voltar a Mael, no cais de Maré-Vela"
+    }
+  ],
+  "rewards": {
+    "experience": 600,
+    "points": 1,
+    "items": [
+      {
+        "item": "aetheria:ring_tide",
+        "count": 1
+      },
+      {
+        "item": "aetheria:sapphire",
+        "count": 2
+      }
+    ]
+  },
+  "dialogue": {
+    "available": "A maré do santuário não baixou depois do rito. Água parada guarda coisa. Vá, toque o selo e veja o que ela devolve.",
+    "active": "Alvo Encharcado conduz raio, congela mais fundo e, se estiver Trincado, atola. Com fogo vira vapor que cega. A água gosta de companhia.",
+    "completed": "A maré baixou um palmo. Ela sempre baixa quando alguém a escuta de perto. Este anel veio com a vazante; é seu.",
+    "claimed": "O santuário de Maré voltou a encher e esvaziar na hora certa. Dá para acertar o relógio por ele."
+  }
+}

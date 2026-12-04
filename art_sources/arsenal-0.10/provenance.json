@@ -1,0 +1,8 @@
+{
+  "mode": "built-in image_gen",
+  "source": "C:\\Users\\avkj1\\.codex\\generated_images\\01a15a4c-20d9-7ec0-b774-447e3019ab26\\exec-f2db588b-a41b-4ca4-b793-4e66d8bdc1f2.png",
+  "sha256": "56c64ef456fef06c7092ba5f8200a5f288d448c2b20bfc2c2ee077de34db1c03",
+  "asset": "Single 8x8 inventory texture atlas, first 50 cells in catalog order",
+  "conversion": "Inspected irregular row gutters; tight alpha crop; technical Lanczos resize to 16x16; 24-color palette and binary alpha. See sprite-extraction.json.",
+  "note": "Inventory artwork original generated for Aetheria. Worn armor also original: see armor-provenance.json and three preserved source atlases. Vanilla UV layout used only as technical clipping reference; no vanilla colored skin redistributed as original art."
+}

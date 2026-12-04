@@ -1,0 +1,16 @@
+{
+  "replace": false,
+  "values": [
+    "aetheria:prism_forest",
+    "aetheria:moonlit_forest",
+    "aetheria:cinder_forest",
+    "aetheria:cume_glacial",
+    "aetheria:dunas_de_ossos",
+    "aetheria:charco_profundo",
+    "aetheria:pico_das_tempestades",
+    "aetheria:mata_fechada",
+    "aetheria:bosque_da_serpente",
+    "aetheria:selva_esmeralda",
+    "aetheria:desfiladeiro_rubro"
+  ]
+}

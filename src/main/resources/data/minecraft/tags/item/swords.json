@@ -1,0 +1,24 @@
+{
+  "replace": false,
+  "values": [
+    "aetheria:aetherite_sword",
+    "aetheria:embersteel_sword",
+    "aetheria:ember_blade",
+    "aetheria:rime_blade",
+    "aetheria:briar_blade",
+    "aetheria:dawn_blade",
+    "aetheria:dusk_blade",
+    "aetheria:tempest_blade",
+    "aetheria:undertow_blade",
+    "aetheria:copper_sword",
+    "aetheria:amethyst_sword",
+    "aetheria:emerald_sword",
+    "aetheria:topaz_sword",
+    "aetheria:sapphire_sword",
+    "aetheria:ruby_sword",
+    "aetheria:obsidian_sword",
+    "aetheria:tectonic_hammer",
+    "aetheria:tide_trident",
+    "aetheria:zephyr_blade"
+  ]
+}

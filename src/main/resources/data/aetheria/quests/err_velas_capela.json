@@ -1,0 +1,32 @@
+{
+  "id": "err_velas_capela",
+  "title": "Velas para a capela",
+  "description": "Na capela da vila acendemos uma vela para cada nome esquecido. As velas acabaram antes dos nomes. Três bastam por hoje.",
+  "npc": "minecraft:villager",
+  "prerequisites": [],
+  "steps": [
+    {
+      "type": "DELIVER_ITEM",
+      "target": "minecraft:candle",
+      "count": 3,
+      "text": "Entregar 3 velas a um morador",
+      "npc": "minecraft:villager"
+    }
+  ],
+  "rewards": {
+    "experience": 90,
+    "points": 0,
+    "items": [
+      {
+        "item": "aetheria:semente_de_vida",
+        "count": 1
+      }
+    ]
+  },
+  "dialogue": {
+    "available": "Na capela da vila acendemos uma vela para cada nome esquecido. As velas acabaram antes dos nomes. Três bastam por hoje.",
+    "active": "Ainda faltam velas. Os nomes esperam no escuro, sem pressa.",
+    "completed": "Obrigado. Esta semente estava no altar; acho que ela queria ir com você.",
+    "claimed": "Acendemos as velas. Um dos nomes, acho, era o seu."
+  }
+}

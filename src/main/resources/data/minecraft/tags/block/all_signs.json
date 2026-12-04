@@ -1,0 +1,17 @@
+{
+  "replace": false,
+  "values": [
+    "aetheria:prism_sign",
+    "aetheria:prism_wall_sign",
+    "aetheria:prism_hanging_sign",
+    "aetheria:prism_wall_hanging_sign",
+    "aetheria:moon_sign",
+    "aetheria:moon_wall_sign",
+    "aetheria:moon_hanging_sign",
+    "aetheria:moon_wall_hanging_sign",
+    "aetheria:cinder_sign",
+    "aetheria:cinder_wall_sign",
+    "aetheria:cinder_hanging_sign",
+    "aetheria:cinder_wall_hanging_sign"
+  ]
+}

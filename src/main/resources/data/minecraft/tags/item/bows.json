@@ -1,0 +1,18 @@
+{
+  "replace": false,
+  "values": [
+    "aetheria:ember_bow",
+    "aetheria:rime_bow",
+    "aetheria:briar_bow",
+    "aetheria:dawn_bow",
+    "aetheria:dusk_bow",
+    "aetheria:tempest_bow",
+    "aetheria:copper_bow",
+    "aetheria:amethyst_bow",
+    "aetheria:emerald_bow",
+    "aetheria:topaz_bow",
+    "aetheria:sapphire_bow",
+    "aetheria:ruby_bow",
+    "aetheria:obsidian_bow"
+  ]
+}

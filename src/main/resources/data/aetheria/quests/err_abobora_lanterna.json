@@ -1,0 +1,32 @@
+{
+  "id": "err_abobora_lanterna",
+  "title": "Lanternas de abóbora",
+  "description": "Esculpimos lanternas de abóbora para que os viajantes achem a vila no escuro. Quatro abóboras e acendemos a estrada.",
+  "npc": "minecraft:villager",
+  "prerequisites": [],
+  "steps": [
+    {
+      "type": "DELIVER_ITEM",
+      "target": "minecraft:pumpkin",
+      "count": 4,
+      "text": "Entregar 4 abóboras a um morador",
+      "npc": "minecraft:villager"
+    }
+  ],
+  "rewards": {
+    "experience": 70,
+    "points": 0,
+    "items": [
+      {
+        "item": "minecraft:emerald",
+        "count": 3
+      }
+    ]
+  },
+  "dialogue": {
+    "available": "Esculpimos lanternas de abóbora para que os viajantes achem a vila no escuro. Quatro abóboras e acendemos a estrada.",
+    "active": "A estrada ainda está escura. Os viajantes chegam guiados pelo cheiro de sopa.",
+    "completed": "Abóboras! A estrada vai brilhar até as estrelas ficarem com inveja.",
+    "claimed": "Um viajante chegou ontem seguindo as lanternas. Disse que foi a coisa mais bonita do caminho."
+  }
+}

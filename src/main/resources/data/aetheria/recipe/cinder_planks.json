@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    {
+      "item": "aetheria:cinder_log"
+    }
+  ],
+  "result": {
+    "id": "aetheria:cinder_planks",
+    "count": 4
+  }
+}

@@ -1,0 +1,13 @@
+{
+  "variants": {
+    "type=bottom": {
+      "model": "aetheria:block/prism_slab"
+    },
+    "type=double": {
+      "model": "aetheria:block/prism_planks"
+    },
+    "type=top": {
+      "model": "aetheria:block/prism_slab_top"
+    }
+  }
+}

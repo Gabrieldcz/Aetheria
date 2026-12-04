@@ -1,0 +1,39 @@
+{
+  "parent": "aetheria:underworld/root",
+  "display": {
+    "icon": {
+      "id": "aetheria:frost_heart"
+    },
+    "title": {
+      "translate": "advancements.aetheria.underworld.wendigo.title"
+    },
+    "description": {
+      "translate": "advancements.aetheria.underworld.wendigo.description"
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "kill": {
+      "trigger": "minecraft:player_killed_entity",
+      "conditions": {
+        "entity": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "type": "aetheria:wendigo"
+            }
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "kill"
+    ]
+  ]
+}

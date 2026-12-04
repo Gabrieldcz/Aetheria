@@ -1,0 +1,54 @@
+{
+  "id": "sub_04_hades",
+  "title": "O trono de Asfódelo",
+  "npc": "persefone",
+  "tier": 7,
+  "description": "Hades espera no trono. Ele lê a luta: golpeia de perto com o bidente, incendeia faixas do salão, puxa com correntes, chove almas em quem fica parado, some com o elmo e julga todos no fim. Derrote-o, liberte Perséfone e conte a Brasa.",
+  "prerequisites": [
+    "sub_03_caronte"
+  ],
+  "steps": [
+    {
+      "type": "DEFEAT_BOSS",
+      "target": "aetheria:hades",
+      "count": 1,
+      "text": "Derrotar Hades diante do trono"
+    },
+    {
+      "type": "TALK_NPC",
+      "target": "persefone",
+      "count": 1,
+      "text": "Libertar Perséfone"
+    },
+    {
+      "type": "TALK_NPC",
+      "target": "brasa",
+      "count": 1,
+      "text": "Contar a Brasa, em Forjaluto, que as brasas se calaram"
+    }
+  ],
+  "rewards": {
+    "experience": 1500,
+    "points": 3,
+    "items": [
+      {
+        "item": "minecraft:enchanted_golden_apple",
+        "count": 1
+      },
+      {
+        "item": "minecraft:netherite_ingot",
+        "count": 1
+      },
+      {
+        "item": "aetheria:pomegranate",
+        "count": 4
+      }
+    ]
+  },
+  "dialogue": {
+    "available": "Ele não vai me soltar por pedido. Quando você subir os degraus do salão, ele desce do trono. Olhe para o chão quando ele sumir: as chamas azuis denunciam os passos dele.",
+    "active": "No julgamento, procure os três círculos de luz calma. Fique longe das faixas de fogo. E quando as correntes puxarem, corra para longe dele.",
+    "completed": "As sementes perderam o peso. Eu posso subir. Leve a notícia a quem acendeu sua coragem: as brasas dela vão se calar.",
+    "claimed": "As brasas se calaram. Perséfone mandou romãs pela forja, imagine. Fique com o que trouxe de lá: você pagou caro por cada peça."
+  }
+}

@@ -1,0 +1,413 @@
+{
+ "texture_size": [
+  128,
+  64
+ ],
+ "variants": [
+  {
+   "id": "guard_0",
+   "role": "guard",
+   "female": false,
+   "slim": false,
+   "accessories": [
+    "crest",
+    "fin_l",
+    "fin_r",
+    "pauldron_l",
+    "pauldron_r",
+    "dorsal"
+   ],
+   "tint": {
+    "crest": "3FD0C8",
+    "dorsal": "3FD0C8",
+    "fin_l": "7FD6C9",
+    "fin_r": "7FD6C9",
+    "pauldron_l": "FFFFFF",
+    "pauldron_r": "FFFFFF"
+   },
+   "main": "minecraft:trident"
+  },
+  {
+   "id": "guard_1",
+   "role": "guard",
+   "female": false,
+   "slim": false,
+   "accessories": [
+    "crest",
+    "fin_l",
+    "fin_r",
+    "pauldron_l",
+    "pauldron_r",
+    "dorsal"
+   ],
+   "tint": {
+    "crest": "E0B84A",
+    "dorsal": "E0B84A",
+    "fin_l": "8AD0F0",
+    "fin_r": "8AD0F0",
+    "pauldron_l": "FFFFFF",
+    "pauldron_r": "FFFFFF"
+   },
+   "main": "minecraft:trident"
+  },
+  {
+   "id": "guard_2",
+   "role": "guard",
+   "female": false,
+   "slim": false,
+   "accessories": [
+    "crest",
+    "fin_l",
+    "fin_r",
+    "pauldron_l",
+    "pauldron_r",
+    "dorsal"
+   ],
+   "tint": {
+    "crest": "5FA8E8",
+    "dorsal": "5FA8E8",
+    "fin_l": "A0F0D8",
+    "fin_r": "A0F0D8",
+    "pauldron_l": "FFFFFF",
+    "pauldron_r": "FFFFFF"
+   },
+   "main": "minecraft:trident"
+  },
+  {
+   "id": "guard_3",
+   "role": "guard",
+   "female": true,
+   "slim": true,
+   "accessories": [
+    "crest",
+    "fin_l",
+    "fin_r",
+    "pauldron_l",
+    "pauldron_r",
+    "dorsal"
+   ],
+   "tint": {
+    "crest": "C48CFF",
+    "dorsal": "C48CFF",
+    "fin_l": "C4A8F0",
+    "fin_r": "C4A8F0",
+    "pauldron_l": "FFFFFF",
+    "pauldron_r": "FFFFFF"
+   },
+   "main": "minecraft:trident"
+  },
+  {
+   "id": "scholar_0",
+   "role": "scholar",
+   "female": false,
+   "slim": false,
+   "accessories": [
+    "fin_l",
+    "fin_r",
+    "mantle"
+   ],
+   "tint": {
+    "fin_l": "3A5A8A",
+    "fin_r": "3A5A8A",
+    "mantle": "24406A"
+   },
+   "main": "minecraft:book"
+  },
+  {
+   "id": "scholar_1",
+   "role": "scholar",
+   "female": true,
+   "slim": true,
+   "accessories": [
+    "fin_l",
+    "fin_r",
+    "mantle"
+   ],
+   "tint": {
+    "fin_l": "4A3A7A",
+    "fin_r": "4A3A7A",
+    "mantle": "3A2A6A"
+   },
+   "main": "minecraft:book"
+  },
+  {
+   "id": "scholar_2",
+   "role": "scholar",
+   "female": false,
+   "slim": false,
+   "accessories": [
+    "fin_l",
+    "fin_r",
+    "mantle"
+   ],
+   "tint": {
+    "fin_l": "2A6F6A",
+    "fin_r": "2A6F6A",
+    "mantle": "1F5F6A"
+   },
+   "main": "minecraft:book"
+  },
+  {
+   "id": "scholar_3",
+   "role": "scholar",
+   "female": true,
+   "slim": true,
+   "accessories": [
+    "fin_l",
+    "fin_r",
+    "mantle"
+   ],
+   "tint": {
+    "fin_l": "3A3F6A",
+    "fin_r": "3A3F6A",
+    "mantle": "2A2F5A"
+   },
+   "main": "minecraft:book"
+  },
+  {
+   "id": "merchant_0",
+   "role": "merchant",
+   "female": true,
+   "slim": true,
+   "accessories": [
+    "fin_l",
+    "fin_r"
+   ],
+   "tint": {
+    "fin_l": "E58FA8",
+    "fin_r": "E58FA8",
+    "crest": "E58FA8",
+    "dorsal": "E58FA8"
+   },
+   "main": "minecraft:heart_of_the_sea"
+  },
+  {
+   "id": "merchant_1",
+   "role": "merchant",
+   "female": false,
+   "slim": false,
+   "accessories": [
+    "fin_l",
+    "fin_r",
+    "crest"
+   ],
+   "tint": {
+    "fin_l": "7FD6C9",
+    "fin_r": "7FD6C9",
+    "crest": "7FD6C9",
+    "dorsal": "7FD6C9"
+   },
+   "main": "minecraft:nautilus_shell"
+  },
+  {
+   "id": "merchant_2",
+   "role": "merchant",
+   "female": true,
+   "slim": true,
+   "accessories": [
+    "fin_l",
+    "fin_r",
+    "dorsal"
+   ],
+   "tint": {
+    "fin_l": "C48CFF",
+    "fin_r": "C48CFF",
+    "crest": "C48CFF",
+    "dorsal": "C48CFF"
+   },
+   "main": "minecraft:prismarine_crystals"
+  },
+  {
+   "id": "merchant_3",
+   "role": "merchant",
+   "female": false,
+   "slim": false,
+   "accessories": [
+    "fin_l",
+    "fin_r"
+   ],
+   "tint": {
+    "fin_l": "F0B070",
+    "fin_r": "F0B070",
+    "crest": "F0B070",
+    "dorsal": "F0B070"
+   },
+   "main": "minecraft:map"
+  },
+  {
+   "id": "citizen_0",
+   "role": "citizen",
+   "female": false,
+   "slim": false,
+   "accessories": [
+    "fin_l",
+    "fin_r"
+   ],
+   "tint": {
+    "fin_l": "A0F0D8",
+    "fin_r": "A0F0D8",
+    "crest": "A0F0D8",
+    "dorsal": "A0F0D8"
+   },
+   "main": null
+  },
+  {
+   "id": "citizen_1",
+   "role": "citizen",
+   "female": true,
+   "slim": true,
+   "accessories": [
+    "fin_l",
+    "fin_r",
+    "crest"
+   ],
+   "tint": {
+    "fin_l": "C4A8F0",
+    "fin_r": "C4A8F0",
+    "crest": "C4A8F0",
+    "dorsal": "C4A8F0"
+   },
+   "main": "minecraft:kelp"
+  },
+  {
+   "id": "citizen_2",
+   "role": "citizen",
+   "female": false,
+   "slim": false,
+   "accessories": [
+    "fin_l",
+    "fin_r",
+    "dorsal"
+   ],
+   "tint": {
+    "fin_l": "8AD0F0",
+    "fin_r": "8AD0F0",
+    "crest": "8AD0F0",
+    "dorsal": "8AD0F0"
+   },
+   "main": null
+  },
+  {
+   "id": "citizen_3",
+   "role": "citizen",
+   "female": true,
+   "slim": true,
+   "accessories": [
+    "fin_l",
+    "fin_r"
+   ],
+   "tint": {
+    "fin_l": "F0A0B8",
+    "fin_r": "F0A0B8",
+    "crest": "F0A0B8",
+    "dorsal": "F0A0B8"
+   },
+   "main": "minecraft:tropical_fish"
+  },
+  {
+   "id": "citizen_4",
+   "role": "citizen",
+   "female": false,
+   "slim": false,
+   "accessories": [
+    "fin_l",
+    "fin_r",
+    "crest"
+   ],
+   "tint": {
+    "fin_l": "A8E8C0",
+    "fin_r": "A8E8C0",
+    "crest": "A8E8C0",
+    "dorsal": "A8E8C0"
+   },
+   "main": null
+  },
+  {
+   "id": "citizen_5",
+   "role": "citizen",
+   "female": true,
+   "slim": true,
+   "accessories": [
+    "fin_l",
+    "fin_r"
+   ],
+   "tint": {
+    "fin_l": "9FD0E0",
+    "fin_r": "9FD0E0",
+    "crest": "9FD0E0",
+    "dorsal": "9FD0E0"
+   },
+   "main": "minecraft:sea_pickle"
+  },
+  {
+   "id": "citizen_6",
+   "role": "citizen",
+   "female": false,
+   "slim": false,
+   "accessories": [
+    "fin_l",
+    "fin_r",
+    "dorsal"
+   ],
+   "tint": {
+    "fin_l": "7FD6C9",
+    "fin_r": "7FD6C9",
+    "crest": "7FD6C9",
+    "dorsal": "7FD6C9"
+   },
+   "main": null
+  },
+  {
+   "id": "citizen_7",
+   "role": "citizen",
+   "female": true,
+   "slim": true,
+   "accessories": [
+    "fin_l",
+    "fin_r",
+    "crest"
+   ],
+   "tint": {
+    "fin_l": "C48CFF",
+    "fin_r": "C48CFF",
+    "crest": "C48CFF",
+    "dorsal": "C48CFF"
+   },
+   "main": "minecraft:nautilus_shell"
+  },
+  {
+   "id": "oracle_0",
+   "role": "oracle",
+   "female": true,
+   "slim": true,
+   "accessories": [
+    "hood",
+    "mantle"
+   ],
+   "tint": {
+    "hood": "B48CFF",
+    "mantle": "6A3AA8"
+   },
+   "main": "minecraft:heart_of_the_sea"
+  },
+  {
+   "id": "queen_0",
+   "role": "queen",
+   "female": true,
+   "slim": true,
+   "accessories": [
+    "crown",
+    "mantle",
+    "fin_l",
+    "fin_r"
+   ],
+   "tint": {
+    "crown": "FFFFFF",
+    "mantle": "1F9A9A",
+    "fin_l": "7FD6C9",
+    "fin_r": "7FD6C9"
+   },
+   "main": "minecraft:trident"
+  }
+ ]
+}

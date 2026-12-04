@@ -1,0 +1,481 @@
+package com.aetheria.city;
+
+import com.aetheria.Aetheria;
+import net.minecraft.block.*;
+import net.minecraft.block.entity.BannerBlockEntity;
+import net.minecraft.block.entity.BannerPattern;
+import net.minecraft.block.entity.BannerPatterns;
+import net.minecraft.block.entity.HangingSignBlockEntity;
+import net.minecraft.block.entity.LootableContainerBlockEntity;
+import net.minecraft.block.enums.*;
+import net.minecraft.component.DataComponentTypes;
+import net.minecraft.component.type.BannerPatternsComponent;
+import net.minecraft.item.ItemStack;
+import net.minecraft.item.Items;
+import net.minecraft.loot.LootTables;
+import net.minecraft.registry.RegistryKey;
+import net.minecraft.registry.RegistryKeys;
+import net.minecraft.server.world.ServerWorld;
+import net.minecraft.text.Text;
+import net.minecraft.util.BlockRotation;
+import net.minecraft.util.DyeColor;
+import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.Direction;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Random;
+import java.util.Map;
+import java.util.TreeMap;
+
+/**
+ * The lived-in quarters of a city, laid once over every finished city (new or old): the empty lawns between the big
+ * buildings fill with narrow town houses - stone ground floor, timber-framed upper storeys jutting over the street,
+ * steep gables, chimneys that smoke, shutters and window boxes, a shop sign over the door and furnished rooms on every
+ * floor. The wall gains round corner towers and gate towers, and the old wool flags become real banners in the
+ * city's arms. Every house is drawn from a seed of its lot, so a city always rebuilds the same streets.
+ */
+public final class CityQuarters {
+    public static final int VERSION=3;
+    private static final int FLAGS=Block.NOTIFY_LISTENERS|Block.SKIP_DROPS|Block.FORCE_STATE;
+    private static final int MAX_HOUSES=22;
+
+    /** Building materials per city: plinth, timber, plaster, roofs (stairs, slab, block), floors, joinery and colour. */
+    record Style(Block base,Block baseAlt,Block frame,Block beam,Block[] plaster,Block[][] roofs,Block floor,Block trapdoor,
+                         Block door,Block fence,Block chimney,DyeColor color,DyeColor trim,Block bed,Block carpet){}
+    static Style style(String city){
+        return switch(city){
+            case "vidral"->new Style(Blocks.TUFF_BRICKS,Blocks.POLISHED_TUFF,Blocks.DARK_OAK_LOG,Blocks.STRIPPED_DARK_OAK_LOG,
+                new Block[]{Blocks.CALCITE,Blocks.POLISHED_DIORITE,Blocks.SMOOTH_QUARTZ},
+                new Block[][]{{Blocks.DEEPSLATE_TILE_STAIRS,Blocks.DEEPSLATE_TILE_SLAB,Blocks.DEEPSLATE_TILES},{Blocks.PURPUR_STAIRS,Blocks.PURPUR_SLAB,Blocks.PURPUR_BLOCK},{Blocks.DARK_OAK_STAIRS,Blocks.DARK_OAK_SLAB,Blocks.DARK_OAK_PLANKS}},
+                Blocks.BIRCH_PLANKS,Blocks.DARK_OAK_TRAPDOOR,Blocks.DARK_OAK_DOOR,Blocks.DARK_OAK_FENCE,Blocks.TUFF_BRICKS,DyeColor.PURPLE,DyeColor.WHITE,Blocks.PURPLE_BED,Blocks.PURPLE_CARPET);
+            case "forjaluto"->new Style(Blocks.POLISHED_BLACKSTONE_BRICKS,Blocks.CHISELED_POLISHED_BLACKSTONE,Blocks.DARK_OAK_LOG,Blocks.STRIPPED_DARK_OAK_LOG,
+                new Block[]{Blocks.BRICKS,Blocks.PACKED_MUD,Blocks.MUD_BRICKS},
+                new Block[][]{{Blocks.DEEPSLATE_TILE_STAIRS,Blocks.DEEPSLATE_TILE_SLAB,Blocks.DEEPSLATE_TILES},{Blocks.BLACKSTONE_STAIRS,Blocks.BLACKSTONE_SLAB,Blocks.BLACKSTONE},{Blocks.DEEPSLATE_BRICK_STAIRS,Blocks.DEEPSLATE_BRICK_SLAB,Blocks.DEEPSLATE_BRICKS}},
+                Blocks.SPRUCE_PLANKS,Blocks.SPRUCE_TRAPDOOR,Blocks.SPRUCE_DOOR,Blocks.DARK_OAK_FENCE,Blocks.POLISHED_BLACKSTONE_BRICKS,DyeColor.ORANGE,DyeColor.BLACK,Blocks.ORANGE_BED,Blocks.ORANGE_CARPET);
+            case "mare_vela"->new Style(Blocks.CUT_SANDSTONE,Blocks.CHISELED_SANDSTONE,Blocks.STRIPPED_SPRUCE_LOG,Blocks.STRIPPED_SPRUCE_LOG,
+                new Block[]{Blocks.CALCITE,Blocks.SMOOTH_SANDSTONE,Blocks.WHITE_TERRACOTTA},
+                new Block[][]{{Blocks.PRISMARINE_BRICK_STAIRS,Blocks.PRISMARINE_BRICK_SLAB,Blocks.PRISMARINE_BRICKS},{Blocks.DARK_PRISMARINE_STAIRS,Blocks.DARK_PRISMARINE_SLAB,Blocks.DARK_PRISMARINE},{Blocks.SPRUCE_STAIRS,Blocks.SPRUCE_SLAB,Blocks.SPRUCE_PLANKS}},
+                Blocks.SPRUCE_PLANKS,Blocks.SPRUCE_TRAPDOOR,Blocks.SPRUCE_DOOR,Blocks.SPRUCE_FENCE,Blocks.STONE_BRICKS,DyeColor.CYAN,DyeColor.WHITE,Blocks.CYAN_BED,Blocks.CYAN_CARPET);
+            default->new Style(Blocks.COBBLESTONE,Blocks.STONE_BRICKS,Blocks.DARK_OAK_LOG,Blocks.STRIPPED_DARK_OAK_LOG,
+                new Block[]{Blocks.CALCITE,Blocks.MUD_BRICKS,Blocks.SMOOTH_SANDSTONE},
+                new Block[][]{{Blocks.BRICK_STAIRS,Blocks.BRICK_SLAB,Blocks.BRICKS},{Blocks.SPRUCE_STAIRS,Blocks.SPRUCE_SLAB,Blocks.SPRUCE_PLANKS},{Blocks.DARK_OAK_STAIRS,Blocks.DARK_OAK_SLAB,Blocks.DARK_OAK_PLANKS}},
+                Blocks.OAK_PLANKS,Blocks.SPRUCE_TRAPDOOR,Blocks.SPRUCE_DOOR,Blocks.SPRUCE_FENCE,Blocks.STONE_BRICKS,DyeColor.RED,DyeColor.YELLOW,Blocks.RED_BED,Blocks.RED_CARPET);
+        };
+    }
+
+    /** What the ground floor is used for; shops hang a sign over the door. */
+    enum Trade{HOME(null),BAKERY("Padaria"),TAILOR("Alfaiataria"),APOTHECARY("Boticário"),TAVERN("Taberna"),COBBLER("Sapateiro"),CARPENTER("Carpintaria"),SCRIBE("Copista"),
+        SMITHY("Ferraria"),POTTER("Olaria"),CHANDLER("Velaria"),BUTCHER("Açougue"),JEWELER("Joalheria");
+        final String sign;Trade(String sign){this.sign=sign;}}
+    private static final String[] TAVERNS={"do Javali","da Lua Torta","do Sino","da Âncora","do Corvo","da Brasa"};
+
+    /** Lays the quarters once; also run for cities built before they existed. */
+    public static void build(ServerWorld w,CityRegion r,CityBlueprint b){
+        var st=style(r.id());
+        boolean[][] taken=occupancy(w,r,b);
+        var lots=lots(taken,b,new Random(r.id().hashCode()*31L+7));
+        int houses=0;
+        for(var lot:lots){if(house(w,r,st,lot))houses++;}
+        int towers=towers(w,r,st,b);
+        // Towers built now already carry the watch platforms; the outer wall's get theirs as CityOutskirts raises them.
+        if(CityWorldState.get(w).outskirts.getOrDefault(r.id(),0)<CityOutskirts.VERSION)CityDefense.done(w,r.id());
+        int banners=banners(w,r,st);
+        CityWorldState.get(w).quarters.put(r.id(),VERSION);CityWorldState.get(w).markDirty();
+        Aetheria.LOGGER.info("[City] quarters id={} houses={} towers={} banners={} openColumns={} refusedGround={} refusedBuilt={}",r.id(),houses,towers,banners,open,top(GROUND),top(BUILT));
+    }
+
+    /** More town houses on the lawns still free inside the old wall, drawn like the first ones (CityOutskirts builds them one a tick). */
+    static List<Lot> infill(ServerWorld w,CityRegion r,CityBlueprint b,int max){return lots(occupancy(w,r,b),b,new Random(r.id().hashCode()*131L+29),max);}
+
+    // ---------------------------------------------------------------- finding the lots
+
+    /** Columns already used inside the walls: buildings, gardens, the plaza, the streets and their verges. */
+    /** Why lawn columns were refused at the last survey (logged by build, for diagnosis). */
+    private static final Map<String,Integer> GROUND=new TreeMap<>(),BUILT=new TreeMap<>();private static int open;
+    private static boolean[][] occupancy(ServerWorld w,CityRegion r,CityBlueprint b){
+        GROUND.clear();BUILT.clear();open=0;
+        var t=new boolean[113][113];var xs=b.streets().x();var zs=b.streets().z();
+        for(int x=-56;x<=56;x++)for(int z=-56;z<=56;z++){
+            boolean used=Math.abs(x)<=21&&Math.abs(z)<=21||near(xs,x)<=3||near(zs,z)<=3||Math.hypot(Math.max(0,Math.abs(x)-50),Math.max(0,Math.abs(z)-50))>3;
+            if(!used){
+                var ground=w.getBlockState(new BlockPos(r.x()+x,r.y(),r.z()+z));
+                // Any natural floor: lawns inland, sand and gravel on the coast (Maré-Vela).
+                if(!ground.isIn(net.minecraft.registry.tag.BlockTags.DIRT)&&!ground.isIn(net.minecraft.registry.tag.BlockTags.SAND)&&!ground.isOf(Blocks.GRAVEL)){used=true;GROUND.merge(net.minecraft.registry.Registries.BLOCK.getId(ground.getBlock()).getPath(),1,Integer::sum);}
+                else for(int y=1;y<=14&&!used;y++){var s=w.getBlockState(new BlockPos(r.x()+x,r.y()+y,r.z()+z));if(!s.isAir()&&!s.isReplaceable()){used=true;BUILT.merge(net.minecraft.registry.Registries.BLOCK.getId(s.getBlock()).getPath(),1,Integer::sum);}}
+                if(!used)open++;
+            }
+            t[x+56][z+56]=used;
+        }
+        for(var res:b.residents())for(int dx=-2;dx<=2;dx++)for(int dz=-2;dz<=2;dz++)mark(t,res.x()+dx,res.z()+dz);
+        // Keep an alley of one block around everything that already stands.
+        var grown=new boolean[113][113];
+        for(int x=0;x<113;x++)for(int z=0;z<113;z++)if(t[x][z])for(int dx=-1;dx<=1;dx++)for(int dz=-1;dz<=1;dz++){
+            int a=x+dx,c=z+dz;if(a<0||c<0||a>=113||c>=113)continue;
+            // Streets do not push the alley: houses front right onto the verge.
+            int wx=x-56,wz=z-56;if(near(xs,wx)<=3||near(zs,wz)<=3)continue;
+            grown[a][c]=true;}
+        for(int x=0;x<113;x++)for(int z=0;z<113;z++)t[x][z]|=grown[x][z];
+        return t;
+    }
+    private static String top(Map<String,Integer> m){return m.entrySet().stream().sorted(Map.Entry.<String,Integer>comparingByValue().reversed()).limit(6).map(e->e.getKey()+"="+e.getValue()).toList().toString();}
+    private static void mark(boolean[][] t,int x,int z){if(Math.abs(x)<=56&&Math.abs(z)<=56)t[x+56][z+56]=true;}
+    private static boolean free(boolean[][] t,int x,int z){return Math.abs(x)<=56&&Math.abs(z)<=56&&!t[x+56][z+56];}
+    private static int near(List<Integer> lines,int v){int d=Integer.MAX_VALUE;for(int l:lines)d=Math.min(d,Math.abs(v-l));return d;}
+
+    /** A house lot: world-relative corner, size across the street (w) and deep (d), and the side facing the street. */
+    record Lot(int x,int z,int w,int d,Direction front,int gap,long seed){}
+    private static List<Lot> lots(boolean[][] t,CityBlueprint b,Random rnd){return lots(t,b,rnd,MAX_HOUSES);}
+    private static List<Lot> lots(boolean[][] t,CityBlueprint b,Random rnd,int max){
+        var out=new ArrayList<Lot>();var xs=b.streets().x();var zs=b.streets().z();
+        // Narrow six-wide houses last: they fill the broken lawns of a coastal town (Maré-Vela: ponds, quays) where nothing wider fits.
+        int[][] sizes={{9,11},{9,10},{8,10},{9,9},{8,9},{7,9},{8,8},{7,8},{7,7},{6,9},{6,8},{6,7}};
+        for(int[] size:sizes)for(int z=-56;z<=56;z++)for(int x=-56;x<=56;x++){
+            if(out.size()>=max)return out;
+            for(var f:new Direction[]{Direction.NORTH,Direction.SOUTH,Direction.WEST,Direction.EAST}){
+                boolean alongX=f.getAxis()==Direction.Axis.Z;int lw=alongX?size[0]:size[1],ld=alongX?size[1]:size[0];
+                if(!fits(t,x,z,lw,ld))continue;
+                // The front edge sits on a verge, or a few steps back with a path out to it (checked free and kept free).
+                int gap=-1;
+                for(int g=0;g<=6&&gap<0;g++){
+                    boolean fronts=switch(f){
+                        case NORTH->near(zs,z-1-g)==3;case SOUTH->near(zs,z+ld+g)==3;case WEST->near(xs,x-1-g)==3;default->near(xs,x+lw+g)==3;};
+                    if(!fronts)continue;
+                    boolean clear=true;int mid=alongX?x+lw/2:z+ld/2;
+                    for(int k=0;k<g&&clear;k++){int px=switch(f){case WEST->x-1-k;case EAST->x+lw+k;default->mid;},pz=switch(f){case NORTH->z-1-k;case SOUTH->z+ld+k;default->mid;};
+                        clear=free(t,px,pz);}
+                    if(clear)gap=g;
+                }
+                if(gap<0)continue;
+                out.add(new Lot(x,z,lw,ld,f,gap,rnd.nextLong()));
+                for(int a=x-1;a<x+lw+1;a++)for(int c=z-1;c<z+ld+1;c++)mark(t,a,c);
+                for(int k=0;k<gap+2;k++){int mid=alongX?x+lw/2:z+ld/2;
+                    int px=switch(f){case WEST->x-1-k;case EAST->x+lw+k;default->mid;},pz=switch(f){case NORTH->z-1-k;case SOUTH->z+ld+k;default->mid;};
+                    for(int s2=-1;s2<=1;s2++)mark(t,alongX?px+s2:px,alongX?pz:pz+s2);}
+                break;
+            }
+        }
+        return out;
+    }
+    private static boolean fits(boolean[][] t,int x,int z,int w,int d){for(int a=x;a<x+w;a++)for(int c=z;c<z+d;c++)if(!free(t,a,c))return false;return true;}
+
+    // ---------------------------------------------------------------- a house
+
+    /** Local frame of one house: lx runs along the street (left to right seen from it), lz runs back from the front wall, ly up from the floor. */
+    static final class Frame{
+        final ServerWorld w;final BlockPos origin;final BlockRotation rot;
+        Frame(ServerWorld w,CityRegion r,Lot lot,int width,int depth){
+            this.w=w;rot=switch(lot.front()){case SOUTH->BlockRotation.CLOCKWISE_180;case EAST->BlockRotation.CLOCKWISE_90;case WEST->BlockRotation.COUNTERCLOCKWISE_90;default->BlockRotation.NONE;};
+            var a=new BlockPos(0,0,0).rotate(rot);var c=new BlockPos(width-1,0,depth-1).rotate(rot);
+            origin=new BlockPos(r.x()+lot.x()-Math.min(a.getX(),c.getX()),r.y(),r.z()+lot.z()-Math.min(a.getZ(),c.getZ()));
+        }
+        BlockPos at(int x,int y,int z){return origin.add(new BlockPos(x,y,z).rotate(rot));}
+        void set(int x,int y,int z,BlockState s){var p=at(x,y,z);var rs=s.rotate(rot);if(!w.getBlockState(p).equals(rs))w.setBlockState(p,rs,FLAGS);}
+        void set(int x,int y,int z,Block b){set(x,y,z,b.getDefaultState());}
+        BlockState get(int x,int y,int z){return w.getBlockState(at(x,y,z));}
+        /** Direction in the world of a direction drawn in the local frame. */
+        Direction dir(Direction local){return rot.rotate(local);}
+    }
+
+    static boolean house(ServerWorld w,CityRegion r,Style st,Lot lot){return house(w,r,st,lot,null);}
+    /** `forced` sets the ground floor's trade (the outskirts' inn); null draws it from the lot's seed like every other house. */
+    static boolean house(ServerWorld w,CityRegion r,Style st,Lot lot,Trade forced){
+        var rnd=new Random(lot.seed());
+        int W=lot.front().getAxis()==Direction.Axis.Z?lot.w():lot.d(),D=lot.front().getAxis()==Direction.Axis.Z?lot.d():lot.w();
+        var f=new Frame(w,r,lot,W,D);
+        int body=D-1;                            // the last row is left for the chimney
+        int floors=W>=8&&rnd.nextInt(3)>0?3:2;
+        boolean jetty=rnd.nextInt(4)>0;
+        var plaster=st.plaster()[rnd.nextInt(st.plaster().length)];
+        var roof=st.roofs()[rnd.nextInt(st.roofs().length)];
+        // Drawn from the first eight so the houses of cities built before the newer trades keep their old shops.
+        var trade=Trade.values()[rnd.nextInt(8)];if(lot.seed()%3==0)trade=Trade.values()[8+(int)Math.floorMod(lot.seed()>>>8,5)];if(forced!=null)trade=forced;
+        int top=floors*4;                       // the attic floor
+        int door=W/2;
+
+        // Clear the lot (and the airspace of the jetty and the roof's overhang).
+        for(int x=-1;x<=W;x++)for(int z=-2;z<=D;z++)for(int y=1;y<=top+W/2+4;y++){
+            var s=f.get(x,y,z);if(!s.isAir()&&(s.isReplaceable()||s.isIn(net.minecraft.registry.tag.BlockTags.LEAVES)||z>=0&&x>=0&&x<W&&z<D))f.set(x,y,z,Blocks.AIR);}
+
+        // Ground floor: stone plinth walls, plank floor.
+        for(int x=0;x<W;x++)for(int z=0;z<body;z++){
+            boolean edge=x==0||x==W-1||z==0||z==body-1;
+            f.set(x,0,z,edge?st.base():st.floor());
+            for(int y=-3;y<0;y++)if(f.get(x,y,z).isReplaceable())f.set(x,y,z,Blocks.DIRT);
+            if(!edge)continue;
+            boolean corner=(x==0||x==W-1)&&(z==0||z==body-1);
+            for(int y=1;y<=3;y++)f.set(x,y,z,corner?st.baseAlt():st.base());
+        }
+        // Upper storeys: timber frame on the outside, plaster between, the front one block over the street when jettied.
+        for(int s=1;s<floors;s++){
+            int y0=s*4,front=jetty?-1:0;
+            for(int x=0;x<W;x++)for(int z=front;z<body;z++){
+                boolean edge=x==0||x==W-1||z==front||z==body-1;
+                // Floor band: horizontal beams round the edge, planks within.
+                f.set(x,y0,z,edge?beam(st,z==front||z==body-1?Direction.Axis.X:Direction.Axis.Z):st.floor().getDefaultState());
+                if(!edge)continue;
+                boolean corner=(x==0||x==W-1)&&(z==front||z==body-1);
+                boolean post=corner||(z==front||z==body-1)&&(x%3==0)||(x==0||x==W-1)&&(z-front)%3==0;
+                for(int y=y0+1;y<=y0+3;y++)f.set(x,y,z,post?st.frame().getDefaultState():plaster.getDefaultState());
+            }
+            if(jetty)for(int x=0;x<W;x+=3){ // corbels under the jutting storey
+                f.set(x,y0-1,-1,Blocks.SPRUCE_STAIRS.getDefaultState().with(StairsBlock.FACING,Direction.SOUTH).with(StairsBlock.HALF,BlockHalf.TOP));}
+            if(jetty)f.set(W-1,y0-1,-1,Blocks.SPRUCE_STAIRS.getDefaultState().with(StairsBlock.FACING,Direction.SOUTH).with(StairsBlock.HALF,BlockHalf.TOP));
+        }
+        // Attic floor.
+        int front=floors>1&&jetty?-1:0;
+        for(int x=0;x<W;x++)for(int z=front;z<body;z++)f.set(x,top,z,(x==0||x==W-1||z==front||z==body-1)?beam(st,Direction.Axis.X):st.floor().getDefaultState());
+
+        // Door, step and lamp.
+        f.set(door,1,0,st.door().getDefaultState().with(DoorBlock.FACING,Direction.NORTH).with(DoorBlock.HALF,DoubleBlockHalf.LOWER).with(DoorBlock.HINGE,DoorHinge.LEFT));
+        f.set(door,2,0,st.door().getDefaultState().with(DoorBlock.FACING,Direction.NORTH).with(DoorBlock.HALF,DoubleBlockHalf.UPPER).with(DoorBlock.HINGE,DoorHinge.LEFT));
+        f.set(door,3,0,st.baseAlt());
+        for(int x=door-1;x<=door+1;x++){f.set(x,1,-1,Blocks.AIR);f.set(x,1,-2,Blocks.AIR);}
+        f.set(door,0,-1,Blocks.POLISHED_ANDESITE);
+        // A path out to the street for houses set back from it.
+        for(int k=2;k<=lot.gap()+1;k++){f.set(door,0,-k,k%3==0?Blocks.COBBLESTONE:Blocks.DIRT_PATH);for(int y=1;y<=2;y++)f.set(door,y,-k,Blocks.AIR);}
+        f.set(door,1,-1,Blocks.AIR);
+        if(jetty&&floors>1)f.set(door+1,3,-1,Blocks.LANTERN.getDefaultState().with(LanternBlock.HANGING,true));
+        else{f.set(door+1,3,-1,Blocks.SPRUCE_TRAPDOOR.getDefaultState().with(TrapdoorBlock.HALF,BlockHalf.TOP));f.set(door+1,2,-1,Blocks.LANTERN.getDefaultState().with(LanternBlock.HANGING,true));}
+
+        // Windows: front, sides and back, every storey; shutters and window boxes on the front.
+        for(int s=0;s<floors;s++){
+            int y=s*4+2,fz=s>0&&jetty?-1:0;
+            if(s==0){
+                boolean shop=trade!=Trade.HOME;
+                // Ground-floor stone arch detail over the shop door and striped city awning over shopfront windows.
+                if(shop&&W>=7){
+                    f.set(door-1,3,0,st.baseAlt());f.set(door+1,3,0,st.baseAlt());
+                    if(!jetty){
+                        for(int x=1;x<W-1;x++){
+                            if(x==door-1||x==door+1)continue; // leave lantern and hanging sign clear
+                            f.set(x,3,-1,wool((x&1)==0?st.color():st.trim()));
+                        }
+                    }
+                }
+                for(int x:new int[]{door-2,door+2}){
+                    if(x<1||x>W-2)continue;
+                    f.set(x,y,fz,pane(true));if(shop)f.set(x,y-1,fz,pane(true));
+                    if(!shop){
+                        if(x-1>=0&&Math.abs(x-1-door)>1)f.set(x-1,y,fz-1,shutter(st));
+                        if(x+1<W&&Math.abs(x+1-door)>1)f.set(x+1,y,fz-1,shutter(st));
+                        if((lot.seed()&1)==0)f.set(x,y-1,fz-1,st.trapdoor().getDefaultState().with(TrapdoorBlock.HALF,BlockHalf.TOP));
+                    }
+                }
+            }else for(int x=1;x+1<W;x+=3){
+                // A pair of casements in every bay of the timber frame, a flower box beneath them, and a hood on wider bays.
+                boolean pair=x+1<W-1;
+                f.set(x,y,fz,pane(true));if(pair)f.set(x+1,y,fz,pane(true));
+                for(int k=0;k<(pair?2:1);k++){
+                    f.set(x+k,y-1,fz-1,st.trapdoor().getDefaultState().with(TrapdoorBlock.HALF,BlockHalf.TOP));
+                    f.set(x+k,y,fz-1,pot(rnd));
+                    if(W>=8&&(lot.seed()&3)==1&&s==1)f.set(x+k,y+1,fz-1,Blocks.SPRUCE_STAIRS.getDefaultState().with(StairsBlock.FACING,Direction.SOUTH).with(StairsBlock.HALF,BlockHalf.TOP));
+                }
+            }
+            for(int z=fz+2;z<body-1;z+=3){f.set(0,y,z,pane(false));f.set(W-1,y,z,pane(false));}
+            f.set(W/2,y,body-1,pane(true));
+        }
+
+        // Roof: a steep gable; the ridge runs back from the street on narrow houses, along it on wide ones.
+        boolean ridgeBack=W<=9;
+        gable(f,st,roof,plaster,W,body,front,top,ridgeBack);
+
+        // Chimney against the back wall, smoking above the ridge with a tidy trapdoor chimney pot.
+        int cx=rnd.nextBoolean()?1:W-2,peak=top+(ridgeBack?(W+1)/2:(body-front+1)/2)+2;
+        for(int y=0;y<=peak;y++)f.set(cx,y,body,st.chimney());
+        f.set(cx,peak+1,body,Blocks.CAMPFIRE.getDefaultState().with(CampfireBlock.LIT,true).with(CampfireBlock.SIGNAL_FIRE,false));
+        for(var d:Direction.Type.HORIZONTAL){
+            int tx=cx+d.getOffsetX(),tz=body+d.getOffsetZ();
+            if(f.get(tx,peak+1,tz).isAir())f.set(tx,peak+1,tz,st.trapdoor().getDefaultState().with(TrapdoorBlock.FACING,d).with(TrapdoorBlock.OPEN,true));
+        }
+
+        interior(f,st,trade,rnd,W,body,floors,jetty,top);
+        sign(f,st,trade,rnd,door,jetty&&floors>1);
+        return true;
+    }
+    /** A window pane joined to the wall on both sides (front and back walls run along x, side walls along z). */
+    static BlockState pane(boolean alongX){
+        return Blocks.GLASS_PANE.getDefaultState().with(PaneBlock.EAST,alongX).with(PaneBlock.WEST,alongX).with(PaneBlock.NORTH,!alongX).with(PaneBlock.SOUTH,!alongX);
+    }
+    private static BlockState beam(Style st,Direction.Axis axis){var s=st.beam().getDefaultState();return s.contains(PillarBlock.AXIS)?s.with(PillarBlock.AXIS,axis):s;}
+    private static BlockState shutter(Style st){return st.trapdoor().getDefaultState().with(TrapdoorBlock.FACING,Direction.NORTH).with(TrapdoorBlock.OPEN,true);}
+    static BlockState pot(Random rnd){
+        Block[] pots={Blocks.POTTED_POPPY,Blocks.POTTED_RED_TULIP,Blocks.POTTED_CORNFLOWER,Blocks.POTTED_AZURE_BLUET,Blocks.POTTED_FERN,Blocks.POTTED_ALLIUM,Blocks.POTTED_DANDELION,Blocks.POTTED_OXEYE_DAISY};
+        return pots[rnd.nextInt(pots.length)].getDefaultState();
+    }
+
+    /** Gable roof over the house with a one-block overhang; gable ends are timbered and pierced by an attic window. */
+    private static void gable(Frame f,Style st,Block[] roof,Block plaster,int W,int body,int front,int top,boolean ridgeBack){
+        var stairs=roof[0].getDefaultState();var slab=roof[1].getDefaultState();var full=roof[2].getDefaultState();
+        int span=ridgeBack?W:body-front,half=(span+1)/2;
+        for(int i=0;i<=half;i++){
+            int y=top+i;
+            if(ridgeBack){
+                int l=-1+i,rr=W-i;
+                for(int z=front-1;z<=body;z++){
+                    if(l<rr){f.set(l,y,z,stairs.with(StairsBlock.FACING,Direction.EAST));f.set(rr,y,z,stairs.with(StairsBlock.FACING,Direction.WEST));}
+                    else if(l==rr){f.set(l,y,z,full);f.set(l,y+1,z,slab);}
+                    else if(l==rr+1)continue;
+                    // Fill the gable ends and the space under the slope.
+                    if(z==front||z==body-1)for(int x=Math.max(0,l+1);x<=Math.min(W-1,rr-1);x++)f.set(x,y,z,x==W/2?st.frame().getDefaultState():plaster.getDefaultState());
+                }
+            }else{
+                int a=front-1+i,b=body-i;
+                for(int x=-1;x<=W;x++){
+                    if(a<b){f.set(x,y,a,stairs.with(StairsBlock.FACING,Direction.SOUTH));f.set(x,y,b,stairs.with(StairsBlock.FACING,Direction.NORTH));}
+                    else if(a==b){f.set(x,y,a,full);f.set(x,y+1,a,slab);}
+                    if(x==0||x==W-1)for(int z=Math.max(front,a+1);z<=Math.min(body-1,b-1);z++)f.set(x,y,z,z==(front+body-1)/2?st.frame().getDefaultState():plaster.getDefaultState());
+                }
+            }
+        }
+        // Attic windows in the gable ends.
+        int y=top+2;
+        if(ridgeBack){f.set(W/2-1,y,front,pane(true));f.set(W/2+1,y,front,pane(true));f.set(W/2,y,body-1,pane(true));}
+        else{int mz=(front+body-1)/2;f.set(0,y,mz-1,pane(false));f.set(W-1,y,mz+1,pane(false));}
+    }
+
+    /** Rooms: the trade (or the family kitchen) downstairs, bedrooms above, a store room in the attic; a ladder joins them. */
+    private static void interior(Frame f,Style st,Trade trade,Random rnd,int W,int body,int floors,boolean jetty,int top){
+        int lx=W-2,lz=body-2;
+        for(int y=1;y<top;y++)f.set(lx,y,lz,Blocks.LADDER.getDefaultState().with(LadderBlock.FACING,Direction.NORTH));
+        for(int s=1;s<=floors;s++)f.set(lx,s*4,lz,Blocks.LADDER.getDefaultState().with(LadderBlock.FACING,Direction.NORTH));
+        f.set(lx,top+1,lz,Blocks.AIR);
+        int cx=W/2;
+        // Lamps hang from every ceiling.
+        for(int s=0;s<floors;s++)f.set(cx,s*4+3,body/2,Blocks.LANTERN.getDefaultState().with(LanternBlock.HANGING,true));
+        f.set(cx,top+1,body/2,Blocks.LANTERN);
+
+        // Ground floor.
+        var back=Direction.NORTH;
+        int tz=Math.max(3,body/2);   // furniture against the back wall faces the room
+        switch(trade){
+            case BAKERY->{f.set(1,1,body-2,Blocks.SMOKER.getDefaultState().with(AbstractFurnaceBlock.FACING,back));f.set(2,1,body-2,Blocks.SMOKER.getDefaultState().with(AbstractFurnaceBlock.FACING,back));
+                f.set(3,1,body-2,Blocks.HAY_BLOCK);f.set(1,1,2,Blocks.BARREL.getDefaultState().with(BarrelBlock.FACING,Direction.UP));table(f,cx,tz,Blocks.CAKE.getDefaultState());}
+            case TAILOR->{f.set(1,1,body-2,Blocks.LOOM.getDefaultState().with(LoomBlock.FACING,back));f.set(2,1,body-2,wool(st.color()));f.set(2,2,body-2,wool(st.trim()));f.set(1,1,2,wool(DyeColor.WHITE));table(f,cx,tz,Blocks.WHITE_CARPET.getDefaultState());}
+            case APOTHECARY->{f.set(1,1,body-2,Blocks.BREWING_STAND);f.set(2,1,body-2,Blocks.WATER_CAULDRON.getDefaultState().with(LeveledCauldronBlock.LEVEL,3));f.set(1,1,2,Blocks.BOOKSHELF);f.set(1,2,2,Blocks.POTTED_BROWN_MUSHROOM);table(f,cx,tz,Blocks.POTTED_RED_MUSHROOM.getDefaultState());}
+            case TAVERN->{for(int z=2;z<body-1;z+=2)f.set(1,1,z,Blocks.BARREL.getDefaultState().with(BarrelBlock.FACING,Direction.EAST));table(f,cx,tz,Blocks.CANDLE.getDefaultState().with(CandleBlock.LIT,false));}
+            case COBBLER->{f.set(1,1,body-2,Blocks.SMITHING_TABLE);f.set(2,1,body-2,Blocks.BARREL.getDefaultState().with(BarrelBlock.FACING,Direction.UP));f.set(1,1,2,Blocks.BROWN_WOOL);table(f,cx,tz,Blocks.BROWN_CARPET.getDefaultState());}
+            case CARPENTER->{f.set(1,1,body-2,Blocks.CRAFTING_TABLE);f.set(2,1,body-2,Blocks.STONECUTTER);f.set(1,1,2,Blocks.STRIPPED_OAK_LOG);f.set(1,2,2,Blocks.OAK_SLAB);table(f,cx,tz,Blocks.AIR.getDefaultState());}
+            case SCRIBE->{f.set(1,1,body-2,Blocks.LECTERN.getDefaultState().with(LecternBlock.FACING,back));f.set(2,1,body-2,Blocks.BOOKSHELF);f.set(2,2,body-2,Blocks.BOOKSHELF);f.set(1,1,2,Blocks.CARTOGRAPHY_TABLE);table(f,cx,tz,Blocks.CANDLE.getDefaultState().with(CandleBlock.LIT,false));}
+            case SMITHY->{f.set(1,1,body-2,Blocks.ANVIL);f.set(2,1,body-2,Blocks.BLAST_FURNACE.getDefaultState().with(AbstractFurnaceBlock.FACING,back));f.set(1,1,2,Blocks.GRINDSTONE);table(f,cx,tz,Blocks.AIR.getDefaultState());}
+            case POTTER->{f.set(1,1,body-2,Blocks.FURNACE.getDefaultState().with(AbstractFurnaceBlock.FACING,back));f.set(2,1,body-2,Blocks.CLAY);f.set(1,1,2,Blocks.DECORATED_POT);f.set(1,2,2,Blocks.FLOWER_POT);table(f,cx,tz,Blocks.DECORATED_POT.getDefaultState());}
+            case CHANDLER->{f.set(1,1,body-2,Blocks.CAULDRON);f.set(2,1,body-2,Blocks.BEEHIVE);f.set(1,1,2,Blocks.BARREL.getDefaultState().with(BarrelBlock.FACING,Direction.UP));table(f,cx,tz,Blocks.CANDLE.getDefaultState().with(CandleBlock.CANDLES,3));}
+            case BUTCHER->{f.set(1,1,body-2,Blocks.SMOKER.getDefaultState().with(AbstractFurnaceBlock.FACING,back));f.set(2,1,body-2,Blocks.BARREL.getDefaultState().with(BarrelBlock.FACING,Direction.UP));f.set(1,1,2,Blocks.HAY_BLOCK);table(f,cx,tz,Blocks.AIR.getDefaultState());}
+            case JEWELER->{f.set(1,1,body-2,Blocks.CARTOGRAPHY_TABLE);f.set(2,1,body-2,Blocks.CHEST.getDefaultState().with(ChestBlock.FACING,Direction.SOUTH));f.set(1,1,2,Blocks.GLASS);f.set(1,2,2,Blocks.AMETHYST_CLUSTER);table(f,cx,tz,Blocks.AMETHYST_CLUSTER.getDefaultState());}
+            default->{f.set(1,1,body-2,Blocks.FURNACE.getDefaultState().with(AbstractFurnaceBlock.FACING,back));f.set(2,1,body-2,Blocks.CRAFTING_TABLE);f.set(1,1,2,Blocks.BARREL.getDefaultState().with(BarrelBlock.FACING,Direction.UP));table(f,cx,tz,Blocks.FLOWER_POT.getDefaultState());}
+        }
+        // Upper storeys: a bed, a chest with a few belongings, shelves and a rug.
+        for(int s=1;s<floors;s++){
+            int y=s*4+1,fz=jetty?0:1;
+            f.set(1,y,body-2,st.bed().getDefaultState().with(BedBlock.FACING,Direction.SOUTH).with(BedBlock.PART,BedPart.HEAD));
+            f.set(1,y,body-3,st.bed().getDefaultState().with(BedBlock.FACING,Direction.SOUTH).with(BedBlock.PART,BedPart.FOOT));
+            f.set(2,y,body-2,Blocks.CHEST.getDefaultState().with(ChestBlock.FACING,Direction.NORTH));
+            if(s==1&&f.w.getBlockEntity(f.at(2,y,body-2)) instanceof LootableContainerBlockEntity c)c.setLootTable(LootTables.VILLAGE_PLAINS_CHEST,f.w.random.nextLong());
+            f.set(W-2,y,fz+1,Blocks.BOOKSHELF);
+            if(W>=8)f.set(W-3,y,fz+1,s%2==0?Blocks.LECTERN.getDefaultState().with(LecternBlock.FACING,Direction.SOUTH):Blocks.BARREL.getDefaultState().with(BarrelBlock.FACING,Direction.UP));
+            for(int x=2;x<=Math.min(W-3,4);x++)for(int z=fz+2;z<=Math.min(body-3,fz+3);z++)if(f.get(x,y,z).isAir())f.set(x,y,z,st.carpet());
+        }
+        // Attic: sacks and crates.
+        f.set(1,top+1,body-2,Blocks.HAY_BLOCK);f.set(2,top+1,body-2,Blocks.BARREL.getDefaultState().with(BarrelBlock.FACING,Direction.UP));
+        if(rnd.nextBoolean())f.set(1,top+1,body-3,Blocks.COMPOSTER);
+    }
+    static BlockState wool(DyeColor c){Block b=switch(c){case RED->Blocks.RED_WOOL;case PURPLE->Blocks.PURPLE_WOOL;case ORANGE->Blocks.ORANGE_WOOL;case CYAN->Blocks.CYAN_WOOL;case YELLOW->Blocks.YELLOW_WOOL;case BLACK->Blocks.BLACK_WOOL;default->Blocks.WHITE_WOOL;};return b.getDefaultState();}
+    /** A small table (fence post and pressure plate top) with two chairs, something on it when there is room. */
+    static void table(Frame f,int x,int z,BlockState on){
+        f.set(x,1,z,Blocks.OAK_FENCE);f.set(x,2,z,on.isAir()?Blocks.OAK_PRESSURE_PLATE.getDefaultState():on);
+        f.set(x-1,1,z,Blocks.OAK_STAIRS.getDefaultState().with(StairsBlock.FACING,Direction.WEST));
+        f.set(x+1,1,z,Blocks.OAK_STAIRS.getDefaultState().with(StairsBlock.FACING,Direction.EAST));
+    }
+
+    /** A hanging sign on an iron bracket beside the door names the shop; homes have none. */
+    private static void sign(Frame f,Style st,Trade trade,Random rnd,int door,boolean jetty){
+        if(trade.sign==null)return;
+        String name=trade==Trade.TAVERN?trade.sign+" "+TAVERNS[rnd.nextInt(TAVERNS.length)]:trade.sign;
+        int x=door-1;var state=Blocks.SPRUCE_WALL_HANGING_SIGN.getDefaultState().with(WallHangingSignBlock.FACING,Direction.EAST);
+        f.set(x,3,-1,state);
+        if(f.w.getBlockEntity(f.at(x,3,-1)) instanceof HangingSignBlockEntity be){
+            String[] words=name.split(" ",2);
+            var text=be.getFrontText().withMessage(1,Text.literal(words[0]));if(words.length>1)text=text.withMessage(2,Text.literal(words[1]));
+            be.setText(text,true);be.setText(text,false);be.setWaxed(true);be.markDirty();
+        }
+    }
+
+    // ---------------------------------------------------------------- the wall
+
+    /** Round towers at the four corners of the wall and a pair of gate towers at each gate. */
+    private static int towers(ServerWorld w,CityRegion r,Style st,CityBlueprint b){
+        int n=0;
+        for(var t:CityDefense.innerTowers(b.wall().radius())){tower(w,r,st,t[0],t[1],t[2],t[3]);n++;}
+        return n;
+    }
+    static void tower(ServerWorld w,CityRegion r,Style st,int cx,int cz,int rad,int height){
+        var roof=st.roofs()[0];
+        var in=CityDefense.inward(cx,cz);var ladder=CityDefense.ladderSide(in);
+        for(int dx=-rad-1;dx<=rad+1;dx++)for(int dz=-rad-1;dz<=rad+1;dz++){
+            double d=Math.hypot(dx,dz);if(d>rad+.5)continue;
+            boolean shell=d>rad-.5,ladderWall=dx==ladder.getOffsetX()*rad&&dz==ladder.getOffsetZ()*rad;
+            for(int y=0;y<=height;y++){
+                var p=new BlockPos(r.x()+cx+dx,r.y()+y,r.z()+cz+dz);
+                if(y==0)put(w,p,Blocks.DEEPSLATE_BRICKS);
+                else if(shell)put(w,p,(y%4==2&&(dx==0||dz==0)&&!ladderWall)?Blocks.AIR:(y+dx+dz)%5==0?Blocks.CRACKED_DEEPSLATE_BRICKS:Blocks.DEEPSLATE_BRICKS);
+                else put(w,p,y==height?Blocks.SPRUCE_PLANKS:Blocks.AIR);
+            }
+            // Foundations down to the ground outside the town floor.
+            for(int y=-1;y>=-12;y--){var p=new BlockPos(r.x()+cx+dx,r.y()+y,r.z()+cz+dz);if(w.getBlockState(p).isFullCube(w,p)&&w.getFluidState(p).isEmpty())break;put(w,p,Blocks.DEEPSLATE_BRICKS);}
+        }
+        // The watch platform: crenellated parapet, the conical roof in the city's colour lifted on posts over it.
+        var base=new BlockPos(r.x()+cx,r.y(),r.z()+cz);
+        CityDefense.watchTop(w,base,rad,height,CityDefense.city(roof),in);
+        // A banner in the city's arms on the tower's outward face.
+        var out=Math.abs(cx)>=Math.abs(cz)?(cx>0?Direction.EAST:Direction.WEST):(cz>0?Direction.SOUTH:Direction.NORTH);
+        var bannerAt=new BlockPos(r.x()+cx,r.y()+height-2,r.z()+cz).offset(out,rad+1);
+        if(w.getBlockState(bannerAt).isAir())banner(w,bannerAt,st,out);
+        // Lantern inside so nothing spawns; a ladder up to a trapdoor in the platform, and a door where the ground is open.
+        put(w,new BlockPos(r.x()+cx,r.y()+1,r.z()+cz),Blocks.LANTERN.getDefaultState());
+        CityDefense.access(w,base,rad,height,in,Blocks.SPRUCE_DOOR.getDefaultState(),Blocks.SPRUCE_TRAPDOOR.getDefaultState());
+    }
+    private static void put(ServerWorld w,BlockPos p,Block b){put(w,p,b.getDefaultState());}
+    private static void put(ServerWorld w,BlockPos p,BlockState s){if(!w.getBlockState(p).equals(s))w.setBlockState(p,s,FLAGS);}
+
+    // ---------------------------------------------------------------- banners
+
+    /** The old flags (a wool block on a fence post) become real banners with the city's arms. */
+    private static int banners(ServerWorld w,CityRegion r,Style st){
+        int n=0;Block wool=switch(st.color()){case RED->Blocks.RED_WOOL;case PURPLE->Blocks.PURPLE_WOOL;case ORANGE->Blocks.ORANGE_WOOL;default->Blocks.CYAN_WOOL;};
+        for(int x=-63;x<=63;x++)for(int z=-63;z<=63;z++)for(int y=2;y<=5;y++){
+            var p=new BlockPos(r.x()+x,r.y()+y,r.z()+z);
+            if(!w.getBlockState(p).isOf(wool))continue;
+            var below=w.getBlockState(p.down());
+            if(!(below.getBlock() instanceof FenceBlock))continue;
+            // A single wool block on a post (not an awning run): the post's banner.
+            boolean run=false;for(var d:Direction.Type.HORIZONTAL)if(w.getBlockState(p.offset(d)).isOf(wool))run=true;
+            if(run)continue;
+            put(w,p,Blocks.AIR);
+            put(w,p,standing(st).with(BannerBlock.ROTATION,(Math.abs(x)>Math.abs(z)?(x>0?12:4):(z>0?0:8))));
+            arms(w,p,st);n++;
+        }
+        return n;
+    }
+    static BlockState standing(Style st){Block b=switch(st.color()){case RED->Blocks.RED_BANNER;case PURPLE->Blocks.PURPLE_BANNER;case ORANGE->Blocks.ORANGE_BANNER;default->Blocks.CYAN_BANNER;};return b.getDefaultState();}
+    static void banner(ServerWorld w,BlockPos p,Style st,Direction facing){
+        var b=switch(st.color()){case RED->Blocks.RED_WALL_BANNER;case PURPLE->Blocks.PURPLE_WALL_BANNER;case ORANGE->Blocks.ORANGE_WALL_BANNER;default->Blocks.CYAN_WALL_BANNER;};
+        put(w,p,b.getDefaultState().with(WallBannerBlock.FACING,facing));arms(w,p,st);
+    }
+    /** Each city's arms: Limiar a golden sun over a red field, Vidral a white moon on purple, Forjaluto a black anvil-chevron on orange, Maré-Vela white waves on cyan. */
+    static void arms(ServerWorld w,BlockPos p,Style st){
+        if(!(w.getBlockEntity(p) instanceof BannerBlockEntity be))return;
+        var reg=w.getRegistryManager().get(RegistryKeys.BANNER_PATTERN);
+        var layers=new BannerPatternsComponent.Builder();
+        java.util.function.BiConsumer<RegistryKey<BannerPattern>,DyeColor> add=(k,c)->reg.getEntry(k).ifPresent(e->layers.add(e,c));
+        switch(st.color()){
+            case RED->{add.accept(BannerPatterns.BORDER,DyeColor.YELLOW);add.accept(BannerPatterns.CIRCLE,DyeColor.YELLOW);add.accept(BannerPatterns.STRIPE_TOP,DyeColor.YELLOW);}
+            case PURPLE->{add.accept(BannerPatterns.GRADIENT,DyeColor.BLACK);add.accept(BannerPatterns.CIRCLE,DyeColor.WHITE);add.accept(BannerPatterns.FLOWER,DyeColor.PURPLE);add.accept(BannerPatterns.BORDER,DyeColor.WHITE);}
+            case ORANGE->{add.accept(BannerPatterns.TRIANGLE_BOTTOM,DyeColor.BLACK);add.accept(BannerPatterns.STRIPE_MIDDLE,DyeColor.BLACK);add.accept(BannerPatterns.BORDER,DyeColor.BLACK);add.accept(BannerPatterns.GRADIENT_UP,DyeColor.RED);}
+            default->{add.accept(BannerPatterns.STRIPE_BOTTOM,DyeColor.WHITE);add.accept(BannerPatterns.TRIANGLES_BOTTOM,DyeColor.WHITE);add.accept(BannerPatterns.CIRCLE,DyeColor.YELLOW);add.accept(BannerPatterns.BORDER,DyeColor.BLUE);}
+        }
+        var stack=new ItemStack(Items.WHITE_BANNER);stack.set(DataComponentTypes.BANNER_PATTERNS,layers.build());
+        be.readFrom(stack,st.color());be.markDirty();
+        w.getChunkManager().markForUpdate(p);
+    }
+
+    private CityQuarters(){}
+}

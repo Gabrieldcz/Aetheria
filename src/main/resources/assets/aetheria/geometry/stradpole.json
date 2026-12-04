@@ -1,0 +1,222 @@
+{
+  "width": 64,
+  "height": 64,
+  "nodes": [
+    {
+      "name": "root",
+      "pivot": [
+        0.0,
+        23.84309304611008,
+        0.0
+      ],
+      "rotation": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "boxes": [],
+      "children": [
+        {
+          "name": "body",
+          "pivot": [
+            0.0,
+            -4.0,
+            0.0
+          ],
+          "rotation": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "boxes": [
+            {
+              "from": [
+                -4.0,
+                -4.0,
+                -4.0
+              ],
+              "size": [
+                8.0,
+                8.0,
+                8.0
+              ],
+              "uv": [
+                0.0,
+                0.0
+              ],
+              "mirror": false,
+              "inflate": 0.0
+            }
+          ],
+          "children": [
+            {
+              "name": "hair_left",
+              "pivot": [
+                4.0,
+                -4.0,
+                0.0
+              ],
+              "rotation": [
+                0.0,
+                0.0,
+                1.1345
+              ],
+              "boxes": [
+                {
+                  "from": [
+                    0.0,
+                    0.0,
+                    -3.0
+                  ],
+                  "size": [
+                    9.0,
+                    0.0,
+                    8.0
+                  ],
+                  "uv": [
+                    0.0,
+                    17.0
+                  ],
+                  "mirror": false,
+                  "inflate": 0.0
+                }
+              ],
+              "children": []
+            },
+            {
+              "name": "hair_right",
+              "pivot": [
+                -4.0,
+                -4.0,
+                0.0
+              ],
+              "rotation": [
+                0.0,
+                0.0,
+                -1.1345
+              ],
+              "boxes": [
+                {
+                  "from": [
+                    -9.0,
+                    0.0,
+                    -3.0
+                  ],
+                  "size": [
+                    9.0,
+                    0.0,
+                    8.0
+                  ],
+                  "uv": [
+                    0.0,
+                    17.0
+                  ],
+                  "mirror": true,
+                  "inflate": 0.0
+                }
+              ],
+              "children": []
+            },
+            {
+              "name": "tail",
+              "pivot": [
+                0.0,
+                0.0,
+                4.0
+              ],
+              "rotation": [
+                0.0,
+                0.0,
+                0.0
+              ],
+              "boxes": [
+                {
+                  "from": [
+                    0.0,
+                    -4.0,
+                    0.0
+                  ],
+                  "size": [
+                    0.0,
+                    8.0,
+                    14.0
+                  ],
+                  "uv": [
+                    24.0,
+                    24.0
+                  ],
+                  "mirror": false,
+                  "inflate": 0.0
+                }
+              ],
+              "children": []
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "bounds": [
+    -7.8032708220139,
+    15.84309304611008,
+    -4.0,
+    7.8032708220139,
+    24.0,
+    18.0
+  ],
+  "animationBounds": [
+    -7.8032708220139,
+    15.84309304611008,
+    -4.0,
+    7.8032708220139,
+    24.0,
+    18.0
+  ],
+  "unitHeightScale": 1.9615278303952965,
+  "statePoses": {},
+  "cycles": [
+    {
+      "bone": "body",
+      "kind": "flap",
+      "speed": 1.0,
+      "degree": 0.08000000000000002,
+      "invert": true,
+      "phase": 0.0,
+      "weight": 0.0,
+      "drive": "walk"
+    },
+    {
+      "bone": "body",
+      "kind": "swing",
+      "speed": 1.0,
+      "degree": 0.16000000000000003,
+      "invert": true,
+      "phase": 2.0,
+      "weight": 0.0,
+      "drive": "walk"
+    },
+    {
+      "bone": "tail",
+      "kind": "swing",
+      "speed": 1.4,
+      "degree": 0.8,
+      "invert": false,
+      "phase": 2.0,
+      "weight": 0.0,
+      "drive": "walk"
+    }
+  ],
+  "animations": {},
+  "license": "LGPL-3.0-only",
+  "source": "Alex’s Mobs",
+  "originalModel": "src/main/java/com/github/alexthe666/alexsmobs/client/model/ModelStradpole.java",
+  "modifications": {
+    "omitted_optional_parts": [],
+    "ground_alignment": -0.15690695388991927,
+    "adaptations": [],
+    "animation": "Resolved native cycles/keyframes and flight/swim/rest transitions converted to data; remaining poses authored in Aetheria."
+  },
+  "texture_source": "src/main/resources/assets/alexsmobs/textures/entity/stradpole.png",
+  "source_commit": "09755dade2cfbdf14839e026d3af446f9d3ff843",
+  "source_sha256": "19abbc1f6ba80caa76c6ebfcc0047c06315258f6775aa9fe7754f665dc903d5b"
+}

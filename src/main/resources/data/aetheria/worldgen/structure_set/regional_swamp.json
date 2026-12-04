@@ -1,0 +1,38 @@
+{
+  "structures": [
+    {
+      "structure": "aetheria:swamp_waystation",
+      "weight": 1
+    },
+    {
+      "structure": "aetheria:swamp_lookout",
+      "weight": 1
+    },
+    {
+      "structure": "aetheria:swamp_workshop",
+      "weight": 1
+    },
+    {
+      "structure": "aetheria:swamp_sanctuary",
+      "weight": 1
+    },
+    {
+      "structure": "aetheria:swamp_ruin",
+      "weight": 1
+    },
+    {
+      "structure": "aetheria:swamp_vault",
+      "weight": 1
+    }
+  ],
+  "placement": {
+    "type": "minecraft:random_spread",
+    "spacing": 32,
+    "separation": 8,
+    "salt": 13934471,
+    "exclusion_zone": {
+      "other_set": "minecraft:villages",
+      "chunk_count": 6
+    }
+  }
+}

@@ -1,0 +1,57 @@
+{
+  "id": "elem_01_terra",
+  "title": "Provação da Terra",
+  "npc": "salvia",
+  "tier": 6,
+  "description": "Raiz está firme, mas o chão do santuário ainda treme. Volte a Raiz, em (-1024,+1536) do spawn, toque a pedra do selo para acordar o eco da terra, segure o círculo contra os Espreitadores e mostre ao chão que suas habilidades trabalham juntas. Provação opcional.",
+  "prerequisites": [
+    "hist_06_selo_raiz"
+  ],
+  "steps": [
+    {
+      "type": "INTERACT_RITUAL",
+      "target": "aetheria:seal_4;0;1;0;10",
+      "count": 1,
+      "text": "Tocar a pedra do selo de Raiz (botão direito) e aguardar o rito"
+    },
+    {
+      "type": "DEFEND_POINT",
+      "target": "aetheria:seal_4;0;1;0;14",
+      "count": 2,
+      "text": "Segurar o círculo de Raiz contra duas ondas de Espreitadores",
+      "npc": "aetheria:root_stalker"
+    },
+    {
+      "type": "USE_ABILITY",
+      "target": "any",
+      "count": 12,
+      "text": "Usar habilidades 12 vezes (cada reação elemental vale por três)"
+    },
+    {
+      "type": "TALK_NPC",
+      "target": "salvia",
+      "count": 1,
+      "text": "Contar a Sálvia, em Vidral, o que o chão respondeu"
+    }
+  ],
+  "rewards": {
+    "experience": 600,
+    "points": 1,
+    "items": [
+      {
+        "item": "aetheria:ring_bulwark",
+        "count": 1
+      },
+      {
+        "item": "aetheria:topaz",
+        "count": 2
+      }
+    ]
+  },
+  "dialogue": {
+    "available": "Raiz segura os vivos, mas ainda range. Volte ao santuário e toque a pedra do selo. O chão vai testar você: ele sempre testa quem pisa forte.",
+    "active": "Toque a pedra, segure o círculo e use o que sabe. Dica de jardineira: alvo Trincado desmorona com golpe pesado, vira Escória com fogo e atola com água.",
+    "completed": "O chão parou de ranger. Você pisou firme e devolveu o que tirou. Fique com este anel: é teimoso como raiz velha.",
+    "claimed": "As raízes do santuário brotaram de novo. Dizem que foi a chuva. Eu sei que foi você."
+  }
+}

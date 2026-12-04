@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    {
+      "item": "aetheria:aetherite_ingot"
+    },
+    {
+      "item": "aetheria:aetherite_ingot"
+    },
+    {
+      "item": "minecraft:packed_ice"
+    },
+    {
+      "item": "minecraft:stick"
+    }
+  ],
+  "result": {
+    "id": "aetheria:rime_blade",
+    "count": 1
+  }
+}

@@ -1,0 +1,39 @@
+{
+  "parent": "aetheria:underworld/root",
+  "display": {
+    "icon": {
+      "id": "aetheria:hag_brew"
+    },
+    "title": {
+      "translate": "advancements.aetheria.underworld.swamp_hag.title"
+    },
+    "description": {
+      "translate": "advancements.aetheria.underworld.swamp_hag.description"
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "kill": {
+      "trigger": "minecraft:player_killed_entity",
+      "conditions": {
+        "entity": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "type": "aetheria:swamp_hag"
+            }
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "kill"
+    ]
+  ]
+}

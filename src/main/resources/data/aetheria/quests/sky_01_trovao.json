@@ -1,0 +1,50 @@
+{
+  "id": "sky_01_trovao",
+  "title": "O céu que ruge",
+  "npc": "nilo",
+  "tier": 6,
+  "description": "Raios caem sempre no mesmo lugar, a leste do spawn: um templo de pedra branca que nenhum mapa de Nilo mostrava. Seu altar é um portão. O ouro dele leva ao Céu do Olimpo, onde a montanha dos deuses fura as nuvens. Suba, enfrente quem guarda o cume e volte a Nilo.",
+  "prerequisites": [
+    "hist_06_selo_raiz"
+  ],
+  "steps": [
+    {
+      "type": "REACH_LOCATION",
+      "target": "aetheria:olympus;0;1;0;30",
+      "count": 1,
+      "text": "Chegar ao Templo do Trovão"
+    },
+    {
+      "type": "DEFEAT_BOSS",
+      "target": "aetheria:zeus",
+      "count": 1,
+      "text": "Tocar o ouro do altar, subir ao Olimpo e vencer Zeus no cume"
+    },
+    {
+      "type": "TALK_NPC",
+      "target": "nilo",
+      "count": 1,
+      "text": "Contar a Nilo o que caiu do céu"
+    }
+  ],
+  "rewards": {
+    "experience": 1200,
+    "points": 2,
+    "items": [
+      {
+        "item": "minecraft:enchanted_golden_apple",
+        "count": 1
+      },
+      {
+        "item": "minecraft:diamond",
+        "count": 4
+      }
+    ]
+  },
+  "dialogue": {
+    "available": "Raios caem no mesmo ponto há dias, a leste, mil e oitocentos blocos do spawn. Raio não tem endereço fixo. Alguém está chamando. Vá ver, e volte para eu desenhar.",
+    "active": "O templo é só a porta. Toque o ouro do altar e você sobe ao céu, ao topo do Olimpo. Lá em cima, fique perto das colunas quando o céu escurecer, saia das linhas que brilham e não olhe para a beirada.",
+    "completed": "Um deus? No topo de uma montanha acima das nuvens? Vou precisar de tinta nova. E de uma cadeira.",
+    "claimed": "Desenhei o templo. Ficou torto, mas o céu também anda torto ultimamente."
+  }
+}

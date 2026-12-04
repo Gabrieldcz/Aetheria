@@ -1,0 +1,50 @@
+package com.aetheria.client;
+
+import com.aetheria.client.config.ClientPreferences;
+import com.aetheria.entity.EarthBoulderEntity;
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
+import net.minecraft.block.BlockRenderType;
+import net.minecraft.client.render.OverlayTexture;
+import net.minecraft.client.render.VertexConsumerProvider;
+import net.minecraft.client.render.block.BlockRenderManager;
+import net.minecraft.client.render.entity.EntityRenderer;
+import net.minecraft.client.render.entity.EntityRendererFactory;
+import net.minecraft.client.texture.SpriteAtlasTexture;
+import net.minecraft.client.util.math.MatrixStack;
+import net.minecraft.util.Identifier;
+import net.minecraft.util.math.MathHelper;
+import net.minecraft.util.math.RotationAxis;
+
+/**
+ * Draws the Geomancer's rock as the very block it was torn from (the entity syncs its block state): the block's own
+ * model, tumbling on two axes as it flies and slowly turning while it hovers beside the hand, lit by where it is.
+ */
+@Environment(EnvType.CLIENT)
+public final class EarthBoulderRenderer extends EntityRenderer<EarthBoulderEntity> {
+    private final BlockRenderManager blocks;
+    public EarthBoulderRenderer(EntityRendererFactory.Context context){super(context);blocks=context.getBlockRenderManager();shadowRadius=.45F;}
+    @Override public void render(EarthBoulderEntity rock,float yaw,float tickDelta,MatrixStack matrices,VertexConsumerProvider vertexConsumers,int light){
+        var state=rock.blockState();
+        if(state.getRenderType()!=BlockRenderType.MODEL)return;
+        float age=rock.age+tickDelta,size=rock.size()*.8F;boolean calm=ClientPreferences.get().reducedMotion;
+        matrices.push();
+        matrices.translate(0,rock.getHeight()*.5,0);
+        if(rock.isHeld()){
+            // Rising to the hand it bobs and turns slowly, as if it weighed something.
+            if(!calm)matrices.translate(0,MathHelper.sin(age*.25F)*.05F,0);
+            matrices.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(calm?0:age*9));
+            matrices.multiply(RotationAxis.POSITIVE_X.rotationDegrees(18));
+        }else{
+            float spin=calm?0:age*(rock.shard()?31:23)+rock.getId()*47;
+            matrices.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(spin*.6F));
+            matrices.multiply(RotationAxis.POSITIVE_X.rotationDegrees(spin));
+        }
+        matrices.scale(size,size,size);
+        matrices.translate(-.5,-.5,-.5);
+        blocks.renderBlockAsEntity(state,matrices,vertexConsumers,light,OverlayTexture.DEFAULT_UV);
+        matrices.pop();
+        super.render(rock,yaw,tickDelta,matrices,vertexConsumers,light);
+    }
+    @Override public Identifier getTexture(EarthBoulderEntity rock){return SpriteAtlasTexture.BLOCK_ATLAS_TEXTURE;}
+}

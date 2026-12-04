@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "P  ",
+    "PP ",
+    "PPP"
+  ],
+  "key": {
+    "P": {
+      "item": "aetheria:prism_planks"
+    }
+  },
+  "result": {
+    "id": "aetheria:prism_stairs",
+    "count": 4
+  }
+}

@@ -1,0 +1,32 @@
+{
+  "id": "trv_ametista",
+  "title": "Cristais que cantam",
+  "description": "Coleciono pedras que cantam quando o vento passa. Seis fragmentos de ametista e meu colar fica afinado.",
+  "npc": "aetheria:traveler",
+  "prerequisites": [],
+  "steps": [
+    {
+      "type": "DELIVER_ITEM",
+      "target": "minecraft:amethyst_shard",
+      "count": 6,
+      "text": "Entregar 6 fragmentos de ametista a um viajante",
+      "npc": "aetheria:traveler"
+    }
+  ],
+  "rewards": {
+    "experience": 90,
+    "points": 0,
+    "items": [
+      {
+        "item": "minecraft:emerald",
+        "count": 4
+      }
+    ]
+  },
+  "dialogue": {
+    "available": "Coleciono pedras que cantam quando o vento passa. Seis fragmentos de ametista e meu colar fica afinado.",
+    "active": "Ainda sem ametista? As cavernas guardam bem os segredos delas.",
+    "completed": "Que som bonito! Agora meu colar canta em lá menor. Obrigado.",
+    "claimed": "Meu colar canta sozinho à noite. É reconfortante, ou assustador. Ainda não decidi."
+  }
+}

@@ -1,0 +1,656 @@
+{
+  "width": 128,
+  "height": 128,
+  "nodes": [
+    {
+      "name": "root",
+      "pivot": [
+        0.0,
+        24.0,
+        0.0
+      ],
+      "rotation": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "boxes": [],
+      "children": [
+        {
+          "name": "body",
+          "pivot": [
+            0.0,
+            -16.0,
+            0.0
+          ],
+          "rotation": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "boxes": [
+            {
+              "from": [
+                -9.0,
+                -8.0,
+                -10.0
+              ],
+              "size": [
+                18.0,
+                16.0,
+                20.0
+              ],
+              "uv": [
+                0.0,
+                29.0
+              ],
+              "mirror": false,
+              "inflate": 0.0
+            },
+            {
+              "from": [
+                0.0,
+                1.0,
+                -13.0
+              ],
+              "size": [
+                15.0,
+                0.0,
+                28.0
+              ],
+              "uv": [
+                64.0,
+                85.0
+              ],
+              "mirror": false,
+              "inflate": 0.0
+            },
+            {
+              "from": [
+                -15.0,
+                1.0,
+                -13.0
+              ],
+              "size": [
+                15.0,
+                0.0,
+                28.0
+              ],
+              "uv": [
+                64.0,
+                85.0
+              ],
+              "mirror": true,
+              "inflate": 0.0
+            }
+          ],
+          "children": [
+            {
+              "name": "HSpikes_r1",
+              "pivot": [
+                -0.5,
+                -4.0,
+                1.0
+              ],
+              "rotation": [
+                0.0,
+                0.0,
+                0.0873
+              ],
+              "boxes": [
+                {
+                  "from": [
+                    -14.5,
+                    0.0,
+                    -14.0
+                  ],
+                  "size": [
+                    15.0,
+                    0.0,
+                    28.0
+                  ],
+                  "uv": [
+                    0.0,
+                    0.0
+                  ],
+                  "mirror": true,
+                  "inflate": 0.0
+                }
+              ],
+              "children": []
+            },
+            {
+              "name": "HSpikes_r2",
+              "pivot": [
+                0.5,
+                -4.0,
+                1.0
+              ],
+              "rotation": [
+                0.0,
+                0.0,
+                -0.0873
+              ],
+              "boxes": [
+                {
+                  "from": [
+                    -0.5,
+                    0.0,
+                    -14.0
+                  ],
+                  "size": [
+                    15.0,
+                    0.0,
+                    28.0
+                  ],
+                  "uv": [
+                    0.0,
+                    0.0
+                  ],
+                  "mirror": false,
+                  "inflate": 0.0
+                }
+              ],
+              "children": []
+            },
+            {
+              "name": "VSpikes_r1",
+              "pivot": [
+                -6.0,
+                4.0,
+                1.0
+              ],
+              "rotation": [
+                0.0,
+                0.0,
+                -0.1745
+              ],
+              "boxes": [
+                {
+                  "from": [
+                    0.0,
+                    -18.0,
+                    -14.0
+                  ],
+                  "size": [
+                    0.0,
+                    18.0,
+                    28.0
+                  ],
+                  "uv": [
+                    1.0,
+                    69.0
+                  ],
+                  "mirror": false,
+                  "inflate": 0.0
+                }
+              ],
+              "children": []
+            },
+            {
+              "name": "VSpikes_r2",
+              "pivot": [
+                6.0,
+                4.0,
+                1.0
+              ],
+              "rotation": [
+                0.0,
+                0.0,
+                0.1745
+              ],
+              "boxes": [
+                {
+                  "from": [
+                    0.0,
+                    -18.0,
+                    -14.0
+                  ],
+                  "size": [
+                    0.0,
+                    18.0,
+                    28.0
+                  ],
+                  "uv": [
+                    1.0,
+                    69.0
+                  ],
+                  "mirror": true,
+                  "inflate": 0.0
+                }
+              ],
+              "children": []
+            },
+            {
+              "name": "VSpikes_r3",
+              "pivot": [
+                -2.0,
+                2.0,
+                1.0
+              ],
+              "rotation": [
+                0.0,
+                0.0,
+                -0.0436
+              ],
+              "boxes": [
+                {
+                  "from": [
+                    0.0,
+                    -16.0,
+                    -14.0
+                  ],
+                  "size": [
+                    0.0,
+                    18.0,
+                    28.0
+                  ],
+                  "uv": [
+                    49.0,
+                    38.0
+                  ],
+                  "mirror": true,
+                  "inflate": 0.0
+                }
+              ],
+              "children": []
+            },
+            {
+              "name": "VSpikes_r4",
+              "pivot": [
+                2.0,
+                2.0,
+                1.0
+              ],
+              "rotation": [
+                0.0,
+                0.0,
+                0.0436
+              ],
+              "boxes": [
+                {
+                  "from": [
+                    0.0,
+                    -16.0,
+                    -14.0
+                  ],
+                  "size": [
+                    0.0,
+                    18.0,
+                    28.0
+                  ],
+                  "uv": [
+                    49.0,
+                    38.0
+                  ],
+                  "mirror": false,
+                  "inflate": 0.0
+                }
+              ],
+              "children": []
+            },
+            {
+              "name": "tail",
+              "pivot": [
+                0.0,
+                7.0,
+                10.0
+              ],
+              "rotation": [
+                -0.6109,
+                0.0,
+                0.0
+              ],
+              "boxes": [
+                {
+                  "from": [
+                    -2.0,
+                    -2.0,
+                    0.0
+                  ],
+                  "size": [
+                    4.0,
+                    4.0,
+                    12.0
+                  ],
+                  "uv": [
+                    59.0,
+                    0.0
+                  ],
+                  "mirror": false,
+                  "inflate": 0.0
+                },
+                {
+                  "from": [
+                    0.0,
+                    -4.0,
+                    8.0
+                  ],
+                  "size": [
+                    0.0,
+                    2.0,
+                    4.0
+                  ],
+                  "uv": [
+                    19.0,
+                    8.0
+                  ],
+                  "mirror": false,
+                  "inflate": 0.0
+                }
+              ],
+              "children": []
+            },
+            {
+              "name": "head",
+              "pivot": [
+                0.0,
+                6.0,
+                -10.6
+              ],
+              "rotation": [
+                0.2618,
+                0.0,
+                0.0
+              ],
+              "boxes": [
+                {
+                  "from": [
+                    -3.0,
+                    -3.0,
+                    -4.0
+                  ],
+                  "size": [
+                    6.0,
+                    6.0,
+                    5.0
+                  ],
+                  "uv": [
+                    0.0,
+                    0.0
+                  ],
+                  "mirror": false,
+                  "inflate": 0.0
+                },
+                {
+                  "from": [
+                    0.0,
+                    -5.0,
+                    -4.0
+                  ],
+                  "size": [
+                    0.0,
+                    2.0,
+                    3.0
+                  ],
+                  "uv": [
+                    21.0,
+                    15.0
+                  ],
+                  "mirror": false,
+                  "inflate": 0.0
+                }
+              ],
+              "children": []
+            },
+            {
+              "name": "left_arm",
+              "pivot": [
+                4.0,
+                8.0,
+                -7.0
+              ],
+              "rotation": [
+                0.0,
+                0.0,
+                0.0
+              ],
+              "boxes": [
+                {
+                  "from": [
+                    -1.0,
+                    0.0,
+                    -1.0
+                  ],
+                  "size": [
+                    3.0,
+                    5.0,
+                    3.0
+                  ],
+                  "uv": [
+                    0.0,
+                    29.0
+                  ],
+                  "mirror": false,
+                  "inflate": 0.0
+                },
+                {
+                  "from": [
+                    0.0,
+                    3.0,
+                    2.0
+                  ],
+                  "size": [
+                    2.0,
+                    2.0,
+                    2.0
+                  ],
+                  "uv": [
+                    18.0,
+                    0.0
+                  ],
+                  "mirror": false,
+                  "inflate": 0.0
+                }
+              ],
+              "children": []
+            },
+            {
+              "name": "right_arm",
+              "pivot": [
+                -4.0,
+                8.0,
+                -7.0
+              ],
+              "rotation": [
+                0.0,
+                0.0,
+                0.0
+              ],
+              "boxes": [
+                {
+                  "from": [
+                    -2.0,
+                    0.0,
+                    -1.0
+                  ],
+                  "size": [
+                    3.0,
+                    5.0,
+                    3.0
+                  ],
+                  "uv": [
+                    0.0,
+                    29.0
+                  ],
+                  "mirror": true,
+                  "inflate": 0.0
+                },
+                {
+                  "from": [
+                    -2.0,
+                    3.0,
+                    2.0
+                  ],
+                  "size": [
+                    2.0,
+                    2.0,
+                    2.0
+                  ],
+                  "uv": [
+                    18.0,
+                    0.0
+                  ],
+                  "mirror": true,
+                  "inflate": 0.0
+                }
+              ],
+              "children": []
+            },
+            {
+              "name": "left_leg",
+              "pivot": [
+                6.0,
+                9.0,
+                6.0
+              ],
+              "rotation": [
+                0.0,
+                0.0,
+                0.0
+              ],
+              "boxes": [
+                {
+                  "from": [
+                    -3.0,
+                    -1.0,
+                    -3.0
+                  ],
+                  "size": [
+                    5.0,
+                    8.0,
+                    5.0
+                  ],
+                  "uv": [
+                    0.0,
+                    12.0
+                  ],
+                  "mirror": false,
+                  "inflate": 0.0
+                }
+              ],
+              "children": []
+            },
+            {
+              "name": "right_leg",
+              "pivot": [
+                -6.0,
+                9.0,
+                6.0
+              ],
+              "rotation": [
+                0.0,
+                0.0,
+                0.0
+              ],
+              "boxes": [
+                {
+                  "from": [
+                    -2.0,
+                    -1.0,
+                    -3.0
+                  ],
+                  "size": [
+                    5.0,
+                    8.0,
+                    5.0
+                  ],
+                  "uv": [
+                    0.0,
+                    12.0
+                  ],
+                  "mirror": true,
+                  "inflate": 0.0
+                }
+              ],
+              "children": []
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "bounds": [
+    -15.0,
+    -5.984794728946634,
+    -15.757800853574015,
+    15.0,
+    24.0,
+    22.12400490774541
+  ],
+  "animationBounds": [
+    -15.0,
+    -5.984794728946634,
+    -15.757800853574015,
+    15.0,
+    24.0,
+    22.12400490774541
+  ],
+  "unitHeightScale": 0.5336037863402135,
+  "statePoses": {},
+  "cycles": [
+    {
+      "bone": "right_leg",
+      "kind": "walk",
+      "speed": 1.2,
+      "degree": 1.0,
+      "invert": false,
+      "phase": 0.0,
+      "weight": 0.2,
+      "drive": "walk"
+    },
+    {
+      "bone": "left_leg",
+      "kind": "walk",
+      "speed": 1.2,
+      "degree": 1.0,
+      "invert": true,
+      "phase": 0.0,
+      "weight": 0.2,
+      "drive": "walk"
+    },
+    {
+      "bone": "right_leg",
+      "kind": "bob",
+      "speed": 1.2,
+      "degree": 2.4000000000000004,
+      "invert": false,
+      "phase": 0.0,
+      "weight": 0.0,
+      "drive": "walk"
+    },
+    {
+      "bone": "left_leg",
+      "kind": "bob",
+      "speed": -1.2,
+      "degree": 2.4000000000000004,
+      "invert": false,
+      "phase": 0.0,
+      "weight": 0.0,
+      "drive": "walk"
+    },
+    {
+      "bone": "tail",
+      "kind": "walk",
+      "speed": 1.2,
+      "degree": 0.27999999999999997,
+      "invert": false,
+      "phase": 3.0,
+      "weight": 0.0,
+      "drive": "walk"
+    }
+  ],
+  "animations": {},
+  "license": "LGPL-3.0-only",
+  "source": "Alex’s Mobs",
+  "originalModel": "src/main/java/com/github/alexthe666/alexsmobs/client/model/ModelRockyRoller.java",
+  "modifications": {
+    "omitted_optional_parts": [],
+    "ground_alignment": 0.0,
+    "adaptations": [],
+    "animation": "Resolved native cycles/keyframes and flight/swim/rest transitions converted to data; remaining poses authored in Aetheria."
+  },
+  "texture_source": "src/main/resources/assets/alexsmobs/textures/entity/rocky_roller.png",
+  "source_commit": "09755dade2cfbdf14839e026d3af446f9d3ff843",
+  "source_sha256": "7baa87d9b7dc49bad4fc52608899489d79a95fbad125edefc1251807bfc8a1d4"
+}

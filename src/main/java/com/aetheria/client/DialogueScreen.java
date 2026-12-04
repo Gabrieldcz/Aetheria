@@ -1,0 +1,132 @@
+package com.aetheria.client;
+
+import com.aetheria.network.DialogueChoicePayload;
+import com.aetheria.network.DialoguePayload;
+import com.aetheria.network.NpcActionPayload;
+import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
+import net.minecraft.client.gui.DrawContext;
+import net.minecraft.client.gui.screen.Screen;
+import net.minecraft.client.sound.PositionedSoundInstance;
+import net.minecraft.text.OrderedText;
+import net.minecraft.text.Text;
+import org.lwjgl.glfw.GLFW;
+import java.util.List;
+
+/**
+ * The conversation box: the world stays visible, the text appears letter by letter in the speaker's voice, and the
+ * answers appear once they finish talking. Arrows/W-S pick, Enter/Space/E/click confirm, 1-6 answer directly; a
+ * press while text is still appearing shows it all at once.
+ */
+public final class DialogueScreen extends Screen {
+    private static final int W=340,TEXT_W=W-28,GOLD=0xFFE6C36A,INK=0xFFF3EEE2,SHADE=0xE8121822,EDGE=0xFF8F7440;
+    private final DialoguePayload data;
+    private float shown;
+    private int selected,lastBlip;
+    private List<OrderedText> lines=List.of();
+
+    public DialogueScreen(DialoguePayload data){super(Text.literal(data.name()));this.data=data;}
+    public DialoguePayload dialogue(){return data;}
+
+    /** QA hook: pick the answer whose action starts with {@code tag} (accept/claim/next keep the old pager words). */
+    public void action(String tag){
+        if(tag.equals("next")){ClientPlayNetworking.send(new NpcActionPayload(data.entity(),0,data.quest(),"next"));return;}
+        String want=switch(tag){case "accept"->"quest_start";case "claim"->"quest_claim";default->tag;};
+        for(int i=0;i<data.tags().size();i++)if(data.tags().get(i).startsWith(want)){choose(i);return;}
+        // The answer may live one page deeper (the quest page): go there through the legacy pager.
+        ClientPlayNetworking.send(new NpcActionPayload(data.entity(),0,data.quest(),tag));
+    }
+
+    @Override protected void init(){lines=textRenderer.wrapLines(Text.literal(data.text()),TEXT_W);}
+
+    private boolean typing(){return shown<data.text().length();}
+    private void finish(){shown=data.text().length();}
+
+    private void choose(int index){
+        if(index<0||index>=data.choices().size())return;
+        client.getSoundManager().play(PositionedSoundInstance.master(net.minecraft.sound.SoundEvents.UI_BUTTON_CLICK.value(),1.4F,.35F));
+        ClientPlayNetworking.send(new DialogueChoicePayload(data.entity(),index));
+    }
+
+    private void confirm(){
+        if(typing()){finish();return;}
+        if(data.choices().isEmpty())close();else choose(selected);
+    }
+
+    @Override public void tick(){
+        if(!typing())return;
+        float before=shown;
+        shown=Math.min(data.text().length(),shown+1.6F);
+        // A soft syllable every few letters, in this speaker's voice.
+        for(int i=(int)before;i<(int)shown;i++){
+            char ch=data.text().charAt(i);
+            if(Character.isLetter(ch)&&i-lastBlip>=3){
+                lastBlip=i;
+                var blip=com.aetheria.registry.ModSounds.get("voice_blip");
+                if(blip!=null)client.getSoundManager().play(PositionedSoundInstance.master(blip,data.voice()*(.94F+(ch%7)*.02F),.32F));
+            }
+        }
+    }
+
+    @Override public boolean keyPressed(int key,int scan,int mods){
+        int n=data.choices().size();
+        if(key==GLFW.GLFW_KEY_ESCAPE){close();return true;}
+        if(!typing()&&n>0){
+            if(key==GLFW.GLFW_KEY_UP||key==GLFW.GLFW_KEY_W){selected=Math.floorMod(selected-1,n);tickSound();return true;}
+            if(key==GLFW.GLFW_KEY_DOWN||key==GLFW.GLFW_KEY_S){selected=Math.floorMod(selected+1,n);tickSound();return true;}
+            if(key>=GLFW.GLFW_KEY_1&&key<GLFW.GLFW_KEY_1+n){choose(key-GLFW.GLFW_KEY_1);return true;}
+        }
+        if(key==GLFW.GLFW_KEY_ENTER||key==GLFW.GLFW_KEY_SPACE||key==GLFW.GLFW_KEY_E||key==GLFW.GLFW_KEY_KP_ENTER){confirm();return true;}
+        return super.keyPressed(key,scan,mods);
+    }
+
+    private void tickSound(){client.getSoundManager().play(PositionedSoundInstance.master(net.minecraft.sound.SoundEvents.BLOCK_NOTE_BLOCK_HAT.value(),1.8F,.2F));}
+
+    @Override public boolean mouseClicked(double mx,double my,int button){
+        if(!typing())for(int i=0;i<data.choices().size();i++)if(inside(choiceBox(i),mx,my)){choose(i);return true;}
+        confirm();return true;
+    }
+
+    @Override public void mouseMoved(double mx,double my){
+        if(!typing())for(int i=0;i<data.choices().size();i++)if(inside(choiceBox(i),mx,my))selected=i;
+    }
+
+    private int[] box(){
+        int h=26+Math.max(3,lines.size())*11+(typing()||data.choices().isEmpty()?0:6+data.choices().size()*14);
+        int x=width/2-W/2,y=height-h-46;
+        return new int[]{x,y,W,h};
+    }
+    private int[] choiceBox(int i){var b=box();int top=b[1]+18+Math.max(3,lines.size())*11+6;return new int[]{b[0]+12,top+i*14-2,W-24,13};}
+    private static boolean inside(int[] r,double mx,double my){return mx>=r[0]&&mx<r[0]+r[2]&&my>=r[1]&&my<r[1]+r[3];}
+
+    @Override public void renderBackground(DrawContext c,int mx,int my,float dt){}
+
+    @Override public void render(DrawContext c,int mx,int my,float dt){
+        var b=box();int x=b[0],y=b[1],h=b[3];
+        // Box: dark glass with a double gold rule; the name sits on a tab above the left corner.
+        com.aetheria.client.ui.UiKit.framed(c,x-4,y-4,W+8,h+8);
+        int nameW=textRenderer.getWidth(title)+40;
+        c.drawGuiTexture(com.aetheria.client.ui.UiKit.BANNER,x+6,y-18,nameW,22);
+        c.drawTextWithShadow(textRenderer,title,x+26,y-11,0xFFFFE9B0);
+        // Text, revealed letter by letter across the wrapped lines.
+        int budget=(int)shown,ty=y+14;
+        for(var line:lines){
+            var sb=new StringBuilder();
+            line.accept((i,style,cp)->{sb.appendCodePoint(cp);return true;});
+            String s=sb.toString();
+            if(budget<=0)break;
+            c.drawTextWithShadow(textRenderer,s.substring(0,Math.min(s.length(),budget)),x+14,ty,INK);
+            budget-=s.length()+(s.endsWith(" ")?0:1);ty+=11;
+        }
+        if(!typing()){
+            if(data.choices().isEmpty()){
+                if((System.currentTimeMillis()/400)%2==0)c.drawTextWithShadow(textRenderer,"▼",x+W-18,y+h-14,GOLD);
+            }else for(int i=0;i<data.choices().size();i++){
+                var r=choiceBox(i);boolean on=i==selected;
+                if(on){c.fillGradient(r[0],r[1],r[0]+r[2],r[1]+r[3],0x305CDECE,0x105CDECE);c.fill(r[0],r[1]+r[3]-1,r[0]+r[2],r[1]+r[3],0x80E6C36A);}
+                c.drawTextWithShadow(textRenderer,(on?"✦ ":"   ")+data.choices().get(i),r[0]+4,r[1]+3,on?GOLD:0xFFC9CED6);
+            }
+        }
+    }
+
+    @Override public boolean shouldPause(){return false;}
+}

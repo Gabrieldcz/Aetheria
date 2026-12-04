@@ -1,0 +1,63 @@
+{
+  "id": "hist_07_selo_vazio",
+  "title": "A última testemunha",
+  "npc": "nilo",
+  "tier": 6,
+  "description": "Entre no End pelos meios conhecidos e visite Vazio em (0,-2560), relativo ao spawn original. Reúna quatro pérolas e entregue-as a Nilo em Limiar. Ouça Iara para unir os cinco testemunhos. O Eco do Vazio desperta quando você chega: vença-o antes do testemunho.",
+  "prerequisites": [
+    "hist_06_selo_raiz"
+  ],
+  "steps": [
+    {
+      "type": "REACH_LOCATION",
+      "target": "aetheria:seal_5;0;1;0;24",
+      "count": 1,
+      "text": "Visitar Vazio no End: spawn (0,-2560)"
+    },
+    {
+      "type": "DEFEAT_BOSS",
+      "target": "aetheria:void_echo",
+      "count": 1,
+      "text": "Vencer o Eco do Vazio no santuário"
+    },
+    {
+      "type": "COLLECT_ITEM",
+      "target": "minecraft:ender_pearl",
+      "count": 4,
+      "text": "Reunir quatro pérolas do End"
+    },
+    {
+      "type": "DELIVER_ITEM",
+      "target": "minecraft:ender_pearl",
+      "count": 4,
+      "text": "Entregar quatro pérolas a Nilo em Limiar",
+      "npc": "nilo"
+    },
+    {
+      "type": "TALK_NPC",
+      "target": "iara",
+      "count": 1,
+      "text": "Unir os testemunhos com Iara em Limiar"
+    }
+  ],
+  "rewards": {
+    "experience": 550,
+    "points": 2,
+    "items": [
+      {
+        "item": "minecraft:emerald",
+        "count": 8
+      },
+      {
+        "item": "aetheria:amber_draught",
+        "count": 2
+      }
+    ]
+  },
+  "dialogue": {
+    "available": "O último mapa não termina neste mundo. No End, Vazio espera em (0,-2560) do spawn original. Traga quatro pérolas; Iara ouvirá o que restou.",
+    "active": "Visite Vazio no End em (0,-2560), reúna quatro pérolas e entregue-as a mim em Limiar. Depois procure Iara na praça. Marque a volta.",
+    "completed": "Cinco selos, cinco escolhas. Herobrine sussurra: eu poderia poupar vocês de escolher. Iara responde: então não seríamos nós. Vazio se estabiliza.",
+    "claimed": "Os cinco selos resistem. Iara tem uma última lanterna para Véspera. A Convergência e o confronto com Herobrine aguardam a próxima sessão."
+  }
+}

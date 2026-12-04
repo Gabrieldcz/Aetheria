@@ -1,0 +1,61 @@
+{
+  "radius": 22,
+  "headroom": 10,
+  "foundation": 4,
+  "sites": [
+    {
+      "number": 1,
+      "name": "Memória",
+      "dimension": "minecraft:overworld",
+      "offsetX": 1024,
+      "offsetZ": -1024,
+      "floor": "minecraft:stone_bricks",
+      "altar": "minecraft:amethyst_block"
+    },
+    {
+      "number": 2,
+      "name": "Cinza",
+      "dimension": "minecraft:overworld",
+      "offsetX": -1536,
+      "offsetZ": -768,
+      "floor": "minecraft:polished_blackstone_bricks",
+      "altar": "minecraft:magma_block"
+    },
+    {
+      "number": 3,
+      "name": "Maré",
+      "dimension": "minecraft:overworld",
+      "offsetX": 1024,
+      "offsetZ": 1536,
+      "floor": "minecraft:prismarine_bricks",
+      "altar": "minecraft:sea_lantern"
+    },
+    {
+      "number": 4,
+      "name": "Raiz",
+      "dimension": "minecraft:overworld",
+      "offsetX": -1024,
+      "offsetZ": 1536,
+      "floor": "minecraft:mossy_stone_bricks",
+      "altar": "minecraft:moss_block"
+    },
+    {
+      "number": 5,
+      "name": "Vazio",
+      "dimension": "minecraft:the_end",
+      "offsetX": 0,
+      "offsetZ": -2560,
+      "floor": "minecraft:purpur_block",
+      "altar": "minecraft:crying_obsidian"
+    },
+    {
+      "number": 6,
+      "name": "Convergência",
+      "dimension": "minecraft:overworld",
+      "offsetX": 4096,
+      "offsetZ": 4096,
+      "floor": "minecraft:polished_blackstone_bricks",
+      "altar": "minecraft:crying_obsidian"
+    }
+  ]
+}

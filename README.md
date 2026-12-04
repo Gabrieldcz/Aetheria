@@ -2,7 +2,11 @@
 
 Mod de aventura e RPG para **Minecraft Java 1.21.1** (Fabric).
 
-> 🚧 **Em desenvolvimento.** Ainda não há versão para baixar.
+> 🚧 **Em desenvolvimento.** A versão 0.12.0-dev já é jogável.
+
+## Download
+
+Baixe o `.jar` em **[Releases](../../releases)** e coloque na pasta `mods` do Minecraft (com Fabric Loader e Fabric API instalados).
 
 ## O que tem
 

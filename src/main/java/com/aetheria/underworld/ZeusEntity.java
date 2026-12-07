@@ -83,9 +83,10 @@ public final class ZeusEntity extends UnderworldBoss {
                 }
             }
             case Z_SHOCK->{
-                if(t==0){BossEffects.sigil(w,feet,3,STORM,12);BossEffects.ripple(w,feet,13,STORM,12,26);struck.clear();sound(w,SoundEvents.BLOCK_BEACON_POWER_SELECT,1.5F,.6F);}
-                if(t==12){strikeArea(w,feet,3,10,true,0,null);for(var e:victims(w,feet,3.5))knock(e,getPos(),1.3,.4);BossEffects.nova(w,feet,3,STORM);}
-                if(t>=12){double front=front(t-12,13,26);
+                if(t==0){BossEffects.sigil(w,feet,3,STORM,14);BossEffects.ripple(w,feet,13,STORM,14,26);struck.clear();sound(w,SoundEvents.BLOCK_BEACON_POWER_SELECT,1.5F,.6F);}
+                // Caught in the core it is struck once: the wave rolling out of it passes over the same player (F5).
+                if(t==14){for(var e:victims(w,feet,3)){strike(e,10,true,0,null);struck.add(e.getUuid());}for(var e:victims(w,feet,3.5))knock(e,getPos(),1.3,.4);BossEffects.nova(w,feet,3,STORM);}
+                if(t>=14){double front=front(t-14,13,26);
                     for(var e:victims(w,feet,14))if(!struck.contains(e.getUuid())&&ripple(Math.sqrt(horizontal(e)),front,e.isOnGround())){struck.add(e.getUuid());strike(e,8,true,0,new StatusEffectInstance(StatusEffects.SLOWNESS,40,1));}}
             }
             case Z_HARPIES->{
@@ -104,12 +105,13 @@ public final class ZeusEntity extends UnderworldBoss {
             }
             case Z_CHAIN->{
                 if(t<14&&t%2==0)w.spawnParticles(ParticleTypes.ELECTRIC_SPARK,getX(),getY()+getHeight()*.6,getZ(),8,.6,.6,.6,.2);
-                if(t==0)sound(w,SoundEvents.BLOCK_BEACON_ACTIVATE,1.5F,1.6F);
+                // The chain leaps from him to the nearest within 14 blocks: that reach is drawn on the ground (it had no mark).
+                if(t==0){sound(w,SoundEvents.BLOCK_BEACON_ACTIVATE,1.5F,1.6F);BossEffects.sigil(w,feet,14,STORM,14);}
                 if(t==14){
                     var hit=new HashSet<UUID>();Vec3d from=getPos().add(0,getHeight()*.6,0);LivingEntity at=null;
                     for(int hop=0;hop<4;hop++){
                         Vec3d origin=from;double reach=hop==0?14:8;
-                        LivingEntity next=victims(w,origin,reach).stream().filter(e->!hit.contains(e.getUuid())).min(Comparator.comparingDouble(e->e.getPos().squaredDistanceTo(origin))).orElse(null);
+                        LivingEntity next=victims(w,origin,reach).stream().filter(e->!hit.contains(e.getUuid())&&clearLine(w,origin,e)).min(Comparator.comparingDouble(e->e.getPos().squaredDistanceTo(origin))).orElse(null);
                         if(next==null)break;
                         Vec3d to=next.getBoundingBox().getCenter();BossEffects.laser(w,from,to,STORM,0);
                         strike(next,8,true,0,null);hit.add(next.getUuid());from=to;at=next;
@@ -131,8 +133,8 @@ public final class ZeusEntity extends UnderworldBoss {
                 }
             }
             case Z_GUST->{
-                if(t==0){face(target);aim=toward(target);BossEffects.wedge(w,feet,feet.add(aim),7,.8,STORM,12);sound(w,SoundEvents.ENTITY_BREEZE_INHALE,1.5F,.6F);}
-                if(t==12){strikeCone(w,feet,aim,7,.8,6,true,0,null);for(var e:victims(w,feet,7.5))if(e.getPos().subtract(getPos()).dotProduct(aim)>0)knock(e,getPos(),1.9,.55);
+                if(t==0){face(target);aim=toward(target);BossEffects.wedge(w,feet,feet.add(aim),7,.8,STORM,14);sound(w,SoundEvents.ENTITY_BREEZE_INHALE,1.5F,.6F);}
+                if(t==14){strikeCone(w,feet,aim,7,.8,6,true,0,null);for(var e:victims(w,feet,7.5))if(e.getPos().subtract(getPos()).dotProduct(aim)>0)knock(e,getPos(),1.9,.55);
                     sound(w,SoundEvents.ENTITY_BREEZE_WIND_BURST.value(),1.5F,.7F);Vec3d at=getPos().add(aim.multiply(3)).add(0,1,0);w.spawnParticles(ParticleTypes.GUST,at.x,at.y,at.z,6,1.5,.4,1.5,0);}
             }
             default->{}

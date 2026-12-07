@@ -45,6 +45,9 @@ class CampaignTest {
         assertEquals(all,QuestJson.decode(QuestJson.encode(all)));
     }
     @Test void naturalOrWrongArenaBossDoesNotCountForTheCampaign(){
+        // F5: the chapters of Asphodel count only in the hall.
+        for(String q:List.of("sub_02_cerbero","sub_03_caronte","sub_04_hades")){assertTrue(QuestRules.campaignArenaMatches(q,"asphodel"));assertFalse(QuestRules.campaignArenaMatches(q,""));}
+        assertTrue(QuestRules.campaignArenaMatches("sub_05_cronos",""));
         assertFalse(QuestRules.campaignArenaMatches("hist_03_selo_memoria",""));assertFalse(QuestRules.campaignArenaMatches("hist_03_selo_memoria","seal_2"));assertTrue(QuestRules.campaignArenaMatches("hist_03_selo_memoria","seal_1"));
         for(int n=3;n<=5;n++){String q=List.of("hist_05_selo_mare","hist_06_selo_raiz","hist_07_selo_vazio").get(n-3);assertTrue(QuestRules.campaignArenaMatches(q,"seal_"+n));assertFalse(QuestRules.campaignArenaMatches(q,""));assertFalse(QuestRules.campaignArenaMatches(q,"seal_"+(n-1)));}
         assertFalse(QuestRules.campaignArenaMatches("hist_04_selo_cinza","seal_1"));assertTrue(QuestRules.campaignArenaMatches("hist_04_selo_cinza","seal_2"));assertTrue(QuestRules.campaignArenaMatches("qa_boss",""));

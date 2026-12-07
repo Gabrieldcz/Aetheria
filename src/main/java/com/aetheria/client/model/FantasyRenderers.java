@@ -229,8 +229,13 @@ public final class FantasyRenderers {
             if(champion&&e instanceof AetherCreatureEntity c){ChampionAnimations.pose(id,byName,c,limb,amount,age,yaw,pitch,age-e.age);return;}
             if(e instanceof AetherCreatureEntity c&&EcologyAnimations.pose(id,byName,c,limb,amount,age,yaw,pitch))return;
             if(e instanceof com.aetheria.ocean.LeviathanEntity sea){
-                String clip=sea.attack()==2?"Bite":sea.attack()==3?"Roar":"Swim";
-                float time=sea.attack()==0||sea.attack()==1?age/20F:sea.animationSeconds(age-e.age);
+                // F5: the jaws gape through the warning and shut as the charge sets off (tick 35); they open full on the
+                // whirlpool's first pull and on the jet (tick 40) and stay open while it lasts. Each clip is 3 frames at
+                // 3 a second; they used to run from the pick and be over 20 ticks before the blow.
+                float secs=sea.animationSeconds(age-e.age);String clip;float time;
+                if(sea.attack()==2){clip="Bite";time=Math.max(0,secs-(35/20F-2/3F));}
+                else if(sea.attack()==3||sea.attack()==1&&secs<3.5F){clip="Roar";time=Math.max(0,secs-(40/20F-1/3F));}
+                else {clip="Swim";time=age/20F;}
                 for(var named:parts)SeaAnimations.apply(named.base(),named.part(),clip,time);
                 return;
             }
@@ -246,21 +251,15 @@ public final class FantasyRenderers {
                 if(boss.getType()==com.aetheria.expansion.RealmBosses.VOID){VoidEchoAnimations.pose(byName,boss,age,age-e.age);return;}
                 if(boss.getType()==com.aetheria.expansion.RealmBosses.TIDE||boss.getType()==com.aetheria.expansion.RealmBosses.ROOT){GuardianAnimations.pose(byName,boss,limb,amount,age,yaw,pitch,age-e.age);return;}
                 String clip;float time;
-                if(boss.attack()==1){clip=boss.magusRig()?"animation.magus.casting":"animation.awakener.meteor_charge";time=boss.animationSeconds(age-e.age)*(boss.magusRig()?2F/6F:1F);}
-                else if(boss.attack()==2){clip=boss.magusRig()?"animation.magus.casting2":"animation.awakener.beam_large";time=boss.animationSeconds(age-e.age)*(boss.magusRig()?2F/4.5F:3F/4.5F);}
-                else if(boss.attack()==3){clip=boss.magusRig()?"animation.magus.intro":"animation.awakener.beam_1";time=boss.animationSeconds(age-e.age)*1.5F/3.25F;}
-                else if(boss.attack()>=4&&boss.attack()<=6){
-                    // Perseguidoras, combo e invocação têm seus próprios clipes modelados, esticados sobre a linha do tempo comprometida do servidor.
-                    int ph=com.aetheria.util.BossEncounterRules.phase(boss.getHealth(),boss.getMaxHealth());float ticks=boss.animationSeconds(age-e.age)*20,wind=com.aetheria.util.BossEncounterRules.windup(boss.attack(),Math.min(3,ph));
-                    if(boss.attack()==4){clip=boss.magusRig()?"animation.magus.glovepull":"animation.awakener.beam_1";time=ticks/(wind+20)*(boss.magusRig()?3F:1.5F);}
-                    else if(boss.attack()==6){clip=boss.magusRig()?"animation.magus.glovepull3":"animation.awakener.meteor_channel";time=ticks/(wind+20)*(boss.magusRig()?3F:6F);}
-                    else {
-                        float gap=ph>=3?14:18;int hit=(int)Math.max(0,(ticks-wind)/gap);
-                        if(ticks<wind){clip=boss.magusRig()?"animation.magus.dashforward":"animation.awakener.beam_1";time=ticks/wind*(boss.magusRig()?1F:.75F);}
-                        else {clip=boss.magusRig()?(hit%2==0?"animation.magus.cast.quick":"animation.magus.cast.quick2"):"animation.awakener.beam_1";time=((ticks-wind)%gap)/gap*(boss.magusRig()?.5F:1.5F);}
-                    }
+                if(boss.attack()>=1&&boss.attack()<=6){
+                    // The contact keyframe of each clip falls on the tick the server deals the blow (util/RealmBossClips).
+                    int ph=Math.min(3,com.aetheria.util.BossEncounterRules.phase(boss.getHealth(),boss.getMaxHealth()));
+                    var frame=com.aetheria.util.RealmBossClips.frame(boss.attack(),boss.magusRig(),boss.animationSeconds(age-e.age)*20,ph);
+                    clip=frame.clip();time=frame.seconds();
                 }
-                else {clip=amount>.05F?"animation.magus.walk_1":boss.magusRig()?"animation.magus.idle":"animation.awakener.idle";time=amount>.05F?limb*.09F:age/20F;}
+                // The Sentinela floats and has no walk of her own: the Arconte's walk on her rig popped between poses.
+                else if(boss.magusRig()){clip=amount>.05F?"animation.magus.walk_1":"animation.magus.idle";time=amount>.05F?limb*.09F:age/20F;}
+                else {clip="animation.awakener.idle";time=age/20F;}
                 for(var named:parts)BossAnimations.apply(named.base(),named.part(),clip,time,boss.attack()==0);
                 return;
             }

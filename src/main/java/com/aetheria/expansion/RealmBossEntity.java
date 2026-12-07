@@ -22,6 +22,9 @@ import java.util.*;
 
 /** Padrões comprometidos e avisados, com ciclo de vida limitado e pertencente ao encontro. */
 public final class RealmBossEntity extends HostileEntity {
+    /** A boss never leaves its fight through a portal (as the Ender Dragon and the Wither): Herobrine fell into the
+     *  End's exit portal mid-fight on 03/12 and was carried out of the End. */
+    @Override public boolean canUsePortals(boolean allowVehicles){return false;}
     private static final TrackedData<Integer> ATTACK=DataTracker.registerData(RealmBossEntity.class,TrackedDataHandlerRegistry.INTEGER);
     private static final TrackedData<Long> START=DataTracker.registerData(RealmBossEntity.class,TrackedDataHandlerRegistry.LONG);
     /** O ciclo aéreo de Herobrine (GROUND, RISE, AIR, FALL, LANDING) e seu gesto de provocação, cada um com seu tick de início. */
@@ -81,6 +84,15 @@ public final class RealmBossEntity extends HostileEntity {
     private boolean seal(int n){return stable.contains(com.aetheria.util.FinalEncounterRules.CHAPTERS.get(n+1));}
     private void speak(ServerWorld w,String line){for(var p:w.getPlayers(this::eligible)){p.sendMessage(Text.literal("Herobrine: "+line));p.networkHandler.sendPacket(new net.minecraft.network.packet.s2c.play.TitleFadeS2CPacket(5,40,15));p.networkHandler.sendPacket(new net.minecraft.network.packet.s2c.play.TitleS2CPacket(Text.translatable("message.aetheria.herobrine.phase",phase)));p.networkHandler.sendPacket(new net.minecraft.network.packet.s2c.play.SubtitleS2CPacket(Text.literal(line)));}com.aetheria.Aetheria.LOGGER.info("[Final] phase={} line={}",phase,line);}
     /** Os guardiões se apresentam uma vez por combate: o nome como título, o epíteto do selo como subtítulo. */
+    private static final int PHASE_HOLD=30;
+    private int phaseHold;private boolean announced;
+    /** The line under the screen as a guardian changes phase (boss.aetheria.<id>.phase2/3). */
+    private void phaseLine(ServerWorld w){
+        var line=Text.translatable("boss.aetheria."+net.minecraft.registry.Registries.ENTITY_TYPE.getId(getType()).getPath()+".phase"+phase).formatted(net.minecraft.util.Formatting.GOLD);
+        for(var p:w.getPlayers(this::eligible)){p.networkHandler.sendPacket(new net.minecraft.network.packet.s2c.play.TitleFadeS2CPacket(5,40,15));p.networkHandler.sendPacket(new net.minecraft.network.packet.s2c.play.TitleS2CPacket(Text.empty()));p.networkHandler.sendPacket(new net.minecraft.network.packet.s2c.play.SubtitleS2CPacket(line));}
+    }
+    /** The blast of this boss's element (Herobrine's is the void's; element() is 0 for him, the Sentinela's). */
+    private String impactSound(){return com.aetheria.registry.ModSounds.bossImpact(finalBoss()?4:element());}
     private void announce(ServerWorld w){
         String epithet=new String[]{"O céu que não esquece","A forja que não se apaga","A maré que não devolve","A raiz que não solta","O eco que não termina"}[element()];
         for(var p:w.getPlayers(this::eligible)){p.networkHandler.sendPacket(new net.minecraft.network.packet.s2c.play.TitleFadeS2CPacket(10,50,20));p.networkHandler.sendPacket(new net.minecraft.network.packet.s2c.play.TitleS2CPacket(getDisplayName().copy().formatted(net.minecraft.util.Formatting.GOLD)));p.networkHandler.sendPacket(new net.minecraft.network.packet.s2c.play.SubtitleS2CPacket(Text.literal(epithet)));}
@@ -100,7 +112,20 @@ public final class RealmBossEntity extends HostileEntity {
 
     private int damagePattern;
     /** Os bosses sempre podem ser atingidos enquanto lançam poderes (inclusive padrões de arena e lançamentos aéreos de Herobrine). */
-    public boolean guarded(){return false;}
+    /** F5: during a pattern or an arena warning a blow lands at a fifth (BossEncounterRules.warded); Herobrine too, until his arena warning ends and never in a transition. */
+    public boolean warded(){return finalBoss()?transition==0&&BossEncounterRules.warded(engaged,attack(),arenaTicks,com.aetheria.util.FinalEncounterRules.arenaWardEnd()):BossEncounterRules.warded(engaged,attack(),arenaTicks);}
+    private int wardRing=-99;
+    /**
+     * The middle of the arena. The seal guardians stand 8 blocks north of their sanctuary's centre when they appear
+     * (city/SealSanctuaries), and until F5 their arenas were drawn around that spot, which left the south of the
+     * sanctuary out of reach of every arena; now they are drawn around the sanctuary itself.
+     */
+    private Vec3d arenaCenter(){
+        Vec3d h=Vec3d.ofBottomCenter(home);
+        for(String tag:getCommandTags())if(tag.startsWith("aetheria_seal_"))return h.add(0,0,8);
+        return h;
+    }
+    private int arenaAfter(int ticks){return finalBoss()?BossEncounterRules.nextArenaTick(ticks):BossEncounterRules.nextRealmArenaTick(ticks);}
     private String musicEvent=defaultMusic();
     /** Cada guardião tem seu próprio tema; o NBT RealmMusic ainda pode sobrescrevê-lo. */
     private String defaultMusic(){return finalBoss()?"aetheria:music.final_1":"aetheria:music."+new String[]{"sentinel_battle","archon_battle","tide_battle","root_battle","void_battle"}[element()];}
@@ -152,11 +177,15 @@ public final class RealmBossEntity extends HostileEntity {
     @Override public boolean damage(DamageSource source,float amount){
         boolean forced=source.isOf(net.minecraft.entity.damage.DamageTypes.GENERIC_KILL)||source.isOf(net.minecraft.entity.damage.DamageTypes.OUT_OF_WORLD);
         if(!forced&&descent>0)return false;
-        if(!forced&&guarded()&&source.getAttacker() instanceof PlayerEntity p){
-            if(finalBoss()&&airborne()&&getWorld() instanceof ServerWorld w){w.spawnParticles(ParticleTypes.END_ROD,getX(),getY()+1.1,getZ(),6,.4,.6,.4,.05);if(mockCooldown<=0)mock(w,"air",p);}
-            return false;
+        boolean ward=!forced&&warded()&&source.getAttacker() instanceof PlayerEntity;
+        if(ward&&age-wardRing>=8&&getWorld() instanceof ServerWorld w){
+            // The blow glances off the ward: it is heard and seen, so a fifth of the damage never reads as a missed hit.
+            wardRing=age;w.playSound(null,getX(),getY()+1,getZ(),net.minecraft.sound.SoundEvents.ITEM_SHIELD_BLOCK,SoundCategory.HOSTILE,.9F,1.35F);
+            w.spawnParticles(ParticleTypes.ENCHANTED_HIT,getX(),getY()+1.3,getZ(),10,.5,.6,.5,.15);
+            // In the air Herobrine scoffs at the blow (his aerial casts were untouchable until November).
+            if(finalBoss()&&airborne()&&mockCooldown<=0&&source.getAttacker() instanceof PlayerEntity p){w.spawnParticles(ParticleTypes.END_ROD,getX(),getY()+1.1,getZ(),6,.4,.6,.4,.05);mock(w,"air",p);}
         }
-        boolean took=super.damage(source,BossEncounterRules.incomingDamage(amount,getMaxHealth(),forced));
+        boolean took=super.damage(source,BossEncounterRules.incomingDamage(BossEncounterRules.wardedDamage(amount,ward),getMaxHealth(),forced));
         if(took&&finalBoss()&&!forced&&flight()==GROUND&&source.getAttacker() instanceof PlayerEntity){if(combatTicks-lastHitAt>50)recentHits=0;recentHits++;lastHitAt=combatTicks;}
         // No chão ele deixa que o acertem e responde com desprezo: limpa o ombro, solta uma fala sobre o golpe.
         if(took&&finalBoss()&&!forced&&flight()==GROUND&&attack()==0&&source.getAttacker() instanceof PlayerEntity p&&getWorld() instanceof ServerWorld w&&random.nextFloat()<.22F){
@@ -170,16 +199,19 @@ public final class RealmBossEntity extends HostileEntity {
         super.tick();if(!(getWorld() instanceof ServerWorld w))return;
         if(!isAlive()){cleanup();bar.clearPlayers();return;}
         if(descent>0){descend(w);return;}
-        if(home==null){home=getBlockPos();if(finalBoss()&&getCommandTags().contains("aetheria_final")){var site=com.aetheria.city.SealSanctuaries.region(getServer(),6);if(site!=null)home=new BlockPos(site.x(),site.y()+1,site.z());}}
+        if(home==null){home=getBlockPos();if(finalBoss()&&getCommandTags().contains("aetheria_final")&&!getCommandTags().contains("aetheria_end")){var site=com.aetheria.city.SealSanctuaries.region(getServer(),6);if(site!=null)home=new BlockPos(site.x(),site.y()+1,site.z());}}
         // O nome e a cor raramente mudam e o público é atualizado quatro vezes por segundo: nada de Text ou raycasts por tick.
         // Six notches tell the HUD the bar has three phases, twenty that it has four (client/hud/BossBars).
         if(age%20==0){bar.setName(getDisplayName());bar.setColor(BAR_COLORS[element()]);bar.setStyle(finalBoss()?BossBar.Style.NOTCHED_20:BossBar.Style.NOTCHED_6);}
         bar.setPercent(Math.clamp(getHealth()/getMaxHealth(),0,1));
-        if(age%5==0)for(var p:w.getPlayers())if(eligible(p)&&getVisibilityCache().canSee(p))bar.addPlayer(p);else bar.removePlayer(p);
+        // Once the fight is on, the bar stays while the player takes cover (it used to vanish behind every pillar).
+        if(age%5==0)for(var p:w.getPlayers())if(eligible(p)&&(engaged||getVisibilityCache().canSee(p)))bar.addPlayer(p);else bar.removePlayer(p);
         if(w.getDifficulty()==Difficulty.PEACEFUL){setTarget(null);resetEncounter();return;}
         if(finalBoss()){if(mockCooldown>0)mockCooldown--;glide(w);}
         if(squaredDistanceTo(Vec3d.ofCenter(home))>28*28){if(finalBoss())land();refreshPositionAndAngles(home.getX()+.5,home.getY(),home.getZ()+.5,getYaw(),0);setTarget(null);resetEncounter();return;}
         var target=getTarget();
+        // With others still in the fight, losing one foe turns the boss to the next instead of starting over (F5).
+        if(engaged&&(!(target instanceof PlayerEntity gone)||!eligible(gone))){var other=w.getClosestPlayer(getX(),getY(),getZ(),32,e->e instanceof PlayerEntity q&&eligible(q));if(other!=null){setTarget(other);target=other;}}
         if(!(target instanceof PlayerEntity p)||!eligible(p)){
             // Reinicia uma vez ao perder o alvo, não a cada tick ocioso (o reinício percorre todos os jogadores por causa da música).
             setTarget(null);if(!idleReset||airborne()){resetEncounter();idleReset=true;}
@@ -189,7 +221,7 @@ public final class RealmBossEntity extends HostileEntity {
         resetTicks=0;idleReset=false;
         if(finalBoss()){still.update(p.getX(),p.getY(),p.getZ(),1);if(getVisibilityCache().canSee(p))hiddenTicks=0;else hiddenTicks++;if(flipCooldown>0)flipCooldown--;}
         if(!engaged){
-            engaged=true;if(finalBoss())musicEvent="aetheria:music.final_"+phase;combatTicks=0;arenaTicks=0;nextArena=BossEncounterRules.ARENA_COOLDOWN_TICKS;
+            engaged=true;if(finalBoss())musicEvent="aetheria:music.final_"+phase;combatTicks=0;arenaTicks=0;nextArena=arenaAfter(0);
             participants=Math.max(1,w.getPlayers(this::eligible).size());
             float fraction=getHealth()/getMaxHealth();
             getAttributeInstance(EntityAttributes.GENERIC_MAX_HEALTH).setBaseValue((finalBoss()?840:BossEncounterRules.guardianHealth(element()))*BossEncounterRules.healthScale(participants));
@@ -197,7 +229,7 @@ public final class RealmBossEntity extends HostileEntity {
             if(finalBoss()){stable.clear();for(var player:w.getPlayers(this::eligible))for(String chapter:com.aetheria.util.FinalEncounterRules.CHAPTERS)if(com.aetheria.quests.QuestDataAttachment.get(player).isClaimed(chapter))stable.add(chapter);speak(w,"Eu lhes ofereci um mundo sem perda.");
                 // Primeiro um breve olhar para eles, de braços cruzados, antes de alçar voo.
                 groundTicks=com.aetheria.util.FinalEncounterRules.groundWindow(phase)-70;if(flight()==GROUND)gesture(TAUNT_CROSS);}
-            else announce(w);
+            else if(!announced){announced=true;announce(w);}
         }
         combatTicks++;
         if(finalBoss()&&combatTicks%12==0){var at=getPos().add(0,1.1,0);com.aetheria.network.CombatEffectPayload.send(w,3,at,at,.85,3,0,18);}
@@ -211,11 +243,13 @@ public final class RealmBossEntity extends HostileEntity {
                 if(--blinkTicks==0){w.spawnParticles(ParticleTypes.LARGE_SMOKE,getX(),getY()+1,getZ(),24,.4,.9,.4,.02);refreshPositionAndAngles(blinkTo.x,blinkTo.y,blinkTo.z,getYaw(),getPitch());com.aetheria.registry.ModSounds.play(w,getPos(),"boss_blink",SoundCategory.HOSTILE,1.4F,.8F);}
                 return;}
         }
-        if(guarded()&&combatTicks%8==0)com.aetheria.network.CombatEffectPayload.send(w,5,getPos().add(0,1.5,0),getPos().add(0,1.5,0),finalBoss()?1.35:2.1,palette(),0,10);
+        if(warded()&&combatTicks%8==0)com.aetheria.network.CombatEffectPayload.send(w,5,getPos().add(0,1.5,0),getPos().add(0,1.5,0),finalBoss()?1.35:2.1,palette(),0,10);
         if(combatTicks%20==1)syncMusic(w);
         for(var it=owned.iterator();it.hasNext();){var e=it.next();if(!e.isAlive()||minionExpiry.containsKey(e.getUuid())&&combatTicks>=minionExpiry.get(e.getUuid())){e.discard();minionExpiry.remove(e.getUuid());it.remove();}}
         int next=currentPhase();
-        if(next>phase){phase=next;if(finalBoss()){dataTracker.set(ATTACK,9);dataTracker.set(START,w.getTime());arenaTicks=0;transition=40;blinkTicks=0;phaseOmen(w);cooldown=24;musicEvent="aetheria:music.final_"+phase;syncMusic(w);speak(w,switch(phase){case 2->"Memória recusa meu silêncio.";case 3->"Os vivos ainda escolhem a maré.";default->"Então carreguem o peso do amanhã.";});return;}com.aetheria.registry.ModSounds.play(w,getPos(),"boss_roar",SoundCategory.HOSTILE,1.4F,.85F);BossEffects.nova(w,getPos(),7,fxPalette());BossEffects.shockwave(w,getPos(),7,palette());}
+        if(next>phase){phase=next;if(finalBoss()){dataTracker.set(ATTACK,9);dataTracker.set(START,w.getTime());arenaTicks=0;transition=40;blinkTicks=0;phaseOmen(w);cooldown=24;musicEvent="aetheria:music.final_"+phase;syncMusic(w);speak(w,switch(phase){case 2->"Memória recusa meu silêncio.";case 3->"Os vivos ainda escolhem a maré.";default->"Então carreguem o peso do amanhã.";});return;}com.aetheria.registry.ModSounds.play(w,getPos(),"boss_roar",SoundCategory.HOSTILE,1.4F,.85F);BossEffects.nova(w,getPos(),7,fxPalette());BossEffects.shockwave(w,getPos(),7,palette());
+            // F5: the phase is a beat of its own; a pattern already warned still lands (a warning never lies), then the pause.
+            com.aetheria.registry.ModSounds.play(w,getPos(),"boss_phase",SoundCategory.HOSTILE,1.6F,1F);phaseLine(w);if(attack()==0)cooldown=Math.max(cooldown,PHASE_HOLD);else phaseHold=PHASE_HOLD;}
         // Os pulsos de arena são enfileirados entre os padrões, nunca sobrepostos a um combo.
         if(attack()!=0){
             getNavigation().stop();setVelocity(getVelocity().multiply(.15,1,.15));
@@ -223,6 +257,7 @@ public final class RealmBossEntity extends HostileEntity {
             elapsed++;
             if(elapsed<windup&&elapsed%4==0)warning(w);
             if(elapsed==windup){release(w);casts++;}
+            if(attack()==2&&!finalBoss())for(int k=0;k<3;k++)if(elapsed==BossEncounterRules.beamLock(k,windup))lockBeam(w,k);
             if(attack()==2&&(elapsed==windup+14||elapsed==windup+28))beam(w);
             if(attack()==1&&elapsed==windup+22){impact(w,mark,4.6,8);}
             if(attack()==3&&elapsed==windup+22){wave(w,true);}
@@ -230,13 +265,13 @@ public final class RealmBossEntity extends HostileEntity {
             if(finalBoss()&&attack()==7&&elapsed==windup+20)cross(w,true);
             if(finalBoss()&&attack()==8){int gap=com.aetheria.util.FinalEncounterRules.silenceGap(phase);int hits=com.aetheria.util.FinalEncounterRules.silenceHits(phase);for(int i=1;i<hits;i++)if(elapsed==windup+gap*i){impact(w,mark,com.aetheria.util.FinalEncounterRules.silenceRadius(phase,seal(1)),com.aetheria.util.FinalEncounterRules.silenceDamage(phase),8);BossEffects.pillar(w,mark,1.2,9,BossEffects.VOID,0);if(i<hits-1)BossEffects.sigil(w,mark,com.aetheria.util.FinalEncounterRules.silenceRadius(phase,seal(1)),BossEffects.VOID,gap);}}
             if(elapsed>=windup+(attack()==5?pattern.comboHits()*(pattern.phase()==3?14:18):attack()==2?44:attack()==1||attack()==3||attack()>=7?42:20)){
-                dataTracker.set(ATTACK,0);cooldown=BossEncounterRules.recovery(phase,combatTicks);
+                dataTracker.set(ATTACK,0);cooldown=Math.max(BossEncounterRules.recovery(phase,combatTicks),phaseHold);phaseHold=0;
             }
             return;
         }
         if(arenaTicks>0){arena(w);return;}
         if(finalBoss()&&cycle(w,p))return;
-        if(combatTicks>=nextArena){nextArena=BossEncounterRules.nextArenaTick(combatTicks)+120;if(finalBoss())airCastsLeft--;beginArena(w);return;}
+        if(combatTicks>=nextArena){nextArena=arenaAfter(combatTicks)+120;if(finalBoss())airCastsLeft--;beginArena(w);return;}
         if(!finalBoss()){guardianTick(w,p);return;}
         // Um alvo escondido continua sendo caçado: depois de um tempo fora de vista ele lança o que não precisa de linha (teleguiados, o meteoro, vex).
         if(--cooldown<=0&&(canSee(target)||hiddenTicks>30)&&squaredDistanceTo(target)<32*32){airCastsLeft--;begin(w,finalAttack(p),target);}
@@ -288,6 +323,11 @@ public final class RealmBossEntity extends HostileEntity {
     private void land(){land(0);}
     /** Onde começam as formas presas ao chão (onda, arcos do combo, anéis): debaixo dele enquanto voa. */
     private Vec3d floorPos(){int f=flight();return f==GROUND||f==LANDING?getPos():new Vec3d(getX(),floorY,getZ());}
+    /** In the End the fight stays off the exit portal (FinalEncounterRules.EXIT_CLEAR); anywhere else the point is kept. */
+    private Vec3d clearOfExitPortal(Vec3d at){
+        if(getWorld().getRegistryKey()!=net.minecraft.world.World.END)return at;
+        double[] p=com.aetheria.util.FinalEncounterRules.clearOfExitPortal(at.x,at.z);return new Vec3d(p[0],at.y,p[1]);
+    }
     private double floorUnder(ServerWorld w,Vec3d at){
         var hit=w.raycast(new RaycastContext(at.add(0,.5,0),at.add(0,-24,0),RaycastContext.ShapeType.COLLIDER,RaycastContext.FluidHandling.NONE,this));
         return hit.getType()==HitResult.Type.MISS?floorY:hit.getPos().y;
@@ -385,7 +425,7 @@ public final class RealmBossEntity extends HostileEntity {
     }
     private void beginFall(){
         if(!(getWorld() instanceof ServerWorld w))return;
-        setFlight(FALL);fallFrom=getPos();fallTo=new Vec3d(getX(),floorUnder(w,getPos()),getZ());
+        setFlight(FALL);fallFrom=getPos();Vec3d down=clearOfExitPortal(getPos());fallTo=new Vec3d(down.x,floorUnder(w,down),down.z);
     }
     private void touchdown(ServerWorld w){
         w.spawnParticles(ParticleTypes.CLOUD,getX(),getY()+.1,getZ(),18,1.1,.05,1.1,.03);
@@ -427,6 +467,7 @@ public final class RealmBossEntity extends HostileEntity {
         }else want=new Vec3d(getX(),floorY+com.aetheria.util.FinalEncounterRules.airHeight(phase),getZ());
         Vec3d h=Vec3d.ofBottomCenter(home),off=want.subtract(h).multiply(1,0,1);
         if(off.length()>18){Vec3d in=h.add(off.normalize().multiply(18));want=new Vec3d(in.x,want.y,in.z);}
+        want=clearOfExitPortal(want);
         double[] step=com.aetheria.util.Tactics.stepToward(getX(),getY(),getZ(),want.x,want.y,want.z,maxStep);
         // Suavizado: a velocidade de voo pende para o passo desejado, então partidas, paradas e o recuo fazem curva.
         airVel=airVel.lerp(new Vec3d(step[0]-getX(),step[1]-getY(),step[2]-getZ()),.18);
@@ -575,7 +616,7 @@ public final class RealmBossEntity extends HostileEntity {
     }
     private void begin(ServerWorld w,int chosen,LivingEntity target){
         dataTracker.set(ATTACK,chosen);dataTracker.set(START,w.getTime());elapsed=0;pattern=new BossEncounterRules.Pattern(Math.min(6,chosen),Math.min(3,phase));windup=finalBoss()?com.aetheria.util.FinalEncounterRules.warning(phase):pattern.warningTicks();
-        mark=target.getPos().add(target.getVelocity().multiply(12,0,12));beam=target.getEyePos().subtract(getEyePos()).normalize();getNavigation().stop();
+        mark=target.getPos().add(target.getVelocity().multiply(12,0,12));beam=target.getEyePos().subtract(getEyePos()).normalize();java.util.Arrays.fill(lanes,null);getNavigation().stop();
         cue(w,chosen);
         warning(w);
         if(com.aetheria.util.DevelopmentChecks.enabled("aetheria.bossBattleQa"))com.aetheria.Aetheria.LOGGER.info("[BossQA] begin boss={} uuid={} attack={} phase={} hp={} warningTicks={} combatTicks={} players={}",getType(),getUuid(),chosen,phase,getHealth(),windup,combatTicks,participants);
@@ -588,7 +629,7 @@ public final class RealmBossEntity extends HostileEntity {
             for(int i=0;i<(finalBoss()&&seal(1)?1:pattern.meteorCount());i++){Vec3d at=mark.add(i==0?0:i==1?6:-6,0,0);BossEffects.comet(w,at.add(i==0?-4:i==1?3:-3,finalBoss()?22:16,i==0?3:-2),at,i==0?(finalBoss()?1.6:1.2):.9,fxPalette(),Math.max(0,windup-14),14);}
         }
         if(attack()==1){zone(w,mark,4.6,windup-elapsed);if(pattern.meteorCount()>=2&&(!finalBoss()||!seal(1)))zone(w,mark.add(6,0,0),3.2,windup-elapsed);if(pattern.meteorCount()>=3&&(!finalBoss()||!seal(1)))zone(w,mark.add(-6,0,0),3.2,windup-elapsed);}
-        else if(attack()==2){if(finalBoss())w.spawnParticles(ParticleTypes.REVERSE_PORTAL,getX(),getEyeY()-.4,getZ(),10,.9,.6,.9,-.4);for(int lane=-1;lane<=1;lane++){Vec3d from=getEyePos(),to=from.add(beam.rotateY(lane*.85F).multiply(30));var wall=w.raycast(new RaycastContext(from,to,RaycastContext.ShapeType.COLLIDER,RaycastContext.FluidHandling.NONE,this));BossEffects.laser(w,from,wall.getPos(),laserPalette(),windup-elapsed+(lane+1)*14);}}
+        else if(attack()==2){if(!finalBoss())return;w.spawnParticles(ParticleTypes.REVERSE_PORTAL,getX(),getEyeY()-.4,getZ(),10,.9,.6,.9,-.4);for(int lane=-1;lane<=1;lane++){Vec3d from=getEyePos(),to=from.add(beam.rotateY(lane*.85F).multiply(30));var wall=w.raycast(new RaycastContext(from,to,RaycastContext.ShapeType.COLLIDER,RaycastContext.FluidHandling.NONE,this));BossEffects.laser(w,from,wall.getPos(),laserPalette(),windup-elapsed+(lane+1)*14);}}
         else if(attack()==5)BossEffects.wedge(w,floorPos(),floorPos().add(comboAim(0)),6,COMBO_HALF,fxPalette(),windup-elapsed);
         else zone(w,floorPos(),attack()==3?11:attack()==5?6:2,windup-elapsed);
     }
@@ -596,9 +637,9 @@ public final class RealmBossEntity extends HostileEntity {
         if(finalBoss()&&airborne())recoil(w);
         if(com.aetheria.util.DevelopmentChecks.enabled("aetheria.bossBattleQa"))com.aetheria.Aetheria.LOGGER.info("[BossQA] release boss={} attack={} phase={} combatTicks={}",getType(),attack(),pattern.phase(),combatTicks);
         switch(attack()){
-            case 1->{impact(w,mark,4.6,8);if(pattern.meteorCount()>=2&&(!finalBoss()||!seal(1)))impact(w,mark.add(6,0,0),3.2,7);if(pattern.meteorCount()>=3&&(!finalBoss()||!seal(1)))impact(w,mark.add(-6,0,0),3.2,7);zone(w,mark,4.6,22);com.aetheria.registry.ModSounds.play(w,mark,com.aetheria.registry.ModSounds.bossImpact(element()),SoundCategory.HOSTILE,1.6F,finalBoss()?.8F:1);}
+            case 1->{impact(w,mark,4.6,8);if(pattern.meteorCount()>=2&&(!finalBoss()||!seal(1)))impact(w,mark.add(6,0,0),3.2,7);if(pattern.meteorCount()>=3&&(!finalBoss()||!seal(1)))impact(w,mark.add(-6,0,0),3.2,7);zone(w,mark,4.6,22);com.aetheria.registry.ModSounds.play(w,mark,impactSound(),SoundCategory.HOSTILE,1.6F,finalBoss()?.8F:1);}
             case 2->beam(w);
-            case 3->{wave(w,false);zone(w,floorPos(),11,22);com.aetheria.registry.ModSounds.play(w,getPos(),com.aetheria.registry.ModSounds.bossImpact(element()),SoundCategory.HOSTILE,1.6F,.8F);com.aetheria.registry.ModSounds.play(w,getPos(),"earth_quake",SoundCategory.HOSTILE,1.2F,1);}
+            case 3->{wave(w,false);zone(w,floorPos(),11,22);com.aetheria.registry.ModSounds.play(w,getPos(),impactSound(),SoundCategory.HOSTILE,1.6F,.8F);com.aetheria.registry.ModSounds.play(w,getPos(),"earth_quake",SoundCategory.HOSTILE,1.2F,1);}
             case 4->{com.aetheria.registry.ModSounds.play(w,getPos(),com.aetheria.registry.ModSounds.creature(fire()?"fire":element()==2?"frost":"arcane"),SoundCategory.HOSTILE,1.3F,.8F);for(int i=0;i<2;i++){var b=ModEntities.ECHO_BOLT.create(w);if(b!=null){b.setOwner(this);b.configureSchool(fire()?"fire":element()==2?"frost":"arcane");if(!finalBoss())b.setPalette(fxPalette());b.setPosition(getX()+(i==0?-3:3),getEyeY(),getZ());b.configureSeeker(getTarget().getUuid(),pattern.phase(),i*20);w.spawnEntity(b);owned.add(b);}}}
             case 5->{combo(w,0);
                 // Todo arco seguinte do combo é avisado agora, cada um se enchendo até o próprio golpe.
@@ -644,6 +685,7 @@ public final class RealmBossEntity extends HostileEntity {
     }
     private void wave(ServerWorld w,boolean rebound){
         Vec3d base=floorPos();BossEffects.nova(w,base,11,fxPalette());if(finalBoss()){BossEffects.ripple(w,base,11,BossEffects.VOID,0,8);BossEffects.quake(w,base,18,10,rebound?.6F:1F);}BossEffects.shockwave(w,base,11,palette());
+        if(rebound)com.aetheria.registry.ModSounds.play(w,base,impactSound(),SoundCategory.HOSTILE,1.3F,1.15F);
         for(var p:w.getPlayers(this::eligible))if(p.getPos().squaredDistanceTo(base)<121&&Math.abs(p.getY()-base.y)<3&&canSee(p)&&p.getY()<base.y+.65)hit(p,9,rebound);
     }
     public void impact(ServerWorld w,Vec3d at,double radius,float damage){impact(w,at,radius,damage,attack());}
@@ -651,15 +693,25 @@ public final class RealmBossEntity extends HostileEntity {
         int previous=damagePattern;damagePattern=cause;
         BossEffects.nova(w,at,radius,fxPalette());w.spawnParticles(ParticleTypes.EXPLOSION,at.x,at.y+.2,at.z,1,0,0,0,0);if(finalBoss())BossEffects.quake(w,at,14,6,.7F);
         for(var p:w.getPlayers(p->eligible(p)&&p.getPos().squaredDistanceTo(at)<radius*radius&&Math.abs(p.getY()-at.y)<4&&clear(at.add(0,.5,0),p.getEyePos())))hit(p,damage,true);
-        com.aetheria.registry.ModSounds.play(w,at,"fire_burst",SoundCategory.HOSTILE,1.1F,.75F);damagePattern=previous;
+        // Each element its own blast (it was the fire burst for all of them, Herobrine included).
+        com.aetheria.registry.ModSounds.play(w,at,fire()?"fire_burst":com.aetheria.registry.ModSounds.bossImpact(finalBoss()?4:element()),SoundCategory.HOSTILE,1.1F,.75F);damagePattern=previous;
     }
     private boolean clear(Vec3d from,Vec3d to){return getWorld().raycast(new RaycastContext(from,to,RaycastContext.ShapeType.COLLIDER,RaycastContext.FluidHandling.NONE,this)).getType()==HitResult.Type.MISS;}
     private void beam(ServerWorld w){
-        Vec3d axis=beam.rotateY((elapsed==windup?-.85F:elapsed==windup+14?0:.85F));
+        Vec3d axis=finalBoss()?beam.rotateY((elapsed==windup?-.85F:elapsed==windup+14?0:.85F)):java.util.Objects.requireNonNullElse(lanes[Math.clamp((elapsed-windup)/14,0,2)],beam);
         Vec3d from=getEyePos(),to=from.add(axis.multiply(30));
         HitResult wall=w.raycast(new RaycastContext(from,to,RaycastContext.ShapeType.COLLIDER,RaycastContext.FluidHandling.NONE,this));double length=from.distanceTo(wall.getPos());
         BossEffects.laser(w,from,wall.getPos(),laserPalette(),0);com.aetheria.registry.ModSounds.play(w,getPos(),"sonic_wave",SoundCategory.HOSTILE,.9F,fire()?.75F:1.25F);com.aetheria.registry.ModSounds.play(w,getPos(),"boss_beam",SoundCategory.HOSTILE,1.5F,fire()?.8F:1.1F);
         for(var p:w.getPlayers(this::eligible)){Vec3d v=p.getBoundingBox().getCenter().subtract(from);double t=v.dotProduct(axis);if(t>0&&t<length&&v.subtract(axis.multiply(t)).lengthSquared()<2.25&&canSee(p))hit(p,6,true);}
+    }
+    /** The guardians' beam lanes, one per pulse, each committed {@link BossEncounterRules#BEAM_LOCK} ticks before it fires. */
+    private final Vec3d[] lanes=new Vec3d[3];
+    private void lockBeam(ServerWorld w,int k){
+        LivingEntity t=getTarget();
+        lanes[k]=t!=null&&t.isAlive()?t.getEyePos().subtract(getEyePos()).normalize():k>0&&lanes[k-1]!=null?lanes[k-1]:beam;
+        Vec3d from=getEyePos();var wall=w.raycast(new RaycastContext(from,from.add(lanes[k].multiply(30)),RaycastContext.ShapeType.COLLIDER,RaycastContext.FluidHandling.NONE,this));
+        BossEffects.laser(w,from,wall.getPos(),laserPalette(),BossEncounterRules.BEAM_LOCK);
+        com.aetheria.registry.ModSounds.play(w,getPos(),"cue_beam",SoundCategory.HOSTILE,.8F,1.2F+.12F*k);
     }
     private void combo(ServerWorld w,int index){
         Vec3d aim=comboAim(index);
@@ -689,18 +741,21 @@ public final class RealmBossEntity extends HostileEntity {
             if(element()==BossEncounterRules.VOID)BossEffects.vortex(w,getPos(),18,BossEffects.VOID,30,BossEncounterRules.ELEMENT_ARENA_END);
             com.aetheria.registry.ModSounds.play(w,getPos(),new String[]{"","","cue_wave","thorn_crack","portal_rise"}[element()],SoundCategory.HOSTILE,element()==4?.9F:1.5F,.8F);return;}
         if(finalBoss()){double angle=finalCasts*1.7+arenaPhase;double offset=com.aetheria.util.FinalEncounterRules.refugeOffset(arenaPhase);safe=Vec3d.ofBottomCenter(home).add(Math.cos(angle)*offset,0,Math.sin(angle)*offset);com.aetheria.registry.ModSounds.play(w,getPos(),"ominous_wake",SoundCategory.HOSTILE,1.4F,.8F);BossEffects.refuge(w,safe,com.aetheria.util.FinalEncounterRules.safeRadius(phase,seal(3)),BossEffects.FROST,30);BossEffects.vortex(w,Vec3d.ofBottomCenter(home),20,BossEffects.VOID,30,112);return;}double a=shuffle.nextDouble()*Math.PI*2;safe=Vec3d.ofBottomCenter(home).add(Math.cos(a)*5,0,Math.sin(a)*5);
+        // The Sentinela's refuge: a circle of 4 five blocks from the middle, somewhere new each time. It had lost its
+        // place on 10/11 (left at 0,0,0), so her storm struck everyone within 18 blocks with nowhere to shelter.
+        if(!fire()){double turn=shuffle.nextDouble()*Math.PI*2;safe=arenaCenter().add(Math.cos(turn)*5,0,Math.sin(turn)*5);}
         com.aetheria.registry.ModSounds.play(w,getPos(),"boss_arena",SoundCategory.HOSTILE,1.5F,fire()?.85F:1);
         arenaWarn(w,30);
     }
     /** Avisos de arena da Sentinela e do Arconte: o círculo de explosão do Arconte, ou o refúgio da Sentinela dentro de um círculo do tamanho do céu. */
     private void arenaWarn(ServerWorld w,int warning){
-        Vec3d c=Vec3d.ofBottomCenter(home);
+        Vec3d c=arenaCenter();
         if(fire()){BossEffects.sigil(w,c,7+arenaPhase,BossEffects.FIRE,warning);return;}
         BossEffects.refuge(w,safe,4,BossEffects.FROST,warning);BossEffects.sigil(w,c,18,BossEffects.STORM,warning);
     }
     private void arena(ServerWorld w){
         getNavigation().stop();int t=arenaTicks++;
-        if(element()>=2){guardianArena(w,t);if(t>=BossEncounterRules.ELEMENT_ARENA_END){arenaTicks=0;nextArena=BossEncounterRules.nextArenaTick(combatTicks);rootMarks.clear();cooldown=Math.max(cooldown,24);}return;}
+        if(element()>=2){guardianArena(w,t);if(t>=BossEncounterRules.ELEMENT_ARENA_END){arenaTicks=0;nextArena=arenaAfter(combatTicks);rootMarks.clear();cooldown=Math.max(cooldown,24);}return;}
         if(finalBoss()){double radius=com.aetheria.util.FinalEncounterRules.safeRadius(arenaPhase,seal(3));if(t%6==0&&t<84)BossEffects.refuge(w,safe,radius,BossEffects.FROST,Math.max(0,(t<30?30:30+18*((t-30+17)/18))-t));if(t>=30&&t<=84&&(t-30)%18==0){
                 // A explosão está em todo lugar menos no refúgio: um clarão de luz varrendo o santuário.
                 Vec3d c=Vec3d.ofBottomCenter(home);BossEffects.nova(w,c,20,BossEffects.VOID);BossEffects.shockwave(w,c,20,0);BossEffects.quake(w,c,26,10,.9F);
@@ -711,13 +766,13 @@ public final class RealmBossEntity extends HostileEntity {
         int next=t<=30?30:30+18*((t-30+17)/18);
         if(t%6==0&&next>t&&next<=(fire()?66:102))arenaWarn(w,next-t);
         if(BossEncounterRules.arenaPulse(t,fire())){
-            if(fire()){impact(w,Vec3d.ofBottomCenter(home),7+arenaPhase,8);if(t<66)arenaWarn(w,18);}
-            else {Vec3d c=Vec3d.ofBottomCenter(home);BossEffects.nova(w,c,18,BossEffects.STORM);BossEffects.shockwave(w,c,18,0);if(next<102)arenaWarn(w,18);for(var p:w.getPlayers(this::eligible))if(p.squaredDistanceTo(Vec3d.ofCenter(home))<18*18&&p.getPos().squaredDistanceTo(safe)>16&&canSee(p))hit(p,8,true);}
+            if(fire()){impact(w,arenaCenter(),7+arenaPhase,8);if(t<66)arenaWarn(w,18);}
+            else {Vec3d c=arenaCenter();com.aetheria.registry.ModSounds.play(w,c,com.aetheria.registry.ModSounds.bossImpact(0),SoundCategory.HOSTILE,1.6F,.85F);BossEffects.nova(w,c,18,BossEffects.STORM);BossEffects.shockwave(w,c,18,0);if(next<102)arenaWarn(w,18);for(var p:w.getPlayers(this::eligible))if(p.getPos().squaredDistanceTo(c)<18*18&&p.getPos().squaredDistanceTo(safe)>16&&canSee(p))hit(p,8,true);}
         }
-        if(t>=112){arenaTicks=0;nextArena=BossEncounterRules.nextArenaTick(combatTicks);cooldown=Math.max(cooldown,24);}
+        if(t>=112){arenaTicks=0;nextArena=arenaAfter(combatTicks);cooldown=Math.max(cooldown,24);}
     }
     private void guardianArena(ServerWorld w,int t){
-        Vec3d center=Vec3d.ofBottomCenter(home);
+        Vec3d center=arenaCenter();
         switch(element()){
             case BossEncounterRules.TIDE->{
                 // Maré Partida: uma fenda divide a arena; uma metade inunda duas vezes, depois a outra metade. Atravesse a fenda a tempo.
@@ -735,7 +790,8 @@ public final class RealmBossEntity extends HostileEntity {
             }
             case BossEncounterRules.ROOT->{
                 // Raízes Famintas: a posição de cada jogador é comprometida, avisada por 26 ticks, e então raízes irrompem ali.
-                if(BossEncounterRules.rootMark(t))for(var p:w.getPlayers(this::eligible))if(p.squaredDistanceTo(center)<19*19){rootMarks.add(new RootMark(p.getPos(),t+BossEncounterRules.ROOT_DELAY));BossEffects.pillar(w,p.getPos(),BossEncounterRules.ROOT_RADIUS,4.5,BossEffects.SAP,BossEncounterRules.ROOT_DELAY);}
+                // The arena's first tick is 1 (beginArena), so the marks count from there: the first volley at 0 never came.
+                if(BossEncounterRules.rootMark(t-1))for(var p:w.getPlayers(this::eligible))if(p.squaredDistanceTo(center)<19*19){rootMarks.add(new RootMark(p.getPos(),t+BossEncounterRules.ROOT_DELAY));BossEffects.pillar(w,p.getPos(),BossEncounterRules.ROOT_RADIUS,4.5,BossEffects.SAP,BossEncounterRules.ROOT_DELAY);}
                 for(var m:rootMarks){
                     if(t<m.erupt()&&(m.erupt()-t)%5==0)w.spawnParticles(new net.minecraft.particle.BlockStateParticleEffect(ParticleTypes.BLOCK,net.minecraft.block.Blocks.ROOTED_DIRT.getDefaultState()),m.at().x,m.at().y+.1,m.at().z,6,.8,.05,.8,0);
                     if(t==m.erupt()){

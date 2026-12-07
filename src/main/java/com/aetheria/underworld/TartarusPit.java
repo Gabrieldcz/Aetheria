@@ -125,7 +125,7 @@ public final class TartarusPit {
         for(int y:new int[]{-2,6}){var b=w.getBlockState(c.add(x,y,z));if(!b.getFluidState().isEmpty())set(w,c,x,y,z,Blocks.BLACKSTONE.getDefaultState());}
     }
     private static void ornaments(ServerWorld w,BlockPos c){
-        // Doze pedras das horas no raio 17 (cobertura contra os cometas que caem), cada uma coroada com fogo das almas.
+        // Twelve hour stones at radius 17 (cover from the hands of the dial and the scythe, not from the comets), each crowned with soul fire.
         for(int h=0;h<12;h++){double a=h*Math.PI/6;int x=(int)Math.round(Math.cos(a)*17),z=(int)Math.round(Math.sin(a)*17);
             int top=h%3==0?6:4;for(int y=1;y<=top;y++)set(w,c,x,y,z,(y==top?Blocks.CHISELED_DEEPSLATE:Blocks.POLISHED_DEEPSLATE).getDefaultState());
             set(w,c,x,top+1,z,Blocks.SOUL_CAMPFIRE.getDefaultState());}

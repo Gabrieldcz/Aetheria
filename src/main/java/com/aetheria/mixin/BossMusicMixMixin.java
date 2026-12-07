@@ -7,6 +7,6 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 public abstract class BossMusicMixMixin {
     @Inject(method="getAdjustedVolume(Lnet/minecraft/client/sound/SoundInstance;)F",at=@At("RETURN"),cancellable=true)
     private void aetheria$duck(SoundInstance sound,CallbackInfoReturnable<Float> ci){
-        if(sound.getCategory()==net.minecraft.sound.SoundCategory.MUSIC&&!(sound instanceof com.aetheria.client.BossMusic.BattleLoop))ci.setReturnValue(com.aetheria.client.BossMusic.mixAmbient(ci.getReturnValue()));
+        if(sound.getCategory()==net.minecraft.sound.SoundCategory.MUSIC&&!(sound instanceof com.aetheria.client.BossMusic.BattleLoop)&&!sound.getId().getPath().equals("music.victory"))ci.setReturnValue(com.aetheria.client.BossMusic.mixAmbient(ci.getReturnValue()));
     }
 }

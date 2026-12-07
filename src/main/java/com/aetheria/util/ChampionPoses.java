@@ -113,14 +113,14 @@ public final class ChampionPoses {
                 r.turn("chest",k*(-.18F*up*(1-hit)+.5F*hit),0,0);r.turn("jaw",k*.4F*up,0,0);r.move("body",0,k*2*hit,0);
             }
             case SIGNATURE_A->{ // o tremor: na ponta dos pés, com os dois punhos o mais alto possível, e então tudo desce
-                float up=ramp(t,0,20),hit=snap(t,WARN-1,3),tremble=f.calm?0:sin(t*1.4F)*.03F*up*(1-hit);
+                float up=ramp(t,0,20),hit=snap(t,WARN-3,3),tremble=f.calm?0:sin(t*1.4F)*.03F*up*(1-hit);
                 both(r,"arm",k*(-2.75F*up*(1-hit)-.3F*hit)+tremble,k*.25F*up*(1-hit));both(r,"forearm",k*-.3F*up*(1-hit),0);
                 r.turn("chest",k*(-.22F*up*(1-hit)+.6F*hit),0,0);r.turn("head",k*(-.35F*up*(1-hit)+.3F*hit),0,0);r.turn("jaw",k*.5F*up,0,0);
                 r.move("body",0,k*(-1.5F*up*(1-hit)+3*hit),0);r.turn("leg_right",0,0,k*.12F*hit);r.turn("leg_left",0,0,-k*.12F*hit);
                 r.turn("crag",k*.1F*hit,0,0);
             }
             case SIGNATURE_B->{ // a jaula: uma mão aberta se estende baixo em direção à presa, se fecha e arrasta a pedra para cima
-                float reach=ramp(t,0,12),grip=ramp(t,12,24),pull=snap(t,WARN-1,3);
+                float reach=ramp(t,0,12),grip=ramp(t,12,24),pull=snap(t,WARN-3,3);
                 r.turn("arm_left",k*(-1.3F*reach*(1-pull)-2.5F*pull),0,-k*.3F*reach);r.turn("forearm_left",k*-.4F*grip*(1-pull),0,0);
                 r.turn("arm_right",k*.35F*reach,0,k*.15F*reach);
                 r.turn("chest",k*(.2F*reach*(1-pull)-.25F*pull),k*(-.3F*reach*(1-pull)+.15F*pull),0);
@@ -150,11 +150,11 @@ public final class ChampionPoses {
             }
             case CAST->{float rel=t/Math.max(1,f.duration),up=ramp(rel,0,.6F);both(r,"arm",k*-2.4F*up,k*.4F*up);r.turn("head",k*-.3F*up,0,0);flare=k*.4F*up;}
             case SIGNATURE_A->{ // as erupções: afunda nas próprias brasas e crava os braços no chão, depois irrompe
-                float hit=snap(t,WARN-1,3);sink=k*ramp(t,0,22)*(1-hit);flare=k*hump(t,WARN-1,12);
+                float hit=snap(t,WARN-3,3);sink=k*ramp(t,0,22)*(1-hit);flare=k*hump(t,WARN-1,12);
                 both(r,"arm",-.5F*sink-k*2.8F*hit,.6F*sink);both(r,"forearm",.4F*sink,0);r.turn("head",.4F*sink-k*.5F*hit,0,0);
             }
             case SIGNATURE_B->{ // a faixa de fogo: inclina-se para trás e incha ao tomar fôlego, depois lança os dois braços ao longo da faixa
-                float hit=snap(t,WARN-1,3);draw=k*ramp(t,0,22)*(1-hit);thrust=k*hit;
+                float hit=snap(t,WARN-3,3);draw=k*ramp(t,0,22)*(1-hit);thrust=k*hit;
                 both(r,"arm",.9F*draw-1.6F*thrust,.55F*draw+.1F*thrust);both(r,"forearm",-.3F*thrust,0);
                 r.turn("head",-.3F*draw+.25F*thrust,0,0);lean+=.5F*thrust;
             }
@@ -195,14 +195,14 @@ public final class ChampionPoses {
             }
             case CAST->{float rel=t/Math.max(1,f.duration),up=ramp(rel,0,.6F);r.turn("chest",k*-.2F*up,0,0);r.turn("arm_right",k*-1.2F*up,0,0);r.turn("arm_left",k*-.9F*up,0,0);}
             case SIGNATURE_A->{ // a onda: vira de lado e puxa a garra bem para trás com as barbatanas abertas, depois varre o mar para a frente
-                float draw=ramp(t,0,22),hit=snap(t,WARN-1,3),back=draw*(1-hit);
+                float draw=ramp(t,0,22),hit=snap(t,WARN-3,3),back=draw*(1-hit);
                 r.turn("chest",k*(.12F*back+.3F*hit),k*(.6F*back-.5F*hit),0);
                 r.turn("arm_right",k*(.7F*back-1.65F*hit),k*-.5F*hit,k*.7F*back);r.turn("arm_left",k*(-.2F*draw-1.2F*hit),0,-k*.8F*back);
                 r.turn("head",k*(-.15F*back+.25F*hit),0,0);r.move("body",0,k*.8F*back,0);
                 fan+=k*.7F*back;tailYaw+=k*(-.6F*back+.8F*hit);nip+=k*-.8F*back;
             }
             case SIGNATURE_B->{ // os gêiseres: ergue-se da postura curvada com um rugido e levanta a água com os dois braços
-                float rear=ramp(t,0,20),hit=snap(t,WARN-1,3),held=rear*(1-hit);
+                float rear=ramp(t,0,20),hit=snap(t,WARN-3,3),held=rear*(1-hit);
                 r.turn("chest",k*-.38F*rear,0,0);r.turn("head",k*-.4F*held,0,0);r.turn("jaw",k*.5F*rear,0,0);
                 r.turn("arm_right",k*(-1.0F*rear-1.5F*hit),0,k*1.1F*held);r.turn("arm_left",k*(-.8F*rear-1.5F*hit),0,-k*1.1F*held);
                 r.turn("forearm_right",k*.3F*rear,0,0);r.turn("forearm_left",k*.3F*rear,0,0);
@@ -230,7 +230,7 @@ public final class ChampionPoses {
             }
             case CAST->{float rel=t/Math.max(1,f.duration),up=ramp(rel,0,.6F);both(r,"arm",k*-.6F*up,k*1.0F*up);boost=t*.25F;hoop+=k*.15F*up;}
             case SIGNATURE_A->{ // o vácuo: braços bem abertos e depois fechados enquanto ele suga tudo, os aros se apertando; então a explosão
-                float open=ramp(t,0,5),gather=ramp(t,0,24),hit=snap(t,WARN-1,3),burst=hump(t,WARN-1,12);
+                float open=ramp(t,0,5),gather=ramp(t,0,24),hit=snap(t,WARN-3,3),burst=hump(t,WARN-1,12);
                 both(r,"arm",k*(-.5F*gather*(1-hit)-.9F*hit),k*(1.3F*open*(1-.7F*gather)*(1-hit)+1.45F*hit));
                 r.turn("head",k*(-.3F*gather*(1-hit)+.2F*hit),0,0);
                 bodyPitch+=k*(-.25F*gather*(1-hit)+.2F*hit);lift=k*(1.5F*gather*(1-hit)-3*burst);

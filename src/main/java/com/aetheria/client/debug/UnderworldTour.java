@@ -19,7 +19,7 @@ import java.util.*;
 public final class UnderworldTour {
     public static final UnderworldTour INSTANCE=new UnderworldTour();
     private int tick,stage,age,shots;private boolean failed;
-    private final Set<Integer> moves=new TreeSet<>();private int lastMove,maxPhase,hurts;private UnderworldBoss boss;
+    private final Set<Integer> moves=new TreeSet<>();private final Set<String> contacts=new HashSet<>();private int lastMove,maxPhase,hurts;private UnderworldBoss boss;
     private static final String[] BOSSES={"cerberus","charon","hades"};
     private static final String[] QUESTS={"sub_02_cerbero","sub_03_caronte","sub_04_hades"};
     private UnderworldTour(){}
@@ -35,7 +35,9 @@ public final class UnderworldTour {
         if(!c.player.isAlive()){if(c.player.deathTime==1){deaths++;Aetheria.LOGGER.warn("[UnderworldQA] player died (stage {} age {})",stage,age);}if(++deadTicks==30){c.player.requestRespawn();c.setScreen(null);respawned=true;}return;}
         deadTicks=0;
         // De volta à luta após uma morte (execuções de balanceamento): a mesma arena, o mesmo equipamento.
-        float hp=c.player.getHealth()+c.player.getAbsorptionAmount();if(hp<lastHp-.01F&&c.player.hurtTime>0){float loss=lastHp-hp;maxHit=Math.max(maxHit,loss);lossSum+=loss;lossCount++;}lastHp=hp;
+        float hp=c.player.getHealth()+c.player.getAbsorptionAmount();if(hp<lastHp-.01F&&c.player.hurtTime>0){float loss=lastHp-hp;maxHit=Math.max(maxHit,loss);lossSum+=loss;lossCount++;
+            // F5: once per boss and move, the frame the blow lands on.
+            if(boss!=null&&boss.isAlive()&&boss.move()!=0&&contacts.add(boss.bossId()+":"+boss.move()))capture(c,"uw-"+boss.bossId()+"-contact-"+boss.move()+".png");}lastHp=hp;
         if(respawned&&c.player.isAlive()){respawned=false;if(stage>=3&&stage<=5)command(c,"aetheria underworld tp");if(stage==6)command(c,"aetheria olympus tp");if(stage==8)command(c,"aetheria tartarus tp");gear(c);}
         if(c.currentScreen instanceof net.minecraft.client.gui.screen.GameMenuScreen||c.currentScreen instanceof com.aetheria.client.CharacterScreen)c.setScreen(null);
         if(tick==20)net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking.send(new com.aetheria.network.CharacterActionPayload("create","warrior","human"));
@@ -361,6 +363,10 @@ public final class UnderworldTour {
     private void wanderers(MinecraftClient c){
         if(age==1){command(c,"gamemode creative");command(c,"execute in minecraft:overworld run tp @s 0.5 -60 0.5");}
         if(age==60){command(c,"gamemode survival");command(c,"aetheria wanderer knight");}
+        // Each wanderer is met fresh, as in the world: the bot stands and takes every blow for 28 s, and with armour
+        // only (no regeneration) the wear of five fights in a row killed it (netherqa 07/12: 0.7 HP left by the scorpion).
+        if(age==60||age==700||age==1300||age==1900||age==2500){command(c,"effect clear @s poison");command(c,"effect clear @s wither");command(c,"effect give @s instant_health 1 4 true");}
+        if(age>60&&c.player.getHealth()<8&&age%20==0){command(c,"effect give @s instant_health 1 1 true");rescues++;}
         // Depois do longo teleporte de volta do templo o cliente precisa de um tempo para carregar o cavaleiro: procurá-lo por 10 s.
         if(age==99){boss=null;moves.clear();lastMove=0;}
         if(age>=100&&age<300&&boss==null){boss=c.world.getEntitiesByClass(UnderworldBoss.class,c.player.getBoundingBox().expand(64),b->b.bossId().equals("headless_knight")).stream().findFirst().orElse(null);if(boss!=null)check(true,"the headless knight rides the night");}

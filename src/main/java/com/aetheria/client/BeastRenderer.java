@@ -143,8 +143,8 @@ public final class BeastRenderer extends MobEntityRenderer<BeastBossEntity,Beast
                 var hood=p.get("hood");if(hood!=null){float flare=e.attack()!=0?1.25F:1F;hood.xScale=flare;}
                 switch(e.attack()){
                     case 1->{float open=t>10&&t<34?.6F:0;add("jaw",open,0,0);add("neck1",-.25F*Math.min(1,t/10F),0,0);}
-                    case 2->{ // coiled back with the mouth opening, thrown out as it leaves the ground on tick 12, eased down after
-                        float u=MathHelper.clamp(t/12F,0,1),v=MathHelper.clamp((t-20)/8F,0,1),coil=t<12?1-(1-u)*(1-u):0,out=t>=12?1-v*v*(3-2*v):0;
+                    case 2->{ // coiled back with the mouth opening, thrown out as it leaves the ground on tick 14, eased down after
+                        float u=MathHelper.clamp(t/14F,0,1),v=MathHelper.clamp((t-22)/8F,0,1),coil=t<14?1-(1-u)*(1-u):0,out=t>=14?1-v*v*(3-2*v):0;
                         add("neck1",.6F*coil-.6F*out,0,0);add("neck2",-.8F*coil,0,0);add("jaw",.5F*coil+.2F*out,0,0);}
                     case 3->{ // the tail is drawn to one side and is across on tick 16, when everything around it is struck
                         beat.strike(t,16,28);float sweep=-.5F*beat.gather+1.1F*beat.hit;for(int i=1;i<=4;i++)add("tail"+i,0,sweep*.35F,0);}

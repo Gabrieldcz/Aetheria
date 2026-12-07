@@ -32,6 +32,9 @@ import net.minecraft.world.World;
  * alvo que fica parado num só lugar, invocações já em campo e nunca o mesmo golpe três vezes seguidas.
  */
 public final class BeastBossEntity extends HostileEntity {
+    /** A boss never leaves its fight through a portal (as the Ender Dragon and the Wither): Herobrine fell into the
+     *  End's exit portal mid-fight on 03/12 and was carried out of the End. */
+    @Override public boolean canUsePortals(boolean allowVehicles){return false;}
     private final com.aetheria.util.PathThrottle chase=new com.aetheria.util.PathThrottle();
     public static final String[] KINDS={"minotaur","naja","bellringer","abyss"};
     public static final String[] NAMES={"Minotauro da Mata Fechada","Naja do Labirinto","Sineiro da Cripta","Vigia das Profundezas"};
@@ -40,6 +43,8 @@ public final class BeastBossEntity extends HostileEntity {
     private static final TrackedData<Integer> ATTACK=DataTracker.registerData(BeastBossEntity.class,TrackedDataHandlerRegistry.INTEGER);
     private static final TrackedData<Long> ATTACK_START=DataTracker.registerData(BeastBossEntity.class,TrackedDataHandlerRegistry.LONG);
     private final ServerBossBar bar=new ServerBossBar(Text.empty(),BossBar.Color.RED,BossBar.Style.NOTCHED_10);
+    /** The lairs' own theme (F5: the beasts fought in silence). */
+    private final com.aetheria.expansion.BossMusicLink music=new com.aetheria.expansion.BossMusicLink("aetheria:music.lair_battle");
     private BlockPos home;private long lair;
     private int cooldown=60,t,stun;private Vec3d dir=Vec3d.ZERO;private double ring;
     private final com.aetheria.util.Tactics.Stillness still=new com.aetheria.util.Tactics.Stillness();
@@ -91,6 +96,7 @@ public final class BeastBossEntity extends HostileEntity {
         if(home==null)home=getBlockPos();
         bar.setName(getName());bar.setPercent(getHealth()/getMaxHealth());bar.setColor(kind()==0?BossBar.Color.RED:kind()==1?BossBar.Color.GREEN:kind()==3?BossBar.Color.BLUE:BossBar.Color.PURPLE);
         for(var p:w.getPlayers())if(eligible(p)&&getTarget()==p)bar.addPlayer(p);else bar.removePlayer(p);
+        if(w.getTime()%20==0)music.sync(w,this,getTarget() instanceof PlayerEntity t&&eligible(t),this::eligible);
         if(squaredDistanceTo(Vec3d.ofCenter(home))>26*26){refreshPositionAndAngles(home.getX()+.5,home.getY(),home.getZ()+.5,getYaw(),0);setTarget(null);}
         if(!(getTarget() instanceof PlayerEntity p)||!eligible(p)){setTarget(null);begin(0);if(age%20==0&&getHealth()<getMaxHealth())heal(4);return;}
         still.update(p.getX(),p.getY(),p.getZ(),1);
@@ -116,6 +122,7 @@ public final class BeastBossEntity extends HostileEntity {
             begin(pick);dir=p.getPos().subtract(getPos()).multiply(1,0,1).normalize();
             cooldown=com.aetheria.util.Tactics.beastRecovery(hp,camp>=com.aetheria.util.Tactics.CAMPING)+random.nextInt(20);
             playSound(sound("ambient"),2.5F,kind()==0?.8F:kind()==3?.9F:1.1F);
+            com.aetheria.registry.ModSounds.play(w,getPos(),cue(pick),SoundCategory.HOSTILE,1.6F,kind()==0?.75F:kind()==3?.85F:1F);
         }
     }
     /**
@@ -145,6 +152,16 @@ public final class BeastBossEntity extends HostileEntity {
             }
             strafeSide=-strafeSide;
         }
+    }
+    /** The wind-up of each move, told apart by ear (they all played the idle growl). */
+    private String cue(int pick){
+        return switch(kind()*10+pick){
+            case 1,12->"creature_charge";case 2,22,32->"strike_snarl_large";case 3->"cue_wave";
+            case 11->"poison_hiss";case 13->"strike_snarl_medium";
+            case 21->"bell_toll";case 23->"chain_rattle";case 24->"cue_summon";
+            case 31->"abyss_pulse";case 33->"cue_wave";case 34->"cue_summon";
+            default->"creature_roar";
+        };
     }
     private void charge(ServerWorld w,PlayerEntity p){
         int k=t++;getNavigation().stop();
@@ -210,11 +227,11 @@ public final class BeastBossEntity extends HostileEntity {
 
     private void lunge(ServerWorld w,PlayerEntity p){
         int k=t++;
-        if(k==0){dir=flat(p.getPos().subtract(getPos()));com.aetheria.expansion.BossEffects.lane(w,getPos(),getPos().add(dir.multiply(9)),1.4,fx(),12);}
-        if(k<12){getNavigation().stop();getLookControl().lookAt(p,30,30);return;}
-        if(k==12){setVelocity(dir.multiply(1.1).add(0,.25,0));velocityModified=true;}
-        if(k>12&&k<24)for(var v:w.getPlayers(this::eligible))if(v.squaredDistanceTo(this)<3.5*3.5){v.damage(getDamageSources().mobAttack(this),11);v.addStatusEffect(new StatusEffectInstance(StatusEffects.POISON,60,0));com.aetheria.expansion.BossEffects.nova(w,v.getPos(),2,fx());begin(0);return;}
-        if(k>=30)begin(0);
+        if(k==0){dir=flat(p.getPos().subtract(getPos()));com.aetheria.expansion.BossEffects.lane(w,getPos(),getPos().add(dir.multiply(9)),1.4,fx(),14);}
+        if(k<14){getNavigation().stop();getLookControl().lookAt(p,30,30);return;}
+        if(k==14){setVelocity(dir.multiply(1.1).add(0,.25,0));velocityModified=true;}
+        if(k>14&&k<26)for(var v:w.getPlayers(this::eligible))if(v.squaredDistanceTo(this)<3.5*3.5){v.damage(getDamageSources().mobAttack(this),11);v.addStatusEffect(new StatusEffectInstance(StatusEffects.POISON,60,0));com.aetheria.expansion.BossEffects.nova(w,v.getPos(),2,fx());begin(0);return;}
+        if(k>=32)begin(0);
     }
 
     private void tail(ServerWorld w){
@@ -248,9 +265,9 @@ public final class BeastBossEntity extends HostileEntity {
     /** Sineiro: lança a corrente em quem vê, fisga e arrasta até seus pés. Saia da linha. */
     private void chain(ServerWorld w,PlayerEntity p){
         int k=t++;getNavigation().stop();
-        if(k<=8){getLookControl().lookAt(p,30,30);dir=p.getEyePos().subtract(getEyePos()).normalize();}
+        if(k==0){getLookControl().lookAt(p,30,30);dir=p.getEyePos().subtract(getEyePos()).normalize();}
         Vec3d hand=getPos().add(0,getHeight()*.6,0);
-        if(k==8)com.aetheria.expansion.BossEffects.lane(w,getPos().add(flat(dir)),getPos().add(flat(dir).multiply(15)),.7,fx(),8);
+        if(k==0)com.aetheria.expansion.BossEffects.lane(w,getPos().add(flat(dir)),getPos().add(flat(dir).multiply(15)),.7,fx(),16);
         if(k<16){if(k%3==0)w.spawnParticles(ParticleTypes.SOUL,hand.x,hand.y,hand.z,2,.2,.2,.2,.01);return;}
         if(k==16){
             var chainBit=new net.minecraft.particle.ItemStackParticleEffect(ParticleTypes.ITEM,new net.minecraft.item.ItemStack(net.minecraft.item.Items.CHAIN));
@@ -317,8 +334,8 @@ public final class BeastBossEntity extends HostileEntity {
     private void torrent(ServerWorld w,PlayerEntity p){
         int k=t++;getNavigation().stop();
         Vec3d mouth=getPos().add(0,getHeight()*.72,0).add(getRotationVector().multiply(1.6));
-        if(k<=12){getLookControl().lookAt(p,30,30);dir=p.getEyePos().subtract(mouth).normalize();}
-        if(k==12)com.aetheria.expansion.BossEffects.lane(w,getPos().add(flat(dir)),getPos().add(flat(dir).multiply(13)),1.2,fx(),6);
+        if(k==0){getLookControl().lookAt(p,30,30);dir=p.getEyePos().subtract(mouth).normalize();}
+        if(k==0)com.aetheria.expansion.BossEffects.lane(w,getPos().add(flat(dir)),getPos().add(flat(dir).multiply(13)),1.2,fx(),20);
         if(k>=18&&k<40&&(k-18)%4==0)com.aetheria.expansion.BossEffects.cone(w,mouth,mouth.add(dir.multiply(12)),1.5,fx(),6);
         if(k<18){if(k%2==0)w.spawnParticles(ParticleTypes.BUBBLE_COLUMN_UP,mouth.x,mouth.y,mouth.z,6,.3,.3,.3,.05);if(k==4)com.aetheria.registry.ModSounds.play(w,mouth,"cue_wave",SoundCategory.HOSTILE,1.6F,.8F);return;}
         if(k<40){
@@ -356,7 +373,7 @@ public final class BeastBossEntity extends HostileEntity {
     @Override public void onDeath(DamageSource s){
         bar.clearPlayers();
         if(getWorld() instanceof ServerWorld w){
-            BeastLairs.defeated(w,lair);
+            BeastLairs.defeated(w,lair);music.stop(w,this,false);
             for(var p:w.getPlayers(p->p.squaredDistanceTo(this)<48*48)){p.playSoundToPlayer(com.aetheria.expansion.RealmBosses.VICTORY,SoundCategory.MUSIC,1,1);
                 p.sendMessage(Text.translatable(kind()==2?"message.aetheria.beast.defeated_bell":kind()==3?"message.aetheria.beast.defeated_abyss":"message.aetheria.beast.defeated",Text.translatable("entity.aetheria.beast_"+KINDS[kind()])).formatted(net.minecraft.util.Formatting.GOLD),false);}
             dropStack(new net.minecraft.item.ItemStack(com.aetheria.registry.ModItems.SEMENTE_DE_VIDA,4));
@@ -367,7 +384,7 @@ public final class BeastBossEntity extends HostileEntity {
         }
         super.onDeath(s);
     }
-    @Override public void remove(RemovalReason r){bar.clearPlayers();super.remove(r);}
+    @Override public void remove(RemovalReason r){bar.clearPlayers();if(getWorld() instanceof ServerWorld sw)music.stop(sw,this,false);super.remove(r);}
     @Override public void writeCustomDataToNbt(NbtCompound n){super.writeCustomDataToNbt(n);n.putInt("BeastKind",kind());n.putLong("BeastLair",lair);if(home!=null)n.putLong("BeastHome",home.asLong());}
     @Override public void readCustomDataFromNbt(NbtCompound n){super.readCustomDataFromNbt(n);dataTracker.set(KIND,n.getInt("BeastKind"));lair=n.getLong("BeastLair");home=n.contains("BeastHome")?BlockPos.fromLong(n.getLong("BeastHome")):null;}
 }

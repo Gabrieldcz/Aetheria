@@ -676,7 +676,13 @@ public final class QuestService {
         ServerLivingEntityEvents.AFTER_DEATH.register((entity, source) -> {
             if (source.getAttacker() instanceof ServerPlayerEntity player) {
                 Identifier typeId = Registries.ENTITY_TYPE.getId(entity.getType());
-                onKill(player, typeId.toString(),com.aetheria.city.SealSanctuaries.arenaOf(entity));
+                String arena = com.aetheria.city.SealSanctuaries.arenaOf(entity);
+                onKill(player, typeId.toString(), arena);
+                // A boss is beaten by everyone in the fight, not only by whoever dealt the last blow (F5): each player
+                // still near it (48 blocks, alive, not a spectator) gets the step of the quest too.
+                if (entity.getMaxHealth() >= 300 && entity.getWorld() instanceof net.minecraft.server.world.ServerWorld bossWorld)
+                    for (ServerPlayerEntity other : bossWorld.getPlayers(o -> o != player && o.isAlive() && !o.isSpectator() && o.squaredDistanceTo(entity) < 48 * 48))
+                        onKill(other, typeId.toString(), arena);
                 var spec = com.aetheria.wildlife.CreatureCatalog.spec(entity.getType());
                 if (entity instanceof net.minecraft.entity.mob.HostileEntity || spec != null && spec.hostile()) {
                     int xp = entity.getMaxHealth() >= 300 ? 180 : entity.getMaxHealth() >= 100 ? 35 : 8;

@@ -8968,5 +8968,109 @@
       }
     ],
     "subtitle": "subtitles.aetheria.sfx.strike_sting"
+  },
+  "music.cerberus_battle": {
+    "sounds": [
+      {
+        "name": "aetheria:music/cerberus_battle",
+        "stream": true
+      }
+    ]
+  },
+  "music.charon_battle": {
+    "sounds": [
+      {
+        "name": "aetheria:music/charon_battle",
+        "stream": true
+      }
+    ]
+  },
+  "music.medusa_battle": {
+    "sounds": [
+      {
+        "name": "aetheria:music/medusa_battle",
+        "stream": true
+      }
+    ]
+  },
+  "music.brood_battle": {
+    "sounds": [
+      {
+        "name": "aetheria:music/brood_battle",
+        "stream": true
+      }
+    ]
+  },
+  "music.headless_battle": {
+    "sounds": [
+      {
+        "name": "aetheria:music/headless_battle",
+        "stream": true
+      }
+    ]
+  },
+  "music.wendigo_battle": {
+    "sounds": [
+      {
+        "name": "aetheria:music/wendigo_battle",
+        "stream": true
+      }
+    ]
+  },
+  "music.hag_battle": {
+    "sounds": [
+      {
+        "name": "aetheria:music/hag_battle",
+        "stream": true
+      }
+    ]
+  },
+  "music.scorpion_battle": {
+    "sounds": [
+      {
+        "name": "aetheria:music/scorpion_battle",
+        "stream": true
+      }
+    ]
+  },
+  "music.leviathan_battle": {
+    "sounds": [
+      {
+        "name": "aetheria:music/leviathan_battle",
+        "stream": true
+      }
+    ]
+  },
+  "music.warden_battle": {
+    "sounds": [
+      {
+        "name": "aetheria:music/warden_battle",
+        "stream": true
+      }
+    ]
+  },
+  "music.lair_battle": {
+    "sounds": [
+      {
+        "name": "aetheria:music/lair_battle",
+        "stream": true
+      }
+    ]
+  },
+  "music.dragon_battle": {
+    "sounds": [
+      {
+        "name": "aetheria:music/dragon_battle",
+        "stream": true
+      }
+    ]
+  },
+  "music.elemental_battle": {
+    "sounds": [
+      {
+        "name": "aetheria:music/elemental_battle",
+        "stream": true
+      }
+    ]
   }
 }

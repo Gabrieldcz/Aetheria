@@ -19,6 +19,9 @@ public final class StoryLocations {
         if(hall!=null){result.put("aetheria:asphodel",new Anchor("minecraft:the_nether",hall.getX()+.5,hall.getY()+1,hall.getZ()+.5));result.put("npc:persefone",new Anchor("minecraft:the_nether",hall.getX()-9.5,hall.getY()+1,hall.getZ()-12.5));}
         var atlantis=com.aetheria.atlantis.AtlantisSite.known(s);
         if(atlantis!=null)result.put("aetheria:atlantis",new Anchor("minecraft:overworld",atlantis.getX()+.5,atlantis.getY()+1,atlantis.getZ()+.5));
+        // The last chapter is fought in the End: the dragon over the main island, then Herobrine on the Sanctuary of the
+        // End that rises south of the exit portal (EndDescent starts it at 0,y,24). A fixed place in every world.
+        result.put("aetheria:end_sanctuary",new Anchor("minecraft:the_end",.5,64,24.5));
         var vault=com.aetheria.underworld.TartarusPit.center(s);
         if(vault!=null)result.put("aetheria:tartarus",new Anchor("minecraft:the_nether",vault.getX()+.5,vault.getY()+1,vault.getZ()+.5));
         for(String city:List.of("limiar","vidral","forjaluto","mare_vela")){

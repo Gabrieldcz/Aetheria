@@ -35,12 +35,12 @@ public final class UnderworldRules {
     public static int length(String boss,int move){
         return switch(boss){
             case "hades"->switch(move){case H_SWEEP->34;case H_PHLEGETHON->52;case H_CHAINS->62;case H_SOUL_RAIN->54;case H_RAISE->40;case H_HELM->84;case H_JUDGEMENT->86;case H_THROW->32;default->20;};
-            case "cerberus"->switch(move){case C_POUNCE->34;case C_BREATH->56;case C_HOWL->34;case C_PYRES->46;default->20;};
+            case "cerberus"->switch(move){case C_POUNCE->34;case C_BREATH->58;case C_HOWL->34;case C_PYRES->46;default->20;};
             case "charon"->switch(move){case K_OAR->32;case K_TOLL->56;case K_STYX->54;case K_SHADES->30;case K_FERRY->26;default->20;};
             case "brood_mother"->switch(move){case B_WEB->30;case B_POUNCE->32;case B_BROOD->32;case B_VENOM->44;default->20;};
             case "headless_knight"->switch(move){case N_CHARGE->40;case N_PUMPKINS->50;case N_CLEAVE->32;case N_CRY->34;default->20;};
             case "zeus"->switch(move){case Z_BOLT->30;case Z_STORM->56;case Z_SHOCK->50;case Z_HARPIES->34;case Z_LEAP->52;case Z_CHAIN->40;case Z_TEMPEST->96;case Z_GUST->30;default->20;};
-            case "wendigo"->switch(move){case W_LUNGE->34;case W_BREATH->50;case W_HOWL->36;case W_SPIKES->44;default->20;};
+            case "wendigo"->switch(move){case W_LUNGE->34;case W_BREATH->52;case W_HOWL->36;case W_SPIKES->44;default->20;};
             case "swamp_hag"->switch(move){case G_HEX->46;case G_CURSE->30;case G_FROGS->32;case G_BREW->40;case G_BOG->48;default->20;};
             case "scorpion_king"->switch(move){case S_TAIL->34;case S_CLAWS->30;case S_BURROW->64;case S_STORM->40;default->20;};
             case "cronos"->switch(move){case T_SCYTHE->36;case T_SANDS->46;case T_REWIND->70;case T_DEVOUR->66;case T_STOMP->64;case T_AGES->40;case T_STOP->62;case T_DIAL->DIAL_START+DIAL_STEP*DIAL_STEPS+DIAL_STEP+6;default->20;};
@@ -180,7 +180,11 @@ public final class UnderworldRules {
     }
     public static boolean rewindBroken(float takenDuringChannel,float max){return takenDuringChannel>=max*.04F;}
     /** O mostrador: dois ponteiros opostos que saltam uma hora (30 graus) por passo, cada um avisado um passo antes de golpear. */
-    public static final int DIAL_START=4,DIAL_STEP=12,DIAL_STEPS=8;
+    public static final int DIAL_START=4,DIAL_STEP=14,DIAL_STEPS=8;
+    /** F5: the dial starts on one of the twelve hour lines of the vault's floor (it began at any angle). */
+    public static double dialStart(double roll){return Math.floor(Math.clamp(roll,0,.999999)*12)*Math.PI/6;}
+    /** Every warned blow of the underworld gives at least this many ticks to react (the F5 floor, as the realm bosses). */
+    public static final int MIN_WARNING=14;
     public static double dialAngle(int step,int hand,double start){return start+step*Math.PI/6+hand*Math.PI;}
     /** Medusa mantém distância: flechas de longe, a cauda de perto, o olhar com frequência, veneno sobre quem acampa, cobras de pedra a partir da fase 2. */
     public static int medusaMove(double d,int still,int minions,int phase,int last,int repeats,double roll){

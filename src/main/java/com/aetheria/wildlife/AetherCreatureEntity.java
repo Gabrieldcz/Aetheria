@@ -179,6 +179,10 @@ public final class AetherCreatureEntity extends PathAwareEntity {
     public boolean meleeVisual(){return action()==1&&actionAge(0)<actionDuration();}
     private void action(int kind,int duration){dataTracker.set(ACTION_STARTED,getWorld().getTime());dataTracker.set(ACTION_DURATION,duration);dataTracker.set(ACTION,kind);}
     /** Um golpe comandado por algo de fora da criatura (os ataques característicos de worldevents.ElementalChampions): sincronizado como as ações dela, para que o corpo possa encená-lo. */
+    /** A champion's signature blow is being acted out (its own melee and casts wait for it). */
+    public boolean signatureRunning(){return com.aetheria.util.ChampionPoses.signature(action())&&actionAge(0)<actionDuration();}
+    /** Its own blow or cast is winding up (a signature waits for it, so neither cuts the other's pose). */
+    public boolean busy(){return meleeTarget!=null||windup>0;}
     public void perform(int kind,int duration){if(!getWorld().isClient())action(kind,duration);}
     @Override protected void initDataTracker(DataTracker.Builder builder){super.initDataTracker(builder);builder.add(CASTING,false);builder.add(RESTING,false);builder.add(ACTION,0);builder.add(ACTION_STARTED,0L);builder.add(ACTION_DURATION,0);builder.add(TAMED,false);builder.add(SADDLED,false);}
     @Override protected EntityNavigation createNavigation(World world){
@@ -288,7 +292,7 @@ public final class AetherCreatureEntity extends PathAwareEntity {
     @Override protected int getNextAirOnLand(int air){return ecology()!=null&&ecology().airBreather()?getMaxAir():super.getNextAirOnLand(air);}
     @Override public boolean tryAttack(Entity entity){
         if(!(getWorld() instanceof ServerWorld world)||!(entity instanceof LivingEntity target)||ecology()==null)return super.tryAttack(entity);
-        if(meleeTarget!=null||windup>0||world.getTime()<meleeReady||!target.isAlive())return false;
+        if(meleeTarget!=null||windup>0||signatureRunning()||world.getTime()<meleeReady||!target.isAlive())return false;
         meleeTarget=target;meleeStart=world.getTime();meleeDue=meleeStart+ecology().windup();meleeReady=world.getTime()+Math.max(24,ecology().attackTicks());meleeAim=null;meleeLunge=0;action(1,ecology().attackTicks());com.aetheria.util.QaCounters.bump("melee_swing");
         getLookControl().lookAt(target,30,30);snarl(world);return true;
     }
@@ -487,7 +491,7 @@ public final class AetherCreatureEntity extends PathAwareEntity {
             if(--windup==0){release(world,s);dataTracker.set(CASTING,false);cooldown=pounces?110:(s.elite()?75:130)-previousPhase*10;}
         // O lançamento espera, pronto, até a distância ser adequada: um salto precisa de espaço, projéteis precisam de distância, uma pancada precisa de proximidade.
         // A brawler keeps its trick for prey that has stepped out of its reach: it does not stop biting to stamp.
-        }else if(meleeTarget==null&&(cooldown=Math.max(0,cooldown-1))<=0&&Tactics.castFits(role(),Math.sqrt(squaredDistanceTo(getTarget())))&&getVisibilityCache().canSee(getTarget())
+        }else if(meleeTarget==null&&!signatureRunning()&&(cooldown=Math.max(0,cooldown-1))<=0&&Tactics.castFits(role(),Math.sqrt(squaredDistanceTo(getTarget())))&&getVisibilityCache().canSee(getTarget())
             &&(role()!=Tactics.Role.BRAWLER||meleeGap(getTarget())>.8)&&(!pounces||(isOnGround()||isTouchingWater())&&squaredDistanceTo(getTarget())<=49)){
             mark=getTarget().getPos();castFrom=getPos();windup=castTotal=pounces?16:s.elite()?35:28;castCommitted=false;dataTracker.set(CASTING,!pounces);
             action(2,windup+18);

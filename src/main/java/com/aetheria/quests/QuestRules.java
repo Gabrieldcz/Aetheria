@@ -11,7 +11,7 @@ import java.util.Set;
  */
 public final class QuestRules {
     public static boolean campaignArenaMatches(String quest,String arena){
-        return switch(quest){case "hist_03_selo_memoria"->arena.equals("seal_1");case "hist_04_selo_cinza"->arena.equals("seal_2");case "hist_05_selo_mare"->arena.equals("seal_3");case "hist_06_selo_raiz"->arena.equals("seal_4");case "hist_07_selo_vazio"->arena.equals("seal_5");case "hist_08_herobrine"->arena.equals("final")||arena.equals("end");default->true;};
+        return switch(quest){case "hist_03_selo_memoria"->arena.equals("seal_1");case "hist_04_selo_cinza"->arena.equals("seal_2");case "hist_05_selo_mare"->arena.equals("seal_3");case "hist_06_selo_raiz"->arena.equals("seal_4");case "hist_07_selo_vazio"->arena.equals("seal_5");case "hist_08_herobrine"->arena.equals("final")||arena.equals("end");case "sub_02_cerbero","sub_03_caronte","sub_04_hades"->arena.equals("asphodel");default->true;};
     }
 
 

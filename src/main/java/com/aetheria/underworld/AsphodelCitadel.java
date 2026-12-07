@@ -26,7 +26,8 @@ import static net.minecraft.server.command.CommandManager.*;
 /**
  * A Cidadela de Asfódelo: o salão do trono de Hades, escavado no Nether num ponto fixo em relação ao spawn da história
  * (spawn/8 + (160, -120)), erguida algumas colunas por tick assim que seus chunks carregam (nunca gerada na thread do servidor).
- * Um salão redondo de blackstone sob uma cúpula esculpida, um fosso com quatro pontes, oito colunas de basalto para cobertura, o
+ * A round hall of blackstone under a carved dome, a moat with four bridges, eight basalt columns (cover from the
+ * blows that travel along the floor: lanes, sweeps, the thrown bident; not from the soul rain or the judgement), the
  * trono ao norte, um caminho de solo de almas onde Caronte rema e quatro túneis que saem para as cavernas. O fosso é de magma, não
  * de lava: um knockback ali machuca, mas nunca leva as coisas do jogador. Perséfone espera junto ao
  * trono; Cérbero, Caronte e Hades despertam quando o capítulo deles chega.
@@ -260,6 +261,8 @@ public final class AsphodelCitadel {
         return net.minecraft.util.ActionResult.SUCCESS;
     }
     static void guardianDefeated(ServerWorld w,UnderworldBoss boss){
+        // Only the hall's own guardians count: a Charon met wandering a soul sand valley raised the hall's rematch tier.
+        if(!inHall(boss))return;
         var st=State.get(w.getServer());if(boss.bossId().equals("cerberus"))st.cerberusDefeats++;else st.charonDefeats++;st.markDirty();
         for(var p:w.getPlayers(p->p.squaredDistanceTo(boss)<48*48))p.sendMessage(Text.translatable("boss.aetheria."+boss.bossId()+".defeat_note").formatted(Formatting.GOLD),false);
     }

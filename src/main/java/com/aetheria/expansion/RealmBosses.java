@@ -32,7 +32,7 @@ public final class RealmBosses {
     }
     private static Item item(String id,Item item){return Registry.register(Registries.ITEM,Identifier.of("aetheria",id),item);}
     public static void init(){
-        for(String track:java.util.List.of("herobrine_descent","final_1","final_2","final_3","final_4","sentinel_battle","archon_battle","tide_battle","root_battle","void_battle","hades_battle","zeus_battle","cronos_battle","region_prism","region_cinder","region_moonlit","city_theme","city_limiar","city_vidral","city_forjaluto","city_mare_vela","city_valcoroa")){var id=Identifier.of("aetheria","music."+track);Registry.register(Registries.SOUND_EVENT,id,net.minecraft.sound.SoundEvent.of(id));}
+        for(String track:java.util.List.of("herobrine_descent","final_1","final_2","final_3","final_4","sentinel_battle","archon_battle","tide_battle","root_battle","void_battle","hades_battle","zeus_battle","cronos_battle","cerberus_battle","charon_battle","medusa_battle","brood_battle","headless_battle","wendigo_battle","hag_battle","scorpion_battle","leviathan_battle","warden_battle","lair_battle","dragon_battle","elemental_battle","region_prism","region_cinder","region_moonlit","city_theme","city_limiar","city_vidral","city_forjaluto","city_mare_vela","city_valcoroa")){var id=Identifier.of("aetheria","music."+track);Registry.register(Registries.SOUND_EVENT,id,net.minecraft.sound.SoundEvent.of(id));}
         Registry.register(Registries.SOUND_EVENT,VICTORY.getId(),VICTORY);
         if(com.aetheria.util.DevelopmentChecks.enabled("aetheria.bossBattleQa")){
             net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents.AFTER_DAMAGE.register((victim,source,base,taken,blocked)->{

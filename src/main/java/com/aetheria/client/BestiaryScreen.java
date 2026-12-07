@@ -29,11 +29,11 @@ public final class BestiaryScreen extends AetheriaScreen {
     private static List<CreatureCatalog.Spec> entries(){
         var all=new ArrayList<>(CreatureCatalog.SPECS);
         for(String[] v:new String[][]{
-            {"astral_sentinel","prism_forest","elite","420","2.8","MIT","cleannrooster"},
-            {"cinder_archon","cinder_forest","elite","460","2.7","MIT","cleannrooster"},
-            {"tide_warden","ocean","elite","480","2.9","MIT","cleannrooster"},
-            {"root_herald","forest","elite","500","3","MIT","cleannrooster"},
-            {"void_echo","the_end","elite","540","3.3","MIT","cleannrooster"},
+            {"astral_sentinel","prism_forest","elite","630","2.8","MIT","cleannrooster"},
+            {"cinder_archon","cinder_forest","elite","690","2.7","MIT","cleannrooster"},
+            {"tide_warden","ocean","elite","720","2.9","MIT","cleannrooster"},
+            {"root_herald","forest","elite","750","3","MIT","cleannrooster"},
+            {"void_echo","the_end","elite","810","3.3","MIT","cleannrooster"},
             {"abyssal_leviathan","ocean","elite","520","2.3","LGPL-3.0","Ice and Fire"},
             {"root_stalker","forest","hostile","30","1.1","LGPL-3.0-only","Ice and Fire"},
             {"crystal_deer","forest","passive","14","1.4","CC-BY-4.0","FrenchKrab"},
@@ -50,13 +50,15 @@ public final class BestiaryScreen extends AetheriaScreen {
             {"wendigo","snowy_plains","elite","340","3.2","Original","Aetheria"},
             {"swamp_hag","swamp","elite","280","2.3","Original","Aetheria"},
             {"cronos","nether","elite","1300","4.2","Original","Aetheria"},
-            {"medusa","beach","elite","320","2.6","Original","Aetheria"}})
+            {"medusa","beach","elite","320","2.6","Original","Aetheria"},
+            // The last foe: listed only once he has been seen (see filtered), so the page never spoils the ending.
+            {"herobrine","the_end","elite","840","1.8","Public domain","hbmod"}})
             all.add(new CreatureCatalog.Spec(v[0],v[0],v[1],v[0].equals("abyssal_leviathan")?"swim":Set.of("songbird","glowfinch").contains(v[0])?"fly":"ground",v[2],"guard",1,Float.parseFloat(v[4]),1,Float.parseFloat(v[3]),6,.25F,v[5],v[6]));
         // Variantes de um tipo de entidade: os dragões elementais e as feras dos covis ganham cada um sua página.
         for(String el:com.aetheria.dragon.ElementalDragonEntity.ELEMENTS)
             all.add(new CreatureCatalog.Spec("dragon_"+el,"dragon_"+el,"mountains","fly","elite","guard",3.2F,2.6F,1,320,10,.3F,"MIT","Aetheria"));
         for(String kind:com.aetheria.lair.BeastBossEntity.KINDS)
-            all.add(new CreatureCatalog.Spec("beast_"+kind,"beast_"+kind,kind.equals("bellringer")?"caves":"forest","ground","elite","guard",1.6F,3.4F,1,kind.equals("naja")?360:kind.equals("bellringer")?380:400,12,.25F,"MIT","Aetheria"));
+            all.add(new CreatureCatalog.Spec("beast_"+kind,"beast_"+kind,kind.equals("bellringer")?"caves":"forest","ground","elite","guard",1.6F,3.4F,1,kind.equals("naja")?360:kind.equals("bellringer")?380:kind.equals("abyss")?460:420,12,.25F,"MIT","Aetheria"));
         return List.copyOf(all);
     }
     public static int indexOf(String id){for(int i=0;i<ENTRIES.size();i++)if(ENTRIES.get(i).id().equals(id))return i;return -1;}
@@ -83,7 +85,8 @@ public final class BestiaryScreen extends AetheriaScreen {
         String key=query+"|"+role+"|"+discovery+"|"+biomeFilter+"|"+ClientFieldNotes.revision();if(key.equals(filterKey))return filterCache;
         String q=normalized(query);var result=new ArrayList<Integer>();
         for(int i=0;i<ENTRIES.size();i++){
-            var s=ENTRIES.get(i);if(!biomeFilter.isEmpty()&&!EcologyCatalog.matches(s.id(),Identifier.of(biomeFilter))||role>0&&!s.role().equals(ROLES[role])||discovery==1&&!ClientFieldNotes.discovered(s.id())||discovery==2&&!ClientFieldNotes.defeated(s.id()))continue;
+            var s=ENTRIES.get(i);if(s.id().equals("herobrine")&&!ClientFieldNotes.discovered("herobrine"))continue;
+            if(!biomeFilter.isEmpty()&&!EcologyCatalog.matches(s.id(),Identifier.of(biomeFilter))||role>0&&!s.role().equals(ROLES[role])||discovery==1&&!ClientFieldNotes.discovered(s.id())||discovery==2&&!ClientFieldNotes.defeated(s.id()))continue;
             boolean match=q.isBlank()||normalized(name(s)).contains(q)||s.id().contains(q)||normalized(text("role."+s.role()).getString()).contains(q)
                 ||s.id().startsWith("dragon_")&&(q.contains("drag")||q.contains("mount"))
                 ||championElement(s.id())!=null&&(q.contains("camp")||q.contains("champ")||q.contains("elem"));

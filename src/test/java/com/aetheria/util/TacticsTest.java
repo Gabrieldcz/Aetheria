@@ -198,8 +198,17 @@ class TacticsTest {
     }
     @Test void guardianDeckPrefersFittingPatternsButStillCoversAll(){
         assertFalse(guardianFits(5,12,true,0));assertTrue(guardianFits(5,4,true,0));assertFalse(guardianFits(2,10,false,0));assertFalse(guardianFits(4,10,true,CAMPING));
+        // Close in, every pattern suits: each bag deals all six, never the same twice running.
         var deck=new BossEncounterRules.Deck();var rng=new Random(3);int last=0;
-        for(int cycle=0;cycle<60;cycle++){var seen=new HashSet<Integer>();for(int i=0;i<6;i++){int n=deck.next(rng,a->guardianFits(a,15,true,0));assertNotEquals(last,n);last=n;assertTrue(seen.add(n));}assertEquals(6,seen.size());}
+        for(int cycle=0;cycle<60;cycle++){var seen=new HashSet<Integer>();for(int i=0;i<6;i++){int n=deck.next(rng,a->guardianFits(a,4,true,0));assertNotEquals(last,n);last=n;assertTrue(seen.add(n));}assertEquals(6,seen.size());}
+        // Fifteen blocks off, the combo (reach 6) and the wave (11) cannot land: F5 found them cast anyway when a bag was
+        // refilled or only they were left. Now every draw suits the moment, and every pattern that suits still comes round.
+        var far=new BossEncounterRules.Deck();var drawn=new HashSet<Integer>();
+        for(int i=0;i<300;i++){int n=far.next(rng,a->guardianFits(a,15,true,0));assertTrue(guardianFits(n,15,true,0),"drew "+n+" at 15 blocks");drawn.add(n);}
+        assertEquals(Set.of(1,2,4,6),drawn);
+        // Walking up to it again, the patterns that waited in the bag are dealt.
+        var near=new HashSet<Integer>();for(int i=0;i<12;i++)near.add(far.next(rng,a->guardianFits(a,4,true,0)));
+        assertTrue(near.contains(3)&&near.contains(5),"the combo and the wave come back when the foe is close: "+near);
     }
     @Test void dragonsChooseTheirAirMoves(){
         assertEquals(3,dragonAttack(16,4,true,false,1,0,1,0));    // um alvo distante no chão recebe um rasante (o sopro acabou de rodar)

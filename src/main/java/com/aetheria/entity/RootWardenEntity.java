@@ -81,7 +81,7 @@ public final class RootWardenEntity extends HostileEntity {
         if(!isAlive()){bar.clearPlayers();return;}
         if(!casting()&&animationSeconds(0)>2.4F)dataTracker.set(VISUAL_ATTACK,0);
         if (controller == null || arena == null) { if (age > 5) discard(); return; }
-        if (age%20==0) music.sync(level,this,getTarget() instanceof net.minecraft.entity.player.PlayerEntity t&&musicEligible(t),this::musicEligible);
+        if (age%20==0) music.sync(level,this,!level.getPlayers(p->musicEligible(p)&&p.squaredDistanceTo(Vec3d.ofCenter(arena))<28*28).isEmpty(),this::musicEligible);
         if (age%20==0 && isAlive() && level.isChunkLoaded(controller)
                 && level.getBlockEntity(controller) instanceof DungeonCoreBlockEntity core && !core.ownsBoss(getUuid())) { discard(); return; }
         bar.setPercent(Math.clamp(getHealth()/getMaxHealth(), 0, 1));
@@ -179,7 +179,7 @@ public final class RootWardenEntity extends HostileEntity {
         if (getWorld() instanceof ServerWorld level && controller != null && level.getBlockEntity(controller) instanceof DungeonCoreBlockEntity core) core.victory();
     }
     @Override public void remove(RemovalReason reason) { super.remove(reason); if (getWorld() instanceof ServerWorld level) { bar.clearPlayers(); music.stop(level,this,false); } }
-    private final com.aetheria.expansion.BossMusicLink music=new com.aetheria.expansion.BossMusicLink("aetheria:music.root_battle");
+    private final com.aetheria.expansion.BossMusicLink music=new com.aetheria.expansion.BossMusicLink("aetheria:music.warden_battle");
     private boolean musicEligible(net.minecraft.entity.player.PlayerEntity p){return p.isAlive()&&!p.isCreative()&&!p.isSpectator()&&squaredDistanceTo(p)<40*40;}
     @Override public void writeCustomDataToNbt(NbtCompound nbt) {
         super.writeCustomDataToNbt(nbt);

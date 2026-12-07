@@ -121,9 +121,10 @@ public final class QuestTracker {
             // No topo, apontar para o templo de Zeus; em qualquer outro lugar, para o altar-portal que leva até lá.
             var summit=ClientQuests.locations().get("aetheria:olympus_summit");
             destination=summit!=null&&mc.world!=null&&mc.world.getRegistryKey().getValue().toString().equals(summit.dimension())?summit:ClientQuests.locations().get("aetheria:olympus");}
+        else if(q.id().equals(FinalCampaign.QUEST)&&step.type()==QuestObjectiveType.KILL_MOB)destination=ClientQuests.locations().get("aetheria:end_sanctuary");
         else if(step.type()==QuestObjectiveType.DEFEAT_BOSS&&q.id().equals("sub_05_cronos"))destination=ClientQuests.locations().get("aetheria:tartarus");
         else if(step.type()==QuestObjectiveType.DEFEAT_BOSS&&q.id().startsWith("sub_"))destination=ClientQuests.locations().get("aetheria:asphodel");
-        else if(step.type()==QuestObjectiveType.DEFEAT_BOSS&&q.id().startsWith("hist_"))destination=ClientQuests.locations().get(switch(q.id()){case "hist_03_selo_memoria"->"aetheria:seal_1";case "hist_05_selo_mare"->"aetheria:seal_3";case "hist_06_selo_raiz"->"aetheria:seal_4";case "hist_07_selo_vazio"->"aetheria:seal_5";case "hist_08_herobrine"->"aetheria:seal_6";default->"aetheria:seal_2";});
+        else if(step.type()==QuestObjectiveType.DEFEAT_BOSS&&q.id().startsWith("hist_"))destination=ClientQuests.locations().get(switch(q.id()){case "hist_03_selo_memoria"->"aetheria:seal_1";case "hist_05_selo_mare"->"aetheria:seal_3";case "hist_06_selo_raiz"->"aetheria:seal_4";case "hist_07_selo_vazio"->"aetheria:seal_5";case "hist_08_herobrine"->"aetheria:end_sanctuary";default->"aetheria:seal_2";});
         v.destination=destination;
         return v;
     }

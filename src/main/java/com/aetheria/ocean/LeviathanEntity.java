@@ -18,6 +18,9 @@ import net.minecraft.world.*;
 /** Encontro aquático com mira fixada, preparações legíveis e magia cortada pelas paredes. Ele circula a presa e escolhe o jato,
  *  a investida ou o redemoinho pela distância, por a presa estar ou não na água e por ela ficar parada ou não (Tactics.leviathanAttack). */
 public final class LeviathanEntity extends HostileEntity {
+    /** A boss never leaves its fight through a portal (as the Ender Dragon and the Wither): Herobrine fell into the
+     *  End's exit portal mid-fight on 03/12 and was carried out of the End. */
+    @Override public boolean canUsePortals(boolean allowVehicles){return false;}
     @Override protected net.minecraft.sound.SoundEvent getAmbientSound(){return com.aetheria.registry.ModSounds.creature("leviathan","ambient");}
     @Override protected net.minecraft.sound.SoundEvent getHurtSound(net.minecraft.entity.damage.DamageSource source){return com.aetheria.registry.ModSounds.creature("leviathan","hurt");}
     @Override protected net.minecraft.sound.SoundEvent getDeathSound(){return com.aetheria.registry.ModSounds.creature("leviathan","death");}
@@ -27,6 +30,8 @@ public final class LeviathanEntity extends HostileEntity {
     private final ServerBossBar bar=new ServerBossBar(Text.empty(),BossBar.Color.BLUE,BossBar.Style.NOTCHED_6);
     private BlockPos core,home;private Vec3d aim=Vec3d.ZERO,mark=Vec3d.ZERO,chargeFrom=Vec3d.ZERO;private final java.util.Set<java.util.UUID> struck=new java.util.HashSet<>();private int phase=1,cooldown=80,rotation,casts,empty,repeats;private double orbitDir=1;private final com.aetheria.util.Tactics.Stillness still=new com.aetheria.util.Tactics.Stillness();
     public LeviathanEntity(EntityType<? extends HostileEntity> t,World w){super(t,w);setPersistent();setNoGravity(true);experiencePoints=150;}
+    /** The whirlpool's radius, fixed when it is chosen: the circle drawn is the circle struck. */
+    private int vortexRadius=6;
     public void bind(BlockPos c,BlockPos h){core=c.toImmutable();home=h.toImmutable();}
     public int attack(){return dataTracker.get(ATTACK);}public int phase(){return phase;}public int casts(){return casts;}
     public float animationSeconds(float delta){return (getWorld().getTime()-dataTracker.get(START)+delta)/20F;}
@@ -36,14 +41,14 @@ public final class LeviathanEntity extends HostileEntity {
     @Override protected boolean isDisallowedInPeaceful(){return false;}
     @Override public boolean handleFallDamage(float d,float m,DamageSource s){return false;}
     @Override public boolean damage(DamageSource s,float a){return super.damage(s,Math.min(a,getMaxHealth()*.12F));}
-    private final com.aetheria.expansion.BossMusicLink music=new com.aetheria.expansion.BossMusicLink("aetheria:music.tide_battle");
+    private final com.aetheria.expansion.BossMusicLink music=new com.aetheria.expansion.BossMusicLink("aetheria:music.leviathan_battle");
     private boolean eligible(PlayerEntity p){return p.isAlive()&&!p.isCreative()&&!p.isSpectator()&&squaredDistanceTo(p)<44*44;}
     @Override public void tick(){
         super.tick();setNoGravity(true);if(!(getWorld() instanceof ServerWorld w))return;
         if(!isAlive()){bar.clearPlayers();return;}if(home==null)home=getBlockPos();
         if(w.getTime()%20==0)music.sync(w,this,getTarget() instanceof PlayerEntity t&&eligible(t),this::eligible);
         if(age%20==0)bar.setName(getDisplayName());bar.setPercent(Math.clamp(getHealth()/getMaxHealth(),0,1));
-        if(age%5==0)for(var p:w.getPlayers())if(eligible(p)&&getVisibilityCache().canSee(p))bar.addPlayer(p);else bar.removePlayer(p);
+        if(age%5==0)for(var p:w.getPlayers())if(eligible(p)&&(getTarget()!=null||getVisibilityCache().canSee(p)))bar.addPlayer(p);else bar.removePlayer(p);
         if(squaredDistanceTo(Vec3d.ofCenter(home))>27*27){refreshPositionAndAngles(home.getX()+.5,home.getY(),home.getZ()+.5,getYaw(),0);setVelocity(Vec3d.ZERO);dataTracker.set(ATTACK,0);}
         int next=CombatRules.phase(getHealth(),getMaxHealth());if(next>phase){phase=next;cooldown=30;ring(w,getPos(),5);com.aetheria.expansion.BossEffects.nova(w,getPos(),6,com.aetheria.expansion.BossEffects.TIDE);com.aetheria.registry.ModSounds.play(w,getPos(),"boss_roar",SoundCategory.HOSTILE,1.6F,.6F);com.aetheria.registry.ModSounds.play(w,getPos(),"boss_phase",SoundCategory.HOSTILE,1.2F,.8F);}
         var target=getTarget();if(w.getDifficulty()==Difficulty.PEACEFUL||target==null||!target.isAlive()||target instanceof PlayerEntity p&&!eligible(p)){
@@ -64,7 +69,8 @@ public final class LeviathanEntity extends HostileEntity {
                 int pick=com.aetheria.util.Tactics.leviathanAttack(d,target.isTouchingWater(),camp,true,rotation,repeats,random.nextDouble());
                 repeats=pick==rotation?repeats+1:0;rotation=pick;
                 dataTracker.set(ATTACK,pick);dataTracker.set(START,w.getTime());mark=target.getPos();aim=target.getEyePos().subtract(getEyePos()).normalize();chargeFrom=getPos();struck.clear();
-                if(attack()==3)com.aetheria.expansion.BossEffects.vortex(w,mark,5+phase,com.aetheria.expansion.BossEffects.TIDE,40,76);
+                vortexRadius=5+phase;if(attack()==3)com.aetheria.expansion.BossEffects.vortex(w,mark,vortexRadius,com.aetheria.expansion.BossEffects.TIDE,40,76);
+                com.aetheria.registry.ModSounds.play(w,getPos(),attack()==3?"cue_wave":attack()==2?"creature_charge":"boss_charge_tide",SoundCategory.HOSTILE,1.8F,attack()==2?.6F:.8F);
                 for(var p:w.getPlayers(p->eligible(p)&&canSee(p)))p.sendMessage(Text.translatable(switch(attack()){case 1->"message.aetheria.leviathan.jet";case 2->"message.aetheria.leviathan.charge";default->"message.aetheria.leviathan.whirlpool";}),true);
             }return;
         }
@@ -74,8 +80,8 @@ public final class LeviathanEntity extends HostileEntity {
         if(attack()==2&&time==35){aim=mark.add(0,1,0).subtract(getPos()).normalize();setYaw((float)(Math.atan2(-aim.x,aim.z)*180/Math.PI));setBodyYaw(getYaw());}
         if(attack()==2&&time>=35&&time<55){setVelocity(aim.multiply(isTouchingWater()?.65:.2));w.spawnParticles(ParticleTypes.BUBBLE,getX(),getY()+1,getZ(),10,1,.5,1,.02);for(var p:w.getPlayers(p->eligible(p)&&getBoundingBox().expand(.4).intersects(p.getBoundingBox())&&canSee(p)))if(struck.add(p.getUuid())){hit(p,7);com.aetheria.expansion.BossEffects.nova(w,p.getPos(),2,com.aetheria.expansion.BossEffects.TIDE);}}
         if(attack()==3&&time>=40&&time<=70&&time%10==0){
-            ring(w,mark,5+phase);com.aetheria.expansion.BossEffects.nova(w,mark,5+phase,com.aetheria.expansion.BossEffects.TIDE);
-            for(var p:w.getPlayers(p->eligible(p)&&p.getPos().squaredDistanceTo(mark)<MathHelper.square(5+phase)&&canSee(p))){hit(p,5);Vec3d v=mark.subtract(p.getPos()).normalize();p.addVelocity(v.x*.3,.14,v.z*.3);p.velocityModified=true;}
+            ring(w,mark,vortexRadius);com.aetheria.expansion.BossEffects.nova(w,mark,vortexRadius,com.aetheria.expansion.BossEffects.TIDE);
+            for(var p:w.getPlayers(p->eligible(p)&&p.getPos().squaredDistanceTo(mark)<MathHelper.square(vortexRadius)&&canSee(p))){hit(p,5);Vec3d v=mark.subtract(p.getPos()).normalize();p.addVelocity(v.x*.3,.14,v.z*.3);p.velocityModified=true;}
         }
         if(time>=85){casts++;dataTracker.set(ATTACK,0);cooldown=100-phase*18;}
     }
@@ -88,7 +94,7 @@ public final class LeviathanEntity extends HostileEntity {
     /** Cada ataque mostra onde vai cair: a faixa do jato quando a mira trava, o caminho da investida, o redemoinho. */
     private void telegraph(ServerWorld w,int time){
         if(attack()==1&&time>=20){Vec3d from=getEyePos(),to=from.add(aim.multiply(25));var hit=w.raycast(new RaycastContext(from,to,RaycastContext.ShapeType.COLLIDER,RaycastContext.FluidHandling.NONE,this));com.aetheria.expansion.BossEffects.laser(w,from,hit.getPos(),com.aetheria.expansion.BossEffects.TIDE,40-time);}
-        if(attack()==2){Vec3d dir=mark.add(0,1,0).subtract(chargeFrom).normalize();double reach=isTouchingWater()?13:4.5;Vec3d floor=chargeFrom.add(0,Math.min(0,mark.y-chargeFrom.y),0);com.aetheria.expansion.BossEffects.lane(w,floor,floor.add(dir.multiply(1,0,1).normalize().multiply(reach)),1.3,com.aetheria.expansion.BossEffects.TIDE,35-time);}
+        if(attack()==2){Vec3d dir=mark.add(0,1,0).subtract(chargeFrom).normalize();double reach=isTouchingWater()?13:4.5;Vec3d floor=chargeFrom.add(0,Math.min(0,mark.y-chargeFrom.y),0);com.aetheria.expansion.BossEffects.lane(w,floor,floor.add(dir.multiply(1,0,1).normalize().multiply(reach)),getWidth()/2+.4,com.aetheria.expansion.BossEffects.TIDE,35-time);}
         if(attack()==3&&time%8==0)ring(w,mark,5+phase);
     }
     private void trail(ServerWorld w,Vec3d dir,double length,net.minecraft.particle.SimpleParticleType type){for(double i=1;i<length;i+=1.3){Vec3d p=getEyePos().add(dir.multiply(i));w.spawnParticles(type,p.x,p.y,p.z,2,.1,.1,.1,.01);}}

@@ -31,7 +31,7 @@ public final class MedusaEntity extends UnderworldBoss {
     private static final int VENOM=BossEffects.SAP;
     private static final BlockStateParticleEffect STONE=new BlockStateParticleEffect(ParticleTypes.BLOCK,Blocks.STONE.getDefaultState());
     private Vec3d aim=new Vec3d(0,0,1);
-    public MedusaEntity(EntityType<? extends HostileEntity> type,World world){super(type,world,BossBar.Color.GREEN,"aetheria:music.tide_battle");}
+    public MedusaEntity(EntityType<? extends HostileEntity> type,World world){super(type,world,BossBar.Color.GREEN,"aetheria:music.medusa_battle");}
     @Override protected int palette(){return VENOM;}
     @Override protected double far(){return 10;}
     @Override protected double near(){return 7;}

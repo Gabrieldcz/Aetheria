@@ -55,6 +55,8 @@ public final class ElementalDragonEntity extends PathAwareEntity {
     private static final double[] ARMOR_POINTS={0,8,6,14};
     private static final net.minecraft.util.Identifier ARMOR_BONUS=net.minecraft.util.Identifier.of("aetheria","dragon_armor");
     private final ServerBossBar bar=new ServerBossBar(Text.empty(),BossBar.Color.WHITE,BossBar.Style.NOTCHED_12);
+    /** A wild dragon's fight has its theme (F5); a tamed one is a companion and stays quiet. */
+    private final com.aetheria.expansion.BossMusicLink music=new com.aetheria.expansion.BossMusicLink("aetheria:music.dragon_battle");
     private static final String[] BREATH_SOUNDS={"breath_frost","breath_fire","breath_bone","breath_bog","breath_storm","breath_tide","breath_crystal","breath_shadow","breath_verdant","breath_sand"};
     private UUID owner;
     private int cooldown=60,attackTicks,riderCooldown;
@@ -271,6 +273,7 @@ public final class ElementalDragonEntity extends PathAwareEntity {
         }
         if(age%20==0){bar.setName(getName());bar.setColor(BAR_COLORS[element()]);}bar.setPercent(getHealth()/getMaxHealth());
         for(var p:w.getPlayers())if(wild()&&getTarget()==p&&p.squaredDistanceTo(this)<72*72)bar.addPlayer(p);else bar.removePlayer(p);
+        if(age%20==0)music.sync(w,this,wild()&&getTarget() instanceof PlayerEntity t&&t.isAlive()&&!t.isCreative()&&!t.isSpectator()&&t.squaredDistanceTo(this)<72*72,q->q.isAlive()&&!q.isCreative()&&!q.isSpectator()&&q.squaredDistanceTo(this)<56*56);
         if(subdued()){setVelocity(getVelocity().multiply(.5,1,.5));if(age%40==0)w.spawnParticles(particle(),getX(),getY()+1.2,getZ(),3,.8,.4,.8,.01);return;}
         if(ally()){tickAlly(w);return;}
         tickWild(w);
@@ -792,10 +795,10 @@ public final class ElementalDragonEntity extends PathAwareEntity {
         }
         if(biteT>0){
             int k=biteT++;getNavigation().stop();
-            if(k==1){breathDir=flat(p.getPos().subtract(getPos()));com.aetheria.expansion.BossEffects.wedge(w,getPos(),getPos().add(breathDir),6.5,Math.acos(.4),fxPalette(),12);
+            if(k==1){breathDir=flat(p.getPos().subtract(getPos()));com.aetheria.expansion.BossEffects.wedge(w,getPos(),getPos().add(breathDir),6.5,Math.acos(.4),fxPalette(),14);
                 // a mandíbula abre no cliente 1,6 s depois do início de um "mergulho": antecipa para a mordida acertar quando a mandíbula fecha
-                dataTracker.set(ATTACK,2);dataTracker.set(ATTACK_START,w.getTime()-20);}
-            if(k==13){
+                dataTracker.set(ATTACK,2);dataTracker.set(ATTACK_START,w.getTime()-18);}
+            if(k==15){
                 for(var v:w.getPlayers(v->!v.isCreative()&&!v.isSpectator()&&v.isAlive())){Vec3d to=v.getPos().subtract(getPos());
                     if(to.multiply(1,0,1).length()<6.5&&Math.abs(to.y)<3&&flat(to).dotProduct(breathDir)>.4&&reaches(getEyePos(),v)){v.damage(getDamageSources().mobAttack(this),11);rider(v);v.takeKnockback(.9,getX()-v.getX(),getZ()-v.getZ());}}
                 com.aetheria.expansion.BossEffects.nova(w,getPos().add(breathDir.multiply(4)),2.5,fxPalette());playSound(voice("hurt"),3,1.2F);
@@ -824,7 +827,7 @@ public final class ElementalDragonEntity extends PathAwareEntity {
     /** Paleta de feitiço (BossEffects) por elemento: gelo, fogo, osso, pântano, tempestade, maré, cristal, sombra, verdejante, areia. */
     private static final int[] FX={5,1,7,3,6,2,0,4,3,7};
     public int fxPalette(){return FX[element()];}
-    private Vec3d breathDir=Vec3d.ZERO;
+    private Vec3d breathDir=Vec3d.ZERO,diveMark=Vec3d.ZERO;
     private static final double BREATH_COS=.86,BREATH_REACH=16;
     /** Um cone do elemento do dragão, anunciado por um rugido, a mandíbula aberta e uma linha tremeluzente até a presa; o dragão
      *  fica parado no ar enquanto sopra. O cone é mirado quando o sopro começa e depois só acompanha a presa aos poucos,
@@ -911,9 +914,11 @@ public final class ElementalDragonEntity extends PathAwareEntity {
     /** Sobe, depois um mergulho íngreme no alvo e uma mordida; em seguida o dragão sobe para longe. */
     private void dive(ServerWorld w,PlayerEntity p){
         int t=attackTicks++;
-        if(t<14){setVelocity(getVelocity().multiply(.8).add(0,.08,0));if(t==0)playSound(voice("ambient"),4,1.2F);return;}
+        if(t<14){setVelocity(getVelocity().multiply(.8).add(0,.08,0));
+            if(t==0){playSound(voice("ambient"),4,1.2F);diveMark=p.getPos();com.aetheria.expansion.BossEffects.sigil(w,diveMark,3.5,fxPalette(),14);}return;}
         if(t<44){
-            flyToward(p.getPos().add(0,1,0),1.6);
+            flyToward(diveMark.add(0,1,0),1.6);
+            if(squaredDistanceTo(diveMark)<2.5*2.5&&!(squaredDistanceTo(p)<5*5)){attackTicks=44;return;}
             // A mordida precisa de uma linha até a presa: um mergulho em alguém sob um teto termina contra o teto, não através dele.
             if(squaredDistanceTo(p)<5*5&&reaches(getEyePos(),p)){
                 p.damage(getDamageSources().mobAttack(this),12);rider(p);com.aetheria.expansion.BossEffects.nova(w,p.getPos(),3,fxPalette());
@@ -958,8 +963,8 @@ public final class ElementalDragonEntity extends PathAwareEntity {
         if(armorTier()>0)dropStack(new net.minecraft.item.ItemStack(ARMOR_ITEMS[armorTier()]));
     }
 
-    @Override public void onDeath(DamageSource s){bar.clearPlayers();super.onDeath(s);}
-    @Override public void remove(RemovalReason r){bar.clearPlayers();super.remove(r);}
+    @Override public void onDeath(DamageSource s){bar.clearPlayers();if(getWorld() instanceof ServerWorld sw)music.stop(sw,this,wild());super.onDeath(s);}
+    @Override public void remove(RemovalReason r){bar.clearPlayers();if(getWorld() instanceof ServerWorld sw)music.stop(sw,this,false);super.remove(r);}
     @Override public void writeCustomDataToNbt(NbtCompound n){super.writeCustomDataToNbt(n);n.putInt("DragonElement",element());n.putInt("DragonState",state());n.putBoolean("DragonFlying",flying());n.putBoolean("DragonSaddled",saddled());n.putInt("DragonArmor",armorTier());n.putBoolean("DragonStay",stay);if(nest!=null)n.putLong("DragonNest",nest.asLong());if(owner!=null)n.putUuid("DragonOwner",owner);}
     @Override public void readCustomDataFromNbt(NbtCompound n){super.readCustomDataFromNbt(n);setElement(n.getInt("DragonElement"));dataTracker.set(STATE,n.getInt("DragonState"));setFlying(n.getBoolean("DragonFlying"));
         // aliados poupados antes de existirem selas continuam montáveis: a sela deles era implícita

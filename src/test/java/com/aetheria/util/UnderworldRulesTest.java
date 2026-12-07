@@ -124,4 +124,10 @@ class UnderworldRulesTest {
         assertTrue(wanderSpawn(100000,0,.001,false));assertFalse(wanderSpawn(100000,0,.01,false));assertTrue(wanderSpawn(100000,0,.01,true));
         assertEquals(900,health("hades"));assertTrue(health("cerberus")<health("hades"));
     }
+    @Test void everyWarningGivesTheFloorAndTheDialStartsOnAnHourLine(){
+        // F5: each lane of the dial is shown for one step before it sweeps, so the step is the dial's warning.
+        assertTrue(DIAL_STEP>=MIN_WARNING);assertEquals(14,MIN_WARNING);
+        for(double roll=0;roll<1;roll+=.013){double a=dialStart(roll)/(Math.PI/6);assertEquals(Math.rint(a),a,1e-9,"on an hour line");assertTrue(a>=0&&a<12);}
+        assertEquals(0,dialStart(0),1e-12);assertEquals(11*Math.PI/6,dialStart(1),1e-9);
+    }
 }

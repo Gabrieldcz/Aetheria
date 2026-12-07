@@ -131,10 +131,12 @@ public final class CronosEntity extends UnderworldBoss {
             }
             case T_STOMP->{
                 // Duas ondas saindo dos pés dele: pule cada uma quando passar (a segunda só depois que ele estiver ferido).
-                if(t==0){struck.clear();BossEffects.sigil(w,feet,3.2,SAND,12);BossEffects.ripple(w,feet,16,SAND,12,28);sound(w,SoundEvents.ENTITY_IRON_GOLEM_ATTACK,2,.4F);}
-                if(t==12){strikeArea(w,feet,3.2,11,false,0,null);for(var e:victims(w,feet,3.8))knock(e,getPos(),1.3,.45);BossEffects.quake(w,feet,24,12,.9F);sound(w,SoundEvents.ENTITY_GENERIC_EXPLODE.value(),1.2F,.5F);}
-                if(t==26&&bossPhase()>=2){BossEffects.ripple(w,feet,16,SAND,4,28);sound(w,SoundEvents.ENTITY_IRON_GOLEM_ATTACK,2,.35F);}
-                wave(w,feet,t,12,0);
+                if(t==0){struck.clear();BossEffects.sigil(w,feet,3.2,SAND,14);BossEffects.ripple(w,feet,16,SAND,14,28);sound(w,SoundEvents.ENTITY_IRON_GOLEM_ATTACK,2,.4F);}
+                // The core strikes once: whoever it caught is not struck again by the first wave leaving it (F5).
+                if(t==14){for(var e:victims(w,feet,3.2)){strike(e,11,false,0,null);struck.add("0:"+e.getUuid());}for(var e:victims(w,feet,3.8))knock(e,getPos(),1.3,.45);BossEffects.quake(w,feet,24,12,.9F);sound(w,SoundEvents.ENTITY_GENERIC_EXPLODE.value(),1.2F,.5F);}
+                // The second wave is warned for 14 ticks like any other blow (it was 4).
+                if(t==16&&bossPhase()>=2){BossEffects.ripple(w,feet,16,SAND,14,28);sound(w,SoundEvents.ENTITY_IRON_GOLEM_ATTACK,2,.35F);}
+                wave(w,feet,t,14,0);
                 if(bossPhase()>=2)wave(w,feet,t,30,1);
             }
             case T_AGES->{
@@ -152,19 +154,23 @@ public final class CronosEntity extends UnderworldBoss {
                     for(var p:w.getPlayers(this::eligible)){
                         Vec3d g=ground(w,t==6?p.getPos():p.getPos().add(p.getVelocity().multiply(10,0,10)).add(random.nextGaussian()*2,0,random.nextGaussian()*2));
                         BossEffects.comet(w,g.add(random.nextGaussian()*3,18,random.nextGaussian()*3),g,1.3,TIME,30,10);
-                        later(30,()->{strikeArea(w,g,2.6,10,true,0,null);BossEffects.nova(w,g,2.6,TIME);w.playSound(null,g.x,g.y,g.z,SoundEvents.ENTITY_GENERIC_EXPLODE.value(),SoundCategory.HOSTILE,.8F,1.3F);});
+                        // The comet's shadow glows 30 ticks and it falls for 10: it strikes as it lands (it struck at 30, mid-fall).
+                        later(40,()->{strikeArea(w,g,2.6,10,true,0,null);BossEffects.nova(w,g,2.6,TIME);w.playSound(null,g.x,g.y,g.z,SoundEvents.ENTITY_GENERIC_EXPLODE.value(),SoundCategory.HOSTILE,.8F,1.3F);});
                     }
                 }
             }
             case T_DIAL->{
-                Vec3d center=home==null?feet:ground(w,Vec3d.ofBottomCenter(home));
-                if(t==0){title(w,"dial");say(w,"dial");dialStart=(float)(random.nextDouble()*Math.PI*2);sound(w,SoundEvents.BLOCK_BELL_RESONATE,2.5F,.5F);}
+                // The hands turn over the dial on the vault's floor, from one of its hour lines (F5: they were drawn
+                // 6.5 blocks off it, at any angle, and reached the wall).
+                var vault=TartarusPit.center(w.getServer());
+                Vec3d center=getCommandTags().contains("aetheria_tartarus")&&vault!=null?ground(w,Vec3d.ofBottomCenter(vault)):home==null?feet:ground(w,Vec3d.ofBottomCenter(home));
+                if(t==0){title(w,"dial");say(w,"dial");dialStart=(float)com.aetheria.util.UnderworldRules.dialStart(random.nextDouble());sound(w,SoundEvents.BLOCK_BELL_RESONATE,2.5F,.5F);}
                 for(int step=0;step<DIAL_STEPS;step++){
                     int warnAt=DIAL_START+step*DIAL_STEP,hitAt=warnAt+DIAL_STEP;
-                    if(t==warnAt)for(int hand=0;hand<2;hand++){double a=dialAngle(step,hand,dialStart);Vec3d dir=new Vec3d(Math.cos(a),0,Math.sin(a));BossEffects.lane(w,center.add(dir.multiply(2)),center.add(dir.multiply(23)),1.6,TIME,DIAL_STEP);}
+                    if(t==warnAt)for(int hand=0;hand<2;hand++){double a=dialAngle(step,hand,dialStart);Vec3d dir=new Vec3d(Math.cos(a),0,Math.sin(a));BossEffects.lane(w,center.add(dir.multiply(2)),center.add(dir.multiply(21)),1.6,TIME,DIAL_STEP);}
                     if(t==hitAt){
                         for(int hand=0;hand<2;hand++){double a=dialAngle(step,hand,dialStart);Vec3d dir=new Vec3d(Math.cos(a),0,Math.sin(a));
-                            strikeLane(w,center.add(dir.multiply(2)),center.add(dir.multiply(23)),1.6,11,true,0,null);
+                            strikeLane(w,center.add(dir.multiply(2)),center.add(dir.multiply(21)),1.6,11,true,0,null);
                             BossEffects.pillar(w,ground(w,center.add(dir.multiply(12))),1.2,5,TIME,0);}
                         sound(w,SoundEvents.BLOCK_NOTE_BLOCK_BELL.value(),2,step%2==0?.5F:.6F);
                     }

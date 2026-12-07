@@ -25,5 +25,7 @@ class CombatRulesTest {
         assertEquals(0,CombatRules.cappedDamage(-5,20));assertEquals(0,CombatRules.cappedDamage(Float.NaN,20));
         assertEquals(0,CombatRules.cappedDamage(6,0));
         assertThrows(IllegalArgumentException.class,()->CombatRules.phase(10,0));
+        // One set of bar marks serves every boss: the realm and the underworld change phase at the same fractions.
+        for(int hp=1;hp<=900;hp++)assertEquals(UnderworldRules.phase(hp,900),CombatRules.phase(hp,900),"at "+hp);
     }
 }

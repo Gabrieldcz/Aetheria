@@ -35,6 +35,9 @@ public final class TideAltarBlockEntity extends BlockEntity {
     public void awaken(ServerPlayerEntity p){
         if(completed){p.sendMessage(Text.translatable("message.aetheria.tide.resting"),false);return;}
         if(seals!=7){p.sendMessage(Text.translatable("message.aetheria.tide.need_seals"),false);return;}
+        // A Leviathan gone without dying (discarded, lost to a command) no longer holds the altar: once the place where
+        // it swims is loaded and it is not there, the altar can call it again.
+        if(boss!=null&&world instanceof ServerWorld sw){var there=sw.getEntity(boss);if((there==null||!there.isAlive())&&sw.shouldTickEntity(at(0,5,23))&&sw.shouldTickEntity(pos)){boss=null;markDirty();}}
         if(boss!=null){p.sendMessage(Text.translatable("message.aetheria.tide.awake"),false);return;}
         var e=OceanContent.LEVIATHAN.create(world);if(e==null)return;var spawn=at(0,5,23);e.refreshPositionAndAngles(spawn.getX()+.5,spawn.getY(),spawn.getZ()+.5,180,0);e.bind(pos,spawn);
         if(world.spawnEntity(e)){boss=e.getUuid();members.add(p.getUuid());markDirty();p.sendMessage(Text.translatable("message.aetheria.tide.awakened"),false);}

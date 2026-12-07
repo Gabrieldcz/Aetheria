@@ -100,6 +100,8 @@ final class StrikeAnimations {
         return -1;
     }
     private static void turn(ModelPart p,float pitch,float yaw,float roll){if(p!=null){p.pitch+=pitch;p.yaw+=yaw;p.roll+=roll;}}
+    /** The foremost leg on side {@code s} (+1 left, +X in model space; the head is toward -Z). */
+    private static ModelPart frontLeg(Rig r,int s){ModelPart best=null;for(var p:r.legs)if(p.pivotX*s>0&&(best==null||p.pivotZ<best.pivotZ))best=p;return best;}
 
     /** The bones: called after the rig's own pose (gait, flight, idle) has been set for the frame. */
     static void pose(String id,Rig r,Map<String,ModelPart> parts,AetherCreatureEntity e,float delta){
@@ -124,7 +126,9 @@ final class StrikeAnimations {
                 for(var p:r.tail)turn(p,(.25F*a-.35F*h)*k/t,0,0);
             }
             case PAW -> {
+                // A rig without arms (the drakes) strikes with its front leg on that side, not with nothing.
                 ModelPart arm=s>0?r.armL:r.armR,other=s>0?r.armR:r.armL;
+                if(arm==null){arm=frontLeg(r,s);other=frontLeg(r,-s);}
                 turn(arm,(.35F*a-1.35F*h)*k,0,(-s*.35F*a+s*.3F*h)*k);turn(other,.2F*h*k,0,0);
                 turn(r.head,(-.15F*a+.25F*h)*k,0,s*(.12F*a-.1F*h)*k);jaws(r,open,.4F);
                 turn(r.body,(-.1F*a+.06F*h)*k,0,0);

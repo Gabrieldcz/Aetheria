@@ -17,7 +17,7 @@ public final class FieldJournal {
     public static final AttachmentType<FieldNotes> NOTES=AttachmentRegistry.<FieldNotes>create(Identifier.of("aetheria","field_notes"),b->b.persistent(FieldNotes.CODEC).copyOnDeath().initializer(FieldNotes::empty));
     private static final Map<UUID,Map<String,Integer>> WATCHING=new HashMap<>();
     private static final Set<String> KNOWN=known();
-    private static Set<String> known(){var ids=new HashSet<>(CreatureCatalog.BY_ID.keySet());ids.addAll(Set.of("astral_sentinel","cinder_archon","tide_warden","root_herald","void_echo","abyssal_leviathan","root_warden","root_stalker","crystal_deer","songbird","glowfinch"));ids.addAll(Set.of("hades","cerberus","charon","zeus","brood_mother","headless_knight","scorpion_king","wendigo","swamp_hag","cronos","medusa"));
+    private static Set<String> known(){var ids=new HashSet<>(CreatureCatalog.BY_ID.keySet());ids.addAll(Set.of("herobrine","astral_sentinel","cinder_archon","tide_warden","root_herald","void_echo","abyssal_leviathan","root_warden","root_stalker","crystal_deer","songbird","glowfinch"));ids.addAll(Set.of("hades","cerberus","charon","zeus","brood_mother","headless_knight","scorpion_king","wendigo","swamp_hag","cronos","medusa"));
         for(String el:com.aetheria.dragon.ElementalDragonEntity.ELEMENTS)ids.add("dragon_"+el);
         for(String kind:com.aetheria.lair.BeastBossEntity.KINDS)ids.add("beast_"+kind);
         return Set.copyOf(ids);}

@@ -110,7 +110,7 @@ public final class OlympusTemple {
         for(int y=top+1;y<=0;y++)set(w,c,x,y,z,Blocks.AIR.getDefaultState());
     }
     static void ornaments(ServerWorld w,BlockPos c){
-        // Um anel de colunas (cobertura contra os raios), capitéis e uma arquitrave quebrada no topo; o céu fica aberto.
+        // A ring of columns (cover from the thrown bolt, the gust and the chain), capitals and a broken architrave on top; the sky stays open.
         for(int x=-HX+2;x<=HX-2;x+=4)for(int z:new int[]{-HZ+2,HZ-2})pillar(w,c,x,z,(x/4)%3==0);
         for(int z=-HZ+6;z<=HZ-6;z+=4)for(int x:new int[]{-HX+2,HX-2})pillar(w,c,x,z,(z/4)%3==0);
         // O altar ao norte: degraus, um bloco de ouro e o para-raios.

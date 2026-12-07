@@ -156,7 +156,7 @@ public final class SealSanctuaries {
             if(absent.merge(n,1,Integer::sum)<3)continue;
             var type=List.of(com.aetheria.expansion.RealmBosses.ASTRAL,com.aetheria.expansion.RealmBosses.CINDER,com.aetheria.expansion.RealmBosses.TIDE,com.aetheria.expansion.RealmBosses.ROOT,com.aetheria.expansion.RealmBosses.VOID).get(n-1);
             var boss=type.create(w);if(boss==null)continue;boss.refreshPositionAndAngles(r.x()+.5,r.y()+1,r.z()-7.5,0,0);boss.addCommandTag("aetheria_"+key(n));
-            if(w.spawnEntity(boss)){state.guardians.put(key(n),boss.getUuid());state.markDirty();absent.remove(n);Aetheria.LOGGER.info("[Seal] guardian number={} uuid={} hp={}",n,boss.getUuid(),boss.getHealth());}
+            if(w.spawnEntity(boss)){com.aetheria.registry.ModSounds.play(w,boss.getPos(),"portal_rise",net.minecraft.sound.SoundCategory.HOSTILE,2F,.9F);com.aetheria.expansion.BossEffects.nova(w,boss.getPos(),6,boss.fxPalette());state.guardians.put(key(n),boss.getUuid());state.markDirty();absent.remove(n);Aetheria.LOGGER.info("[Seal] guardian number={} uuid={} hp={}",n,boss.getUuid(),boss.getHealth());}
         }
     }
     public static String arenaOf(net.minecraft.entity.LivingEntity victim){
@@ -164,6 +164,8 @@ public final class SealSanctuaries {
         if(victim.getWorld().getRegistryKey()==net.minecraft.world.World.END&&victim.getCommandTags().contains("aetheria_end"))return "end";
         var finalSite=region(s,6);if(finalSite!=null&&victim.getWorld()==s.getOverworld()&&victim.getCommandTags().contains("aetheria_final")&&Math.hypot(victim.getX()-finalSite.x(),victim.getZ()-finalSite.z())<=finalSite.radius()+1)return "final";
         for(int n=1;n<=5;n++){var r=region(s,n);if(r!=null&&victim.getWorld()==world(s,n)&&victim.getCommandTags().contains("aetheria_"+key(n))&&Math.hypot(victim.getX()-r.x(),victim.getZ()-r.z())<=r.radius()+1)return key(n);}
+        // The chapters of Asphodel are won in the hall (a Charon met wandering a soul sand valley is not the ferryman's).
+        if(com.aetheria.underworld.AsphodelCitadel.inHall(victim))return "asphodel";
         return "";
     }
     private SealSanctuaries(){}

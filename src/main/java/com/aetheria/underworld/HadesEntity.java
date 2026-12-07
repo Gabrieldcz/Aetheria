@@ -144,15 +144,18 @@ public final class HadesEntity extends UnderworldBoss {
                 if(t==70){strikeCone(w,ground(w,getPos()),aim,4.8,.9,13,true,0,new StatusEffectInstance(StatusEffects.WITHER,60,0));BossEffects.nova(w,getPos().add(aim.multiply(2)),2.5,SOUL);sound(w,SoundEvents.ENTITY_PLAYER_ATTACK_CRIT,1.4F,.6F);}
             }
             case H_JUDGEMENT->{
-                Vec3d center=home==null?feet:ground(w,Vec3d.ofBottomCenter(home));
+                // The judgement fills the whole floor of the hall around its middle (F5: it was centred on Hades's
+                // place by the throne, 14 blocks north, and left the south of the hall safe without a refuge).
+                var hall=AsphodelCitadel.center(w.getServer());
+                Vec3d center=getCommandTags().contains("aetheria_asphodel")&&hall!=null?ground(w,Vec3d.ofBottomCenter(hall)):home==null?feet:ground(w,Vec3d.ofBottomCenter(home));
                 if(t==0){
                     title(w,"judgement");say(w,"judgement");refuges.clear();double start=random.nextDouble()*Math.PI*2;
                     for(int i=0;i<3;i++){double a=start+i*Math.PI*2/3;refuges.add(ground(w,center.add(Math.cos(a)*8.5,0,Math.sin(a)*8.5)));}
-                    BossEffects.sigil(w,center,21,FIRE,62);sound(w,SoundEvents.BLOCK_BELL_USE,2,.5F);
+                    BossEffects.sigil(w,center,AsphodelCitadel.FLOOR,FIRE,62);sound(w,SoundEvents.BLOCK_BELL_USE,2,.5F);
                 }
                 if(t%20==0&&t<=60)for(var r:refuges)BossEffects.refuge(w,r,3,CALM,62-t);
                 if(t==62){
-                    for(var e:victims(w,center,22))if(refuges.stream().noneMatch(r->r.squaredDistanceTo(e.getX(),r.y,e.getZ())<3.3*3.3))strike(e,16,true,4,null);
+                    for(var e:victims(w,center,AsphodelCitadel.FLOOR+1))if(refuges.stream().noneMatch(r->r.squaredDistanceTo(e.getX(),r.y,e.getZ())<3.3*3.3))strike(e,16,true,4,null);
                     for(int i=0;i<10;i++){double a=random.nextDouble()*Math.PI*2,r=4+random.nextDouble()*15;BossEffects.pillar(w,ground(w,center.add(Math.cos(a)*r,0,Math.sin(a)*r)),1.6,8,FIRE,0);}
                     BossEffects.nova(w,center,21,FIRE);BossEffects.quake(w,center,30,20,1F);sound(w,SoundEvents.ENTITY_GENERIC_EXPLODE.value(),2,.5F);
                 }

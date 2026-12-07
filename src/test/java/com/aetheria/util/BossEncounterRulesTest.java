@@ -33,22 +33,35 @@ class BossEncounterRulesTest {
         assertEquals(100,BossEncounterRules.incomingDamage(100,420,true));
     }
     @Test void bossesRemainHittableWhileCastingAndFullArenaObeys30sCooldown(){
-        assertFalse(BossEncounterRules.guarded(false,1,1));
-        assertFalse(BossEncounterRules.guarded(true,1,0));
-        assertFalse(BossEncounterRules.guarded(true,0,69));
-        assertFalse(BossEncounterRules.guarded(true,0,70));
-        assertFalse(BossEncounterRules.guarded(true,0,0));
-        assertFalse(BossEncounterRules.guarded(true,2,40,90));
+        // No immunity left anywhere: the ward is the only shield, and it always lets a fifth through.
+        assertFalse(BossEncounterRules.warded(false,1,1));assertTrue(BossEncounterRules.warded(true,2,40,90));
+        assertTrue(BossEncounterRules.warded(true,0,89,90));assertFalse(BossEncounterRules.warded(true,0,90,90));
+        assertTrue(BossEncounterRules.wardedDamage(10,true)>0);
         assertEquals(600,BossEncounterRules.ARENA_COOLDOWN_TICKS);
         assertEquals(1312,BossEncounterRules.nextArenaTick(712));
         for(int p=1;p<=3;p++)assertTrue(BossEncounterRules.recovery(p,0)>=22);
+    }
+    @Test void eachBeamPulseIsAimedAndShownFourteenTicksBeforeItFires(){
+        for(int phase=1;phase<=3;phase++){int w=BossEncounterRules.windup(BossEncounterRules.BEAM,phase);
+            for(int k=0;k<3;k++){int lock=BossEncounterRules.beamLock(k,w),pulse=w+14*k;
+                assertEquals(14,pulse-lock,"warned 14 ticks");assertTrue(lock>=1,"locked after the pattern began");
+                if(k>0)assertTrue(lock>=w+14*(k-1),"the next lane is shown once the last one has fired");}}
+    }
+    @Test void theRealmBossesWardTheirPatternsWithoutEverBeingImmune(){
+        // F5: a pattern, or the warning of an arena, takes a blow at a fifth; the recovery takes it whole; never zero.
+        assertTrue(BossEncounterRules.warded(true,1,0));assertTrue(BossEncounterRules.warded(true,0,1));assertTrue(BossEncounterRules.warded(true,0,69));
+        assertFalse(BossEncounterRules.warded(true,0,70));assertFalse(BossEncounterRules.warded(true,0,0));assertFalse(BossEncounterRules.warded(false,3,0));
+        assertEquals(2,BossEncounterRules.wardedDamage(10,true),1e-6);assertEquals(10,BossEncounterRules.wardedDamage(10,false),1e-6);
+        assertTrue(BossEncounterRules.WARD>0&&BossEncounterRules.WARD<1);
+        // Their arena comes every 20 seconds; the gods keep 30.
+        assertEquals(400,BossEncounterRules.REALM_ARENA_TICKS);assertEquals(1112,BossEncounterRules.nextRealmArenaTick(712));
     }
     @Test void archonQuietRecoveryStartsAfterTheLastPulse(){
         assertTrue(BossEncounterRules.arenaPulse(66,true));
         assertFalse(BossEncounterRules.arenaPulse(84,true));
         assertTrue(BossEncounterRules.arenaPulse(84,false));
-        assertFalse(BossEncounterRules.guarded(true,0,66));
-        assertFalse(BossEncounterRules.guarded(true,0,70));
+        assertTrue(BossEncounterRules.warded(true,0,66));
+        assertFalse(BossEncounterRules.warded(true,0,70));
     }
     @Test void arenaNeverHitsBeforeWarningAndHasThreeOrFiveSpacedPulses(){
         for(boolean fire:List.of(false,true)){

@@ -20,8 +20,10 @@ public final class FinalCampaign {
   "O amanhã ainda nos pertence.");
  private static final Map<UUID,Integer> endings=new HashMap<>();
  public static boolean complete(PlayerQuestData d){return d.progress(MARKER,0)==1;}
+ private static final java.util.Set<UUID> WON=new java.util.HashSet<>();
+ /** Both the convergence and the descent report his death; the victory is counted once (F5). */
  public static void victory(RealmBossEntity boss){
-  var server=boss.getServer();if(server==null)return;
+  var server=boss.getServer();if(server==null||!WON.add(boss.getUuid()))return;
   for(var p:server.getPlayerManager().getPlayerList()){
    var d=QuestDataAttachment.get(p);if(p.getWorld()!=boss.getWorld()||p.squaredDistanceTo(boss)>64*64||complete(d))continue;
    endings.put(p.getUuid(),server.getTicks());
@@ -32,7 +34,7 @@ public final class FinalCampaign {
   server.getPlayerManager().saveAllPlayerData();
  }
  public static void init(){
-  net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents.SERVER_STOPPED.register(s->endings.clear());
+  net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents.SERVER_STOPPED.register(s->{endings.clear();WON.clear();});
   net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents.END_SERVER_TICK.register(FinalCampaign::tick);
  }
  private static void tick(MinecraftServer s){

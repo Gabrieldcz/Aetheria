@@ -73,6 +73,8 @@ public final class ElementalChampions {
     private static final int WARN=ChampionPoses.WARN;
     private static final class State {
         final UUID id;final Element element;final RegistryKey<World> world;final ServerBossBar bar;long nextA,nextB,expires;boolean engaged;
+        /** The champions' theme (F5), heard by whoever stands in the fight. */
+        final com.aetheria.expansion.BossMusicLink music=new com.aetheria.expansion.BossMusicLink("aetheria:music.elemental_battle");
         State(UUID id,Element element,RegistryKey<World> world,Text name,long expires){this.id=id;this.element=element;this.world=world;this.bar=new ServerBossBar(name,element.bar,BossBar.Style.NOTCHED_10);this.expires=expires;}
     }
     private record Pending(long due,Runnable run){}
@@ -267,23 +269,25 @@ public final class ElementalChampions {
             }
             var target=mob.getTarget();
             if(target==null||!target.isAlive()||mob.squaredDistanceTo(target)>40*40){
-                state.engaged=false;
+                state.engaged=false;if(now%20==0)state.music.sync(w,mob,false,p->false);
                 // Deixado sozinho por tempo suficiente, ele volta para o elemento de onde veio.
                 if(now>state.expires&&w.getClosestPlayer(mob,48)==null){
-                    AbilityFx.burst(w,mob.getPos().add(0,1,0),3,state.element.color);state.bar.clearPlayers();mob.discard();it.remove();
+                    AbilityFx.burst(w,mob.getPos().add(0,1,0),3,state.element.color);state.bar.clearPlayers();state.music.stop(w,mob,false);mob.discard();it.remove();
                 }
                 continue;
             }
             state.expires=now+3600;
             if(!state.engaged){state.engaged=true;state.nextA=now+50;state.nextB=now+150;}
+            if(now%20==0)state.music.sync(w,mob,true,p->p.isAlive()&&!p.isCreative()&&!p.isSpectator()&&p.squaredDistanceTo(mob)<40*40);
             boolean enraged=mob.getHealth()<mob.getMaxHealth()*.5F;var e=state.element;
             if(now%40==0)AbilityFx.aura(w,mob,mob.getPos(),1.6*e.scale,e.color,0,40);
-            if(now>=state.nextA){
+            boolean busy=mob.busy();
+            if(!busy&&now>=state.nextA){
                 state.nextA=now+(enraged?130:190)+w.random.nextInt(40);state.nextB=Math.max(state.nextB,now+70);
                 com.aetheria.util.QaCounters.bump("champion_"+e.id+"_a");
                 announce(w,mob,e,ChampionPoses.SIGNATURE_A,enraged);
                 switch(e){case EARTH->quake(w,mob,e);case FIRE->eruptions(w,mob,e);case WATER->lane(w,mob,e,target,true);case AIR->vacuum(w,mob,e);}
-            }else if(now>=state.nextB){
+            }else if(!busy&&now>=state.nextB){
                 state.nextB=now+(enraged?210:300)+w.random.nextInt(60);state.nextA=Math.max(state.nextA,now+70);
                 com.aetheria.util.QaCounters.bump("champion_"+e.id+"_b");
                 announce(w,mob,e,ChampionPoses.SIGNATURE_B,enraged);
@@ -309,7 +313,7 @@ public final class ElementalChampions {
         });
         ServerLivingEntityEvents.AFTER_DEATH.register((entity,source)->{
             if(!champion(entity)||!(entity.getWorld() instanceof ServerWorld w))return;
-            var state=ACTIVE.remove(entity.getUuid());if(state!=null)state.bar.clearPlayers();
+            var state=ACTIVE.remove(entity.getUuid());if(state!=null){state.bar.clearPlayers();state.music.stop(w,entity,true);}
             Element element=null;for(var e:Element.values())if(entity.getCommandTags().contains(TAG+"_"+e.id))element=e;
             if(element==null)return;
             var essence=ElementalGear.essence(element.id);

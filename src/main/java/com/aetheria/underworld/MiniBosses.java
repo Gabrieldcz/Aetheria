@@ -29,7 +29,8 @@ public final class MiniBosses {
     abstract static class Leaper extends UnderworldBoss {
         protected Vec3d aim=new Vec3d(0,0,1);
         protected final Set<UUID> struck=new HashSet<>();
-        private int biteCooldown;
+        private int biteCooldown,biteWind;
+        private Vec3d biteAim=new Vec3d(0,0,1);
         Leaper(EntityType<? extends HostileEntity> t,World w,BossBar.Color c,String music){super(t,w,c,music);}
         protected void leap(ServerWorld w,int t,int warn,double length,int palette,float damage,double force,PlayerEntity target){
             Vec3d feet=ground(w,getPos());
@@ -37,17 +38,35 @@ public final class MiniBosses {
             if(t==warn){setVelocity(aim.x*1.55,.42,aim.z*1.55);velocityModified=true;}
             if(t>=warn&&t<warn+14)for(var e:victims(w,getPos(),2.2))if(struck.add(e.getUuid())&&strike(e,damage,false,0,null))knock(e,getPos(),force,.4);
         }
-        /** Uma mordida simples quando alguém fica diante das mandíbulas entre um golpe e outro. */
+        /**
+         * A snap at whoever stands at its jaws between moves. It used to bite at once, with no warning, every 26 ticks
+         * (the only unwarned blow in the underworld): now the jaws are marked on the ground for 14 ticks with a growl,
+         * and it lands only on who is still in front of them.
+         */
         @Override protected void between(ServerWorld w,PlayerEntity target,double d){
             if(biteCooldown>0)biteCooldown--;
-            if(d<2.8&&biteCooldown<=0){face(target);swingHand(net.minecraft.util.Hand.MAIN_HAND);strike(target,5,false,0,null);biteCooldown=26;}
+            if(biteWind>0){
+                getNavigation().stop();
+                if(--biteWind==0){
+                    Vec3d feet=ground(w,getPos());swingHand(net.minecraft.util.Hand.MAIN_HAND);
+                    strikeCone(w,feet,biteAim,3.4,.8,5,false,0,null);
+                    sound(w,this,SoundEvents.ENTITY_EVOKER_FANGS_ATTACK,1.4F,.6F);biteCooldown=30;
+                }
+                return;
+            }
+            if(d<2.8&&biteCooldown<=0){
+                face(target);biteAim=toward(target);biteWind=MIN_WARNING;
+                Vec3d feet=ground(w,getPos());BossEffects.wedge(w,feet,feet.add(biteAim),3.4,.8,palette(),MIN_WARNING);
+                sound(w,this,SoundEvents.ENTITY_WOLF_GROWL,1.4F,.7F);return;
+            }
             super.between(w,target,d);
         }
+        @Override protected void setMove(int m){if(m!=0)biteWind=0;super.setMove(m);}
     }
 
     // ---------------------------------------------------------------- Cérbero
     public static final class Cerberus extends Leaper {
-        public Cerberus(EntityType<? extends HostileEntity> t,World w){super(t,w,BossBar.Color.RED,"aetheria:music.archon_battle");}
+        public Cerberus(EntityType<? extends HostileEntity> t,World w){super(t,w,BossBar.Color.RED,"aetheria:music.cerberus_battle");}
         @Override protected int palette(){return BossEffects.FIRE;}
         @Override public boolean isFireImmune(){return true;}
         @Override protected double far(){return 5;}
@@ -55,16 +74,16 @@ public final class MiniBosses {
         @Override protected double speed(){return 1.25;}
         @Override protected int leash(){return 26;}
         @Override protected int chooseMove(ServerWorld w,PlayerEntity p,double d){return cerberusMove(d,still,bossPhase(),lastMove,repeats,random.nextDouble());}
-        @Override protected void onEngage(ServerWorld w,PlayerEntity p){title(w,"title");sound(w,this,SoundEvents.ENTITY_WOLF_GROWL,2,.5F);}
+        @Override protected void onEngage(ServerWorld w,PlayerEntity p){title(w,"title");say(w,"intro");sound(w,this,SoundEvents.ENTITY_WOLF_GROWL,2,.5F);}
         @Override protected void onPhase(ServerWorld w,int phase){say(w,"phase"+phase);sound(w,this,SoundEvents.ENTITY_WOLF_HOWL,2,.45F);}
-        @Override protected void onDefeat(ServerWorld w){AsphodelCitadel.guardianDefeated(w,this);}
+        @Override protected void onDefeat(ServerWorld w){say(w,"defeat");AsphodelCitadel.guardianDefeated(w,this);}
         @Override protected void runMove(ServerWorld w,int move,int t,PlayerEntity target){
             Vec3d feet=ground(w,getPos());
             switch(move){
                 case C_POUNCE->{leap(w,t,14,10,BossEffects.FIRE,9,1.1,target);if(t==14)sound(w,this,SoundEvents.ENTITY_RAVAGER_ROAR,1.2F,1.4F);}
                 case C_BREATH->{
-                    if(t==0){face(target);aim=toward(target);BossEffects.wedge(w,feet,feet.add(aim),8,.55,BossEffects.FIRE,12);sound(w,this,SoundEvents.ENTITY_WOLF_GROWL,2,.6F);}
-                    if(t>=12&&t<50){
+                    if(t==0){face(target);aim=toward(target);BossEffects.wedge(w,feet,feet.add(aim),8,.55,BossEffects.FIRE,14);sound(w,this,SoundEvents.ENTITY_WOLF_GROWL,2,.6F);}
+                    if(t>=14&&t<52){
                         // As três cabeças varrem atrás do alvo, mas devagar: corra atravessando o jato, não ao longo dele.
                         Vec3d want=toward(target);double turn=Math.atan2(aim.x*want.z-aim.z*want.x,aim.dotProduct(want));aim=rotate(aim,Math.clamp(turn,-.06,.06));
                         float yaw=(float)(Math.toDegrees(Math.atan2(aim.z,aim.x))-90);setYaw(yaw);setBodyYaw(yaw);setHeadYaw(yaw);
@@ -72,14 +91,14 @@ public final class MiniBosses {
                         if(t%4==0){BossEffects.cone(w,mouth,mouth.add(aim.multiply(8)).add(0,-1,0),2.6,BossEffects.FIRE,6);sound(w,this,SoundEvents.ENTITY_BLAZE_SHOOT,.8F,.6F);}
                         w.spawnParticles(ParticleTypes.FLAME,mouth.x,mouth.y,mouth.z,4,.2,.2,.2,.0);
                         for(int i=0;i<3;i++){Vec3d v=aim.multiply(.5+random.nextDouble()*.4).add(random.nextGaussian()*.08,-.04,random.nextGaussian()*.08);w.spawnParticles(ParticleTypes.FLAME,mouth.x,mouth.y,mouth.z,0,v.x,v.y,v.z,1);}
-                        if(t%6==0)strikeCone(w,feet,aim,8,.5,3.5F,true,3,null);
+                        if((t-14)%6==0)strikeCone(w,feet,aim,8,.5,3.5F,true,3,null);
                     }
                 }
                 case C_HOWL->{
-                    if(t==0){sound(w,this,SoundEvents.ENTITY_WOLF_HOWL,2.5F,.4F);BossEffects.sigil(w,feet,7,BossEffects.FIRE,12);}
-                    if(t==12){
+                    if(t==0){sound(w,this,SoundEvents.ENTITY_WOLF_HOWL,2.5F,.4F);BossEffects.sigil(w,feet,7,BossEffects.FIRE,14);}
+                    if(t==14){
                         strikeArea(w,feet,7,4,true,0,new StatusEffectInstance(StatusEffects.WEAKNESS,80,0));
-                        for(var e:victims(w,feet,9)){e.addStatusEffect(new StatusEffectInstance(StatusEffects.SLOWNESS,60,1));knock(e,getPos(),1.3,.3);}
+                        for(var e:victims(w,feet,7)){e.addStatusEffect(new StatusEffectInstance(StatusEffects.SLOWNESS,60,1));knock(e,getPos(),1.3,.3);}
                         BossEffects.ripple(w,feet,9,BossEffects.FIRE,0,10);BossEffects.quake(w,feet,16,12,.7F);
                     }
                 }
@@ -104,7 +123,7 @@ public final class MiniBosses {
     public static final class Charon extends UnderworldBoss {
         private final List<Vec3d> marks=new ArrayList<>();
         private final Set<UUID> struck=new HashSet<>();
-        public Charon(EntityType<? extends HostileEntity> t,World w){super(t,w,BossBar.Color.WHITE,"aetheria:music.void_battle");}
+        public Charon(EntityType<? extends HostileEntity> t,World w){super(t,w,BossBar.Color.WHITE,"aetheria:music.charon_battle");}
         @Override protected int palette(){return BossEffects.TIDE;}
         @Override public boolean isFireImmune(){return true;}
         @Override protected double far(){return 6;}
@@ -176,19 +195,21 @@ public final class MiniBosses {
 
     // ---------------------------------------------------------------- Matriarca Aracnídea
     public static final class BroodMother extends Leaper {
-        public BroodMother(EntityType<? extends HostileEntity> t,World w){super(t,w,BossBar.Color.GREEN,"aetheria:music.root_battle");}
+        public BroodMother(EntityType<? extends HostileEntity> t,World w){super(t,w,BossBar.Color.GREEN,"aetheria:music.brood_battle");}
         @Override protected int palette(){return BossEffects.SAP;}
         @Override protected double far(){return 5;}
         @Override protected double near(){return 3.5;}
         @Override protected double speed(){return 1.3;}
         @Override protected int chooseMove(ServerWorld w,PlayerEntity p,double d){return broodMove(d,minions(),bossPhase(),lastMove,repeats,random.nextDouble());}
-        @Override protected void onEngage(ServerWorld w,PlayerEntity p){title(w,"title");sound(w,this,SoundEvents.ENTITY_SPIDER_AMBIENT,2,.4F);}
+        @Override protected void onEngage(ServerWorld w,PlayerEntity p){title(w,"title");say(w,"intro");sound(w,this,SoundEvents.ENTITY_SPIDER_AMBIENT,2,.4F);}
+        @Override protected void onPhase(ServerWorld w,int phase){say(w,"phase"+phase);sound(w,this,SoundEvents.ENTITY_SPIDER_AMBIENT,2,.3F);}
+        @Override protected void onDefeat(ServerWorld w){say(w,"defeat");}
         @Override protected void runMove(ServerWorld w,int move,int t,PlayerEntity target){
             Vec3d feet=ground(w,getPos());
             switch(move){
                 case B_WEB->{
-                    if(t==0){face(target);aim=toward(target);BossEffects.lane(w,feet,feet.add(aim.multiply(14)),1.1,BossEffects.BONE,12);sound(w,this,SoundEvents.ENTITY_SPIDER_STEP,2,.5F);}
-                    if(t==12){strikeLane(w,feet,feet.add(aim.multiply(14)),1.1,4,false,0,new StatusEffectInstance(StatusEffects.SLOWNESS,70,2));
+                    if(t==0){face(target);aim=toward(target);BossEffects.lane(w,feet,feet.add(aim.multiply(14)),1.1,BossEffects.BONE,14);sound(w,this,SoundEvents.ENTITY_SPIDER_STEP,2,.5F);}
+                    if(t==14){strikeLane(w,feet,feet.add(aim.multiply(14)),1.1,4,false,0,new StatusEffectInstance(StatusEffects.SLOWNESS,70,2));
                         for(double k=0;k<14;k+=.7){Vec3d at=feet.add(aim.multiply(k));w.spawnParticles(ParticleTypes.ITEM_SNOWBALL,at.x,at.y+.8,at.z,2,.2,.2,.2,.01);}}
                 }
                 case B_POUNCE->leap(w,t,14,9,BossEffects.SAP,8,1,target);
@@ -214,7 +235,7 @@ public final class MiniBosses {
     public static final class HeadlessKnight extends UnderworldBoss {
         private Vec3d aim=new Vec3d(0,0,1);
         private final Set<UUID> struck=new HashSet<>();
-        public HeadlessKnight(EntityType<? extends HostileEntity> t,World w){super(t,w,BossBar.Color.YELLOW,"aetheria:music.sentinel_battle");}
+        public HeadlessKnight(EntityType<? extends HostileEntity> t,World w){super(t,w,BossBar.Color.YELLOW,"aetheria:music.headless_battle");}
         @Override protected int palette(){return BossEffects.FIRE;}
         @Override public boolean isFireImmune(){return true;}
         @Override protected double far(){return 6;}
@@ -222,6 +243,7 @@ public final class MiniBosses {
         @Override protected double speed(){return 1.15;}
         @Override protected int chooseMove(ServerWorld w,PlayerEntity p,double d){return knightMove(d,still,bossPhase(),lastMove,repeats,random.nextDouble());}
         @Override protected void onEngage(ServerWorld w,PlayerEntity p){title(w,"title");say(w,"intro");sound(w,this,SoundEvents.ENTITY_HORSE_ANGRY,2,.5F);}
+        @Override protected void onDefeat(ServerWorld w){say(w,"defeat");}
         @Override protected void onPhase(ServerWorld w,int phase){say(w,"phase"+phase);}
         @Override protected void runMove(ServerWorld w,int move,int t,PlayerEntity target){
             Vec3d feet=ground(w,getPos());
@@ -249,9 +271,9 @@ public final class MiniBosses {
                     if(t==16){strikeCone(w,feet,aim,5,1.3,11,false,0,null);Vec3d at=getPos().add(aim.multiply(2)).add(0,1.2,0);w.spawnParticles(ParticleTypes.SWEEP_ATTACK,at.x,at.y,at.z,3,1,.2,1,0);sound(w,this,SoundEvents.ENTITY_PLAYER_ATTACK_SWEEP,1.5F,.5F);BossEffects.quake(w,feet,10,6,.4F);}
                 }
                 case N_CRY->{
-                    if(t==0){BossEffects.sigil(w,feet,4,BossEffects.FIRE,12);sound(w,this,SoundEvents.ENTITY_GHAST_SCREAM,2,.4F);}
-                    if(t==12){strikeArea(w,feet,4,6,true,2,null);BossEffects.nova(w,feet,4,BossEffects.FIRE);
-                        for(var p:w.getPlayers(e->eligible(e)&&e.squaredDistanceTo(this)<16*16)){p.addStatusEffect(new StatusEffectInstance(StatusEffects.DARKNESS,80,0),this);p.addStatusEffect(new StatusEffectInstance(StatusEffects.SLOWNESS,50,0),this);}}
+                    if(t==0){BossEffects.sigil(w,feet,4,BossEffects.FIRE,14);BossEffects.ripple(w,feet,8,BossEffects.FIRE,14,8);sound(w,this,SoundEvents.ENTITY_GHAST_SCREAM,2,.4F);}
+                    if(t==14){strikeArea(w,feet,4,6,true,2,null);BossEffects.nova(w,feet,4,BossEffects.FIRE);
+                        for(var p:w.getPlayers(e->eligible(e)&&e.squaredDistanceTo(this)<8*8)){p.addStatusEffect(new StatusEffectInstance(StatusEffects.DARKNESS,80,0),this);p.addStatusEffect(new StatusEffectInstance(StatusEffects.SLOWNESS,50,0),this);}}
                 }
                 default->{}
             }
@@ -266,34 +288,35 @@ public final class MiniBosses {
     }
     // ---------------------------------------------------------------- Wendigo
     public static final class Wendigo extends Leaper {
-        public Wendigo(EntityType<? extends HostileEntity> t,World w){super(t,w,BossBar.Color.WHITE,"aetheria:music.void_battle");}
+        public Wendigo(EntityType<? extends HostileEntity> t,World w){super(t,w,BossBar.Color.WHITE,"aetheria:music.wendigo_battle");}
         @Override protected int palette(){return BossEffects.FROST;}
         @Override protected double far(){return 5;}
         @Override protected double near(){return 3.5;}
         @Override protected double speed(){return 1.35;}
         @Override protected int chooseMove(ServerWorld w,PlayerEntity p,double d){return wendigoMove(d,still,bossPhase(),lastMove,repeats,random.nextDouble());}
-        @Override protected void onEngage(ServerWorld w,PlayerEntity p){title(w,"title");sound(w,this,SoundEvents.ENTITY_WARDEN_ROAR,1.2F,1.4F);}
+        @Override protected void onEngage(ServerWorld w,PlayerEntity p){title(w,"title");say(w,"intro");sound(w,this,SoundEvents.ENTITY_WARDEN_ROAR,1.2F,1.4F);}
+        @Override protected void onDefeat(ServerWorld w){say(w,"defeat");}
         @Override protected void onPhase(ServerWorld w,int phase){say(w,"phase"+phase);}
         private void freeze(LivingEntity e,int ticks){e.setFrozenTicks(Math.max(e.getFrozenTicks(),Math.min(e.getMinFreezeDamageTicks()+ticks,e.getMinFreezeDamageTicks()*3)));}
         @Override protected void runMove(ServerWorld w,int move,int t,PlayerEntity target){
             Vec3d feet=ground(w,getPos());
             switch(move){
-                case W_LUNGE->{leap(w,t,12,11,BossEffects.FROST,9,1.1,target);if(t==12)sound(w,this,SoundEvents.ENTITY_RAVAGER_ROAR,1.2F,1.6F);}
+                case W_LUNGE->{leap(w,t,14,11,BossEffects.FROST,9,1.1,target);if(t==14)sound(w,this,SoundEvents.ENTITY_RAVAGER_ROAR,1.2F,1.6F);}
                 case W_BREATH->{
-                    if(t==0){face(target);aim=toward(target);BossEffects.wedge(w,feet,feet.add(aim),7,.5,BossEffects.FROST,12);sound(w,this,SoundEvents.ENTITY_PLAYER_HURT_FREEZE,1.5F,.5F);}
-                    if(t>=12&&t<44){
+                    if(t==0){face(target);aim=toward(target);BossEffects.wedge(w,feet,feet.add(aim),7,.5,BossEffects.FROST,14);sound(w,this,SoundEvents.ENTITY_PLAYER_HURT_FREEZE,1.5F,.5F);}
+                    if(t>=14&&t<46){
                         Vec3d want=toward(target);double turn=Math.atan2(aim.x*want.z-aim.z*want.x,aim.dotProduct(want));aim=rotate(aim,Math.clamp(turn,-.05,.05));
                         float yaw=(float)(Math.toDegrees(Math.atan2(aim.z,aim.x))-90);setYaw(yaw);setBodyYaw(yaw);setHeadYaw(yaw);
                         Vec3d mouth=getPos().add(aim.multiply(1.2)).add(0,2.6,0);
                         if(t%4==0)BossEffects.cone(w,mouth,mouth.add(aim.multiply(7)).add(0,-2,0),2.4,BossEffects.FROST,6);
                         for(int i=0;i<3;i++){Vec3d v=aim.multiply(.45+random.nextDouble()*.3).add(random.nextGaussian()*.07,-.12,random.nextGaussian()*.07);w.spawnParticles(ParticleTypes.SNOWFLAKE,mouth.x,mouth.y,mouth.z,0,v.x,v.y,v.z,1);}
-                        if(t%6==0){strikeCone(w,feet,aim,7,.5,3,true,0,new StatusEffectInstance(StatusEffects.SLOWNESS,40,1));for(var e:victims(w,feet,7))if(e.getPos().subtract(getPos()).dotProduct(aim)>0)freeze(e,60);}
+                        if((t-14)%6==0){strikeCone(w,feet,aim,7,.5,3,true,0,new StatusEffectInstance(StatusEffects.SLOWNESS,40,1));for(var e:victims(w,feet,7))if(e.getPos().subtract(getPos()).dotProduct(aim)>0)freeze(e,60);}
                     }
                 }
                 case W_HOWL->{
-                    if(t==0){sound(w,this,SoundEvents.ENTITY_WOLF_HOWL,2.5F,.35F);BossEffects.sigil(w,feet,6,BossEffects.FROST,14);}
+                    if(t==0){sound(w,this,SoundEvents.ENTITY_WOLF_HOWL,2.5F,.35F);BossEffects.sigil(w,feet,6,BossEffects.FROST,14);BossEffects.ripple(w,feet,12,BossEffects.FROST,14,10);}
                     if(t==14){strikeArea(w,feet,6,5,true,0,new StatusEffectInstance(StatusEffects.WEAKNESS,80,0));
-                        for(var p:w.getPlayers(e->eligible(e)&&e.squaredDistanceTo(this)<18*18))p.addStatusEffect(new StatusEffectInstance(StatusEffects.DARKNESS,80,0),this);
+                        for(var p:w.getPlayers(e->eligible(e)&&e.squaredDistanceTo(this)<12*12))p.addStatusEffect(new StatusEffectInstance(StatusEffects.DARKNESS,80,0),this);
                         BossEffects.ripple(w,feet,8,BossEffects.FROST,0,10);
                         if(minions()<2)for(int i=0;i<2;i++)summon(w,EntityType.STRAY,getPos().add(random.nextGaussian()*4,0,random.nextGaussian()*4),500,target);}
                 }
@@ -315,13 +338,15 @@ public final class MiniBosses {
     // ---------------------------------------------------------------- Bruxa do Pântano
     public static final class SwampHag extends UnderworldBoss {
         private Vec3d aim=new Vec3d(0,0,1);
-        public SwampHag(EntityType<? extends HostileEntity> t,World w){super(t,w,BossBar.Color.GREEN,"aetheria:music.root_battle");}
+        private final Set<UUID> bogged=new HashSet<>();
+        public SwampHag(EntityType<? extends HostileEntity> t,World w){super(t,w,BossBar.Color.GREEN,"aetheria:music.hag_battle");}
         @Override protected int palette(){return BossEffects.SAP;}
         @Override protected double far(){return 11;}
         @Override protected double near(){return 7;}
         @Override protected double speed(){return .95;}
         @Override protected int chooseMove(ServerWorld w,PlayerEntity p,double d){return hagMove(d,minions(),getHealth()/getMaxHealth(),bossPhase(),lastMove,repeats,random.nextDouble());}
         @Override protected void onEngage(ServerWorld w,PlayerEntity p){title(w,"title");say(w,"intro");sound(w,this,SoundEvents.ENTITY_WITCH_CELEBRATE,2,.6F);}
+        @Override protected void onDefeat(ServerWorld w){say(w,"defeat");}
         @Override protected void onPhase(ServerWorld w,int phase){say(w,"phase"+phase);}
         @Override protected void runMove(ServerWorld w,int move,int t,PlayerEntity target){
             Vec3d feet=ground(w,getPos());
@@ -353,9 +378,9 @@ public final class MiniBosses {
                     if(t==30){setInvisible(false);face(target);w.spawnParticles(ParticleTypes.WITCH,getX(),getY()+1,getZ(),20,.4,.8,.4,.05);sound(w,this,SoundEvents.ENTITY_WITCH_CELEBRATE,1.5F,.8F);}
                 }
                 case G_BOG->{
-                    if(t==0){BossEffects.ripple(w,feet,12,BossEffects.SAP,14,30);sound(w,this,SoundEvents.BLOCK_MUD_BREAK,2,.5F);}
+                    if(t==0){bogged.clear();BossEffects.ripple(w,feet,12,BossEffects.SAP,14,30);sound(w,this,SoundEvents.BLOCK_MUD_BREAK,2,.5F);}
                     if(t>=14){double front=front(t-14,12,30);
-                        for(var e:victims(w,feet,13))if(Math.abs(Math.sqrt(horizontal(e))-front)<1.1&&e.age%1==0&&!e.hasStatusEffect(StatusEffects.NAUSEA)){strike(e,6,true,0,new StatusEffectInstance(StatusEffects.NAUSEA,100,0));e.addStatusEffect(new StatusEffectInstance(StatusEffects.SLOWNESS,60,2),this);}}
+                        for(var e:victims(w,feet,13))if(ripple(Math.sqrt(horizontal(e)),front,e.isOnGround())&&bogged.add(e.getUuid())){strike(e,6,true,0,new StatusEffectInstance(StatusEffects.NAUSEA,100,0));e.addStatusEffect(new StatusEffectInstance(StatusEffects.SLOWNESS,60,2),this);}}
                 }
                 default->{}
             }
@@ -369,13 +394,15 @@ public final class MiniBosses {
     // ---------------------------------------------------------------- Rei Escorpião
     public static final class ScorpionKing extends UnderworldBoss {
         private Vec3d aim=new Vec3d(0,0,1),under=Vec3d.ZERO;
-        public ScorpionKing(EntityType<? extends HostileEntity> t,World w){super(t,w,BossBar.Color.YELLOW,"aetheria:music.archon_battle");}
+        private final Set<UUID> gusted=new HashSet<>();
+        public ScorpionKing(EntityType<? extends HostileEntity> t,World w){super(t,w,BossBar.Color.YELLOW,"aetheria:music.scorpion_battle");}
         @Override protected int palette(){return BossEffects.STORM;}
         @Override protected double far(){return 5;}
         @Override protected double near(){return 3.5;}
         @Override protected double speed(){return 1.15;}
         @Override protected int chooseMove(ServerWorld w,PlayerEntity p,double d){return scorpionMove(d,still,bossPhase(),lastMove,repeats,random.nextDouble());}
-        @Override protected void onEngage(ServerWorld w,PlayerEntity p){title(w,"title");sound(w,this,SoundEvents.ENTITY_SPIDER_AMBIENT,2,.3F);}
+        @Override protected void onEngage(ServerWorld w,PlayerEntity p){title(w,"title");say(w,"intro");sound(w,this,SoundEvents.ENTITY_SPIDER_AMBIENT,2,.3F);}
+        @Override protected void onDefeat(ServerWorld w){say(w,"defeat");}
         @Override protected void onPhase(ServerWorld w,int phase){say(w,"phase"+phase);}
         private static net.minecraft.particle.BlockStateParticleEffect sand(){return new net.minecraft.particle.BlockStateParticleEffect(ParticleTypes.BLOCK,net.minecraft.block.Blocks.SAND.getDefaultState());}
         @Override protected void runMove(ServerWorld w,int move,int t,PlayerEntity target){
@@ -386,8 +413,8 @@ public final class MiniBosses {
                     if(t==16){strikeArea(w,under,1.9,9,false,0,new StatusEffectInstance(StatusEffects.POISON,100,1));BossEffects.pillar(w,under,1,3,BossEffects.SAP,0);sound(w,this,SoundEvents.ENTITY_BEE_STING,2,.5F);}
                 }
                 case S_CLAWS->{
-                    if(t==0){face(target);aim=toward(target);BossEffects.wedge(w,feet,feet.add(aim),4.6,.9,BossEffects.STORM,12);}
-                    if(t==12||t==20){strikeCone(w,feet,aim,4.6,.9,t==12?7:9,false,0,null);for(var e:victims(w,feet,5))knock(e,getPos(),.7,.2);sound(w,this,SoundEvents.ENTITY_PLAYER_ATTACK_STRONG,1.4F,.6F);
+                    if(t==0){face(target);aim=toward(target);BossEffects.wedge(w,feet,feet.add(aim),4.6,.9,BossEffects.STORM,14);sound(w,this,SoundEvents.ENTITY_SPIDER_AMBIENT,1.6F,.5F);}
+                    if(t==14||t==22){strikeCone(w,feet,aim,4.6,.9,t==14?7:9,false,0,null);for(var e:victims(w,feet,5))knock(e,getPos(),.7,.2);sound(w,this,SoundEvents.ENTITY_PLAYER_ATTACK_STRONG,1.4F,.6F);
                         Vec3d at=getPos().add(aim.multiply(2)).add(0,.8,0);w.spawnParticles(ParticleTypes.CRIT,at.x,at.y,at.z,12,.6,.3,.6,.2);}
                 }
                 case S_BURROW->{
@@ -402,9 +429,11 @@ public final class MiniBosses {
                     }
                 }
                 case S_STORM->{
-                    if(t==0){BossEffects.ripple(w,feet,10,BossEffects.STORM,12,16);sound(w,this,SoundEvents.ITEM_ELYTRA_FLYING,1.5F,.6F);}
-                    if(t>=12&&t<36&&t%3==0)w.spawnParticles(new net.minecraft.particle.BlockStateParticleEffect(ParticleTypes.FALLING_DUST,net.minecraft.block.Blocks.SAND.getDefaultState()),getX(),getY()+1.5,getZ(),40,8,1.5,8,0);
-                    if(t==20)for(var e:victims(w,feet,10)){strike(e,5,true,0,new StatusEffectInstance(StatusEffects.BLINDNESS,60,0));knock(e,getPos(),.9,.25);}
+                    if(t==0){gusted.clear();BossEffects.ripple(w,feet,10,BossEffects.STORM,14,16);sound(w,this,SoundEvents.ITEM_ELYTRA_FLYING,1.5F,.6F);}
+                    if(t>=14&&t<38&&t%3==0)w.spawnParticles(new net.minecraft.particle.BlockStateParticleEffect(ParticleTypes.FALLING_DUST,net.minecraft.block.Blocks.SAND.getDefaultState()),getX(),getY()+1.5,getZ(),40,8,1.5,8,0);
+                    // The wall of sand rolls out as its ring does (it struck everyone within 10 at once, the ring at 5).
+                    if(t>=14){double front=front(t-14,10,16);
+                        for(var e:victims(w,feet,11))if(ripple(Math.sqrt(horizontal(e)),front,e.isOnGround())&&gusted.add(e.getUuid())){strike(e,5,true,0,new StatusEffectInstance(StatusEffects.BLINDNESS,60,0));knock(e,getPos(),.9,.25);}}
                 }
                 default->{}
             }

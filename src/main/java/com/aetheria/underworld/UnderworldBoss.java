@@ -32,6 +32,9 @@ import java.util.*;
  * As subclasses escolhem o golpe de acordo com a luta e o executam tick a tick.
  */
 public abstract class UnderworldBoss extends HostileEntity {
+    /** A boss never leaves its fight through a portal (as the Ender Dragon and the Wither): Herobrine fell into the
+     *  End's exit portal mid-fight on 03/12 and was carried out of the End. */
+    @Override public boolean canUsePortals(boolean allowVehicles){return false;}
     private static final TrackedData<Integer> MOVE=DataTracker.registerData(UnderworldBoss.class,TrackedDataHandlerRegistry.INTEGER);
     private static final TrackedData<Long> MOVE_START=DataTracker.registerData(UnderworldBoss.class,TrackedDataHandlerRegistry.LONG);
     private static final TrackedData<Integer> PHASE=DataTracker.registerData(UnderworldBoss.class,TrackedDataHandlerRegistry.INTEGER);
@@ -213,11 +216,40 @@ public abstract class UnderworldBoss extends HostileEntity {
         return w.getEntitiesByClass(LivingEntity.class,new Box(center,center).expand(radius,4,radius),e->victim(e)&&e.getPos().squaredDistanceTo(center.x,e.getY(),center.z)<=radius*radius&&Math.abs(e.getY()-center.y)<4);
     }
     /** Um golpe escalado e limitado. Segundos de fogo e um efeito curto vão junto quando informados. */
+    private int impactAge=-1;
+    /** The sound of a blow landing, by boss and by kind (magic or physical). */
+    protected String impactSound(boolean magic){
+        return switch(bossId()){
+            case "zeus"->magic?"spark_zap":"hit_heavy";
+            case "cerberus"->magic?"fire_burst":"strike_bite";
+            case "medusa","brood_mother"->magic?"poison_hiss":"strike_bite";
+            case "headless_knight"->magic?"fire_burst":"hit_blade";
+            case "wendigo"->magic?"frost_shatter":"strike_claw";
+            case "swamp_hag"->magic?"poison_hiss":"strike_thud";
+            case "scorpion_king"->magic?"poison_hiss":"strike_sting";
+            case "cronos"->magic?"boss_impact_astral":"hit_heavy";
+            default->magic?"boss_impact_void":"hit_heavy";
+        };
+    }
+    // The bosses that had only the generic hostile hurt and death sounds; the others keep their own overrides.
+    @Override protected net.minecraft.sound.SoundEvent getHurtSound(net.minecraft.entity.damage.DamageSource s){
+        return switch(bossId()){case "hades"->net.minecraft.sound.SoundEvents.ENTITY_WITHER_HURT;case "zeus"->net.minecraft.sound.SoundEvents.ENTITY_EVOKER_HURT;case "cronos"->net.minecraft.sound.SoundEvents.ENTITY_RAVAGER_HURT;
+            case "medusa"->net.minecraft.sound.SoundEvents.ENTITY_DROWNED_HURT;case "cerberus"->net.minecraft.sound.SoundEvents.ENTITY_WOLF_HURT;case "charon"->net.minecraft.sound.SoundEvents.ENTITY_WITHER_SKELETON_HURT;default->super.getHurtSound(s);};
+    }
+    @Override protected net.minecraft.sound.SoundEvent getDeathSound(){
+        return switch(bossId()){case "hades"->net.minecraft.sound.SoundEvents.ENTITY_WITHER_DEATH;case "zeus"->net.minecraft.sound.SoundEvents.ENTITY_EVOKER_DEATH;case "cronos"->net.minecraft.sound.SoundEvents.ENTITY_RAVAGER_DEATH;
+            case "medusa"->net.minecraft.sound.SoundEvents.ENTITY_DROWNED_DEATH;case "cerberus"->net.minecraft.sound.SoundEvents.ENTITY_WOLF_DEATH;case "charon"->net.minecraft.sound.SoundEvents.ENTITY_WITHER_SKELETON_DEATH;default->super.getDeathSound();};
+    }
+    @Override public float getSoundPitch(){
+        return switch(bossId()){case "hades","cronos"->.6F;case "zeus"->.7F;case "cerberus"->.55F;case "charon"->.75F;default->super.getSoundPitch();};
+    }
     protected boolean strike(LivingEntity e,float base,boolean magic,int fireSeconds,StatusEffectInstance rider){
         // Golpes físicos são em grande parte absorvidos pela armadura (magia não): batem mais forte para que um jogador equipado ainda os sinta.
         float damage=base*BossEncounterRules.damageScale(participants,combatTicks)*UnderworldRules.rematchDamage(rematch)*UnderworldRules.blowScale(magic,mini());
         if(e instanceof PlayerEntity p)damage=Math.min(damage,p.getMaxHealth()*.45F);
         boolean took=e.damage(magic?getDamageSources().indirectMagic(this,this):getDamageSources().mobAttack(this),damage);
+        // Where a blow lands it is heard (once a tick, however many it strikes).
+        if(took&&e instanceof PlayerEntity&&age!=impactAge&&getWorld() instanceof ServerWorld sw){impactAge=age;com.aetheria.registry.ModSounds.play(sw,e.getPos(),impactSound(magic),net.minecraft.sound.SoundCategory.HOSTILE,.9F,.9F+random.nextFloat()*.2F);}
         if(took&&fireSeconds>0)e.setOnFireFor(fireSeconds);
         if(took&&rider!=null)e.addStatusEffect(new StatusEffectInstance(rider));
         return took;
@@ -225,17 +257,27 @@ public abstract class UnderworldBoss extends HostileEntity {
     protected int strikeArea(ServerWorld w,Vec3d center,double radius,float base,boolean magic,int fire,StatusEffectInstance rider){
         int n=0;for(var e:victims(w,center,radius))if(strike(e,base,magic,fire,rider))n++;return n;
     }
-    /** Atinge ao longo de uma faixa no chão a..b, a até {@code half} blocos do eixo. */
+    /**
+     * Blows that travel from where they start (lanes, sweeps, the chain) stop at stone: the columns of the hall and the
+     * temple and the hour stones of the vault are cover from them, as their arenas promise. What falls from above
+     * (comets, the soul rain, the judgement) and what rolls along the floor (ripples) is not stopped (F5).
+     */
+    protected boolean exposed(ServerWorld w,Vec3d from,LivingEntity e){return clearLine(w,from.add(0,1.1,0),e);}
+    protected boolean clearLine(ServerWorld w,Vec3d a,LivingEntity e){
+        Vec3d b=e.getPos().add(0,Math.min(1.1,e.getHeight()*.6),0);
+        return w.raycast(new net.minecraft.world.RaycastContext(a,b,net.minecraft.world.RaycastContext.ShapeType.COLLIDER,net.minecraft.world.RaycastContext.FluidHandling.NONE,this)).getType()==net.minecraft.util.hit.HitResult.Type.MISS;
+    }
+    /** Strikes along a ground lane a..b within {@code half} blocks of its axis (not behind cover, see {@link #exposed}). */
     protected int strikeLane(ServerWorld w,Vec3d a,Vec3d b,double half,float base,boolean magic,int fire,StatusEffectInstance rider){
         Vec3d mid=a.add(b).multiply(.5);double len=a.distanceTo(b);int n=0;
-        for(var e:victims(w,mid,len/2+half+1))if(segment(e.getPos(),a,b)<=half+e.getWidth()/2&&strike(e,base,magic,fire,rider))n++;
+        for(var e:victims(w,mid,len/2+half+1))if(segment(e.getPos(),a,b)<=half+e.getWidth()/2&&exposed(w,a,e)&&strike(e,base,magic,fire,rider))n++;
         return n;
     }
     /** Atinge dentro de um setor no chão, do boss em direção a {@code dir}. */
     protected int strikeCone(ServerWorld w,Vec3d apex,Vec3d dir,double reach,double halfAngle,float base,boolean magic,int fire,StatusEffectInstance rider){
         Vec3d f=flat(dir);int n=0;double cos=Math.cos(halfAngle);
         for(var e:victims(w,apex,reach+1)){Vec3d to=e.getPos().subtract(apex);Vec3d h=new Vec3d(to.x,0,to.z);double len=h.length();
-            if(len<=reach+e.getWidth()/2&&(len<1||h.normalize().dotProduct(f)>=cos)&&strike(e,base,magic,fire,rider))n++;}
+            if(len<=reach+e.getWidth()/2&&(len<1||h.normalize().dotProduct(f)>=cos)&&(len<1.5||exposed(w,apex,e))&&strike(e,base,magic,fire,rider))n++;}
         return n;
     }
     static double segment(Vec3d p,Vec3d a,Vec3d b){
@@ -293,6 +335,8 @@ public abstract class UnderworldBoss extends HostileEntity {
     protected void onDefeat(ServerWorld w){}
     /** Uma revanche vencida paga mais: rolagens extras da mesma loot table, mais um baú bônus garantido de nível alto na revanche >= 3. */
     @Override protected void dropLoot(net.minecraft.entity.damage.DamageSource source,boolean causedByPlayer){
+        // Loot is for a fight: a boss that dies in an empty hall (a /kill, lava with no one near) leaves nothing (F5).
+        if(!engaged&&!causedByPlayer)return;
         super.dropLoot(source,causedByPlayer);
         if(causedByPlayer){
             for(int i=0;i<UnderworldRules.rematchBonusRolls(rematch);i++)super.dropLoot(source,true);

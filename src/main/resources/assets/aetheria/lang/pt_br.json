@@ -3453,5 +3453,12 @@
   "sign.aetheria.founders.craft.ploughed": "lavrador",
   "sign.aetheria.founders.craft.forged": "ferreiro",
   "sign.aetheria.founders.craft.wrote": "escriba",
-  "sign.aetheria.founders.craft.charted": "cartógrafo"
+  "sign.aetheria.founders.craft.charted": "cartógrafo",
+  "block.aetheria.arena_floor_core": "Coração da Arena",
+  "message.aetheria.bull_floor.solved": "Todas as pedras do touro brilham. A arena lhe entrega o que os vencidos deixaram.",
+  "message.aetheria.bull_floor.again": "A arena já lhe deu o que guardava; as pedras vão se embaralhar de novo.",
+  "sign.aetheria.bull_floor.1": "O CHÃO DO TOURO",
+  "sign.aetheria.bull_floor.2": "Pisada, a pedra",
+  "sign.aetheria.bull_floor.3": "e as vizinhas",
+  "sign.aetheria.bull_floor.4": "mudam. Acenda-as"
 }

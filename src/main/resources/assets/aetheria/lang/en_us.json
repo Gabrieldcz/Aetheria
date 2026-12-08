@@ -3453,5 +3453,12 @@
   "sign.aetheria.founders.craft.ploughed": "farmer",
   "sign.aetheria.founders.craft.forged": "smith",
   "sign.aetheria.founders.craft.wrote": "scribe",
-  "sign.aetheria.founders.craft.charted": "mapmaker"
+  "sign.aetheria.founders.craft.charted": "mapmaker",
+  "block.aetheria.arena_floor_core": "Arena Heart",
+  "message.aetheria.bull_floor.solved": "Every stone of the bull glows. The arena hands you what the fallen left behind.",
+  "message.aetheria.bull_floor.again": "The arena has already given you what it kept; the stones will scramble again.",
+  "sign.aetheria.bull_floor.1": "THE BULL'S FLOOR",
+  "sign.aetheria.bull_floor.2": "Step on a stone:",
+  "sign.aetheria.bull_floor.3": "it and its kin",
+  "sign.aetheria.bull_floor.4": "turn. Light all."
 }

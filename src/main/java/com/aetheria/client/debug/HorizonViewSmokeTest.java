@@ -20,7 +20,8 @@ import java.util.List;
  * fish and gulls drawn by the client (AmbientSea) and living creatures within 32 blocks, logged as "[HorizonQA] life".
  */
 public final class HorizonViewSmokeTest {
-    record Spot(String name,double x,String y,double z,float yaw,float pitch,String time,String weather,int dwell){}
+    /** mode: the game mode for this view (spectator unless given; F10 uses survival to stand on puzzle stones). */
+    record Spot(String name,double x,String y,double z,float yaw,float pitch,String time,String weather,int dwell,String mode){}
     private final List<Spot> spots=new ArrayList<>();
     private int tick,index=-1,at,samples,sum,min=Integer.MAX_VALUE,mobs,drawn;
     private boolean done,placed;
@@ -29,7 +30,7 @@ public final class HorizonViewSmokeTest {
         for(String s:System.getProperty("aetheria.horizonViewSpots","").split(";")){
             String[] p=s.split(":");if(p.length<7)continue;
             spots.add(new Spot(p[0],Double.parseDouble(p[1]),p[2],Double.parseDouble(p[3]),Float.parseFloat(p[4]),Float.parseFloat(p[5]),p[6],
-                p.length>7?p[7]:"clear",p.length>8?Integer.parseInt(p[8]):0));
+                p.length>7?p[7]:"clear",p.length>8?Integer.parseInt(p[8]):0,p.length>9?p[9]:"spectator"));
         }
         Aetheria.LOGGER.info("[HorizonQA] {} views",spots.size());
     }
@@ -50,6 +51,7 @@ public final class HorizonViewSmokeTest {
             if(index>=spots.size()){done=true;Aetheria.LOGGER.info("[HorizonQA] finished");command(c,"stop");return;}
             Spot s=spots.get(index);
             command(c,"time set "+s.time());
+            command(c,"gamemode "+s.mode());
             command(c,"weather "+s.weather()+" 100000");
             // Relative heights first go to the surface, so the column below loads before the floor is looked for.
             double y=s.y().startsWith("g")?200:s.y().startsWith("f")||s.y().startsWith("s")?c.world.getSeaLevel()-1:Double.parseDouble(s.y());

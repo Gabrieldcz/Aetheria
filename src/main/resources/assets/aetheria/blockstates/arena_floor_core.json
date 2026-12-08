@@ -1,0 +1,8 @@
+{
+  "variants": {
+    "facing=north": {"model": "aetheria:block/arena_floor_core"},
+    "facing=east": {"model": "aetheria:block/arena_floor_core"},
+    "facing=south": {"model": "aetheria:block/arena_floor_core"},
+    "facing=west": {"model": "aetheria:block/arena_floor_core"}
+  }
+}

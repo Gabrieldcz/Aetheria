@@ -800,7 +800,96 @@
       }
     }
   },
-  "cycles": [],
+  "cycles": [
+    {
+      "bone": "left_arm",
+      "kind": "walk",
+      "speed": 0.9,
+      "degree": 0.6,
+      "invert": false,
+      "phase": 0,
+      "weight": 0.0,
+      "drive": "walk",
+      "generated": true
+    },
+    {
+      "bone": "left_leg",
+      "kind": "walk",
+      "speed": 0.9,
+      "degree": 0.6,
+      "invert": false,
+      "phase": 0,
+      "weight": 0.0,
+      "drive": "walk",
+      "generated": true
+    },
+    {
+      "bone": "left_foot_pivot",
+      "kind": "walk",
+      "speed": 0.9,
+      "degree": 0.35,
+      "invert": false,
+      "phase": 0.9,
+      "weight": 0.0,
+      "drive": "walk",
+      "generated": true
+    },
+    {
+      "bone": "right_arm",
+      "kind": "walk",
+      "speed": 0.9,
+      "degree": 0.6,
+      "invert": false,
+      "phase": 0,
+      "weight": 0.0,
+      "drive": "walk",
+      "generated": true
+    },
+    {
+      "bone": "right_leg",
+      "kind": "walk",
+      "speed": 0.9,
+      "degree": 0.6,
+      "invert": false,
+      "phase": 0,
+      "weight": 0.0,
+      "drive": "walk",
+      "generated": true
+    },
+    {
+      "bone": "right_foot_pivot",
+      "kind": "walk",
+      "speed": 0.9,
+      "degree": 0.35,
+      "invert": false,
+      "phase": 0.9,
+      "weight": 0.0,
+      "drive": "walk",
+      "generated": true
+    },
+    {
+      "bone": "head",
+      "kind": "walk",
+      "speed": 1.8,
+      "degree": 0.05,
+      "invert": false,
+      "phase": 0.0,
+      "weight": 0.0,
+      "drive": "walk",
+      "generated": true
+    },
+    {
+      "bone": "root",
+      "kind": "bob",
+      "speed": 1.8,
+      "degree": 0.35,
+      "invert": true,
+      "phase": 0.0,
+      "weight": 0.0,
+      "drive": "walk",
+      "generated": true
+    }
+  ],
   "animations": {},
   "license": "LGPL-3.0-only",
   "source": "Alex’s Mobs",

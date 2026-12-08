@@ -72,6 +72,8 @@ loom {
             vmArg "-Daetheria.isolatedQa=true"
             vmArg "-Daetheria.bossBattleQa=${!project.hasProperty('qaQuest') && !horizon}"
             if (horizon) { vmArg "-Daetheria.horizonViewQa=true"; vmArg "-Daetheria.horizonViewSpots=${project.findProperty('qaHorizonView')}" }
+            // -PqaBestiary="id,id,...": with -PqaHorizonView, the F4 gait pages of those creatures instead of the views.
+            if (horizon && project.hasProperty('qaBestiary')) vmArg "-Daetheria.bestiaryShots=${project.findProperty('qaBestiary')}"
             vmArg "-Daetheria.respawnQa=${project.hasProperty('qaRespawn')}"
             vmArg "-Daetheria.finalDirectQa=${(project.findProperty('qaBossRun') ?: '').startsWith('final-direct-')}"
             vmArg "-Daetheria.bossQaControls=${project.hasProperty('qaBossControls')}"

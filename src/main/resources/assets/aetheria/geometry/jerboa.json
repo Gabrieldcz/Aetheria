@@ -404,6 +404,61 @@
       "phase": 0.0,
       "weight": 0.0,
       "drive": "idle"
+    },
+    {
+      "bone": "leftArm",
+      "kind": "walk",
+      "speed": 0.9,
+      "degree": 0.6,
+      "invert": false,
+      "phase": 0,
+      "weight": 0.0,
+      "drive": "walk",
+      "generated": true
+    },
+    {
+      "bone": "legs",
+      "kind": "walk",
+      "speed": 0.9,
+      "degree": 0.6,
+      "invert": false,
+      "phase": 0,
+      "weight": 0.0,
+      "drive": "walk",
+      "generated": true
+    },
+    {
+      "bone": "feet",
+      "kind": "walk",
+      "speed": 0.9,
+      "degree": 0.35,
+      "invert": false,
+      "phase": 0.9,
+      "weight": 0.0,
+      "drive": "walk",
+      "generated": true
+    },
+    {
+      "bone": "rightArm",
+      "kind": "walk",
+      "speed": 0.9,
+      "degree": 0.6,
+      "invert": false,
+      "phase": 0,
+      "weight": 0.0,
+      "drive": "walk",
+      "generated": true
+    },
+    {
+      "bone": "root",
+      "kind": "bob",
+      "speed": 1.8,
+      "degree": 0.35,
+      "invert": true,
+      "phase": 0.0,
+      "weight": 0.0,
+      "drive": "walk",
+      "generated": true
     }
   ],
   "animations": {},

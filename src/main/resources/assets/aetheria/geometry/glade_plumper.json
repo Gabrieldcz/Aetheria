@@ -199,5 +199,63 @@
     24.0,
     14.0
   ],
-  "unitHeightScale": 1.7777777777777777
+  "unitHeightScale": 1.7777777777777777,
+  "cycles": [
+    {
+      "bone": "tail",
+      "kind": "swing",
+      "speed": 0.9,
+      "degree": 0.1,
+      "invert": false,
+      "phase": -0.0,
+      "weight": 0.0,
+      "drive": "walk",
+      "generated": true
+    },
+    {
+      "bone": "tail",
+      "kind": "swing",
+      "speed": 0.08,
+      "degree": 0.03,
+      "invert": false,
+      "phase": -0.0,
+      "weight": 0.0,
+      "drive": "time",
+      "generated": true
+    },
+    {
+      "bone": "finRight",
+      "kind": "flap",
+      "speed": 0.3,
+      "degree": 0.18,
+      "invert": true,
+      "phase": 0,
+      "weight": 0.0,
+      "drive": "time",
+      "generated": true
+    },
+    {
+      "bone": "finLeft",
+      "kind": "flap",
+      "speed": 0.3,
+      "degree": 0.18,
+      "invert": false,
+      "phase": 0,
+      "weight": 0.0,
+      "drive": "time",
+      "generated": true
+    },
+    {
+      "bone": "head",
+      "kind": "walk",
+      "speed": 1.8,
+      "degree": 0.05,
+      "invert": false,
+      "phase": 0.0,
+      "weight": 0.0,
+      "drive": "walk",
+      "generated": true
+    }
+  ],
+  "animations": {}
 }

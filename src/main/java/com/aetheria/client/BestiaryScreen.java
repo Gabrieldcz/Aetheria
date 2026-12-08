@@ -23,6 +23,8 @@ public final class BestiaryScreen extends AetheriaScreen {
     private static final List<CreatureCatalog.Spec> ENTRIES=entries();
     private static final List<String> BIOMES=EcologyCatalog.BIOMES.keySet().stream().sorted().toList();
     public int renderedIndex(){return renderedIndex;}
+    /** F4 gait shots (HorizonViewSmokeTest): the preview walks at full stride instead of the page's gentle 12%. */
+    private static final boolean QA_STRIDE=System.getProperty("aetheria.bestiaryShots")!=null;
     public static int entryCount(){return ENTRIES.size();}
     public int filteredEntryCount(){return filtered().size();}
     public String activeBiomeFilter(){return biomeFilter;}
@@ -124,7 +126,7 @@ public final class BestiaryScreen extends AetheriaScreen {
         if(client==null||client.world==null)return;
         if(preview==null)preview=createPreview(s.id());
         if(preview==null)return;
-        if(previewTick!=client.world.getTime()){preview.limbAnimator.updateLimbs(.12F,.25F);previewTick=client.world.getTime();}
+        if(previewTick!=client.world.getTime()){preview.limbAnimator.updateLimbs(QA_STRIDE?.9F:.12F,.25F);previewTick=client.world.getTime();}
         preview.age=(int)(client.world.getTime()%100000);preview.bodyYaw=preview.prevBodyYaw=180;preview.setYaw(180);preview.headYaw=preview.prevHeadYaw=180;preview.setPitch(0);
         String geometry=s.id().equals("root_stalker")?"root_scuttler":s.id().equals("crystal_deer")?"aurora_reindeer":s.id();
         float pitch=s.flying()&&!Set.of("songbird","glowfinch").contains(s.id())?.25F:.12F;

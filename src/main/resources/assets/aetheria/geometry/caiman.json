@@ -756,6 +756,94 @@
       "phase": 1.0,
       "weight": 0.0,
       "drive": "idle"
+    },
+    {
+      "bone": "leftArm",
+      "kind": "walk",
+      "speed": 0.9,
+      "degree": 0.6,
+      "invert": false,
+      "phase": 0.0,
+      "weight": 0.0,
+      "drive": "walk",
+      "generated": true
+    },
+    {
+      "bone": "leftLeg",
+      "kind": "walk",
+      "speed": 0.9,
+      "degree": 0.6,
+      "invert": false,
+      "phase": 3.142,
+      "weight": 0.0,
+      "drive": "walk",
+      "generated": true
+    },
+    {
+      "bone": "leftFoot",
+      "kind": "walk",
+      "speed": 0.9,
+      "degree": 0.35,
+      "invert": false,
+      "phase": 4.042,
+      "weight": 0.0,
+      "drive": "walk",
+      "generated": true
+    },
+    {
+      "bone": "rightArm",
+      "kind": "walk",
+      "speed": 0.9,
+      "degree": 0.6,
+      "invert": false,
+      "phase": 3.142,
+      "weight": 0.0,
+      "drive": "walk",
+      "generated": true
+    },
+    {
+      "bone": "rightLeg",
+      "kind": "walk",
+      "speed": 0.9,
+      "degree": 0.6,
+      "invert": false,
+      "phase": 0.0,
+      "weight": 0.0,
+      "drive": "walk",
+      "generated": true
+    },
+    {
+      "bone": "rightFoot",
+      "kind": "walk",
+      "speed": 0.9,
+      "degree": 0.35,
+      "invert": false,
+      "phase": 0.9,
+      "weight": 0.0,
+      "drive": "walk",
+      "generated": true
+    },
+    {
+      "bone": "head",
+      "kind": "walk",
+      "speed": 1.8,
+      "degree": 0.05,
+      "invert": false,
+      "phase": 0.0,
+      "weight": 0.0,
+      "drive": "walk",
+      "generated": true
+    },
+    {
+      "bone": "root",
+      "kind": "bob",
+      "speed": 1.8,
+      "degree": 0.35,
+      "invert": true,
+      "phase": 0.0,
+      "weight": 0.0,
+      "drive": "walk",
+      "generated": true
     }
   ],
   "animations": {},

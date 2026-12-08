@@ -805,7 +805,118 @@
       }
     }
   },
-  "cycles": [],
+  "cycles": [
+    {
+      "bone": "legfront_left",
+      "kind": "swing",
+      "speed": 0.7,
+      "degree": 0.35,
+      "invert": false,
+      "phase": 0.0,
+      "weight": 0.0,
+      "drive": "walk",
+      "generated": true
+    },
+    {
+      "bone": "legmid_left",
+      "kind": "swing",
+      "speed": 0.7,
+      "degree": 0.35,
+      "invert": false,
+      "phase": 3.142,
+      "weight": 0.0,
+      "drive": "walk",
+      "generated": true
+    },
+    {
+      "bone": "legback_left",
+      "kind": "swing",
+      "speed": 0.7,
+      "degree": 0.35,
+      "invert": false,
+      "phase": 0.0,
+      "weight": 0.0,
+      "drive": "walk",
+      "generated": true
+    },
+    {
+      "bone": "legfront_right",
+      "kind": "swing",
+      "speed": 0.7,
+      "degree": 0.35,
+      "invert": true,
+      "phase": 3.142,
+      "weight": 0.0,
+      "drive": "walk",
+      "generated": true
+    },
+    {
+      "bone": "legmid_right",
+      "kind": "swing",
+      "speed": 0.7,
+      "degree": 0.35,
+      "invert": true,
+      "phase": 0.0,
+      "weight": 0.0,
+      "drive": "walk",
+      "generated": true
+    },
+    {
+      "bone": "legback_right",
+      "kind": "swing",
+      "speed": 0.7,
+      "degree": 0.35,
+      "invert": true,
+      "phase": 3.142,
+      "weight": 0.0,
+      "drive": "walk",
+      "generated": true
+    },
+    {
+      "bone": "wing_left",
+      "kind": "flap",
+      "speed": 0.55,
+      "degree": 0.7,
+      "invert": false,
+      "phase": 0,
+      "weight": 0.0,
+      "drive": "fly",
+      "generated": true
+    },
+    {
+      "bone": "wing_right",
+      "kind": "flap",
+      "speed": 0.55,
+      "degree": 0.7,
+      "invert": true,
+      "phase": 0,
+      "weight": 0.0,
+      "drive": "fly",
+      "generated": true
+    },
+    {
+      "bone": "head",
+      "kind": "walk",
+      "speed": 1.4,
+      "degree": 0.05,
+      "invert": false,
+      "phase": 0.0,
+      "weight": 0.0,
+      "drive": "walk",
+      "generated": true
+    },
+    {
+      "bone": "root",
+      "kind": "bob",
+      "speed": 1.4,
+      "degree": 0.5,
+      "invert": true,
+      "phase": 0.0,
+      "weight": 0.0,
+      "drive": "walk",
+      "generated": true
+    }
+  ],
   "animations": {},
   "license": "LGPL-3.0-only",
   "source": "Alex’s Mobs",

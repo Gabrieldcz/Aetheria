@@ -926,5 +926,129 @@
     30.774842927802716,
     42.0
   ],
-  "unitHeightScale": 0.17433971543363852
+  "unitHeightScale": 0.17433971543363852,
+  "cycles": [
+    {
+      "bone": "root3_724d6bfc",
+      "kind": "walk",
+      "speed": 0.7,
+      "degree": 0.6,
+      "invert": false,
+      "phase": 0.0,
+      "weight": 0.0,
+      "drive": "walk",
+      "generated": true
+    },
+    {
+      "bone": "root2_4c41a993",
+      "kind": "walk",
+      "speed": 0.7,
+      "degree": 0.6,
+      "invert": false,
+      "phase": 3.142,
+      "weight": 0.0,
+      "drive": "walk",
+      "generated": true
+    },
+    {
+      "bone": "root1_f7f75998",
+      "kind": "walk",
+      "speed": 0.7,
+      "degree": 0.6,
+      "invert": false,
+      "phase": 0.0,
+      "weight": 0.0,
+      "drive": "walk",
+      "generated": true
+    },
+    {
+      "bone": "root1b_f688443c",
+      "kind": "walk",
+      "speed": 0.7,
+      "degree": 0.6,
+      "invert": false,
+      "phase": 3.142,
+      "weight": 0.0,
+      "drive": "walk",
+      "generated": true
+    },
+    {
+      "bone": "branches2",
+      "kind": "flap",
+      "speed": 0.05,
+      "degree": 0.04,
+      "invert": false,
+      "phase": 0.0,
+      "weight": 0.0,
+      "drive": "time",
+      "generated": true
+    },
+    {
+      "bone": "branches1",
+      "kind": "flap",
+      "speed": 0.05,
+      "degree": 0.04,
+      "invert": false,
+      "phase": 1.7,
+      "weight": 0.0,
+      "drive": "time",
+      "generated": true
+    },
+    {
+      "bone": "leaves1",
+      "kind": "flap",
+      "speed": 0.05,
+      "degree": 0.04,
+      "invert": false,
+      "phase": 3.4,
+      "weight": 0.0,
+      "drive": "time",
+      "generated": true
+    },
+    {
+      "bone": "leaves2",
+      "kind": "flap",
+      "speed": 0.05,
+      "degree": 0.04,
+      "invert": false,
+      "phase": 5.1,
+      "weight": 0.0,
+      "drive": "time",
+      "generated": true
+    },
+    {
+      "bone": "leaves3",
+      "kind": "flap",
+      "speed": 0.05,
+      "degree": 0.04,
+      "invert": false,
+      "phase": 6.8,
+      "weight": 0.0,
+      "drive": "time",
+      "generated": true
+    },
+    {
+      "bone": "h_head",
+      "kind": "walk",
+      "speed": 1.4,
+      "degree": 0.05,
+      "invert": false,
+      "phase": 0.0,
+      "weight": 0.0,
+      "drive": "walk",
+      "generated": true
+    },
+    {
+      "bone": "scene",
+      "kind": "bob",
+      "speed": 1.4,
+      "degree": 0.5,
+      "invert": true,
+      "phase": 0.0,
+      "weight": 0.0,
+      "drive": "walk",
+      "generated": true
+    }
+  ],
+  "animations": {}
 }

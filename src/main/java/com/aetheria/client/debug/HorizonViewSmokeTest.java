@@ -37,9 +37,22 @@ public final class HorizonViewSmokeTest {
     private static void command(MinecraftClient c,String cmd){if(c.getNetworkHandler()!=null)c.getNetworkHandler().sendChatCommand(cmd);}
     private static int length(Spot s){return Math.max(400,s.dwell()+160);}
 
+    /** F4: -Daetheria.bestiaryShots=id,id,...: each creature's bestiary page twice, 3 ticks apart (at full stride), to see its gait move. */
+    private final String[] gait=System.getProperty("aetheria.bestiaryShots","").isBlank()?null:System.getProperty("aetheria.bestiaryShots").split(",");
+    private void gait(MinecraftClient c){
+        if(tick==60){c.setScreen(null);c.options.hudHidden=true;}
+        if(tick<100)return;
+        int i=(tick-100)/30,ph=(tick-100)%30;
+        if(i>=gait.length){if(ph==10){done=true;Aetheria.LOGGER.info("[HorizonQA] finished");command(c,"stop");}return;}
+        String id=gait[i].trim();
+        if(ph==0){int at=com.aetheria.client.BestiaryScreen.indexOf(id);if(at<0){Aetheria.LOGGER.warn("[HorizonQA] no bestiary entry {}",id);return;}
+            var screen=new com.aetheria.client.BestiaryScreen();screen.select(at);c.setScreen(screen);}
+        if(ph==20||ph==23)ScreenshotRecorder.saveScreenshot(c.runDirectory,"f12-gait-"+id+(ph==20?"-a":"-b")+".png",c.getFramebuffer(),t->{});
+    }
     public void tick(MinecraftClient c){
         if(done||c.player==null||c.getNetworkHandler()==null)return;
         tick++;
+        if(gait!=null){gait(c);return;}
         if(tick==60){c.setScreen(null);c.options.hudHidden=true;command(c,"gamemode spectator");command(c,"gamerule doDaylightCycle false");command(c,"weather clear 100000");}
         if(tick<100)return;
         if(index<0||tick==at+length(spots.get(index))){

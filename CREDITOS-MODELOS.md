@@ -75,3 +75,9 @@ Três atlas de madeira originais foram gerados com a ferramenta integrada image_
 - Os quatro campeões elementais são arte original do Aetheria, sem geometria ou textura de terceiros: `basalt_colossus` (Colosso de Basalto), `living_flame` (Chama Viva), `tide_guardian` (Guardião da Maré) e `gale_lord` (Senhor do Vendaval), com corpo, textura e camada de brilho gerados por `tools/generate_champion_models.py` e animados por `ChampionAnimations`/`ChampionPoses`.
 - As vozes deles (48 arquivos) e os 28 efeitos sonoros das classes elementais (84 arquivos) foram sintetizados por `tools/generate_champion_voices.py` e `tools/generate_sfx.py`, sem samples ou gravações de terceiros.
 - Texturas dos 13 itens elementais (essências, anéis, máscara e armas) geradas por `tools/generate_elemental_gear_textures.py`; camadas de brilho de 19 criaturas recortadas das próprias texturas por `tools/generate_creature_glow.py`; texturas dos efeitos elementais por `tools/generate_elemental_fx_textures.py`.
+
+## Marchas geradas — 09/12/2026
+
+- 44 rigs licenciados (LGPL-3.0, Ice and Fire e Alex's Mobs) ganharam ciclos de andar escritos por
+  `tools/generate_fantasy_gaits.py` a partir dos nomes e posições dos ossos. A geometria e as texturas não mudaram;
+  os ciclos de fora ficaram como estavam. Cada ciclo gerado leva `"generated": true`.

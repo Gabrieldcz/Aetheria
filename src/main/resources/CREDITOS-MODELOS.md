@@ -63,3 +63,9 @@ Calcário, tijolos ancestrais e duas picaretas: imagens originais geradas com a 
 ## Bosques e Fortalezas 0.8
 
 Três atlas de madeira originais foram gerados com a ferramenta integrada image_gen. Originais, prompts e modo estão em art_sources/woodlands-manifest.json e ARTE-ORIGINAL-0.8.md. Os quadrantes foram recortados e convertidos para 32 × 32, sem repintura. Os formatos de laje, escada, cerca e portão usam as geometrias padrão do Minecraft, referenciadas por identificador, com as novas texturas do mod. As novas copas, transições de apresentação e o desenho do HUD foram programados para esta versão. As licenças dos 33 modelos permanecem preservadas.
+
+## Marchas geradas — 09/12/2026
+
+- 44 rigs licenciados (LGPL-3.0, Ice and Fire e Alex's Mobs) ganharam ciclos de andar escritos por
+  `tools/generate_fantasy_gaits.py` a partir dos nomes e posições dos ossos. A geometria e as texturas não mudaram;
+  os ciclos de fora ficaram como estavam. Cada ciclo gerado leva `"generated": true`.

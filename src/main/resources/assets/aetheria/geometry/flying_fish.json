@@ -384,6 +384,50 @@
       "phase": -1.0,
       "weight": -0.12,
       "drive": "idle"
+    },
+    {
+      "bone": "tail",
+      "kind": "swing",
+      "speed": 0.9,
+      "degree": 0.1,
+      "invert": false,
+      "phase": -0.0,
+      "weight": 0.0,
+      "drive": "walk",
+      "generated": true
+    },
+    {
+      "bone": "tail",
+      "kind": "swing",
+      "speed": 0.08,
+      "degree": 0.03,
+      "invert": false,
+      "phase": -0.0,
+      "weight": 0.0,
+      "drive": "time",
+      "generated": true
+    },
+    {
+      "bone": "tail_fin",
+      "kind": "swing",
+      "speed": 0.9,
+      "degree": 0.12,
+      "invert": false,
+      "phase": -0.6,
+      "weight": 0.0,
+      "drive": "walk",
+      "generated": true
+    },
+    {
+      "bone": "tail_fin",
+      "kind": "swing",
+      "speed": 0.08,
+      "degree": 0.04,
+      "invert": false,
+      "phase": -0.5,
+      "weight": 0.0,
+      "drive": "time",
+      "generated": true
     }
   ],
   "animations": {},

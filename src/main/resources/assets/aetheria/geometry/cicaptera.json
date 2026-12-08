@@ -386,5 +386,96 @@
     24.322522350258794,
     9.0
   ],
-  "unitHeightScale": 2.547373877817443
+  "unitHeightScale": 2.547373877817443,
+  "cycles": [
+    {
+      "bone": "legLeftFront",
+      "kind": "walk",
+      "speed": 0.9,
+      "degree": 0.6,
+      "invert": false,
+      "phase": 0.0,
+      "weight": 0.0,
+      "drive": "walk",
+      "generated": true
+    },
+    {
+      "bone": "legLeftBack",
+      "kind": "walk",
+      "speed": 0.9,
+      "degree": 0.6,
+      "invert": false,
+      "phase": 3.142,
+      "weight": 0.0,
+      "drive": "walk",
+      "generated": true
+    },
+    {
+      "bone": "legRightFront",
+      "kind": "walk",
+      "speed": 0.9,
+      "degree": 0.6,
+      "invert": false,
+      "phase": 3.142,
+      "weight": 0.0,
+      "drive": "walk",
+      "generated": true
+    },
+    {
+      "bone": "legRightBack",
+      "kind": "walk",
+      "speed": 0.9,
+      "degree": 0.6,
+      "invert": false,
+      "phase": 0.0,
+      "weight": 0.0,
+      "drive": "walk",
+      "generated": true
+    },
+    {
+      "bone": "wingRight",
+      "kind": "flap",
+      "speed": 0.55,
+      "degree": 0.7,
+      "invert": true,
+      "phase": 0,
+      "weight": 0.0,
+      "drive": "fly",
+      "generated": true
+    },
+    {
+      "bone": "wingLeft",
+      "kind": "flap",
+      "speed": 0.55,
+      "degree": 0.7,
+      "invert": false,
+      "phase": 0,
+      "weight": 0.0,
+      "drive": "fly",
+      "generated": true
+    },
+    {
+      "bone": "head",
+      "kind": "walk",
+      "speed": 1.8,
+      "degree": 0.05,
+      "invert": false,
+      "phase": 0.0,
+      "weight": 0.0,
+      "drive": "walk",
+      "generated": true
+    },
+    {
+      "bone": "body",
+      "kind": "bob",
+      "speed": 1.8,
+      "degree": 0.35,
+      "invert": true,
+      "phase": 0.0,
+      "weight": 0.0,
+      "drive": "walk",
+      "generated": true
+    }
+  ],
+  "animations": {}
 }

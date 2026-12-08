@@ -1,0 +1,16 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "aetheria:block/pressure_core"
+    },
+    "facing=east": {
+      "model": "aetheria:block/pressure_core"
+    },
+    "facing=south": {
+      "model": "aetheria:block/pressure_core"
+    },
+    "facing=west": {
+      "model": "aetheria:block/pressure_core"
+    }
+  }
+}

@@ -1230,7 +1230,8 @@ loom {
         }
         serverAdventureTestQA {
             server()
-            runDir "run-adventure-qa-server-v1"
+            // -PqaAdventureRun=<label>: a new disposable pair of folders per run (F10); v1 stays the default.
+            runDir "run-adventure-qa-server-${project.findProperty('qaAdventureRun') ?: 'v1'}"
             vmArg "-Daetheria.isolatedQa=true"
             vmArg "-Daetheria.classSmokeTest=true"
             vmArg "-Daetheria.contentAudit=true"
@@ -1433,7 +1434,7 @@ loom {
         }
         clientAdventureTestQA {
             client()
-            runDir "run-adventure-qa-client-v1"
+            runDir "run-adventure-qa-client-${project.findProperty('qaAdventureRun') ?: 'v1'}"
             vmArg "-Daetheria.adventureSmokeTest=true"
             programArgs "--quickPlayMultiplayer", "127.0.0.1:${project.findProperty('qaAdventurePort') ?: '25636'}", "--width", "1280", "--height", "800", "--username", "AetheriaQA"
         }

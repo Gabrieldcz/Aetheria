@@ -22,10 +22,13 @@ import net.minecraft.world.World;
 import java.util.*;
 
 public final class DungeonCoreBlockEntity extends BlockEntity {
-    private static final int[] SOLUTION = {2, 0, 3, 1};
+    /** F10: the archive's runes, local to the altar (sun, moon, leaf, star) and the spot the echo sounds from. */
+    private static final int[][] RUNES = {{-31,0,-2},{-26,0,-2},{-21,0,-2},{-16,0,-2}};
+    private com.aetheria.puzzle.EchoSequence echo;
+    private int echoFailures, playing = -1;
+    private boolean echoSign;
     private final List<UUID> trialMobs = new ArrayList<>();
-    private int puzzleStep, wave, waveDelay, anchorMask, emptyTicks;
-    private long lastRune;
+    private int wave, waveDelay, anchorMask, emptyTicks;
     private long nextBossTime;
     private boolean running, registered, entrancePrepared;
     private UUID bossId;
@@ -71,25 +74,27 @@ public final class DungeonCoreBlockEntity extends BlockEntity {
     public void interact(ServerPlayerEntity player, int rune, BlockPos clicked) {
         if (!(world instanceof ServerWorld level)) return;
         if (rune < 4 && room(player, 0)) {
-            if (level.getTime() - lastRune > 1200) puzzleStep = 0;
-            lastRune = level.getTime();
-            if (rune == SOLUTION[puzzleStep]) {
-                puzzleStep++;
-                level.playSound(null, clicked, SoundEvents.BLOCK_AMETHYST_BLOCK_CHIME, SoundCategory.BLOCKS, 1, 0.7F + puzzleStep * .2F);
+            // F10: the archive echoes a hidden order of the runes' notes; crouch and touch a rune to hear it again.
+            var e = echo(level);
+            if (player.isSneaking()) { if (playing < 0) { e.reset(); playing = 0; } return; }
+            if (playing >= 0) return;
+            var result = e.press(rune, level.getTime());
+            level.playSound(null, clicked, SoundEvents.BLOCK_NOTE_BLOCK_BELL.value(), SoundCategory.BLOCKS, 1, com.aetheria.puzzle.EchoSequence.pitch(rune));
+            if (result == com.aetheria.puzzle.EchoSequence.Result.SOLVED) {
+                level.spawnParticles(ParticleTypes.ENCHANT, clicked.getX()+.5, clicked.getY()+1.2, clicked.getZ()+.5, 40, .6, .8, .6, .2);
+                for (var member : players(0)) {
+                    EchoWorldState.get(level).grant(pos, member.getUuid(), "puzzle");
+                    member.sendMessage(Text.translatable("dungeon.aetheria.puzzle_complete"), false);
+                    com.aetheria.registry.ModSounds.song(member, "puzzle");
+                }
+            } else if (result == com.aetheria.puzzle.EchoSequence.Result.PROGRESS) {
                 level.spawnParticles(ParticleTypes.ENCHANT, clicked.getX()+.5, clicked.getY()+1.2, clicked.getZ()+.5, 18, .3, .5, .3, .1);
-                if (puzzleStep == SOLUTION.length) {
-                    for (var member : players(0)) {
-                        EchoWorldState.get(level).grant(pos, member.getUuid(), "puzzle");
-                        member.sendMessage(Text.translatable("dungeon.aetheria.puzzle_complete"), false);
-                        com.aetheria.registry.ModSounds.song(member, "puzzle");
-                    }
-                    puzzleStep = 0;
-                } else player.sendMessage(Text.translatable("dungeon.aetheria.rune_progress", puzzleStep, 4), true);
+                player.sendMessage(Text.translatable("dungeon.aetheria.rune_progress", e.step(), e.length()), true);
             } else {
-                puzzleStep = 0;
                 level.playSound(null, clicked, SoundEvents.BLOCK_NOTE_BLOCK_BASS.value(), SoundCategory.BLOCKS, 1, .5F);
-                player.sendMessage(Text.translatable("dungeon.aetheria.rune_wrong"), true);
+                player.sendMessage(Text.translatable(e.failures() >= com.aetheria.puzzle.EchoSequence.HINT_AFTER ? "dungeon.aetheria.rune_wrong_hint" : "dungeon.aetheria.rune_wrong"), true);
             }
+            echoFailures = e.failures(); markDirty();
         } else if (rune == 4 && room(player, 1)) {
             if (!running) { running = true; wave = 0; waveDelay = 40; trialMobs.clear(); seal(true); markDirty(); }
         } else if (rune == 5 && bossId != null && room(player, 2)) {
@@ -138,6 +143,34 @@ public final class DungeonCoreBlockEntity extends BlockEntity {
     }
     public boolean ownsBoss(UUID id) { return id.equals(bossId); }
     public void activateAnchors() { anchorMask = 7; markDirty(); }
+    private com.aetheria.puzzle.EchoSequence echo(ServerWorld level) {
+        if (echo == null) { echo = new com.aetheria.puzzle.EchoSequence(4, level.getSeed() ^ pos.asLong() * 0x9E3779B97F4A7C15L); echo.restore(echoFailures); }
+        return echo;
+    }
+    /** One note of the echo every half second, from the middle of the room (the pitch alone tells which rune). */
+    private void playEcho(ServerWorld level) {
+        if (playing < 0) return;
+        var e = echo(level);
+        if (playing >= e.length()) { playing = -1; return; }
+        BlockPos middle = at(-24, 2, 2); int note = e.noteAt(playing);
+        level.playSound(null, middle, SoundEvents.BLOCK_NOTE_BLOCK_BELL.value(), SoundCategory.BLOCKS, 1.4F, com.aetheria.puzzle.EchoSequence.pitch(note));
+        level.spawnParticles(ParticleTypes.NOTE, middle.getX()+.5, middle.getY()+.5, middle.getZ()+.5, 1, 0, 0, 0, 0);
+        int hint = e.hint(playing);
+        if (hint >= 0) { BlockPos r = at(RUNES[hint][0], RUNES[hint][1], RUNES[hint][2]); level.spawnParticles(ParticleTypes.GLOW, r.getX()+.5, r.getY()+1.4, r.getZ()+.5, 10, .25, .3, .25, 0); }
+        playing++;
+    }
+    /** The archive's sign once gave the answer; it now tells how to listen. Rewritten once per altar, old worlds too. */
+    private void writeEchoSign(ServerWorld level) {
+        BlockPos at = at(-35, 1, 0);
+        if (!level.isChunkLoaded(at)) return;
+        if (level.getBlockEntity(at) instanceof net.minecraft.block.entity.SignBlockEntity sign) {
+            var text = new net.minecraft.block.entity.SignText();
+            for (int i = 0; i < 4; i++) text = text.withMessage(i, Text.translatable("dungeon.aetheria.echo_sign." + (i + 1)));
+            sign.setText(text.withColor(net.minecraft.util.DyeColor.GREEN), true);
+            level.updateListeners(at, sign.getCachedState(), sign.getCachedState(), 3);
+        }
+        echoSign = true; markDirty();
+    }
     public BlockPos anchor(int index) { return switch (index) { case 0 -> at(-11, 0, 42); case 1 -> at(11, 0, 42); default -> at(0, 0, 53); }; }
     public void victory() {
         if (!(world instanceof ServerWorld level)) return;
@@ -191,6 +224,8 @@ public final class DungeonCoreBlockEntity extends BlockEntity {
             registered = true;
             if (running) fail();
         }
+        if (!echoSign) writeEchoSign(level);
+        playEcho(level);
         if (!running && level.getTime()%100==0) {
             for (Entity entity : level.getEntitiesByClass(Entity.class, new Box(pos).expand(60,20,60),
                     e -> e.getCommandTags().contains("aetheria_dungeon_trial") && contains(e.getBlockPos()))) entity.discard();
@@ -246,10 +281,12 @@ public final class DungeonCoreBlockEntity extends BlockEntity {
         if (bossId != null) nbt.putUuid("boss", bossId);
         nbt.putInt("anchors", anchorMask);
         nbt.putLong("next_boss_time", nextBossTime);
+        nbt.putInt("echo_failures", echoFailures); nbt.putBoolean("echo_sign", echoSign);
     }
     @Override protected void readNbt(NbtCompound nbt, RegistryWrapper.WrapperLookup lookup) {
         super.readNbt(nbt, lookup); running = nbt.getBoolean("running");entrancePrepared=nbt.contains("entrance_prepared")?nbt.getBoolean("entrance_prepared"):nbt.contains("running");
         bossId = nbt.containsUuid("boss") ? nbt.getUuid("boss") : null; anchorMask = nbt.getInt("anchors");
         nextBossTime = nbt.getLong("next_boss_time");
+        echoFailures = nbt.getInt("echo_failures"); echoSign = nbt.getBoolean("echo_sign");
     }
 }

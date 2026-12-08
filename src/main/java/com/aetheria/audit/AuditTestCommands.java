@@ -41,10 +41,12 @@ public final class AuditTestCommands {
                 w.setBlockState(at,com.aetheria.ocean.OceanContent.ALTAR.getDefaultState(),3);
                 w.setBlockState(clicked,com.aetheria.ocean.OceanContent.SEAL_PEARL.getDefaultState(),3);
                 var altar=(com.aetheria.ocean.TideAltarBlockEntity)w.getBlockEntity(at);check(altar!=null,"altar setup");
-                altar.activate(p,0,clicked);check(altar.seals()==1,"first seal");
+                // F10: the seals have an order; find the first one by trying (a wrong one puts all out).
+                int first=0;while(first<3&&altar.seals()==0){altar.activate(p,first,clicked);if(altar.seals()==0)first++;}
+                check(altar.seals()==1<<first,"first seal");
                 w.setBlockState(clicked,Blocks.STONE.getDefaultState(),3);
-                altar.activate(p,0,clicked);altar.activate(p,-1,clicked);altar.activate(p,32,clicked);
-                check(altar.seals()==1,"duplicate or invalid seal changed state");
+                altar.activate(p,first,clicked);altar.activate(p,-1,clicked);altar.activate(p,32,clicked);
+                check(altar.seals()==1<<first,"duplicate or invalid seal changed state");
                 w.setBlockState(at,Blocks.AIR.getDefaultState(),3);w.setBlockState(clicked,Blocks.AIR.getDefaultState(),3);
                 Aetheria.LOGGER.info("[AuditQA] duplicateSeal=PASS invalidSealIndex=PASS");return 1;
             }))

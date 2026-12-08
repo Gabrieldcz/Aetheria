@@ -45,7 +45,18 @@ public final class OceanTestCommands {
         root.then(CommandManager.literal("seals").executes(c->{var p=c.getSource().getPlayerOrThrow();
             var w=p.getServerWorld();var core=(TideAltarBlockEntity)w.getBlockEntity(new BlockPos(32,85,14));require(core!=null,"template core missing");
             core.awaken(p);require(w.getEntitiesByClass(LeviathanEntity.class,new Box(0,70,0,70,120,75),v->true).isEmpty(),"locked altar spawned boss");
-            for(var at:java.util.List.of(new BlockPos(10,86,23),new BlockPos(54,86,23),new BlockPos(32,86,63)))use(p,at);
+            // F10: read the marks (sea pickles on each seal) like a player and light the seals from one light to three;
+            // a wrong seal first must put everything out.
+            core.ensureMarks();
+            var sealsAt=java.util.List.of(new BlockPos(10,86,23),new BlockPos(54,86,23),new BlockPos(32,86,63));
+            var byMarks=new BlockPos[4];
+            for(var at:sealsAt){var top=w.getBlockState(at.up());require(top.isOf(net.minecraft.block.Blocks.SEA_PICKLE),"seal marks missing at "+at.toShortString());
+                byMarks[top.get(net.minecraft.block.SeaPickleBlock.PICKLES)]=at;}
+            require(byMarks[1]!=null&&byMarks[2]!=null&&byMarks[3]!=null,"marks are one, two and three lights");
+            use(p,byMarks[2]);require(core.seals()==0&&core.failures()==1,"wrong first seal accepted");
+            use(p,byMarks[1]);use(p,byMarks[3]);require(core.seals()==0,"skipped seal accepted");
+            use(p,byMarks[1]);use(p,byMarks[2]);use(p,byMarks[3]);
+            com.aetheria.Aetheria.LOGGER.info("[OceanQA] sealOrder=PASS wrongSealPutsOut=PASS");
             require(core.seals()==7,"all three seals");use(p,core.getPos());core.awaken(p);
             require(w.getEntitiesByClass(LeviathanEntity.class,new Box(0,70,0,70,120,75),v->true).size()==1,"duplicate boss");
             p.teleport(w,32.5,90,38,0,0);

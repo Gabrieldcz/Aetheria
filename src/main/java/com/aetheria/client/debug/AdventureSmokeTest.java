@@ -19,6 +19,10 @@ import java.io.IOException;
 @Environment(EnvType.CLIENT)
 public final class AdventureSmokeTest {
     private int tick;
+    /** F10: the archive's echo as the robot hears it (bell notes sounded from the middle of the rune room). */
+    private final java.util.List<Float> heard=new java.util.ArrayList<>();
+    private int[] echoOrder;
+    private boolean listening;
     private long firstPersonBaseline;
     private void command(MinecraftClient client,String command){if(client.getNetworkHandler()!=null)client.getNetworkHandler().sendChatCommand(command);}
     private void tp(MinecraftClient client,double x,double y,double z,float yaw,float pitch){command(client,"tp @s "+x+" "+y+" "+z+" "+yaw+" "+pitch);}
@@ -66,14 +70,20 @@ public final class AdventureSmokeTest {
             case 50 -> command(c,"place template aetheria:dungeon_forest/base 0 100 0");
             case 60 -> tp(c,39.5,101,17.5,0,0);
             case 100 -> capture(c,"01-raizfundia-salao.png");
-            case 120 -> tp(c,18.5,101,18.5,0,20);
-            case 140 -> use(c,18,101,20);
-            case 160 -> tp(c,8.5,101,18.5,0,20);
-            case 180 -> use(c,8,101,20);
-            case 200 -> tp(c,23.5,101,18.5,0,20);
-            case 220 -> use(c,23,101,20);
-            case 240 -> tp(c,13.5,101,18.5,0,20);
-            case 260 -> use(c,13,101,20);
+            // F10: the robot solves the archive by ear: crouch-touch a rune, hear the echo, repeat the notes.
+            case 120 -> {tp(c,8.5,101,18.5,0,20);
+                if(!listening){listening=true;c.getSoundManager().registerListener((sound,set,range)->{
+                    if(sound.getId().getPath().equals("block.note_block.bell")&&Math.abs(sound.getX()-15.5)<1.5&&Math.abs(sound.getZ()-24.5)<1.5)heard.add(sound.getPitch());});}}
+            case 124 -> c.options.sneakKey.setPressed(true);
+            case 127 -> {heard.clear();use(c,8,101,20);}
+            case 130 -> c.options.sneakKey.setPressed(false);
+            case 200 -> {
+                echoOrder=new int[heard.size()];
+                for(int i=0;i<heard.size();i++)for(int r=0;r<4;r++)if(Math.abs(com.aetheria.puzzle.EchoSequence.pitch(r)-heard.get(i))<.02F)echoOrder[i]=r;
+                Aetheria.LOGGER.info("[EchoQA] heard {} notes, order {}",heard.size(),java.util.Arrays.toString(echoOrder));
+            }
+            case 205,220,235,250 -> {int i=(tick-205)/15;if(echoOrder!=null&&i<echoOrder.length)tp(c,8.5+5*echoOrder[i],101,18.5,0,20);}
+            case 212,227,242,257 -> {int i=(tick-212)/15;if(echoOrder!=null&&i<echoOrder.length)use(c,8+5*echoOrder[i],101,20);}
             case 280 -> {command(c,"aetheria adventureqa status");tp(c,39.5,101,52.5,0,0);}
             case 300 -> use(c,39,101,54);
             case 320 -> capture(c,"02-portao-duas-provocoes.png");

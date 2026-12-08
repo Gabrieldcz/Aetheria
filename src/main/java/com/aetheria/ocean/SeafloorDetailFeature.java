@@ -58,7 +58,7 @@ public final class SeafloorDetailFeature extends Feature<DefaultFeatureConfig> {
     private static boolean water(StructureWorldAccess w,BlockPos p){var s=w.getBlockState(p);return s.isOf(Blocks.WATER)&&s.getFluidState().isStill();}
     /** Primeiro bloco de água acima do fundo do mar perto de (x,z), ou null quando aquela coluna não está debaixo d'água ou se afasta demais na vertical. */
     private static BlockPos floor(StructureWorldAccess w,BlockPos o,int dx,int dz,int slack){
-        int x=o.getX()+dx,z=o.getZ()+dz;int y=w.getTopY(Heightmap.Type.OCEAN_FLOOR_WG,x,z);var p=new BlockPos(x,y,z);
+        int x=o.getX()+dx,z=o.getZ()+dz;int y=w.getTopY(Heightmap.Type.OCEAN_FLOOR,x,z);var p=new BlockPos(x,y,z);
         return Math.abs(y-o.getY())<=slack&&water(w,p)&&w.getBlockState(p.down()).isSolidBlock(w,p.down())?p:null;
     }
     private static void set(StructureWorldAccess w,BlockPos p,BlockState s){

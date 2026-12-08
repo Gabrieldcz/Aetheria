@@ -3,46 +3,76 @@ package com.aetheria.client.debug;
 import com.aetheria.Aetheria;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.util.ScreenshotRecorder;
+import net.minecraft.registry.tag.FluidTags;
+import net.minecraft.util.math.BlockPos;
 
 import java.util.ArrayList;
 import java.util.List;
 
 /**
  * F12 QA (isolated runs only): visits the views listed in -Daetheria.horizonViewSpots, as
- * "name:x:y:z:yaw:pitch:time;..." (time: noon or midnight), and takes one screenshot of each once the land around has
- * loaded, so the ground of each biome, its haze and the landmarks on the horizon can be looked at. Stops the server at
- * the end. Started from AetheriaClient when -Daetheria.horizonViewQa is set.
+ * "name:x:y:z:yaw:pitch:time[:weather[:dwell]];..." (time: noon or midnight or ticks; weather: clear, rain or thunder),
+ * and takes one screenshot of each once the land around has loaded, so the ground of each biome, its haze and the
+ * landmarks on the horizon can be looked at. Stops the server at the end. Started from AetheriaClient when
+ * -Daetheria.horizonViewQa is set.
+ * <p>F13 dives: y may be "f+N" (N blocks above the sea floor under x,z, found once the column has loaded) or "s-N" (N
+ * below sea level). With a dwell (ticks), the view is held that long and the life in sight is counted every second:
+ * fish and gulls drawn by the client (AmbientSea) and living creatures within 32 blocks, logged as "[HorizonQA] life".
  */
 public final class HorizonViewSmokeTest {
-    record Spot(String name,double x,double y,double z,float yaw,float pitch,String time,String weather){}
+    record Spot(String name,double x,String y,double z,float yaw,float pitch,String time,String weather,int dwell){}
     private final List<Spot> spots=new ArrayList<>();
-    private int tick,index=-1,at;
-    private boolean done;
+    private int tick,index=-1,at,samples,sum,min=Integer.MAX_VALUE,mobs,drawn;
+    private boolean done,placed;
 
     public HorizonViewSmokeTest(){
         for(String s:System.getProperty("aetheria.horizonViewSpots","").split(";")){
-            // name:x:y:z:yaw:pitch:time[:weather], weather clear (default), rain or thunder (F14 sandstorm views).
             String[] p=s.split(":");if(p.length<7)continue;
-            spots.add(new Spot(p[0],Double.parseDouble(p[1]),Double.parseDouble(p[2]),Double.parseDouble(p[3]),Float.parseFloat(p[4]),Float.parseFloat(p[5]),p[6],p.length>7?p[7]:"clear"));
+            spots.add(new Spot(p[0],Double.parseDouble(p[1]),p[2],Double.parseDouble(p[3]),Float.parseFloat(p[4]),Float.parseFloat(p[5]),p[6],
+                p.length>7?p[7]:"clear",p.length>8?Integer.parseInt(p[8]):0));
         }
         Aetheria.LOGGER.info("[HorizonQA] {} views",spots.size());
     }
     private static void command(MinecraftClient c,String cmd){if(c.getNetworkHandler()!=null)c.getNetworkHandler().sendChatCommand(cmd);}
+    private static int length(Spot s){return Math.max(400,s.dwell()+160);}
 
     public void tick(MinecraftClient c){
         if(done||c.player==null||c.getNetworkHandler()==null)return;
         tick++;
         if(tick==60){c.setScreen(null);c.options.hudHidden=true;command(c,"gamemode spectator");command(c,"gamerule doDaylightCycle false");command(c,"weather clear 100000");}
         if(tick<100)return;
-        if(index<0||tick==at+400){
+        if(index<0||tick==at+length(spots.get(index))){
             if(index>=0){Spot s=spots.get(index);
-                ScreenshotRecorder.saveScreenshot(c.runDirectory,"f12-"+s.name()+".png",c.getFramebuffer(),t->Aetheria.LOGGER.info("[HorizonQA] {}",t.getString()));}
-            index++;at=tick;
+                ScreenshotRecorder.saveScreenshot(c.runDirectory,"f12-"+s.name()+".png",c.getFramebuffer(),t->Aetheria.LOGGER.info("[HorizonQA] {}",t.getString()));
+                if(s.dwell()>0)Aetheria.LOGGER.info("[HorizonQA] life {} avg {} min {} samples {} creatures {} drawn {} depth {}",s.name(),
+                    samples==0?0:String.format(java.util.Locale.ROOT,"%.1f",sum/(double)samples),samples==0?0:min,samples,mobs,drawn,c.world.getSeaLevel()-c.player.getBlockY());}
+            index++;at=tick;placed=false;samples=sum=mobs=drawn=0;min=Integer.MAX_VALUE;
             if(index>=spots.size()){done=true;Aetheria.LOGGER.info("[HorizonQA] finished");command(c,"stop");return;}
             Spot s=spots.get(index);
             command(c,"time set "+s.time());
             command(c,"weather "+s.weather()+" 100000");
-            command(c,"tp @s "+s.x()+" "+s.y()+" "+s.z()+" "+s.yaw()+" "+s.pitch());
+            // Relative heights first go to the surface, so the column below loads before the floor is looked for.
+            double y=s.y().startsWith("f")||s.y().startsWith("s")?c.world.getSeaLevel()-1:Double.parseDouble(s.y());
+            command(c,"tp @s "+s.x()+" "+y+" "+s.z()+" "+s.yaw()+" "+s.pitch());
+            placed=!(s.y().startsWith("f")||s.y().startsWith("s"));
+        }
+        Spot s=spots.get(index);
+        if(!placed&&tick==at+80){
+            int sea=c.world.getSeaLevel();double y;
+            if(s.y().startsWith("s"))y=sea-Integer.parseInt(s.y().substring(2));
+            else{
+                var p=new BlockPos.Mutable((int)Math.floor(s.x()),sea-1,(int)Math.floor(s.z()));
+                while(p.getY()>c.world.getBottomY()&&c.world.getFluidState(p).isIn(FluidTags.WATER))p.move(0,-1,0);
+                y=Math.min(sea-2,p.getY()+1+Integer.parseInt(s.y().substring(2)));
+            }
+            command(c,"tp @s "+s.x()+" "+y+" "+s.z()+" "+s.yaw()+" "+s.pitch());placed=true;
+        }
+        // Count once a second during the dwell, after the place has had a few seconds to fill.
+        if(s.dwell()>0&&tick>at+140&&tick<=at+140+s.dwell()&&(tick-at)%20==0){
+            var eye=c.player.getEyePos();
+            int fish=com.aetheria.client.ocean.AmbientSea.inSight(eye,32);
+            int living=c.world.getEntitiesByClass(net.minecraft.entity.LivingEntity.class,c.player.getBoundingBox().expand(32),e->e!=c.player&&!(e instanceof net.minecraft.entity.player.PlayerEntity)&&e.squaredDistanceTo(eye)<32*32).size();
+            int n=fish+living;samples++;sum+=n;min=Math.min(min,n);mobs+=living;drawn+=fish;
         }
     }
 }

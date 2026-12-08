@@ -3441,5 +3441,17 @@
   "sign.aetheria.crypt_scale.1": "TUNED BELLS",
   "sign.aetheria.crypt_scale.2": "From deep to",
   "sign.aetheria.crypt_scale.3": "high, ring them.",
-  "sign.aetheria.crypt_scale.4": "Crouch: listen."
+  "sign.aetheria.crypt_scale.4": "Crouch: listen.",
+  "block.aetheria.founders_core": "Founders' Crypt Heart",
+  "message.aetheria.founders.solved": "The founders' candles burn in the right order. The city entrusts you with a relic.",
+  "message.aetheria.founders.again": "The founders have already given you what they kept; the candles will go out again.",
+  "sign.aetheria.founders.1": "THE FOUNDERS",
+  "sign.aetheria.founders.2": "Light the candles",
+  "sign.aetheria.founders.3": "in the order",
+  "sign.aetheria.founders.4": "they came:",
+  "sign.aetheria.founders.rank": "%s. the %s",
+  "sign.aetheria.founders.craft.ploughed": "farmer",
+  "sign.aetheria.founders.craft.forged": "smith",
+  "sign.aetheria.founders.craft.wrote": "scribe",
+  "sign.aetheria.founders.craft.charted": "mapmaker"
 }

@@ -3441,5 +3441,17 @@
   "sign.aetheria.crypt_scale.1": "SINOS AFINADOS",
   "sign.aetheria.crypt_scale.2": "Do grave ao",
   "sign.aetheria.crypt_scale.3": "agudo, toque-os.",
-  "sign.aetheria.crypt_scale.4": "Agachado, ouve."
+  "sign.aetheria.crypt_scale.4": "Agachado, ouve.",
+  "block.aetheria.founders_core": "Coração da Cripta dos Fundadores",
+  "message.aetheria.founders.solved": "As velas dos fundadores ardem na ordem certa. A cidade lhe confia uma relíquia.",
+  "message.aetheria.founders.again": "Os fundadores já lhe deram o que guardavam; as velas vão se apagar de novo.",
+  "sign.aetheria.founders.1": "OS FUNDADORES",
+  "sign.aetheria.founders.2": "Acenda as velas",
+  "sign.aetheria.founders.3": "na ordem em que",
+  "sign.aetheria.founders.4": "chegaram:",
+  "sign.aetheria.founders.rank": "%sº o %s",
+  "sign.aetheria.founders.craft.ploughed": "lavrador",
+  "sign.aetheria.founders.craft.forged": "ferreiro",
+  "sign.aetheria.founders.craft.wrote": "escriba",
+  "sign.aetheria.founders.craft.charted": "cartógrafo"
 }

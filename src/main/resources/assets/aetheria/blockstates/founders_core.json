@@ -1,0 +1,8 @@
+{
+  "variants": {
+    "facing=north": {"model": "aetheria:block/founders_core"},
+    "facing=east": {"model": "aetheria:block/founders_core"},
+    "facing=south": {"model": "aetheria:block/founders_core"},
+    "facing=west": {"model": "aetheria:block/founders_core"}
+  }
+}

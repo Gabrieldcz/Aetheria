@@ -3460,5 +3460,12 @@
   "sign.aetheria.bull_floor.1": "O CHÃO DO TOURO",
   "sign.aetheria.bull_floor.2": "Pisada, a pedra",
   "sign.aetheria.bull_floor.3": "e as vizinhas",
-  "sign.aetheria.bull_floor.4": "mudam. Acenda-as"
+  "sign.aetheria.bull_floor.4": "mudam. Acenda-as",
+  "block.aetheria.storm_conductor": "Condutor de Tempestade",
+  "message.aetheria.storm_conductors.solved": "O raio corre pelo cobre até a lâmpada. Zeus reconhece o caminho e lhe dá um presente do céu.",
+  "message.aetheria.storm_conductors.again": "O céu já lhe deu o que guardava; o cobre vai se desfazer de novo.",
+  "sign.aetheria.storm_conductors.1": "OS CONDUTORES",
+  "sign.aetheria.storm_conductors.2": "Gire o cobre:",
+  "sign.aetheria.storm_conductors.3": "do mastro até",
+  "sign.aetheria.storm_conductors.4": "a lâmpada."
 }

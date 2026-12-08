@@ -3460,5 +3460,12 @@
   "sign.aetheria.bull_floor.1": "THE BULL'S FLOOR",
   "sign.aetheria.bull_floor.2": "Step on a stone:",
   "sign.aetheria.bull_floor.3": "it and its kin",
-  "sign.aetheria.bull_floor.4": "turn. Light all."
+  "sign.aetheria.bull_floor.4": "turn. Light all.",
+  "block.aetheria.storm_conductor": "Storm Conductor",
+  "message.aetheria.storm_conductors.solved": "The lightning runs through the copper to the bulb. Zeus knows the path and gives you a gift from the sky.",
+  "message.aetheria.storm_conductors.again": "The sky has already given you what it kept; the copper will come undone again.",
+  "sign.aetheria.storm_conductors.1": "THE CONDUCTORS",
+  "sign.aetheria.storm_conductors.2": "Turn the copper,",
+  "sign.aetheria.storm_conductors.3": "lead the bolt",
+  "sign.aetheria.storm_conductors.4": "from rod to bulb"
 }

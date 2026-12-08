@@ -96,6 +96,7 @@ public final class UnderworldContent {
         AsphodelCitadel.init();
         OlympusTemple.init();
         OlympusSky.init();
+        StormConductors.init();
         TartarusPit.init();
         TartarusDial.init();
         // A memória da ampulheta de onde cada jogador esteve: descartada quando ele sai.

@@ -36,7 +36,8 @@
     "ParticleManagerAccessor",
     "WorldRendererAccessor",
     "ParticleFrustumMixin",
-    "HitStopClockMixin"
+    "HitStopClockMixin",
+    "BiomeHazeMixin"
   ],
   "injectors": {
     "defaultRequire": 1

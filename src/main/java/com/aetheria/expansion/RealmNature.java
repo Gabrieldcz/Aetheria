@@ -15,6 +15,10 @@ public final class RealmNature {
         Registry.register(Registries.FEATURE,Identifier.of("aetheria","native_canopy"),new CanopyTreeFeature("native",true));
         Registry.register(Registries.FEATURE,Identifier.of("aetheria","wildwood"),new WildwoodTreeFeature());
         Registry.register(Registries.FEATURE,Identifier.of("aetheria","landscape_detail"),new LandscapeDetailFeature());
+        // F12: one landmark seen from afar in every HorizonGrid cell, on any overworld land. Before the trees (their
+        // crowns would count as ground) and before villages, which it keeps away from by their chunk references.
+        Registry.register(Registries.FEATURE,Identifier.of("aetheria","horizon_mark"),new HorizonMarkFeature());
+        net.fabricmc.fabric.api.biome.v1.BiomeModifications.addFeature(net.fabricmc.fabric.api.biome.v1.BiomeSelectors.foundInOverworld(),net.minecraft.world.gen.GenerationStep.Feature.LOCAL_MODIFICATIONS,RegistryKey.of(RegistryKeys.PLACED_FEATURE,Identifier.of("aetheria","horizon_mark")));
         for(String wood:List.of("prism","moon","cinder")){
             add(wood+"_log",new PillarBlock(AbstractBlock.Settings.copy(Blocks.OAK_LOG)));
             add(wood+"_planks",new Block(AbstractBlock.Settings.copy(Blocks.OAK_PLANKS)));

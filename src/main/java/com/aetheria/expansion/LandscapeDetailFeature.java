@@ -23,7 +23,9 @@ public final class LandscapeDetailFeature extends Feature<DefaultFeatureConfig> 
         var w=c.getWorld();var o=c.getOrigin();var r=c.getRandom();
         var below=w.getBlockState(o.down());
         if(!w.getFluidState(o).isEmpty()||!(below.isIn(BlockTags.DIRT)||below.isIn(BlockTags.SAND)||below.isOf(Blocks.SNOW_BLOCK)||below.isOf(Blocks.STONE)||below.isOf(Blocks.GRAVEL)))return false;
-        String biome=w.getBiome(o).getKey().map(k->k.getValue().getPath()).orElse("plains");
+        var entry=w.getBiome(o);
+        // F12: the kind of land by tag (BiomeKinds), so the realm's own dunes and peaks count too.
+        String biome=BiomeKinds.sandOrBeach(entry)?"desert":BiomeKinds.snowy(entry)?"snow":entry.getKey().map(k->k.getValue().getPath()).orElse("plains");
         int roll=r.nextInt(100);
         if(roll<34)return boulder(w,o,r,biome);
         if(roll<58)return fallenLog(w,o,r,biome);

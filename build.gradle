@@ -64,11 +64,14 @@ loom {
         }
         clientBossBattleQA {
             client()
-            vmArg "-Daetheria.uiSmokeTest=${project.hasProperty('qaQuest')}"
-            vmArg "-Daetheria.questSmokeTest=${project.hasProperty('qaQuest')}"
+            // -PqaHorizonView="name:x:y:z:yaw:pitch:time;...": the F12 views only (HorizonViewSmokeTest), no other scenario.
+            def horizon = project.hasProperty('qaHorizonView')
+            vmArg "-Daetheria.uiSmokeTest=${project.hasProperty('qaQuest') && !horizon}"
+            vmArg "-Daetheria.questSmokeTest=${project.hasProperty('qaQuest') && !horizon}"
             runDir "run-boss-${project.findProperty('qaBossRun') ?: 'UNSET'}-client"
             vmArg "-Daetheria.isolatedQa=true"
-            vmArg "-Daetheria.bossBattleQa=${!project.hasProperty('qaQuest')}"
+            vmArg "-Daetheria.bossBattleQa=${!project.hasProperty('qaQuest') && !horizon}"
+            if (horizon) { vmArg "-Daetheria.horizonViewQa=true"; vmArg "-Daetheria.horizonViewSpots=${project.findProperty('qaHorizonView')}" }
             vmArg "-Daetheria.respawnQa=${project.hasProperty('qaRespawn')}"
             vmArg "-Daetheria.finalDirectQa=${(project.findProperty('qaBossRun') ?: '').startsWith('final-direct-')}"
             vmArg "-Daetheria.bossQaControls=${project.hasProperty('qaBossControls')}"

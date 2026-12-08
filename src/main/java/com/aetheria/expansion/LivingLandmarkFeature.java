@@ -26,7 +26,7 @@ public final class LivingLandmarkFeature extends Feature<DefaultFeatureConfig> {
             var p=o.add(dx,0,dz);if(!w.getBlockState(p.down()).isSolidBlock(w,p.down()))return false;
             for(int y=0;y<5;y++){var s=w.getBlockState(p.up(y));if(wet?!s.isOf(Blocks.WATER):!s.isAir()&&!s.isReplaceable()&&!(y>=3&&s.isIn(BlockTags.LEAVES)))return false;}
         }
-        boolean desert=biome.contains("desert")||biome.contains("badlands")||biome.equals("desfiladeiro_rubro");boolean end=biome.contains("end")||biome.equals("small_end_islands");boolean cold=biome.contains("frozen")||biome.contains("snow")||biome.contains("ice");
+        var entry=w.getBiome(o);boolean desert=BiomeKinds.sandy(entry);boolean end=biome.contains("end")||biome.equals("small_end_islands");boolean cold=BiomeKinds.snowy(entry);
         Block stone=wet?Blocks.PRISMARINE_BRICKS:nether?Blocks.POLISHED_BLACKSTONE_BRICKS:end?Blocks.PURPUR_BLOCK:desert?Blocks.CUT_SANDSTONE:cold?Blocks.STONE_BRICKS:Blocks.MOSSY_STONE_BRICKS;
         // Uma de três silhuetas: arco quebrado, acampamento de viajante ou um marco de pedras antigo.
         int kind=random.nextInt(5);

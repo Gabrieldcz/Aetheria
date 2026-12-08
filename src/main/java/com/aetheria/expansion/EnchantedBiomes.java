@@ -36,6 +36,7 @@ public final class EnchantedBiomes implements TerraBlenderApi {
     }
     private static RegistryKey<Biome> biome(String id){return RegistryKey.of(RegistryKeys.BIOME,Identifier.of("aetheria",id));}
     @Override public void onTerraBlenderInitialized(){
+        RealmSurface.register();
         Regions.register(new Region(Identifier.of("aetheria","enchanted_realms"),RegionType.OVERWORLD,WEIGHT){
             @Override public void addBiomes(Registry<Biome> registry,Consumer<Pair<MultiNoiseUtil.NoiseHypercube,RegistryKey<Biome>>> mapper){
                 addModifiedVanillaOverworldBiomes(mapper,builder->REPLACEMENTS.forEach((vanilla,realm)->builder.replaceBiome(vanilla,biome(realm))));

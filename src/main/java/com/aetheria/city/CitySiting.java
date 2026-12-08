@@ -150,11 +150,11 @@ public final class CitySiting {
     static Land land(RegistryEntry<Biome> b,boolean underSea){
         if(underSea||b.isIn(BiomeTags.IS_OCEAN)||b.isIn(BiomeTags.IS_RIVER))return Land.WATER;
         if(b.isIn(BiomeTags.IS_BEACH))return Land.BEACH;
-        if(b.matchesKey(BiomeKeys.SWAMP)||b.matchesKey(BiomeKeys.MANGROVE_SWAMP))return Land.WET;
+        if(com.aetheria.expansion.BiomeKinds.marsh(b))return Land.WET;
         if(b.matchesKey(BiomeKeys.MEADOW)||b.matchesKey(BiomeKeys.CHERRY_GROVE))return Land.PLAIN;
-        if(b.matchesKey(BiomeKeys.JAGGED_PEAKS)||b.matchesKey(BiomeKeys.FROZEN_PEAKS)||b.matchesKey(BiomeKeys.STONY_PEAKS)||b.matchesKey(BiomeKeys.SNOWY_SLOPES)||b.matchesKey(BiomeKeys.GROVE))return Land.MOUNTAIN;
+        if(com.aetheria.expansion.BiomeKinds.peak(b))return Land.MOUNTAIN;
         if(b.isIn(BiomeTags.IS_HILL)||b.matchesKey(BiomeKeys.STONY_SHORE)||b.matchesKey(BiomeKeys.WINDSWEPT_SAVANNA))return Land.HILL;
-        if(b.isIn(BiomeTags.IS_BADLANDS)||b.isIn(BiomeTags.IS_SAVANNA)||b.matchesKey(BiomeKeys.DESERT))return Land.DRY;
+        if(com.aetheria.expansion.BiomeKinds.sandy(b)||b.isIn(BiomeTags.IS_SAVANNA))return Land.DRY;
         if(b.value().getTemperature()<.15F)return Land.COLD;
         if(b.isIn(BiomeTags.IS_FOREST)||b.isIn(BiomeTags.IS_TAIGA)||b.isIn(BiomeTags.IS_JUNGLE))return Land.FOREST;
         if(b.matchesKey(BiomeKeys.PLAINS)||b.matchesKey(BiomeKeys.SUNFLOWER_PLAINS))return Land.PLAIN;

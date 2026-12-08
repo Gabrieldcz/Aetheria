@@ -114,14 +114,14 @@ final class CityTerrain {
     /** Do que é feita uma margem nova: lama num pântano, cascalho onde neva, areia no resto. */
     static Soil shore(ServerWorld w,BlockPos at){
         var b=w.getBiome(at);
-        if(b.matchesKey(BiomeKeys.SWAMP)||b.matchesKey(BiomeKeys.MANGROVE_SWAMP))return Soil.MUD;
+        if(com.aetheria.expansion.BiomeKinds.marsh(b))return Soil.MUD;
         if(b.value().isCold(at))return Soil.GRAVEL;
         return b.isIn(BiomeTags.IS_BADLANDS)?Soil.RED_SAND:Soil.SAND;
     }
     static Soil biomeSoil(ServerWorld w,BlockPos at){
         var b=w.getBiome(at);
         if(b.isIn(BiomeTags.IS_BADLANDS))return Soil.RED_SAND;
-        if(b.matchesKey(BiomeKeys.DESERT)||b.isIn(BiomeTags.IS_BEACH)||b.isIn(BiomeTags.IS_OCEAN)||b.isIn(BiomeTags.IS_RIVER))return Soil.SAND;
+        if(com.aetheria.expansion.BiomeKinds.sandy(b)||b.isIn(BiomeTags.IS_BEACH)||b.isIn(BiomeTags.IS_OCEAN)||b.isIn(BiomeTags.IS_RIVER))return Soil.SAND;
         if(b.matchesKey(BiomeKeys.MUSHROOM_FIELDS))return Soil.MYCELIUM;
         return Soil.GRASS;
     }
@@ -316,7 +316,7 @@ final class CityTerrain {
                 case COARSE->{if(p<45)plant(w,above,Blocks.SHORT_GRASS.getDefaultState());else if(p<50)plant(w,above,Blocks.DEAD_BUSH.getDefaultState());}
                 case MOSS->{if(p<60)plant(w,above,Blocks.MOSS_CARPET.getDefaultState());else if(p<70)plant(w,above,Blocks.AZALEA.getDefaultState());}
                 case MYCELIUM->{if(p<12)plant(w,above,(h%2==0?Blocks.RED_MUSHROOM:Blocks.BROWN_MUSHROOM).getDefaultState());}
-                case SAND->{if(biome.matchesKey(BiomeKeys.DESERT)||biome.isIn(BiomeTags.IS_BADLANDS)){if(p<14)plant(w,above,Blocks.DEAD_BUSH.getDefaultState());else if(p<18)cactus(w,above,1+h%3);}}
+                case SAND->{if(com.aetheria.expansion.BiomeKinds.sandy(biome)){if(p<14)plant(w,above,Blocks.DEAD_BUSH.getDefaultState());else if(p<18)cactus(w,above,1+h%3);}}
                 case RED_SAND,TERRACOTTA->{if(p<16)plant(w,above,Blocks.DEAD_BUSH.getDefaultState());else if(p<18&&soil==Soil.RED_SAND)cactus(w,above,1+h%2);}
                 default->{}
             }
@@ -341,7 +341,7 @@ final class CityTerrain {
     private static RegistryKey<ConfiguredFeature<?,?>> tree(RegistryEntry<Biome> b,Soil soil,int h){
         if(!soil.green())return null;
         if(b.isIn(BiomeTags.IS_SAVANNA))return TreeConfiguredFeatures.ACACIA;
-        if(b.isIn(BiomeTags.IS_TAIGA)||b.matchesKey(BiomeKeys.SNOWY_PLAINS)||b.matchesKey(BiomeKeys.GROVE)||b.matchesKey(BiomeKeys.WINDSWEPT_FOREST))return h%3==0?TreeConfiguredFeatures.PINE:TreeConfiguredFeatures.SPRUCE;
+        if(b.isIn(BiomeTags.IS_TAIGA)||com.aetheria.expansion.BiomeKinds.snowy(b)||b.matchesKey(BiomeKeys.GROVE)||b.matchesKey(BiomeKeys.WINDSWEPT_FOREST))return h%3==0?TreeConfiguredFeatures.PINE:TreeConfiguredFeatures.SPRUCE;
         if(b.isIn(BiomeTags.IS_JUNGLE))return TreeConfiguredFeatures.JUNGLE_BUSH;
         if(b.matchesKey(BiomeKeys.CHERRY_GROVE))return TreeConfiguredFeatures.CHERRY;
         if(b.matchesKey(BiomeKeys.SWAMP))return TreeConfiguredFeatures.SWAMP_OAK;

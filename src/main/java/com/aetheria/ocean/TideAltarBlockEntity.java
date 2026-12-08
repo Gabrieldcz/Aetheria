@@ -42,7 +42,7 @@ public final class TideAltarBlockEntity extends BlockEntity {
         marked=true;markDirty();
     }
     public TideAltarBlockEntity(BlockPos p,BlockState s){super(OceanContent.CORE,p,s);}
-    public int seals(){return seals;}public boolean completed(){return completed;}
+    public int seals(){return seals;}public boolean completed(){return completed;}public UUID boss(){return boss;}public long rematchAt(){return rematchAt;}
     public BlockPos at(int x,int y,int z){return switch(getCachedState().get(Properties.HORIZONTAL_FACING)){case EAST->pos.add(-z,y,x);case SOUTH->pos.add(-x,y,-z);case WEST->pos.add(z,y,-x);default->pos.add(x,y,z);};}
     public static TideAltarBlockEntity near(ServerWorld w,BlockPos p){
         TideAltarBlockEntity closest=null;double d=60*60;

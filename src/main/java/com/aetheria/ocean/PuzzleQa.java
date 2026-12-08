@@ -25,7 +25,9 @@ public final class PuzzleQa {
     static void init(){
         CommandRegistrationCallback.EVENT.register((d,r,e)->d.register(literal("aetheria").requires(s->s.hasPermissionLevel(2)).then(literal("puzzleqa")
             .then(literal("pressure").then(argument("pos",BlockPosArgumentType.blockPos()).executes(c->pressure(c.getSource().getWorld(),BlockPosArgumentType.getLoadedBlockPos(c,"pos")))))
-            .then(literal("tide").then(argument("pos",BlockPosArgumentType.blockPos()).executes(c->tide(c.getSource().getWorld(),BlockPosArgumentType.getLoadedBlockPos(c,"pos"))))))));
+            .then(literal("tide").then(argument("pos",BlockPosArgumentType.blockPos()).executes(c->tide(c.getSource().getWorld(),BlockPosArgumentType.getLoadedBlockPos(c,"pos")))))
+            .then(literal("tidefight").then(argument("pos",BlockPosArgumentType.blockPos()).executes(c->tideFight(c.getSource().getWorld(),BlockPosArgumentType.getLoadedBlockPos(c,"pos")))))
+            .then(literal("tiderematch").then(argument("pos",BlockPosArgumentType.blockPos()).executes(c->tideRematch(c.getSource().getWorld(),BlockPosArgumentType.getLoadedBlockPos(c,"pos"))))))));
     }
     private static void use(ServerWorld w,BlockPos at){
         var p=FakePlayer.get(w);p.refreshPositionAndAngles(at.getX()+.5,at.getY()+1,at.getZ()-1.5,0,0);
@@ -78,6 +80,33 @@ public final class PuzzleQa {
         use(w,byMarks[1]);use(w,byMarks[2]);use(w,byMarks[3]);
         if(altar.seals()!=7)return fail("tide: seals "+altar.seals()+" after the right order");
         Aetheria.LOGGER.info("[PuzzleQA] tide=PASS failures={} altar={}",altar.failures(),altar.getPos().toShortString());
+        return 1;
+    }
+    /** QA, after `tide`: wakes the Leviathan with the seals lit, fells it, and checks the altar rests (the quest's once). */
+    private static int tideFight(ServerWorld w,BlockPos near){
+        var altar=TideAltarBlockEntity.near(w,near);if(altar==null)return fail("tidefight: no altar");
+        if(altar.seals()!=7)return fail("tidefight: seals "+altar.seals()+" (run tide first)");
+        altar.awaken(net.fabricmc.fabric.api.entity.FakePlayer.get(w));
+        var id=altar.boss();if(id==null||!(w.getEntity(id) instanceof LeviathanEntity boss))return fail("tidefight: no Leviathan woke");
+        // It takes at most 12% of its health a blow, so it is struck blow after blow as players would.
+        var fake=net.fabricmc.fabric.api.entity.FakePlayer.get(w);int blows=0;
+        while(boss.isAlive()&&blows<40){boss.timeUntilRegen=0;boss.damage(w.getDamageSources().playerAttack(fake),Float.MAX_VALUE);blows++;}
+        if(boss.isAlive())return fail("tidefight: still alive after "+blows+" blows");
+        if(!altar.completed()||altar.boss()!=null)return fail("tidefight: altar did not rest after the Leviathan fell");
+        long wait=altar.rematchAt()-w.getTime();
+        if(wait<23000||wait>24000)return fail("tidefight: rematch in "+wait+" ticks, not a day");
+        Aetheria.LOGGER.info("[PuzzleQA] tidefight=PASS blows={} resting={} ticks",blows,wait);
+        return 1;
+    }
+    /** QA, a day after `tidefight`: the seals are out, the order lights again and the Leviathan wakes again. */
+    private static int tideRematch(ServerWorld w,BlockPos near){
+        var altar=TideAltarBlockEntity.near(w,near);if(altar==null)return fail("tiderematch: no altar");
+        if(altar.completed())return fail("tiderematch: still resting, "+(altar.rematchAt()-w.getTime())+" ticks left");
+        if(altar.seals()!=0)return fail("tiderematch: seals did not go out ("+altar.seals()+")");
+        if(tide(w,near)!=1)return fail("tiderematch: the order did not light again");
+        altar.awaken(net.fabricmc.fabric.api.entity.FakePlayer.get(w));
+        if(altar.boss()==null||!(w.getEntity(altar.boss()) instanceof LeviathanEntity))return fail("tiderematch: no Leviathan for the rematch");
+        Aetheria.LOGGER.info("[PuzzleQA] tiderematch=PASS boss={}",altar.boss());
         return 1;
     }
     private PuzzleQa(){}

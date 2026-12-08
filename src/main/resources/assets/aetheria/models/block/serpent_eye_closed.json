@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/orientable",
+  "textures": {
+    "top": "minecraft:block/mossy_stone_bricks",
+    "side": "minecraft:block/mossy_stone_bricks",
+    "front": "aetheria:block/serpent_eye_closed"
+  }
+}

@@ -94,6 +94,20 @@ public final class LabyrinthLock {
     public static boolean held(UUID player){return HELD.containsKey(player);}
     public static int roots(){return ROOTS.values().stream().mapToInt(List::size).sum();}
 
+    /** The maze (beaten or not) whose box holds a position, found from a Naja chest in the loaded chunks around it. */
+    static Maze mazeAround(ServerWorld w,BlockPos at){
+        int cx=at.getX()>>4,cz=at.getZ()>>4;
+        for(int x=cx-5;x<=cx+5;x++)for(int z=cz-5;z<=cz+5;z++){if(!w.isChunkLoaded(x,z))continue;
+            for(var be:w.getChunk(x,z).getBlockEntities().values())if(be instanceof ChestBlockEntity chest&&chest.getCustomName()!=null&&TREASURE.equals(chest.getCustomName().getString())){
+                var m=maze(chest);if(m.within(at))return m;}}
+        return null;
+    }
+    /** The maze of a chest key, if that chest's chunk is loaded. */
+    static Maze mazeOf(ServerWorld w,long key){
+        var at=BlockPos.fromLong(key);if(!w.isChunkLoaded(at.getX()>>4,at.getZ()>>4))return null;
+        return w.getBlockEntity(at) instanceof ChestBlockEntity chest?maze(chest):null;
+    }
+
     /** Chamado pela varredura de baús de BeastLairs: o labirinto em volta de um baú de tesouro da Naja. */
     static void found(ServerWorld w,ChestBlockEntity chest){
         long key=chest.getPos().asLong();

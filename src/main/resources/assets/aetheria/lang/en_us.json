@@ -3425,5 +3425,9 @@
   "sign.aetheria.moon_ring.1": "THE MOONS SLEEP",
   "sign.aetheria.moon_ring.2": "Touch one: it and",
   "sign.aetheria.moon_ring.3": "its neighbours wax.",
-  "sign.aetheria.moon_ring.4": "Fill them all."
+  "sign.aetheria.moon_ring.4": "Fill them all.",
+  "block.aetheria.serpent_eye": "Serpent Eye",
+  "message.aetheria.serpent_eye.opened": "A serpent eye opens (%s of %s).",
+  "message.aetheria.serpent_eye.solved": "All three serpent eyes are open. The heart of the labyrinth hands you a hidden treasure.",
+  "message.aetheria.serpent_eye.again": "The labyrinth has already given you what it kept; the eyes will close again."
 }

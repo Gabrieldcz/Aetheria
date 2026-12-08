@@ -3526,5 +3526,14 @@
   "sign.aetheria.seal_trial.5.1": "OS ESPELHOS",
   "sign.aetheria.seal_trial.5.2": "Vire espelhos;",
   "sign.aetheria.seal_trial.5.3": "leve a luz até",
-  "sign.aetheria.seal_trial.5.4": "o olho."
+  "sign.aetheria.seal_trial.5.4": "o olho.",
+  "block.aetheria.vault_lock_core": "Núcleo da Fechadura",
+  "block.aetheria.vault_dial": "Disco da Fechadura",
+  "block.aetheria.vault_glyph": "Marca do Cofre",
+  "message.aetheria.vault_lock.solved": "As grades cedem. O cofre reconhece a combinação e lhe dá um presente.",
+  "message.aetheria.vault_lock.again": "O cofre já lhe deu o que guardava; a fechadura vai mudar de novo.",
+  "sign.aetheria.vault_lock.1": "A FECHADURA",
+  "sign.aetheria.vault_lock.2": "Cada canto: um",
+  "sign.aetheria.vault_lock.3": "símbolo; as velas",
+  "sign.aetheria.vault_lock.4": "dizem o disco."
 }

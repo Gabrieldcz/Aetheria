@@ -1,0 +1,22 @@
+{
+  "variants": {
+    "symbol=0": {
+      "model": "aetheria:block/vault_dial_sun"
+    },
+    "symbol=1": {
+      "model": "aetheria:block/vault_dial_moon"
+    },
+    "symbol=2": {
+      "model": "aetheria:block/vault_dial_star"
+    },
+    "symbol=3": {
+      "model": "aetheria:block/vault_dial_wave"
+    },
+    "symbol=4": {
+      "model": "aetheria:block/vault_dial_leaf"
+    },
+    "symbol=5": {
+      "model": "aetheria:block/vault_dial_flame"
+    }
+  }
+}

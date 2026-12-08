@@ -54,4 +54,12 @@ class SealTrialsLogicTest {
             int[] l=d.start().clone();int g=0;while(VoidMirrors.trace(d.mirror(),l,d.row(),null)!=d.eye()&&g++<10){int h=VoidMirrors.hint(d.mirror(),l,d.row(),d.eye());assertTrue(d.mirror()[h]);l[h]^=1;}
             assertEquals(d.eye(),VoidMirrors.trace(d.mirror(),l,d.row(),null));}
     }
+    @Test void vaultDealsStartOffAndVary(){
+        var seen=new HashSet<String>();
+        for(long seed=0;seed<200;seed++){var d=VaultCombination.deal(seed,0);assertTrue(VaultCombination.wrong(d.start(),d.answer())>=2);seen.add(java.util.Arrays.toString(d.answer()));
+            int[] dials=d.start().clone();for(int i=0;i<4;i++)dials[i]=(dials[i]+VaultCombination.turns(dials[i],d.answer()[i]))%6;
+            assertEquals(0,VaultCombination.wrong(dials,d.answer()));assertEquals(-1,VaultCombination.hint(dials,d.answer()));}
+        assertTrue(seen.size()>=150);
+        assertEquals(5,VaultCombination.turns(1,0));
+    }
 }

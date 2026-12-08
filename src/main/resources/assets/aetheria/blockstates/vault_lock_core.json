@@ -1,0 +1,16 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "aetheria:block/vault_lock_core"
+    },
+    "facing=east": {
+      "model": "aetheria:block/vault_lock_core"
+    },
+    "facing=south": {
+      "model": "aetheria:block/vault_lock_core"
+    },
+    "facing=west": {
+      "model": "aetheria:block/vault_lock_core"
+    }
+  }
+}

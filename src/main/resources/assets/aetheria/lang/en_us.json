@@ -3526,5 +3526,14 @@
   "sign.aetheria.seal_trial.5.1": "THE MIRRORS",
   "sign.aetheria.seal_trial.5.2": "Turn mirrors;",
   "sign.aetheria.seal_trial.5.3": "lead the light",
-  "sign.aetheria.seal_trial.5.4": "to the eye."
+  "sign.aetheria.seal_trial.5.4": "to the eye.",
+  "block.aetheria.vault_lock_core": "Lock Core",
+  "block.aetheria.vault_dial": "Lock Dial",
+  "block.aetheria.vault_glyph": "Vault Mark",
+  "message.aetheria.vault_lock.solved": "The bars give way. The vault knows the combination and gives you a gift.",
+  "message.aetheria.vault_lock.again": "The vault has already given you what it kept; the lock will change again.",
+  "sign.aetheria.vault_lock.1": "THE LOCK",
+  "sign.aetheria.vault_lock.2": "Each corner: a",
+  "sign.aetheria.vault_lock.3": "sign; its candles",
+  "sign.aetheria.vault_lock.4": "name the dial."
 }

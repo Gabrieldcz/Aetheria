@@ -1,0 +1,22 @@
+{
+  "variants": {
+    "symbol=0": {
+      "model": "aetheria:block/vault_glyph_sun"
+    },
+    "symbol=1": {
+      "model": "aetheria:block/vault_glyph_moon"
+    },
+    "symbol=2": {
+      "model": "aetheria:block/vault_glyph_star"
+    },
+    "symbol=3": {
+      "model": "aetheria:block/vault_glyph_wave"
+    },
+    "symbol=4": {
+      "model": "aetheria:block/vault_glyph_leaf"
+    },
+    "symbol=5": {
+      "model": "aetheria:block/vault_glyph_flame"
+    }
+  }
+}

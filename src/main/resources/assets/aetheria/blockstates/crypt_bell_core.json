@@ -1,0 +1,8 @@
+{
+  "variants": {
+    "facing=north": {"model": "aetheria:block/crypt_bell_core"},
+    "facing=east": {"model": "aetheria:block/crypt_bell_core"},
+    "facing=south": {"model": "aetheria:block/crypt_bell_core"},
+    "facing=west": {"model": "aetheria:block/crypt_bell_core"}
+  }
+}

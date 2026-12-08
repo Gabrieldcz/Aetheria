@@ -50,6 +50,7 @@ public final class BeastLairs {
         ServerTickEvents.END_SERVER_TICK.register(BeastLairs::tick);
         LabyrinthLock.init();
         LabyrinthEyes.init();
+        CryptBellsPuzzle.init();
         CryptQa.init();
         AbyssQa.init();
         CommandRegistrationCallback.EVENT.register((d,r,e)->d.register(literal("aetheria").requires(s->s.hasPermissionLevel(2))

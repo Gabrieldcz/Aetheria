@@ -3429,5 +3429,17 @@
   "block.aetheria.serpent_eye": "Serpent Eye",
   "message.aetheria.serpent_eye.opened": "A serpent eye opens (%s of %s).",
   "message.aetheria.serpent_eye.solved": "All three serpent eyes are open. The heart of the labyrinth hands you a hidden treasure.",
-  "message.aetheria.serpent_eye.again": "The labyrinth has already given you what it kept; the eyes will close again."
+  "message.aetheria.serpent_eye.again": "The labyrinth has already given you what it kept; the eyes will close again.",
+  "block.aetheria.crypt_bell_core": "Bell Hall Heart",
+  "message.aetheria.crypt_bells.count_solved": "The right tomb burns. The Bellringer falls silent for a while and the crypt yields you a treasure.",
+  "message.aetheria.crypt_bells.scale_solved": "The four bells sing in tune. The crypt yields you a treasure.",
+  "message.aetheria.crypt_bells.again": "The crypt has already given you what it kept; the bells will ring again.",
+  "sign.aetheria.crypt_count.1": "THE BELL COUNTS",
+  "sign.aetheria.crypt_count.2": "Hear it, then",
+  "sign.aetheria.crypt_count.3": "light the tomb",
+  "sign.aetheria.crypt_count.4": "with that many.",
+  "sign.aetheria.crypt_scale.1": "TUNED BELLS",
+  "sign.aetheria.crypt_scale.2": "From deep to",
+  "sign.aetheria.crypt_scale.3": "high, ring them.",
+  "sign.aetheria.crypt_scale.4": "Crouch: listen."
 }

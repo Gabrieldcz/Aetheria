@@ -3429,5 +3429,17 @@
   "block.aetheria.serpent_eye": "Olho da Serpente",
   "message.aetheria.serpent_eye.opened": "Um olho da serpente se abre (%s de %s).",
   "message.aetheria.serpent_eye.solved": "Os três olhos da serpente estão abertos. O coração do labirinto lhe entrega um tesouro escondido.",
-  "message.aetheria.serpent_eye.again": "O labirinto já lhe deu o que guardava; os olhos vão se fechar de novo."
+  "message.aetheria.serpent_eye.again": "O labirinto já lhe deu o que guardava; os olhos vão se fechar de novo.",
+  "block.aetheria.crypt_bell_core": "Coração do Salão do Sino",
+  "message.aetheria.crypt_bells.count_solved": "O túmulo certo arde. O Sineiro se cala por um tempo e a cripta lhe cede um tesouro.",
+  "message.aetheria.crypt_bells.scale_solved": "Os quatro sinos cantam afinados. A cripta lhe cede um tesouro.",
+  "message.aetheria.crypt_bells.again": "A cripta já lhe deu o que guardava; os sinos voltarão a soar.",
+  "sign.aetheria.crypt_count.1": "O SINEIRO CONTA",
+  "sign.aetheria.crypt_count.2": "Ouça o sino e",
+  "sign.aetheria.crypt_count.3": "acenda o túmulo",
+  "sign.aetheria.crypt_count.4": "de tantas velas.",
+  "sign.aetheria.crypt_scale.1": "SINOS AFINADOS",
+  "sign.aetheria.crypt_scale.2": "Do grave ao",
+  "sign.aetheria.crypt_scale.3": "agudo, toque-os.",
+  "sign.aetheria.crypt_scale.4": "Agachado, ouve."
 }

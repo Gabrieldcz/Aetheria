@@ -26,6 +26,10 @@ public final class CityWorldState extends PersistentState {
     public final Map<String,Integer> gratitude=new HashMap<>();
     /** Id da cidade -> versão dos seus ornamentos arquitetônicos e elementos interativos da praça (CityEmbellishment.VERSION). */
     public final Map<String,Integer> embellish=new LinkedHashMap<>();
+    /** F11: city id -> planned centre (x in the high 32 bits, z in the low), drawn once for worlds made after it (CitySiting). */
+    public final Map<String,Long> planned=new LinkedHashMap<>();
+    /** Version of the siting that drew {@link #planned} (0 for worlds sited before F11). */
+    public int siting;
     public Integer storySpawnX,storySpawnZ;
     public boolean finalDefeated,endDefeated;
     public static CityWorldState get(ServerWorld w){return w.getPersistentStateManager().getOrCreate(TYPE,"aetheria_cities");}
@@ -42,7 +46,9 @@ public final class CityWorldState extends PersistentState {
         var lg=new NbtCompound();ledgers.forEach((key,v)->lg.putLongArray(key,v.save()));n.put("ledgers",lg);
         var df=new NbtCompound();defense.forEach(df::putInt);n.put("defense",df);
         var gr=new NbtCompound();gratitude.forEach(gr::putInt);n.put("gratitude",gr);
-        var em=new NbtCompound();embellish.forEach(em::putInt);n.put("embellish",em);return n;
+        var em=new NbtCompound();embellish.forEach(em::putInt);n.put("embellish",em);
+        if(!planned.isEmpty()){var pl=new NbtCompound();planned.forEach(pl::putLong);n.put("planned",pl);n.putInt("siting",siting);}
+        return n;
     }
     private static CityWorldState read(NbtCompound n,RegistryWrapper.WrapperLookup lookup){
         var s=new CityWorldState();s.finalDefeated=n.getBoolean("finalDefeated");s.endDefeated=n.getBoolean("endDefeated");readRegions(n,"cities",s.cities);readRegions(n,"seals",s.seals);
@@ -56,7 +62,9 @@ public final class CityWorldState extends PersistentState {
         var lg=n.getCompound("ledgers");for(var id:lg.getKeys())s.ledgers.put(id,CitizenSchedule.Ledger.load(lg.getLongArray(id)));
         var df=n.getCompound("defense");for(var id:df.getKeys())s.defense.put(id,df.getInt(id));
         var gr=n.getCompound("gratitude");for(var id:gr.getKeys())s.gratitude.put(id,gr.getInt(id));
-        var em=n.getCompound("embellish");for(var id:em.getKeys())s.embellish.put(id,em.getInt(id));return s;
+        var em=n.getCompound("embellish");for(var id:em.getKeys())s.embellish.put(id,em.getInt(id));
+        var pl=n.getCompound("planned");for(var id:pl.getKeys())s.planned.put(id,pl.getLong(id));s.siting=n.getInt("siting");
+        return s;
     }
     private static NbtList regions(Map<String,CityRegion> regions){
         var list=new NbtList();for(var r:regions.values()){var e=new NbtCompound();e.putString("id",r.id());e.putString("name",r.name());e.putString("subtitle",r.subtitle());e.putInt("x",r.x());e.putInt("y",r.y());e.putInt("z",r.z());e.putInt("radius",r.radius());e.putBoolean("built",r.built());list.add(e);}return list;

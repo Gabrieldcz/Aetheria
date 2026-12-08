@@ -155,14 +155,17 @@ final class CityTerrain {
         final String id;final int cx,cy,cz,half,n;final double minW,maxW;final Reach reach;final long seed;
         final short[] top;final byte[] kind,soil;
         final double[] width=new double[SECTORS],terrace=new double[SECTORS];private final double[] raw=new double[SECTORS];
-        int sampled,minTop=Integer.MAX_VALUE,maxClear=Integer.MIN_VALUE,waited;
+        int sampled,minTop=Integer.MAX_VALUE,maxClear=Integer.MIN_VALUE;long waitingSince=-1;
         /**
          * Verdadeiro quando o chunk que contém esta coluna está carregado. O ticket de build do job carrega o local em segundo plano;
-         * ler um chunk não carregado o geraria dentro do tick (segundos). Depois de 20 s de espera ele segue assim mesmo.
+         * reading an unloaded chunk would generate it inside the tick (seconds). After 60 s of waiting (counted in game
+         * ticks since the first wait; it used to count calls, two a tick, and gave up after 10 s on a far, fresh site,
+         * generating chunks inside the tick: 1 s ticks in F11 QA) it goes ahead anyway.
          */
         boolean ready(ServerWorld w,int x,int z){
             if(w.getChunkManager().getWorldChunk((cx+x)>>4,(cz+z)>>4)!=null)return true;
-            return ++waited>400;
+            if(waitingSince<0)waitingSince=w.getTime();
+            return w.getTime()-waitingSince>1200;
         }
         static final int SECTORS=64;
         Site(String id,int cx,int cy,int cz,int half,double minW,double maxW,Reach reach){
@@ -179,15 +182,17 @@ final class CityTerrain {
         boolean sampleRim(ServerWorld w,int perTick){
             for(int k=0;k<perTick&&sampled<SECTORS;k++,sampled++){
                 double a=2*Math.PI*sampled/SECTORS,ca=Math.cos(a),sa=Math.sin(a);int g12=Integer.MIN_VALUE,g24=Integer.MIN_VALUE;
-                int[] p12=null,p24=null;
+                int[] p12=null,p24=null;double near=Math.max(12,maxW*.4),far=Math.max(24,maxW*.85);
                 for(int r=0;r<=half+40;r++){int x=(int)Math.round(r*ca),z=(int)Math.round(r*sa);double d=reach.at(x,z);
-                    if(p12==null&&d>=12)p12=new int[]{x,z};
-                    if(d>=24){p24=new int[]{x,z};break;}}
+                    if(!inside(x,z))break;
+                    if(p12==null&&d>=near)p12=new int[]{x,z};
+                    if(d>=far){p24=new int[]{x,z};break;}}
                 if(p12!=null&&!ready(w,p12[0],p12[1])||p24!=null&&!ready(w,p24[0],p24[1]))return false;
                 if(p12!=null)g12=survey(w,cx+p12[0],cz+p12[1]).y();
                 if(p24!=null)g24=survey(w,cx+p24[0],cz+p24[1]).y();
                 int diff=Math.max(Math.abs(g12==Integer.MIN_VALUE?0:g12-cy),Math.abs(g24==Integer.MIN_VALUE?0:g24-cy));
-                raw[sampled]=7+0.9*Math.min(diff,60);
+                // F11: about 1.7 blocks of apron per block of height (it was 0.9), so a hill becomes a slope, not a ramp of rock.
+                raw[sampled]=8+1.7*Math.min(diff,60);
             }
             if(sampled<SECTORS)return false;
             for(int k=0;k<SECTORS;k++){
@@ -247,8 +252,11 @@ final class CityTerrain {
      */
     static boolean apron(ServerWorld w,Site s,int x,int z,double d,boolean gates){
         double W=s.width(x,z);int v=Math.min(Math.abs(x),Math.abs(z));
-        int wx=s.cx+x,wz=s.cz+z;var g=survey(w,wx,wz);int diff=Math.max(-24,g.y()-s.cy);
-        if(gates){double mix=1-smooth((v-3)/9.0);if(mix>0){double road=MathHelper.clamp(10+1.6*Math.abs(diff),s.minW,s.maxW);if(road>W)W+=(road-W)*mix;}}
+        int wx=s.cx+x,wz=s.cz+z;var g=survey(w,wx,wz);
+        // F11: the fill goes down as far as the width is planned for (60, see sampleRim). It stopped at 24, so a town on
+        // a high meadow stood on a flat octagon with a 20-30 block cliff at the apron's edge (F11 QA seed 20261207).
+        int diff=Math.max(-60,g.y()-s.cy);
+        if(gates){double mix=1-smooth((v-3)/9.0);if(mix>0){double road=MathHelper.clamp(12+2.2*Math.abs(diff),s.minW,s.maxW);if(road>W)W+=(road-W)*mix;}}
         // Sobre um rio, lago ou o mar a rampa é só uma margem curta: a água fica.
         if(g.water())W=Math.min(W,5+Math.abs(diff));
         if(d>=W)return false;
@@ -262,7 +270,10 @@ final class CityTerrain {
         else if(grad>=4||outcrop){surface=soil.rock(h,top);sub=soil.rock(h>>3,top-1);subDepth=2;deep=soil.rock(h>>5,top-3);}
         else if(grad>=2){surface=soil.surface();sub=soil.sub(top-1);subDepth=1;deep=soil.rock(h>>4,top-2);}
         else{surface=soil.surface();sub=soil.sub(top-1);}
-        clearAbove(w,s,wx,wz,top);
+        // F11: where the apron is raised (or kept level) the trees on it stay, their foot buried in the new ground; where
+        // it is cut, everything above goes, as before (keeping the crowns over a cut left more leaves without a trunk
+        // than the cleanup found: F11 QA seed 20261207), and the cleanup takes what the cut tree leaves hanging.
+        if(top<g.y()||g.water())clearAbove(w,s,wx,wz,top);
         fill(w,wx,wz,top,soil,sub,subDepth,deep);
         var at=new BlockPos(wx,top,wz);
         boolean snow=!road&&soil.snowable()&&w.getBiome(at.up()).value().isCold(at.up());
@@ -365,6 +376,13 @@ final class CityTerrain {
     static final class Cleanup {
         static final int MARGIN=6,FLOOD=4096;
         final ServerWorld w;final String id;final boolean remove;final int minX,maxX,minZ,maxZ,minY,maxY;
+        /**
+         * F11: logs are also read down to here (32 under the box), only to hold up the crowns in the box. A tree on the
+         * ground beyond a deep apron grows from below the box; with its trunk unseen its crown counted as floating
+         * (F11 QA seed 20261207: up to 269 "floating" leaves of standing trees in the audit). Leaves down there are read
+         * too, as the path from such a trunk to its crown. Nothing below the box is removed.
+         */
+        final int trunkY;
         final ColumnTest built;final ColumnFloor rim;final int flood;
         /** Só aqui algo é removido (null: a caixa inteira); a auditoria conta em todo lugar. */
         ColumnTest near;
@@ -377,7 +395,7 @@ final class CityTerrain {
         private void sample(String kind,BlockPos p){if(!remove&&samples.size()<24&&samples.stream().filter(x->x.startsWith(kind)).count()<6)samples.add(kind+"@"+p.getX()+","+p.getY()+","+p.getZ()+"="+net.minecraft.registry.Registries.BLOCK.getId(w.getBlockState(p).getBlock()).getPath()+"/below="+net.minecraft.registry.Registries.BLOCK.getId(w.getBlockState(p.down()).getBlock()).getPath());}
         Cleanup(ServerWorld w,String id,boolean remove,int minX,int maxX,int minZ,int maxZ,int minY,int maxY,ColumnTest built,ColumnFloor rim,int flood){
             this.w=w;this.id=id;this.remove=remove;this.minX=minX;this.maxX=maxX;this.minZ=minZ;this.maxZ=maxZ;
-            this.minY=Math.max(w.getBottomY()+1,minY);this.maxY=Math.min(w.getTopY()-1,maxY);this.built=built;this.rim=rim;this.flood=flood;
+            this.minY=Math.max(w.getBottomY()+1,minY);this.maxY=Math.min(w.getTopY()-1,maxY);this.trunkY=Math.max(w.getBottomY()+1,this.minY-32);this.built=built;this.rim=rim;this.flood=flood;
         }
         boolean done(){return phase==6;}
         int total(){return floatingLogs+floatingLeaves+floatingTerrain+loosePlants;}
@@ -413,7 +431,7 @@ final class CityTerrain {
         private static boolean candidate(BlockState s){return logLike(s)||leafLike(s)||plantLike(s);}
         private void scanChunk(int cx,int cz){
             var chunk=w.getChunk(cx,cz);var sections=chunk.getSectionArray();
-            int lo=Math.max(0,chunk.getSectionIndex(minY)),hi=Math.min(sections.length-1,chunk.getSectionIndex(maxY));
+            int lo=Math.max(0,chunk.getSectionIndex(trunkY)),hi=Math.min(sections.length-1,chunk.getSectionIndex(maxY));
             for(int i=lo;i<=hi;i++){
                 if(sections[i].isEmpty()||!sections[i].hasAny(Cleanup::candidate))continue;
                 int base=chunk.sectionIndexToCoord(i)<<4;
@@ -421,12 +439,12 @@ final class CityTerrain {
                     int x=(cx<<4)+lx,z=(cz<<4)+lz;
                     if(x<minX-MARGIN||x>maxX+MARGIN||z<minZ-MARGIN||z>maxZ+MARGIN)continue;
                     boolean in=inBox(x,z);
-                    for(int ly=0;ly<16;ly++){int y=base+ly;if(y<minY||y>maxY)continue;
+                    for(int ly=0;ly<16;ly++){int y=base+ly;if(y<trunkY||y>maxY)continue;
                         var s=sections[i].getBlockState(lx,ly,lz);if(!candidate(s))continue;
                         long p=BlockPos.asLong(x,y,z);
                         if(logLike(s))logs.add(p);
-                        else if(leafLike(s)){if(in&&!persistent(s))leaves.add(p);else passable.add(p);}
-                        else if(in)plants.add(p);
+                        else if(leafLike(s)){if(in&&y>=minY&&!persistent(s))leaves.add(p);else passable.add(p);} // under the box: a path to the crowns, never removed
+                        else if(in&&y>=minY)plants.add(p);
                     }
                 }
             }
@@ -441,7 +459,7 @@ final class CityTerrain {
         }
         private boolean anchored(long p){
             var at=BlockPos.fromLong(p);int x=at.getX(),z=at.getZ();
-            if(!inBox(x,z)||built.test(x,z)||at.getY()<=minY)return true;
+            if(!inBox(x,z)||built.test(x,z)||at.getY()<=trunkY)return true;
             long down=BlockPos.offset(p,Direction.DOWN);if(logs.contains(down))return false;
             var b=BlockPos.fromLong(down);var s=w.getBlockState(b);
             return (s.isSolidBlock(w,b)||s.isOf(Blocks.MANGROVE_ROOTS))&&!leafLike(s)&&!logLike(s);
@@ -453,7 +471,7 @@ final class CityTerrain {
             for(long p:logs)if(anchored(p)){standing.add(p);queue.enqueue(p);}
             while(!queue.isEmpty()){long p=queue.dequeueLong();var a=BlockPos.fromLong(p);
                 for(int dx=-1;dx<=1;dx++)for(int dy=-1;dy<=1;dy++)for(int dz=-1;dz<=1;dz++){long q=BlockPos.asLong(a.getX()+dx,a.getY()+dy,a.getZ()+dz);if(logs.contains(q)&&standing.add(q))queue.enqueue(q);}}
-            for(long p:logs){var a=BlockPos.fromLong(p);if(!standing.contains(p)&&inBox(a.getX(),a.getZ())&&close(a)){doomed.add(p);floatingLogs++;sample("log",a);}}
+            for(long p:logs){var a=BlockPos.fromLong(p);if(!standing.contains(p)&&a.getY()>=minY&&inBox(a.getX(),a.getZ())&&close(a)){doomed.add(p);floatingLogs++;sample("log",a);}}
             // Folhas: a seis passos de um tronco de pé, como o apodrecimento de folhas conta.
             var reached=new LongOpenHashSet();var frontier=new LongArrayList(standing);
             for(int depth=0;depth<6&&!frontier.isEmpty();depth++){var next=new LongArrayList();
@@ -514,7 +532,7 @@ final class CityTerrain {
     }
     /** A limpeza depois de um job: a caixa do local, de logo abaixo do seu novo topo mais baixo até o bloco mais alto que ele limpou. */
     static Cleanup cleanupOf(ServerWorld w,Site s,ColumnTest alsoBuilt,CityRegion town){
-        int low=Math.min(s.minTop,s.cy)-24,out=s.half+12;var builds=builtOf(w,town);
+        int low=Math.min(s.minTop,s.cy)-24,out=s.half+24;var builds=builtOf(w,town); // F11: +24 (was +12), a crown reaches past the wider apron
         ColumnTest built=(x,z)->s.kind(x-s.cx,z-s.cz)==TOWN||alsoBuilt.test(x,z)||builds.test(x,z);
         ColumnTest[] scope=new ColumnTest[1];
         var c=new Cleanup(w,s.id,true,s.cx-out,s.cx+out,s.cz-out,s.cz+out,low,w.getTopY()-1,built,
@@ -561,7 +579,7 @@ final class CityTerrain {
      * própria cidade e o chão com que o terreno em volta está revestido agora. Retorna o número de coisas flutuando.
      */
     static int audit(ServerWorld w,CityRegion r){
-        int reachOut=r.radius()+36;Reach reach=reachOf(r);
+        int reachOut=r.radius()+60;Reach reach=reachOf(r); // F11: the apron reaches further out
         var built=builtOf(w,r);
         var all=new Cleanup(w,r.id()+"/box",false,r.x()-reachOut,r.x()+reachOut,r.z()-reachOut,r.z()+reachOut,r.y()-24,w.getTopY()-1,built,(x,z)->r.y()-2,100_000);
         all.runAll();

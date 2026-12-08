@@ -163,12 +163,12 @@ public final class CityOutskirts {
         // Um marco por distrito (a ordem gira de cidade para cidade), um parque ao lado do mercado.
         int shift=Math.max(0,IDS.indexOf(r.id()));String[] kinds={"temple","market","special","tavern"};
         for(int k=0;k<4;k++){String kind=kinds[(k+shift)%4];
-            for(int s:new int[]{1,-1}){var lot=block(k,s,r.id().hashCode()*31L+k);if(!take(p,lot))continue;
+            for(int s:new int[]{1,-1}){var lot=block(k,s,r.id().hashCode()*31L+k+CitySiting.salt());if(!take(p,lot))continue;
                 p.sites.add(new Site(kind,lot));
-                if(kind.equals("market")){var park=block(k,-s,r.id().hashCode()*37L+k);if(take(p,park))p.sites.add(new Site("park",park));}
+                if(kind.equals("market")){var park=block(k,-s,r.id().hashCode()*37L+k+CitySiting.salt());if(take(p,park))p.sites.add(new Site("park",park));}
                 break;}
         }
-        houses(p,new Random(r.id().hashCode()*53L+11));
+        houses(p,new Random(r.id().hashCode()*53L+11+CitySiting.salt()));
         // Aonde as pessoas vão: em frente a cada marco, suas barracas; cruzamentos nas ruas novas.
         var origin=new CityRegion(r.id(),"","",0,0,0,64,true);
         for(var s:p.sites){var lot=s.lot();boolean z=lot.front().getAxis()==Direction.Axis.Z;int W=z?lot.w():lot.d(),D=z?lot.d():lot.w();
@@ -240,14 +240,17 @@ public final class CityOutskirts {
     }
     private static void next(Job j){Aetheria.LOGGER.info("[City] outskirts id={} stage {} done",j.r.id(),j.stage);j.stage++;j.step=0;}
     private static void advance(Job j){
-        int edge=E+28,size=2*edge+1;
+        int edge=E+52,size=2*edge+1; // F11: the apron reaches 52 out (it was 28)
         CityGenerator.holdSite(j.w,j.r.x(),j.r.z(),edge+8);
         switch(j.stage){
             case 0->{ // terreno: 64 colunas por tick (colunas puladas são baratas e contadas à parte)
-                if(j.site==null)j.site=new CityTerrain.Site(j.r.id()+"_outskirts",j.r.x(),j.r.y(),j.r.z(),edge,8,28,CityOutskirts::outside);
+                if(j.site==null)j.site=new CityTerrain.Site(j.r.id()+"_outskirts",j.r.x(),j.r.y(),j.r.z(),edge,8,52,CityOutskirts::outside);
                 if(!j.site.sampleRim(j.w,8))return;
-                for(int n=0,seen=0;n<64&&seen<1500&&j.step<size*size;j.step++,seen++){
-                    int x=j.step%size-edge,z=j.step/size-edge;if(outside(x,z)<=28&&!j.site.ready(j.w,x,z))break;if(terrain(j,x,z))n++;}
+                long t0=System.nanoTime();
+                for(int n=0,seen=0;n<64&&seen<1500&&j.step<size*size&&System.nanoTime()-t0<25_000_000L;j.step++,seen++){
+                    int x=j.step%size-edge,z=j.step/size-edge;
+                    if(outside(x,z)>52)continue; // past the apron: never shaped, so never read (a read can load a chunk in the tick)
+                    if(!j.site.ready(j.w,x,z))break;if(terrain(j,x,z))n++;}
                 if(j.step>=size*size)next(j);
             }
             case 1->{for(int n=0;n<6&&j.step<G;n++,j.step++)wallRow(j,j.step-E);if(j.step>=G)next(j);}

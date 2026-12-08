@@ -73,7 +73,7 @@ public final class CityQuarters {
     public static void build(ServerWorld w,CityRegion r,CityBlueprint b){
         var st=style(r.id());
         boolean[][] taken=occupancy(w,r,b);
-        var lots=lots(taken,b,new Random(r.id().hashCode()*31L+7));
+        var lots=lots(taken,b,new Random(r.id().hashCode()*31L+7+CitySiting.salt()));
         int houses=0;
         for(var lot:lots){if(house(w,r,st,lot))houses++;}
         int towers=towers(w,r,st,b);
@@ -85,7 +85,7 @@ public final class CityQuarters {
     }
 
     /** Mais sobrados nos gramados ainda livres dentro da muralha velha, sorteados como os primeiros (CityOutskirts os constrói um por tick). */
-    static List<Lot> infill(ServerWorld w,CityRegion r,CityBlueprint b,int max){return lots(occupancy(w,r,b),b,new Random(r.id().hashCode()*131L+29),max);}
+    static List<Lot> infill(ServerWorld w,CityRegion r,CityBlueprint b,int max){return lots(occupancy(w,r,b),b,new Random(r.id().hashCode()*131L+29+CitySiting.salt()),max);}
 
     // ---------------------------------------------------------------- achando os lotes
 

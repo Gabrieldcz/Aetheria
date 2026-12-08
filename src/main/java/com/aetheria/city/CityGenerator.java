@@ -22,12 +22,16 @@ public final class CityGenerator {
  private static final List<String> IDS=List.of("limiar","vidral","forjaluto","mare_vela");
  private static final Map<ServerWorld,Job> jobs=new HashMap<>();
  private static final Set<String> failed=new HashSet<>();
- /** As colunas moldadas chegam até esta distância do centro: a cidade nivelada (|x|,|z| <= 56, mais oito nos cantos) e uma rampa de até 30 de largura. */
- static final int HALF=56+8+30;
+ /** Shaped columns reach this far from the centre: the level town (|x|,|z| <= 56, eight more round the corners) and an apron up to 56 wide (F11; it was 30). */
+ static final int APRON=56,HALF=56+8+APRON;
+ /** The columns whose middle height sets a planned town's floor (prefetched before the job starts). */
+ static final int[][] FLOOR_SAMPLES={{0,0},{-48,-48},{48,-48},{48,48},{-48,48},{0,-52},{0,52},{-52,0},{52,0}};
  static double reach(int x,int z){return Math.hypot(Math.max(0,Math.abs(x)-56),Math.max(0,Math.abs(z)-56))-8;}
  private static class Job {
   final ServerWorld w;final CityBlueprint b;final CityRegion r;int column,piece,settle,finish,regrow;boolean terrain,finished;
   CityTerrain.Site site;CityTerrain.Cleanup cleanup;
+  /** What the last tick of the terrain stage spent its time on (for the slow-tick log). */
+  String last="";
   Job(ServerWorld w,CityBlueprint b,CityRegion r){this.w=w;this.b=b;this.r=r;}
  }
  /** True enquanto uma das quatro cidades está sendo construída ou ampliada (a capital espera a vez dela). */
@@ -53,7 +57,7 @@ public final class CityGenerator {
     if(!laid)for(var id:IDS){var r=state.cities.get(id);if((r==null||!r.built())&&!failed.contains(id)){start(w,id,false);break;}}
    }
    if(!relocations.isEmpty()&&!jobs.containsKey(w)&&!CityOutskirts.busy()){var it=relocations.entrySet().iterator();var e=it.next();it.remove();relocate(w,e.getKey(),e.getValue()[0],e.getValue()[1],e.getValue()[2]==1);}
-   var j=jobs.get(w);long t0=System.nanoTime();if(j!=null)try{advance(j);CityTerrain.slow("city "+j.b.id()+" terrain="+j.terrain+" piece="+j.piece+" finish="+j.finish,t0);}catch(Exception e){jobs.remove(w);failed.add(j.b.id());Aetheria.LOGGER.error("[City] generation failed {}",j.b.id(),e);}
+   var j=jobs.get(w);long t0=System.nanoTime();if(j!=null)try{advance(j);CityTerrain.slow("city "+j.b.id()+j.last+" terrain="+j.terrain+" piece="+j.piece+" finish="+j.finish,t0);}catch(Exception e){jobs.remove(w);failed.add(j.b.id());Aetheria.LOGGER.error("[City] generation failed {}",j.b.id(),e);}
   });
   CommandRegistrationCallback.EVENT.register((dispatcher,registry,environment)->{
    var city=literal("city");
@@ -123,6 +127,7 @@ public final class CityGenerator {
   else if(!outer){state.outskirts.put(id,CityOutskirts.VERSION);state.markDirty();}
  }
  private static boolean start(ServerWorld w,String id,boolean rebuild){
+  if(CitySiting.pending())return false; // a new world's sites are still being drawn
   if(!IDS.contains(id)||jobs.containsKey(w)||CityOutskirts.busy())return false;
   var b=CityBlueprint.load(w,id);var state=CityWorldState.get(w);var r=state.cities.get(id);
   if(r!=null&&r.built()&&!rebuild)return false;
@@ -137,6 +142,8 @@ public final class CityGenerator {
  /** Toda coluna que {@link #site} pode amostrar: os quatro cantos de cada um dos seus quatro candidatos. */
  private static int[][] siteColumns(ServerWorld w,CityBlueprint b){
   var spawn=w.getSpawnPos();int x=spawn.getX()+b.offsetX(),z=spawn.getZ()+b.offsetZ();var out=new ArrayList<int[]>();
+  var planned=CitySiting.centre(b.id());
+  if(planned!=null){for(int[] d:FLOOR_SAMPLES)out.add(new int[]{planned[0]+d[0],planned[1]+d[1]});return out.toArray(int[][]::new);}
   for(int attempt=0;attempt<4;attempt++){
    for(int[] d:new int[][]{{-48,-48},{48,-48},{48,48},{-48,48}})out.add(new int[]{x+d[0],z+d[1]});
    x+=Integer.signum(b.offsetX())*b.waterStep();z+=Integer.signum(b.offsetZ())*b.waterStep();
@@ -144,6 +151,8 @@ public final class CityGenerator {
   return out.toArray(int[][]::new);
  }
  private static CityRegion site(ServerWorld w,CityBlueprint b){
+  var planned=CitySiting.centre(b.id());
+  if(planned!=null)return siteAt(w,b,planned[0],planned[1]);
   var spawn=w.getSpawnPos();int x=spawn.getX()+b.offsetX(),z=spawn.getZ()+b.offsetZ(),y=w.getSeaLevel()+2,samples=0;
   for(int attempt=0;attempt<4;attempt++){
    int max=w.getBottomY()+1,min=w.getTopY();boolean dry=true;
@@ -160,9 +169,12 @@ public final class CityGenerator {
   return new CityRegion(b.id(),b.name(),b.subtitle(),x,y,z,b.radius(),false);
  }
  private static CityRegion siteAt(ServerWorld w,CityBlueprint b,int x,int z){
-  int min=w.getTopY();
-  for(int[] delta:new int[][]{{-48,-48},{48,-48},{48,48},{-48,48}}){int px=x+delta[0],pz=z+delta[1];w.getChunk(px>>4,pz>>4);min=Math.min(min,w.getTopY(Heightmap.Type.MOTION_BLOCKING_NO_LEAVES,px,pz));}
-  int y=Math.min(w.getTopY()-42,Math.max(w.getSeaLevel()+2,min+1));
+  // F11: the floor sits at the middle height of nine columns over the town, so it cuts about as much as it fills.
+  var heights=new ArrayList<Integer>();
+  for(int[] delta:FLOOR_SAMPLES){int px=x+delta[0],pz=z+delta[1];w.getChunk(px>>4,pz>>4);
+   heights.add(CityTerrain.survey(w,px,pz).y());}
+  Collections.sort(heights);
+  int y=Math.min(w.getTopY()-42,Math.max(w.getSeaLevel()+2,heights.get(4)+1));
   Aetheria.LOGGER.info("[City] site id={} relocated to {} {} floor={}",b.id(),x,z,y);
   return new CityRegion(b.id(),b.name(),b.subtitle(),x,y,z,b.radius(),false);
  }
@@ -175,8 +187,9 @@ public final class CityGenerator {
   var center=new ChunkPos(x>>4,z>>4);w.getChunkManager().addTicket(BUILD,center,(blocks>>4)+2,center);
  }
  private static void advance(Job j){
+  j.last="";
   int radius=j.b.radius(),edge=HALF,size=edge*2+1;
-  holdSite(j.w,j.r.x(),j.r.z(),90);
+  holdSite(j.w,j.r.x(),j.r.z(),HALF+8);
   if(!j.finished&&j.w.getTime()%20==0)for(var e:j.w.getEntitiesByClass(net.minecraft.entity.passive.PassiveEntity.class,cleanupBox(j),e->!(e instanceof net.minecraft.entity.passive.VillagerEntity)))e.discard();
   if(j.finished){
    // Luz e estados dos blocos vizinhos se assentam depois do terreno e dos templates, não antes.
@@ -193,14 +206,23 @@ public final class CityGenerator {
   }
   if(!j.terrain){
    // A cidade nivelada e uma rampa que volta até o terreno ao redor (CityTerrain), quarenta colunas moldadas por tick.
-   if(j.site==null)j.site=new CityTerrain.Site(j.b.id(),j.r.x(),j.r.y(),j.r.z(),HALF,8,30,CityGenerator::reach);
-   if(!j.site.sampleRim(j.w,8))return;
+   if(j.site==null)j.site=new CityTerrain.Site(j.b.id(),j.r.x(),j.r.y(),j.r.z(),HALF,8,APRON,CityGenerator::reach);
+   long tr=System.nanoTime();boolean rim=j.site.sampleRim(j.w,8);tr=System.nanoTime()-tr;
+   if(!rim){j.last=" rim="+tr/1_000_000+"ms";return;}
+   long tc=System.nanoTime();int shaped=0,visited=0;
    for(int n=0,seen=0;n<40&&seen<2000&&j.column<size*size;seen++,j.column++){
-    int x=j.column%size-edge,z=j.column/size-edge;double d=reach(x,z);
-    if(d<=30&&!j.site.ready(j.w,x,z))break;
+    int x=j.column%size-edge,z=j.column/size-edge;double d=reach(x,z);visited++;
+    // Columns past the apron's widest reach are never shaped: skip them before anything reads the ground there (reading
+    // a chunk still loading generated it inside the tick: 0.8-1.2 s ticks in F11 QA).
+    if(d>APRON)continue;
+    if(!j.site.ready(j.w,x,z))break;
     if(d<=0){CityTerrain.town(j.w,j.site,x,z);n++;}
     else if(CityTerrain.apron(j.w,j.site,x,z,d,true))n++;
+    shaped=n;
+    // A deep cut costs many times a shallow one: the tick also stops after 25 ms of shaping.
+    if(System.nanoTime()-tc>25_000_000L){j.column++;break;}
    }
+   j.last=" rim="+tr/1_000_000+"ms columns="+(System.nanoTime()-tc)/1_000_000+"ms shaped="+shaped+" visited="+visited+" at="+j.column;
    if(j.column<size*size)return;
    streets(j);wall(j);j.terrain=true;
    // Todos os chunks da cidade já foram carregados; remove só os moradores que pertencem a esta reconstrução.

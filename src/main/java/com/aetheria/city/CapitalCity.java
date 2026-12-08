@@ -42,7 +42,8 @@ public final class CapitalCity {
         void put(int x,int z,byte t){if(Math.abs(x)<=R&&Math.abs(z)<=R)grid[x+R][z+R]=t;}
     }
     private static Plan plan;
-    static synchronized Plan plan(){if(plan==null)plan=layout();return plan;}
+    private static long planSalt;
+    static synchronized Plan plan(){long salt=CitySiting.salt();if(plan==null||planSalt!=salt){plan=layout();planSalt=salt;}return plan;}
 
     static boolean avenue(int x,int z){return (Math.abs(x)<=4||Math.abs(z)<=4)&&Math.max(Math.abs(x),Math.abs(z))<101;}
     private static boolean street(int v){int a=Math.abs(v);return Math.abs(a-40)<=2||Math.abs(a-78)<=2;}
@@ -84,7 +85,7 @@ public final class CapitalCity {
             }
         }
         runs.sort(Comparator.comparingInt((Run r)->r.zone()).thenComparingDouble(r->{var c=r.cells().get(r.cells().size()/2);return Math.hypot(c[0],c[1]);}));
-        var rnd=new Random(0x5A1C0A0AL);var shops=new ArrayDeque<>(List.of(Shops.Kind.values()));
+        var rnd=new Random(0x5A1C0A0AL^CitySiting.salt());var shops=new ArrayDeque<>(List.of(Shops.Kind.values()));
         for(var run:runs){
             var face=run.face();var cells=run.cells();
             for(int i=0;i<cells.size();){
@@ -152,7 +153,7 @@ public final class CapitalCity {
         if(s.getTicks()%200==71)people(w);
     }
     static boolean start(ServerWorld w,boolean rebuild){
-        if(job!=null)return false;
+        if(job!=null||CitySiting.pending())return false;
         var state=CityWorldState.get(w);var r=state.cities.get(ID);
         if(r!=null&&r.built()&&!rebuild)return false;
         // Inícios automáticos esperam os chunks de cada candidato fora da thread: amostrá-los aqui travava o jogo por 16 s.
@@ -165,10 +166,22 @@ public final class CapitalCity {
     }
     private static int[][] siteColumns(ServerWorld w){
         var spawn=w.getSpawnPos();var out=new java.util.ArrayList<int[]>();
+        var planned=CitySiting.centre(ID);
+        if(planned!=null){for(int dx=-1;dx<=1;dx++)for(int dz=-1;dz<=1;dz++)out.add(new int[]{planned[0]+dx*R*3/4,planned[1]+dz*R*3/4});return out.toArray(int[][]::new);}
         for(int[] o:OFFSETS)for(int dx=-1;dx<=1;dx++)for(int dz=-1;dz<=1;dz++)out.add(new int[]{spawn.getX()+o[0]+dx*R,spawn.getZ()+o[1]+dz*R});
         return out.toArray(int[][]::new);
     }
     private static CityRegion site(ServerWorld w){
+        var planned=CitySiting.centre(ID);
+        if(planned!=null){
+            // The middle height of nine columns: it cuts about as much as it fills.
+            var heights=new java.util.ArrayList<Integer>();
+            for(int dx=-1;dx<=1;dx++)for(int dz=-1;dz<=1;dz++){int px=planned[0]+dx*R*3/4,pz=planned[1]+dz*R*3/4;w.getChunk(px>>4,pz>>4);heights.add(CityTerrain.survey(w,px,pz).y());}
+            java.util.Collections.sort(heights);
+            int y=Math.min(w.getTopY()-60,Math.max(w.getSeaLevel()+2,heights.get(4)+1));
+            Aetheria.LOGGER.info("[Capital] site planned={} {} floor={}",planned[0],planned[1],y);
+            return new CityRegion(ID,NAME,SUBTITLE,planned[0],y,planned[1],R,false);
+        }
         var spawn=w.getSpawnPos();int x=0,z=0,y=w.getSeaLevel()+2;
         for(int i=0;i<OFFSETS.length;i++){
             x=spawn.getX()+OFFSETS[i][0];z=spawn.getZ()+OFFSETS[i][1];
@@ -184,15 +197,17 @@ public final class CapitalCity {
 
     /** Etapas: terreno, calçamento, muralha, marcos, lotes um a um, quintais, mobiliário urbano, pronto. */
     private static void advance(Job j){
-        var p=plan();int edge=R+28,size=edge*2+1;
+        var p=plan();int edge=R+50,size=edge*2+1; // F11: apron up to 48 (it was 26)
         CityGenerator.holdSite(j.w,j.r.x(),j.r.z(),edge);
         switch(j.stage){
             case 0->{ // terreno: nivela o piso da cidade e funde uma rampa com o terreno ao redor
-                if(j.site==null)j.site=new CityTerrain.Site(ID,j.r.x(),j.r.y(),j.r.z(),edge,8,26,CapitalCity::reach);
+                if(j.site==null)j.site=new CityTerrain.Site(ID,j.r.x(),j.r.y(),j.r.z(),edge,8,48,CapitalCity::reach);
                 if(!j.site.sampleRim(j.w,8))return;
-                for(int n=0,seen=0;n<64&&seen<2000&&j.step<size*size;seen++,j.step++){
+                long t0=System.nanoTime();
+                for(int n=0,seen=0;n<64&&seen<2000&&j.step<size*size&&System.nanoTime()-t0<25_000_000L;seen++,j.step++){
                     int x=j.step%size-edge,z=j.step/size-edge;double d=reach(x,z);
-                    if(d<=26&&!j.site.ready(j.w,x,z))break;
+                    if(d>48)continue; // past the apron: never shaped, so never read (a read can load a chunk in the tick)
+                    if(!j.site.ready(j.w,x,z))break;
                     if(d<=0){CityTerrain.town(j.w,j.site,x,z);n++;}
                     else if(CityTerrain.apron(j.w,j.site,x,z,d,true))n++;
                 }

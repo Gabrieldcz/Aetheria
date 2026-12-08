@@ -22,6 +22,7 @@ public final class CitySites {
         new Line(-656,176,0,0,0,112+110),new Line(-656,-176,0,0,0,112+110),new Line(-656,0,0,0,0,112+110));
     private static volatile MinecraftServer server;
     public static void init(){
+        CitySiting.init();
         ServerLifecycleEvents.SERVER_STARTING.register(s->server=s);
         ServerLifecycleEvents.SERVER_STOPPED.register(s->server=null);
     }
@@ -29,7 +30,19 @@ public final class CitySites {
     /** Verdadeiro quando uma coluna de blocos (x, z) do overworld está reservada para uma cidade. */
     public static boolean reserved(int x,int z){
         var s=server;if(s==null)return false;var w=s.getOverworld();if(w==null)return false;
+        var plan=CitySiting.all();
+        if(!plan.isEmpty()){
+            // F11 worlds: the drawn centres, each reaching as far as the outskirts and their apron (104+52) or the
+            // capital's (112+50), plus the crypt's own reach.
+            for(var e:plan.entrySet()){int clear=e.getKey().equals("valcoroa")?112+50+100:104+52+100;var c=e.getValue();
+                if(Math.abs(x-c[0])<=clear&&Math.abs(z-c[1])<=clear)return true;}
+            return false;
+        }
         var spawn=w.getLevelProperties().getSpawnPos();
+        // A new world whose plan is still being drawn (its first seconds): keep everything near spawn clear, wherever
+        // the towns end up (Limiar's band and reach end about 680 blocks out).
+        if(CitySiting.pending())return Math.abs(x-spawn.getX())<=700&&Math.abs(z-spawn.getZ())<=700;
+        // Legacy worlds: the old lines.
         return reserved(x-spawn.getX(),z-spawn.getZ(),LINES);
     }
     static boolean reserved(int dx,int dz,List<Line> lines){
@@ -51,6 +64,9 @@ public final class CitySites {
             default -> -1;
         };
         if (idx < 0 || idx >= LINES.size()) return null;
+        if (CitySiting.pending()) return null; // not known yet in the first seconds of a new world
+        var planned = CitySiting.centre(cityId);
+        if (planned != null) return new net.minecraft.util.math.BlockPos(planned[0], w.getSeaLevel() + 4, planned[1]);
         var spawn = w.getLevelProperties().getSpawnPos();
         var line = LINES.get(idx);
         return new net.minecraft.util.math.BlockPos(spawn.getX() + line.x(), w.getSeaLevel() + 4, spawn.getZ() + line.z());

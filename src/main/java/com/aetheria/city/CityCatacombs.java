@@ -37,11 +37,16 @@ public final class CityCatacombs {
         if(structure==null)throw new IllegalStateException("missing "+STRUCTURE);
         var gen=w.getChunkManager().getChunkGenerator();
         // Primeiro a diagonal mais seca e plana; depois vários arranjos por diagonal até um ficar longe da cidade.
-        int[][] diagonals={{1,1},{-1,1},{1,-1},{-1,-1}};
-        java.util.Arrays.sort(diagonals,java.util.Comparator.comparingInt(d->siteCost(w,city,d)));
-        for(int[] d:diagonals){
-            int x=city.x()+d[0]*DISTANCE,z=city.z()+d[1]*DISTANCE;
-            if(siteCost(w,city,d)>=1000)continue;
+        // F10: the four diagonals at two distances, then the four sides (a city ringed by water or cliffs on its diagonals
+        // used to go without a crypt, 1 in 20). Each entry: {dx,dz,distance}.
+        var sites=new java.util.ArrayList<int[]>();
+        for(int dist:new int[]{DISTANCE,DISTANCE+32})for(int[] o:new int[][]{{1,1},{-1,1},{1,-1},{-1,-1}})sites.add(new int[]{o[0],o[1],dist});
+        for(int[] o:new int[][]{{1,0},{-1,0},{0,1},{0,-1}})sites.add(new int[]{o[0],o[1],DISTANCE+16});
+        var cost=new java.util.HashMap<int[],Integer>();for(int[] d:sites)cost.put(d,siteCost(w,city,d));
+        sites.sort(java.util.Comparator.comparingInt(cost::get));
+        for(int[] d:sites){
+            int x=city.x()+d[0]*d[2],z=city.z()+d[1]*d[2];
+            if(cost.get(d)>=1000)continue;
             for(int attempt=0;attempt<8;attempt++){
                 var cp=new ChunkPos((x>>4)+(attempt%3)-1,(z>>4)+(attempt/3)-1);
                 StructureStart start=structure.createStructureStart(w.getRegistryManager(),gen,gen.getBiomeSource(),w.getChunkManager().getNoiseConfig(),
@@ -79,7 +84,7 @@ public final class CityCatacombs {
 
     /** Água ou um desnível íngreme no local o tornam um cemitério ruim. */
     private static int siteCost(ServerWorld w,CityRegion city,int[] d){
-        int x=city.x()+d[0]*DISTANCE,z=city.z()+d[1]*DISTANCE,cost=0;
+        int dist=d.length>2?d[2]:DISTANCE,x=city.x()+d[0]*dist,z=city.z()+d[1]*dist,cost=0;
         for(int[] o:new int[][]{{0,0},{-10,-10},{10,-10},{-10,10},{10,10}}){
             int px=x+o[0],pz=z+o[1];w.getChunk(px>>4,pz>>4);
             int h=w.getTopY(Heightmap.Type.MOTION_BLOCKING_NO_LEAVES,px,pz);
@@ -98,21 +103,51 @@ public final class CityCatacombs {
         return false;
     }
 
+    /**
+     * F10: the leaves of trees whose trunks the clearing cut. Setting blocks quietly does not tell the leaves, so they would
+     * hang forever; this does what decay would: natural leaves joined to a cut trunk with no log within six steps through
+     * leaves go. Placed (persistent) leaves stay.
+     */
+    static int dropLooseLeaves(ServerWorld w,java.util.List<BlockPos> cut){
+        var near=new java.util.HashSet<BlockPos>();var queue=new java.util.ArrayDeque<BlockPos>();
+        java.util.function.Predicate<BlockPos> natural=b->{var st=w.getBlockState(b);return st.isIn(net.minecraft.registry.tag.BlockTags.LEAVES)&&st.contains(LeavesBlock.PERSISTENT)&&!st.get(LeavesBlock.PERSISTENT);};
+        for(var c:cut)for(var dir:net.minecraft.util.math.Direction.values()){var n=c.offset(dir);if(natural.test(n)&&near.add(n))queue.add(n);}
+        // Every natural leaf reachable within seven steps of a cut trunk.
+        var depth=new java.util.HashMap<BlockPos,Integer>();for(var b:queue)depth.put(b,1);
+        while(!queue.isEmpty()){var b=queue.poll();int dd=depth.get(b);if(dd>=7)continue;
+            for(var dir:net.minecraft.util.math.Direction.values()){var n=b.offset(dir);if(!depth.containsKey(n)&&natural.test(n)){depth.put(n,dd+1);near.add(n);queue.add(n);}}}
+        int gone=0;
+        for(var leaf:near){
+            // As the game counts it: steps through leaves to the nearest log.
+            boolean held=false;var seen=new java.util.HashSet<BlockPos>();var q=new java.util.ArrayDeque<BlockPos>();var steps=new java.util.HashMap<BlockPos,Integer>();
+            q.add(leaf);seen.add(leaf);steps.put(leaf,0);
+            while(!q.isEmpty()&&!held){var b=q.poll();int k=steps.get(b);
+                for(var dir:net.minecraft.util.math.Direction.values()){var n=b.offset(dir);if(seen.contains(n))continue;var st=w.getBlockState(n);
+                    if(st.isIn(net.minecraft.registry.tag.BlockTags.LOGS)){held=true;break;}
+                    if(k+1<6&&st.isIn(net.minecraft.registry.tag.BlockTags.LEAVES)){seen.add(n);steps.put(n,k+1);q.add(n);}}}
+            if(!held){w.setBlockState(leaf,Blocks.AIR.getDefaultState(),Block.NOTIFY_LISTENERS);gone++;}
+        }
+        if(gone>0)Aetheria.LOGGER.info("[Catacombs] cleared {} loose leaves of {} cut trunks",gone,cut.size());
+        return gone;
+    }
+
     /** Fileiras de túmulos em volta do mausoléu, um muro baixo e musgoso com uma abertura para a cidade, velas e flores. */
     private static void graveyard(ServerWorld w,CityRegion city,BlockBox entrance,int[] d){
         var center=entrance.getCenter();var rng=Random.create(city.id().hashCode());
         int R=17;
         Block[] flowers={Blocks.POPPY,Blocks.CORNFLOWER,Blocks.LILY_OF_THE_VALLEY,Blocks.AZURE_BLUET,Blocks.OXEYE_DAISY};
-        // Primeiro uma clareira: árvores, folhas e mato sobre o cemitério saem (as folhas que ficam de fora apodrecem sozinhas).
+        // A clearing first: trees, leaves and undergrowth over the graveyard go; the crowns of cut trees reaching past it go too.
+        var cut=new java.util.ArrayList<BlockPos>();
         for(int dx=-R-3;dx<=R+3;dx++)for(int dz=-R-3;dz<=R+3;dz++){
             if(Math.hypot(dx,dz)>R+3)continue;int x=center.getX()+dx,z=center.getZ()+dz;
             for(int y=w.getTopY(Heightmap.Type.MOTION_BLOCKING,x,z);y>w.getBottomY();y--){var q=new BlockPos(x,y,z);var s=w.getBlockState(q);
                 if(entrance.contains(q))break;
                 boolean tree=s.isIn(net.minecraft.registry.tag.BlockTags.LOGS)||s.isIn(net.minecraft.registry.tag.BlockTags.LEAVES)||s.isOf(Blocks.VINE)||s.isOf(Blocks.MOSS_CARPET)
                     ||s.isOf(Blocks.MUSHROOM_STEM)||s.isOf(Blocks.RED_MUSHROOM_BLOCK)||s.isOf(Blocks.BROWN_MUSHROOM_BLOCK)||s.isOf(Blocks.BAMBOO)||s.isIn(net.minecraft.registry.tag.BlockTags.WART_BLOCKS);
-                if(tree||s.isReplaceable()&&!s.isAir()&&s.getFluidState().isEmpty())w.setBlockState(q,Blocks.AIR.getDefaultState(),Block.NOTIFY_LISTENERS);
+                if(tree||s.isReplaceable()&&!s.isAir()&&s.getFluidState().isEmpty()){w.setBlockState(q,Blocks.AIR.getDefaultState(),Block.NOTIFY_LISTENERS);if(s.isIn(net.minecraft.registry.tag.BlockTags.LOGS))cut.add(q);}
                 else if(!s.isAir())break;}
         }
+        dropLooseLeaves(w,cut);
         for(int dx=-R;dx<=R;dx++)for(int dz=-R;dz<=R;dz++){
             int x=center.getX()+dx,z=center.getZ()+dz;
             if(entrance.contains(new BlockPos(x,entrance.getMaxY()-2,z))||Math.abs(x-center.getX())<=7&&Math.abs(z-center.getZ())<=7)continue;

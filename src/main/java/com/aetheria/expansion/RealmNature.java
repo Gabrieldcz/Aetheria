@@ -18,6 +18,15 @@ public final class RealmNature {
         // F12: one landmark seen from afar in every HorizonGrid cell, on any overworld land. Before the trees (their
         // crowns would count as ground) and before villages, which it keeps away from by their chunk references.
         Registry.register(Registries.FEATURE,Identifier.of("aetheria","horizon_mark"),new HorizonMarkFeature());
+        // F14: the desert's own shapes (dunes, oases, fossils, cactus groves) in the vanilla desert and the Dunas de Ossos.
+        for(var k:DesertFeature.Kind.values())Registry.register(Registries.FEATURE,Identifier.of("aetheria","desert_"+k.name().toLowerCase(java.util.Locale.ROOT)),new DesertFeature(k));
+        var dunes=net.minecraft.registry.tag.TagKey.of(RegistryKeys.BIOME,Identifier.of("aetheria","land/dune_land"));
+        // Dunes go down before the plants, so cacti and bushes grow on them.
+        net.fabricmc.fabric.api.biome.v1.BiomeModifications.addFeature(c->c.hasTag(dunes),net.minecraft.world.gen.GenerationStep.Feature.LOCAL_MODIFICATIONS,RegistryKey.of(RegistryKeys.PLACED_FEATURE,Identifier.of("aetheria","desert_dune")));
+        for(String f:java.util.List.of("desert_oasis","desert_fossil","desert_cacti"))
+            net.fabricmc.fabric.api.biome.v1.BiomeModifications.addFeature(c->c.hasTag(dunes),net.minecraft.world.gen.GenerationStep.Feature.VEGETAL_DECORATION,RegistryKey.of(RegistryKeys.PLACED_FEATURE,Identifier.of("aetheria",f)));
+        // The Dunas de Ossos live up to their name: bones far more often.
+        net.fabricmc.fabric.api.biome.v1.BiomeModifications.addFeature(c->c.getBiomeKey().getValue().equals(Identifier.of("aetheria","dunas_de_ossos")),net.minecraft.world.gen.GenerationStep.Feature.VEGETAL_DECORATION,RegistryKey.of(RegistryKeys.PLACED_FEATURE,Identifier.of("aetheria","desert_bone_field")));
         net.fabricmc.fabric.api.biome.v1.BiomeModifications.addFeature(net.fabricmc.fabric.api.biome.v1.BiomeSelectors.foundInOverworld(),net.minecraft.world.gen.GenerationStep.Feature.LOCAL_MODIFICATIONS,RegistryKey.of(RegistryKeys.PLACED_FEATURE,Identifier.of("aetheria","horizon_mark")));
         for(String wood:List.of("prism","moon","cinder")){
             add(wood+"_log",new PillarBlock(AbstractBlock.Settings.copy(Blocks.OAK_LOG)));

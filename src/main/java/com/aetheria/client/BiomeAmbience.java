@@ -1,5 +1,7 @@
 package com.aetheria.client;
 
+import com.aetheria.util.Sandstorm;
+
 import com.aetheria.client.config.ClientPreferences;
 import com.aetheria.util.AmbienceRules;
 import com.aetheria.util.AmbienceRules.Mood;
@@ -53,8 +55,17 @@ public final class BiomeAmbience {
         var w=c.world;var random=w.random;BlockPos eye=c.gameRenderer.getCamera().getBlockPos();long time=w.getTime();
         if(w!=world||time-sampled>=20||!eye.isWithinDistance(sampledAt,8)){world=w;sampled=time;sampledAt=eye;mood=read(w,eye);}
         boolean night=AmbienceRules.night(w.getTimeOfDay()),calm=prefs.reducedMotion;
-        int n=AmbienceRules.spawn(mood,level,carry);
-        for(int i=0;i<n;i++)air(w,eye,random,night,calm);
+        // F14: rain over sandy land is a sandstorm; its grains take the place of the usual air (the cap stays 5).
+        storm=Sandstorm.strength(w.getRainGradient(1F),w.getBiome(eye).isIn(com.aetheria.expansion.BiomeKinds.SANDY));
+        if(storm>0){
+            int g=Sandstorm.grains(storm,level);for(int i=0;i<g;i++)grain(w,eye,random,calm);
+            if(--gustIn<=0){gustIn=Sandstorm.gustDelay(storm,random.nextDouble());
+                var gust=net.minecraft.registry.Registries.SOUND_EVENT.get(net.minecraft.util.Identifier.of("aetheria","sfx.wind_gust"));
+                if(gust!=null)w.playSound(c.player.getX(),c.player.getY()+1,c.player.getZ(),gust,net.minecraft.sound.SoundCategory.WEATHER,Sandstorm.gustVolume(storm),.7F+random.nextFloat()*.2F,false);}
+        }else{
+            int n=AmbienceRules.spawn(mood,level,carry);
+            for(int i=0;i<n;i++)air(w,eye,random,night,calm);
+        }
         // O mar é uma camada própria: aparece onde quer que a câmera esteja dentro ou ao lado de água funda, seja qual for a terra em volta.
         if(w.getFluidState(eye).isOf(Fluids.WATER)||mood==Mood.SEA){int m=AmbienceRules.spawn(Mood.SEA,level,seaCarry);for(int i=0;i<m;i++)water(w,eye,random,calm);}
     }
@@ -69,6 +80,15 @@ public final class BiomeAmbience {
         if(biome.isIn(BiomeTags.IS_BADLANDS))return Mood.DESERT;
         if(biome.isIn(BiomeTags.IS_JUNGLE))return Mood.JUNGLE;
         return biome.value().getPrecipitation(at)==net.minecraft.world.biome.Biome.Precipitation.SNOW?Mood.SNOW:Mood.PLAIN;
+    }
+    private static float storm;private static int gustIn;
+    /** Sandstorm strength at the camera, 0..1 (the haze reads it). */
+    public static float storm(){return storm;}
+    /** One grain of the storm: sand of the land's colour, driven sideways on the wind. */
+    private static void grain(ClientWorld w,BlockPos eye,Random r,boolean calm){
+        double x=eye.getX()+(r.nextDouble()-.5)*16,y=eye.getY()+(r.nextDouble()-.3)*5,z=eye.getZ()+(r.nextDouble()-.5)*16;
+        var dust=mood==Mood.CANYON?RED_DUST:mood==Mood.BONE?BONE_DUST:SAND;
+        add(w,dust,x,y,z,calm?.05:.35+r.nextDouble()*.25,(r.nextDouble()-.5)*.02,calm?.02:.12);
     }
     private static void add(ClientWorld w,ParticleEffect type,double x,double y,double z,double vx,double vy,double vz){w.addParticle(type,x,y,z,vx,vy,vz);drawn++;}
     /** O primeiro bloco livre acima de chão sólido, poucos blocos abaixo do ponto, ou null. */

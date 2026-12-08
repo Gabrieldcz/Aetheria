@@ -29,6 +29,7 @@ import java.util.Arrays;
  */
 public final class HorizonMarkFeature extends Feature<DefaultFeatureConfig> {
     public HorizonMarkFeature(){super(DefaultFeatureConfig.CODEC);}
+    // Heights from OCEAN_FLOOR, not OCEAN_FLOOR_WG: the _WG maps are not updated after caves and ravines are carved.
     /** Furthest any block goes from the centre, on each horizontal axis. */
     static final int REACH=22;
     enum Kind{STATUE,TOWER,ARCH,TREE}
@@ -43,7 +44,7 @@ public final class HorizonMarkFeature extends Feature<DefaultFeatureConfig> {
         int cx=(chunkX<<4)+8,cz=(chunkZ<<4)+8;
         if(com.aetheria.city.CitySites.reserved(cx,cz))return skip(chunkX,chunkZ,"city");
         if(nearStructure(w,chunkX,chunkZ))return skip(chunkX,chunkZ,"structure");
-        int top=w.getTopY(Heightmap.Type.OCEAN_FLOOR_WG,cx,cz);
+        int top=w.getTopY(Heightmap.Type.OCEAN_FLOOR,cx,cz);
         var centre=new BlockPos(cx,top,cz);var biome=w.getBiome(centre);
         if(biome.isIn(BiomeTags.IS_OCEAN)||biome.isIn(BiomeTags.IS_DEEP_OCEAN)||biome.isIn(BiomeTags.IS_RIVER)||!w.getFluidState(centre).isEmpty())return skip(chunkX,chunkZ,"water");
         if(!biome.isIn(BiomeTags.IS_OVERWORLD))return skip(chunkX,chunkZ,"not overworld");
@@ -71,7 +72,7 @@ public final class HorizonMarkFeature extends Feature<DefaultFeatureConfig> {
         int r=kind==Kind.TREE?11:kind==Kind.ARCH?12:kind==Kind.STATUE?7:5;
         int[] hs=new int[25];int k=0;
         for(int i=-2;i<=2;i++)for(int j=-2;j<=2;j++){
-            int x=cx+i*r/2,z=cz+j*r/2;hs[k++]=w.getTopY(Heightmap.Type.OCEAN_FLOOR_WG,x,z);
+            int x=cx+i*r/2,z=cz+j*r/2;hs[k++]=w.getTopY(Heightmap.Type.OCEAN_FLOOR,x,z);
             if(built(w,x,hs[k-1],z))return Integer.MAX_VALUE;
         }
         Arrays.sort(hs);
@@ -212,14 +213,14 @@ public final class HorizonMarkFeature extends Feature<DefaultFeatureConfig> {
             putF(w,cx,cz,face,-1,y+22,3,p.light);putF(w,cx,cz,face,1,y+22,3,p.light);
             putF(w,cx,cz,face,-1,y+22,2,p.light);putF(w,cx,cz,face,1,y+22,2,p.light);
         }else{
-            int fa=-11,fb=4;int g=w.getTopY(Heightmap.Type.OCEAN_FLOOR_WG,cx+fa,cz+fb);
+            int fa=-11,fb=4;int g=w.getTopY(Heightmap.Type.OCEAN_FLOOR,cx+fa,cz+fb);
             for(int h=0;h<5;h++)for(int a=0;a<5;a++)for(int b=0;b<5;b++)if(h<4||r.next()<.6)putF(w,cx,cz,face,fa+a,g-1+h,fb+b,p.stone(r));
             putF(w,cx,cz,face,fa+1,g+2,fb+5,p.light);putF(w,cx,cz,face,fa+3,g+2,fb+5,p.light);
         }
         // Rubble at its feet.
         for(int i=0;i<14;i++){int a=r.nextInt(19)-9,b=r.nextInt(19)-9;if(Math.max(Math.abs(a),Math.abs(b))<7)continue;
             int dx=face==Direction.NORTH?a:face==Direction.SOUTH?-a:face==Direction.EAST?b:-b,dz=face==Direction.NORTH?-b:face==Direction.SOUTH?b:face==Direction.EAST?a:-a;
-            if(!within(dx,dz))continue;int g=w.getTopY(Heightmap.Type.OCEAN_FLOOR_WG,cx+dx,cz+dz);put(w,cx,cz,dx,g,dz,p.stone(r));}
+            if(!within(dx,dz))continue;int g=w.getTopY(Heightmap.Type.OCEAN_FLOOR,cx+dx,cz+dz);put(w,cx,cz,dx,g,dz,p.stone(r));}
     }
 
     /** A round watchtower, 24 to 31 high: a door, slit windows, a ladder inside, battlements and a fire on top. */
@@ -277,7 +278,7 @@ public final class HorizonMarkFeature extends Feature<DefaultFeatureConfig> {
         // Roots.
         for(var d:Direction.Type.HORIZONTAL){int len=3+r.nextInt(3);
             for(int i=1;i<=len;i++){int dx=d.getOffsetX()*(1+i)+(d.getOffsetX()==0?r.nextInt(2):0),dz=d.getOffsetZ()*(1+i)+(d.getOffsetZ()==0?r.nextInt(2):0);
-                int g=w.getTopY(Heightmap.Type.OCEAN_FLOOR_WG,cx+dx,cz+dz);put(w,cx,cz,dx,Math.min(g,y0+2-i/2),dz,log.contains(Properties.AXIS)?log.with(Properties.AXIS,d.getAxis()):log);}}
+                int g=w.getTopY(Heightmap.Type.OCEAN_FLOOR,cx+dx,cz+dz);put(w,cx,cz,dx,Math.min(g,y0+2-i/2),dz,log.contains(Properties.AXIS)?log.with(Properties.AXIS,d.getAxis()):log);}}
         // Boughs and crowns.
         int boughs=5+r.nextInt(3);
         for(int i=0;i<boughs;i++){

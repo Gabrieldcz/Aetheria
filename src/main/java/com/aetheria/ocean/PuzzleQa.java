@@ -34,7 +34,13 @@ public final class PuzzleQa {
     private static int fail(String what){Aetheria.LOGGER.info("[PuzzleQA] FAIL {}",what);return 0;}
     /** The level a tank shows: how many water blocks stand in its middle column. */
     private static int water(ServerWorld w,PressureGateBlockEntity g,int side){int n=0;for(int y=1;y<=PressureBalance.TOP;y++)if(w.getBlockState(g.at(side==0?-6:6,y,0)).isOf(Blocks.WATER))n++;return n;}
-    private static int mark(ServerWorld w,PressureGateBlockEntity g,int side){for(int y=1;y<=PressureBalance.TOP;y++)if(w.getBlockState(g.at(side==0?-7:7,y,0)).isOf(Blocks.SEA_LANTERN))return y;return -1;}
+    /** The height a side is marked at, read from both pillars beside its tank (they must agree). */
+    private static int mark(ServerWorld w,PressureGateBlockEntity g,int side){
+        int found=-1;
+        for(int y=1;y<=PressureBalance.TOP;y++){boolean a=w.getBlockState(g.markAt(side,0,y)).isOf(Blocks.SEA_LANTERN),b=w.getBlockState(g.markAt(side,1,y)).isOf(Blocks.SEA_LANTERN);
+            if(a!=b)return -2;if(a)found=y;}
+        return found;
+    }
     private static int pressure(ServerWorld w,BlockPos near){
         var g=PressureGateBlockEntity.near(w,near);if(g==null)return fail("pressure: no gate core near "+near.toShortString());
         PressureGateBlockEntity.tick(w,g.getPos(),g.getCachedState(),g);
@@ -42,6 +48,7 @@ public final class PuzzleQa {
         int[] seen={mark(w,g,0),mark(w,g,1)};
         if(seen[0]<1||seen[1]<1)return fail("pressure: lantern marks missing "+seen[0]+","+seen[1]);
         if(!w.getBlockState(g.at(0,2,4)).isOf(Blocks.WAXED_OXIDIZED_COPPER_GRATE))return fail("pressure: grate missing before the stairway");
+        for(int side=0;side<2;side++)for(int dz=-1;dz<=1;dz++)for(int y=1;y<=3;y++)if(!w.getBlockState(g.at(side==0?-7:7,y,dz)).isOf(Blocks.GLASS))return fail("pressure: side doorway not glazed at "+g.at(side==0?-7:7,y,dz).toShortString());
         BlockPos left=g.at(-3,1,0),right=g.at(3,1,0),drain=g.at(0,1,2);
         // Wander first: a few turns, then the drain must empty both tanks and nothing may be locked.
         use(w,left);use(w,left);use(w,right);

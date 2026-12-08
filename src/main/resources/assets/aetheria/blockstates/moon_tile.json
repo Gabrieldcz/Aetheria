@@ -1,0 +1,16 @@
+{
+  "variants": {
+    "phase=0": {
+      "model": "aetheria:block/moon_tile_0"
+    },
+    "phase=1": {
+      "model": "aetheria:block/moon_tile_1"
+    },
+    "phase=2": {
+      "model": "aetheria:block/moon_tile_2"
+    },
+    "phase=3": {
+      "model": "aetheria:block/moon_tile_3"
+    }
+  }
+}

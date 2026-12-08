@@ -1,0 +1,16 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "aetheria:block/moon_core"
+    },
+    "facing=east": {
+      "model": "aetheria:block/moon_core"
+    },
+    "facing=south": {
+      "model": "aetheria:block/moon_core"
+    },
+    "facing=west": {
+      "model": "aetheria:block/moon_core"
+    }
+  }
+}

@@ -18,7 +18,7 @@ import net.minecraft.world.World;
 
 /**
  * F10: the Pressure Gate (tools/generate_abyss.py, the entrance piece). Holds the two tank levels, shows them as
- * water behind the glass, marks each target with a lantern in the wall behind its tank, and opens the copper grate
+ * water behind the glass, marks each target with lanterns in the pillars beside its tank, and opens the copper grate
  * at the stairway once both match. Everything is saved here, so a restart or an unloaded chunk changes nothing;
  * once open it stays open. Offsets are from this core, set in the floor at the middle of the hall, facing north.
  */
@@ -48,12 +48,20 @@ public final class PressureGateBlockEntity extends BlockEntity {
             if(!st.equals(want))w.setBlockState(b,want,3);
         }
     }
-    /** The target lines: a sea lantern in the wall behind each tank at the wanted height, the rest dark stone. */
+    /** Where a side's target is marked: the two pillars beside its tank (4 blocks out, 3 either way along it). */
+    public BlockPos markAt(int side,int end,int y){return at(side==0?-4:4,y,end==0?-3:3);}
+    /**
+     * The target lines: a sea lantern set into both pillars beside each tank at the wanted height, the rest of the
+     * pillars prismarine as built. The side doorways behind the tanks are glazed, so the water never runs into the
+     * halls beyond and those halls look into the tank.
+     */
     private void mark(ServerWorld w){
         int[] t=target();
-        for(int side=0;side<2;side++)for(int y=1;y<=PressureBalance.TOP;y++){
-            var b=at(side==0?-7:7,y,0);
-            w.setBlockState(b,(y==t[side]?Blocks.SEA_LANTERN:Blocks.DARK_PRISMARINE).getDefaultState(),3);
+        for(int side=0;side<2;side++){
+            for(int end=0;end<2;end++)for(int y=1;y<=PressureBalance.TOP;y++){var b=markAt(side,end,y);
+                w.setBlockState(b,(y==t[side]?Blocks.SEA_LANTERN:y==1?Blocks.PRISMARINE_BRICKS:Blocks.PRISMARINE).getDefaultState(),3);}
+            for(int dz=-1;dz<=1;dz++)for(int y=1;y<=3;y++){var b=at(side==0?-7:7,y,dz);var st=w.getBlockState(b);
+                if(st.isAir()||st.isOf(Blocks.WATER)||st.isOf(Blocks.JIGSAW))w.setBlockState(b,Blocks.GLASS.getDefaultState(),3);}
         }
     }
     private void openGate(ServerWorld w){

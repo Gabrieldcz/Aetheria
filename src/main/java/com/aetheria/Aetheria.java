@@ -63,6 +63,7 @@ public final class Aetheria implements ModInitializer {
         com.aetheria.expansion.RealmNature.init();
         com.aetheria.expansion.ArtisanBlocks.init();
         com.aetheria.expansion.RealmCommands.init();
+        com.aetheria.expansion.MoonArchivePuzzle.init();
         com.aetheria.ocean.OceanContent.init();
         net.minecraft.registry.Registry.register(net.minecraft.registry.Registries.STRUCTURE_TYPE,
                 net.minecraft.util.Identifier.of(MOD_ID,"nether_cavern"),

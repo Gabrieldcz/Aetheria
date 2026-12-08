@@ -4,7 +4,7 @@ package com.aetheria.puzzle;
  * F10: the Pressure Gate of the abyssal sanctuary. Two glass tanks hold water from 0 to {@link #TOP} blocks; two valves
  * move water into both at once (the left one one block left and two right, the right one the reverse), wrapping
  * past the top back to empty, and a drain empties both. The gate opens when each tank stands at the line marked
- * by a lantern in the wall behind it. Pure, so tests can drive it; the block entity only shows the levels.
+ * by sea lanterns in the pillars beside it. Pure, so tests can drive it; the block entity only shows the levels.
  * The valves form an invertible matrix modulo {@link #LEVELS}, so every target is reachable from every state:
  * nobody can lock the gate for good, and the drain is always a safe start over.
  */

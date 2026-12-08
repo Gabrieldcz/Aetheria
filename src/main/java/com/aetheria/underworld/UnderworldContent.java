@@ -97,6 +97,7 @@ public final class UnderworldContent {
         OlympusTemple.init();
         OlympusSky.init();
         TartarusPit.init();
+        TartarusDial.init();
         // A memória da ampulheta de onde cada jogador esteve: descartada quando ele sai.
         net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents.DISCONNECT.register((h,srv)->Hourglass.TRAIL.remove(h.player.getUuid()));
         net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents.SERVER_STOPPED.register(srv->Hourglass.TRAIL.clear());

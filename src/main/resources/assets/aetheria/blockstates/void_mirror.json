@@ -1,0 +1,11 @@
+{
+  "variants": {
+    "lean=0": {
+      "model": "aetheria:block/void_mirror"
+    },
+    "lean=1": {
+      "model": "aetheria:block/void_mirror",
+      "y": 90
+    }
+  }
+}

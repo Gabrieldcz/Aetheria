@@ -3513,5 +3513,18 @@
   "seal.aetheria.voice_of.2": "of Ash",
   "seal.aetheria.voice_of.3": "of the Tide",
   "seal.aetheria.voice_of.4": "of the Root",
-  "seal.aetheria.voice_of.5": "of the Void"
+  "seal.aetheria.voice_of.5": "of the Void",
+  "block.aetheria.void_mirror": "Void Mirror",
+  "sign.aetheria.seal_trial.2.1": "THE EMBERS",
+  "sign.aetheria.seal_trial.2.2": "Each fire moves",
+  "sign.aetheria.seal_trial.2.3": "its neighbours.",
+  "sign.aetheria.seal_trial.2.4": "Light all eight.",
+  "sign.aetheria.seal_trial.3.1": "THE SLUICES",
+  "sign.aetheria.seal_trial.3.2": "Touch a tank,",
+  "sign.aetheria.seal_trial.3.3": "then another;",
+  "sign.aetheria.seal_trial.3.4": "%s in one tank.",
+  "sign.aetheria.seal_trial.5.1": "THE MIRRORS",
+  "sign.aetheria.seal_trial.5.2": "Turn mirrors;",
+  "sign.aetheria.seal_trial.5.3": "lead the light",
+  "sign.aetheria.seal_trial.5.4": "to the eye."
 }

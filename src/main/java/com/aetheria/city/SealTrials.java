@@ -4,6 +4,10 @@ import com.aetheria.Aetheria;
 import com.aetheria.puzzle.ConvergenceVoices;
 import com.aetheria.puzzle.MemoryEchoes;
 import com.aetheria.puzzle.RootPath;
+import com.aetheria.puzzle.RingEmbers;
+import com.aetheria.puzzle.TideTanks;
+import com.aetheria.puzzle.VoidMirrors;
+import net.minecraft.block.CampfireBlock;
 import com.aetheria.stats.StatsAttachment;
 import com.aetheria.stats.StatsService;
 import net.minecraft.block.Block;
@@ -67,7 +71,9 @@ public final class SealTrials {
         String qa(Ctx c,ServerPlayerEntity fake);
     }
     static final Map<Integer,Trial> TRIALS=new HashMap<>();
-    static{TRIALS.put(1,new Echoes());TRIALS.put(4,new Roots());TRIALS.put(6,new Voices());}
+    static{TRIALS.put(1,new Echoes());TRIALS.put(2,new Embers());TRIALS.put(3,new Tanks());TRIALS.put(4,new Roots());TRIALS.put(5,new Mirrors());TRIALS.put(6,new Voices());}
+    public static final Block MIRROR=net.minecraft.registry.Registry.register(net.minecraft.registry.Registries.BLOCK,Identifier.of("aetheria","void_mirror"),
+        new VoidMirrorBlock(net.minecraft.block.AbstractBlock.Settings.copy(Blocks.OBSIDIAN).strength(-1F,3600000F).luminance(st->4)));
 
     public static final class State extends PersistentState {
         private static final Type<State> TYPE=new Type<>(State::new,State::read,null);
@@ -80,6 +86,7 @@ public final class SealTrials {
     private static final Map<UUID,BlockPos> standing=new HashMap<>();
 
     public static void init(){
+        net.minecraft.registry.Registry.register(net.minecraft.registry.Registries.ITEM,Identifier.of("aetheria","void_mirror"),new net.minecraft.item.BlockItem(MIRROR,new net.minecraft.item.Item.Settings()));
         net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents.END_SERVER_TICK.register(SealTrials::tick);
         net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents.SERVER_STOPPED.register(s->standing.clear());
         net.fabricmc.fabric.api.event.player.UseBlockCallback.EVENT.register((p,world,hand,hit)->{
@@ -150,12 +157,13 @@ public final class SealTrials {
         Aetheria.LOGGER.info("[SealTrial] seal {} answered at {} after {} misses",c.seal(),c.center().toShortString(),n.getInt("fails"));
     }
     /** The entry sign, by the south causeway, facing those who come in. */
-    static void sign(Ctx c,String key){
+    static void sign(Ctx c,String key){sign(c,key,null);}
+    static void sign(Ctx c,String key,Object arg){
         c.set(2,0,19,c.w().getBlockState(c.at(2,0,18)));
         c.set(2,1,19,Blocks.DARK_OAK_SIGN.getDefaultState().with(net.minecraft.block.SignBlock.ROTATION,0));
         if(c.w().getBlockEntity(c.at(2,1,19)) instanceof net.minecraft.block.entity.SignBlockEntity s){
             var text=new net.minecraft.block.entity.SignText();
-            for(int i=0;i<4;i++)text=text.withMessage(i,Text.translatable(key+(i+1)));
+            for(int i=0;i<4;i++)text=text.withMessage(i,arg!=null&&i==3?Text.translatable(key+(i+1),arg):Text.translatable(key+(i+1)));
             s.setText(text.withColor(net.minecraft.util.DyeColor.WHITE).withGlowing(true),true);c.w().updateListeners(c.at(2,1,19),s.getCachedState(),s.getCachedState(),3);}
     }
 
@@ -263,6 +271,116 @@ public final class SealTrials {
             boolean grewBack=c.w().getBlockState(cell(c,walk.get(0))).isOf(Blocks.MOSS_BLOCK)&&c.n().getIntArray("trail").length==0;
             for(int i:walk)step(c,fake,cell(c,i));
             return (grewBack?"PASS":"FAIL no regrow")+" tiles="+walk.size()+" start="+start;
+        }
+    }
+
+    /** A spot on the rim, inside the wall (radius 20), at an angle from the north, clockwise. */
+    static int[] rim(double degrees){double a=Math.toRadians(degrees);return new int[]{(int)Math.round(20*Math.sin(a)),(int)Math.round(-20*Math.cos(a))};}
+    static void clearAbove(Ctx c,int x,int z,int from,int to){for(int y=from;y<=to;y++)if(!c.w().getBlockState(c.at(x,y,z)).isAir())c.set(x,y,z,Blocks.AIR.getDefaultState());}
+
+    // ================================================================ 2 Cinza: the Embers
+    /** Eight campfires round the rim; touching one turns it and its two neighbours; light all eight. */
+    static final class Embers implements Trial {
+        static final int[][] FIRE=new int[8][];
+        static{for(int i=0;i<8;i++)FIRE[i]=rim(22.5+45*i);}
+        int lit(Ctx c){int l=0;for(int i=0;i<8;i++){var b=c.w().getBlockState(c.at(FIRE[i][0],1,FIRE[i][1]));if(b.isOf(Blocks.CAMPFIRE)&&b.get(CampfireBlock.LIT))l|=1<<i;}return l;}
+        void show(Ctx c,int l){for(int i=0;i<8;i++){var b=c.at(FIRE[i][0],1,FIRE[i][1]);var st=c.w().getBlockState(b);boolean on=(l>>i&1)==1;
+            if(!st.isOf(Blocks.CAMPFIRE))c.w().setBlockState(b,Blocks.CAMPFIRE.getDefaultState().with(CampfireBlock.LIT,on),Block.NOTIFY_ALL);
+            else if(st.get(CampfireBlock.LIT)!=on)c.w().setBlockState(b,st.with(CampfireBlock.LIT,on),Block.NOTIFY_ALL);}}
+        @Override public void lay(Ctx c){for(int i=0;i<8;i++){c.set(FIRE[i][0],0,FIRE[i][1],Blocks.POLISHED_BLACKSTONE_BRICKS.getDefaultState());clearAbove(c,FIRE[i][0],FIRE[i][1],1,3);}
+            show(c,RingEmbers.deal(c.seed(),c.turn()));sign(c,"sign.aetheria.seal_trial.2.");}
+        @Override public boolean present(Ctx c){return c.w().getBlockState(c.at(FIRE[0][0],1,FIRE[0][1])).isOf(Blocks.CAMPFIRE);}
+        @Override public boolean use(Ctx c,PlayerEntity p,BlockPos at){
+            int i=-1;for(int k=0;k<8;k++)if(at.equals(c.at(FIRE[k][0],1,FIRE[k][1])))i=k;if(i<0||c.n().getBoolean("solved"))return i>=0;
+            int l=RingEmbers.touch(lit(c),i);show(c,l);c.n().putInt("fails",c.n().getInt("fails")+1);c.dirty();
+            c.w().playSound(null,at,SoundEvents.ITEM_FIRECHARGE_USE,SoundCategory.BLOCKS,.8F,.8F+Integer.bitCount(l)*.08F);
+            if(l==RingEmbers.ALL)solved(c);return true;
+        }
+        @Override public void tick(Ctx c){if(hinting(c,RingEmbers.HINT_AFTER)&&c.w().getTime()%40==0){int h=RingEmbers.hint(lit(c));if(h>=0)glow(c,c.at(FIRE[h][0],1,FIRE[h][1]));}}
+        /** QA: reads which fires burn, works out the touches, and uses each campfire as a player would. */
+        @Override public String qa(Ctx c,ServerPlayerEntity fake){
+            int l=lit(c),plan=RingEmbers.solve(l);
+            for(int i=0;i<8;i++)if((plan>>i&1)==1)use(c,fake,c.at(FIRE[i][0],1,FIRE[i][1]));
+            return (lit(c)==RingEmbers.ALL?"PASS":"FAIL lit="+Integer.toBinaryString(lit(c)))+" start="+Integer.toBinaryString(l)+" touches="+Integer.bitCount(plan);
+        }
+    }
+
+    // ================================================================ 3 Maré: the Sluices
+    /** Three glass tanks on the rim, the tallest full; choose one, then another, to pour; leave the measure the sign asks. */
+    static final class Tanks implements Trial {
+        static final int[][] TANK={rim(-67.5),rim(-22.5),rim(22.5)};
+        TideTanks.Deal deal(Ctx c){return TideTanks.deal(c.seed(),c.turn());}
+        int[] water(Ctx c){int[] w=c.n().getIntArray("water");return w.length==3?w:deal(c).start();}
+        void show(Ctx c,int[] w){var d=deal(c);int sel=c.n().contains("chosen")?c.n().getInt("chosen"):-1;
+            for(int t=0;t<3;t++){for(int y=1;y<=d.cap()[t];y++)c.set(TANK[t][0],y,TANK[t][1],(y<=w[t]?Blocks.LIGHT_BLUE_STAINED_GLASS:Blocks.GLASS).getDefaultState());
+                c.set(TANK[t][0],d.cap()[t]+1,TANK[t][1],Blocks.WAXED_COPPER_BULB.getDefaultState().with(BulbBlock.LIT,t==sel));}
+            c.n().putIntArray("water",w);c.dirty();}
+        int tankOf(Ctx c,BlockPos at){var d=deal(c);for(int t=0;t<3;t++)if(at.getX()==c.center().getX()+TANK[t][0]&&at.getZ()==c.center().getZ()+TANK[t][1]&&at.getY()>c.center().getY()&&at.getY()<=c.center().getY()+d.cap()[t]+1)return t;return -1;}
+        @Override public void lay(Ctx c){var d=deal(c);for(int[] t:TANK){c.set(t[0],0,t[1],Blocks.PRISMARINE_BRICKS.getDefaultState());clearAbove(c,t[0],t[1],1,10);}
+            c.n().remove("chosen");show(c,d.start());sign(c,"sign.aetheria.seal_trial.3.",d.goal());}
+        @Override public boolean present(Ctx c){return c.w().getBlockState(c.at(TANK[0][0],1,TANK[0][1])).isOf(Blocks.LIGHT_BLUE_STAINED_GLASS)||c.w().getBlockState(c.at(TANK[0][0],1,TANK[0][1])).isOf(Blocks.GLASS);}
+        @Override public boolean use(Ctx c,PlayerEntity p,BlockPos at){
+            int t=tankOf(c,at);if(t<0)return false;if(c.n().getBoolean("solved"))return true;
+            if(!c.n().contains("chosen")){c.n().putInt("chosen",t);show(c,water(c));c.w().playSound(null,at,SoundEvents.BLOCK_COPPER_BULB_TURN_ON,SoundCategory.BLOCKS,1F,1F);return true;}
+            int from=c.n().getInt("chosen");c.n().remove("chosen");
+            if(from==t){show(c,water(c));return true;}
+            var d=deal(c);int[] w=TideTanks.pour(d.cap(),water(c),from,t);show(c,w);c.n().putInt("fails",c.n().getInt("fails")+1);c.dirty();
+            c.w().playSound(null,at,SoundEvents.ITEM_BUCKET_EMPTY,SoundCategory.BLOCKS,1F,1F);
+            if(TideTanks.done(w,d.goal()))solved(c);return true;
+        }
+        @Override public void tick(Ctx c){if(hinting(c,TideTanks.HINT_AFTER)&&c.w().getTime()%40==0){var d=deal(c);var plan=TideTanks.solve(d.cap(),water(c),d.goal());
+            if(plan!=null&&!plan.isEmpty()){int t=c.n().contains("chosen")?plan.get(0)[1]:plan.get(0)[0];glow(c,c.at(TANK[t][0],d.cap()[t]+1,TANK[t][1]));}}}
+        /** QA: measures each tank's height and water by its glass, reads the asked measure off the sign, and pours as a player would (choose, then pour). */
+        @Override public String qa(Ctx c,ServerPlayerEntity fake){
+            int[] cap=new int[3],w=new int[3];
+            for(int t=0;t<3;t++)for(int y=1;y<=10;y++){var b=c.w().getBlockState(c.at(TANK[t][0],y,TANK[t][1]));if(b.isOf(Blocks.LIGHT_BLUE_STAINED_GLASS)){cap[t]++;w[t]++;}else if(b.isOf(Blocks.GLASS))cap[t]++;}
+            int goal=-1;if(c.w().getBlockEntity(c.at(2,1,19)) instanceof net.minecraft.block.entity.SignBlockEntity s&&s.getFrontText().getMessage(3,false).getContent() instanceof net.minecraft.text.TranslatableTextContent tr&&tr.getArgs().length>0)goal=Integer.parseInt(String.valueOf(tr.getArgs()[0]).replaceAll("[^0-9]",""));
+            if(goal<0)return "FAIL no measure on the sign";
+            var plan=TideTanks.solve(cap,w,goal);if(plan==null)return "FAIL no way from what is shown";
+            for(int[] p:plan){use(c,fake,c.at(TANK[p[0]][0],1,TANK[p[0]][1]));use(c,fake,c.at(TANK[p[1]][0],cap[p[1]],TANK[p[1]][1]));}
+            return (TideTanks.done(water(c),goal)?"PASS":"FAIL water="+Arrays.toString(water(c)))+" tanks="+Arrays.toString(cap)+" goal="+goal+" pours="+plan.size();
+        }
+    }
+
+    // ================================================================ 5 Vazio: the Mirrors
+    /** A 5x5 floor south of the altar with seven mirrors; a beam from the west; lead it out through the eye. */
+    static final class Mirrors implements Trial {
+        static final int X0=-2,Z0=5;
+        VoidMirrors.Deal deal(Ctx c){return VoidMirrors.deal(c.seed(),c.turn());}
+        BlockPos cell(Ctx c,int i){return c.at(X0+i%VoidMirrors.SIZE,0,Z0+i/VoidMirrors.SIZE);}
+        int[] exitAt(int e){return e<5?new int[]{X0+e,Z0-1}:e<10?new int[]{X0+5,Z0+e-5}:e<15?new int[]{X0+e-10,Z0+5}:new int[]{X0-1,Z0+e-15};}
+        int[] lean(Ctx c){int[] l=new int[VoidMirrors.CELLS];for(int i=0;i<VoidMirrors.CELLS;i++){var b=c.w().getBlockState(cell(c,i));if(b.isOf(MIRROR))l[i]=b.get(VoidMirrorBlock.LEAN);}return l;}
+        @Override public void lay(Ctx c){var d=deal(c);
+            for(int x=X0-1;x<=X0+5;x++)for(int z=Z0-1;z<=Z0+5;z++){c.set(x,0,z,Blocks.PURPUR_BLOCK.getDefaultState());clearAbove(c,x,z,1,2);}
+            for(int i=0;i<VoidMirrors.CELLS;i++)c.w().setBlockState(cell(c,i),d.mirror()[i]?MIRROR.getDefaultState().with(VoidMirrorBlock.LEAN,d.start()[i]):Blocks.OBSIDIAN.getDefaultState(),Block.NOTIFY_ALL);
+            c.set(X0-1,0,Z0+d.row(),Blocks.MAGENTA_GLAZED_TERRACOTTA.getDefaultState().with(net.minecraft.block.GlazedTerracottaBlock.FACING,net.minecraft.util.math.Direction.WEST));
+            int[] e=exitAt(d.eye());c.set(e[0],0,e[1],Blocks.WAXED_COPPER_BULB.getDefaultState().with(BulbBlock.LIT,false));
+            sign(c,"sign.aetheria.seal_trial.5.");}
+        @Override public boolean present(Ctx c){var b=c.w().getBlockState(cell(c,0));return b.isOf(MIRROR)||b.isOf(Blocks.OBSIDIAN);}
+        void beam(Ctx c,int[] lean){var d=deal(c);var path=new ArrayList<Integer>();int out=VoidMirrors.trace(d.mirror(),lean,d.row(),path);
+            for(int i:path){var b=cell(c,i);c.w().spawnParticles(ParticleTypes.END_ROD,b.getX()+.5,b.getY()+1.15,b.getZ()+.5,2,.15,0,.15,0);}
+            int[] e=exitAt(out);var b=c.at(e[0],0,e[1]);c.w().spawnParticles(ParticleTypes.END_ROD,b.getX()+.5,b.getY()+1.15,b.getZ()+.5,3,.1,.1,.1,0);}
+        @Override public boolean use(Ctx c,PlayerEntity p,BlockPos at){
+            var st=c.w().getBlockState(at);if(!st.isOf(MIRROR))return false;if(c.n().getBoolean("solved"))return true;
+            c.w().setBlockState(at,st.with(VoidMirrorBlock.LEAN,1-st.get(VoidMirrorBlock.LEAN)),Block.NOTIFY_ALL);
+            c.w().playSound(null,at,SoundEvents.BLOCK_AMETHYST_CLUSTER_PLACE,SoundCategory.BLOCKS,1F,1.3F);
+            c.n().putInt("fails",c.n().getInt("fails")+1);c.dirty();
+            var d=deal(c);int[] l=lean(c);beam(c,l);
+            if(VoidMirrors.trace(d.mirror(),l,d.row(),null)==d.eye()){int[] e=exitAt(d.eye());c.set(e[0],0,e[1],Blocks.WAXED_COPPER_BULB.getDefaultState().with(BulbBlock.LIT,true));solved(c);}
+            return true;
+        }
+        @Override public void tick(Ctx c){if(c.w().getTime()%10==0)beam(c,lean(c));
+            if(hinting(c,VoidMirrors.HINT_AFTER)&&c.w().getTime()%40==0){var d=deal(c);int h=VoidMirrors.hint(d.mirror(),lean(c),d.row(),d.eye());if(h>=0)glow(c,cell(c,h));}}
+        /** QA: reads the mirrors, the beam's source and the eye off the floor, works out the flips, and uses each mirror as a player would. */
+        @Override public String qa(Ctx c,ServerPlayerEntity fake){
+            boolean[] m=new boolean[VoidMirrors.CELLS];for(int i=0;i<VoidMirrors.CELLS;i++)m[i]=c.w().getBlockState(cell(c,i)).isOf(MIRROR);
+            int row=-1,eye=-1;for(int z=0;z<5;z++)if(c.w().getBlockState(c.at(X0-1,0,Z0+z)).isOf(Blocks.MAGENTA_GLAZED_TERRACOTTA))row=z;
+            for(int e=0;e<20;e++){int[] p=exitAt(e);if(c.w().getBlockState(c.at(p[0],0,p[1])).isOf(Blocks.WAXED_COPPER_BULB))eye=e;}
+            if(row<0||eye<0)return "FAIL source "+row+" eye "+eye;
+            var flips=VoidMirrors.solve(m,lean(c),row,eye);if(flips==null)return "FAIL no way from what is shown";
+            for(int i:flips)use(c,fake,cell(c,i));
+            boolean lit=c.w().getBlockState(c.at(exitAt(eye)[0],0,exitAt(eye)[1])).get(BulbBlock.LIT);
+            return (lit?"PASS":"FAIL eye dark")+" row="+row+" eye="+eye+" flips="+flips.size();
         }
     }
 

@@ -33,4 +33,25 @@ class SealTrialsLogicTest {
             for(int v:o)p=ConvergenceVoices.strike(seed,p,v);assertEquals(5,p);}
         assertTrue(orders.size()>=60);
     }
+    @Test void everyEmberRingLightsAndTheHintsLeadHome(){
+        for(int l=0;l<=RingEmbers.ALL;l++){int s=RingEmbers.solve(l);int x=l;for(int i=0;i<8;i++)if((s>>i&1)==1)x=RingEmbers.touch(x,i);assertEquals(RingEmbers.ALL,x);}
+        for(long seed=0;seed<100;seed++){int l=RingEmbers.deal(seed,0);int g=0;while(l!=RingEmbers.ALL&&g++<10)l=RingEmbers.touch(l,RingEmbers.hint(l));assertEquals(RingEmbers.ALL,l);}
+        assertEquals(0b10000011,RingEmbers.touch(0,0));
+    }
+    @Test void tankDealsAreReachableAndPoursKeepTheWater(){
+        assertArrayEquals(new int[]{3,5,0},TideTanks.pour(new int[]{8,5,3},new int[]{8,0,0},0,1));
+        assertArrayEquals(new int[]{3,2,3},TideTanks.pour(new int[]{8,5,3},new int[]{3,5,0},1,2));
+        for(long seed=0;seed<100;seed++){var d=TideTanks.deal(seed,0);int[] w=d.start();var plan=TideTanks.solve(d.cap(),w,d.goal());
+            assertTrue(plan.size()>=4&&plan.size()<=9);for(int[] p:plan){w=TideTanks.pour(d.cap(),w,p[0],p[1]);assertEquals(d.cap()[0],w[0]+w[1]+w[2]);}
+            assertTrue(TideTanks.done(w,d.goal()));}
+    }
+    @Test void mirrorsBendTheBeamAndEveryDealReachesItsEye(){
+        boolean[] m=new boolean[25];int[] lean=new int[25];
+        assertEquals(5+2,VoidMirrors.trace(m,lean,2,null),"no mirror: straight across");
+        m[12]=true;lean[12]=0;assertEquals(2,VoidMirrors.trace(m,lean,2,null),"/ turns an eastward beam north");
+        lean[12]=1;assertEquals(12,VoidMirrors.trace(m,lean,2,null),"\\ turns it south");
+        for(long seed=0;seed<60;seed++){var d=VoidMirrors.deal(seed,0);assertNotEquals(d.eye(),VoidMirrors.trace(d.mirror(),d.start(),d.row(),null));
+            int[] l=d.start().clone();int g=0;while(VoidMirrors.trace(d.mirror(),l,d.row(),null)!=d.eye()&&g++<10){int h=VoidMirrors.hint(d.mirror(),l,d.row(),d.eye());assertTrue(d.mirror()[h]);l[h]^=1;}
+            assertEquals(d.eye(),VoidMirrors.trace(d.mirror(),l,d.row(),null));}
+    }
 }

@@ -21,7 +21,7 @@ import java.util.List;
  */
 public final class HorizonViewSmokeTest {
     /** mode: the game mode for this view (spectator unless given; F10 uses survival to stand on puzzle stones). */
-    record Spot(String name,double x,String y,double z,float yaw,float pitch,String time,String weather,int dwell,String mode){}
+    record Spot(String name,double x,String y,double z,float yaw,float pitch,String time,String weather,int dwell,String mode,String dim){}
     private final List<Spot> spots=new ArrayList<>();
     private int tick,index=-1,at,samples,sum,min=Integer.MAX_VALUE,mobs,drawn;
     private boolean done,placed;
@@ -30,7 +30,7 @@ public final class HorizonViewSmokeTest {
         for(String s:System.getProperty("aetheria.horizonViewSpots","").split(";")){
             String[] p=s.split(":");if(p.length<7)continue;
             spots.add(new Spot(p[0],Double.parseDouble(p[1]),p[2],Double.parseDouble(p[3]),Float.parseFloat(p[4]),Float.parseFloat(p[5]),p[6],
-                p.length>7?p[7]:"clear",p.length>8?Integer.parseInt(p[8]):0,p.length>9?p[9]:"spectator"));
+                p.length>7?p[7]:"clear",p.length>8?Integer.parseInt(p[8]):0,p.length>9?p[9]:"spectator",p.length>10?p[10].replace('.',':'):""));
         }
         Aetheria.LOGGER.info("[HorizonQA] {} views",spots.size());
     }
@@ -55,7 +55,8 @@ public final class HorizonViewSmokeTest {
             command(c,"weather "+s.weather()+" 100000");
             // Relative heights first go to the surface, so the column below loads before the floor is looked for.
             double y=s.y().startsWith("g")?200:s.y().startsWith("f")||s.y().startsWith("s")?c.world.getSeaLevel()-1:Double.parseDouble(s.y());
-            command(c,"tp @s "+s.x()+" "+y+" "+s.z()+" "+s.yaw()+" "+s.pitch());
+            // 11th field: a dimension, with "." for ":" (aetheria.olympus), since ":" separates the fields.
+            command(c,(s.dim().isEmpty()?"":"execute in "+s.dim()+" run ")+"tp @s "+s.x()+" "+y+" "+s.z()+" "+s.yaw()+" "+s.pitch());
             placed=!(s.y().startsWith("f")||s.y().startsWith("s")||s.y().startsWith("g"));
         }
         Spot s=spots.get(index);
@@ -69,7 +70,8 @@ public final class HorizonViewSmokeTest {
                 while(p.getY()>c.world.getBottomY()&&c.world.getFluidState(p).isIn(FluidTags.WATER))p.move(0,-1,0);
                 y=Math.min(sea-2,p.getY()+1+Integer.parseInt(s.y().substring(2)));
             }
-            command(c,"tp @s "+s.x()+" "+y+" "+s.z()+" "+s.yaw()+" "+s.pitch());placed=true;
+            // 11th field: a dimension, with "." for ":" (aetheria.olympus), since ":" separates the fields.
+            command(c,(s.dim().isEmpty()?"":"execute in "+s.dim()+" run ")+"tp @s "+s.x()+" "+y+" "+s.z()+" "+s.yaw()+" "+s.pitch());placed=true;
         }
         // Count once a second during the dwell, after the place has had a few seconds to fill.
         if(s.dwell()>0&&tick>at+140&&tick<=at+140+s.dwell()&&(tick-at)%20==0){

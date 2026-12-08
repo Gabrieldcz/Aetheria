@@ -73,7 +73,7 @@ public final class RealmSurface {
         MaterialRule forests=condition(STONE_DEPTH_FLOOR,condition(dry(),sequence(
                 condition(biome(MOONLIT,MATA),sequence(condition(noise(0.35,1e9),podzol),condition(noise(-1e9,-0.6),coarse))),
                 condition(biome(BOSQUE,SELVA),condition(noise(0.45,1e9),podzol)),
-                condition(biome(CINDER),sequence(condition(noise(0.25,1e9),coarse),condition(noise(-1e9,-0.7),b(Blocks.GRAVEL)))))));
+                condition(biome(CINDER),sequence(condition(noise(-0.15,1e9),coarse),condition(noise(-1e9,-0.55),b(Blocks.GRAVEL)))))));
         return condition(surface(),sequence(dunas,desfiladeiro,cume,pico,charco,forests));
     }
 

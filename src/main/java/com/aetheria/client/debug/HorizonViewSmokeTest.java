@@ -16,7 +16,7 @@ import java.util.List;
  * landmarks on the horizon can be looked at. Stops the server at the end. Started from AetheriaClient when
  * -Daetheria.horizonViewQa is set.
  * <p>F13 dives: y may be "f+N" (N blocks above the sea floor under x,z, found once the column has loaded) or "s-N" (N
- * below sea level). With a dwell (ticks), the view is held that long and the life in sight is counted every second:
+ * below sea level) or "g+N" (N above the top block, F15 contact sheets). With a dwell (ticks), the view is held that long and the life in sight is counted every second:
  * fish and gulls drawn by the client (AmbientSea) and living creatures within 32 blocks, logged as "[HorizonQA] life".
  */
 public final class HorizonViewSmokeTest {
@@ -52,14 +52,16 @@ public final class HorizonViewSmokeTest {
             command(c,"time set "+s.time());
             command(c,"weather "+s.weather()+" 100000");
             // Relative heights first go to the surface, so the column below loads before the floor is looked for.
-            double y=s.y().startsWith("f")||s.y().startsWith("s")?c.world.getSeaLevel()-1:Double.parseDouble(s.y());
+            double y=s.y().startsWith("g")?200:s.y().startsWith("f")||s.y().startsWith("s")?c.world.getSeaLevel()-1:Double.parseDouble(s.y());
             command(c,"tp @s "+s.x()+" "+y+" "+s.z()+" "+s.yaw()+" "+s.pitch());
-            placed=!(s.y().startsWith("f")||s.y().startsWith("s"));
+            placed=!(s.y().startsWith("f")||s.y().startsWith("s")||s.y().startsWith("g"));
         }
         Spot s=spots.get(index);
         if(!placed&&tick==at+80){
             int sea=c.world.getSeaLevel();double y;
             if(s.y().startsWith("s"))y=sea-Integer.parseInt(s.y().substring(2));
+            // F15: "g+N", N blocks above the top of whatever stands there (ground, trees), once the column has loaded.
+            else if(s.y().startsWith("g"))y=c.world.getTopY(net.minecraft.world.Heightmap.Type.MOTION_BLOCKING,(int)Math.floor(s.x()),(int)Math.floor(s.z()))+Integer.parseInt(s.y().substring(2));
             else{
                 var p=new BlockPos.Mutable((int)Math.floor(s.x()),sea-1,(int)Math.floor(s.z()));
                 while(p.getY()>c.world.getBottomY()&&c.world.getFluidState(p).isIn(FluidTags.WATER))p.move(0,-1,0);

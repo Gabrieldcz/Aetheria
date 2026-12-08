@@ -242,6 +242,8 @@ public final class DungeonCoreBlockEntity extends BlockEntity {
                         boolean first=!EchoWorldState.get(level).has(pos,player.getUuid(),"waves");
                         EchoWorldState.get(level).grant(pos, player.getUuid(), "waves");
                         QuestService.onTrialComplete(player, "forest_waves");
+                        var trials=com.aetheria.trial.TrialDataAttachment.get(player);
+                        if(!trials.isCompleted("forest_waves"))com.aetheria.trial.TrialDataAttachment.set(player,trials.withStart("forest_waves").finish(true));
                         if(first) StatsService.set(player, StatsAttachment.get(player).gainXp(80));
                         player.sendMessage(Text.translatable("dungeon.aetheria.waves_complete"), false);
                     }

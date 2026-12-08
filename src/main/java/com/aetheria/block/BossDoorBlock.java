@@ -1,10 +1,6 @@
 package com.aetheria.block;
 
 import com.aetheria.region.Region;
-import com.aetheria.trial.PlayerTrialData;
-import com.aetheria.trial.TrialDataAttachment;
-import com.aetheria.trial.TrialDefinition;
-import com.aetheria.trial.Trials;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
 import net.minecraft.entity.player.PlayerEntity;

@@ -8,7 +8,10 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 
-/** Catalogo de provacoes. Uma por regiao nesta etapa. */
+/**
+ * Catalogo de provacoes. As ondas de verdade correm no nucleo da masmorra (dungeon/DungeonCoreBlockEntity), que conclui
+ * "forest_waves" para a missao provacao_da_mata e anota no historico do jogador (TrialDataAttachment).
+ */
 public final class Trials {
 
     private static final List<TrialDefinition> ALL = List.of(

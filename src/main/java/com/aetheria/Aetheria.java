@@ -15,8 +15,7 @@ import com.aetheria.skills.SkillService;
 import com.aetheria.stats.StatsCommand;
 import com.aetheria.stats.StatsService;
 import com.aetheria.tree.TreeCommand;
-import com.aetheria.trial.TrialCommand;
-import com.aetheria.trial.TrialService;
+import com.aetheria.trial.TrialDataAttachment;
 import net.fabricmc.api.ModInitializer;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -87,8 +86,8 @@ public final class Aetheria implements ModInitializer {
         QuestCommand.init();
         BiomeValidator.init();
         RegionCommand.init();
-        TrialService.init();
-        TrialCommand.init();
+        // The wave trials run in the dungeons (dungeon/DungeonCoreBlockEntity); this keeps players' trial history loading.
+        TrialDataAttachment.init();
         ModNetworking.init();
         com.aetheria.city.CityTitles.init();
         com.aetheria.city.CityDiscovery.init();

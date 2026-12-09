@@ -8,107 +8,53 @@ import java.util.List;
  * Tabelas puras e uma escolha com seed, para cada fala ser conferida no CitizenScheduleTest.
  */
 public final class CitizenTalk {
-    static <T> T pick(List<T> pool,long seed){return pool.get((int)Math.floorMod(CitizenSchedule.mix(seed),(long)pool.size()));}
+    static <T> T pick(List<T> pool,long seed){return pool.get(index(pool.size(),seed));}
+    /** The same seeded choice as {@link #pick}, as an index into a table of n lines. */
+    static int index(int n,long seed){return (int)Math.floorMod(CitizenSchedule.mix(seed),(long)n);}
 
-    private static String hello(long time){long t=Math.floorMod(time,24000L);return t<6000?"Bom dia":t<12500?"Boa tarde":"Boa noite";}
+    // Every line is a key of the language files (citizen.aetheria.*) with its arguments: the reader's client picks the
+    // language (DialogueScreen.said for conversations, DialogueService.text for the lines over the hotbar and in chat).
+    private static final String K="citizen.aetheria.";
+    private static String l(String key,String... args){return com.aetheria.dialogue.DialogueService.line(K+key,args);}
+    private static String hello(long time){long t=Math.floorMod(time,24000L);return K+"hello."+(t<6000?"morning":t<12500?"afternoon":"night");}
+    /** A city's name as a language key; an unknown city is just "Aetheria". */
+    public static String cityKey(String city){return switch(city){case "valcoroa","limiar","vidral","forjaluto","mare_vela"->"city.aetheria."+city;default->"Aetheria";};}
     public static String greet(int kind,long time,long seed,String city){
-        String h=hello(time),n=CityStreetLife.cityName(city);
-        if(kind==0)return pick(List.of(h+", viajante. Ande em paz por "+n+".","Salve! A guarda de "+n+" está de olho em tudo.",h+". Qualquer encrenca, chame a guarda.","Às suas ordens, viajante.","Salve. Mantenha a lâmina na bainha dentro dos muros."),seed);
-        if(kind==1)return pick(List.of(h+"! Passe na minha banca, tenho do bom e do melhor.",h+", freguês! Hoje tem desconto no sorriso.","Ei, viajante! Venha ver antes que acabe."),seed);
-        return pick(List.of(h+"!",h+", viajante.","Olá! Bem-vindo a "+n+".","Ah, você de novo! "+h+".",h+". Que os ventos lhe sejam leves.","Olha só, um aventureiro! "+h+"."),seed);
+        String h=hello(time),n=cityKey(city);
+        if(kind==0)return l("greet.guard."+index(5,seed),h,n);
+        if(kind==1)return l("greet.merchant."+index(3,seed),h,n);
+        return l("greet.folk."+index(6,seed),h,n);
     }
 
     /** Uma conversinha entre duas pessoas: a primeira diz uma fala, a outra responde. */
     public static String[] smallTalk(String city,long seed){
-        var pool=switch(city){
-            case "vidral"->VIDRAL;case "forjaluto"->FORJALUTO;case "mare_vela"->MARE;case "limiar"->LIMIAR;case "valcoroa"->VALCOROA;default->COMMON;};
-        return Math.floorMod(seed>>>5,3L)==0?pick(COMMON,seed):pick(pool,seed);
+        String pool=switch(city){case "vidral","forjaluto","mare_vela","limiar","valcoroa"->city;default->"common";};
+        if(Math.floorMod(seed>>>5,3L)==0)pool="common";
+        int i=index(TALKS.get(pool),seed);
+        return new String[]{l("talk."+pool+"."+i+".a"),l("talk."+pool+"."+i+".b")};
     }
-    static final List<String[]> COMMON=List.of(
-        new String[]{"Viu o preço do pão hoje?","Nem me fale. Desse jeito eu viro padeiro."},
-        new String[]{"Dormiu bem? Os cachorros latiram a noite toda.","Era a guarda correndo pro portão. Dizem que espantaram três mortos-vivos."},
-        new String[]{"Vai na festa da praça?","Se a minha perna deixar, vou dançar até o sino da meia-noite."},
-        new String[]{"Ouvi dizer que um aventureiro derrubou um dragão.","Aventureiro fala muito. Mas esse aí parecia sério."},
-        new String[]{"Choveu na roupa que eu tinha estendido.","Aqui em cima o céu muda de ideia mais rápido que mercador."},
-        new String[]{"O sacerdote disse que as Fendas andam inquietas.","O sacerdote diz isso toda semana. Mas, desta vez, eu acredito."},
-        new String[]{"Minha filha quer ser guarda.","Deixa. Melhor ela vigiando o portão que eu."},
-        new String[]{"Aquela hospedaria serve um ensopado que levanta defunto.","Cuidado com o que deseja, ainda mais perto do cemitério."},
-        new String[]{"Sabe se o mercado abre amanhã cedo?","Abre com o sol, como sempre. O sol é que às vezes se atrasa."},
-        new String[]{"Esses viajantes trazem cada notícia...","E cada sujeira nas botas também."});
-    static final List<String[]> LIMIAR=List.of(
-        new String[]{"As ervas da encosta estão crescendo bonitas este ano.","A curandeira vai fazer xarope pra cidade inteira."},
-        new String[]{"Limiar fica no meio de tudo, por isso todo mundo passa por aqui.","E todo mundo esquece de pagar a bebida."},
-        new String[]{"Vi luzes estranhas para os lados do cemitério velho.","Não olha muito, não. Quem olha demais vira lenda."});
-    static final List<String[]> VIDRAL=List.of(
-        new String[]{"A vidraria soprou um vitral novo pro templo.","Roxo de novo? Esta cidade inteira brilha feito ametista."},
-        new String[]{"Achei um cristal que canta quando bate o vento.","Guarda isso longe dos eruditos, senão vira pesquisa."},
-        new String[]{"Dizem que as minas de ametista chegam até as raízes do mundo.","E que lá embaixo alguém ainda trabalha. Sem lampião."});
-    static final List<String[]> FORJALUTO=List.of(
-        new String[]{"A fundição ficou acesa a noite toda de novo.","Encomenda de espadas. Alguém está esperando uma guerra."},
-        new String[]{"Meu martelo rachou. Vinte anos de serviço.","Leva no ferreiro da praça, ele conserta até coração partido."},
-        new String[]{"A fumaça das chaminés hoje está mais escura.","Carvão novo, das minas do leste. Fede, mas esquenta."});
-    static final List<String[]> MARE=List.of(
-        new String[]{"O mar está calmo hoje. Calmo demais.","Pescador desconfia até de mar bom. Faz parte do ofício."},
-        new String[]{"Pegaram um peixe do tamanho de um barco ontem.","E eu sou a rainha das marés. Conta outra."},
-        new String[]{"O farol piscou três vezes à meia-noite.","Sinal de navio chegando. Ou de faroleiro bebendo."},
-        new String[]{"Dizem que há uma cidade inteira no fundo do mar.","Minha avó dizia o mesmo. Ela também dizia que peixe fala."});
-    static final List<String[]> VALCOROA=List.of(
-        new String[]{"A capital está mais cheia a cada dia.","Todo mundo quer ver a coroa de perto. Eu só quero sossego."},
-        new String[]{"O conselho vai aumentar o imposto das pontes.","De novo? Daqui a pouco cobram pra respirar o ar da praça."},
-        new String[]{"Os estandartes novos chegaram para o palácio.","Azul e ouro, como manda a tradição."});
+    /** How many little talks each city has (citizen.aetheria.talk.<city>.<n>.a/b). */
+    static final java.util.Map<String,Integer> TALKS=java.util.Map.of("common",10,"limiar",3,"vidral",3,"forjaluto",3,"mare_vela",4,"valcoroa",3);
 
     public static String merchantCall(String city,long seed){
-        var own=switch(city){
-            case "vidral"->List.of("Vidro soprado, frascos e lanternas! Brilham mais que a lua!","Cristais de Vidral, direto das minas! Olha a cor!");
-            case "forjaluto"->List.of("Ferro bom, carvão seco, flecha afiada! Chega mais!","Ferramenta de Forjaluto não quebra, só passa de pai pra filho!");
-            case "mare_vela"->List.of("Peixe fresco, pescado hoje cedo! Olha o peixe!","Corda, rede e anzol pra quem vai ao mar!");
-            case "valcoroa"->List.of("Mercadoria digna da capital! Venha conferir!","Sedas, especiarias e lanternas da coroa!");
-            default->List.of("Ervas da encosta, pão quentinho, flechas novas!","Pão, flecha e lanterna! Tudo que um viajante precisa!");};
-        return Math.floorMod(seed,3L)==0?pick(List.of("Aproxima, freguês! Preço bom não espera!","Quem compra hoje não chora amanhã!","Olha a promoção! Só até o sino da tarde!"),seed):pick(own,seed);
+        if(Math.floorMod(seed,3L)==0)return l("call.any."+index(3,seed));
+        String own=switch(city){case "vidral","forjaluto","mare_vela","valcoroa"->city;default->"default";};
+        return l("call."+own+"."+index(2,seed));
     }
 
-    public static String warning(CitizenSchedule.Verdict v,long seed){
-        return switch(v){
-            case WARNING->pick(List.of("Ei! Mãos quietas, viajante. Aqui se respeita o povo.","Mais respeito! Isto é uma cidade, não um campo de batalha."),seed);
-            case LAST_WARNING->pick(List.of("Último aviso, forasteiro. Mais uma e a guarda cai em cima de você.","Já chega! Encoste em mais alguém e vai se ver com a guarda."),seed);
-            case HOSTILE->pick(List.of("Às armas! Prendam esse arruaceiro!","Guardas! Ele está atacando o povo!"),seed);
-        };
-    }
-    public static String help(long seed){return pick(List.of("Socorro! Guardas!","Monstro! Corram pra dentro!","Guardas, aqui! Rápido!","Ai, minha nossa! Socorro!"),seed);}
-    public static String guardCall(long seed){return pick(List.of("Comigo, guardas! Cerquem a criatura!","Reforço aqui! Pelos flancos!","Inimigo dentro dos muros! A mim!"),seed);}
-    public static String retreat(long seed){return pick(List.of("Estou ferido! Cubram minha posição!","Recuando! Segurem a linha!"),seed);}
+    public static String warning(CitizenSchedule.Verdict v,long seed){return l("warn."+v.name().toLowerCase(java.util.Locale.ROOT)+"."+index(2,seed));}
+    public static String help(long seed){return l("help."+index(4,seed));}
+    public static String guardCall(long seed){return l("guard_call."+index(3,seed));}
+    public static String retreat(long seed){return l("retreat."+index(2,seed));}
 
     /** Os chamados da guarda: 0 anoitecer, 1 meia-noite, 2 amanhecer. */
     public static String watchCall(int phase,String city,boolean festa){
-        String n=CityStreetLife.cityName(city);
-        return switch(phase){
-            case 0->festa?"Anoitece em "+n+"! Hoje é noite de festa na praça, venham todos!":"Anoitece em "+n+"! Portões vigiados, moradores para casa!";
-            case 1->"Meia-noite em "+n+", e tudo em paz!";
-            default->"Amanhece em "+n+"! Portões abertos, bom dia a todos!";
-        };
+        String n=cityKey(city);
+        return switch(phase){case 0->l(festa?"watch.dusk_festa":"watch.dusk",n);case 1->l("watch.midnight",n);default->l("watch.dawn",n);};
     }
     /** O que alguém diz que está fazendo quando perguntam aonde vai. */
     public static String doing(CitizenSchedule.Activity a,boolean guard,CitizenSchedule.Duty duty){
-        if(guard)return switch(duty){
-            case GATE->"Vou render o colega no portão. Ninguém passa sem que eu veja.";
-            case PATROL_INNER->"Ronda pelas ruas de dentro. De esquina em esquina, até o fim do turno.";
-            case PATROL_OUTER->"Ronda na muralha de fora. É lá que a noite morde primeiro.";
-            case PLAZA->"Fico de posto na praça. Daqui vejo as quatro ruas.";
-            case REST->"Meu turno acabou. Um pouco de descanso, mas com a espada do lado.";
-            case TOWER->"A lugar nenhum: meu posto é esta torre. O que vier pela estrada leva flecha antes de ver o portão.";
-        };
-        return switch(a){
-            case SLEEP->"Dormir! Já passou da hora, e amanhã é dia de trabalho.";
-            case WAKE->"Acabei de acordar. Primeiro um pouco de ar fresco.";
-            case WORK->"Trabalhar, ora. O ofício não se faz sozinho.";
-            case LUNCH->"Almoçar! Na hospedaria, se sobrar mesa.";
-            case ERRAND->"Uns recados pela cidade. Entregar isso, buscar aquilo...";
-            case SOCIAL->"Dar uma volta, ver gente, saber das novidades.";
-            case TEMPLE->"Ao templo, acender uma vela.";
-            case EVENING->"Pra praça! À noite a gente se junta perto das lanternas.";
-            case FESTA->"Pra festa na praça! Hoje ninguém dorme cedo.";
-            case HOME->"Pra casa. Fechar a porta e descansar.";
-        };
+        return guard?l("doing.guard."+duty.name().toLowerCase(java.util.Locale.ROOT)):l("doing."+a.name().toLowerCase(java.util.Locale.ROOT));
     }
     private CitizenTalk(){}
 

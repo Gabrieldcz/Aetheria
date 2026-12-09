@@ -37,13 +37,13 @@ public final class CityRoads {
     private static final int FLAGS=Block.NOTIFY_LISTENERS|Block.FORCE_STATE;
 
     private static Map<Long,Integer> columns;private static Map<Long,LongArrayList> byChunk;private static LongArrayList pending;
-    private static List<CityRegion> towns;private static final List<List<RoadRules.P>> ROUTES=new ArrayList<>();private static final List<String> NAMES=new ArrayList<>();private static int paved,bridged,posts;private static long paveNs;
+    private static List<CityRegion> towns;private static final List<List<RoadRules.P>> ROUTES=new ArrayList<>();private static final List<String> NAMES=new ArrayList<>();private static int paved,bridged,posts,camps;private static long paveNs;
 
     public static void init(){
         ServerLifecycleEvents.SERVER_STOPPED.register(s->reset());
         ServerTickEvents.END_SERVER_TICK.register(CityRoads::tick);
     }
-    private static void reset(){ROUTES.clear();NAMES.clear();columns=null;byChunk=null;pending=null;towns=null;paved=bridged=posts=0;}
+    private static void reset(){ROUTES.clear();NAMES.clear();columns=null;byChunk=null;pending=null;towns=null;paved=bridged=posts=camps=0;}
 
     private static void tick(MinecraftServer s){
         if(s.getTicks()%10!=3)return;
@@ -76,6 +76,7 @@ public final class CityRoads {
             ROUTES.add(bends);NAMES.add(a.id()+"-"+b.id());
             var cols=RoadRules.columns(bends);cols.forEach((k,v)->columns.merge(k,v,Math::max));
             for(var p:RoadRules.posts(bends))columns.putIfAbsent(RoadRules.pack(p.x(),p.z()),RoadRules.POST);
+            for(var p:RoadRules.camps(bends))columns.putIfAbsent(RoadRules.pack(p.x(),p.z()),RoadRules.CAMP);
             var mid=bends.get(bends.size()/2);
             Aetheria.LOGGER.info("[Roads] road {}-{} from {} {} to {} {} mid {} {} columns={}",a.id(),b.id(),bends.get(0).x(),bends.get(0).z(),
                 bends.get(bends.size()-1).x(),bends.get(bends.size()-1).z(),mid.x(),mid.z(),cols.size());
@@ -100,7 +101,10 @@ public final class CityRoads {
         for(long k:byChunk.get(chunk)){
             int x=RoadRules.x(k),z=RoadRules.z(k),zone=zone(state,x,z);
             if(zone==1)continue;if(zone==2){waiting=true;continue;}
-            pave(w,x,z,columns.get(k));
+            int kind=columns.get(k);
+            if(kind==RoadRules.CAMP){if(!campReady(w,x,z)){waiting=true;continue;}
+                if(camp(w,x,z)){RoadState.get(w).camps.add(k);RoadState.get(w).markDirty();}continue;}
+            pave(w,x,z,kind);
         }
         return !waiting;
     }
@@ -129,6 +133,46 @@ public final class CityRoads {
         else return;
         w.setBlockState(at,road,FLAGS);paved++;
     }
+    /** The camps laid so far (centre on the ground: the campfire stands one above). */
+    static List<BlockPos> camps(ServerWorld w){
+        var out=new ArrayList<BlockPos>();
+        for(long k:RoadState.get(w).camps){int x=RoadRules.x(k),z=RoadRules.z(k);
+            if(w.getChunkManager().getWorldChunk(x>>4,z>>4)!=null)out.add(new BlockPos(x,w.getTopY(Heightmap.Type.MOTION_BLOCKING_NO_LEAVES,x,z)-1,z));}
+        return out;
+    }
+    /** Every chunk the camp touches is whole (setting a block in one that is not would hold the server). */
+    private static boolean campReady(ServerWorld w,int x,int z){
+        for(int cx=(x-2)>>4;cx<=(x+2)>>4;cx++)for(int cz=(z-2)>>4;cz<=(z+4)>>4;cz++)if(w.getChunkManager().getWorldChunk(cx,cz)==null)return false;
+        return true;
+    }
+    /**
+     * A wayside camp on level ground: a campfire, a log to sit on either side, a barrel and a small A-frame tent of white
+     * wool behind. Ground a block low is filled, a block high cut; anything steeper (or wet, or built on) and no camp.
+     */
+    private static boolean camp(ServerWorld w,int x,int z){
+        int y=w.getTopY(Heightmap.Type.MOTION_BLOCKING_NO_LEAVES,x,z)-1;
+        for(int dx=-2;dx<=2;dx++)for(int dz=-2;dz<=4;dz++){
+            int gx=x+dx,gz=z+dz,g=w.getTopY(Heightmap.Type.MOTION_BLOCKING_NO_LEAVES,gx,gz)-1;
+            if(Math.abs(g-y)>1)return false;
+            var s=w.getBlockState(new BlockPos(gx,g,gz));
+            if(!s.isIn(BlockTags.DIRT)&&!s.isIn(BlockTags.SAND)&&!s.isOf(Blocks.SNOW_BLOCK)&&!s.isIn(BlockTags.BASE_STONE_OVERWORLD))return false;
+            var head=w.getBlockState(new BlockPos(gx,g+1,gz));if(!head.isAir()&&!plant(head))return false;
+        }
+        for(int dx=-2;dx<=2;dx++)for(int dz=-2;dz<=4;dz++){
+            int gx=x+dx,gz=z+dz,g=w.getTopY(Heightmap.Type.MOTION_BLOCKING_NO_LEAVES,gx,gz)-1;
+            if(g<y)w.setBlockState(new BlockPos(gx,y,gz),Blocks.COARSE_DIRT.getDefaultState(),FLAGS);
+            if(g>y)w.setBlockState(new BlockPos(gx,y+1,gz),Blocks.AIR.getDefaultState(),FLAGS);
+            for(int h=1;h<=3;h++){var p=new BlockPos(gx,y+h,gz);if(plant(w.getBlockState(p)))w.setBlockState(p,Blocks.AIR.getDefaultState(),FLAGS);}
+        }
+        var log=Blocks.STRIPPED_SPRUCE_LOG.getDefaultState().with(net.minecraft.block.PillarBlock.AXIS,net.minecraft.util.math.Direction.Axis.Z);
+        w.setBlockState(new BlockPos(x,y+1,z),Blocks.CAMPFIRE.getDefaultState(),Block.NOTIFY_ALL);
+        w.setBlockState(new BlockPos(x-2,y+1,z),log,FLAGS);w.setBlockState(new BlockPos(x+2,y+1,z),log,FLAGS);
+        w.setBlockState(new BlockPos(x+2,y+1,z+2),Blocks.BARREL.getDefaultState().with(net.minecraft.block.BarrelBlock.FACING,net.minecraft.util.math.Direction.UP),FLAGS);
+        var wool=Blocks.WHITE_WOOL.getDefaultState();
+        for(int dz=3;dz<=4;dz++){w.setBlockState(new BlockPos(x-1,y+1,z+dz),wool,FLAGS);w.setBlockState(new BlockPos(x+1,y+1,z+dz),wool,FLAGS);w.setBlockState(new BlockPos(x,y+2,z+dz),wool,FLAGS);}
+        camps++;Aetheria.LOGGER.info("[Roads] camp at {} {} {}",x,y+1,z);
+        return true;
+    }
     /** A spruce post with a lantern, two blocks high: the road can be followed by night and under the trees. */
     private static void post(ServerWorld w,BlockPos ground){
         for(int dy=1;dy<=3;dy++)if(!w.getBlockState(ground.up(dy)).isAir())return;
@@ -151,9 +195,11 @@ public final class CityRoads {
     static final class RoadState extends PersistentState {
         private static final Type<RoadState> TYPE=new Type<>(RoadState::new,RoadState::read,null);
         final LongOpenHashSet done=new LongOpenHashSet();
+        /** The wayside camps that were laid (packed centres): where travellers sit out the night. */
+        final LongOpenHashSet camps=new LongOpenHashSet();
         static RoadState get(ServerWorld w){return w.getPersistentStateManager().getOrCreate(TYPE,"aetheria_roads");}
-        @Override public NbtCompound writeNbt(NbtCompound n,RegistryWrapper.WrapperLookup lookup){n.put("done",new NbtLongArray(done.toLongArray()));return n;}
-        static RoadState read(NbtCompound n,RegistryWrapper.WrapperLookup lookup){var s=new RoadState();for(long c:n.getLongArray("done"))s.done.add(c);return s;}
+        @Override public NbtCompound writeNbt(NbtCompound n,RegistryWrapper.WrapperLookup lookup){n.put("done",new NbtLongArray(done.toLongArray()));n.put("camps",new NbtLongArray(camps.toLongArray()));return n;}
+        static RoadState read(NbtCompound n,RegistryWrapper.WrapperLookup lookup){var s=new RoadState();for(long c:n.getLongArray("done"))s.done.add(c);for(long c:n.getLongArray("camps"))s.camps.add(c);return s;}
     }
     private CityRoads(){}
 }

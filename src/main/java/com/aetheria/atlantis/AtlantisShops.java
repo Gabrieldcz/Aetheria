@@ -30,6 +30,9 @@ public final class AtlantisShops {
   public final String id,sign,man,woman;
   Kind(String id,String sign,String man,String woman){this.id=id;this.sign=sign;this.man=man;this.woman=woman;}
   public static Kind of(String id){for(var k:values())if(k.id.equals(id))return k;return null;}
+  /** The keeper's title and the stall's name, as language keys. */
+  public String key(boolean female){return "shop.aetheria.atlantis."+id+(female?".f":".m");}
+  public Text signText(){return Text.translatable("shop.aetheria.atlantis."+id+".sign");}
  }
  static TradeOfferList offers(ServerWorld w,Kind k){return offers(w,k,com.aetheria.city.CityReputation.Rank.OUTSIDER);}
  static TradeOfferList offers(ServerWorld w,Kind k,com.aetheria.city.CityReputation.Rank rank){
@@ -80,7 +83,7 @@ public final class AtlantisShops {
  static void open(ServerPlayerEntity p,Kind k){
   var rank=com.aetheria.city.CityReputation.rank(p.getServerWorld(),"atlantida",p.getUuid());
   var m=new Stall(p,offers(p.getServerWorld(),k,rank));m.setCustomer(p);
-  Text title=rank.discountPercent>0?Text.translatable("shop.aetheria.title_discount",Text.literal(k.sign),rank.discountPercent):Text.literal(k.sign);
+  Text title=rank.discountPercent>0?Text.translatable("shop.aetheria.title_discount",k.signText(),rank.discountPercent):k.signText();
   m.sendOffers(p,title,0);
  }
  private static final class Stall implements Merchant {

@@ -802,8 +802,10 @@ public final class ElementalSmokeTest {
         at(dl+140,()->{
             String wantLine=com.aetheria.dialogue.StoryLines.classLine("brasa","pyromancer"),gotLine=c.currentScreen instanceof com.aetheria.client.DialogueScreen talkScreen?talkScreen.dialogue().text():"";
             Aetheria.LOGGER.info("[ElementalQA] dialogue class line: {}",gotLine);
-            cmd("elementalqa client dialogueKnowsTheClass "+(!wantLine.isEmpty()&&wantLine.equals(gotLine)));shot("dialogue-class.png");say("blood");
+            cmd("elementalqa client dialogueKnowsTheClass "+(!wantLine.isEmpty()&&wantLine.equals(gotLine)));shot("dialogue-class.png");
         });
+        // the answers show once the line has been written out; an English line is longer than the Portuguese one (F17)
+        at(dl+170,()->say("blood"));
         at(dl+200,()->{
             String wantLine=com.aetheria.dialogue.StoryLines.lineageLine("brasa","cinderborn"),gotLine=c.currentScreen instanceof com.aetheria.client.DialogueScreen talkScreen?talkScreen.dialogue().text():"";
             Aetheria.LOGGER.info("[ElementalQA] dialogue lineage line: {}",gotLine);

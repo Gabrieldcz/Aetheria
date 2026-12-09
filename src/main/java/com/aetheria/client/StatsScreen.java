@@ -61,7 +61,7 @@ public final class StatsScreen extends AetheriaScreen {
         UiKit.centered(c, textRenderer, Text.translatable("ui.aetheria.free_points").getString(), 107, 242, UiKit.TEXT_MUTED);
         UiKit.centered(c, textRenderer, String.valueOf(Math.max(0, p.points() - total())), 107, 259, UiKit.TEXT_GOLD);
         var vocation=com.aetheria.character.CharacterCatalog.vocation(ClientCharacter.get().vocation());var ancestry=com.aetheria.character.CharacterCatalog.lineage(ClientCharacter.get().lineage());
-        UiKit.wrapped(c,textRenderer,vocation==null?Text.translatable("ui.aetheria.stats_hint"):Text.literal(vocation.name()+" · "+ancestry.name()),32,283,150,UiKit.TEXT_MUTED);
+        UiKit.wrapped(c,textRenderer,vocation==null?Text.translatable("ui.aetheria.stats_hint"):Text.literal(CharLang.name(vocation)+" · "+(ancestry==null?"":CharLang.name(ancestry))),32,283,150,UiKit.TEXT_MUTED);
 
         for (int i = 0; i < 5; i++) {
             int y = 55 + i * 44;

@@ -86,10 +86,10 @@ public final class AmbientDesert {
         VertexConsumer v=immediate.getBuffer(layer);Matrix4f m=new Matrix4f();
         Vec3d sky=world.getSkyColor(cam,delta);long t=world.getTime();boolean still=ClientPreferences.get().reducedMotion;
         // Water-pale blue with a little of the sky in it (the Dunas' sky is sand-coloured: all sky, and it vanished in the haze).
-        int r=(int)(MathHelper.clamp(sky.x*.3+.75*.7,0,1)*255),g=(int)(MathHelper.clamp(sky.y*.3+.85*.7,0,1)*255),b=(int)(MathHelper.clamp(sky.z*.3+.95*.7,0,1)*255);
+        int r=(int)(MathHelper.clamp(sky.x*.15+.50,0,1)*255),g=(int)(MathHelper.clamp(sky.y*.15+.72,0,1)*255),b=(int)(MathHelper.clamp(sky.z*.15+.92,0,1)*255);
         if(mirage!=null){
             float fade=MirageRules.fade(Math.sqrt(sqH(mirage,cam)))*level;
-            if(fade>0)band(v,m,mirage,cam,36,3F,(int)(fade*.85F*255),r,g,b,t,delta,still);
+            if(fade>0)band(v,m,mirage,cam,30,2.4F,(int)(fade*.95F*255),r,g,b,t,delta,still);
         }
         // The heat itself: a faint trembling strip of air low over the sand, 16 blocks ahead of the eye.
         var look=ctx.camera().getHorizontalPlane();

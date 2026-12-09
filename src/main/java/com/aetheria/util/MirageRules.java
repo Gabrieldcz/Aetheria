@@ -7,13 +7,13 @@ package com.aetheria.util;
  */
 public final class MirageRules {
     /** Where a new mirage is put, and the distances at which it shows. */
-    public static final double PLACE=70,NEAR=30,FULL=50,FAR=150;
+    public static final double PLACE=50,NEAR=20,FULL=42,FAR=150;
     private MirageRules(){}
 
     /** From mid-morning to late afternoon (ticks 2000 to 10000 of the day), and not while it rains. */
     public static boolean hot(long timeOfDay,boolean raining){long t=Math.floorMod(timeOfDay,24000L);return !raining&&t>=2000&&t<=10000;}
 
-    /** How strongly it shows at this distance: 0 nearer than NEAR, full from FULL to 100, fading out by FAR. */
+    /** How strongly it shows at this distance: 0 nearer than NEAR, full from FULL to 100 (the Dunas' sand-coloured fog eats it beyond ~70), fading out by FAR. */
     public static float fade(double distance){
         if(distance<=NEAR||distance>=FAR)return 0;
         if(distance<FULL)return (float)((distance-NEAR)/(FULL-NEAR));

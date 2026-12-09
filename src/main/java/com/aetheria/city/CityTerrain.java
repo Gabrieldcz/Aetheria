@@ -401,6 +401,8 @@ final class CityTerrain {
         int total(){return floatingLogs+floatingLeaves+floatingTerrain+loosePlants;}
         private boolean inBox(int x,int z){return x>=minX&&x<=maxX&&z>=minZ&&z<=maxZ;}
         /** Uma fatia de trabalho; verdadeiro quando terminou. */
+        /** For the slow-tick log: which phase is running (0 scan, 1 overhangs, 2 solve, 5 floods, 3 removal, 4 plants). */
+        int phase(){return phase;}
         boolean step(){
             switch(phase){
                 case 0->{ // troncos, folhas e plantas, lidos direto das seções de chunk que têm algum

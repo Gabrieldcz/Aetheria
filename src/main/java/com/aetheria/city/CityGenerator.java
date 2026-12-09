@@ -240,6 +240,7 @@ public final class CityGenerator {
     if(j.regrow<j.site.n)return;}
    case 7->{ // por último: o que o corte deixou pendurado, alguns chunks por tick
     if(j.cleanup==null)j.cleanup=CityTerrain.cleanupOf(j.w,j.site,(x,z)->false,j.r);
+    j.last=" cleanupPhase="+j.cleanup.phase();
     if(!j.cleanup.step())return;}
    default->{residents(j);j.finished=true;}
   }

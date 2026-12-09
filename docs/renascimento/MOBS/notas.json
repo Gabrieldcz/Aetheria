@@ -90,10 +90,10 @@
   "evidencia": "docs/renascimento/f4/familia-swamp.png (rodada f4fam1, retrato do bestiário a passo cheio)"
  },
  "moss_troll": {
-  "nota": 3,
-  "visto": "pequeno e escuro no retrato, pouca leitura da forma",
-  "falta": "contraste da textura (musgo mais claro nas bordas)",
-  "evidencia": "docs/renascimento/f4/familia-forest.png (rodada f4fam1, retrato do bestiário a passo cheio)"
+  "nota": 4,
+  "visto": "verde legível, forma de troll visível no retrato",
+  "falta": "",
+  "evidencia": "docs/renascimento/f4/vt-troll-vront.png (rodada f4vt1: textura com contraste esticado)"
  },
  "ember_drake": {
   "nota": 4,
@@ -146,10 +146,10 @@
   "evidencia": "docs/renascimento/f4/familia-plains.png (rodada f4fam1, retrato do bestiário a passo cheio)"
  },
  "vrontausaurus": {
-  "nota": 3,
-  "visto": "corpo baixo e largo com dentes à mostra; não parece um herbívoro de pescoço longo",
-  "falta": "silhueta: pescoço e cabeça erguidos",
-  "evidencia": "docs/renascimento/f4/familia-savanna.png (rodada f4fam1, retrato do bestiário a passo cheio)"
+  "nota": 4,
+  "visto": "quadrúpede pesado, pernas sob o corpo, cabeça erguida, passo curto",
+  "falta": "",
+  "evidencia": "docs/renascimento/f4/vt-troll-vront.png (rodadas f4vt1 e f4vt2)"
  },
  "alligator_snapping_turtle": {
   "nota": 4,

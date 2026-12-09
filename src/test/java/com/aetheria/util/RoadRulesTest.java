@@ -61,4 +61,12 @@ class RoadRulesTest {
         assertEquals(-7,RoadRules.z(RoadRules.pack(-1,-7)));
         assertEquals(RoadRules.pack(-1,-1),RoadRules.chunk(RoadRules.pack(-1,-7)));
     }
+
+    @Test void lampPostsStandBesideTheRoadNotOnIt(){
+        var route=RoadRules.route(CITIES.get(0),112,CITIES.get(1),104,RoadRules.pairSeed("valcoroa","limiar"));
+        var cols=RoadRules.columns(route);var posts=RoadRules.posts(route);
+        assertTrue(posts.size()>=4,"posts "+posts.size()); // about 560 blocks of wandering road: one every 96
+        int on=0;for(var p:posts)if(cols.getOrDefault(RoadRules.pack(p.x(),p.z()),0)==RoadRules.MIDDLE)on++;
+        assertTrue(on<=posts.size()/4,on+" of "+posts.size()+" on the middle of the road");
+    }
 }

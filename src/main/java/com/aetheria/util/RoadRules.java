@@ -16,7 +16,7 @@ public final class RoadRules {
     /** How far out of the gate the road runs straight before it starts to wander, and how far apart the bends are. */
     public static final int STRAIGHT=24,BEND=48,WANDER=12;
     /** A column of the road: the middle (packed dirt, gravel or planks) or the verge beside it. */
-    public static final int SIDE=1,MIDDLE=2;
+    public static final int SIDE=1,MIDDLE=2,POST=3;
 
     /** The pairs (indices into the list) the network joins: n-1 of them, every city reached, the least road in all. */
     public static List<int[]> links(List<P> cities){
@@ -67,6 +67,16 @@ public final class RoadRules {
         }
         var middle=new ArrayList<>(out.keySet());
         for(long m:middle){int x=x(m),z=z(m);for(int dx=-1;dx<=1;dx++)for(int dz=-1;dz<=1;dz++)out.putIfAbsent(pack(x+dx,z+dz),SIDE);}
+        return out;
+    }
+    /** A lamp post every other bend (about every 96 blocks), just past the verge, on alternate sides. */
+    public static List<P> posts(List<P> bends){
+        var out=new ArrayList<P>();
+        for(int i=2;i+2<bends.size();i+=2){
+            P b=bends.get(i),prev=bends.get(i-1);double dx=b.x-prev.x,dz=b.z-prev.z,len=Math.max(1,Math.hypot(dx,dz));
+            int side=(i/2)%2==0?1:-1;
+            out.add(new P((int)Math.round(b.x-dz/len*3*side),(int)Math.round(b.z+dx/len*3*side)));
+        }
         return out;
     }
     public static long pack(int x,int z){return ((long)x<<32)|(z&0xFFFFFFFFL);}

@@ -8,6 +8,8 @@ public final class BestiaryFraming {
     public record Frame(float pixels,float offsetX,float offsetY){}
     private record Key(String id,float scale,float height,boolean fit,float angle,float pitch){}
     private static final Map<Key,Frame> CACHE=new HashMap<>();
+    /** Screen pixels a block at most, and the room left around the bounds for what the pose swings out of them. */
+    static final float MAX_PIXELS=180F,MARGIN=1.25F;
     public static void invalidate(){CACHE.clear();}
     public static Frame get(String id,float scale,float height,boolean fit){return get(id,scale,height,fit,.95F,.12F);}
     public static Frame get(String id,float scale,float height,boolean fit,float angle){return get(id,scale,height,fit,angle,.12F);}
@@ -24,8 +26,9 @@ public final class BestiaryFraming {
                 lowX=Math.min(lowX,yawX);highX=Math.max(highX,yawX);lowY=Math.min(lowY,screenY);highY=Math.max(highY,screenY);
             }
             float unit=s/16F,width=(highX-lowX)*unit,h=(highY-lowY)*unit;
-            // Dá à prévia 3D mais do painel reservado a ela sem cortar asas ou caudas largas.
-            float pixels=Math.min(310/(width*1.18F),135/(h*1.18F));
+            // Give the 3D preview more of its reserved panel without clipping wide wings, tails or a stride; a body
+            // smaller than a cat is not blown up to fill it (a fly became one huge block), it stays small and whole.
+            float pixels=Math.min(MAX_PIXELS,Math.min(310/(width*MARGIN),135/(h*MARGIN)));
             float cx=(lowX+highX)*.5F*unit,cy=(lowY+highY)*.5F*unit;
             cy=1.501F*s-cy;
             return new Frame(pixels,-cx,cy);

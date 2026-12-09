@@ -582,7 +582,7 @@ public final class QuestService {
 
     /** A quest's name for a message: the journey's are translated by whoever reads them (never by the server). */
     private static net.minecraft.text.Text titleText(QuestDefinition q) {
-        return q.title().isEmpty() ? net.minecraft.text.Text.translatable(q.titleKey()) : net.minecraft.text.Text.literal(q.title());
+        return QuestText.title(q);
     }
     private static void notice(ServerPlayerEntity p, net.minecraft.text.Text message) {
         p.sendMessage(message, true);
@@ -631,7 +631,7 @@ public final class QuestService {
                     }
                     data = data.withProgress(id, i, step.count());
                 } else continue;
-                if (q.npc().isEmpty() && !q.dialogue().isEmpty()) p.sendMessage(net.minecraft.text.Text.literal(npc.getName().getString() + ": " + q.dialogue().get(Math.min(i, q.dialogue().size() - 1))), false);
+                if (q.npc().isEmpty() && !q.dialogue().isEmpty()) p.sendMessage(net.minecraft.text.Text.literal(npc.getName().getString() + ": ").append(QuestText.dialogue(q, Math.min(i, q.dialogue().size() - 1))), false);
                 break; // No máximo um passo por quest e por interação.
             }
         }

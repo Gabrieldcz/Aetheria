@@ -73,8 +73,7 @@ final class QuestEncounters {
         p.networkHandler.sendPacket(new SubtitleS2CPacket(subtitle));
     }
     private static Text stepName(QuestDefinition q, int index) {
-        var step = q.objectives().get(index);
-        return Text.literal(step.label().isEmpty() ? q.title() : step.label());
+        return QuestText.stepOrTitle(q, index);
     }
     /** Uma cor para a luz do rito, a partir do tema da própria quest (o id diz a que elemento ou lugar ela pertence). */
     static int riteColor(String quest) {

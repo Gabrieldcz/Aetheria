@@ -3614,5 +3614,9 @@
   "bestiary.aetheria.lore.lobster": "Walks the sea floor after scraps. Harmless. Takes kelp.",
   "bestiary.aetheria.lore.skelewag": "A skeletal pirate fish that rises at night. It charges with its sword: leave the circle before the lunge.",
   "bestiary.aetheria.lore.glade_plumper": "A round little creature of the plains. Harmless. Takes seeds.",
-  "bestiary.aetheria.lore.bison": "Grazes on the plains by day. Provoked, it rams hard with its head. Takes wheat."
+  "bestiary.aetheria.lore.bison": "Grazes on the plains by day. Provoked, it rams hard with its head. Takes wheat.",
+  "bestiary.aetheria.lore.catfish": "A whiskered fish of the riverbed. Harmless. Takes kelp.",
+  "bestiary.aetheria.lore.platypus": "Swims and digs along riverbanks by day. Harmless. Takes wheat.",
+  "bestiary.aetheria.lore.terrapin": "A turtle that basks on the bank and dives when startled. Harmless. Takes wheat.",
+  "bestiary.aetheria.lore.triops": "An ancient crustacean of pond and river beds. Harmless. Takes kelp."
 }

@@ -31,8 +31,8 @@ public final class AbilityDetailsScreen extends AetheriaScreen {
         String attribute=Text.translatable("stat.aetheria."+vocation.affinity()).getString();
         boolean flow=talent("flow"),technique=talent("technique");int color=0xff000000|vocation.color();
         UiKit.card(c,18,55,564,263,color);
-        UiKit.text(c,textRenderer,ability.name(),32,68,color);
-        UiKit.text(c,textRenderer,vocation.name()+" · "+Text.translatable("ui.aetheria.ability_single_rank").getString(),32,83,UiKit.TEXT_MUTED);
+        UiKit.text(c,textRenderer,CharLang.name(ability),32,68,color);
+        UiKit.text(c,textRenderer,CharLang.name(vocation)+" · "+Text.translatable("ui.aetheria.ability_single_rank").getString(),32,83,UiKit.TEXT_MUTED);
         if(page==2){
             // Todas as reações que esta habilidade pode disparar, por inteiro: o estado que ela deixa e o que faz com cada estado que encontra.
             var style=com.aetheria.util.CastMotion.style(ability.effect());boolean melee=style==com.aetheria.util.CastMotion.Style.SLASH||style==com.aetheria.util.CastMotion.Style.HEAVY||style==com.aetheria.util.CastMotion.Style.MARTIAL;
@@ -65,8 +65,8 @@ public final class AbilityDetailsScreen extends AetheriaScreen {
             metric(c,310,108,"ui.aetheria.ability_recovery",seconds(AbilityMath.recoveryTicks())+" s");
             UiKit.wrapped(c,textRenderer,Text.translatable("ui.aetheria.ability_cast_conditions"),32,139,532,UiKit.TEXT);
             if(node!=null){
-                UiKit.wrapped(c,textRenderer,Text.translatable("ui.aetheria.ability_unlock_conditions",vocation.name(),node.level(),node.cost()),32,183,532,UiKit.TEXT_GOLD);
-                String required=node.requires().stream().map(CharacterCatalog::talent).filter(Objects::nonNull).map(CharacterCatalog.Talent::name).collect(java.util.stream.Collectors.joining(", "));
+                UiKit.wrapped(c,textRenderer,Text.translatable("ui.aetheria.ability_unlock_conditions",CharLang.name(vocation),node.level(),node.cost()),32,183,532,UiKit.TEXT_GOLD);
+                String required=node.requires().stream().map(CharacterCatalog::talent).filter(Objects::nonNull).map(CharLang::name).collect(java.util.stream.Collectors.joining(", "));
                 if(!required.isBlank())UiKit.wrapped(c,textRenderer,Text.translatable("ui.aetheria.ability_requires",required),32,211,532,UiKit.TEXT_MUTED);
             }
             UiKit.wrapped(c,textRenderer,Text.translatable("ui.aetheria.ability_timing_note"),32,245,532,UiKit.TEXT_MUTED);
@@ -75,7 +75,7 @@ public final class AbilityDetailsScreen extends AetheriaScreen {
         // Everything stacks under the description, which runs from one line to five (the initiate of the geomancer):
         // the numbers, the note on what they mean and the branch preview each start where the one above ended.
         int y=103;
-        for(var line:textRenderer.wrapLines(Text.literal(ability.description()),532)){c.drawText(textRenderer,line,32,y,UiKit.TEXT,false);y+=11;}
+        for(var line:textRenderer.wrapLines(Text.literal(CharLang.description(ability)),532)){c.drawText(textRenderer,line,32,y,UiKit.TEXT,false);y+=11;}
         y+=7;
         String resource=Text.translatable(ability.mana()?"hud.aetheria.mana":"hud.aetheria.vigor").getString();
         metric(c,32,y,"ui.aetheria.ability_cost",number(AbilityMath.cost(ability.cost(),flow))+" "+resource);

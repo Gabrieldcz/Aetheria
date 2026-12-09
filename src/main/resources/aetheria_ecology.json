@@ -2261,7 +2261,7 @@
       "weight": 5,
       "groupMin": 1,
       "groupMax": 2,
-      "translucent": false,
+      "translucent": true,
       "reach": 0.83,
       "lunge": 0.66,
       "attacks": [

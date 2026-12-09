@@ -38,6 +38,9 @@ public final class Shops {
         public final String id,sign,man,woman;
         Kind(String id,String sign,String man,String woman){this.id=id;this.sign=sign;this.man=man;this.woman=woman;}
         public static Kind of(String id){for(var k:values())if(k.id.equals(id))return k;return null;}
+        /** The keeper's title ("%s" takes the city) and the shop's name, as language keys. */
+        public String key(boolean female){return "shop.aetheria.capital."+id+(female?".f":".m");}
+        public Text signText(){return Text.translatable("shop.aetheria.capital."+id+".sign");}
     }
 
     /** Esmeraldas por uma peça de equipamento de gema: uma base por material, proporcional a quanto metal a peça leva. */
@@ -103,7 +106,7 @@ public final class Shops {
     public static void open(ServerPlayerEntity p,Entity keeper,Kind k){
         var rank=CityReputation.rank(p.getServerWorld(),CapitalCity.ID,p.getUuid());
         var m=new ShopMerchant(p,offers(p.getServerWorld(),k,rank));m.setCustomer(p);
-        Text title=rank.discountPercent>0?Text.translatable("shop.aetheria.title_discount",Text.literal(k.sign),rank.discountPercent):Text.literal(k.sign);
+        Text title=rank.discountPercent>0?Text.translatable("shop.aetheria.title_discount",k.signText(),rank.discountPercent):k.signText();
         m.sendOffers(p,title,0);
     }
 

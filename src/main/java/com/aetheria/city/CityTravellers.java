@@ -73,7 +73,8 @@ public final class CityTravellers {
         ServerTickEvents.END_SERVER_TICK.register(CityTravellers::tick);
         CommandRegistrationCallback.EVENT.register((d,r,env)->d.register(literal("city").requires(s->s.hasPermissionLevel(2))
             .then(literal("traveller").executes(c->spawnNear(c.getSource().getPlayerOrThrow(),true,24,null)?1:0)
-                .then(literal("caravan").executes(c->spawnNear(c.getSource().getPlayerOrThrow(),true,24,"caravan")?1:0)))));
+                .then(literal("caravan").executes(c->spawnNear(c.getSource().getPlayerOrThrow(),true,24,"caravan")?1:0))
+                .then(literal("desert").executes(c->desertCaravan(c.getSource().getPlayerOrThrow(),true)?1:0)))));
     }
 
     private static void tick(MinecraftServer s){
@@ -81,9 +82,46 @@ public final class CityTravellers {
         if(s.getTicks()%100!=17)return;
         var w=s.getOverworld();
         tidy(w);
-        if(CityRoads.routes().isEmpty())return;
-        if(!day(w)){for(var p:w.getPlayers())campers(w,p);return;}
-        for(var p:w.getPlayers())if(!p.isSpectator()&&w.random.nextInt(8)==0&&noneNear(w,p))spawnNear(p,false,AHEAD,null);
+        boolean roads=!CityRoads.routes().isEmpty();
+        if(!day(w)){if(roads)for(var p:w.getPlayers())campers(w,p);return;}
+        for(var p:w.getPlayers()){
+            if(p.isSpectator()||!noneNear(w,p))continue;
+            if(roads&&w.random.nextInt(8)==0&&spawnNear(p,false,AHEAD,null))continue;
+            // F14: out in the dunes, with no road, a caravan of camels now and then crosses the sand past the player.
+            if(w.random.nextInt(12)==0&&w.getBiome(p.getBlockPos()).isIn(DUNES))desertCaravan(p,false);
+        }
+    }
+    static final net.minecraft.registry.tag.TagKey<net.minecraft.world.biome.Biome> DUNES=net.minecraft.registry.tag.TagKey.of(net.minecraft.registry.RegistryKeys.BIOME,net.minecraft.util.Identifier.of("aetheria","land/dune_land"));
+
+    /**
+     * F14: a merchant leading two camels in a straight line over the sand, passing six blocks from the player: from
+     * 40 blocks off on one side to 40 beyond. Called up (QA), they come from where the player looks.
+     */
+    static boolean desertCaravan(ServerPlayerEntity p,boolean forced){
+        var w=p.getServerWorld();var r=w.random;
+        double a=r.nextDouble()*Math.PI*2,dx=Math.cos(a),dz=Math.sin(a);
+        if(forced){var look=p.getRotationVector();double l=Math.max(1e-3,Math.hypot(look.x,look.z));dx=-look.x/l;dz=-look.z/l;}
+        double px=p.getX()-dz*6,pz=p.getZ()+dx*6;
+        int back=forced?30:48;
+        var bends=List.of(new RoadRules.P((int)Math.round(px-dx*back),(int)Math.round(pz-dz*back)),new RoadRules.P((int)Math.round(px+dx*40),(int)Math.round(pz+dz*40)));
+        var lead=ground(w,bends,8);
+        if(lead==null)return no(forced,"desert: chunk not ready");
+        var under=w.getBlockState(lead.down());
+        if(!under.isIn(net.minecraft.registry.tag.BlockTags.SAND)&&!under.isIn(net.minecraft.registry.tag.BlockTags.TERRACOTTA)&&!under.isOf(net.minecraft.block.Blocks.SANDSTONE))
+            return no(forced,"desert: not sand at "+lead.down()+": "+under);
+        var group=new ArrayList<UUID>();String from=CityRoads.nearestTown(lead);
+        var c=citizen(w,bends,8,1,1,from,group);if(c==null)return no(forced,"desert: merchant not placed");
+        for(int k=1;k<=2;k++){
+            var at=ground(w,bends,8-2.5*k);if(at==null)break;
+            var camel=EntityType.CAMEL.create(w);if(camel==null)break;
+            camel.refreshPositionAndAngles(at.getX()+.5,at.getY(),at.getZ()+.5,0,0);
+            camel.initialize(w,w.getLocalDifficulty(at),SpawnReason.EVENT,null);camel.setTame(true);camel.addCommandTag(TAG);
+            LIVE.add(camel.getUuid());if(!w.spawnEntity(camel)){LIVE.remove(camel.getUuid());continue;}
+            camel.attachLeash(c,true);group.add(camel.getUuid());
+        }
+        GROUPS.add(group);
+        Aetheria.LOGGER.info("[Travellers] desert caravan of {} at {} {} {} camels {}",from,lead.getX(),lead.getY(),lead.getZ(),group.size()-1);
+        return true;
     }
     private static boolean day(ServerWorld w){long t=Math.floorMod(w.getTimeOfDay(),24000L);return t<12000;}
     private static boolean noneNear(ServerWorld w,ServerPlayerEntity p){

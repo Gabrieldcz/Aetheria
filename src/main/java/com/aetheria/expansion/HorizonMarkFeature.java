@@ -44,6 +44,7 @@ public final class HorizonMarkFeature extends Feature<DefaultFeatureConfig> {
         int cx=(chunkX<<4)+8,cz=(chunkZ<<4)+8;
         if(com.aetheria.city.CitySites.reserved(cx,cz))return skip(chunkX,chunkZ,"city");
         if(nearStructure(w,chunkX,chunkZ))return skip(chunkX,chunkZ,"structure");
+        if(bigStructureNear(w,chunkX,chunkZ))return skip(chunkX,chunkZ,"big structure");
         int top=w.getTopY(Heightmap.Type.OCEAN_FLOOR,cx,cz);
         var centre=new BlockPos(cx,top,cz);var biome=w.getBiome(centre);
         if(biome.isIn(BiomeTags.IS_OCEAN)||biome.isIn(BiomeTags.IS_DEEP_OCEAN)||biome.isIn(BiomeTags.IS_RIVER)||!w.getFluidState(centre).isEmpty())return skip(chunkX,chunkZ,"water");
@@ -99,6 +100,21 @@ public final class HorizonMarkFeature extends Feature<DefaultFeatureConfig> {
                 if(p.contains("mineshaft")||p.contains("stronghold")||p.contains("buried")||p.contains("ancient_city")||p.contains("trial")||p.contains("ocean")||p.contains("shipwreck"))continue;
                 return true;
             }
+        }
+        return false;
+    }
+    /** Mansions, villages and outposts reach far beyond the 3 x 3 chunks a feature can read (a statue once rose 50
+     *  blocks from a mansion): their placement grid says where one may start, without loading anything. */
+    private static final java.util.List<net.minecraft.registry.RegistryKey<net.minecraft.structure.StructureSet>> BIG=java.util.List.of(
+            net.minecraft.structure.StructureSetKeys.WOODLAND_MANSIONS,net.minecraft.structure.StructureSetKeys.VILLAGES,net.minecraft.structure.StructureSetKeys.PILLAGER_OUTPOSTS);
+    private static final int[] BIG_REACH={6,4,3};
+    private static boolean bigStructureNear(StructureWorldAccess w,int chunkX,int chunkZ){
+        var sw=w.toServerWorld();if(sw==null)return false;
+        var calc=sw.getChunkManager().getStructurePlacementCalculator();
+        var sets=w.getRegistryManager().get(net.minecraft.registry.RegistryKeys.STRUCTURE_SET);
+        for(int i=0;i<BIG.size();i++){
+            var set=sets.getEntry(BIG.get(i));if(set.isEmpty())continue;var placement=set.get().value().placement();int r=BIG_REACH[i];
+            for(int a=-r;a<=r;a++)for(int b=-r;b<=r;b++)if(placement.shouldGenerate(calc,chunkX+a,chunkZ+b))return true;
         }
         return false;
     }

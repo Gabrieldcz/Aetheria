@@ -64,6 +64,8 @@ public final class HorizonViewSmokeTest {
             if(index>=spots.size()){done=true;Aetheria.LOGGER.info("[HorizonQA] finished");command(c,"stop");return;}
             Spot s=spots.get(index);
             command(c,"time set "+s.time());
+            // F16: a view named "nv-..." is shot with night vision (dark places such as the Nether citadel).
+            command(c,s.name().startsWith("nv-")?"effect give @s minecraft:night_vision 9999 0 true":"effect clear @s minecraft:night_vision");
             command(c,"gamemode "+s.mode());
             command(c,"weather "+s.weather()+" 100000");
             // Relative heights first go to the surface, so the column below loads before the floor is looked for.

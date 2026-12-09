@@ -3628,5 +3628,10 @@
   "bestiary.aetheria.lore.kangaroo": "Hops across the savanna by day. Provoked, it leaps at whoever bothers it and kicks: leave the circle. Takes wheat.",
   "bestiary.aetheria.lore.komodo_dragon": "A huge lizard that hunts at night. Its bite poisons: back off and let the venom wear off before coming back.",
   "bestiary.aetheria.lore.maned_wolf": "A long-legged wolf of the savanna, active by day. It only attacks those who provoke it. Takes slime balls.",
-  "bestiary.aetheria.lore.rhinoceros": "Grazes alone on the savanna. Provoked, it gores hard with its horn. Takes wheat."
+  "bestiary.aetheria.lore.rhinoceros": "Grazes alone on the savanna. Provoked, it gores hard with its horn. Takes wheat.",
+  "bestiary.aetheria.lore.frost_beast": "A white beast that hunts the snow at night. It fires ice shards down the line it marks and slows whoever it hits: move sideways.",
+  "bestiary.aetheria.lore.frost_drake": "Sleeps on the frozen peaks and wakes at night. An elite: it fires three ice shards in a fan that slow you. Stay out of all three lines.",
+  "bestiary.aetheria.lore.aurora_reindeer": "A reindeer whose antlers glow like the aurora. Harmless. Takes wheat.",
+  "bestiary.aetheria.lore.froststalker": "Hunts the snow at night. It fires ice shards that slow you, then closes in clawing: leave the line and keep moving.",
+  "bestiary.aetheria.lore.snow_leopard": "A silent hunter of the frozen slopes. It pounces on its prey at night: leave the circle before it springs."
 }

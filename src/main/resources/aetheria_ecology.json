@@ -3230,7 +3230,7 @@
       "groupMax": 1,
       "translucent": false,
       "reach": 0.83,
-      "lunge": 0.73,
+      "lunge": 0.3,
       "attacks": [
         "clip:punch_r@15",
         "clip:punch_l@15",

@@ -65,11 +65,18 @@ public final class AmbientDesert {
         double x=eye.x-Math.sin(yaw)*MirageRules.PLACE,z=eye.z+Math.cos(yaw)*MirageRules.PLACE;
         var p=BlockPos.ofFloored(x,0,z);
         if(!w.isChunkLoaded(p.getX()>>4,p.getZ()>>4)||!w.getBiome(p.withY(ground)).isIn(DUNES))return;
+        // On the line of the horizon, where the ground meets the sky: the steepest rise of the ground seen along the way,
+        // carried out to the mirage's distance. Lying on the sand it was hidden by every dune between (heat5); at a fixed
+        // height under the eye it floated in the sky when seen from a hill (heat6).
+        double rise=-1;
+        for(double d=8;d<=MirageRules.PLACE;d+=4){
+            int gx=MathHelper.floor(eye.x-Math.sin(yaw)*d),gz=MathHelper.floor(eye.z+Math.cos(yaw)*d);
+            if(!w.isChunkLoaded(gx>>4,gz>>4))return;
+            rise=Math.max(rise,(w.getTopY(Heightmap.Type.MOTION_BLOCKING,gx,gz)-eye.y)/d);
+        }
+        if(rise>=0)return; // a dune higher than the eye in the way: it would be behind it
         int y=w.getTopY(Heightmap.Type.MOTION_BLOCKING,p.getX(),p.getZ());
-        if(y>eye.y-1)return; // behind a dune: it would hang in the air
-        // On the line of the horizon, not on the sand there: lying on the ground it was hidden by every dune between
-        // (heat5: only thin slivers of it showed). A mirage is seen where the ground meets the sky.
-        mirage=new Vec3d(x,Math.max(y+.05,eye.y-3),z);
+        mirage=new Vec3d(x,Math.max(y+.05,eye.y+rise*MirageRules.PLACE-.4),z);
     }
 
     public static void render(WorldRenderContext ctx){

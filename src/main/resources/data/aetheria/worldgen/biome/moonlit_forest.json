@@ -8,8 +8,7 @@
   },
   "downfall": 0.8,
   "effects": {
-    "fog_color": 4605039,
-    "grass_color_modifier": "dark_forest",
+    "fog_color": 9080000,
     "mood_sound": {
       "block_search_extent": 8,
       "offset": 2.0,
@@ -22,11 +21,11 @@
       "replace_current_music": false,
       "sound": "aetheria:music.region_moonlit"
     },
-    "sky_color": 9410505,
+    "sky_color": 9413864,
     "water_color": 5137035,
     "water_fog_color": 3755895,
-    "grass_color": 6575276,
-    "foliage_color": 3421779,
+    "grass_color": 8160952,
+    "foliage_color": 7111344,
     "particle": {
       "options": {
         "type": "minecraft:spore_blossom_air"

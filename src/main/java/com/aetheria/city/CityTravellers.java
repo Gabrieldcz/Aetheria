@@ -101,7 +101,11 @@ public final class CityTravellers {
         for(int i=0;i<routes.size();i++){var b=routes.get(i);var n=RoadRules.nearest(b,RoadRules.lengths(b),p.getX(),p.getZ());if(near==null||n[1]<near[1]){near=n;best=i;}}
         if(near==null||near[1]>REACH&&!forced)return false;
         var bends=routes.get(best);var lengths=RoadRules.lengths(bends);var r=w.random;
-        int side=r.nextBoolean()?1:-1;double start=near[0]+side*ahead;
+        int side=r.nextBoolean()?1:-1;
+        if(forced){ // called up (QA): on the side the player is looking towards
+            var look=p.getRotationVector();var f=RoadRules.at(bends,lengths,near[0]+ahead);
+            side=(f[0]-p.getX())*look.x+(f[1]-p.getZ())*look.z>=0?1:-1;}
+        double start=near[0]+side*ahead;
         if(start<=8||start>=lengths[lengths.length-1]-8){side=-side;start=near[0]+side*ahead;}
         var at=RoadRules.at(bends,lengths,start);int x=(int)Math.floor(at[0]),z=(int)Math.floor(at[1]);
         if(w.getChunkManager().getWorldChunk(x>>4,z>>4)==null||CityRoads.inTown(w,x,z))return false;

@@ -1,0 +1,53 @@
+# Saltador-do-lodo / Mudskipper (`mudskipper`)
+
+> Gerado por `tools/f4_mob_cards.py`. O que vem de olhar o jogo está em `notas.json`.
+
+## Visão geral
+
+- **Papel:** pacífico; **habilidade:** `forage`; **movimento:** chão
+- **Corpo:** 0.35 × 0.25 blocos, escala do modelo 0.40
+- **Vida** 6, **dano** 0, **velocidade** 0.26
+- **Origem:** Alex’s Mobs (LGPL-3.0-only)
+
+## Nota visual
+
+- Ainda sem nota: precisa da folha de fotos da família.
+
+## Modelo e textura
+
+- 8 ossos, 8 cubos; caixa do modelo 10 × 10 × 22 px
+- Textura `src/main/resources/assets/aetheria/textures/entity/fantasy/mudskipper.png`, 64×64; ≈40 texels por bloco (vanilla: 16)
+
+## Animações
+
+- Movimento escrito no código (pulo do saltador), não em ciclos do JSON
+- Golpes: ram (preparo 7 ticks, alcance 0.83, avanço 0.68, clipe `—`)
+- Dano sofrido e morte: o tranco e a queda comuns de `FantasyRenderers`.
+
+## Ecologia
+
+- Fauna anfíbia; Ativo de dia; meio: land
+- Bando de 1 a 3, peso de nascimento 8 (um quarto disso para não hostis)
+- Comida: `minecraft:wheat`
+- Anfíbio: sim; imune a fogo: não
+
+## Onde nasce
+
+- `aetheria:charco_profundo`, `minecraft:mangrove_swamp`, `minecraft:river`, `minecraft:swamp`
+
+## Sons
+
+- ambient: `ecology.mudskipper.ambient` (3 arquivos)
+- hurt: `ecology.mudskipper.hurt` (3 arquivos)
+- death: `ecology.mudskipper.death` (3 arquivos)
+- Golpe: sons comuns de golpe da F3 (`creature_*`); passos: os do bloco pisado.
+
+## Loot
+
+- `aetheria:eco_mudskipper_reagent` 1–2 (só morto por jogador)
+
+## Bestiário
+
+- pt_br: **sem texto próprio** (só os rótulos de ecologia e atividade)
+- en_us: **sem texto próprio**
+

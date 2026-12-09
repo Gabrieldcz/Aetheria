@@ -199,10 +199,11 @@ public final class CityGenerator {
    if(remaining!=0)throw new IllegalStateException("City loose item cleanup failed: "+remaining);
    var done=new CityRegion(j.r.id(),j.r.name(),j.r.subtitle(),j.r.x(),j.r.y(),j.r.z(),j.r.radius(),true);
    CityWorldState.get(j.w).put(done);
-   CityEmbellishment.ensure(j.w,done);
+   long te=System.nanoTime();CityEmbellishment.ensure(j.w,done);long embellish=(System.nanoTime()-te)/1_000_000;
    CityWorldState.get(j.w).cleanup.put(j.r.id(),new long[]{j.w.getTime()+100,j.w.getTime()+600,j.w.getTime()+2400});
-   j.w.getPersistentStateManager().save();jobs.remove(j.w);
-   Aetheria.LOGGER.info("[City] complete id={} center={} {} {} buildings={} looseItems={} residents={}",j.b.id(),j.r.x(),j.r.y(),j.r.z(),j.b.pieces().size(),remaining,j.b.residents().stream().map(CityBlueprint.Resident::type).toList());return;
+   long ts=System.nanoTime();j.w.getPersistentStateManager().save();long saved=(System.nanoTime()-ts)/1_000_000;jobs.remove(j.w);
+   // F12: the parts of the last tick timed apart (this tick reached 358 ms in the F17 runs).
+   Aetheria.LOGGER.info("[City] complete id={} center={} {} {} buildings={} looseItems={} residents={} embellishMs={} saveMs={}",j.b.id(),j.r.x(),j.r.y(),j.r.z(),j.b.pieces().size(),remaining,j.b.residents().stream().map(CityBlueprint.Resident::type).toList(),embellish,saved);return;
   }
   if(!j.terrain){
    // A cidade nivelada e uma rampa que volta até o terreno ao redor (CityTerrain), quarenta colunas moldadas por tick.

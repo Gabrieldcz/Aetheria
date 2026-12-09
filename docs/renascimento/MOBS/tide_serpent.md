@@ -11,10 +11,9 @@
 
 ## Nota visual
 
-- **Nota:** 3/5
-- **Visto nas fotos:** os segmentos do corpo aparecem soltos, com vãos entre eles
-- **Falta:** os pivôs do clipe do Leviatã servem no eixo z (4/7) mas não no y; tirar os pivôs separou as barbatanas do corpo (f4fix1), então voltou como estava
-- **Evidência:** docs/renascimento/f4/familia-ocean.png (rodada f4fam1, retrato do bestiário a passo cheio)
+- **Nota:** 4/5
+- **Visto nas fotos:** corpo inteiro e contínuo com a crista; os buracos eram faces lendo texels vazios (uvSize resolveu)
+- **Evidência:** docs/qa-attempts/f12/view-f4uv1-s10102026 (rodada f4uv1, depois do uvSize)
 
 ## Modelo e textura
 

@@ -117,7 +117,7 @@
 | [`terrapin`](terrapin.md) | Cágado | pacífico | 4 | sim | sim | 4 |
 | [`thorn_cockatrice`](thorn_cockatrice.md) | Cocatriz dos Espinhos | hostil | 4 | sim | sim | 5 |
 | [`tide_guardian`](tide_guardian.md) | Guardião da Maré | hostil | 4 | à mão | sim | 0 |
-| [`tide_serpent`](tide_serpent.md) | Serpente das Marés | hostil | 3 | à mão | sim | 11 |
+| [`tide_serpent`](tide_serpent.md) | Serpente das Marés | hostil | 4 | à mão | sim | 11 |
 | [`tiger`](tiger.md) | Tigre | hostil | 4 | sim | sim | 5 |
 | [`toucan`](toucan.md) | Tucano | pacífico | 4 | sim | sim | 5 |
 | [`triops`](triops.md) | Triops | pacífico | 4 | sim | sim | 3 |

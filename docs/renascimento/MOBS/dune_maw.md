@@ -12,8 +12,8 @@
 ## Nota visual
 
 - **Nota:** 4/5
-- **Visto nas fotos:** silhueta clara, textura coerente, modelo inteiro no retrato
-- **Evidência:** docs/renascimento/f4/familia-desert.png (rodada f4fam1, retrato do bestiário a passo cheio)
+- **Visto nas fotos:** textura agora cobre cada caixa sem falhas (uvSize)
+- **Evidência:** docs/qa-attempts/f12/view-f4uv1-s10102026 (rodada f4uv1, depois do uvSize)
 
 ## Modelo e textura
 

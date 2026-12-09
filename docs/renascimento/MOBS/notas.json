@@ -1,8 +1,8 @@
 {
  "feathered_wyrm": {
   "nota": 4,
-  "visto": "silhueta clara, textura coerente, modelo inteiro no retrato",
-  "evidencia": "docs/renascimento/f4/familia-jungle.png (rodada f4fam1, retrato do bestiário a passo cheio)"
+  "visto": "textura agora cobre cada caixa sem falhas (uvSize)",
+  "evidencia": "docs/qa-attempts/f12/view-f4uv1-s10102026 (rodada f4uv1, depois do uvSize)"
  },
  "thorn_cockatrice": {
   "nota": 4,
@@ -16,8 +16,8 @@
  },
  "dune_maw": {
   "nota": 4,
-  "visto": "silhueta clara, textura coerente, modelo inteiro no retrato",
-  "evidencia": "docs/renascimento/f4/familia-desert.png (rodada f4fam1, retrato do bestiário a passo cheio)"
+  "visto": "textura agora cobre cada caixa sem falhas (uvSize)",
+  "evidencia": "docs/qa-attempts/f12/view-f4uv1-s10102026 (rodada f4uv1, depois do uvSize)"
  },
  "frost_beast": {
   "nota": 4,
@@ -97,19 +97,18 @@
  },
  "ember_drake": {
   "nota": 4,
-  "visto": "silhueta clara, textura coerente, modelo inteiro no retrato",
-  "evidencia": "docs/renascimento/f4/familia-badlands.png (rodada f4fam1, retrato do bestiário a passo cheio)"
+  "visto": "textura agora cobre cada caixa sem falhas (uvSize)",
+  "evidencia": "docs/qa-attempts/f12/view-f4uv1-s10102026 (rodada f4uv1, depois do uvSize)"
  },
  "frost_drake": {
   "nota": 4,
-  "visto": "silhueta clara, textura coerente, modelo inteiro no retrato",
-  "evidencia": "docs/renascimento/f4/familia-snow.png (rodada f4fam1, retrato do bestiário a passo cheio)"
+  "visto": "textura agora cobre cada caixa sem falhas (uvSize)",
+  "evidencia": "docs/qa-attempts/f12/view-f4uv1-s10102026 (rodada f4uv1, depois do uvSize)"
  },
  "tide_serpent": {
-  "nota": 3,
-  "visto": "os segmentos do corpo aparecem soltos, com vãos entre eles",
-  "falta": "os pivôs do clipe do Leviatã servem no eixo z (4/7) mas não no y; tirar os pivôs separou as barbatanas do corpo (f4fix1), então voltou como estava",
-  "evidencia": "docs/renascimento/f4/familia-ocean.png (rodada f4fam1, retrato do bestiário a passo cheio)"
+  "nota": 4,
+  "visto": "corpo inteiro e contínuo com a crista; os buracos eram faces lendo texels vazios (uvSize resolveu)",
+  "evidencia": "docs/qa-attempts/f12/view-f4uv1-s10102026 (rodada f4uv1, depois do uvSize)"
  },
  "river_crab": {
   "nota": 4,

@@ -84,11 +84,16 @@ public final class CityTravellers {
         return w.getEntitiesByClass(CitizenEntity.class,p.getBoundingBox().expand(96,32,96),CitizenEntity::traveller).isEmpty();
     }
 
+    /** Anyone within the distance, spectators too (getClosestPlayer leaves them out, and a QA camera is one). */
+    public static boolean watched(ServerWorld w,Entity e,double r){
+        for(var p:w.getPlayers())if(p.squaredDistanceTo(e)<r*r)return true;
+        return false;
+    }
     /** Drops those far from everyone, and the llamas of a merchant who is gone. */
     private static void tidy(ServerWorld w){
         for(var it=GROUPS.iterator();it.hasNext();){
             var g=it.next();var lead=w.getEntity(g.get(0));
-            boolean keep=lead!=null&&lead.isAlive()&&w.getClosestPlayer(lead,GONE)!=null;
+            boolean keep=lead!=null&&lead.isAlive()&&watched(w,lead,GONE);
             if(keep){Aetheria.LOGGER.debug("[Travellers] lead at {}",lead.getBlockPos());continue;}
             Aetheria.LOGGER.info("[Travellers] gone: {}",lead==null?"lead missing":!lead.isAlive()?"lead dead or arrived":"nobody near");
             for(var id:g){var e=w.getEntity(id);if(e!=null)e.discard();LIVE.remove(id);}

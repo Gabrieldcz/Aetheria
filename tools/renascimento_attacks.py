@@ -103,11 +103,12 @@ LUNGE = {
     'moon_gorgon': .15,
     'farseer': .5,       # the frame of arms stands ahead of the mask
     'straddler': .7,
-    'warped_mosco': .3,  # F4: at .73 its fists sank into the dummy on both punches (docs/renascimento/f3/golpes-11.png)
+    'warped_mosco': .1,  # F4: at .73, then .3, its punch clip still carried the body into the dummy (f4strike1)
 }
 # The reach, likewise: the sea serpent's head swims some three blocks ahead of its middle.
 REACH = {
     'tide_serpent': 2.6,
+    'warped_mosco': 1.4,  # F4: the punch clip throws long arms and the body well ahead of its box (f4strike1)
 }
 KINDS = {'bite', 'paw_l', 'paw_r', 'slash_l', 'slash_r', 'slam', 'sting', 'jab', 'ram', 'dive', 'whirl', 'engulf'}
 

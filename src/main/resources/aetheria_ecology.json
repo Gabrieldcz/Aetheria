@@ -3229,8 +3229,8 @@
       "groupMin": 1,
       "groupMax": 1,
       "translucent": false,
-      "reach": 0.83,
-      "lunge": 0.3,
+      "reach": 1.4,
+      "lunge": 0.1,
       "attacks": [
         "clip:punch_r@15",
         "clip:punch_l@15",

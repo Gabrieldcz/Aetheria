@@ -60,7 +60,8 @@ public final class HorizonMarkFeature extends Feature<DefaultFeatureConfig> {
         var rnd=new Rnd(seed,chunkX,chunkZ);
         switch(kind){
             case STATUE->statue(w,cx,base,cz,face,p,rnd);
-            case TOWER->tower(w,cx,base,cz,face,p,rnd);
+            case TOWER->{int[] spot=hilltop(w,cx,cz);int b2=spot==null?base:ground(w,cx+spot[0],cz+spot[1],Kind.TOWER);
+                if(spot==null||b2==Integer.MIN_VALUE||b2==Integer.MAX_VALUE)tower(w,cx,base,cz,face,p,rnd,0,0);else tower(w,cx,b2,cz,face,p,rnd,spot[0],spot[1]);}
             case ARCH->arch(w,cx,base,cz,face,p,rnd);
             case TREE->tree(w,cx,base,cz,p,rnd);
         }
@@ -192,11 +193,29 @@ public final class HorizonMarkFeature extends Feature<DefaultFeatureConfig> {
         }
     }
     /** Clears trees and plants in a box, so no trunk or crown grows through the landmark. */
-    private static void clear(StructureWorldAccess w,int cx,int cz,int rx,int y0,int y1){
+    private static void clear(StructureWorldAccess w,int cx,int cz,int rx,int y0,int y1){clearAt(w,cx,cz,0,0,rx,y0,y1);}
+    private static void clearAt(StructureWorldAccess w,int cx,int cz,int ox,int oz,int rx,int y0,int y1){
         var m=new BlockPos.Mutable();
-        for(int dx=-rx;dx<=rx;dx++)for(int dz=-rx;dz<=rx;dz++){if(!within(dx,dz))continue;
+        for(int dx=ox-rx;dx<=ox+rx;dx++)for(int dz=oz-rx;dz<=oz+rx;dz++){if(!within(dx,dz))continue;
             for(int y=y0;y<=y1;y++){m.set(cx+dx,y,cz+dz);var s=w.getBlockState(m);
                 if(s.isIn(BlockTags.LOGS)||s.isIn(BlockTags.LEAVES)||s.isReplaceable()&&!s.isAir()&&s.getFluidState().isEmpty())w.setBlockState(m,Blocks.AIR.getDefaultState(),Block.NOTIFY_LISTENERS);}}
+    }
+
+    /** The highest dry ground within 12 blocks of the centre (a tower on a slope hid behind its own hill), or null. */
+    static int[] hilltop(StructureWorldAccess w,int cx,int cz){
+        int best=Integer.MIN_VALUE;int[] at=null;
+        for(int ox=-12;ox<=12;ox+=4)for(int oz=-12;oz<=12;oz+=4){
+            int y=w.getTopY(Heightmap.Type.OCEAN_FLOOR,cx+ox,cz+oz);
+            if(!w.getFluidState(new BlockPos(cx+ox,y,cz+oz)).isEmpty())continue;
+            if(y>best){best=y;at=new int[]{ox,oz};}
+        }
+        return at;
+    }
+    /** The highest canopy around a spot, so the tower's fire clears the trees. */
+    private static int canopy(StructureWorldAccess w,int x,int z){
+        int top=Integer.MIN_VALUE;
+        for(int ox=-8;ox<=8;ox+=4)for(int oz=-8;oz<=8;oz+=4)top=Math.max(top,w.getTopY(Heightmap.Type.MOTION_BLOCKING,x+ox,z+oz));
+        return top;
     }
 
     // ---------------------------------------------------------------- the four kinds
@@ -242,31 +261,34 @@ public final class HorizonMarkFeature extends Feature<DefaultFeatureConfig> {
     }
 
     /** A round watchtower, 24 to 31 high: a door, slit windows, a ladder inside, battlements and a fire on top. */
-    static void tower(StructureWorldAccess w,int cx,int y0,int cz,Direction face,Palette p,Rnd r){
-        int H=24+r.nextInt(8);double R=3.6;boolean breach=r.next()<.5;int breachAt=12+r.nextInt(H-16);
-        clear(w,cx,cz,6,y0,y0+H+4);
+    static void tower(StructureWorldAccess w,int cx,int y0,int cz,Direction face,Palette p,Rnd r,int ox,int oz){
+        // At least 6 above the highest crown around it, never above 40.
+        int H=Math.min(40,Math.max(24+r.nextInt(8),canopy(w,cx+ox,cz+oz)-y0+6));double R=3.6;boolean breach=r.next()<.5;int breachAt=12+r.nextInt(H-16);
+        clearAt(w,cx,cz,ox,oz,6,y0,y0+H+4);
         for(int dx=-5;dx<=5;dx++)for(int dz=-5;dz<=5;dz++){
             double d=Math.sqrt(dx*dx+dz*dz);if(d>R+.5)continue;
             boolean wall=d>R-1;
-            footing(w,cx+dx,cz+dz,y0,p.main);
-            put(w,cx,cz,dx,y0,dz,wall?p.stone(r):p.trim);
+            footing(w,cx+ox+dx,cz+oz+dz,y0,p.main);
+            put(w,cx,cz,ox+dx,y0,oz+dz,wall?p.stone(r):p.trim);
             for(int h=1;h<H;h++){
-                if(!wall){put(w,cx,cz,dx,y0+h,dz,Blocks.AIR.getDefaultState());continue;}
+                if(!wall){put(w,cx,cz,ox+dx,y0+h,oz+dz,Blocks.AIR.getDefaultState());continue;}
                 boolean door=h<=2&&dx==face.getOffsetX()*3&&dz==face.getOffsetZ()*3;
                 boolean window=h%6==3&&(dx==0||dz==0)&&!door;
                 boolean broken=breach&&h>=breachAt&&h<breachAt+5&&dx>=1&&dz>=1&&r.next()<.7;
-                put(w,cx,cz,dx,y0+h,dz,door||window||broken?Blocks.AIR.getDefaultState():p.stone(r));
+                put(w,cx,cz,ox+dx,y0+h,oz+dz,door||window||broken?Blocks.AIR.getDefaultState():p.stone(r));
             }
             // Floor on top, then battlements on the rim.
-            put(w,cx,cz,dx,y0+H,dz,wall?p.trim:p.main);
-            if(wall&&(Math.floorMod(dx+dz,2)==0))put(w,cx,cz,dx,y0+H+1,dz,p.stone(r));
+            put(w,cx,cz,ox+dx,y0+H,oz+dz,wall?p.trim:p.main);
+            if(wall&&(Math.floorMod(dx+dz,2)==0))put(w,cx,cz,ox+dx,y0+H+1,oz+dz,p.stone(r));
         }
         // Ladder up the inside of the back wall, through a hole in the top floor.
         Direction back=face.getOpposite();int lx=back.getOffsetX()*2,lz=back.getOffsetZ()*2;
-        for(int h=1;h<=H;h++){put(w,cx,cz,lx,y0+h,lz,Blocks.LADDER.getDefaultState().with(Properties.HORIZONTAL_FACING,face));}
-        // The fire: a lit campfire (smoke by day) ringed by four lights (seen at night).
-        put(w,cx,cz,0,y0+H+1,0,Blocks.CAMPFIRE.getDefaultState().with(Properties.LIT,true));
-        for(var d:Direction.Type.HORIZONTAL)put(w,cx,cz,d.getOffsetX()*2,y0+H+1,d.getOffsetZ()*2,p.light);
+        for(int h=1;h<=H;h++){put(w,cx,cz,ox+lx,y0+h,oz+lz,Blocks.LADDER.getDefaultState().with(Properties.HORIZONTAL_FACING,face));}
+        // The fire: a lit campfire (smoke by day) ringed by four lights, and a light on top of the four battlements
+        // that face the compass points, so the tower shows at night from every side and from far off.
+        put(w,cx,cz,ox,y0+H+1,oz,Blocks.CAMPFIRE.getDefaultState().with(Properties.LIT,true));
+        for(var d:Direction.Type.HORIZONTAL){put(w,cx,cz,ox+d.getOffsetX()*2,y0+H+1,oz+d.getOffsetZ()*2,p.light);
+            put(w,cx,cz,ox+d.getOffsetX()*4,y0+H+1,oz+d.getOffsetZ()*4,p.stone(r));put(w,cx,cz,ox+d.getOffsetX()*4,y0+H+2,oz+d.getOffsetZ()*4,p.light);}
     }
 
     /** A natural stone arch, 14 to 22 across and 12 to 20 high, capped with the land's ground. */

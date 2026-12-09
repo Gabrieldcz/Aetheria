@@ -3645,5 +3645,9 @@
   "bestiary.aetheria.lore.velvet_lurker": "A soft-furred hunter of the taiga. Provoked, it releases a mist that blinds for a few seconds: back off. Takes salmon.",
   "bestiary.aetheria.lore.grizzly_bear": "Roams the taiga by day after fish. Provoked, it strikes with both paws and bites. Takes salmon.",
   "bestiary.aetheria.lore.moose": "Grazes alone in the taiga. Provoked, it rams hard with its antlers. Takes wheat.",
-  "bestiary.aetheria.lore.tasmanian_devil": "Small and quarrelsome, it lives on scraps. It only bites those who provoke it. Takes seeds."
+  "bestiary.aetheria.lore.tasmanian_devil": "Small and quarrelsome, it lives on scraps. It only bites those who provoke it. Takes seeds.",
+  "bestiary.aetheria.lore.flying_fish": "Leaps out of the water and glides over the waves of warm seas. Harmless. Takes kelp.",
+  "bestiary.aetheria.lore.hammerhead_shark": "Hunts warm seas at night and swims faster than you. Get out of the water or face it head on.",
+  "bestiary.aetheria.lore.mantis_shrimp": "A brightly coloured shrimp of the sea floor. Provoked, it throws quick punches. Takes kelp.",
+  "bestiary.aetheria.lore.mimic_octopus": "Changes colour to hide on the sea floor. Provoked, it grabs with its tentacles. Takes kelp."
 }

@@ -28,3 +28,19 @@ Na F3 ele foi "nunca" na fase andando (0 de 3 feitiços). Rodei a mesma fase 4 v
 | Enderiófago 2 | 3 | 1 vez |
 
 O Mímico acerta quem anda tanto quanto os outros conjuradores (6 de 12 contra 2 de 6). A rodada sem acerto depende de como o vai-e-vem do jogador cai em relação ao tempo dos feitiços, e é exatamente a variação que o teste quer: andando, às vezes pega, às vezes não. **Resolvido sem mudar o mob.**
+
+### Tigre contra quem anda: decisão
+
+Na F3 o Tigre acertou 10 de 10 golpes em quem anda de lado, e ficou para decidir se é o que se quer. A arena ganhou a fase **sprint** (o mesmo vai-e-vem na velocidade de corrida, 5,5 blocos por segundo) e rodei o Tigre duas vezes ao lado de outros caçadores (`f4-tigre-1`, números em `dados/f4-tigre.txt`):
+
+| Mob | Andando: golpes que pegaram | Correndo: golpes que pegaram |
+|---|---|---|
+| Tigre (2 rodadas iguais) | 10 de 10 | **7 de 14** |
+| Leopardo-das-neves | 7 de 9 | 3 de 11 |
+| Dragão-de-komodo | 10 de 14 | 13 de 14 |
+| Carniçal das Criptas | 5 de 7 | 3 de 10 |
+| Fera da Geada (feitiço) | 3 feridas | 1 ferida |
+
+**Decisão: o Tigre fica como está.** É o caçador mais rápido da selva: andar não escapa dele, correr escapa de metade dos golpes. É a regra que a F3 fixou para os feitiços ("andando é pego, correndo ainda escapa") aplicada a um bicho de corpo. O texto do bestiário diz isso ao jogador.
+
+Achado de passagem: o **Dragão-de-komodo pega quem corre quase sempre** (13 de 14), mais do que quem anda. Com o vai-e-vem mais rápido o jogador volta para cima dele mais vezes. Fica anotado; é lento e envenena, e de perto o veneno é o perigo que o texto aponta.

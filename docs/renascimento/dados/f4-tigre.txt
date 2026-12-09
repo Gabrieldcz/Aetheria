@@ -1,0 +1,16 @@
+ATTACKSTART species=6 phases=[strafe, sprint]
+ATTACK tiger role=BRAWLER move=ground phase=strafe firstSwing=80 firstHit=90 firstHurt=90 swings=10 hits=10 cancels=0 lunges=1 casts=0 pounces=0 pounceHits=0 hurts=10 gaveUp=0 engagedAtEnd=true nearest=0.00 verdict=ALWAYS
+ATTACK tiger role=BRAWLER move=ground phase=sprint firstSwing=65 firstHit=102 firstHurt=102 swings=14 hits=7 cancels=0 lunges=6 casts=0 pounces=0 pounceHits=0 hurts=7 gaveUp=0 engagedAtEnd=true nearest=0.00 verdict=PASS
+ATTACK tiger role=BRAWLER move=ground phase=strafe firstSwing=82 firstHit=92 firstHurt=92 swings=10 hits=10 cancels=0 lunges=1 casts=0 pounces=0 pounceHits=0 hurts=10 gaveUp=0 engagedAtEnd=true nearest=0.00 verdict=ALWAYS
+ATTACK tiger role=BRAWLER move=ground phase=sprint firstSwing=65 firstHit=102 firstHurt=102 swings=14 hits=7 cancels=0 lunges=6 casts=0 pounces=0 pounceHits=0 hurts=7 gaveUp=0 engagedAtEnd=true nearest=0.00 verdict=PASS
+ATTACK snow_leopard role=POUNCER move=ground phase=strafe firstSwing=105 firstHit=115 firstHurt=105 swings=9 hits=7 cancels=0 lunges=2 casts=0 pounces=3 pounceHits=3 hurts=10 gaveUp=0 engagedAtEnd=true nearest=0.00 verdict=PASS
+ATTACK snow_leopard role=POUNCER move=ground phase=sprint firstSwing=92 firstHit=129 firstHurt=129 swings=11 hits=3 cancels=0 lunges=6 casts=0 pounces=3 pounceHits=1 hurts=4 gaveUp=0 engagedAtEnd=true nearest=0.00 verdict=PASS
+ATTACK komodo_dragon role=BRAWLER move=ground phase=strafe firstSwing=44 firstHit=91 firstHurt=91 swings=14 hits=10 cancels=0 lunges=3 casts=0 pounces=0 pounceHits=0 hurts=10 gaveUp=0 engagedAtEnd=true nearest=0.20 verdict=PASS
+ATTACK komodo_dragon role=BRAWLER move=ground phase=sprint firstSwing=59 firstHit=69 firstHurt=69 swings=14 hits=13 cancels=0 lunges=0 casts=0 pounces=0 pounceHits=0 hurts=13 gaveUp=0 engagedAtEnd=true nearest=0.20 verdict=PASS
+ATTACK frost_beast role=CASTER move=ground phase=strafe firstSwing=-1 firstHit=-1 firstHurt=77 swings=0 hits=0 cancels=0 lunges=0 casts=3 pounces=0 pounceHits=0 hurts=3 gaveUp=0 engagedAtEnd=true nearest=4.97 verdict=PASS
+ATTACK frost_beast role=CASTER move=ground phase=sprint firstSwing=-1 firstHit=-1 firstHurt=84 swings=0 hits=0 cancels=0 lunges=0 casts=3 pounces=0 pounceHits=0 hurts=1 gaveUp=0 engagedAtEnd=true nearest=5.94 verdict=PASS
+ATTACK crypt_ghoul role=POUNCER move=ground phase=strafe firstSwing=80 firstHit=90 firstHurt=77 swings=7 hits=5 cancels=0 lunges=1 casts=3 pounces=0 pounceHits=0 hurts=7 gaveUp=0 engagedAtEnd=true nearest=0.00 verdict=PASS
+ATTACK crypt_ghoul role=POUNCER move=ground phase=sprint firstSwing=101 firstHit=116 firstHurt=116 swings=10 hits=3 cancels=0 lunges=6 casts=2 pounces=0 pounceHits=0 hurts=4 gaveUp=0 engagedAtEnd=true nearest=0.00 verdict=PASS
+ATTACKSUMMARY phase=strafe pass=4/6 failing=[tiger=ALWAYS, tiger=ALWAYS]
+ATTACKSUMMARY phase=sprint pass=6/6 failing=[]
+ATTACKDONE

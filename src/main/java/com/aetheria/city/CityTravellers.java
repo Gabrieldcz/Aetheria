@@ -112,7 +112,9 @@ public final class CityTravellers {
         if(w.getChunkManager().getWorldChunk(x>>4,z>>4)==null)return no(forced,"chunk not ready at "+x+" "+z);
         if(CityRoads.inTown(w,x,z))return no(forced,"in a town at "+x+" "+z);
         int y=w.getTopY(Heightmap.Type.MOTION_BLOCKING_NO_LEAVES,x,z);
-        if(!w.getBlockState(new BlockPos(x,y-1,z)).isSolidBlock(w,new BlockPos(x,y-1,z)))return no(forced,"no footing at "+x+" "+(y-1)+" "+z+": "+w.getBlockState(new BlockPos(x,y-1,z)));
+        var under=w.getBlockState(new BlockPos(x,y-1,z));
+        // Something to stand on: the beaten earth of the road is not a full block (isSolidBlock said no to it).
+        if(!under.getFluidState().isEmpty()||under.getCollisionShape(w,new BlockPos(x,y-1,z)).isEmpty())return no(forced,"no footing at "+x+" "+(y-1)+" "+z+": "+w.getBlockState(new BlockPos(x,y-1,z)));
         String[] ends=CityRoads.name(best).split("-");String from=side>0?ends[1]:ends[0]; // walking back along the road: from its far end
         int roll=r.nextInt(8);String kind=only!=null?only:roll<4?"lone":roll<6?"pair":"caravan";
         var group=new ArrayList<UUID>();

@@ -38,7 +38,6 @@ import java.util.UUID;
  */
 public final class ElementalDragonEntity extends PathAwareEntity {
     public static final String[] ELEMENTS={"frost","fire","bone","bog","storm","tide","crystal","shadow","verdant","sand"};
-    public static final String[] NAMES={"Dragão do Gelo","Dragão de Fogo","Dragão de Ossos","Dragão do Charco","Dragão da Tempestade","Dragão das Marés","Dragão de Cristal","Dragão das Sombras","Dragão da Floresta","Dragão das Areias"};
     private static final TrackedData<Integer> ELEMENT=DataTracker.registerData(ElementalDragonEntity.class,TrackedDataHandlerRegistry.INTEGER);
     /** 0 selvagem, 1 subjugado (esperando a escolha), 2 aliado. */
     private static final TrackedData<Integer> STATE=DataTracker.registerData(ElementalDragonEntity.class,TrackedDataHandlerRegistry.INTEGER);

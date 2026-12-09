@@ -53,7 +53,10 @@ public final class CityRoads {
         if(pending.isEmpty())return;
         long t0=System.nanoTime();var state=RoadState.get(w);int chunks=0,before=paved;paveNs=0;
         for(int i=0;i<pending.size()&&chunks<3;i++){
-            long c=pending.getLong(i);if(!w.isChunkLoaded(RoadRules.x(c),RoadRules.z(c)))continue;
+            long c=pending.getLong(i);
+            // Only a chunk already whole: isChunkLoaded also says yes to one still being generated, and the first block read
+            // there then held the server until it was done (160 to 1040 ms ticks in the first QA).
+            if(w.getChunkManager().getWorldChunk(RoadRules.x(c),RoadRules.z(c))==null)continue;
             chunks++;long tp=System.nanoTime();boolean finished=paveChunk(w,c);paveNs+=System.nanoTime()-tp;
             if(finished){state.done.add(c);state.markDirty();pending.removeLong(i);i--;
                 if(state.done.size()%25==0||pending.isEmpty())Aetheria.LOGGER.info("[Roads] chunks done={} pending={} paved={} bridged={}",state.done.size(),pending.size(),paved,bridged);}

@@ -81,4 +81,14 @@ class RoadRulesTest {
         assertArrayEquals(new double[]{10,20},RoadRules.at(bends,len,99),1e-9);
         assertArrayEquals(new double[]{0,0},RoadRules.at(bends,len,-5),1e-9);
     }
+
+    @Test void campsLieOffTheRoadAwayFromThePosts(){
+        var route=RoadRules.route(CITIES.get(0),112,CITIES.get(4),104,RoadRules.pairSeed("valcoroa","mare_vela"));
+        var cols=RoadRules.columns(route);var camps=RoadRules.camps(route);var posts=RoadRules.posts(route);
+        assertFalse(camps.isEmpty());
+        for(var c:camps){
+            for(var p:posts)assertTrue(Math.hypot(c.x()-p.x(),c.z()-p.z())>6,"camp "+c+" by post "+p);
+            assertNotEquals(RoadRules.MIDDLE,cols.getOrDefault(RoadRules.pack(c.x(),c.z()),0),"camp "+c+" on the road");
+        }
+    }
 }

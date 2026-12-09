@@ -16,7 +16,7 @@ public final class RoadRules {
     /** How far out of the gate the road runs straight before it starts to wander, and how far apart the bends are. */
     public static final int STRAIGHT=24,BEND=48,WANDER=12;
     /** A column of the road: the middle (packed dirt, gravel or planks) or the verge beside it. */
-    public static final int SIDE=1,MIDDLE=2,POST=3;
+    public static final int SIDE=1,MIDDLE=2,POST=3,CAMP=4;
 
     /** The pairs (indices into the list) the network joins: n-1 of them, every city reached, the least road in all. */
     public static List<int[]> links(List<P> cities){
@@ -79,6 +79,17 @@ public final class RoadRules {
         }
         return out;
     }
+    /** A wayside camp every fourth bend (about every 190 blocks), seven blocks off the road, between the lamp posts. */
+    public static List<P> camps(List<P> bends){
+        var out=new ArrayList<P>();
+        for(int i=3;i+3<bends.size();i+=4){
+            P b=bends.get(i),prev=bends.get(i-1);double dx=b.x-prev.x,dz=b.z-prev.z,len=Math.max(1,Math.hypot(dx,dz));
+            int side=(i/4)%2==0?-1:1;
+            out.add(new P((int)Math.round(b.x-dz/len*CAMP_OFF*side),(int)Math.round(b.z+dx/len*CAMP_OFF*side)));
+        }
+        return out;
+    }
+    public static final int CAMP_OFF=7;
     /** Distance along the road at each bend (the first is 0, the last the road's length). */
     public static double[] lengths(List<P> bends){
         double[] out=new double[bends.size()];

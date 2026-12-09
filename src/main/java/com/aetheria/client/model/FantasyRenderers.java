@@ -243,7 +243,7 @@ public final class FantasyRenderers {
                 // While it strikes, the long wave of its swimming holds still where it was: a head swinging a block from
                 // side to side cannot be seen to bite. StrikeAnimations throws the bite on top of it.
                 float swim=c.action()==1?age-c.actionAge(age-e.age):age;
-                for(var named:parts)SeaAnimations.apply(named.base(),named.part(),c.casting()?"Roar":"Swim",c.casting()?(age%20)/20F:swim/20F,false);return;
+                for(var named:parts)SeaAnimations.apply(named.base(),named.part(),c.casting()?"Roar":"Swim",c.casting()?(age%20)/20F:swim/20F);return;
             }
             if(e instanceof com.aetheria.underworld.UnderworldBoss boss){UnderworldAnimations.pose(id,byName,boss,limb,amount,age,yaw,pitch,age-e.age);return;}
             if(e instanceof com.aetheria.expansion.RealmBossEntity boss){

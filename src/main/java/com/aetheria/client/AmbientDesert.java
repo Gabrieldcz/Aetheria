@@ -101,6 +101,9 @@ public final class AmbientDesert {
             float u0=i/(float)COLUMNS,u1=(i+1)/(float)COLUMNS;
             vert(v,m,x0+sx*a,y0,z0+sz*a,u0,1,argb,light);vert(v,m,x0+sx*e,y0,z0+sz*e,u1,1,argb,light);
             vert(v,m,x0+sx*e,y0+te,z0+sz*e,u1,0,argb,light);vert(v,m,x0+sx*a,y0+ta,z0+sz*a,u0,0,argb,light);
+            // and its back: this layer culls, and which face is towards the camera depends on the side it is seen from
+            vert(v,m,x0+sx*a,y0+ta,z0+sz*a,u0,0,argb,light);vert(v,m,x0+sx*e,y0+te,z0+sz*e,u1,0,argb,light);
+            vert(v,m,x0+sx*e,y0,z0+sz*e,u1,1,argb,light);vert(v,m,x0+sx*a,y0,z0+sz*a,u0,1,argb,light);
         }
     }
     private static void vert(VertexConsumer v,Matrix4f m,float x,float y,float z,float u,float t,int argb,int light){

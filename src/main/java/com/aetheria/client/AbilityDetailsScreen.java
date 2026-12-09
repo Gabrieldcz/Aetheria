@@ -41,7 +41,7 @@ public final class AbilityDetailsScreen extends AetheriaScreen {
             if(own!=null){int gx=36+textRenderer.getWidth(Text.translatable("ui.aetheria.combo_details"));StateGlyphs.emblem(c,gx+5,107.5F,1,own);}
             int y=122;var m=c.getMatrices();
             if(lines.isEmpty())UiKit.wrapped(c,textRenderer,Text.translatable("ui.aetheria.combo_none"),32,y,532,UiKit.TEXT_MUTED);
-            for(int i=0;i<lines.size();i++)for(var l:textRenderer.wrapLines(Text.literal(lines.get(i)),590)){if(y>262)break;m.push();m.translate(32,y,0);m.scale(.9F,.9F,1);c.drawText(textRenderer,l,0,0,i==0&&own!=null?0xFF000000|own.color:UiKit.TEXT,false);m.pop();y+=10;}
+            for(int i=0;i<lines.size();i++)for(var l:textRenderer.wrapLines(com.aetheria.dialogue.DialogueService.text(lines.get(i)),590)){if(y>262)break;m.push();m.translate(32,y,0);m.scale(.9F,.9F,1);c.drawText(textRenderer,l,0,0,i==0&&own!=null?0xFF000000|own.color:UiKit.TEXT,false);m.pop();y+=10;}
             m.push();m.translate(32,270,0);m.scale(.9F,.9F,1);c.drawText(textRenderer,Text.translatable("ui.aetheria.ability_augment",Text.translatable("ui.aetheria.augment."+AbilityMath.augment(ability.effect()).name().toLowerCase(java.util.Locale.ROOT))),0,0,UiKit.TEXT_GOLD,false);m.pop();
             footer(c,mx,my);return;
         }

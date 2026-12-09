@@ -3535,5 +3535,7 @@
   "sign.aetheria.vault_lock.1": "THE LOCK",
   "sign.aetheria.vault_lock.2": "Each corner: a",
   "sign.aetheria.vault_lock.3": "sign; its candles",
-  "sign.aetheria.vault_lock.4": "name the dial."
+  "sign.aetheria.vault_lock.4": "name the dial.",
+  "bestiary.aetheria.lore.ember_drake": "Sleeps on the terracotta mesas and wakes at night. An elite: it spits three fireballs in a fan down the lines it marks. Stay out of all three.",
+  "bestiary.aetheria.lore.rattlesnake": "Basks on hot stones and only bites those who come too close. The venom lingers for a few seconds: back off when you hear the rattle. Takes salmon."
 }

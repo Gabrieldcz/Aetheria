@@ -3535,5 +3535,7 @@
   "sign.aetheria.vault_lock.1": "A FECHADURA",
   "sign.aetheria.vault_lock.2": "Cada canto: um",
   "sign.aetheria.vault_lock.3": "símbolo; as velas",
-  "sign.aetheria.vault_lock.4": "dizem o disco."
+  "sign.aetheria.vault_lock.4": "dizem o disco.",
+  "bestiary.aetheria.lore.ember_drake": "Dorme nas mesetas de terracota e acorda à noite. É elite: cospe três bolas de fogo em leque pelas linhas que risca no chão. Fique fora das três.",
+  "bestiary.aetheria.lore.rattlesnake": "Toma sol nas pedras quentes e só morde quem chega perto demais. O veneno corre por alguns segundos: afaste-se ao ouvir o chocalho. Aceita salmão."
 }

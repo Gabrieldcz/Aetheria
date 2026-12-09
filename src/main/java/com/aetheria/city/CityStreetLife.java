@@ -423,7 +423,7 @@ public final class CityStreetLife {
     private static final Map<UUID,Long> HEARD=new HashMap<>();
     /** Mostra uma linha acima da hotbar dos jogadores a até `range` (cada um no máximo a cada seis segundos, salvo `force`); verdadeiro se alguém ouviu. */
     public static boolean say(ServerWorld w,CitizenEntity c,String line,double range,boolean force){
-        return sayText(w,c,Text.literal(line),range,force);
+        return sayText(w,c,DialogueService.text(line),range,force);
     }
     /** Envia uma linha traduzida ou em rich text acima da hotbar dos jogadores próximos (com limite por jogador, salvo {@code force}). */
     public static boolean sayText(ServerWorld w,CitizenEntity c,Text body,double range,boolean force){
@@ -461,7 +461,7 @@ public final class CityStreetLife {
         for(var p:w.getPlayers(p->Math.abs(p.getX()-r.x())<r.radius()+8&&Math.abs(p.getZ()-r.z())<r.radius()+8)){
             var g=w.getEntitiesByClass(CitizenEntity.class,p.getBoundingBox().expand(64,16,64),e->e.guard()&&e.city().equals(r.id())).stream().min(Comparator.comparingDouble(e->e.squaredDistanceTo(p))).orElse(null);
             if(g==null)continue;
-            p.sendMessage(Text.literal("§6"+name(g.getUuid(),0,g.female())+": §f"+line),false);g.speak(1);
+            p.sendMessage(Text.literal("§6"+name(g.getUuid(),0,g.female())+": §f").append(DialogueService.text(line)),false);g.speak(1);
         }
     }
 
@@ -478,7 +478,7 @@ public final class CityStreetLife {
         if(now-l.last<10)return; // um golpe, uma ofensa (um golpe de varredura que atinge duas pessoas conta uma vez)
         var v=l.offend(now,victim.guard()?2:1);saved(w);
         var guard=victim.guard()?victim:nearestGuard(w,victim,32);var speaker=guard!=null?guard:victim;
-        p.sendMessage(Text.literal("§c"+name(speaker.getUuid(),speaker.kind(),speaker.female())+": §f"+CitizenTalk.warning(v,now)),false);speaker.speak(1);
+        p.sendMessage(Text.literal("§c"+name(speaker.getUuid(),speaker.kind(),speaker.female())+": §f").append(DialogueService.text(CitizenTalk.warning(v,now))),false);speaker.speak(1);
         speaker.getLookControl().lookAt(p,30,30);victim.fleeFrom(p);
         Aetheria.LOGGER.info("[StreetLife] {} struck a citizen of {}: {}",p.getName().getString(),victim.city(),v);
         if(v!=CitizenSchedule.Verdict.HOSTILE)return;
@@ -533,55 +533,52 @@ public final class CityStreetLife {
 
     // ---------------------------------------------------------------- conversa
 
-    private static final String[][] GUARD={
-        {"Alto lá. Ah, é você. Pode passar, viajante.","Ronda tranquila hoje. Tomara que continue assim.","Nada entra pelos portões sem que a gente veja."},
-        {"Já vi monstros tentando pular a muralha à noite. Nenhum chegou à praça.","Se ouvir o sino dos portões, fique perto de um guarda."}};
-    private static final String[][] FOLK={
-        {"Bom dia! Ou boa tarde? Perdi a conta das horas de novo.","Ah, um rosto novo! Bem-vindo, bem-vindo.","Dizem que o pão da hospedaria é o melhor da região. Dizem eu, no caso."},
-        {"À noite a gente se junta na praça. As lanternas espantam o medo.","Meu avô jura que viu um dragão de cristal passar por cima da muralha.","Os mercadores perto da praça têm de tudo. Bem, quase tudo."}};
+    // Every line is a key of the language files (dialogue.aetheria.citizen.*): the reader's client picks the language.
+    // Nothing is translated here: on a dedicated server the mod's language files are not loaded at all.
+    private static String l(String key,String... args){return DialogueService.line("dialogue.aetheria.citizen."+key,args);}
+    private static final String[] PLACES={"plaza","temple","market","tavern","park"};
 
     public static void talk(ServerPlayerEntity p,CitizenEntity c){DialogueService.open(p,c,()->tree(p,c),"root");}
     private static DialogueService.Tree tree(ServerPlayerEntity p,CitizenEntity c){
         var w=p.getServerWorld();int seed=Math.floorMod(c.getUuid().hashCode(),3);
-        var nodes=new LinkedHashMap<String,Node>();var back=new Choice("Entendi.","root");
-        String greet,news;
+        var nodes=new LinkedHashMap<String,Node>();var back=new Choice(l("understood"),"root");
+        String greet,news,city=CitizenTalk.cityKey(c.city());
         var ctx=playerContext(w,c.city(),p);
-        if(c.guard()){greet=GUARD[0][seed];news=GUARD[1][seed%2];
+        if(c.guard()){greet=l("guard.greet."+seed);news=l("guard.news."+seed%2);
             int thanks=CityDefense.gratitude(w,c.city(),p.getUuid());
-            if(thanks>0)greet=(thanks>=30?"Você de novo, defensor de "+cityName(c.city())+"! Aqui ninguém esquece quem segurou a muralha.":"Lembro de você nas muralhas. Obrigado.")+" "+greet;
-            news=CityRaids.active(c.city())?"A horda está nos portões! Se vai lutar, fique onde os arqueiros das torres te veem.":news;}
-        else if(c.merchant()){greet="Mercadorias frescas! Pague em esmeraldas, sorria de graça.";news="Compro barato de quem acha e vendo justo para quem precisa.";}
-        else{greet=FOLK[0][seed];news=FOLK[1][seed];}
+            if(thanks>0)greet=DialogueService.join(thanks>=30?l("defender",city):l("wall_thanks"),greet);
+            news=CityRaids.active(c.city())?l("horde"):news;}
+        else if(c.merchant()){greet=l("merchant.greet");news=l("merchant.news");}
+        else{greet=l("folk.greet."+seed);news=l("folk.news."+seed);}
         String remarkKey=CitizenTalk.dialogueRemarkKey(c.getUuid().getLeastSignificantBits()+w.getTime()/2400,ctx);
-        if(remarkKey!=null){news=Text.translatable(remarkKey,CityDiscovery.displayName(c.city())).getString()+" "+news;}
-        if(ctx.rank()==CityReputation.Rank.CHAMPION){greet=Text.translatable(c.guard()?"citizen.aetheria.rank.champion.guard":c.merchant()?"citizen.aetheria.rank.champion.merchant":"citizen.aetheria.rank.champion.folk",CityDiscovery.displayName(c.city())).getString()+" "+greet;}
-        else if(ctx.rank()==CityReputation.Rank.PROTECTOR){greet=Text.translatable(c.guard()?"citizen.aetheria.rank.protector.guard":c.merchant()?"citizen.aetheria.rank.protector.merchant":"citizen.aetheria.rank.protector.folk",CityDiscovery.displayName(c.city())).getString()+" "+greet;}
+        if(remarkKey!=null)news=DialogueService.join(DialogueService.line(remarkKey,city),news);
+        if(ctx.rank()==CityReputation.Rank.CHAMPION)greet=DialogueService.join(DialogueService.line(c.guard()?"citizen.aetheria.rank.champion.guard":c.merchant()?"citizen.aetheria.rank.champion.merchant":"citizen.aetheria.rank.champion.folk",city),greet);
+        else if(ctx.rank()==CityReputation.Rank.PROTECTOR)greet=DialogueService.join(DialogueService.line(c.guard()?"citizen.aetheria.rank.protector.guard":c.merchant()?"citizen.aetheria.rank.protector.merchant":"citizen.aetheria.rank.protector.folk",city),greet);
         var root=new ArrayList<Choice>();
-        nodes.put("pardoned",Node.say("Multa paga, ficha limpa. Mas fico de olho em você, viajante.",new Choice("Entendido.","root")));
-        nodes.put("bye",Node.say(c.guard()?"Ande com cuidado lá fora.":"Até logo!"));
+        nodes.put("pardoned",Node.say(l("pardoned"),new Choice(l("understood_ack"),"root")));
+        nodes.put("bye",Node.say(l(c.guard()?"bye_guard":"bye")));
         // Procurado: um guarda só fala da multa; ninguém mais fala nada (CitizenEntity.interactMob).
         if(c.guard()&&wanted(p,c.city())){
-            nodes.put("fail",Node.say("Sem esmeraldas, sem perdão. Suma da minha frente até a poeira baixar.",new Choice("...","bye")));
-            nodes.put("root",Node.say("Você de novo? Está sendo procurado por agredir o povo de "+cityName(c.city())+". Pague a multa ou responda à espada.",
-                new Choice("Pagar a multa ("+CitizenSchedule.Ledger.FINE+" esmeraldas)","pardoned","pardon"),new Choice("Já vou indo.","bye")));
+            nodes.put("fail",Node.say(l("wanted.fail"),new Choice("...","bye")));
+            nodes.put("root",Node.say(l("wanted.root",city),
+                new Choice(l("wanted.pay",String.valueOf(CitizenSchedule.Ledger.FINE)),"pardoned","pardon"),new Choice(l("wanted.leave"),"bye")));
             return new DialogueService.Tree(name(c.getUuid(),c.kind(),c.female()),.85F,nodes,"","DEFAULT");
         }
         // NPCs de serviço fixos e dedicados (Estalajadeiro e Ferreiro) na praça de toda cidade.
         if(CityServices.INNKEEPER_SHOP.equals(c.shop())){
             var rank=CityReputation.rank(w,c.city(),p.getUuid());
             int cost=CityServices.innCost(rank,p.isCreative());
-            String priceLabel=cost==0?"grátis":"por "+cost+" esmeraldas";
             boolean festivalTreat=CityFestivals.canClaimTreat(w,c.city(),p.getUuid());
             var innChoices=new ArrayList<Choice>();
-            innChoices.add(new Choice("Descansar agora ("+priceLabel+")","rested","inn_rest:"+c.city()));
-            if(festivalTreat)innChoices.add(new Choice(Text.translatable("choice.aetheria.festival.treat").getString(),"treated","inn_treat:"+c.city()));
-            innChoices.add(new Choice("Até mais.","bye"));
-            nodes.put("rested",Node.say("Bom descanso! Que suas forças durem toda a jornada.",new Choice("Obrigado.","bye")));
-            nodes.put("treated",Node.say(Text.translatable("dialogue.aetheria.festival.treat_given",CityDiscovery.displayName(c.city())).getString(),new Choice("Saúde!","bye")));
-            nodes.put("fail",Node.say("Preciso de "+cost+" esmeraldas pela diária, viajante.",new Choice("Volto já.","bye")));
+            innChoices.add(new Choice(cost==0?l("inn.rest_free"):l("inn.rest_paid",String.valueOf(cost)),"rested","inn_rest:"+c.city()));
+            if(festivalTreat)innChoices.add(new Choice("choice.aetheria.festival.treat","treated","inn_treat:"+c.city()));
+            innChoices.add(new Choice(l("see_you"),"bye"));
+            nodes.put("rested",Node.say(l("inn.rested"),new Choice(l("thanks"),"bye")));
+            nodes.put("treated",Node.say(DialogueService.line("dialogue.aetheria.festival.treat_given",city),new Choice(l("cheers"),"bye")));
+            nodes.put("fail",Node.say(l("inn.fail",String.valueOf(cost)),new Choice(l("back_soon"),"bye")));
             String innGreet=CityFestivals.active(w.getServer().getOverworld(),c.city())
-                ?Text.translatable("dialogue.aetheria.festival.inn_greet",CityDiscovery.displayName(c.city())).getString()
-                :"Bem-vindo à hospedaria de "+cityName(c.city())+"! Um bom descanso recupera vida, mana e vigor ao máximo e deixa você Bem Descansado.";
+                ?DialogueService.line("dialogue.aetheria.festival.inn_greet",city)
+                :l("inn.greet",city);
             nodes.put("root",new Node(innGreet,innChoices));
             return new DialogueService.Tree(name(c.getUuid(),c.kind(),c.female()),c.female()?1.15F:1.0F,nodes,"","DEFAULT");
         }
@@ -591,67 +588,66 @@ public final class CityStreetLife {
             int repairCost=CityServices.repairCost(held,rank,p.isCreative());
             var smithChoices=new ArrayList<Choice>();
             if(!held.isEmpty()&&held.isDamageable()&&held.isDamaged()){
-                smithChoices.add(new Choice("Reparar "+held.getName().getString()+" ("+(repairCost==0?"grátis":repairCost+" esmeraldas")+")","repaired","smith_repair:"+c.city()));
+                // the item's own key, so its name is translated by the reader (a renamed item keeps the name it was given)
+                String item=held.contains(net.minecraft.component.DataComponentTypes.CUSTOM_NAME)?held.getName().getString():held.getItem().getTranslationKey();
+                smithChoices.add(new Choice(repairCost==0?l("smith.repair_free",item):l("smith.repair_paid",item,String.valueOf(repairCost)),"repaired","smith_repair:"+c.city()));
             }
             if(CityServices.hasInfusionHandler()){
-                smithChoices.add(new Choice("Infundir equipamento elemental na mão","infused","smith_infuse:"+c.city()));
+                smithChoices.add(new Choice(l("smith.infuse"),"infused","smith_infuse:"+c.city()));
             }
-            smithChoices.add(new Choice("Até logo.","bye"));
-            nodes.put("repaired",Node.say("Lâmina firme de novo, sem custo de experiência!",new Choice("Obrigado.","root"),new Choice("Até mais.","bye")));
-            nodes.put("infused",Node.say("A essência selou no metal! Sinta o peso da forja.",new Choice("Excelente!","root"),new Choice("Até mais.","bye")));
-            nodes.put("fail",Node.say("Faltam materiais ou esmeraldas para esse serviço na bigorna.",new Choice("Entendi.","root")));
-            nodes.put("root",new Node("Forja acesa em "+cityName(c.city())+"! Segure o equipamento danificado na mão principal para eu reparar sem penalidade de bigorna.",smithChoices));
+            smithChoices.add(new Choice(l("goodbye"),"bye"));
+            nodes.put("repaired",Node.say(l("smith.repaired"),new Choice(l("thanks"),"root"),new Choice(l("see_you"),"bye")));
+            nodes.put("infused",Node.say(l("smith.infused"),new Choice(l("smith.excellent"),"root"),new Choice(l("see_you"),"bye")));
+            nodes.put("fail",Node.say(l("smith.fail"),new Choice(l("understood"),"root")));
+            nodes.put("root",new Node(l("smith.greet",city),smithChoices));
             return new DialogueService.Tree(name(c.getUuid(),c.kind(),c.female()),.9F,nodes,"","DEFAULT");
         }
         if(c.merchant()){
-            root.add(new Choice("O que você vende?","shop"));
-            nodes.put("shop",Node.say("Escolha o que quiser.",
-                new Choice("Seis pães (2 esmeraldas)","sold","buy:minecraft:emerald:2:minecraft:bread:6"),
-                new Choice("Dezesseis flechas (3 esmeraldas)","sold","buy:minecraft:emerald:3:minecraft:arrow:16"),
-                new Choice("Uma lanterna (2 esmeraldas)","sold","buy:minecraft:emerald:2:minecraft:lantern:1"),
-                new Choice("Um mapa em branco (4 esmeraldas)","sold","buy:minecraft:emerald:4:minecraft:map:1"),
-                new Choice("Só olhando.","root")));
-            nodes.put("sold",Node.say("Negócio feito! Volte sempre.",new Choice("Quero mais uma coisa.","shop"),new Choice("Até mais.","bye")));
-            nodes.put("fail",Node.say("Faltam esmeraldas, amigo. Volte quando a bolsa pesar mais.",back));
+            root.add(new Choice(l("shop.ask"),"shop"));
+            nodes.put("shop",Node.say(l("shop.pick"),
+                new Choice(l("shop.bread"),"sold","buy:minecraft:emerald:2:minecraft:bread:6"),
+                new Choice(l("shop.arrows"),"sold","buy:minecraft:emerald:3:minecraft:arrow:16"),
+                new Choice(l("shop.lantern"),"sold","buy:minecraft:emerald:2:minecraft:lantern:1"),
+                new Choice(l("shop.map"),"sold","buy:minecraft:emerald:4:minecraft:map:1"),
+                new Choice(l("shop.looking"),"root")));
+            nodes.put("sold",Node.say(l("shop.sold"),new Choice(l("shop.more"),"shop"),new Choice(l("see_you"),"bye")));
+            nodes.put("fail",Node.say(l("shop.fail"),back));
         }
         // Valcoroa tem o quadro de contratos da própria coroa: qualquer um de seus cidadãos (guardas incluídos) indica ele ao jogador.
-        if(c.city().equals(CapitalCity.ID))root.add(new Choice("Há contratos da coroa para mim?","end","contracts:capital"));
+        if(c.city().equals(CapitalCity.ID))root.add(new Choice(l("crown_contracts"),"end","contracts:capital"));
         // Os guardas das outras cidades cuidam do quadro da guilda junto às muralhas: contratos de defesa entre os demais.
-        else if(c.guard())root.add(new Choice("A guarda precisa de ajuda nas muralhas?","end","contracts:village"));
+        else if(c.guard())root.add(new Choice(l("wall_contracts"),"end","contracts:village"));
         String heard=com.aetheria.journey.TravelerDiary.nextRumor(p,"citizen");
-        root.add(new Choice("Alguma novidade?","news",heard==null?"":"rumor:citizen:"+heard));
-        root.add(new Choice("Para onde você vai agora?","doing"));
-        root.add(new Choice("Onde fica...?","where"));
-        root.add(new Choice("Há algo de estranho por aqui?","graves"));
-        root.add(new Choice("Até mais.","bye"));
+        root.add(new Choice(l("news"),"news",heard==null?"":"rumor:citizen:"+heard));
+        root.add(new Choice(l("where_going"),"doing"));
+        root.add(new Choice(l("where_is"),"where"));
+        root.add(new Choice(l("strange"),"graves"));
+        root.add(new Choice(l("see_you"),"bye"));
         nodes.put("news",Node.say(heard!=null?"rumor.aetheria."+heard+".said":news,back));
         nodes.put("doing",Node.say(CitizenTalk.doing(activity(w,c),c.guard(),duty(w,c)),back));
         nodes.put("graves",Node.say(graveyard(w,c),back));
         // Direções a partir de onde o jogador está: a praça e, numa cidade crescida, seu templo, mercado, estalagem e jardim.
         var r=CityWorldState.get(w).cities.get(c.city());var where=new ArrayList<Choice>();
         if(r!=null){
-            String[][] places={{"plaza","a praça","A praça"},{"temple","o templo","O templo"},{"market","o mercado","O mercado"},{"tavern","a hospedaria","A hospedaria"},{"park","o jardim","O jardim"}};
-            for(var pl:places){int[] s=pl[0].equals("plaza")?new int[]{0,0}:site(w,r,pl[0]);if(s==null)continue;
+            for(var pl:PLACES){int[] s=pl.equals("plaza")?new int[]{0,0}:site(w,r,pl);if(s==null)continue;
                 double dx=r.x()+s[0]-p.getX(),dz=r.z()+s[1]-p.getZ();int steps=(int)Math.round(Math.hypot(dx,dz)/5)*5;
-                where.add(new Choice(pl[1].substring(pl[1].indexOf(' ')+1),"to_"+pl[0]));
-                nodes.put("to_"+pl[0],Node.say(steps<8?pl[2]+" é bem aqui, viajante!":pl[2]+" fica "+direction(dx,dz)+", uns "+steps+" passos daqui.",new Choice("Obrigado.","root")));}
+                where.add(new Choice(l("place."+pl),"to_"+pl));
+                nodes.put("to_"+pl,Node.say(steps<8?l("here."+pl):l("there."+pl,direction(dx,dz),String.valueOf(steps)),new Choice(l("thanks"),"root")));}
         }
-        where.add(new Choice("Deixa pra lá.","root"));
-        nodes.put("where",new Node("Onde fica o quê?",where));
+        where.add(new Choice(l("never_mind"),"root"));
+        nodes.put("where",new Node(l("where_what"),where));
         String hello=CitizenTalk.greet(c.kind(),w.getTimeOfDay(),c.getUuid().getLeastSignificantBits()+w.getTimeOfDay()/24000,c.city());
-        nodes.put("root",new Node(seed==0?hello+" "+greet:greet,root));
+        nodes.put("root",new Node(seed==0?DialogueService.join(hello,greet):greet,root));
         return new DialogueService.Tree(name(c.getUuid(),c.kind(),c.female()),c.guard()?.85F:c.female()?1.2F:c.merchant()?1F:1.05F,nodes,"","DEFAULT");
     }
     private static String direction(double dx,double dz){
-        String[] dirs={"a leste","a sudeste","ao sul","a sudoeste","a oeste","a noroeste","ao norte","a nordeste"};
-        return dirs[Math.floorMod((int)Math.round(Math.atan2(dz,dx)/(Math.PI/4)),8)];
+        return "dialogue.aetheria.citizen.dir."+Math.floorMod((int)Math.round(Math.atan2(dz,dx)/(Math.PI/4)),8);
     }
     /** Todo mundo na cidade sabe onde fica o velho cemitério, e o que se diz das catacumbas debaixo dele. */
     private static String graveyard(ServerWorld w,CitizenEntity c){
         var at=CityCatacombs.entrance(w,c.city());var r=CityWorldState.get(w).cities.get(c.city());
-        if(at==null||r==null)return "Por aqui? Só o vento nas lanternas. Ainda bem.";
-        String dir=direction(at.getX()-r.x(),at.getZ()-r.z());
-        return "O cemitério velho fica "+dir+", do lado de fora da muralha. Dizem que o mausoléu desce até a Cripta dos Fundadores... e que nem todos os mortos lá embaixo descansam.";
+        if(at==null||r==null)return l("graves.none");
+        return l("graves.there",direction(at.getX()-r.x(),at.getZ()-r.z()));
     }
     private CityStreetLife(){}
 }

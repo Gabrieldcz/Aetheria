@@ -409,6 +409,13 @@ public final class AetherCreatureEntity extends PathAwareEntity {
     }
     @Override public boolean handleFallDamage(float distance,float multiplier,DamageSource source){return spec()!=null&&spec().flying()?false:super.handleFallDamage(distance,multiplier,source);}
     @Override public boolean isFireImmune(){return ecology()!=null&&ecology().fireImmune()||super.isFireImmune();}
+    /** F16: big creatures (1.3 blocks wide and up) add a low footfall under the block's own step, deeper the bigger they are. */
+    @Override protected void playStepSound(net.minecraft.util.math.BlockPos pos,net.minecraft.block.BlockState state){
+        super.playStepSound(pos,state);
+        if(getWidth()>=1.3F&&!isTouchingWater()&&getWorld() instanceof net.minecraft.server.world.ServerWorld world)
+            com.aetheria.registry.ModSounds.play(world,getPos(),"step_heavy",SoundCategory.NEUTRAL,Math.min(.9F,.35F+getWidth()*.15F),Math.max(.6F,1.25F-getWidth()*.15F));
+    }
+
     @Override protected SoundEvent getAmbientSound(){
         var p=ecology();if(p!=null){var sound=EcologyContent.sound(p.ambientSound());if(sound!=null)return sound;if(p.mundane())return null;}
         return fallbackVoice("ambient");

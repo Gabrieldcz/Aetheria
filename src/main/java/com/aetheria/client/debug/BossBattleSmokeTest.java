@@ -307,7 +307,8 @@ public final class BossBattleSmokeTest {
                 if(productionSealAge==50)capture(c,"production-sanctuary.png");
                 if(productionSealAge==70){Aetheria.LOGGER.info("[FinalQA] production smoke complete; no final combat tested");c.scheduleStop();}
             }
-            if(previewAge>6000){Aetheria.LOGGER.error("[FinalQA] production sanctuary timeout");c.scheduleStop();}
+            // The seal waits in line behind the five towns a new world raises one by one (about 8 min since F11).
+            if(previewAge>24000){Aetheria.LOGGER.error("[FinalQA] production sanctuary timeout");c.scheduleStop();}
         }else if(previewAge==165){Aetheria.LOGGER.info("[FinalQA] preview complete; combat not verified");c.scheduleStop();}
     }
     private int sealIndex,sealAge,sealSeen;

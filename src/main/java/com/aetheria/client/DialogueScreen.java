@@ -30,6 +30,8 @@ public final class DialogueScreen extends Screen {
     static String said(String line){
         // a key with its arguments (DialogueService.line): the quest's title goes into the answer in the player's language;
         // a key may carry the words to show when this client's language files lack it (DialogueService.lineOr)
+        // whole lines said one after the other (DialogueService.join), each with its own key and arguments
+        if(line.indexOf(com.aetheria.dialogue.DialogueService.SEQ)>=0)return java.util.Arrays.stream(line.split(String.valueOf(com.aetheria.dialogue.DialogueService.SEQ))).map(DialogueScreen::said).collect(java.util.stream.Collectors.joining(" "));
         String sep=String.valueOf(com.aetheria.dialogue.DialogueService.ARG);
         int cut=line.indexOf(com.aetheria.dialogue.DialogueService.ARG);String head=cut<0?line:line.substring(0,cut);
         int or=head.indexOf(com.aetheria.dialogue.DialogueService.OR);String key=or<0?head:head.substring(0,or);

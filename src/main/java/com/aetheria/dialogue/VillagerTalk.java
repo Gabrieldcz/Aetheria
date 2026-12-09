@@ -22,46 +22,13 @@ public final class VillagerTalk {
         "Pedro","Pérola","Quirino","Quitéria","Raul","Rosa","Silas","Sol","Tobias","Tália","Ulisses","Úrsula","Vicente","Violeta",
         "Wagner","Wanda","Xavier","Ximena","Yuri","Yara","Zeno","Zélia","Amaro","Benta","Cosme","Dália","Ernesto","Fiona");
     private static final List<String> MOODS=List.of("cheerful","grumpy","shy","dreamy","gossip");
-    private static final Map<String,List<String>> GREETINGS=Map.of(
-        "cheerful",List.of("Bom dia! Ou boa tarde? Tanto faz, é bom te ver!","Olá, olá! Que dia lindo para não acontecer nada de ruim.","Ei! Você tem cara de quem traz boas notícias."),
-        "grumpy",List.of("Hum. Se veio pisar na horta, pode voltar.","O que foi? Fale rápido, o sol não espera.","Mais um herói. A vila está cheia deles e ninguém conserta o telhado."),
-        "shy",List.of("Ah... oi. Desculpe, não esperava visita.","E-eu? Comigo? Tudo bem, pode falar.","Oi... você é aquele que as pessoas comentam, não é?"),
-        "dreamy",List.of("Você também ouviu as nuvens hoje? Elas estavam cantando baixinho.","Sonhei que a lua descia para beber água no poço. Será que é verdade?","Às vezes acho que o vento lembra de nós."),
-        "gossip",List.of("Psst, chegue mais perto. Você não ouviu isso de mim, certo?","Ah, finalmente alguém para conversar! Sabe da última?","Vi você chegar. Todo mundo viu. A vila inteira está falando."));
-    private static final Map<String,String> TRADES=Map.ofEntries(
-        Map.entry("farmer","A terra é generosa se você for paciente. Eu não sou, mas ela me perdoa."),
-        Map.entry("librarian","Cada livro aqui é uma porta. Alguns abrem para dentro, outros para fora."),
-        Map.entry("cleric","Curo feridas do corpo. As outras, só o tempo e um bom chá."),
-        Map.entry("armorer","Uma boa armadura não faz você corajoso, só faz você voltar para casa."),
-        Map.entry("weaponsmith","Lâmina afiada, cabeça fria. Nessa ordem, por favor."),
-        Map.entry("toolsmith","Ferramenta boa é a que some na mão. Você nem lembra que está segurando."),
-        Map.entry("butcher","Carne boa, preço justo. Ou quase justo."),
-        Map.entry("cartographer","Desenho os caminhos que as pessoas esquecem de lembrar."),
-        Map.entry("fisherman","O rio conta histórias para quem tem paciência de esperar a linha mexer."),
-        Map.entry("fletcher","Uma flecha é só um galho que aprendeu a voar."),
-        Map.entry("leatherworker","Couro bem curtido dura mais que muita promessa."),
-        Map.entry("mason","Pedra sobre pedra, a vila fica de pé. Gente sobre gente, também."),
-        Map.entry("shepherd","As ovelhas sabem quando vai chover. Eu só sei quando elas sabem."),
-        Map.entry("nitwit","Eu? Eu não faço nada. É mais difícil do que parece."),
-        Map.entry("none","Ainda não sei o que quero ser. Talvez aventureiro, como você."));
-    private static final Map<String,String> HOMES=Map.of(
-        "plains","Aqui nas planícies o vento chega antes das visitas.","desert","No deserto aprendemos a guardar água e segredos.",
-        "jungle","A selva é barulhenta, mas nunca está sozinha.","savanna","Na savana o pôr do sol dura o dia inteiro, quase.",
-        "snow","Na neve, uma lareira vale mais que um castelo.","swamp","O pântano cheira mal, mas guarda flores que não existem em lugar nenhum.",
-        "taiga","Os pinheiros daqui são mais velhos que qualquer rei.");
-    private static final List<String> RUMORS=List.of(
-        "Dizem que há quatro cidades grandes: Limiar, Vidral, Forjaluto e Maré-Vela. Em Limiar, uma mulher chamada Iara escuta pedras.",
-        "Viajantes andam pelas estradas. Eles pagam bem por favores pequenos, e contam histórias melhores ainda.",
-        "Existem sementes que guardam vida. Quatro delas florescem num coração novo, é o que dizem os velhos.",
-        "À noite os mortos encostam nas cercas. Ninguém sabe o que eles querem lembrar.",
-        "Um primo meu viu um chefe enorme coberto de luz. Disse que, quando a luz some, é a hora de atacar.",
-        "Baús antigos em ruínas às vezes guardam coisas que não são deste mundo.",
-        "Meu avô dizia que cinco selos seguram o céu no lugar. Eu acho que ele inventava, mas e se não?",
-        "Tem gente que trava o olhar no inimigo e não perde ele de vista nem rodando em volta. Dizem que é só apertar Z.",
-        "No Bosque Prismático as folhas são de vidro. Quem anda lá de noite ouve música sem músico.",
-        "Ouvi que existe uma canção para cada conquista. Quem termina uma tarefa ouve a ocarina tocar.",
-        "Os cervos de cristal deixam fragmentos onde dormem. Brilham como estrelas no chão.",
-        "Dizem que um guardião antigo quis parar o mundo para ninguém mais sofrer. O mundo não aceitou.");
+    // Every line below is a key of the language files (dialogue.aetheria.villager.*): the player's client picks the language.
+    private static final int GREETINGS=3;
+    private static final Set<String> TRADES=Set.of("farmer","librarian","cleric","armorer","weaponsmith","toolsmith","butcher",
+        "cartographer","fisherman","fletcher","leatherworker","mason","shepherd","nitwit","none");
+    private static final Set<String> HOMES=Set.of("plains","desert","jungle","savanna","snow","swamp","taiga");
+    private static final int RUMORS=12;
+    private static String l(String key,String... args){return DialogueService.line("dialogue.aetheria.villager."+key,args);}
     /** Tarefas de aldeões, uma por aldeão (pelo UUID) quando há várias disponíveis. */
     public static final List<String> ERRANDS=List.of("err_pao_quente","err_la_tecelao","err_peixe_fresco","err_ferro_ferradura","err_mel_doce",
         "err_zumbis_cerca","err_aranhas_celeiro","err_flores_festival","err_abobora_lanterna","err_velas_capela");
@@ -89,9 +56,9 @@ public final class VillagerTalk {
         for(String qid:ERRANDS){
             var q=Quests.byId(qid).orElse(null);if(q==null)continue;
             if(QuestRules.state(q,data)==QuestRules.State.COMPLETED){
-                root.add(new Choice("Terminei o pedido: \""+q.title()+"\".","claim_"+qid));
-                nodes.put("claim_"+qid,Node.say(q.dialogue().get(2),new Choice("Fico feliz em ajudar.","thanks_"+qid,"quest_claim:"+qid)));
-                nodes.put("thanks_"+qid,Node.say(q.dialogue().get(3)));
+                root.add(new Choice(l("claim",QuestText.titleLine(q)),"claim_"+qid));
+                nodes.put("claim_"+qid,Node.say(QuestText.dialogueLine(q,2),new Choice(l("glad_to_help"),"thanks_"+qid,"quest_claim:"+qid)));
+                nodes.put("thanks_"+qid,Node.say(QuestText.dialogueLine(q,3)));
                 break;
             }
         }
@@ -100,28 +67,27 @@ public final class VillagerTalk {
         String errand=errand(p,id);
         var q=errand==null?null:Quests.byId(errand).orElse(null);
         var state=q==null?null:QuestRules.state(q,data);
-        if(trades)root.add(new Choice("Vamos negociar.","end","trade"));
-        root.add(new Choice("Precisa de ajuda?","errand",state==QuestRules.State.AVAILABLE?"quest_start:"+q.id():""));
-        root.add(new Choice("Conte-me sobre você.","about"));
+        if(trades)root.add(new Choice(l("trade"),"end","trade"));
+        root.add(new Choice(l("need_help"),"errand",state==QuestRules.State.AVAILABLE?"quest_start:"+q.id():""));
+        root.add(new Choice(l("about_you"),"about"));
         // News of the world first: a rumor the villager knows that the player has not heard (written in the diary when told).
         String heard=com.aetheria.journey.TravelerDiary.nextRumor(p,"villager");
-        root.add(new Choice("Alguma novidade?","rumor",heard==null?"":"rumor:villager:"+heard));
-        root.add(new Choice("Tchau!","bye"));
-        if(q==null)nodes.put("errand",Node.say(byMood(mood,"Ajuda? Eu me viro sozinho, obrigado.","Ah, não precisa... estou bem, de verdade.","Hoje não, obrigado! Mas pergunte na casa ao lado, sempre tem alguém precisando."),new Choice("Tudo bem.","root")));
-        else if(state==QuestRules.State.ACTIVE&&data.briefed(q.id()))nodes.put("errand",Node.say(q.dialogue().get(1),new Choice("O que era mesmo?","errand_hint"),new Choice("Estou cuidando disso.","root")));
+        root.add(new Choice(l("news"),"rumor",heard==null?"":"rumor:villager:"+heard));
+        root.add(new Choice(l("bye"),"bye"));
+        if(q==null)nodes.put("errand",Node.say(l("no_errand."+byMood(mood)),new Choice(l("all_right"),"root")));
+        else if(state==QuestRules.State.ACTIVE&&data.briefed(q.id()))nodes.put("errand",Node.say(QuestText.dialogueLine(q,1),new Choice(l("what_was_it"),"errand_hint"),new Choice(l("on_it"),"root")));
         // Under way and not yet told: the villager tells it; listening promises nothing.
-        else if(state==QuestRules.State.ACTIVE)nodes.put("errand",Node.say(q.dialogue().get(0),new Choice("Pode deixar comigo!","errand_ok","quest_brief:"+q.id()),new Choice("O que você precisa, exatamente?","errand_hint","quest_brief:"+q.id()),new Choice("Depois eu vejo isso.","errand_no")));
-        else nodes.put("errand",Node.say(q.dialogue().get(0),new Choice("Entendi.","root")));
-        if(q!=null)nodes.put("errand_hint",Node.say(q.objectives().getFirst().label()+". Qualquer morador recebe.",new Choice("Certo.","root")));
-        nodes.put("errand_ok",Node.say(byMood(mood,"Hum. Veremos. Mas obrigado.","Sério? Obrigado... muito obrigado.","Obrigado! Qualquer um aqui da vila recebe, se eu não estiver por perto.")));
-        nodes.put("errand_no",Node.say("Sem problema. Se mudar de ideia, sabe onde me achar."));
-        nodes.put("about",Node.say("Meu nome é "+name(id)+". "+TRADES.getOrDefault(profession,TRADES.get("none"))+" "+HOMES.getOrDefault(home,HOMES.get("plains")),new Choice("Prazer em conhecer.","root")));
-        nodes.put("rumor",Node.say(heard!=null?"rumor.aetheria."+heard+".said":RUMORS.get((int)Math.floorMod(day*7+id.hashCode(),RUMORS.size())),new Choice("Interessante.","root"),new Choice("Sabe de mais alguma?","rumor2")));
-        nodes.put("rumor2",Node.say(RUMORS.get((int)Math.floorMod(day*7+id.hashCode()+5,RUMORS.size())),new Choice("Obrigado!","root")));
-        nodes.put("fail",Node.say("Você já está com as mãos cheias de tarefas. Termine alguma e volte, que o pedido espera."));
-        nodes.put("bye",Node.say(mood.equals("dreamy")?"Que as nuvens te acompanhem.":mood.equals("gossip")?"Tchau! E não conte a ninguém o que eu disse!":byMood(mood,"Até. Feche a porteira.","T-tchau... volte quando quiser.","Até mais! Cuide-se lá fora!")));
-        var greet=GREETINGS.get(mood);
-        nodes.put("root",new Node(greet.get((int)Math.floorMod(day,greet.size())),root));
+        else if(state==QuestRules.State.ACTIVE)nodes.put("errand",Node.say(QuestText.dialogueLine(q,0),new Choice(l("leave_it_to_me"),"errand_ok","quest_brief:"+q.id()),new Choice(l("what_exactly"),"errand_hint","quest_brief:"+q.id()),new Choice(l("later"),"errand_no")));
+        else nodes.put("errand",Node.say(QuestText.dialogueLine(q,0),new Choice(l("understood"),"root")));
+        if(q!=null)nodes.put("errand_hint",Node.say(l("errand_hint",QuestText.stepLine(q,0)),new Choice(l("right"),"root")));
+        nodes.put("errand_ok",Node.say(l("errand_ok."+byMood(mood))));
+        nodes.put("errand_no",Node.say(l("errand_no")));
+        nodes.put("about",Node.say(l("about",name(id),"dialogue.aetheria.villager.trade."+(TRADES.contains(profession)?profession:"none"),"dialogue.aetheria.villager.home."+(HOMES.contains(home)?home:"plains")),new Choice(l("nice_to_meet"),"root")));
+        nodes.put("rumor",Node.say(heard!=null?"rumor.aetheria."+heard+".said":l("rumor."+Math.floorMod(day*7+id.hashCode(),RUMORS)),new Choice(l("interesting"),"root"),new Choice(l("any_more"),"rumor2")));
+        nodes.put("rumor2",Node.say(l("rumor."+Math.floorMod(day*7+id.hashCode()+5,RUMORS)),new Choice(l("thanks"),"root")));
+        nodes.put("fail",Node.say(l("hands_full")));
+        nodes.put("bye",Node.say(l("farewell."+(mood.equals("dreamy")||mood.equals("gossip")?mood:byMood(mood)))));
+        nodes.put("root",new Node(l("greet."+mood+"."+Math.floorMod(day,GREETINGS)),root));
         return new DialogueService.Tree(name(id),voice(id),nodes,q==null?"":q.id(),q==null?"DEFAULT":state.name());
     }
 
@@ -138,7 +104,8 @@ public final class VillagerTalk {
         return null;
     }
 
-    private static String byMood(String mood,String grumpy,String shy,String other){return mood.equals("grumpy")?grumpy:mood.equals("shy")?shy:other;}
+    /** The three ways a villager answers: grumpy, shy, or everyone else. */
+    private static String byMood(String mood){return mood.equals("grumpy")||mood.equals("shy")?mood:"other";}
 
     static void trade(ServerPlayerEntity p,MerchantEntity merchant){
         TRADING.add(p.getUuid());

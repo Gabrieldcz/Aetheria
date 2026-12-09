@@ -137,7 +137,8 @@ public final class CityTravellers {
         var pos=ground(w,bends,along);if(pos==null)return null;
         c.setup(kind,from,null);c.travel(new Trip(bends,along,dir));c.addCommandTag(TAG);
         c.refreshPositionAndAngles(pos.getX()+.5,pos.getY(),pos.getZ()+.5,0,0);
-        if(!w.spawnEntity(c))return null;
+        LIVE.add(c.getUuid()); // before the spawn: ENTITY_LOAD fires inside it, and would take them for strays
+        if(!w.spawnEntity(c)){LIVE.remove(c.getUuid());return null;}
         group.add(c.getUuid());return c;
     }
     private static void llama(ServerWorld w,List<RoadRules.P> bends,double[] lengths,double along,CitizenEntity lead,Random r,List<UUID> group){
@@ -147,7 +148,8 @@ public final class CityTravellers {
         l.initialize(w,w.getLocalDifficulty(pos),SpawnReason.EVENT,null);
         l.setTame(true);l.setHasChest(true);l.addCommandTag(TAG);
         l.equipStack(EquipmentSlot.BODY,new ItemStack(r.nextBoolean()?Items.BROWN_CARPET:Items.ORANGE_CARPET));
-        if(!w.spawnEntity(l))return;
+        LIVE.add(l.getUuid());
+        if(!w.spawnEntity(l)){LIVE.remove(l.getUuid());return;}
         l.attachLeash(lead,true);group.add(l.getUuid());
     }
     private static BlockPos ground(ServerWorld w,List<RoadRules.P> bends,double along){

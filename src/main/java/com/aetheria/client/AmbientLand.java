@@ -46,14 +46,18 @@ public final class AmbientLand {
         if(c.world==null||c.player==null||c.isPaused())return;
         var w=c.world;var cam=c.gameRenderer.getCamera();Vec3d eye=cam.isReady()?cam.getPos():c.player.getEyePos();
         if(w.getTime()%20==0){
-            FLOCKS.removeIf(f->++f.age>900||f.age>200&&sq(f.x-eye.x,0,f.z-eye.z)>120*120);
+            // Ages in ticks: a flock lives at most 45 s and goes once it is 120 blocks off (or the camera jumped away).
+            FLOCKS.removeIf(f->f.age>900||f.age>200&&sq(f.x-eye.x,0,f.z-eye.z)>120*120||sq(f.x-eye.x,0,f.z-eye.z)>200*200);
             BUTTERFLIES.removeIf(b->sq(b.x-eye.x,b.y-eye.y,b.z-eye.z)>26*26);
             FIREFLIES.removeIf(b->sq(b.x-eye.x,b.y-eye.y,b.z-eye.z)>24*24);
             boolean overworld=w.getRegistryKey()==net.minecraft.world.World.OVERWORLD;
             var prefs=ClientPreferences.get();float level=overworld?AmbienceRules.level(prefs.ambience,prefs.reducedMotion):0;
             BlockPos at=BlockPos.ofFloored(eye);String path=w.getBiome(at).getKey().map(k->k.getValue().getPath()).orElse("");
             boolean night=AmbienceRules.night(w.getTimeOfDay()),rain=w.isRaining(),sky=w.isSkyVisible(at);
-            if(FLOCKS.size()<LandLifeRules.wanted(Life.FLOCK,path,night,rain,sky,level)&&R.nextInt(8)==0)spawnFlock(w,eye);
+            int flocks=LandLifeRules.wanted(Life.FLOCK,path,night,rain,sky,level);
+            // Night or rain falls: no new flock comes, and those still up are gone within 10 s.
+            if(flocks==0)for(var f:FLOCKS)if(f.age<700)f.age=700;
+            if(FLOCKS.size()<flocks&&R.nextInt(8)==0)spawnFlock(w,eye);
             int want=LandLifeRules.wanted(Life.BUTTERFLY,path,night,rain,sky,level);
             for(int k=0;k<2&&BUTTERFLIES.size()<want;k++)spawnButterfly(w,eye);
             if(BUTTERFLIES.size()>want&&!BUTTERFLIES.isEmpty())BUTTERFLIES.remove(0);
@@ -61,7 +65,7 @@ public final class AmbientLand {
             for(int k=0;k<3&&FIREFLIES.size()<want;k++)spawnFirefly(w,eye);
             if(FIREFLIES.size()>want&&!FIREFLIES.isEmpty())FIREFLIES.remove(0);
         }
-        for(var f:FLOCKS){f.px=f.x;f.pz=f.z;f.x+=f.vx;f.z+=f.vz;for(int i=0;i<f.n;i++)f.beat[i]+=.45F+(i%3)*.04F;}
+        for(var f:FLOCKS){f.age++;f.px=f.x;f.pz=f.z;f.x+=f.vx;f.z+=f.vz;for(int i=0;i<f.n;i++)f.beat[i]+=.45F+(i%3)*.04F;}
         for(var b:BUTTERFLIES)flutter(w,b,eye);
         for(var b:FIREFLIES)drift(w,b);
     }
@@ -74,6 +78,11 @@ public final class AmbientLand {
         double tx=eye.x+(R.nextDouble()-.5)*50,tz=eye.z+(R.nextDouble()-.5)*50,dx=tx-sx,dz=tz-sz,l=Math.sqrt(dx*dx+dz*dz),speed=.32+R.nextDouble()*.12;
         double y=Math.max(eye.y+18,Math.max(ground(w,sx,sz),ground(w,eye.x,eye.z))+24)+R.nextInt(14);
         FLOCKS.add(new Flock(sx,y,sz,dx/l*speed,dz/l*speed,LandLifeRules.flockSize(R.nextDouble())));
+    }
+    /** QA only: a flock that crosses right in front of the camera, so a picture can show one. */
+    public static void qaFlockAhead(Vec3d eye,float yaw){
+        double fx=-Math.sin(Math.toRadians(yaw)),fz=Math.cos(Math.toRadians(yaw)),sx=-fz,sz=fx;
+        double cx=eye.x+fx*30,cz=eye.z+fz*30;FLOCKS.add(new Flock(cx-sx*45,eye.y+14,cz-sz*45,sx*.38,sz*.38,9));
     }
     private static void spawnButterfly(ClientWorld w,Vec3d eye){
         for(int t=0;t<4;t++){
@@ -144,7 +153,7 @@ public final class AmbientLand {
             for(var b:FIREFLIES){
                 float glow=LandLifeRules.glow(t,b.seed);if(glow<=0)continue;
                 float x=(float)(MathHelper.lerp(delta,b.px,b.x)-cam.x),y=(float)(MathHelper.lerp(delta,b.py,b.y)-cam.y),z=(float)(MathHelper.lerp(delta,b.pz,b.z)-cam.z);
-                float s=.09F+glow*.11F;int alpha=(int)(glow*235);int colour=(alpha<<24)|(0xD8<<16)|(0xF2<<8)|0x6A;
+                float s=.16F+glow*.2F;int alpha=(int)(glow*245);int colour=(alpha<<24)|(0xC8<<16)|(0xFF<<8)|0x4A;
                 float rx=right.x*s,ry=right.y*s,rz=right.z*s,ux=up.x*s,uy=up.y*s,uz=up.z*s;int full=LightmapTextureManager.MAX_LIGHT_COORDINATE;
                 glowVert(g,m,x-rx-ux,y-ry-uy,z-rz-uz,32/64F,8/32F,colour,full);glowVert(g,m,x+rx-ux,y+ry-uy,z+rz-uz,40/64F,8/32F,colour,full);
                 glowVert(g,m,x+rx+ux,y+ry+uy,z+rz+uz,40/64F,0,colour,full);glowVert(g,m,x-rx+ux,y-ry+uy,z-rz+uz,32/64F,0,colour,full);
@@ -169,7 +178,7 @@ public final class AmbientLand {
     }
     /** One butterfly wing, root on the body line, opened by `open` radians from flat. */
     private static void butterflyWing(VertexConsumer v,Matrix4f m,int light,double x,double y,double z,float fx,float fz,float sx,float sz,float open,int side,int colour){
-        float span=.26F,len=.26F,cos=MathHelper.cos(open),sin=MathHelper.sin(open);
+        float span=.42F,len=.4F,cos=MathHelper.cos(open),sin=MathHelper.sin(open);
         float ox=sx*side*span*cos,oy=span*sin,oz=sz*side*span*cos;
         float ax=(float)x+fx*len*.5F,az=(float)z+fz*len*.5F,bx=(float)x-fx*len*.5F,bz=(float)z-fz*len*.5F,yy=(float)y;
         float u0=colour*16/64F,u1=(colour*16+15)/64F,v0=8/32F,v1=22/32F;

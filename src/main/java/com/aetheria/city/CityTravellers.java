@@ -48,9 +48,14 @@ public final class CityTravellers {
     /** Where one traveller is on the road and which way they go. */
     public static final class Trip {
         final List<RoadRules.P> bends;final double[] lengths;final int dir;double along;
-        Trip(List<RoadRules.P> bends,double along,int dir){this.bends=bends;this.lengths=RoadRules.lengths(bends);this.along=along;this.dir=dir;}
+        /** Set for those sitting out the night at a wayside camp: they keep to its fire instead of walking on. */
+        final BlockPos camp;
+        Trip(List<RoadRules.P> bends,double along,int dir){this.bends=bends;this.lengths=RoadRules.lengths(bends);this.along=along;this.dir=dir;camp=null;}
+        Trip(BlockPos spot){bends=null;lengths=null;dir=0;camp=spot;}
+        public boolean camping(){return camp!=null;}
         /** The next spot to walk to, a dozen blocks on; null at the road's end. */
         public BlockPos next(ServerWorld w,Vec3d at){
+            if(camp!=null)return at.squaredDistanceTo(Vec3d.ofBottomCenter(camp))>4?camp:null;
             double here=RoadRules.nearest(bends,lengths,at.x,at.z)[0];
             along=dir>0?Math.max(along,here):Math.min(along,here);
             double to=along+dir*12,total=lengths[lengths.length-1];
@@ -76,7 +81,8 @@ public final class CityTravellers {
         if(s.getTicks()%100!=17)return;
         var w=s.getOverworld();
         tidy(w);
-        if(CityRoads.routes().isEmpty()||!day(w))return;
+        if(CityRoads.routes().isEmpty())return;
+        if(!day(w)){for(var p:w.getPlayers())campers(w,p);return;}
         for(var p:w.getPlayers())if(!p.isSpectator()&&w.random.nextInt(8)==0&&noneNear(w,p))spawnNear(p,false,AHEAD,null);
     }
     private static boolean day(ServerWorld w){long t=Math.floorMod(w.getTimeOfDay(),24000L);return t<12000;}
@@ -84,6 +90,26 @@ public final class CityTravellers {
         return w.getEntitiesByClass(CitizenEntity.class,p.getBoundingBox().expand(96,32,96),CitizenEntity::traveller).isEmpty();
     }
 
+    /** By night, two travellers by the fire of each laid camp within 48 blocks of the player. */
+    private static void campers(ServerWorld w,ServerPlayerEntity p){
+        for(var c:CityRoads.camps(w)){
+            if(c.getSquaredDistance(p.getPos())>48*48)continue;
+            var fire=c.up();
+            if(!w.getEntitiesByClass(CitizenEntity.class,new net.minecraft.util.math.Box(fire).expand(12),CitizenEntity::traveller).isEmpty())continue;
+            var group=new ArrayList<UUID>();var r=w.random;String from=CityRoads.nearestTown(c);
+            for(int[] seat:new int[][]{{-1,-1},{1,1}}){
+                var spot=fire.add(seat[0],0,seat[1]);
+                var e=ModEntities.CITIZEN.create(w);if(e==null)continue;
+                e.setup(2+r.nextInt(4),from,null);e.travel(new Trip(spot));e.addCommandTag(TAG);
+                float yaw=(float)Math.toDegrees(Math.atan2(-(fire.getX()-spot.getX()),fire.getZ()-spot.getZ()));
+                e.refreshPositionAndAngles(spot.getX()+.5,spot.getY(),spot.getZ()+.5,yaw,0);e.setHeadYaw(yaw);
+                LIVE.add(e.getUuid());if(!w.spawnEntity(e)){LIVE.remove(e.getUuid());continue;}
+                group.add(e.getUuid());
+            }
+            if(group.isEmpty())continue;
+            GROUPS.add(group);Aetheria.LOGGER.info("[Travellers] camp of {} at {} {} {} people {}",from,fire.getX(),fire.getY(),fire.getZ(),group.size());
+        }
+    }
     /** Anyone within the distance, spectators too (getClosestPlayer leaves them out, and a QA camera is one). */
     public static boolean watched(ServerWorld w,Entity e,double r){
         for(var p:w.getPlayers())if(p.squaredDistanceTo(e)<r*r)return true;

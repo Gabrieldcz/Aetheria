@@ -389,7 +389,7 @@ public final class CitizenEntity extends PathAwareEntity {
         if(!getNavigation().isIdle())return;
         if(wait>0){wait--;return;}
         var next=trip.next(w,getPos());
-        if(next==null){if(!com.aetheria.city.CityTravellers.watched(w,this,24))discard();return;}
+        if(next==null){if(trip.camping()){wait=60;return;}if(!com.aetheria.city.CityTravellers.watched(w,this,24))discard();return;}
         dest=next;tries=0;stuck=0;go(w,next,.5);
     }
 

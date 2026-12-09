@@ -77,6 +77,7 @@ public final class CityRoads {
             var cols=RoadRules.columns(bends);cols.forEach((k,v)->columns.merge(k,v,Math::max));
             for(var p:RoadRules.posts(bends))columns.putIfAbsent(RoadRules.pack(p.x(),p.z()),RoadRules.POST);
             for(var p:RoadRules.camps(bends))columns.putIfAbsent(RoadRules.pack(p.x(),p.z()),RoadRules.CAMP);
+            Aetheria.LOGGER.info("[Roads] camps {}-{}: {}",a.id(),b.id(),RoadRules.camps(bends).stream().map(p->p.x()+" "+p.z()).toList());
             var mid=bends.get(bends.size()/2);
             Aetheria.LOGGER.info("[Roads] road {}-{} from {} {} to {} {} mid {} {} columns={}",a.id(),b.id(),bends.get(0).x(),bends.get(0).z(),
                 bends.get(bends.size()-1).x(),bends.get(bends.size()-1).z(),mid.x(),mid.z(),cols.size());
@@ -132,6 +133,12 @@ public final class CityRoads {
         else if(earth&&Math.floorMod(x*31+z*17,4)!=0)road=Blocks.COARSE_DIRT.getDefaultState();
         else return;
         w.setBlockState(at,road,FLAGS);paved++;
+    }
+    /** The city nearest a spot (whose townsfolk camp there). */
+    static String nearestTown(BlockPos at){
+        String best=CapitalCity.ID;double d=Double.MAX_VALUE;
+        if(towns!=null)for(var r:towns){double e=at.getSquaredDistance(r.x(),at.getY(),r.z());if(e<d){d=e;best=r.id();}}
+        return best;
     }
     /** The camps laid so far (centre on the ground: the campfire stands one above). */
     static List<BlockPos> camps(ServerWorld w){

@@ -30,6 +30,7 @@ MARK = 'generated (tools/generate_fantasy_gaits.py)'
 # Rigs that move on their own terms (EcologyAnimations.fallback, SeaAnimations): left alone.
 # Hoppers push off with both hind legs at once.
 HOPPERS = {'kangaroo', 'jerboa', 'rain_frog', 'warped_toad', 'bunfungus'}
+HEAVY = {'vrontausaurus'}    # broad, low-slung grazers: short leg swing reads as weight (F4)
 # The four elemental champions are posed by hand (ChampionAnimations); cycles would never be read.
 OWN_MOTION = {'basalt_colossus', 'living_flame', 'tide_guardian', 'gale_lord', 'comb_jelly', 'farseer', 'mimic_octopus', 'rattlesnake', 'mudskipper', 'flutter', 'tide_serpent'}
 
@@ -93,7 +94,7 @@ def gait(geo, spec, sid='', taken=frozenset()):
                 elif len(legs) <= 2: ph = 0 if s > 0 else math.pi
                 elif many: ph = ((i + (0 if s > 0 else 1)) % 2) * math.pi
                 else: ph = ((i + (0 if s > 0 else 1)) % 2) * math.pi            # four: diagonal pairs
-                add(b, 'swing' if many else 'walk', stride, .35 if many else .6, ph, invert=many and s < 0)
+                add(b, 'swing' if many else 'walk', stride, .35 if many else (.4 if sid in HEAVY else .6), ph, invert=many and s < 0)
                 # The joint below the hip follows a little behind it.
                 knee = next((c for c in bs if c['parent'] is b and c['kind'] == 'leg'), None)
                 if knee: add(knee, 'walk', stride, .3 if many else .35, ph + .9)

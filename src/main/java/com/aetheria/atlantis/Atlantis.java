@@ -216,7 +216,7 @@ public final class Atlantis {
  static void royalGift(ServerPlayerEntity p){
   var st=AtlantisState.get(p.getServer().getOverworld());
   if(st.oracle.getOrDefault(p.getUuid(),0)<2||!st.royalGift.add(p.getUuid()))return;st.markDirty();
-  var trident=AtlantisShops.trident(p.getServerWorld(),"Tridente de Nerissa","Presente da Rainha de Atlântida.",new Object[]{
+  var trident=AtlantisShops.trident(p.getServerWorld(),"nerissa",new Object[]{
    net.minecraft.enchantment.Enchantments.LOYALTY,3,net.minecraft.enchantment.Enchantments.IMPALING,5,net.minecraft.enchantment.Enchantments.CHANNELING,1,net.minecraft.enchantment.Enchantments.UNBREAKING,3,net.minecraft.enchantment.Enchantments.MENDING,1});
   trident.set(net.minecraft.component.DataComponentTypes.RARITY,net.minecraft.util.Rarity.EPIC);
   if(!p.giveItemStack(trident))p.dropItem(trident,false);

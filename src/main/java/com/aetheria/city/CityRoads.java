@@ -37,7 +37,7 @@ public final class CityRoads {
     private static final int FLAGS=Block.NOTIFY_LISTENERS|Block.FORCE_STATE;
 
     private static Map<Long,Integer> columns;private static Map<Long,LongArrayList> byChunk;private static LongArrayList pending;
-    private static List<CityRegion> towns;private static int paved,bridged;
+    private static List<CityRegion> towns;private static int paved,bridged;private static long paveNs;
 
     public static void init(){
         ServerLifecycleEvents.SERVER_STOPPED.register(s->reset());
@@ -51,14 +51,14 @@ public final class CityRoads {
         if(CityGenerator.jobRunning(w)||CapitalCity.busy()||CityOutskirts.busy())return;
         if(columns==null&&!plan(w))return;
         if(pending.isEmpty())return;
-        long t0=System.nanoTime();var state=RoadState.get(w);int chunks=0;
+        long t0=System.nanoTime();var state=RoadState.get(w);int chunks=0,before=paved;paveNs=0;
         for(int i=0;i<pending.size()&&chunks<3;i++){
             long c=pending.getLong(i);if(!w.isChunkLoaded(RoadRules.x(c),RoadRules.z(c)))continue;
-            chunks++;
-            if(paveChunk(w,c)){state.done.add(c);state.markDirty();pending.removeLong(i);i--;
+            chunks++;long tp=System.nanoTime();boolean finished=paveChunk(w,c);paveNs+=System.nanoTime()-tp;
+            if(finished){state.done.add(c);state.markDirty();pending.removeLong(i);i--;
                 if(state.done.size()%25==0||pending.isEmpty())Aetheria.LOGGER.info("[Roads] chunks done={} pending={} paved={} bridged={}",state.done.size(),pending.size(),paved,bridged);}
         }
-        if(chunks>0)CityTerrain.slow("roads chunks="+chunks,t0);
+        if(chunks>0)CityTerrain.slow("roads chunks="+chunks+" paved="+(paved-before)+" paveMs="+paveNs/1_000_000,t0);
     }
 
     /** Draws the network once every city stands; false until then. */

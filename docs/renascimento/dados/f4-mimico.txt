@@ -1,0 +1,10 @@
+ATTACKSTART species=6 phases=[strafe]
+ATTACK mimicube role=CASTER move=ground phase=strafe firstSwing=-1 firstHit=-1 firstHurt=78 swings=0 hits=0 cancels=0 lunges=0 casts=3 pounces=0 pounceHits=0 hurts=2 gaveUp=0 engagedAtEnd=true nearest=5.43 verdict=PASS
+ATTACK mimicube role=CASTER move=ground phase=strafe firstSwing=-1 firstHit=-1 firstHurt=78 swings=0 hits=0 cancels=0 lunges=0 casts=3 pounces=0 pounceHits=0 hurts=2 gaveUp=0 engagedAtEnd=true nearest=5.43 verdict=PASS
+ATTACK mimicube role=CASTER move=ground phase=strafe firstSwing=-1 firstHit=-1 firstHurt=-1 swings=0 hits=0 cancels=0 lunges=0 casts=3 pounces=0 pounceHits=0 hurts=0 gaveUp=0 engagedAtEnd=true nearest=6.50 verdict=NEVER
+nav=moving hold=0 vel=0.11 ground=true target=11.0 dy=0.0 sees=true melee=false meleeReadyIn=0 windup=0 stance=STRAFE flight=CIRCLE/0 memory=SEEN failures=0 unreachable=0 path=1/5 node=9/110/9 end=12/110/6 bump=v pos=8.6/110.0/10.0 yaw=269 pitch=-4 fwd=0.24 up=0.0
+ATTACK mimicube role=CASTER move=ground phase=strafe firstSwing=-1 firstHit=-1 firstHurt=78 swings=0 hits=0 cancels=0 lunges=0 casts=3 pounces=0 pounceHits=0 hurts=2 gaveUp=0 engagedAtEnd=true nearest=5.43 verdict=PASS
+ATTACK enderiophage role=CASTER move=fly phase=strafe firstSwing=-1 firstHit=-1 firstHurt=234 swings=0 hits=0 cancels=0 lunges=0 casts=3 pounces=0 pounceHits=0 hurts=1 gaveUp=0 engagedAtEnd=true nearest=7.68 verdict=PASS
+ATTACK enderiophage role=CASTER move=fly phase=strafe firstSwing=-1 firstHit=-1 firstHurt=380 swings=0 hits=0 cancels=0 lunges=0 casts=3 pounces=0 pounceHits=0 hurts=1 gaveUp=0 engagedAtEnd=true nearest=7.76 verdict=PASS
+ATTACKSUMMARY phase=strafe pass=5/6 failing=[mimicube=NEVER]
+ATTACKDONE

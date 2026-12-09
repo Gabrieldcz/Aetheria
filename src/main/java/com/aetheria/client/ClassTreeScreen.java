@@ -43,7 +43,7 @@ public final class ClassTreeScreen extends AetheriaScreen {
         var have=unlocked();int color=0xff000000|v.color();int points=ClientTree.get().skillPoints();
         if(selected==null||!TalentRules.usable(selected,v.id())||selected.general()!=general)selected=general?CharacterCatalog.general().getFirst():v.nodes().get(1);
         // Cabeçalho: abas, contador de pontos e redistribuição.
-        UiKit.tab(c,14,50,112,20,Text.literal(v.name()),UiKit.inside(mx,my,14,50,112,20),!general);
+        UiKit.tab(c,14,50,112,20,Text.literal(CharLang.name(v)),UiKit.inside(mx,my,14,50,112,20),!general);
         UiKit.tab(c,130,50,112,20,Text.translatable("ui.aetheria.tree.common_paths"),UiKit.inside(mx,my,130,50,112,20),general);
         UiKit.text(c,textRenderer,"◆ "+points,252,56,points>0?UiKit.TEXT_GOLD:UiKit.TEXT_MUTED);UiKit.text(c,textRenderer,tr(points==1?"ui.aetheria.tree.point":"ui.aetheria.tree.points"),252+textRenderer.getWidth("◆ "+points)+3,56,UiKit.TEXT_MUTED);
         UiKit.button(c,316,50,82,20,Text.translatable(resetConfirm?"ui.aetheria.tree.reset_confirm":"ui.aetheria.tree.reset"),UiKit.inside(mx,my,316,50,82,20),true);
@@ -59,7 +59,7 @@ public final class ClassTreeScreen extends AetheriaScreen {
             boolean hover=Math.abs(mx-x)+Math.abs(my-y)<=r+2&&UiKit.inside(mx,my,VX,VY+16,VW,VH-16);if(hover)hovered=t;drawNode(c,t,x,y,state(t,have),hover,color,pulse);}
         // Cabeçalhos fixos de ramo com os pontos gastos em cada ramo.
         c.fill(VX,VY,VX+VW,VY+15,0xe00a1019);
-        var names=general?CharacterCatalog.generalBranches():v.branches();
+        var names=general?CharLang.generalBranches():CharLang.branches(v);
         for(int b=0;b<names.size();b++){int bb=b;int spent=list.stream().filter(t->t.branch()==bb&&have.contains(t.id())).mapToInt(CharacterCatalog.Talent::cost).sum();
             int x=sx(general?(b-1.5F)*96:(b-1)*BRANCH);String label=names.get(b)+(spent>0?" · "+spent:"");UiKit.centered(c,textRenderer,label,x,VY+4,spent>0?color:UiKit.TEXT_MUTED);}
         c.disableScissor();
@@ -108,6 +108,8 @@ public final class ClassTreeScreen extends AetheriaScreen {
     private ItemStack item(String id){return ICONS.computeIfAbsent(id,k->new ItemStack(Registries.ITEM.get(Identifier.of(k))));}
     private record Line(String text,int color){}
     private static String tr(String key,Object... args){return Text.translatable(key,args).getString();}
+    /** A TalentText line in the player's language. */
+    private static String fx(String line){return com.aetheria.dialogue.DialogueService.text(line).getString();}
     /** What sort of node this is, in the player's language (TalentText.kind keeps the Portuguese word for the tests). */
     private static String kind(CharacterCatalog.Talent t){
         String key=switch(t.kind()){case "skill"->t.branch()<0?"origin":"skill";case "capacity","technique","flow","mastery","power","augment","keystone","capstone"->t.kind();default->t.general()?"general":"talent";};
@@ -115,7 +117,7 @@ public final class ClassTreeScreen extends AetheriaScreen {
     }
     /** Linhas de efeito, depois "agora → depois" para os números que este nó muda, depois os requisitos. */
     private List<Line> details(CharacterCatalog.Talent t,Set<String> have,CharacterCatalog.Vocation v){
-        var out=new ArrayList<Line>();for(var s:TalentText.effect(t))out.add(new Line(s,UiKit.TEXT));
+        var out=new ArrayList<Line>();for(var s:TalentText.effect(t))out.add(new Line(fx(s),UiKit.TEXT));
         // O estado que uma habilidade deixa no que atinge, na cor desse estado; a lista completa de reações fica em "Detalhes".
         if(t.kind().equals("skill")){var a=CharacterCatalog.ability(t.skill());var state=a==null?null:com.aetheria.util.ComboRules.applies(a.effect());
             if(state!=null)out.add(new Line("✦ "+tr("ui.aetheria.tree.leaves_state",tr("combo.aetheria.state."+state.name().toLowerCase(Locale.ROOT))),0xFF000000|state.color));}
@@ -137,11 +139,11 @@ public final class ClassTreeScreen extends AetheriaScreen {
                 default->{}
             }
         }
-        for(var id:t.requires()){var parent=CharacterCatalog.talent(id);boolean ok=have.contains(id);out.add(new Line((ok?"✔ ":"✘ ")+tr("ui.aetheria.tree.requires",parent==null?id:parent.name()),ok?UiKit.TEXT_GREEN:UiKit.TEXT_RED));}
+        for(var id:t.requires()){var parent=CharacterCatalog.talent(id);boolean ok=have.contains(id);out.add(new Line((ok?"✔ ":"✘ ")+tr("ui.aetheria.tree.requires",parent==null?id:CharLang.name(parent)),ok?UiKit.TEXT_GREEN:UiKit.TEXT_RED));}
         int level=ClientTree.get().level(),points=ClientTree.get().skillPoints();
         if(!learned){out.add(new Line((level>=t.level()?"✔ ":"✘ ")+tr("ui.aetheria.tree.need_level",t.level(),level),level>=t.level()?UiKit.TEXT_GREEN:UiKit.TEXT_RED));
             out.add(new Line((points>=t.cost()?"✔ ":"✘ ")+tr(t.cost()==1?"ui.aetheria.tree.need_cost_one":"ui.aetheria.tree.need_cost_many",t.cost(),points),points>=t.cost()?UiKit.TEXT_GREEN:UiKit.TEXT_RED));}
-        for(var ex:t.excludes()){var o=CharacterCatalog.talent(ex);boolean blocked=have.contains(ex);out.add(new Line(tr(blocked?"ui.aetheria.tree.blocked_by":"ui.aetheria.tree.excludes",o==null?ex:o.name()),blocked?UiKit.TEXT_RED:0xffd39a9a));}
+        for(var ex:t.excludes()){var o=CharacterCatalog.talent(ex);boolean blocked=have.contains(ex);out.add(new Line(tr(blocked?"ui.aetheria.tree.blocked_by":"ui.aetheria.tree.excludes",o==null?ex:CharLang.name(o)),blocked?UiKit.TEXT_RED:0xffd39a9a));}
         return out;
     }
     private String compare(CharacterCatalog.Ability a,TalentSummary now,TalentSummary next,Set<String> have,Set<String> after){
@@ -152,7 +154,7 @@ public final class ClassTreeScreen extends AetheriaScreen {
         double c0=AbilityMath.cost(a.cost(),f0)*now.costFactor(a.branch()),c1=AbilityMath.cost(a.cost(),f1)*next.costFactor(a.branch());if(Math.abs(c1-c0)>.01)parts.add(tr("ui.aetheria.tree.cmp.cost",n(c0),n(c1)));
         double k0=Math.max(20,AbilityMath.cooldown(a.cooldown(),f0)*now.cooldownFactor(a.branch()))/20.0,k1=Math.max(20,AbilityMath.cooldown(a.cooldown(),f1)*next.cooldownFactor(a.branch()))/20.0;if(Math.abs(k1-k0)>.01)parts.add(tr("ui.aetheria.tree.cmp.cooldown",n(k0),n(k1)));
         double r0=AbilityMath.range(a.range(),t0),r1=AbilityMath.range(a.range(),t1);if(a.range()>0&&Math.abs(r1-r0)>.01)parts.add(tr("ui.aetheria.tree.cmp.range",n(r0),n(r1)));
-        return a.name()+": "+(parts.isEmpty()?tr("ui.aetheria.tree.cmp.none"):String.join(" · ",parts));
+        return CharLang.name(a)+": "+(parts.isEmpty()?tr("ui.aetheria.tree.cmp.none"):String.join(" · ",parts));
     }
     private static String n(double v){return UiKit.decimal(v,1);}
     private static String pct(double v){return Math.round(v*100)+"%";}
@@ -161,10 +163,10 @@ public final class ClassTreeScreen extends AetheriaScreen {
     }
     private void panel(DrawContext c,int mx,int my,CharacterCatalog.Vocation v,Set<String> have,int color){
         var t=selected;UiKit.card(c,404,50,182,268,color);
-        String branch=t.branch()<0?tr("ui.aetheria.tree.origin"):(t.general()?CharacterCatalog.generalBranches():v.branches()).get(t.branch()).toUpperCase(Locale.ROOT);
+        String branch=t.branch()<0?tr("ui.aetheria.tree.origin"):(t.general()?CharLang.generalBranches():CharLang.branches(v)).get(t.branch()).toUpperCase(Locale.ROOT);
         UiKit.text(c,textRenderer,kind(t).toUpperCase(Locale.getDefault())+" · "+branch,414,58,UiKit.TEXT_MUTED);
         var m=c.getMatrices();m.push();m.translate(414,72,0);if(t.kind().equals("skill"))com.aetheria.client.hud.AbilityIcons.draw(c,CharacterCatalog.ability(t.skill()),-2,-2,20);else com.aetheria.client.hud.TalentIcons.draw(c,t.kind(),-2,-2,20);m.pop();
-        UiKit.wrapped(c,textRenderer,Text.literal(t.name()),436,76,144,color);
+        UiKit.wrapped(c,textRenderer,Text.literal(CharLang.name(t)),436,76,144,color);
         var cursor=new ArrayList<>(List.of(98));
         for(var line:details(t,have,v)){if(cursor.get(0)>246)break;small(c,line.text(),414,0,166,line.color(),cursor);cursor.set(0,cursor.get(0)+2);}
         boolean learned=have.contains(t.id());var result=TalentRules.check(t,v.id(),have,ClientTree.get().skillPoints(),ClientTree.get().level());
@@ -178,7 +180,7 @@ public final class ClassTreeScreen extends AetheriaScreen {
     }
     private void tooltip(DrawContext c,CharacterCatalog.Talent t,Set<String> have,int mx,int my,int color){
         var s=state(t,have);String why=switch(s){case UNLOCKED->tr("ui.aetheria.learned");case AVAILABLE->tr("ui.aetheria.tree.why.available");case EXCLUDED->tr("ui.aetheria.tree.why.excluded");case NEEDS_LEVEL->tr("ui.aetheria.tree.why.needs_level",t.level());case NEEDS_PREREQUISITE->tr("ui.aetheria.tree.why.needs_prerequisite");case NEEDS_POINTS->tr("ui.aetheria.tree.why.needs_points",t.cost());default->"";};
-        var lines=new ArrayList<String>();lines.add(t.name());lines.add(kind(t)+" · "+tr(t.cost()==1?"ui.aetheria.tree.cost_one":"ui.aetheria.tree.cost_many",t.cost())+" · "+tr("ui.aetheria.tree.level",t.level()));var fx=TalentText.effect(t);if(!fx.isEmpty())lines.add(t.kind().equals("keystone")?fx.getFirst():fx.getLast());lines.add(why);
+        var lines=new ArrayList<String>();lines.add(CharLang.name(t));lines.add(kind(t)+" · "+tr(t.cost()==1?"ui.aetheria.tree.cost_one":"ui.aetheria.tree.cost_many",t.cost())+" · "+tr("ui.aetheria.tree.level",t.level()));var fx=TalentText.effect(t).stream().map(ClassTreeScreen::fx).toList();if(!fx.isEmpty())lines.add(t.kind().equals("keystone")?fx.getFirst():fx.getLast());lines.add(why);
         int w=0;for(var l:lines)w=Math.max(w,Math.min(200,textRenderer.getWidth(l)));int h=0;for(var l:lines)h+=textRenderer.wrapLines(Text.literal(l),200).size()*10;
         int x=Math.min(mx+12,VX+VW-w-8),y=Math.min(my+10,330-h-8);var m=c.getMatrices();m.push();m.translate(0,0,400);
         c.fill(x-4,y-4,x+w+4,y+h+3,0xf0080d16);c.drawBorder(x-4,y-4,w+8,h+7,color);int yy=y;

@@ -57,20 +57,14 @@ public final class CityStreetLife {
     }
 
     public static String name(UUID id,int kind,boolean female){var pool=female?WOMEN:MEN;return pool.get(Math.floorMod(id.hashCode()+kind*7,pool.size()));}
-    public static String title(int kind,String city,boolean female){return title(kind,city,female,null);}
-    /** Os moradores seguem seu ofício (pela aparência); o título de todos ainda termina com o nome da cidade. */
-    public static String title(int kind,String city,boolean female,String trade){
-        String n=cityName(city);
-        if(kind>=2&&trade!=null){String t=switch(trade){
-            case "farmer"->female?"Lavradora":"Lavrador";case "baker"->female?"Padeira":"Padeiro";case "smith"->female?"Ferreira":"Ferreiro";
-            case "fisher"->female?"Pescadora":"Pescador";case "scholar"->female?"Erudita":"Erudito";case "washer"->female?"Lavadeira":"Lavadeiro";
-            case "herbalist"->"Herbalista";case "burgher"->female?"Burguesa":"Burguês";case "laborer"->female?"Carregadora":"Carregador";
-            case "weaver"->female?"Tecelã":"Tecelão";case "lamplighter"->female?"Acendedora de lampiões":"Acendedor de lampiões";
-            case "glassblower"->female?"Vidreira":"Vidreiro";case "foundryman"->female?"Fundidora":"Fundidor";case "sailor"->female?"Marinheira":"Marinheiro";
-            case "priest"->female?"Sacerdotisa":"Sacerdote";default->null;};
-            if(t!=null)return t+" de "+n;}
-        return kind==0?"Guarda de "+n:kind==1?(female?"Mercadora de ":"Mercador de ")+n:(female?"Moradora de ":"Morador de ")+n;
+    private static final java.util.Set<String> TRADES=java.util.Set.of("farmer","baker","smith","fisher","scholar","washer","herbalist","burgher","laborer","weaver","lamplighter","glassblower","foundryman","sailor","priest");
+    /** The title under a citizen's name, translated by the reader: the townsfolk go by their trade; everyone's ends with the city's name. */
+    public static Text title(int kind,String city,boolean female,String trade){
+        String g=female?".f":".m",what=kind>=2&&trade!=null&&TRADES.contains(trade)?trade:kind==0?"guard":kind==1?"merchant":"folk";
+        return Text.translatable("citizen.aetheria.title."+what+g,cityText(city));
     }
+    /** A city's name as Text: translated for the known cities. */
+    public static Text cityText(String city){String k=CitizenTalk.cityKey(city);return k.startsWith("city.")?Text.translatable(k):Text.literal(cityName(city));}
     public static String cityName(String id){return switch(id){case "valcoroa"->"Valcoroa";case "limiar"->"Limiar";case "vidral"->"Vidral";case "forjaluto"->"Forjaluto";case "mare_vela"->"Maré-Vela";default->"Aetheria";};}
 
     private static void tick(MinecraftServer s){

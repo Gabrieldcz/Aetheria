@@ -50,6 +50,6 @@
 
 ## Bestiário
 
-- pt_br: **sem texto próprio** (só os rótulos de ecologia e atividade)
-- en_us: **sem texto próprio**
+- pt_br: Zumbe pelos pântanos atrás de restos. Inofensiva. Aceita trigo.
+- en_us: Buzzes through the swamps after scraps. Harmless. Takes wheat.
 

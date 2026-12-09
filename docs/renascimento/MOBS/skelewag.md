@@ -50,6 +50,6 @@
 
 ## Bestiário
 
-- pt_br: **sem texto próprio** (só os rótulos de ecologia e atividade)
-- en_us: **sem texto próprio**
+- pt_br: Peixe-pirata esquelético que sobe à noite. Investe com a espada: saia do círculo antes do bote.
+- en_us: A skeletal pirate fish that rises at night. It charges with its sword: leave the circle before the lunge.
 

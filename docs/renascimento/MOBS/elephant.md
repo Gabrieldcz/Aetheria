@@ -50,6 +50,6 @@
 
 ## Bestiário
 
-- pt_br: **sem texto próprio** (só os rótulos de ecologia e atividade)
-- en_us: **sem texto próprio**
+- pt_br: Anda sozinho pela savana de dia. Se provocado, dá cabeçadas e pisa forte. Aceita trigo.
+- en_us: Walks the savanna alone by day. Provoked, it rams and stomps hard. Takes wheat.
 

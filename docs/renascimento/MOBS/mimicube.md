@@ -50,6 +50,6 @@
 
 ## Bestiário
 
-- pt_br: **sem texto próprio** (só os rótulos de ecologia e atividade)
-- en_us: **sem texto próprio**
+- pt_br: Parece um bloco de gelatina parado. Quando você chega perto, atira uma faísca arcana pela linha que risca: ande para o lado.
+- en_us: Looks like a still block of jelly. When you come close it fires an arcane spark down the line it marks: move sideways.
 

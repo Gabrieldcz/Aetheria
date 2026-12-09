@@ -51,6 +51,6 @@
 
 ## Bestiário
 
-- pt_br: **sem texto próprio** (só os rótulos de ecologia e atividade)
-- en_us: **sem texto próprio**
+- pt_br: Aranha de raízes que caça nos pântanos à noite. Espalha veneno num círculo: saia da marca.
+- en_us: A root spider that hunts the swamps at night. It spreads venom in a circle: leave the mark.
 

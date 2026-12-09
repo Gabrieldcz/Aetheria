@@ -51,6 +51,6 @@
 
 ## Bestiário
 
-- pt_br: **sem texto próprio** (só os rótulos de ecologia e atividade)
-- en_us: **sem texto próprio**
+- pt_br: Serpente com penas que voa sobre a selva de dia. Se provocada, a rajada das asas empurra quem está no círculo. Aceita trigo.
+- en_us: A feathered serpent that flies over the jungle by day. Provoked, the gust of its wings pushes anyone in the circle. Takes wheat.
 

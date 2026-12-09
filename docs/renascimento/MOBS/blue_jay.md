@@ -50,6 +50,6 @@
 
 ## Bestiário
 
-- pt_br: **sem texto próprio** (só os rótulos de ecologia e atividade)
-- en_us: **sem texto próprio**
+- pt_br: Pássaro azul das copas, ativo de dia. Inofensivo. Aceita sementes.
+- en_us: A blue bird of the treetops, active by day. Harmless. Takes seeds.
 

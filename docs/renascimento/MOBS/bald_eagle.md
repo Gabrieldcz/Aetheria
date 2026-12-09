@@ -50,6 +50,6 @@
 
 ## Bestiário
 
-- pt_br: **sem texto próprio** (só os rótulos de ecologia e atividade)
-- en_us: **sem texto próprio**
+- pt_br: Caça do alto dos picos de dia. Se provocada, mergulha e bica com força. Aceita salmão.
+- en_us: Hunts from the high peaks by day. Provoked, it dives and pecks hard. Takes salmon.
 

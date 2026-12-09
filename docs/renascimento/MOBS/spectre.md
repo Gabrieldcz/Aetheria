@@ -50,6 +50,6 @@
 
 ## Bestiário
 
-- pt_br: **sem texto próprio** (só os rótulos de ecologia e atividade)
-- en_us: **sem texto próprio**
+- pt_br: Grande sombra celeste que plana devagar sobre o End. Inofensiva. Aceita frutas do coro.
+- en_us: A great sky shadow that glides slowly over the End. Harmless. Takes chorus fruit.
 

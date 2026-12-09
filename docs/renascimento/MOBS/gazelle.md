@@ -50,6 +50,6 @@
 
 ## Bestiário
 
-- pt_br: **sem texto próprio** (só os rótulos de ecologia e atividade)
-- en_us: **sem texto próprio**
+- pt_br: Corre em pequenos grupos pela savana. Inofensiva e rápida. Aceita trigo.
+- en_us: Runs in small groups across the savanna. Harmless and quick. Takes wheat.
 

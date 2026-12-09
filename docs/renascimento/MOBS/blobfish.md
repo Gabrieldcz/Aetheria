@@ -50,6 +50,6 @@
 
 ## Bestiário
 
-- pt_br: **sem texto próprio** (só os rótulos de ecologia e atividade)
-- en_us: **sem texto próprio**
+- pt_br: Vive no fundo escuro do oceano, quase parado. Inofensivo. Aceita algas.
+- en_us: Lives in the dark depths of the ocean, barely moving. Harmless. Takes kelp.
 

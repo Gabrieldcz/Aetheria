@@ -50,6 +50,6 @@
 
 ## Bestiário
 
-- pt_br: **sem texto próprio** (só os rótulos de ecologia e atividade)
-- en_us: **sem texto próprio**
+- pt_br: Ave grande que corre pela savana. Se provocada, bica com força. Aceita sementes.
+- en_us: A big bird that runs across the savanna. Provoked, it pecks hard. Takes seeds.
 

@@ -50,6 +50,6 @@
 
 ## Bestiário
 
-- pt_br: **sem texto próprio** (só os rótulos de ecologia e atividade)
-- en_us: **sem texto próprio**
+- pt_br: Guarda as fossas do oceano. É elite: rasga com as garras e levanta ondas que empurram. Lute de longe e fuja da marca.
+- en_us: Guards the ocean trenches. An elite: it rakes with its claws and raises waves that push. Fight from range and flee the mark.
 

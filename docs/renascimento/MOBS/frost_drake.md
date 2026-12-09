@@ -51,6 +51,6 @@
 
 ## Bestiário
 
-- pt_br: **sem texto próprio** (só os rótulos de ecologia e atividade)
-- en_us: **sem texto próprio**
+- pt_br: Dorme nos picos gelados e acorda à noite. É elite: atira três estilhaços de gelo em leque, que deixam lento. Fique fora das três linhas.
+- en_us: Sleeps on the frozen peaks and wakes at night. An elite: it fires three ice shards in a fan that slow you. Stay out of all three lines.
 

@@ -50,6 +50,6 @@
 
 ## Bestiário
 
-- pt_br: **sem texto próprio** (só os rótulos de ecologia e atividade)
-- en_us: **sem texto próprio**
+- pt_br: Cágado que toma sol na margem e mergulha quando assustado. Inofensivo. Aceita trigo.
+- en_us: A turtle that basks on the bank and dives when startled. Harmless. Takes wheat.
 

@@ -48,6 +48,6 @@
 
 ## Bestiário
 
-- pt_br: **sem texto próprio** (só os rótulos de ecologia e atividade)
-- en_us: **sem texto próprio**
+- pt_br: Peixe que anda e salta na lama. Inofensivo. Aceita trigo.
+- en_us: A fish that walks and hops in the mud. Harmless. Takes wheat.
 

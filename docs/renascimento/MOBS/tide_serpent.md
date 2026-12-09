@@ -49,6 +49,6 @@
 
 ## Bestiário
 
-- pt_br: **sem texto próprio** (só os rótulos de ecologia e atividade)
-- en_us: **sem texto próprio**
+- pt_br: Serpente do mar aberto que caça a qualquer hora. A onda que levanta empurra quem está no círculo: nade para longe da marca.
+- en_us: A serpent of the open sea that hunts at any hour. The wave it raises pushes anyone in the circle: swim away from the mark.
 

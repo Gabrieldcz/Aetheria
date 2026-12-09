@@ -51,6 +51,6 @@
 
 ## Bestiário
 
-- pt_br: **sem texto próprio** (só os rótulos de ecologia e atividade)
-- en_us: **sem texto próprio**
+- pt_br: Gigante de um olho que guarda as montanhas à noite. É elite: a pancada no chão faz tremer um círculo largo e joga longe. Saia da marca e ataque quando ele se levantar.
+- en_us: A one-eyed giant that guards the mountains at night. An elite: its slam shakes a wide circle and throws you back. Leave the mark and strike as it rises.
 

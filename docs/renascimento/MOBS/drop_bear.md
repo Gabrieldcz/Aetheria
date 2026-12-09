@@ -50,6 +50,6 @@
 
 ## Bestiário
 
-- pt_br: **sem texto próprio** (só os rótulos de ecologia e atividade)
-- en_us: **sem texto próprio**
+- pt_br: Coala sombrio que se esconde nas copas e salta sobre quem passa à noite. Saia do círculo no chão antes do bote.
+- en_us: A shadowy koala that hides in the canopy and drops on passers-by at night. Leave the circle on the ground before it pounces.
 

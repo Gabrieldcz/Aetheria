@@ -50,6 +50,6 @@
 
 ## Bestiário
 
-- pt_br: **sem texto próprio** (só os rótulos de ecologia e atividade)
-- en_us: **sem texto próprio**
+- pt_br: Pula pelas dunas de dia procurando sementes. Inofensivo. Aceita sementes.
+- en_us: Hops across the dunes by day looking for seeds. Harmless. Takes seeds.
 

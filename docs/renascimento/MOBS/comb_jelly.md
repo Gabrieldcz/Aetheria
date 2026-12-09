@@ -48,6 +48,6 @@
 
 ## Bestiário
 
-- pt_br: **sem texto próprio** (só os rótulos de ecologia e atividade)
-- en_us: **sem texto próprio**
+- pt_br: Água-viva de luzes que correm pelo corpo. Inofensiva. Aceita algas.
+- en_us: A jellyfish with lights running along its body. Harmless. Takes kelp.
 

@@ -50,6 +50,6 @@
 
 ## Bestiário
 
-- pt_br: **sem texto próprio** (só os rótulos de ecologia e atividade)
-- en_us: **sem texto próprio**
+- pt_br: Pasta nas planícies de dia. Se provocado, dá cabeçadas fortes. Aceita trigo.
+- en_us: Grazes on the plains by day. Provoked, it rams hard with its head. Takes wheat.
 

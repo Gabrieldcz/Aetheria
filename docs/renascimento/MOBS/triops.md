@@ -50,6 +50,6 @@
 
 ## Bestiário
 
-- pt_br: **sem texto próprio** (só os rótulos de ecologia e atividade)
-- en_us: **sem texto próprio**
+- pt_br: Crustáceo antigo do fundo das poças e rios. Inofensivo. Aceita algas.
+- en_us: An ancient crustacean of pond and river beds. Harmless. Takes kelp.
 

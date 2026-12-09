@@ -50,6 +50,6 @@
 
 ## Bestiário
 
-- pt_br: **sem texto próprio** (só os rótulos de ecologia e atividade)
-- en_us: **sem texto próprio**
+- pt_br: Caça à noite na selva, rápido e silencioso. Golpeia com as duas patas e morde. Andar de lado não escapa dele: só correndo você foge de parte dos golpes.
+- en_us: Hunts the jungle at night, fast and silent. It strikes with both paws and bites. Stepping sideways won't save you: only sprinting dodges some of its blows.
 

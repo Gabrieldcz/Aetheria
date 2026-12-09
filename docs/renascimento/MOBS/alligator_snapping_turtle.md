@@ -50,6 +50,6 @@
 
 ## Bestiário
 
-- pt_br: **sem texto próprio** (só os rótulos de ecologia e atividade)
-- en_us: **sem texto próprio**
+- pt_br: Tartaruga que espera parada de boca aberta. Só morde quem a provoca, mas morde forte. Aceita trigo.
+- en_us: A turtle that waits still with its mouth open. It only bites those who provoke it, but it bites hard. Takes wheat.
 

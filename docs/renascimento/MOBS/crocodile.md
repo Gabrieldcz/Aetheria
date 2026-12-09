@@ -50,6 +50,6 @@
 
 ## Bestiário
 
-- pt_br: **sem texto próprio** (só os rótulos de ecologia e atividade)
-- en_us: **sem texto próprio**
+- pt_br: Espera parado na beira da água e ataca à noite. A investida é curta e rápida: não fique de pé na margem.
+- en_us: Waits still at the water's edge and strikes at night. Its lunge is short and fast: don't stand on the bank.
 

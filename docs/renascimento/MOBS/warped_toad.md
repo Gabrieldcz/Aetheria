@@ -50,6 +50,6 @@
 
 ## Bestiário
 
-- pt_br: **sem texto próprio** (só os rótulos de ecologia e atividade)
-- en_us: **sem texto próprio**
+- pt_br: Sapo das florestas distorcidas. Se provocado, salta sobre quem o incomoda: saia do círculo. Aceita fungos distorcidos.
+- en_us: A toad of the warped forests. Provoked, it leaps on whoever bothers it: leave the circle. Takes warped fungus.
 

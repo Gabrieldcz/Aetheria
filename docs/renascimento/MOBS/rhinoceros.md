@@ -50,6 +50,6 @@
 
 ## Bestiário
 
-- pt_br: **sem texto próprio** (só os rótulos de ecologia e atividade)
-- en_us: **sem texto próprio**
+- pt_br: Pasta sozinho na savana. Se provocado, dá chifradas fortes. Aceita trigo.
+- en_us: Grazes alone on the savanna. Provoked, it gores hard with its horn. Takes wheat.
 

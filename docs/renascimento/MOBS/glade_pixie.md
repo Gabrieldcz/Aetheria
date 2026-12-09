@@ -51,6 +51,6 @@
 
 ## Bestiário
 
-- pt_br: **sem texto próprio** (só os rótulos de ecologia e atividade)
-- en_us: **sem texto próprio**
+- pt_br: Voa pelas clareiras de dia. Quem estiver ferido perto dela vai se curando devagar. Inofensiva. Aceita trigo.
+- en_us: Flies through the glades by day. Anyone hurt near it slowly heals. Harmless. Takes wheat.
 

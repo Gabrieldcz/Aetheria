@@ -48,6 +48,6 @@
 
 ## Bestiário
 
-- pt_br: **sem texto próprio** (só os rótulos de ecologia e atividade)
-- en_us: **sem texto próprio**
+- pt_br: Toma sol nas pedras quentes e só morde quem chega perto demais. O veneno corre por alguns segundos: afaste-se ao ouvir o chocalho. Aceita salmão.
+- en_us: Basks on hot stones and only bites those who come too close. The venom lingers for a few seconds: back off when you hear the rattle. Takes salmon.
 

@@ -50,6 +50,6 @@
 
 ## Bestiário
 
-- pt_br: **sem texto próprio** (só os rótulos de ecologia e atividade)
-- en_us: **sem texto próprio**
+- pt_br: Lagarto enorme que caça à noite. A mordida envenena: afaste-se e deixe o veneno passar antes de voltar.
+- en_us: A huge lizard that hunts at night. Its bite poisons: back off and let the venom wear off before coming back.
 

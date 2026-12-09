@@ -50,6 +50,6 @@
 
 ## Bestiário
 
-- pt_br: **sem texto próprio** (só os rótulos de ecologia e atividade)
-- en_us: **sem texto próprio**
+- pt_br: Caça no escuro do mar profundo. Se provocada, agarra e aperta com os tentáculos. Aceita salmão.
+- en_us: Hunts in the dark of the deep sea. Provoked, it grabs and squeezes with its tentacles. Takes salmon.
 

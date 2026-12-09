@@ -50,6 +50,6 @@
 
 ## Bestiário
 
-- pt_br: **sem texto próprio** (só os rótulos de ecologia e atividade)
-- en_us: **sem texto próprio**
+- pt_br: Nada e cava na beira dos rios de dia. Inofensivo. Aceita trigo.
+- en_us: Swims and digs along riverbanks by day. Harmless. Takes wheat.
 

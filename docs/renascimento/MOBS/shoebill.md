@@ -50,6 +50,6 @@
 
 ## Bestiário
 
-- pt_br: **sem texto próprio** (só os rótulos de ecologia e atividade)
-- en_us: **sem texto próprio**
+- pt_br: Ave alta e imóvel da beira do pântano. Se provocada, bica com força. Aceita salmão.
+- en_us: A tall, motionless bird of the swamp's edge. Provoked, it pecks hard. Takes salmon.
 

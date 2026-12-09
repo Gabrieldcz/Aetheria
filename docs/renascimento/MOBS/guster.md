@@ -50,6 +50,6 @@
 
 ## Bestiário
 
-- pt_br: **sem texto próprio** (só os rótulos de ecologia e atividade)
-- en_us: **sem texto próprio**
+- pt_br: Redemoinho vivo que corre as dunas à noite. A rajada empurra e levanta quem está no círculo: fique longe de beiradas.
+- en_us: A living whirlwind that roams the dunes at night. Its gust pushes and lifts anyone in the circle: stay away from edges.
 

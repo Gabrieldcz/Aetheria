@@ -50,6 +50,6 @@
 
 ## Bestiário
 
-- pt_br: **sem texto próprio** (só os rótulos de ecologia e atividade)
-- en_us: **sem texto próprio**
+- pt_br: Peixe de bigodes do fundo dos rios. Inofensivo. Aceita algas.
+- en_us: A whiskered fish of the riverbed. Harmless. Takes kelp.
 

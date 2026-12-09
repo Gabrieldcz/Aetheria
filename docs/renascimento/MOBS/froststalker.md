@@ -50,6 +50,6 @@
 
 ## Bestiário
 
-- pt_br: **sem texto próprio** (só os rótulos de ecologia e atividade)
-- en_us: **sem texto próprio**
+- pt_br: Caça na neve à noite. Atira estilhaços de gelo que deixam lento e depois chega rasgando: saia da linha e não pare.
+- en_us: Hunts the snow at night. It fires ice shards that slow you, then closes in clawing: leave the line and keep moving.
 

@@ -50,6 +50,6 @@
 
 ## Bestiário
 
-- pt_br: **sem texto próprio** (só os rótulos de ecologia e atividade)
-- en_us: **sem texto próprio**
+- pt_br: Filhote que nada na lava. Inofensivo. Aceita fungos distorcidos.
+- en_us: A young one that swims in lava. Harmless. Takes warped fungus.
 

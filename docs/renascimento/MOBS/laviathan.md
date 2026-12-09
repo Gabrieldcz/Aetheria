@@ -50,6 +50,6 @@
 
 ## Bestiário
 
-- pt_br: **sem texto próprio** (só os rótulos de ecologia e atividade)
-- en_us: **sem texto próprio**
+- pt_br: Gigante que nada nos mares de lava. Só reage se provocado, e o golpe queima. Aceita fungos distorcidos.
+- en_us: A giant that swims the lava seas. It only reacts when provoked, and its blow burns. Takes warped fungus.
 

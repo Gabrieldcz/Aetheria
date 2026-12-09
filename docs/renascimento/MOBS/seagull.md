@@ -50,6 +50,6 @@
 
 ## Bestiário
 
-- pt_br: **sem texto próprio** (só os rótulos de ecologia e atividade)
-- en_us: **sem texto próprio**
+- pt_br: Plana sobre a praia atrás de restos e mergulha bicando o que encontra. Inofensiva; segue quem carrega sementes.
+- en_us: Glides over the beach after scraps and dives to peck at what it finds. Harmless; follows anyone holding seeds.
 

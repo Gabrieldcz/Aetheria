@@ -50,6 +50,6 @@
 
 ## Bestiário
 
-- pt_br: **sem texto próprio** (só os rótulos de ecologia e atividade)
-- en_us: **sem texto próprio**
+- pt_br: Lobo de pernas longas da savana, ativo de dia. Só ataca quem o provoca. Aceita bolas de slime.
+- en_us: A long-legged wolf of the savanna, active by day. It only attacks those who provoke it. Takes slime balls.
 

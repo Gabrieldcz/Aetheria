@@ -51,6 +51,6 @@
 
 ## Bestiário
 
-- pt_br: **sem texto próprio** (só os rótulos de ecologia e atividade)
-- en_us: **sem texto próprio**
+- pt_br: Rena de chifres que brilham como a aurora. Inofensiva. Aceita trigo.
+- en_us: A reindeer whose antlers glow like the aurora. Harmless. Takes wheat.
 

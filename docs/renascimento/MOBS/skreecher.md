@@ -50,6 +50,6 @@
 
 ## Bestiário
 
-- pt_br: **sem texto próprio** (só os rótulos de ecologia e atividade)
-- en_us: **sem texto próprio**
+- pt_br: Caça nas profundezas pelo som. O grito faz o chão tremer num círculo e joga longe quem está dentro: saia da marca e ataque pelos lados.
+- en_us: Hunts the depths by sound. Its scream shakes the ground in a circle and throws back anyone inside: leave the mark and strike from the side.
 

@@ -51,6 +51,6 @@
 
 ## Bestiário
 
-- pt_br: **sem texto próprio** (só os rótulos de ecologia e atividade)
-- en_us: **sem texto próprio**
+- pt_br: Meio águia, meio cavalo, voa sobre os picos de dia. Se provocado, a rajada das asas empurra quem está no círculo: cuidado com a beira do penhasco. Aceita salmão.
+- en_us: Half eagle, half horse, it flies over the peaks by day. Provoked, the gust of its wings pushes anyone in the circle: mind the cliff edge. Takes salmon.
 

@@ -50,6 +50,6 @@
 
 ## Bestiário
 
-- pt_br: **sem texto próprio** (só os rótulos de ecologia e atividade)
-- en_us: **sem texto próprio**
+- pt_br: Cardume que nada no ar do End, brilhando de leve. Inofensivo. Aceita frutas do coro.
+- en_us: A school that swims through the End's air, faintly glowing. Harmless. Takes chorus fruit.
 

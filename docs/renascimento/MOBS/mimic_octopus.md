@@ -48,6 +48,6 @@
 
 ## Bestiário
 
-- pt_br: **sem texto próprio** (só os rótulos de ecologia e atividade)
-- en_us: **sem texto próprio**
+- pt_br: Muda de cor para se esconder no fundo. Se provocado, agarra com os tentáculos. Aceita algas.
+- en_us: Changes colour to hide on the sea floor. Provoked, it grabs with its tentacles. Takes kelp.
 

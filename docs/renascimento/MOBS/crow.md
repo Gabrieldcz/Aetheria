@@ -50,6 +50,6 @@
 
 ## Bestiário
 
-- pt_br: **sem texto próprio** (só os rótulos de ecologia e atividade)
-- en_us: **sem texto próprio**
+- pt_br: Anda em bandos pequenos atrás de restos. Inofensivo. Aceita sementes.
+- en_us: Travels in small flocks after scraps. Harmless. Takes seeds.
 

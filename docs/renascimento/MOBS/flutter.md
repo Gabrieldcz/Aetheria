@@ -48,6 +48,6 @@
 
 ## Bestiário
 
-- pt_br: **sem texto próprio** (só os rótulos de ecologia e atividade)
-- en_us: **sem texto próprio**
+- pt_br: Flor que voa nos bosques mágicos de dia. Quem estiver ferido perto dela vai se curando devagar. Inofensiva. Aceita açúcar.
+- en_us: A flower that flies through the magic woods by day. Anyone hurt near it slowly heals. Harmless. Takes sugar.
 

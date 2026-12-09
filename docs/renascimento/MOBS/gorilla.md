@@ -50,6 +50,6 @@
 
 ## Bestiário
 
-- pt_br: **sem texto próprio** (só os rótulos de ecologia e atividade)
-- en_us: **sem texto próprio**
+- pt_br: Grande e calmo, protege o seu bando. Se provocado, bate com os dois braços. Aceita sementes.
+- en_us: Big and calm, it protects its troop. Provoked, it pounds with both arms. Takes seeds.
 

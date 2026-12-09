@@ -51,6 +51,6 @@
 
 ## Bestiário
 
-- pt_br: **sem texto próprio** (só os rótulos de ecologia e atividade)
-- en_us: **sem texto próprio**
+- pt_br: Cabra das rochas com runas nos chifres. Se provocada, dá um salto em investida: saia do círculo. Aceita trigo.
+- en_us: A rock goat with runes on its horns. Provoked, it charges in a leap: leave the circle. Takes wheat.
 

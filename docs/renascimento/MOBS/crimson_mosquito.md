@@ -50,6 +50,6 @@
 
 ## Bestiário
 
-- pt_br: **sem texto próprio** (só os rótulos de ecologia e atividade)
-- en_us: **sem texto próprio**
+- pt_br: Mosquito do tamanho de um gato que caça no Nether. A picada envenena: afaste-se e deixe o veneno passar.
+- en_us: A mosquito the size of a cat that hunts in the Nether. Its sting poisons: back off and let the venom wear off.
 

@@ -50,6 +50,6 @@
 
 ## Bestiário
 
-- pt_br: **sem texto próprio** (só os rótulos de ecologia e atividade)
-- en_us: **sem texto próprio**
+- pt_br: Ave noturna que se disfarça de galho seco. Inofensiva. Aceita sementes.
+- en_us: A night bird that disguises itself as a dead branch. Harmless. Takes seeds.
 

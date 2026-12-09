@@ -50,6 +50,6 @@
 
 ## Bestiário
 
-- pt_br: **sem texto próprio** (só os rótulos de ecologia e atividade)
-- en_us: **sem texto próprio**
+- pt_br: Anda sobre pernas de pedra nos mares de lava. Atira bolas de fogo pela linha que risca: saia da faixa para o lado.
+- en_us: Walks on stone legs across the lava seas. It fires fireballs down the line it marks: step out of the lane sideways.
 

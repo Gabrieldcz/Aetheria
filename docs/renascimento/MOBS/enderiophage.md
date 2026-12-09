@@ -50,6 +50,6 @@
 
 ## Bestiário
 
-- pt_br: **sem texto próprio** (só os rótulos de ecologia e atividade)
-- en_us: **sem texto próprio**
+- pt_br: Parasita do vazio que voa atrás de presas. Atira faíscas arcanas pela linha que risca: saia dela para o lado.
+- en_us: A void parasite that flies after prey. It fires arcane sparks down the line it marks: step out of it sideways.
 

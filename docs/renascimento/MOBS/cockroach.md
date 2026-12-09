@@ -50,6 +50,6 @@
 
 ## Bestiário
 
-- pt_br: **sem texto próprio** (só os rótulos de ecologia e atividade)
-- en_us: **sem texto próprio**
+- pt_br: Vive de restos no chão das cavernas. Foge de tudo e não faz mal a ninguém. Aceita trigo.
+- en_us: Lives on scraps on the cave floor. Flees from everything and harms no one. Takes wheat.
 

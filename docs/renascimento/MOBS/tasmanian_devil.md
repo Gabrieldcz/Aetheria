@@ -50,6 +50,6 @@
 
 ## Bestiário
 
-- pt_br: **sem texto próprio** (só os rótulos de ecologia e atividade)
-- en_us: **sem texto próprio**
+- pt_br: Pequeno e brigão, vive de restos. Só morde quem o provoca. Aceita sementes.
+- en_us: Small and quarrelsome, it lives on scraps. It only bites those who provoke it. Takes seeds.
 

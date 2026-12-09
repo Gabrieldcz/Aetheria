@@ -50,6 +50,6 @@
 
 ## Bestiário
 
-- pt_br: **sem texto próprio** (só os rótulos de ecologia e atividade)
-- en_us: **sem texto próprio**
+- pt_br: Camarão de cores fortes do fundo do mar. Se provocado, dá socos rápidos. Aceita algas.
+- en_us: A brightly coloured shrimp of the sea floor. Provoked, it throws quick punches. Takes kelp.
 

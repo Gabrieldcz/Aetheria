@@ -51,6 +51,6 @@
 
 ## Bestiário
 
-- pt_br: **sem texto próprio** (só os rótulos de ecologia e atividade)
-- en_us: **sem texto próprio**
+- pt_br: Flutua no escuro com uma luz fria. Atira faíscas arcanas pela linha que risca: ande para o lado, não para trás.
+- en_us: Drifts through the dark with a cold light. It fires arcane sparks down the line it marks: move sideways, not backwards.
 

@@ -50,6 +50,6 @@
 
 ## Bestiário
 
-- pt_br: **sem texto próprio** (só os rótulos de ecologia e atividade)
-- en_us: **sem texto próprio**
+- pt_br: Caça sozinha ou em dupla nos mares frios. Só ataca quem a provoca, mas a mordida é pesada. Aceita salmão.
+- en_us: Hunts alone or in pairs in cold seas. It only attacks those who provoke it, but the bite is heavy. Takes salmon.
 

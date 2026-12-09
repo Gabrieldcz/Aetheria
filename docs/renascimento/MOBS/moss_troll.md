@@ -51,6 +51,6 @@
 
 ## Bestiário
 
-- pt_br: **sem texto próprio** (só os rótulos de ecologia e atividade)
-- en_us: **sem texto próprio**
+- pt_br: Dorme coberto de musgo e caça à noite. A pancada no chão faz tremer um círculo e joga longe: saia da marca.
+- en_us: Sleeps covered in moss and hunts at night. Its slam shakes a circle of ground and throws you back: leave the mark.
 

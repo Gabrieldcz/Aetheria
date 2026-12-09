@@ -50,6 +50,6 @@
 
 ## Bestiário
 
-- pt_br: **sem texto próprio** (só os rótulos de ecologia e atividade)
-- en_us: **sem texto próprio**
+- pt_br: Salta pela savana de dia. Se provocado, pula sobre quem o incomoda e chuta: saia do círculo. Aceita trigo.
+- en_us: Hops across the savanna by day. Provoked, it leaps at whoever bothers it and kicks: leave the circle. Takes wheat.
 

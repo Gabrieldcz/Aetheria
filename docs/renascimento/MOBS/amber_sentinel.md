@@ -51,6 +51,6 @@
 
 ## Bestiário
 
-- pt_br: **sem texto próprio** (só os rótulos de ecologia e atividade)
-- en_us: **sem texto próprio**
+- pt_br: Louva-a-deus verde que espera imóvel e caça à noite. Salta sobre a presa: saia do círculo antes do pulo.
+- en_us: A green mantis that waits motionless and hunts at night. It leaps on its prey: leave the circle before the jump.
 

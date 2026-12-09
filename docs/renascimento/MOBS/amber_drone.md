@@ -51,6 +51,6 @@
 
 ## Bestiário
 
-- pt_br: **sem texto próprio** (só os rótulos de ecologia e atividade)
-- en_us: **sem texto próprio**
+- pt_br: Voa entre as colmeias de âmbar de dia. Só ataca se mexerem na colmeia, e a ferroada envenena. Aceita trigo.
+- en_us: Flies between the amber hives by day. It only attacks if the hive is disturbed, and its sting poisons. Takes wheat.
 

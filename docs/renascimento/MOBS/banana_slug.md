@@ -50,6 +50,6 @@
 
 ## Bestiário
 
-- pt_br: **sem texto próprio** (só os rótulos de ecologia e atividade)
-- en_us: **sem texto próprio**
+- pt_br: Lesma amarela que limpa o chão da floresta. Inofensiva. Aceita trigo.
+- en_us: A yellow slug that cleans the forest floor. Harmless. Takes wheat.
 

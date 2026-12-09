@@ -50,6 +50,6 @@
 
 ## Bestiário
 
-- pt_br: **sem texto próprio** (só os rótulos de ecologia e atividade)
-- en_us: **sem texto próprio**
+- pt_br: Sobe do fundo à noite e caça o que estiver na água. Nada mais rápido que você: saia da água ou enfrente-o de frente.
+- en_us: Rises from the depths at night and hunts anything in the water. It swims faster than you: get out of the water or face it head on.
 

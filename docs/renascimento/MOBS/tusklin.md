@@ -50,6 +50,6 @@
 
 ## Bestiário
 
-- pt_br: **sem texto próprio** (só os rótulos de ecologia e atividade)
-- en_us: **sem texto próprio**
+- pt_br: Javali de presas grandes do Nether. Se provocado, dá cabeçadas fortes. Aceita fungos distorcidos.
+- en_us: A big-tusked boar of the Nether. Provoked, it rams hard. Takes warped fungus.
 

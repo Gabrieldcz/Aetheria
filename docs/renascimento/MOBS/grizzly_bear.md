@@ -50,6 +50,6 @@
 
 ## Bestiário
 
-- pt_br: **sem texto próprio** (só os rótulos de ecologia e atividade)
-- en_us: **sem texto próprio**
+- pt_br: Anda pela taiga de dia atrás de peixe. Se provocado, golpeia com as duas patas e morde. Aceita salmão.
+- en_us: Roams the taiga by day after fish. Provoked, it strikes with both paws and bites. Takes salmon.
 

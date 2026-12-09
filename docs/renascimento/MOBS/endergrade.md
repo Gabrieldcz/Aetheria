@@ -50,6 +50,6 @@
 
 ## Bestiário
 
-- pt_br: **sem texto próprio** (só os rótulos de ecologia e atividade)
-- en_us: **sem texto próprio**
+- pt_br: Bicho lento que pasta nas ilhas do End. Inofensivo. Aceita frutas do coro.
+- en_us: A slow creature that grazes on the End islands. Harmless. Takes chorus fruit.
 

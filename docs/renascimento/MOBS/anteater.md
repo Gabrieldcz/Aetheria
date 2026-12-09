@@ -50,6 +50,6 @@
 
 ## Bestiário
 
-- pt_br: **sem texto próprio** (só os rótulos de ecologia e atividade)
-- en_us: **sem texto próprio**
+- pt_br: Procura formigueiros pela savana de dia. Inofensivo. Aceita bolas de slime.
+- en_us: Searches the savanna for anthills by day. Harmless. Takes slime balls.
 

@@ -50,6 +50,6 @@
 
 ## Bestiário
 
-- pt_br: **sem texto próprio** (só os rótulos de ecologia e atividade)
-- en_us: **sem texto próprio**
+- pt_br: Coelho gigante coberto de cogumelos. Calmo, mas se provocado pula e faz o chão tremer num círculo: saia da marca. Aceita cenouras.
+- en_us: A giant rabbit covered in mushrooms. Calm, but provoked it jumps and shakes the ground in a circle: leave the mark. Takes carrots.
 

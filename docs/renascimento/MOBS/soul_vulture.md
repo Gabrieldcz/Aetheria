@@ -50,6 +50,6 @@
 
 ## Bestiário
 
-- pt_br: **sem texto próprio** (só os rótulos de ecologia e atividade)
-- en_us: **sem texto próprio**
+- pt_br: Abutre que ronda os vales de almas. Atira faíscas arcanas pela linha que risca: ande para o lado.
+- en_us: A vulture that circles the soul valleys. It fires arcane sparks down the line it marks: move sideways.
 

@@ -50,6 +50,6 @@
 
 ## Bestiário
 
-- pt_br: **sem texto próprio** (só os rótulos de ecologia e atividade)
-- en_us: **sem texto próprio**
+- pt_br: Ave dourada que voa nas montanhas de dia. Quem estiver ferido perto dela vai se curando devagar. Inofensiva. Aceita trigo.
+- en_us: A golden bird that flies over the mountains by day. Anyone hurt near it slowly heals. Harmless. Takes wheat.
 

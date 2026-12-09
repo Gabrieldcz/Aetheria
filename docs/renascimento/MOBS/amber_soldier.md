@@ -51,6 +51,6 @@
 
 ## Bestiário
 
-- pt_br: **sem texto próprio** (só os rótulos de ecologia e atividade)
-- en_us: **sem texto próprio**
+- pt_br: Guarda a entrada da colmeia de âmbar. Não persegue longe, mas defende as operárias. Aceita sementes.
+- en_us: Guards the entrance of the amber hive. It does not chase far, but it defends the workers. Takes seeds.
 

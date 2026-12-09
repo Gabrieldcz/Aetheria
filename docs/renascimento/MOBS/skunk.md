@@ -50,6 +50,6 @@
 
 ## Bestiário
 
-- pt_br: **sem texto próprio** (só os rótulos de ecologia e atividade)
-- en_us: **sem texto próprio**
+- pt_br: Anda pela floresta de dia sem medo de nada. Só morde quem o provoca. Aceita sementes.
+- en_us: Walks the forest by day, afraid of nothing. It only bites those who provoke it. Takes seeds.
 

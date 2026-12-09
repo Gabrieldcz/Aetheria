@@ -51,6 +51,6 @@
 
 ## Bestiário
 
-- pt_br: **sem texto próprio** (só os rótulos de ecologia e atividade)
-- en_us: **sem texto próprio**
+- pt_br: Górgona que acorda com a lua. É elite: o olhar deixa lento quem está no círculo e olha para ela. Vire o rosto e ataque de lado.
+- en_us: A gorgon that wakes with the moon. An elite: its gaze slows anyone in the circle who looks at it. Turn away and strike from the side.
 

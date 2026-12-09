@@ -50,6 +50,6 @@
 
 ## Bestiário
 
-- pt_br: **sem texto próprio** (só os rótulos de ecologia e atividade)
-- en_us: **sem texto próprio**
+- pt_br: Macaco das encostas que vive em bando. Só morde quem mexe com ele. Aceita sementes.
+- en_us: A monkey of the slopes that lives in troops. It only bites those who bother it. Takes seeds.
 

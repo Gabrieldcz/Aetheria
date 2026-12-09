@@ -51,6 +51,6 @@
 
 ## Bestiário
 
-- pt_br: **sem texto próprio** (só os rótulos de ecologia e atividade)
-- en_us: **sem texto próprio**
+- pt_br: Caçador de pelo macio das taigas. Se provocado, solta uma névoa que cega por alguns segundos: recue. Aceita salmão.
+- en_us: A soft-furred hunter of the taiga. Provoked, it releases a mist that blinds for a few seconds: back off. Takes salmon.
 

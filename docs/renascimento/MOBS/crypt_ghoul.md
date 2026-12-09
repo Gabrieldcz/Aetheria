@@ -51,6 +51,6 @@
 
 ## Bestiário
 
-- pt_br: **sem texto próprio** (só os rótulos de ecologia e atividade)
-- en_us: **sem texto próprio**
+- pt_br: Ronda as criptas e cavernas a qualquer hora. Salta sobre a presa: o círculo no chão mostra onde vai cair, saia dele antes do pulo.
+- en_us: Prowls crypts and caves at any hour. It leaps on its prey: the circle on the ground shows where it will land, get out before the jump.
 

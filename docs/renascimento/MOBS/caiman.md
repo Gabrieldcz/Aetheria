@@ -50,6 +50,6 @@
 
 ## Bestiário
 
-- pt_br: **sem texto próprio** (só os rótulos de ecologia e atividade)
-- en_us: **sem texto próprio**
+- pt_br: Jacaré da beira dos pântanos, ativo de dia. Só morde quem o provoca. Aceita trigo.
+- en_us: A caiman of the swamp banks, active by day. It only bites those who provoke it. Takes wheat.
 

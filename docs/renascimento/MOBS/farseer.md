@@ -48,6 +48,6 @@
 
 ## Bestiário
 
-- pt_br: **sem texto próprio** (só os rótulos de ecologia e atividade)
-- en_us: **sem texto próprio**
+- pt_br: Olho do vazio que vigia o End. É elite: dispara três faíscas arcanas em leque pelas linhas que risca. Fique fora das três.
+- en_us: An eye of the void that watches over the End. An elite: it fires three arcane sparks in a fan along the lines it marks. Stay out of all three.
 

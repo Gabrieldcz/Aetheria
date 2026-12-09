@@ -51,6 +51,6 @@
 
 ## Bestiário
 
-- pt_br: **sem texto próprio** (só os rótulos de ecologia e atividade)
-- en_us: **sem texto próprio**
+- pt_br: Bichinho redondo das planícies. Inofensivo. Aceita sementes.
+- en_us: A round little creature of the plains. Harmless. Takes seeds.
 

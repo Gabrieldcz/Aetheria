@@ -51,6 +51,6 @@
 
 ## Bestiário
 
-- pt_br: **sem texto próprio** (só os rótulos de ecologia e atividade)
-- en_us: **sem texto próprio**
+- pt_br: Espera enterrada na areia e salta de baixo dela à noite. Areia se mexendo é aviso: saia do círculo antes que a boca suba.
+- en_us: Waits buried in the sand and bursts out at night. Shifting sand is a warning: leave the circle before the jaws rise.
 

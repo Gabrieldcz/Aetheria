@@ -50,6 +50,6 @@
 
 ## Bestiário
 
-- pt_br: **sem texto próprio** (só os rótulos de ecologia e atividade)
-- en_us: **sem texto próprio**
+- pt_br: Descansa nas pedras geladas e mergulha atrás de peixe. Mansa e curiosa. Aceita algas.
+- en_us: Rests on icy rocks and dives after fish. Tame and curious. Takes kelp.
 

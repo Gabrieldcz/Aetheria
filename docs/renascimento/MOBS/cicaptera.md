@@ -51,6 +51,6 @@
 
 ## Bestiário
 
-- pt_br: **sem texto próprio** (só os rótulos de ecologia e atividade)
-- en_us: **sem texto próprio**
+- pt_br: Inseto de asas brilhantes que voa nas árvores de dia. Inofensivo. Aceita trigo.
+- en_us: An insect with glowing wings that flies among the trees by day. Harmless. Takes wheat.
 

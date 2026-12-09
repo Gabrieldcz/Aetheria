@@ -50,6 +50,6 @@
 
 ## Bestiário
 
-- pt_br: **sem texto próprio** (só os rótulos de ecologia e atividade)
-- en_us: **sem texto próprio**
+- pt_br: O maior animal do mar profundo. Calmo, mas se provocado dá cabeçadas pesadas. Aceita salmão.
+- en_us: The largest animal of the deep sea. Calm, but provoked it rams hard with its head. Takes salmon.
 

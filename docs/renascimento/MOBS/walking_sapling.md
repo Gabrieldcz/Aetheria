@@ -51,6 +51,6 @@
 
 ## Bestiário
 
-- pt_br: **sem texto próprio** (só os rótulos de ecologia e atividade)
-- en_us: **sem texto próprio**
+- pt_br: Muda de árvore que anda pela floresta de dia. Se atacada, raízes prendem quem está no círculo e deixam lento. Aceita sementes.
+- en_us: A tree sapling that walks the forest by day. Attacked, roots grip anyone in the circle and slow them. Takes seeds.
 

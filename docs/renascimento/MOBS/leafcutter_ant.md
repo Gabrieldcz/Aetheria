@@ -50,6 +50,6 @@
 
 ## Bestiário
 
-- pt_br: **sem texto próprio** (só os rótulos de ecologia e atividade)
-- en_us: **sem texto próprio**
+- pt_br: Carrega pedaços de folha em fila pela selva. Inofensiva. Aceita trigo.
+- en_us: Carries pieces of leaf in a line through the jungle. Harmless. Takes wheat.
 

@@ -51,6 +51,6 @@
 
 ## Bestiário
 
-- pt_br: **sem texto próprio** (só os rótulos de ecologia e atividade)
-- en_us: **sem texto próprio**
+- pt_br: Cavalo-marinho que brilha entre os corais. Inofensivo. Aceita algas.
+- en_us: A seahorse that glows among the corals. Harmless. Takes kelp.
 

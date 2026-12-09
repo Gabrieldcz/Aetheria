@@ -51,6 +51,6 @@
 
 ## Bestiário
 
-- pt_br: **sem texto próprio** (só os rótulos de ecologia e atividade)
-- en_us: **sem texto próprio**
+- pt_br: Fera branca que caça na neve à noite. Atira estilhaços de gelo pela linha que risca e deixa lento quem acerta: ande para o lado.
+- en_us: A white beast that hunts the snow at night. It fires ice shards down the line it marks and slows whoever it hits: move sideways.
 

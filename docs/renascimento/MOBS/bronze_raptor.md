@@ -51,6 +51,6 @@
 
 ## Bestiário
 
-- pt_br: **sem texto próprio** (só os rótulos de ecologia e atividade)
-- en_us: **sem texto próprio**
+- pt_br: Ave de penas de metal que caça à noite. Atira penas afiadas pela linha que risca: saia dela para o lado.
+- en_us: A bird with metal feathers that hunts at night. It fires sharp feathers down the line it marks: step out of it sideways.
 

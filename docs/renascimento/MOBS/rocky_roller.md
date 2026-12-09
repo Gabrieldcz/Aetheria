@@ -50,6 +50,6 @@
 
 ## Bestiário
 
-- pt_br: **sem texto próprio** (só os rótulos de ecologia e atividade)
-- en_us: **sem texto próprio**
+- pt_br: Enrola-se numa bola de pedra e investe contra quem o incomoda. Deixe-o em paz e ele segue cavando. Aceita trigo.
+- en_us: Curls into a stone ball and charges whoever bothers it. Leave it be and it goes back to digging. Takes wheat.
 

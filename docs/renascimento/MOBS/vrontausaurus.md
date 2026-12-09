@@ -51,6 +51,6 @@
 
 ## Bestiário
 
-- pt_br: **sem texto próprio** (só os rótulos de ecologia e atividade)
-- en_us: **sem texto próprio**
+- pt_br: Gigante de pescoço longo que pasta em grupo. Inofensivo. Aceita sementes.
+- en_us: A long-necked giant that grazes in groups. Harmless. Takes seeds.
 

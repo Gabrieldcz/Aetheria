@@ -51,6 +51,6 @@
 
 ## Bestiário
 
-- pt_br: **sem texto próprio** (só os rótulos de ecologia e atividade)
-- en_us: **sem texto próprio**
+- pt_br: Ave-serpente que caça à noite na savana. O olhar deixa lento quem está no círculo e olha para ela: vire o rosto quando ela fixar você.
+- en_us: A serpent-bird that hunts the savanna at night. Its gaze slows anyone in the circle who looks at it: turn your face away when it stares.
 

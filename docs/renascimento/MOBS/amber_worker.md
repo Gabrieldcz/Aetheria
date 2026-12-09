@@ -51,6 +51,6 @@
 
 ## Bestiário
 
-- pt_br: **sem texto próprio** (só os rótulos de ecologia e atividade)
-- en_us: **sem texto próprio**
+- pt_br: Carrega âmbar e folhas de um lado para o outro. Inofensiva. Aceita sementes.
+- en_us: Carries amber and leaves back and forth. Harmless. Takes seeds.
 

@@ -50,6 +50,6 @@
 
 ## Bestiário
 
-- pt_br: **sem texto próprio** (só os rótulos de ecologia e atividade)
-- en_us: **sem texto próprio**
+- pt_br: Salta da água e plana sobre as ondas dos mares quentes. Inofensivo. Aceita algas.
+- en_us: Leaps out of the water and glides over the waves of warm seas. Harmless. Takes kelp.
 

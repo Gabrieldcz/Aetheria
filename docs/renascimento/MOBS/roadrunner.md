@@ -50,6 +50,6 @@
 
 ## Bestiário
 
-- pt_br: **sem texto próprio** (só os rótulos de ecologia e atividade)
-- en_us: **sem texto próprio**
+- pt_br: Corre pelo deserto atrás de insetos, mais rápido que você a pé. Inofensivo. Aceita bolas de slime.
+- en_us: Races across the desert after insects, faster than you on foot. Harmless. Takes slime balls.
 

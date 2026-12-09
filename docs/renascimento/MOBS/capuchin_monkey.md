@@ -50,6 +50,6 @@
 
 ## Bestiário
 
-- pt_br: **sem texto próprio** (só os rótulos de ecologia e atividade)
-- en_us: **sem texto próprio**
+- pt_br: Macaco esperto que anda em bando pelas árvores. Inofensivo. Aceita sementes.
+- en_us: A clever monkey that moves in troops through the trees. Harmless. Takes seeds.
 

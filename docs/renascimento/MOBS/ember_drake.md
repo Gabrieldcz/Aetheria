@@ -51,6 +51,6 @@
 
 ## Bestiário
 
-- pt_br: **sem texto próprio** (só os rótulos de ecologia e atividade)
-- en_us: **sem texto próprio**
+- pt_br: Dorme nas mesetas de terracota e acorda à noite. É elite: cospe três bolas de fogo em leque pelas linhas que risca no chão. Fique fora das três.
+- en_us: Sleeps on the terracotta mesas and wakes at night. An elite: it spits three fireballs in a fan down the lines it marks. Stay out of all three.
 

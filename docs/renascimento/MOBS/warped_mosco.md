@@ -50,6 +50,6 @@
 
 ## Bestiário
 
-- pt_br: **sem texto próprio** (só os rótulos de ecologia e atividade)
-- en_us: **sem texto próprio**
+- pt_br: Moscardo gigante das florestas distorcidas. É elite: soca com os dois braços e esmaga com os dois juntos. Recue quando ele erguer os punhos.
+- en_us: A giant mosquito of the warped forests. An elite: it punches with both arms and slams with both together. Back off when it raises its fists.
 

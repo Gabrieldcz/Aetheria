@@ -50,6 +50,6 @@
 
 ## Bestiário
 
-- pt_br: **sem texto próprio** (só os rótulos de ecologia e atividade)
-- en_us: **sem texto próprio**
+- pt_br: Caça nos mares quentes à noite e nada mais rápido que você. Saia da água ou enfrente-o de frente.
+- en_us: Hunts warm seas at night and swims faster than you. Get out of the water or face it head on.
 

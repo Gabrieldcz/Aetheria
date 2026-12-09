@@ -50,6 +50,6 @@
 
 ## Bestiário
 
-- pt_br: **sem texto próprio** (só os rótulos de ecologia e atividade)
-- en_us: **sem texto próprio**
+- pt_br: Bicho de cogumelo que anda devagar pelos campos de fungos. Se provocado, espalha esporos venenosos num círculo. Aceita trigo.
+- en_us: A mushroom creature that wanders the fungus fields. Provoked, it spreads poisonous spores in a circle. Takes wheat.
 

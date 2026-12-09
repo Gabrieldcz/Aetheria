@@ -50,6 +50,6 @@
 
 ## Bestiário
 
-- pt_br: **sem texto próprio** (só os rótulos de ecologia e atividade)
-- en_us: **sem texto próprio**
+- pt_br: Sapinho redondo das dunas, ativo de dia. Inofensivo. Aceita bolas de slime.
+- en_us: A round little frog of the dunes, active by day. Harmless. Takes slime balls.
 

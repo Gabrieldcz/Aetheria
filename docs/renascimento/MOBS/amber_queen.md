@@ -51,6 +51,6 @@
 
 ## Bestiário
 
-- pt_br: **sem texto próprio** (só os rótulos de ecologia e atividade)
-- en_us: **sem texto próprio**
+- pt_br: Reina sobre a colmeia de âmbar no fundo da caverna. Espalha veneno num círculo à sua volta: lute fora da marca. É elite: aguenta muito.
+- en_us: Rules the amber hive deep in the cave. It spreads venom in a circle around it: fight outside the mark. An elite: very tough.
 

@@ -50,6 +50,6 @@
 
 ## Bestiário
 
-- pt_br: **sem texto próprio** (só os rótulos de ecologia e atividade)
-- en_us: **sem texto próprio**
+- pt_br: Ave de bico enorme que vive nas copas. Inofensiva. Aceita sementes.
+- en_us: A bird with a huge beak that lives in the canopy. Harmless. Takes seeds.
 

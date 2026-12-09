@@ -50,6 +50,6 @@
 
 ## Bestiário
 
-- pt_br: **sem texto próprio** (só os rótulos de ecologia e atividade)
-- en_us: **sem texto próprio**
+- pt_br: Vespa enorme que caça à noite. A ferroada envenena: afaste-se e deixe o veneno passar.
+- en_us: A huge wasp that hunts at night. Its sting poisons: back off and let the venom wear off.
 

@@ -50,6 +50,6 @@
 
 ## Bestiário
 
-- pt_br: **sem texto próprio** (só os rótulos de ecologia e atividade)
-- en_us: **sem texto próprio**
+- pt_br: Caçador silencioso das encostas geladas. Salta sobre a presa à noite: saia do círculo antes do bote.
+- en_us: A silent hunter of the frozen slopes. It pounces on its prey at night: leave the circle before it springs.
 

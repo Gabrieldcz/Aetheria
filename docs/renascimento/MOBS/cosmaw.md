@@ -50,6 +50,6 @@
 
 ## Bestiário
 
-- pt_br: **sem texto próprio** (só os rótulos de ecologia e atividade)
-- en_us: **sem texto próprio**
+- pt_br: Arraia que plana entre as ilhas do End. Se provocada, atira faíscas arcanas pela linha que risca: ande para o lado. Aceita frutas do coro.
+- en_us: A ray that glides between the End islands. Provoked, it fires arcane sparks down the line it marks: move sideways. Takes chorus fruit.
 

@@ -50,6 +50,6 @@
 
 ## Bestiário
 
-- pt_br: **sem texto próprio** (só os rótulos de ecologia e atividade)
-- en_us: **sem texto próprio**
+- pt_br: Pequeno planador das árvores. Inofensivo. Aceita sementes.
+- en_us: A small glider of the trees. Harmless. Takes seeds.
 

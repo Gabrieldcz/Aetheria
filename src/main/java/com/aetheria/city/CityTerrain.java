@@ -415,7 +415,7 @@ final class CityTerrain {
                     for(int k=0;k<1500&&column<count;k++,column++)overhangColumn(minX+column%w0,minZ+column/w0);
                     if(column>=count)phase++;
                 }
-                case 2->{solve();phase++;}
+                case 2->{if(solveStep())phase++;}
                 case 5->{if(floods())phase=3;}
                 case 3->{
                     if(!floodsDone){phase=5;return false;}
@@ -467,19 +467,47 @@ final class CityTerrain {
             return (s.isSolidBlock(w,b)||s.isOf(Blocks.MANGROVE_ROOTS))&&!leafLike(s)&&!logLike(s);
         }
         private boolean close(BlockPos a){return near==null||near.test(a.getX(),a.getZ());}
-        private void solve(){
-            // Troncos: os que estão em chão firme (ou na cidade, ou fora da caixa) sustentam todo tronco ligado a eles.
-            var standing=new LongOpenHashSet();var queue=new LongArrayFIFOQueue();
-            for(long p:logs)if(anchored(p)){standing.add(p);queue.enqueue(p);}
-            while(!queue.isEmpty()){long p=queue.dequeueLong();var a=BlockPos.fromLong(p);
-                for(int dx=-1;dx<=1;dx++)for(int dy=-1;dy<=1;dy++)for(int dz=-1;dz<=1;dz++){long q=BlockPos.asLong(a.getX()+dx,a.getY()+dy,a.getZ()+dz);if(logs.contains(q)&&standing.add(q))queue.enqueue(q);}}
-            for(long p:logs){var a=BlockPos.fromLong(p);if(!standing.contains(p)&&a.getY()>=minY&&inBox(a.getX(),a.getZ())&&close(a)){doomed.add(p);floatingLogs++;sample("log",a);}}
-            // Folhas: a seis passos de um tronco de pé, como o apodrecimento de folhas conta.
-            var reached=new LongOpenHashSet();var frontier=new LongArrayList(standing);
-            for(int depth=0;depth<6&&!frontier.isEmpty();depth++){var next=new LongArrayList();
-                for(long p:frontier)for(var d:Direction.values()){long q=BlockPos.offset(p,d);if((leaves.contains(q)||passable.contains(q))&&reached.add(q))next.add(q);}
-                frontier=next;}
-            for(long p:leaves)if(!reached.contains(p)&&close(BlockPos.fromLong(p))){doomed.add(p);floatingLeaves++;sample("leaf",BlockPos.fromLong(p));}
+        // F12: the floating logs and leaves are found in slices of SOLVE_BUDGET blocks a tick. Done in one go it was the
+        // slowest tick of a city's finish (65 to 78 ms); the answer is the same, in the same order.
+        private static final int SOLVE_BUDGET=20_000;
+        private int solveStage,solveAt,solveDepth;private long[] logOrder,leafOrder;
+        private final LongOpenHashSet standing=new LongOpenHashSet(),reached=new LongOpenHashSet();private final LongArrayFIFOQueue solveQueue=new LongArrayFIFOQueue();
+        private LongArrayList frontier,nextFrontier;
+        /** One slice of the solve; true once it is complete. */
+        private boolean solveStep(){
+            int budget=SOLVE_BUDGET;
+            switch(solveStage){
+                case 0->{ // logs standing on firm ground (or in the town, or outside the box)
+                    if(logOrder==null){logOrder=logs.toLongArray();solveAt=0;}
+                    for(;solveAt<logOrder.length&&budget>0;solveAt++,budget--){long p=logOrder[solveAt];if(anchored(p)){standing.add(p);solveQueue.enqueue(p);}}
+                    if(solveAt>=logOrder.length)solveStage++;
+                }
+                case 1->{ // ...hold every log joined to them
+                    while(!solveQueue.isEmpty()&&budget>0){long p=solveQueue.dequeueLong();budget-=27;var a=BlockPos.fromLong(p);
+                        for(int dx=-1;dx<=1;dx++)for(int dy=-1;dy<=1;dy++)for(int dz=-1;dz<=1;dz++){long q=BlockPos.asLong(a.getX()+dx,a.getY()+dy,a.getZ()+dz);if(logs.contains(q)&&standing.add(q))solveQueue.enqueue(q);}}
+                    if(solveQueue.isEmpty()){solveStage++;solveAt=0;}
+                }
+                case 2->{ // the rest of the logs in the box are doomed
+                    for(;solveAt<logOrder.length&&budget>0;solveAt++,budget--){long p=logOrder[solveAt];var a=BlockPos.fromLong(p);
+                        if(!standing.contains(p)&&a.getY()>=minY&&inBox(a.getX(),a.getZ())&&close(a)){doomed.add(p);floatingLogs++;sample("log",a);}}
+                    if(solveAt>=logOrder.length){solveStage++;frontier=new LongArrayList(standing);nextFrontier=new LongArrayList();solveAt=0;solveDepth=0;}
+                }
+                case 3->{ // leaves: six steps from a standing log, as leaf decay counts them
+                    while(solveDepth<6&&budget>0){
+                        if(frontier.isEmpty()){solveDepth=6;break;}
+                        for(;solveAt<frontier.size()&&budget>0;solveAt++,budget-=6){long p=frontier.getLong(solveAt);
+                            for(var d:Direction.values()){long q=BlockPos.offset(p,d);if((leaves.contains(q)||passable.contains(q))&&reached.add(q))nextFrontier.add(q);}}
+                        if(solveAt>=frontier.size()){frontier=nextFrontier;nextFrontier=new LongArrayList();solveAt=0;solveDepth++;}
+                    }
+                    if(solveDepth>=6){solveStage++;leafOrder=leaves.toLongArray();solveAt=0;}
+                }
+                case 4->{
+                    for(;solveAt<leafOrder.length&&budget>0;solveAt++,budget--){long p=leafOrder[solveAt];if(!reached.contains(p)&&close(BlockPos.fromLong(p))){doomed.add(p);floatingLeaves++;sample("leaf",BlockPos.fromLong(p));}}
+                    if(solveAt>=leafOrder.length){solveStage++;logOrder=leafOrder=null;frontier=nextFrontier=null;}
+                }
+                default->{}
+            }
+            return solveStage>4;
         }
         private final LongOpenHashSet seen=new LongOpenHashSet(),held=new LongOpenHashSet();private int nextOverhang;private boolean floodsDone;
         /** Terra e rocha: um pedaço não mais largo que o limite de inundação que se apoia no nada. Cerca de 60 000 blocos examinados por tick. */

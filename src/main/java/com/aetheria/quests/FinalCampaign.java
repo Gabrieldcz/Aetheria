@@ -38,7 +38,7 @@ public final class FinalCampaign {
   net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents.END_SERVER_TICK.register(FinalCampaign::tick);
  }
  private static void tick(MinecraftServer s){
-  for(var it=endings.entrySet().iterator();it.hasNext();){var e=it.next();var p=s.getPlayerManager().getPlayer(e.getKey());int age=s.getTicks()-e.getValue();if(p==null||age>=EPILOGUE.size()*80){it.remove();continue;}if(age%80==1){int line=age/80;p.networkHandler.sendPacket(new TitleFadeS2CPacket(10,50,20));p.networkHandler.sendPacket(new TitleS2CPacket(Text.translatable("category.aetheria")));p.networkHandler.sendPacket(new SubtitleS2CPacket(Text.literal(EPILOGUE.get(line))));p.sendMessage(Text.literal(EPILOGUE.get(line)));com.aetheria.Aetheria.LOGGER.info("[Final] epilogue player={} line={} text={}",p.getUuid(),line+1,EPILOGUE.get(line));}}
+  for(var it=endings.entrySet().iterator();it.hasNext();){var e=it.next();var p=s.getPlayerManager().getPlayer(e.getKey());int age=s.getTicks()-e.getValue();if(p==null||age>=EPILOGUE.size()*80){it.remove();continue;}if(age%80==1){int line=age/80;p.networkHandler.sendPacket(new TitleFadeS2CPacket(10,50,20));p.networkHandler.sendPacket(new TitleS2CPacket(Text.translatable("category.aetheria")));p.networkHandler.sendPacket(new SubtitleS2CPacket(Text.translatableWithFallback("campaign.aetheria.epilogue."+line,EPILOGUE.get(line))));p.sendMessage(Text.translatableWithFallback("campaign.aetheria.epilogue."+line,EPILOGUE.get(line)));com.aetheria.Aetheria.LOGGER.info("[Final] epilogue player={} line={} text={}",p.getUuid(),line+1,EPILOGUE.get(line));}}
  }
  private FinalCampaign(){}
 }

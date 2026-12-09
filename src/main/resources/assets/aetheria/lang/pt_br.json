@@ -4677,5 +4677,20 @@
   "boss.aetheria.herobrine.intro.sky_tears": "O céu do Fim se rasga.",
   "boss.aetheria.herobrine.intro.perch_land": "Ele pousa no topo. A luz obedece.",
   "boss.aetheria.herobrine.intro.silhouette": "Uma silhueta desce em silêncio.",
-  "boss.aetheria.herobrine.intro.eyes": "Olhos sem pupila se abrem."
+  "boss.aetheria.herobrine.intro.eyes": "Olhos sem pupila se abrem.",
+  "dialogue.aetheria.dragon.plea.0": "O gelo do dragão racha. Ele abaixa a cabeça até a neve e espera, respirando devagar. Nos olhos pálidos não há medo, só cansaço.",
+  "dialogue.aetheria.dragon.plea.1": "As chamas encolhem até virar brasa. O dragão dobra as asas sobre o corpo e encosta o focinho no chão quente.",
+  "dialogue.aetheria.dragon.plea.2": "Os ossos do dragão estalam ao se curvar. Um vento seco passa por entre as costelas, quase como um suspiro.",
+  "dialogue.aetheria.dragon.plea.3": "O dragão afunda metade do corpo no lodo. Da garganta sai um ronco baixo, como quem pede silêncio.",
+  "dialogue.aetheria.dragon.plea.4": "Faíscas morrem nas escamas. O dragão fecha os olhos e o trovão some do céu, como se esperasse a sua palavra.",
+  "dialogue.aetheria.dragon.plea.5": "O dragão deita na água rasa. As guelras se abrem e fecham devagar, e a maré parece parar para ouvir.",
+  "dialogue.aetheria.dragon.plea.6": "Os cristais nas costas do dragão perdem o brilho, um a um. Ele encosta a testa no chão e a gema da fronte pulsa devagar.",
+  "dialogue.aetheria.dragon.plea.7": "A fumaça escorre das asas rasgadas e se desfaz no chão. Os olhos violeta piscam, pela primeira vez sem ameaça.",
+  "dialogue.aetheria.dragon.plea.8": "As folhas das costas do dragão murcham e as flores se fecham. Ele se deita entre as raízes como uma árvore tombada.",
+  "dialogue.aetheria.dragon.plea.9": "Areia escorre das escamas como numa ampulheta. O dragão baixa o capuz e o chocalho da cauda fica em silêncio.",
+  "dialogue.aetheria.dragon.spare": "Poupar e aceitar como aliado.",
+  "dialogue.aetheria.dragon.slay": "Dar o golpe final.",
+  "dialogue.aetheria.dragon.undecided": "Ainda não sei.",
+  "dialogue.aetheria.dragon.spared": "O dragão ergue a cabeça e encosta o focinho na sua mão. Um laço antigo se fecha: ele agora é seu aliado.",
+  "dialogue.aetheria.dragon.slain": "A última luz deixa os olhos do dragão. O silêncio que fica é pesado."
 }

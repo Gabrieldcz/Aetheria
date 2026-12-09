@@ -4677,5 +4677,20 @@
   "boss.aetheria.herobrine.intro.sky_tears": "The sky of the End tears open.",
   "boss.aetheria.herobrine.intro.perch_land": "He lands on top. The light obeys.",
   "boss.aetheria.herobrine.intro.silhouette": "A silhouette descends in silence.",
-  "boss.aetheria.herobrine.intro.eyes": "Pupilless eyes open."
+  "boss.aetheria.herobrine.intro.eyes": "Pupilless eyes open.",
+  "dialogue.aetheria.dragon.plea.0": "The dragon's ice cracks. It lowers its head to the snow and waits, breathing slowly. In its pale eyes there is no fear, only weariness.",
+  "dialogue.aetheria.dragon.plea.1": "The flames shrink to embers. The dragon folds its wings over its body and rests its snout on the hot ground.",
+  "dialogue.aetheria.dragon.plea.2": "The dragon's bones creak as it bows. A dry wind passes between its ribs, almost like a sigh.",
+  "dialogue.aetheria.dragon.plea.3": "The dragon sinks half its body into the mud. A low rumble comes from its throat, like someone asking for silence.",
+  "dialogue.aetheria.dragon.plea.4": "Sparks die on its scales. The dragon closes its eyes and the thunder fades from the sky, as if waiting for your word.",
+  "dialogue.aetheria.dragon.plea.5": "The dragon lies down in the shallow water. Its gills open and close slowly, and the tide seems to stop to listen.",
+  "dialogue.aetheria.dragon.plea.6": "The crystals on the dragon's back lose their glow, one by one. It rests its brow on the ground and the gem on its forehead pulses slowly.",
+  "dialogue.aetheria.dragon.plea.7": "Smoke drips from its torn wings and melts into the ground. Its violet eyes blink, for the first time without menace.",
+  "dialogue.aetheria.dragon.plea.8": "The leaves on the dragon's back wilt and the flowers close. It lies down among the roots like a fallen tree.",
+  "dialogue.aetheria.dragon.plea.9": "Sand runs from its scales as in an hourglass. The dragon lowers its hood and the rattle of its tail falls silent.",
+  "dialogue.aetheria.dragon.spare": "Spare it and accept it as an ally.",
+  "dialogue.aetheria.dragon.slay": "Deal the final blow.",
+  "dialogue.aetheria.dragon.undecided": "I don't know yet.",
+  "dialogue.aetheria.dragon.spared": "The dragon raises its head and rests its snout in your hand. An ancient bond closes: it is now your ally.",
+  "dialogue.aetheria.dragon.slain": "The last light leaves the dragon's eyes. The silence left behind is heavy."
 }

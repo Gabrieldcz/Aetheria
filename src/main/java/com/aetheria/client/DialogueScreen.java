@@ -24,7 +24,7 @@ public final class DialogueScreen extends Screen {
     private int selected,lastBlip;
     private List<OrderedText> lines=List.of();
 
-    public DialogueScreen(DialoguePayload data){super(Text.literal(data.name()));this.data=data;text=said(data.text());choices=data.choices().stream().map(DialogueScreen::said).toList();}
+    public DialogueScreen(DialoguePayload data){super(Text.literal(said(data.name())));this.data=data;text=said(data.text());choices=data.choices().stream().map(DialogueScreen::said).toList();}
     /** What is shown: the line as sent, or, when it is a key of the language files (rumors of the Traveler's Diary), its translation. */
     private final String text;private final List<String> choices;
     static String said(String line){

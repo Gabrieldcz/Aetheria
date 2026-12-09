@@ -3633,5 +3633,13 @@
   "bestiary.aetheria.lore.frost_drake": "Sleeps on the frozen peaks and wakes at night. An elite: it fires three ice shards in a fan that slow you. Stay out of all three lines.",
   "bestiary.aetheria.lore.aurora_reindeer": "A reindeer whose antlers glow like the aurora. Harmless. Takes wheat.",
   "bestiary.aetheria.lore.froststalker": "Hunts the snow at night. It fires ice shards that slow you, then closes in clawing: leave the line and keep moving.",
-  "bestiary.aetheria.lore.snow_leopard": "A silent hunter of the frozen slopes. It pounces on its prey at night: leave the circle before it springs."
+  "bestiary.aetheria.lore.snow_leopard": "A silent hunter of the frozen slopes. It pounces on its prey at night: leave the circle before it springs.",
+  "bestiary.aetheria.lore.root_scuttler": "A root spider that hunts the swamps at night. It spreads venom in a circle: leave the mark.",
+  "bestiary.aetheria.lore.moon_gorgon": "A gorgon that wakes with the moon. An elite: its gaze slows anyone in the circle who looks at it. Turn away and strike from the side.",
+  "bestiary.aetheria.lore.bronze_raptor": "A bird with metal feathers that hunts at night. It fires sharp feathers down the line it marks: step out of it sideways.",
+  "bestiary.aetheria.lore.alligator_snapping_turtle": "A turtle that waits still with its mouth open. It only bites those who provoke it, but it bites hard. Takes wheat.",
+  "bestiary.aetheria.lore.caiman": "A caiman of the swamp banks, active by day. It only bites those who provoke it. Takes wheat.",
+  "bestiary.aetheria.lore.fly": "Buzzes through the swamps after scraps. Harmless. Takes wheat.",
+  "bestiary.aetheria.lore.mudskipper": "A fish that walks and hops in the mud. Harmless. Takes wheat.",
+  "bestiary.aetheria.lore.shoebill": "A tall, motionless bird of the swamp's edge. Provoked, it pecks hard. Takes salmon."
 }

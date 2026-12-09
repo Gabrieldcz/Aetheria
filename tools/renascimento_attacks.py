@@ -110,6 +110,10 @@ REACH = {
     'tide_serpent': 2.6,
     'warped_mosco': 1.4,  # F4: the punch clip throws long arms and the body well ahead of its box (f4strike1)
 }
+# The timing where the arena showed the size rule wrong (AETHERIA_QA_ONLY=attack, phase sprint).
+TIMING = {
+    'komodo_dragon': (15, 30),  # F16: its long head reaches 1.66 blocks; at windup 10 a runner never left that reach
+}
 KINDS = {'bite', 'paw_l', 'paw_r', 'slash_l', 'slash_r', 'slam', 'sting', 'jab', 'ram', 'dive', 'whirl', 'engulf'}
 
 
@@ -210,7 +214,7 @@ def main():
                 assert clip and 0 < float(contact) < clip['ticks'], (spec['id'], style)
             else:
                 assert style in KINDS, (spec['id'], style)
-        profile['windup'], profile['attackTicks'] = timing(spec)
+        profile['windup'], profile['attackTicks'] = TIMING.get(spec['id']) or timing(spec)
         profile['reach'], profile['lunge'] = reach(spec, geometry, styles)
         profile['reach'] = REACH.get(spec['id'], profile['reach'])
         profile['lunge'] = LUNGE.get(spec['id'], profile['lunge'])

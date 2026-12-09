@@ -67,7 +67,9 @@ public final class AmbientDesert {
         if(!w.isChunkLoaded(p.getX()>>4,p.getZ()>>4)||!w.getBiome(p.withY(ground)).isIn(DUNES))return;
         int y=w.getTopY(Heightmap.Type.MOTION_BLOCKING,p.getX(),p.getZ());
         if(y>eye.y-1)return; // behind a dune: it would hang in the air
-        mirage=new Vec3d(x,y+.05,z);
+        // On the line of the horizon, not on the sand there: lying on the ground it was hidden by every dune between
+        // (heat5: only thin slivers of it showed). A mirage is seen where the ground meets the sky.
+        mirage=new Vec3d(x,Math.max(y+.05,eye.y-3),z);
     }
 
     public static void render(WorldRenderContext ctx){
@@ -80,13 +82,13 @@ public final class AmbientDesert {
         int r=(int)(MathHelper.clamp(sky.x*.3+.75*.7,0,1)*255),g=(int)(MathHelper.clamp(sky.y*.3+.85*.7,0,1)*255),b=(int)(MathHelper.clamp(sky.z*.3+.95*.7,0,1)*255);
         if(mirage!=null){
             float fade=MirageRules.fade(Math.sqrt(sqH(mirage,cam)))*level;
-            if(fade>0)band(v,m,mirage,cam,34,2.2F,(int)(fade*.85F*255),r,g,b,t,delta,still);
+            if(fade>0)band(v,m,mirage,cam,36,3F,(int)(fade*.85F*255),r,g,b,t,delta,still);
         }
-        // The heat itself: a faint trembling strip of air low over the sand, 22 blocks ahead of the eye.
+        // The heat itself: a faint trembling strip of air low over the sand, 16 blocks ahead of the eye.
         var look=ctx.camera().getHorizontalPlane();
-        double hx=cam.x+look.x()*22,hz=cam.z+look.z()*22;
+        double hx=cam.x+look.x()*16,hz=cam.z+look.z()*16;
         int hy=world.getTopY(Heightmap.Type.MOTION_BLOCKING,MathHelper.floor(hx),MathHelper.floor(hz));
-        if(hy<=cam.y)band(v,m,new Vec3d(hx,hy+.1,hz),cam,40,.9F,(int)(.10F*level*255),255,250,235,t+40,delta,still);
+        if(hy<=cam.y)band(v,m,new Vec3d(hx,Math.max(hy+.1,cam.y-2.5),hz),cam,40,1.2F,(int)(.14F*level*255),255,250,235,t+40,delta,still);
         immediate.draw(layer);
     }
 

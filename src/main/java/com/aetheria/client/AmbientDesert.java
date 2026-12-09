@@ -1,0 +1,104 @@
+package com.aetheria.client;
+
+import com.aetheria.client.config.ClientPreferences;
+import com.aetheria.util.AmbienceRules;
+import com.aetheria.util.MirageRules;
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
+import net.fabricmc.fabric.api.client.rendering.v1.WorldRenderContext;
+import net.minecraft.client.MinecraftClient;
+import net.minecraft.client.render.LightmapTextureManager;
+import net.minecraft.client.render.OverlayTexture;
+import net.minecraft.client.render.RenderLayer;
+import net.minecraft.client.render.VertexConsumer;
+import net.minecraft.client.world.ClientWorld;
+import net.minecraft.registry.RegistryKeys;
+import net.minecraft.registry.tag.TagKey;
+import net.minecraft.util.Identifier;
+import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.MathHelper;
+import net.minecraft.util.math.Vec3d;
+import net.minecraft.world.Heightmap;
+import net.minecraft.world.biome.Biome;
+import org.joml.Matrix4f;
+
+/**
+ * F14: the desert's heat, client-only. In the hot hours of a clear day, out on the dunes, a mirage lies on the sand far
+ * ahead - a band of sky-coloured light like water, its top edge trembling - and fades as the walker comes near (it is
+ * never reached; a new one shows further on a while later). Nearer, a faint strip of air trembles low over the sand.
+ * Both thin out with the ambience setting; reduced motion stills the tremor.
+ */
+@Environment(EnvType.CLIENT)
+public final class AmbientDesert {
+    private static final Identifier TEX=Identifier.of("aetheria","textures/entity/land/mirage.png");
+    private static final TagKey<Biome> DUNES=TagKey.of(RegistryKeys.BIOME,Identifier.of("aetheria","land/dune_land"));
+    private static final int COLUMNS=12;
+    private static ClientWorld world;
+    private static Vec3d mirage;private static int rest;private static boolean heat;private static float level;
+    /** QA: the mirage's distance from the camera, or -1 when there is none. */
+    public static double qaMirage(){var c=MinecraftClient.getInstance();return mirage==null||c.player==null?-1:Math.sqrt(sqH(mirage,c.player.getEyePos()));}
+    public static boolean qaHeat(){return heat;}
+
+    public static void tick(MinecraftClient c){
+        if(c.world!=world){world=c.world;mirage=null;rest=0;heat=false;}
+        if(c.world==null||c.player==null||c.isPaused()||c.world.getTime()%10!=0)return;
+        var w=c.world;var eye=c.player.getEyePos();var at=BlockPos.ofFloored(eye);
+        var prefs=ClientPreferences.get();
+        level=w.getRegistryKey()==net.minecraft.world.World.OVERWORLD?AmbienceRules.level(prefs.ambience,prefs.reducedMotion):0;
+        int ground=w.getTopY(Heightmap.Type.MOTION_BLOCKING_NO_LEAVES,at.getX(),at.getZ());
+        heat=level>0&&MirageRules.hot(w.getTimeOfDay(),w.isRaining())&&w.getBiome(at).isIn(DUNES)&&w.isSkyVisible(at)&&eye.y-ground<8;
+        if(!heat){mirage=null;return;}
+        if(mirage!=null){
+            double d=Math.sqrt(sqH(mirage,eye));
+            if(d<MirageRules.NEAR||d>MirageRules.FAR+10){mirage=null;rest=12;} // reached (so gone) or left behind
+            return;
+        }
+        if(rest>0){rest--;return;}
+        // Far ahead where the camera looks, a little to one side, on sand no higher than the eye.
+        double yaw=Math.toRadians(c.player.getYaw()+(w.random.nextFloat()-.5F)*30);
+        double x=eye.x-Math.sin(yaw)*MirageRules.PLACE,z=eye.z+Math.cos(yaw)*MirageRules.PLACE;
+        var p=BlockPos.ofFloored(x,0,z);
+        if(!w.isChunkLoaded(p.getX()>>4,p.getZ()>>4)||!w.getBiome(p.withY(ground)).isIn(DUNES))return;
+        int y=w.getTopY(Heightmap.Type.MOTION_BLOCKING_NO_LEAVES,p.getX(),p.getZ());
+        if(y>eye.y-1)return; // behind a dune: it would hang in the air
+        mirage=new Vec3d(x,y+.05,z);
+    }
+
+    public static void render(WorldRenderContext ctx){
+        if(world==null||!heat)return;
+        var c=MinecraftClient.getInstance();float delta=ctx.tickCounter().getTickDelta(true);Vec3d cam=ctx.camera().getPos();
+        var immediate=c.getBufferBuilders().getEntityVertexConsumers();var layer=RenderLayer.getEntityTranslucentEmissive(TEX);
+        VertexConsumer v=immediate.getBuffer(layer);Matrix4f m=new Matrix4f();
+        Vec3d sky=world.getSkyColor(cam,delta);long t=world.getTime();boolean still=ClientPreferences.get().reducedMotion;
+        int r=(int)(MathHelper.clamp(sky.x*.6+.4,0,1)*255),g=(int)(MathHelper.clamp(sky.y*.6+.4,0,1)*255),b=(int)(MathHelper.clamp(sky.z*.6+.4,0,1)*255);
+        if(mirage!=null){
+            float fade=MirageRules.fade(Math.sqrt(sqH(mirage,cam)))*level;
+            if(fade>0)band(v,m,mirage,cam,30,1.5F,(int)(fade*.6F*255),r,g,b,t,delta,still);
+        }
+        // The heat itself: a faint trembling strip of air low over the sand, 22 blocks ahead of the eye.
+        var look=ctx.camera().getHorizontalPlane();
+        double hx=cam.x+look.x()*22,hz=cam.z+look.z()*22;
+        int hy=world.getTopY(Heightmap.Type.MOTION_BLOCKING_NO_LEAVES,MathHelper.floor(hx),MathHelper.floor(hz));
+        if(hy<=cam.y)band(v,m,new Vec3d(hx,hy+.1,hz),cam,40,.9F,(int)(.10F*level*255),255,250,235,t+40,delta,still);
+        immediate.draw(layer);
+    }
+
+    /** A band facing the camera, standing on the sand at {@code at}, its top edge trembling column by column. */
+    private static void band(VertexConsumer v,Matrix4f m,Vec3d at,Vec3d cam,float width,float height,int alpha,int r,int g,int b,long t,float delta,boolean still){
+        double dx=at.x-cam.x,dz=at.z-cam.z,l=Math.max(1e-3,Math.hypot(dx,dz));float sx=(float)(-dz/l),sz=(float)(dx/l);
+        float x0=(float)(at.x-cam.x),y0=(float)(at.y-cam.y),z0=(float)(at.z-cam.z);int argb=(alpha<<24)|(r<<16)|(g<<8)|b;
+        int light=LightmapTextureManager.MAX_LIGHT_COORDINATE;
+        for(int i=0;i<COLUMNS;i++){
+            float a=-width/2+width*i/COLUMNS,e=-width/2+width*(i+1)/COLUMNS;
+            float ta=height+(still?0:MirageRules.shimmer(t,delta,i)),te=height+(still?0:MirageRules.shimmer(t,delta,i+1));
+            float u0=i/(float)COLUMNS,u1=(i+1)/(float)COLUMNS;
+            vert(v,m,x0+sx*a,y0,z0+sz*a,u0,1,argb,light);vert(v,m,x0+sx*e,y0,z0+sz*e,u1,1,argb,light);
+            vert(v,m,x0+sx*e,y0+te,z0+sz*e,u1,0,argb,light);vert(v,m,x0+sx*a,y0+ta,z0+sz*a,u0,0,argb,light);
+        }
+    }
+    private static void vert(VertexConsumer v,Matrix4f m,float x,float y,float z,float u,float t,int argb,int light){
+        v.vertex(m,x,y,z).color(argb).texture(u,t).overlay(OverlayTexture.DEFAULT_UV).light(light).normal(0,1,0);
+    }
+    private static double sqH(Vec3d a,Vec3d b){double x=a.x-b.x,z=a.z-b.z;return x*x+z*z;}
+    private AmbientDesert(){}
+}

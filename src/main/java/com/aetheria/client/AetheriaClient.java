@@ -95,6 +95,9 @@ public final class AetheriaClient implements ClientModInitializer {
         // F12: birds, butterflies and fireflies over the land, drawn by the client only.
         net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents.END_CLIENT_TICK.register(AmbientLand::tick);
         net.fabricmc.fabric.api.client.rendering.v1.WorldRenderEvents.AFTER_ENTITIES.register(AmbientLand::render);
+        // F14: the desert's mirage and the heat trembling over the sand.
+        net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents.END_CLIENT_TICK.register(AmbientDesert::tick);
+        net.fabricmc.fabric.api.client.rendering.v1.WorldRenderEvents.AFTER_ENTITIES.register(AmbientDesert::render);
         for(String wood:java.util.List.of("prism","moon","cinder")){
             var leaves=com.aetheria.expansion.RealmNature.BLOCKS.get(wood+"_leaves");
             for(String part:java.util.List.of("door","trapdoor"))net.fabricmc.fabric.api.blockrenderlayer.v1.BlockRenderLayerMap.INSTANCE.putBlock(com.aetheria.expansion.RealmNature.BLOCKS.get(wood+"_"+part),net.minecraft.client.render.RenderLayer.getCutout());

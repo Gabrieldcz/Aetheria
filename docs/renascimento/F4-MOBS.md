@@ -43,4 +43,4 @@ Na F3 o Tigre acertou 10 de 10 golpes em quem anda de lado, e ficou para decidir
 
 **Decisão: o Tigre fica como está.** Andar não escapa dele, correr escapa de metade dos golpes. A velocidade dele é a mesma do Leopardo (0,26); a diferença provável é o corpo mais largo (1,1 contra 0,9 bloco), que encurta a distância até o alcance e alonga o avanço do golpe (`Tactics.lunge` cresce com a largura). É a regra que a F3 fixou para os feitiços ("andando é pego, correndo ainda escapa") aplicada a um bicho de corpo. O texto do bestiário diz isso ao jogador.
 
-Achado de passagem: o **Dragão-de-komodo pega quem corre quase sempre** (13 de 14), mais do que quem anda. O alcance dele, medido no modelo, é 1,66 bloco, o dobro do Tigre (0,86): a cabeça no fim do pescoço comprido chega antes. Fica anotado para a revisão de alcance da F16; não mexi, porque é o que o modelo mostra.
+Achado de passagem: o **Dragão-de-komodo pega quem corre quase sempre** (13 de 14), mais do que quem anda. O alcance dele, medido no modelo, é 1,66 bloco, o dobro do Tigre (0,86). Fica anotado para a revisão de alcance da F16; não mexi, porque é o que o modelo mostra.

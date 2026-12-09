@@ -35,7 +35,7 @@ public final class ModSounds {
         "water_whip","wave_crash","geyser_burst","tide_surf","tide_heal","maelstrom","wind_slice","air_deflect","tornado_howl","vacuum_pop",
         "ice_spike","ice_tomb","void_rift","void_echo","react_steam","react_mud","react_swirl","react_collapse","dodge_whoosh",
         // The blows of the creatures (Renascimento, F3): the snarl as a blow starts, the air as it is thrown, what it does when it lands.
-        "strike_snarl_small","strike_snarl_medium","strike_snarl_large","strike_swing","strike_bite","strike_claw","strike_thud","strike_sting",
+        "strike_snarl_small","strike_snarl_medium","strike_snarl_large","strike_swing","strike_bite","strike_claw","strike_thud","strike_sting","step_heavy",
         // O chamado de cada campeão elemental: quando desperta e antes de cada um de seus golpes característicos (tools/generate_champion_voices.py).
         "champion_earth","champion_fire","champion_water","champion_air");
     /** Índice de elemento do chefe (RealmBossEntity.element()) para o sufixo do som. */

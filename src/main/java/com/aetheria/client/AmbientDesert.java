@@ -27,6 +27,7 @@ import org.joml.Matrix4f;
  * ahead - a band of sky-coloured light like water, its top edge trembling - and fades as the walker comes near (it is
  * never reached; a new one shows further on a while later). Nearer, a faint strip of air trembles low over the sand.
  * Both thin out with the ambience setting; reduced motion stills the tremor.
+ * Heights come from MOTION_BLOCKING: the client is not sent the NO_LEAVES map, and read it as the world's bottom.
  */
 @Environment(EnvType.CLIENT)
 public final class AmbientDesert {
@@ -48,7 +49,7 @@ public final class AmbientDesert {
         var w=c.world;var eye=c.player.getEyePos();var at=BlockPos.ofFloored(eye);
         var prefs=ClientPreferences.get();
         level=w.getRegistryKey()==net.minecraft.world.World.OVERWORLD?AmbienceRules.level(prefs.ambience,prefs.reducedMotion):0;
-        int ground=w.getTopY(Heightmap.Type.MOTION_BLOCKING_NO_LEAVES,at.getX(),at.getZ());
+        int ground=w.getTopY(Heightmap.Type.MOTION_BLOCKING,at.getX(),at.getZ());
         heat=level>0&&MirageRules.hot(w.getTimeOfDay(),w.isRaining())&&w.getBiome(at).isIn(DUNES)&&w.isSkyVisible(at)&&eye.y-ground<8;
         why="level="+level+" hot="+MirageRules.hot(w.getTimeOfDay(),w.isRaining())+" time="+w.getTimeOfDay()+" rain="+w.isRaining()+" dunes="+w.getBiome(at).isIn(DUNES)
             +" biome="+w.getBiome(at).getKey().map(k->k.getValue().toString()).orElse("?")+" sky="+w.isSkyVisible(at)+" above="+(eye.y-ground);
@@ -64,7 +65,7 @@ public final class AmbientDesert {
         double x=eye.x-Math.sin(yaw)*MirageRules.PLACE,z=eye.z+Math.cos(yaw)*MirageRules.PLACE;
         var p=BlockPos.ofFloored(x,0,z);
         if(!w.isChunkLoaded(p.getX()>>4,p.getZ()>>4)||!w.getBiome(p.withY(ground)).isIn(DUNES))return;
-        int y=w.getTopY(Heightmap.Type.MOTION_BLOCKING_NO_LEAVES,p.getX(),p.getZ());
+        int y=w.getTopY(Heightmap.Type.MOTION_BLOCKING,p.getX(),p.getZ());
         if(y>eye.y-1)return; // behind a dune: it would hang in the air
         mirage=new Vec3d(x,y+.05,z);
     }
@@ -83,7 +84,7 @@ public final class AmbientDesert {
         // The heat itself: a faint trembling strip of air low over the sand, 22 blocks ahead of the eye.
         var look=ctx.camera().getHorizontalPlane();
         double hx=cam.x+look.x()*22,hz=cam.z+look.z()*22;
-        int hy=world.getTopY(Heightmap.Type.MOTION_BLOCKING_NO_LEAVES,MathHelper.floor(hx),MathHelper.floor(hz));
+        int hy=world.getTopY(Heightmap.Type.MOTION_BLOCKING,MathHelper.floor(hx),MathHelper.floor(hz));
         if(hy<=cam.y)band(v,m,new Vec3d(hx,hy+.1,hz),cam,40,.9F,(int)(.10F*level*255),255,250,235,t+40,delta,still);
         immediate.draw(layer);
     }

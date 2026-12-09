@@ -94,8 +94,8 @@ public final class RealmBossEntity extends HostileEntity {
     /** The blast of this boss's element (Herobrine's is the void's; element() is 0 for him, the Sentinela's). */
     private String impactSound(){return com.aetheria.registry.ModSounds.bossImpact(finalBoss()?4:element());}
     private void announce(ServerWorld w){
-        String epithet=new String[]{"O céu que não esquece","A forja que não se apaga","A maré que não devolve","A raiz que não solta","O eco que não termina"}[element()];
-        for(var p:w.getPlayers(this::eligible)){p.networkHandler.sendPacket(new net.minecraft.network.packet.s2c.play.TitleFadeS2CPacket(10,50,20));p.networkHandler.sendPacket(new net.minecraft.network.packet.s2c.play.TitleS2CPacket(getDisplayName().copy().formatted(net.minecraft.util.Formatting.GOLD)));p.networkHandler.sendPacket(new net.minecraft.network.packet.s2c.play.SubtitleS2CPacket(Text.literal(epithet)));}
+        var epithet=Text.translatable("boss.aetheria.guardian.epithet."+element());
+        for(var p:w.getPlayers(this::eligible)){p.networkHandler.sendPacket(new net.minecraft.network.packet.s2c.play.TitleFadeS2CPacket(10,50,20));p.networkHandler.sendPacket(new net.minecraft.network.packet.s2c.play.TitleS2CPacket(getDisplayName().copy().formatted(net.minecraft.util.Formatting.GOLD)));p.networkHandler.sendPacket(new net.minecraft.network.packet.s2c.play.SubtitleS2CPacket(epithet));}
     }
     /** Ele lê a luta (distância, alguém parado, um arqueiro, alguém escondido, quem está fraco) em vez de sortear; a
      *  assinatura da fase ainda volta a cada terceiro lançamento quando couber. */
@@ -490,19 +490,13 @@ public final class RealmBossEntity extends HostileEntity {
         w.spawnParticles(ParticleTypes.END_ROD,getX(),getY()+1.1,getZ(),10,.3,.4,.3,.12);
     }
     /** Desprezo, conforme a ocasião. {nome} é o jogador que ele está desdenhando. */
-    private static final Map<String,String[]> MOCKERY=Map.of(
-        "rise",new String[]{"Olhem para cima. É onde eu sempre estive.","Subo para enxergar melhor o quão pequenos vocês são.","De joelhos já seria um bom começo, {nome}.","O céu é meu. O chão, eu empresto."},
-        "fall",new String[]{"Vou descer. Considerem isso caridade.","Venham. Eu deixo vocês tentarem.","Desço até vocês, já que vocês não sobem até mim.","Tomem fôlego. Vão precisar.","Vou ficar parado. Mesmo assim vão errar."},
-        "air",new String[]{"Mirou no céu, {nome}? Ele não liga para você.","Isso fez cócegas no vento.","Aqui em cima, vocês não existem.","Desperdiçando golpes no vazio. Típico."},
-        "ground",new String[]{"Bata, {nome}. Eu espero.","É isso que o mundo mandou contra mim?","Sete selos… e ainda assim, isso.","Seus ancestrais também tentaram. Eu lembro de todos. Eles não lembram de mim.","Você treme, {nome}. Eu sinto daqui.","Que arma bonita. Pena a mão.","Ainda dá tempo de correr, {nome}. Ninguém vai contar."},
-        "hit",new String[]{"Isso foi um golpe ou um pedido de desculpas?","Hm. Quase senti.","De novo. Mais forte. Ou não, tanto faz.","Sujou meu ombro, {nome}. Só isso."},
-        "weak",new String[]{"Tão pouca vida, {nome}. Tão pouca coragem.","Seu coração está acelerado. Que fofo.","Mais um golpe e você vira lembrança."},
-        "kill",new String[]{"Mais um nome que o mundo vai esquecer.","{nome} caiu. Os outros também vão.","Levante, {nome}. Eu gostei de ver você cair."});
+    /** How many lines of contempt each occasion has (boss.aetheria.herobrine.mock.<occasion>.<n>, %s is the player). */
+    private static final Map<String,Integer> MOCKERY=Map.of("rise",4,"fall",5,"air",4,"ground",7,"hit",4,"weak",3,"kill",3);
     private void mock(ServerWorld w,String kind,PlayerEntity target){
-        String[] pool=MOCKERY.get(kind);if(pool==null)return;
-        int last=lastLine.getOrDefault(kind,-1),i=random.nextInt(pool.length);if(i==last&&pool.length>1)i=(i+1)%pool.length;lastLine.put(kind,i);
-        String line=pool[i].replace("{nome}",target.getName().getString());
-        var text=Text.literal("Herobrine: ").formatted(net.minecraft.util.Formatting.DARK_RED).append(Text.literal(line).formatted(net.minecraft.util.Formatting.GRAY,net.minecraft.util.Formatting.ITALIC));
+        Integer pool=MOCKERY.get(kind);if(pool==null)return;
+        int last=lastLine.getOrDefault(kind,-1),i=random.nextInt(pool);if(i==last&&pool>1)i=(i+1)%pool;lastLine.put(kind,i);
+        var line=Text.translatable("boss.aetheria.herobrine.mock."+kind+"."+i,target.getName().getString());
+        var text=Text.literal("Herobrine: ").formatted(net.minecraft.util.Formatting.DARK_RED).append(line.formatted(net.minecraft.util.Formatting.GRAY,net.minecraft.util.Formatting.ITALIC));
         boolean loud=kind.equals("kill")||kind.equals("fall")||kind.equals("rise");
         for(var p:w.getPlayers(this::eligible)){p.sendMessage(text,true);if(loud)p.sendMessage(text,false);}
         com.aetheria.registry.ModSounds.play(w,getPos(),"creature.herobrine.ambient",SoundCategory.HOSTILE,1.2F,kind.equals("kill")?.6F:.75F);
@@ -559,9 +553,9 @@ public final class RealmBossEntity extends HostileEntity {
         }
         if(t%20==0)for(var p:w.getPlayers(p->p.squaredDistanceTo(landing)<160*160))
             if(net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking.canSend(p,com.aetheria.network.BossMusicPayload.ID)){net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking.send(p,new com.aetheria.network.BossMusicPayload(getUuid(),musicEvent,true));musicAudience.add(p.getUuid());}
-        if(t==20)line(w,"",perch!=null?"Algo desce do céu sobre a pilastra.":"O céu do Fim se rasga.");
-        if(t==(perch!=null?arriveT+12:200))line(w,"",perch!=null?"Ele pousa no topo. A luz obedece.":"Uma silhueta desce em silêncio.");
-        if(t==(perch!=null?arriveT+150:380))line(w,"","Olhos sem pupila se abrem.");
+        if(t==20)line(w,"",perch!=null?"perch_descend":"sky_tears");
+        if(t==(perch!=null?arriveT+12:200))line(w,"",perch!=null?"perch_land":"silhouette");
+        if(t==(perch!=null?arriveT+150:380))line(w,"","eyes");
         if(--descent>0)return;
         // Pouso: uma onda de choque que empurra sem machucar, o nome completo e o tema próprio da luta.
         refreshPositionAndAngles(landing.x,landing.y,landing.z,yaw,0);setNoGravity(false);setAiDisabled(false);setGlowing(false);
@@ -607,11 +601,12 @@ public final class RealmBossEntity extends HostileEntity {
     private void shakeNear(ServerWorld w,int ticks,float strength){
         for(var p:w.getPlayers(p->p.squaredDistanceTo(landing)<96*96)){float k=(float)Math.max(.3,1-Math.sqrt(p.squaredDistanceTo(landing))/96);com.aetheria.network.CameraShakePayload.send(p,ticks,strength*k);}
     }
+    /** A line of the arrival scene: sub is the key under boss.aetheria.herobrine.intro. */
     private void line(ServerWorld w,String title,String sub){
         for(var p:w.getPlayers(p->p.squaredDistanceTo(landing)<160*160)){
             p.networkHandler.sendPacket(new net.minecraft.network.packet.s2c.play.TitleFadeS2CPacket(15,50,20));
             p.networkHandler.sendPacket(new net.minecraft.network.packet.s2c.play.TitleS2CPacket(Text.literal(title)));
-            p.networkHandler.sendPacket(new net.minecraft.network.packet.s2c.play.SubtitleS2CPacket(Text.literal(sub).formatted(net.minecraft.util.Formatting.GRAY,net.minecraft.util.Formatting.ITALIC)));
+            p.networkHandler.sendPacket(new net.minecraft.network.packet.s2c.play.SubtitleS2CPacket(Text.translatable("boss.aetheria.herobrine.intro."+sub).formatted(net.minecraft.util.Formatting.GRAY,net.minecraft.util.Formatting.ITALIC)));
         }
     }
     private void begin(ServerWorld w,int chosen,LivingEntity target){

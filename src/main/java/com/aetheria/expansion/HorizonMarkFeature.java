@@ -275,20 +275,21 @@ public final class HorizonMarkFeature extends Feature<DefaultFeatureConfig> {
                 boolean door=h<=2&&dx==face.getOffsetX()*3&&dz==face.getOffsetZ()*3;
                 boolean window=h%6==3&&(dx==0||dz==0)&&!door;
                 boolean broken=breach&&h>=breachAt&&h<breachAt+5&&dx>=1&&dz>=1&&r.next()<.7;
-                put(w,cx,cz,ox+dx,y0+h,oz+dz,door||window||broken?Blocks.AIR.getDefaultState():p.stone(r));
+                // The highest ring of windows burns: a band of light that reads at night from any side.
+                boolean lit=window&&h+6>=H;
+                put(w,cx,cz,ox+dx,y0+h,oz+dz,lit?p.light:door||window||broken?Blocks.AIR.getDefaultState():p.stone(r));
             }
             // Floor on top, then battlements on the rim.
             put(w,cx,cz,ox+dx,y0+H,oz+dz,wall?p.trim:p.main);
-            if(wall&&(Math.floorMod(dx+dz,2)==0))put(w,cx,cz,ox+dx,y0+H+1,oz+dz,p.stone(r));
+            // Every battlement carries a light: four alone were dots at sixty blocks.
+            if(wall&&(Math.floorMod(dx+dz,2)==0)){put(w,cx,cz,ox+dx,y0+H+1,oz+dz,p.stone(r));put(w,cx,cz,ox+dx,y0+H+2,oz+dz,p.light);}
         }
         // Ladder up the inside of the back wall, through a hole in the top floor.
         Direction back=face.getOpposite();int lx=back.getOffsetX()*2,lz=back.getOffsetZ()*2;
         for(int h=1;h<=H;h++){put(w,cx,cz,ox+lx,y0+h,oz+lz,Blocks.LADDER.getDefaultState().with(Properties.HORIZONTAL_FACING,face));}
-        // The fire: a lit campfire (smoke by day) ringed by four lights, and a light on top of the four battlements
-        // that face the compass points, so the tower shows at night from every side and from far off.
+        // The fire: a lit campfire (smoke by day) ringed by four lights.
         put(w,cx,cz,ox,y0+H+1,oz,Blocks.CAMPFIRE.getDefaultState().with(Properties.LIT,true));
-        for(var d:Direction.Type.HORIZONTAL){put(w,cx,cz,ox+d.getOffsetX()*2,y0+H+1,oz+d.getOffsetZ()*2,p.light);
-            put(w,cx,cz,ox+d.getOffsetX()*4,y0+H+1,oz+d.getOffsetZ()*4,p.stone(r));put(w,cx,cz,ox+d.getOffsetX()*4,y0+H+2,oz+d.getOffsetZ()*4,p.light);}
+        for(var d:Direction.Type.HORIZONTAL)put(w,cx,cz,ox+d.getOffsetX()*2,y0+H+1,oz+d.getOffsetZ()*2,p.light);
     }
 
     /** A natural stone arch, 14 to 22 across and 12 to 20 high, capped with the land's ground. */

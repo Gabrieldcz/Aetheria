@@ -241,6 +241,9 @@ public final class HorizonMarkFeature extends Feature<DefaultFeatureConfig> {
         for(int h=4;h<19;h++){int depth=4+(19-h)/5;for(int a=-3;a<=3;a++)if(r.next()>erosion)putF(w,cx,cz,face,a,y+h,-depth,p.worn);}
         // Left arm down, right arm up holding a blade.
         for(int h=9;h<19;h++)for(int a=-6;a<=-5;a++)for(int b=-2;b<=1;b++)if(r.next()>erosion)putF(w,cx,cz,face,a,y+h,b,p.stone(r));
+        // A round shield on the lowered arm, flat to the side: seen side-on it is a broad disc, not a column.
+        for(int h=8;h<=18;h++)for(int b=-5;b<=5;b++){double e=((h-13)*(h-13))/30.0+(b*b)/30.0;if(e>1||r.next()<erosion)continue;
+            putF(w,cx,cz,face,-7,y+h,b,e<.15?p.trim:p.stone(r));}
         for(int h=15;h<25;h++)for(int a=5;a<=6;a++)for(int b=-2;b<=1;b++)if(r.next()>erosion)putF(w,cx,cz,face,a,y+h,b,p.stone(r));
         for(int a=4;a<=7;a++)putF(w,cx,cz,face,a,y+25,-1,p.trim);
         for(int h=26;h<34;h++)if(r.next()>erosion*2)putF(w,cx,cz,face,6,y+h,-1,Blocks.POLISHED_ANDESITE.getDefaultState());

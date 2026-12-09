@@ -21,6 +21,10 @@ public final class DialogueService {
     public static final char ARG=(char)31;
     /** A line the player's client translates: a key of the language files, with its arguments after {@link #ARG}. */
     public static String line(String key,String... args){var b=new StringBuilder(key);for(String a:args)b.append(ARG).append(a);return b.toString();}
+    /** Between a key and the words shown when the player's language files lack it ({@link #lineOr}). */
+    public static final char OR=(char)30;
+    /** A key of the language files with the words to show when it is missing (a quest from a data pack). */
+    public static String lineOr(String key,String fallback){return fallback==null||fallback.isEmpty()?key:key+OR+fallback;}
     public record Choice(String text,String next,String action){
         public Choice(String text,String next){this(text,next,"");}
     }

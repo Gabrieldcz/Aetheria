@@ -58,6 +58,9 @@ public final class HorizonViewSmokeTest {
         if(index<0||tick==at+length(spots.get(index))){
             if(index>=0){Spot s=spots.get(index);
                 ScreenshotRecorder.saveScreenshot(c.runDirectory,"f12-"+s.name()+".png",c.getFramebuffer(),t->Aetheria.LOGGER.info("[HorizonQA] {}",t.getString()));
+                // F12 stage 2: the client-only land life around the camera when the picture was taken.
+                Aetheria.LOGGER.info("[HorizonQA] land {} flocks {} birds {} butterflies {} fireflies {}",s.name(),com.aetheria.client.AmbientLand.flocks(),
+                    com.aetheria.client.AmbientLand.birds(),com.aetheria.client.AmbientLand.butterflies(),com.aetheria.client.AmbientLand.fireflies());
                 if(s.dwell()>0)Aetheria.LOGGER.info("[HorizonQA] life {} avg {} min {} samples {} creatures {} drawn {} depth {}",s.name(),
                     samples==0?0:String.format(java.util.Locale.ROOT,"%.1f",sum/(double)samples),samples==0?0:min,samples,mobs,drawn,c.world.getSeaLevel()-c.player.getBlockY());}
             index++;at=tick;placed=false;samples=sum=mobs=drawn=0;min=Integer.MAX_VALUE;

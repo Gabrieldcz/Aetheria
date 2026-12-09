@@ -69,4 +69,16 @@ class RoadRulesTest {
         int on=0;for(var p:posts)if(cols.getOrDefault(RoadRules.pack(p.x(),p.z()),0)==RoadRules.MIDDLE)on++;
         assertTrue(on<=posts.size()/4,on+" of "+posts.size()+" on the middle of the road");
     }
+
+    @Test void walkingAlongTheRoad(){
+        var bends=List.of(new P(0,0),new P(10,0),new P(10,20));
+        var len=RoadRules.lengths(bends);
+        assertArrayEquals(new double[]{0,10,30},len,1e-9);
+        var n=RoadRules.nearest(bends,len,4,3);
+        assertEquals(4,n[0],1e-9);assertEquals(3,n[1],1e-9);
+        assertEquals(15,RoadRules.nearest(bends,len,13,5)[0],1e-9);
+        assertArrayEquals(new double[]{10,5},RoadRules.at(bends,len,15),1e-9);
+        assertArrayEquals(new double[]{10,20},RoadRules.at(bends,len,99),1e-9);
+        assertArrayEquals(new double[]{0,0},RoadRules.at(bends,len,-5),1e-9);
+    }
 }

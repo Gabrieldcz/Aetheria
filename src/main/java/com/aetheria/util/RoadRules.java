@@ -79,6 +79,30 @@ public final class RoadRules {
         }
         return out;
     }
+    /** Distance along the road at each bend (the first is 0, the last the road's length). */
+    public static double[] lengths(List<P> bends){
+        double[] out=new double[bends.size()];
+        for(int i=1;i<out.length;i++)out[i]=out[i-1]+dist(bends.get(i-1),bends.get(i));
+        return out;
+    }
+    /** How far along the road the point nearest (x,z) lies, and how far off the road (x,z) is: {along, off}. */
+    public static double[] nearest(List<P> bends,double[] lengths,double x,double z){
+        double best=Double.MAX_VALUE,along=0;
+        for(int i=0;i+1<bends.size();i++){
+            P a=bends.get(i),b=bends.get(i+1);double dx=b.x-a.x,dz=b.z-a.z,l2=dx*dx+dz*dz;
+            double t=l2==0?0:Math.max(0,Math.min(1,((x-a.x)*dx+(z-a.z)*dz)/l2));
+            double px=a.x+dx*t,pz=a.z+dz*t,d=Math.hypot(x-px,z-pz);
+            if(d<best){best=d;along=lengths[i]+t*(lengths[i+1]-lengths[i]);}
+        }
+        return new double[]{along,best};
+    }
+    /** The point the given distance along the road (clamped to its ends): {x, z}. */
+    public static double[] at(List<P> bends,double[] lengths,double along){
+        along=Math.max(0,Math.min(lengths[lengths.length-1],along));
+        int i=0;while(i+2<bends.size()&&lengths[i+1]<along)i++;
+        P a=bends.get(i),b=bends.get(i+1);double span=lengths[i+1]-lengths[i],t=span==0?0:(along-lengths[i])/span;
+        return new double[]{a.x+(b.x-a.x)*t,a.z+(b.z-a.z)*t};
+    }
     public static long pack(int x,int z){return ((long)x<<32)|(z&0xFFFFFFFFL);}
     public static int x(long p){return (int)(p>>32);}
     public static int z(long p){return (int)p;}

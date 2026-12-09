@@ -149,9 +149,17 @@ public final class BestiaryScreen extends AetheriaScreen {
             UiKit.text(c,textRenderer,text("health",(int)s.health()).getString(),266,296,UiKit.TEXT_MUTED);
         }else if(p!=null){
             UiKit.text(c,textRenderer,textRenderer.trimToWidth(text("activity."+p.activity()).getString()+"  ·  "+text("ecology."+p.ecology()).getString(),300),266,230,UiKit.TEXT_MUTED);
-            UiKit.wrapped(c,textRenderer,text(s.role().equals("passive")?"peaceful_tip":p.mundane()?"physical_tip":"ability."+s.ability()),266,246,296,UiKit.TEXT);
-            UiKit.text(c,textRenderer,text("health",(int)s.health()).getString(),266,278,UiKit.TEXT_MUTED);
-            if(!p.food().isEmpty())UiKit.text(c,textRenderer,textRenderer.trimToWidth(text("food",Registries.ITEM.get(Identifier.of(p.food())).getName()).getString(),300),266,294,UiKit.TEXT_MUTED);
+            // Its own page (where it lives, what it does, how to face it) in up to four lines; the generic tip otherwise.
+            String lore="bestiary.aetheria.lore."+s.id();
+            if(net.minecraft.util.Language.getInstance().hasTranslation(lore)){
+                UiKit.wrapped(c,textRenderer,Text.translatable(lore),266,246,296,UiKit.TEXT);
+                String vitals=text("health",(int)s.health()).getString()+(p.food().isEmpty()?"":"  ·  "+text("food",Registries.ITEM.get(Identifier.of(p.food())).getName()).getString());
+                UiKit.text(c,textRenderer,textRenderer.trimToWidth(vitals,300),266,296,UiKit.TEXT_MUTED);
+            }else{
+                UiKit.wrapped(c,textRenderer,text(s.role().equals("passive")?"peaceful_tip":p.mundane()?"physical_tip":"ability."+s.ability()),266,246,296,UiKit.TEXT);
+                UiKit.text(c,textRenderer,text("health",(int)s.health()).getString(),266,278,UiKit.TEXT_MUTED);
+                if(!p.food().isEmpty())UiKit.text(c,textRenderer,textRenderer.trimToWidth(text("food",Registries.ITEM.get(Identifier.of(p.food())).getName()).getString(),300),266,294,UiKit.TEXT_MUTED);
+            }
         }else UiKit.wrapped(c,textRenderer,text("legacy."+s.id()),266,230,296,UiKit.TEXT);
         UiKit.text(c,textRenderer,textRenderer.trimToWidth(text("source",s.source()).getString(),300),266,309,UiKit.TEXT_MUTED);
     }

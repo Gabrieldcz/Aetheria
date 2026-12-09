@@ -606,7 +606,7 @@
       "speed": 1.0,
       "degree": 0.6000000000000001,
       "invert": true,
-      "phase": 0.0,
+      "phase": 0.6,
       "weight": 0.0,
       "drive": "walk"
     },
@@ -616,7 +616,7 @@
       "speed": 1.0,
       "degree": 0.8,
       "invert": false,
-      "phase": 0.5,
+      "phase": 1.1,
       "weight": 0.0,
       "drive": "walk"
     },
@@ -634,7 +634,7 @@
       "bone": "body",
       "kind": "flap",
       "speed": 0.7,
-      "degree": 0.24,
+      "degree": 0.08,
       "invert": false,
       "phase": 0.0,
       "weight": 0.0,
@@ -644,7 +644,7 @@
       "bone": "head",
       "kind": "flap",
       "speed": 0.7,
-      "degree": -0.24,
+      "degree": -0.08,
       "invert": false,
       "phase": 0.0,
       "weight": 0.0,
@@ -674,7 +674,7 @@
       "bone": "legleft",
       "kind": "flap",
       "speed": 0.7,
-      "degree": -0.24,
+      "degree": -0.08,
       "invert": false,
       "phase": 0.0,
       "weight": 0.0,
@@ -684,7 +684,7 @@
       "bone": "legright",
       "kind": "flap",
       "speed": 0.7,
-      "degree": -0.24,
+      "degree": -0.08,
       "invert": false,
       "phase": 0.0,
       "weight": 0.0,
@@ -1663,7 +1663,9 @@
   "modifications": {
     "omitted_optional_parts": [],
     "ground_alignment": 0.0,
-    "adaptations": [],
+    "adaptations": [
+      "F4: walk roll cut to a third and the right legs lead by .6 rad, a rotary gallop instead of four legs moving as one (the bestiary portrait blurred)"
+    ],
     "animation": "Resolved native cycles/keyframes and flight/swim/rest transitions converted to data; remaining poses authored in Aetheria."
   },
   "texture_source": "src/main/resources/assets/alexsmobs/textures/entity/tiger/tiger.png",

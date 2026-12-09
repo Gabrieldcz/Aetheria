@@ -37,13 +37,13 @@ public final class CityRoads {
     private static final int FLAGS=Block.NOTIFY_LISTENERS|Block.FORCE_STATE;
 
     private static Map<Long,Integer> columns;private static Map<Long,LongArrayList> byChunk;private static LongArrayList pending;
-    private static List<CityRegion> towns;private static int paved,bridged;private static long paveNs;
+    private static List<CityRegion> towns;private static int paved,bridged,posts;private static long paveNs;
 
     public static void init(){
         ServerLifecycleEvents.SERVER_STOPPED.register(s->reset());
         ServerTickEvents.END_SERVER_TICK.register(CityRoads::tick);
     }
-    private static void reset(){columns=null;byChunk=null;pending=null;towns=null;paved=bridged=0;}
+    private static void reset(){columns=null;byChunk=null;pending=null;towns=null;paved=bridged=posts=0;}
 
     private static void tick(MinecraftServer s){
         if(s.getTicks()%10!=3)return;
@@ -59,7 +59,7 @@ public final class CityRoads {
             if(w.getChunkManager().getWorldChunk(RoadRules.x(c),RoadRules.z(c))==null)continue;
             chunks++;long tp=System.nanoTime();boolean finished=paveChunk(w,c);paveNs+=System.nanoTime()-tp;
             if(finished){state.done.add(c);state.markDirty();pending.removeLong(i);i--;
-                if(state.done.size()%25==0||pending.isEmpty())Aetheria.LOGGER.info("[Roads] chunks done={} pending={} paved={} bridged={}",state.done.size(),pending.size(),paved,bridged);}
+                if(state.done.size()%25==0||pending.isEmpty())Aetheria.LOGGER.info("[Roads] chunks done={} pending={} paved={} bridged={} posts={}",state.done.size(),pending.size(),paved,bridged,posts);}
         }
         if(chunks>0)CityTerrain.slow("roads chunks="+chunks+" paved="+(paved-before)+" paveMs="+paveNs/1_000_000,t0);
     }
@@ -74,6 +74,7 @@ public final class CityRoads {
             var a=found.get(l[0]);var b=found.get(l[1]);
             var bends=RoadRules.route(points.get(l[0]),gate(a),points.get(l[1]),gate(b),RoadRules.pairSeed(a.id(),b.id()));
             var cols=RoadRules.columns(bends);cols.forEach((k,v)->columns.merge(k,v,Math::max));
+            for(var p:RoadRules.posts(bends))columns.putIfAbsent(RoadRules.pack(p.x(),p.z()),RoadRules.POST);
             var mid=bends.get(bends.size()/2);
             Aetheria.LOGGER.info("[Roads] road {}-{} from {} {} to {} {} mid {} {} columns={}",a.id(),b.id(),bends.get(0).x(),bends.get(0).z(),
                 bends.get(bends.size()-1).x(),bends.get(bends.size()-1).z(),mid.x(),mid.z(),cols.size());
@@ -110,16 +111,24 @@ public final class CityRoads {
 
     private static void pave(ServerWorld w,int x,int z,int kind){
         int top=w.getTopY(Heightmap.Type.MOTION_BLOCKING_NO_LEAVES,x,z);var at=new BlockPos(x,top-1,z);var ground=w.getBlockState(at);
-        if(ground.isOf(Blocks.WATER)){w.setBlockState(at,Blocks.SPRUCE_PLANKS.getDefaultState(),FLAGS);bridged++;return;}
+        if(ground.isOf(Blocks.WATER)){if(kind==RoadRules.POST)return;w.setBlockState(at,Blocks.SPRUCE_PLANKS.getDefaultState(),FLAGS);bridged++;return;}
         boolean earth=ground.isIn(BlockTags.DIRT)&&!ground.isOf(Blocks.MOSS_BLOCK),loose=ground.isIn(BlockTags.SAND)||ground.isOf(Blocks.SNOW_BLOCK)
             ||ground.isIn(BlockTags.BASE_STONE_OVERWORLD)||ground.isIn(BlockTags.TERRACOTTA)||ground.isOf(Blocks.SANDSTONE)||ground.isOf(Blocks.RED_SANDSTONE)||ground.isOf(Blocks.CALCITE);
         if(!earth&&!loose)return;
         if(!clearAbove(w,at))return;
+        if(kind==RoadRules.POST){post(w,at);return;}
         BlockState road;
         if(kind==RoadRules.MIDDLE)road=earth?Blocks.DIRT_PATH.getDefaultState():Blocks.GRAVEL.getDefaultState();
         else if(earth&&Math.floorMod(x*31+z*17,4)!=0)road=Blocks.COARSE_DIRT.getDefaultState();
         else return;
         w.setBlockState(at,road,FLAGS);paved++;
+    }
+    /** A spruce post with a lantern, two blocks high: the road can be followed by night and under the trees. */
+    private static void post(ServerWorld w,BlockPos ground){
+        for(int dy=1;dy<=3;dy++)if(!w.getBlockState(ground.up(dy)).isAir())return;
+        w.setBlockState(ground.up(),Blocks.SPRUCE_FENCE.getDefaultState(),FLAGS);
+        w.setBlockState(ground.up(2),Blocks.SPRUCE_FENCE.getDefaultState(),FLAGS);
+        w.setBlockState(ground.up(3),Blocks.LANTERN.getDefaultState(),Block.NOTIFY_ALL);posts++;
     }
     /** Grass, flowers and snow over the road go; anything else there (a rock, a log, a wall) keeps the column as it is. */
     private static boolean clearAbove(ServerWorld w,BlockPos at){

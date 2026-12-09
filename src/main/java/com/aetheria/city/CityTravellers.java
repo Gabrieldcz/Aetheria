@@ -97,10 +97,10 @@ public final class CityTravellers {
 
     /** A group on the road nearest the player, {@code ahead} blocks along it, coming towards them. */
     static boolean spawnNear(ServerPlayerEntity p,boolean forced,int ahead,String only){
-        var w=p.getServerWorld();var routes=CityRoads.routes();if(routes.isEmpty())return false;
+        var w=p.getServerWorld();var routes=CityRoads.routes();if(routes.isEmpty())return no(forced,"no roads yet");
         int best=-1;double[] near=null;
         for(int i=0;i<routes.size();i++){var b=routes.get(i);var n=RoadRules.nearest(b,RoadRules.lengths(b),p.getX(),p.getZ());if(near==null||n[1]<near[1]){near=n;best=i;}}
-        if(near==null||near[1]>REACH&&!forced)return false;
+        if(near==null||near[1]>REACH&&!forced)return no(forced,"no road near");
         var bends=routes.get(best);var lengths=RoadRules.lengths(bends);var r=w.random;
         int side=r.nextBoolean()?1:-1;
         if(forced){ // called up (QA): on the side the player is looking towards
@@ -109,9 +109,10 @@ public final class CityTravellers {
         double start=near[0]+side*ahead;
         if(start<=8||start>=lengths[lengths.length-1]-8){side=-side;start=near[0]+side*ahead;}
         var at=RoadRules.at(bends,lengths,start);int x=(int)Math.floor(at[0]),z=(int)Math.floor(at[1]);
-        if(w.getChunkManager().getWorldChunk(x>>4,z>>4)==null||CityRoads.inTown(w,x,z))return false;
+        if(w.getChunkManager().getWorldChunk(x>>4,z>>4)==null)return no(forced,"chunk not ready at "+x+" "+z);
+        if(CityRoads.inTown(w,x,z))return no(forced,"in a town at "+x+" "+z);
         int y=w.getTopY(Heightmap.Type.MOTION_BLOCKING_NO_LEAVES,x,z);
-        if(!w.getBlockState(new BlockPos(x,y-1,z)).isSolidBlock(w,new BlockPos(x,y-1,z)))return false;
+        if(!w.getBlockState(new BlockPos(x,y-1,z)).isSolidBlock(w,new BlockPos(x,y-1,z)))return no(forced,"no footing at "+x+" "+(y-1)+" "+z+": "+w.getBlockState(new BlockPos(x,y-1,z)));
         String[] ends=CityRoads.name(best).split("-");String from=side>0?ends[1]:ends[0]; // walking back along the road: from its far end
         int roll=r.nextInt(8);String kind=only!=null?only:roll<4?"lone":roll<6?"pair":"caravan";
         var group=new ArrayList<UUID>();
@@ -122,11 +123,13 @@ public final class CityTravellers {
             int n=kind.equals("pair")?2:1;
             for(int k=0;k<n;k++)if(citizen(w,bends,start+side*1.5*k,-side,2+r.nextInt(4),from,group)==null)break;
         }
-        if(group.isEmpty())return false;
+        if(group.isEmpty())return no(forced,"nobody could be placed");
         GROUPS.add(group);LIVE.addAll(group);
         Aetheria.LOGGER.info("[Travellers] {} of {} on {} at {} {} {} walking {}",kind,from,CityRoads.name(best),x,y,z,-side>0?"on":"back");
         return true;
     }
+    /** Why no one came (said only when called up by command, for QA). */
+    private static boolean no(boolean forced,String why){if(forced)Aetheria.LOGGER.info("[Travellers] none: {}",why);return false;}
     private static CitizenEntity citizen(ServerWorld w,List<RoadRules.P> bends,double along,int dir,int kind,String from,List<UUID> group){
         var c=ModEntities.CITIZEN.create(w);if(c==null)return null;
         var pos=ground(w,bends,along);if(pos==null)return null;

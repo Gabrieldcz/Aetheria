@@ -3579,5 +3579,16 @@
   "bestiary.aetheria.lore.crow": "Travels in small flocks after scraps. Harmless. Takes seeds.",
   "bestiary.aetheria.lore.raccoon": "Rummages the forest floor for food. Harmless. Takes seeds.",
   "bestiary.aetheria.lore.skunk": "Walks the forest by day, afraid of nothing. It only bites those who provoke it. Takes seeds.",
-  "bestiary.aetheria.lore.sugar_glider": "A small glider of the trees. Harmless. Takes seeds."
+  "bestiary.aetheria.lore.sugar_glider": "A small glider of the trees. Harmless. Takes seeds.",
+  "bestiary.aetheria.lore.feathered_wyrm": "A feathered serpent that flies over the jungle by day. Provoked, the gust of its wings pushes anyone in the circle. Takes wheat.",
+  "bestiary.aetheria.lore.amber_sentinel": "A green mantis that waits motionless and hunts at night. It leaps on its prey: leave the circle before the jump.",
+  "bestiary.aetheria.lore.capuchin_monkey": "A clever monkey that moves in troops through the trees. Harmless. Takes seeds.",
+  "bestiary.aetheria.lore.crocodile": "Waits still at the water's edge and strikes at night. Its lunge is short and fast: don't stand on the bank.",
+  "bestiary.aetheria.lore.drop_bear": "A shadowy koala that hides in the canopy and drops on passers-by at night. Leave the circle on the ground before it pounces.",
+  "bestiary.aetheria.lore.gorilla": "Big and calm, it protects its troop. Provoked, it pounds with both arms. Takes seeds.",
+  "bestiary.aetheria.lore.hummingbird": "A tiny bird that pollinates the jungle flowers. Harmless. Takes sugar.",
+  "bestiary.aetheria.lore.leafcutter_ant": "Carries pieces of leaf in a line through the jungle. Harmless. Takes wheat.",
+  "bestiary.aetheria.lore.potoo": "A night bird that disguises itself as a dead branch. Harmless. Takes seeds.",
+  "bestiary.aetheria.lore.tiger": "Hunts the jungle at night, fast and silent. It strikes with both paws and bites. Stepping sideways won't save you: only sprinting dodges some of its blows.",
+  "bestiary.aetheria.lore.toucan": "A bird with a huge beak that lives in the canopy. Harmless. Takes seeds."
 }

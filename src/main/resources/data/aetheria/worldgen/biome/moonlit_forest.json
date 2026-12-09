@@ -24,8 +24,8 @@
     "sky_color": 9413864,
     "water_color": 5137035,
     "water_fog_color": 3755895,
-    "grass_color": 8160952,
-    "foliage_color": 7111344,
+    "grass_color": 9609940,
+    "foliage_color": 10664686,
     "particle": {
       "options": {
         "type": "minecraft:spore_blossom_air"

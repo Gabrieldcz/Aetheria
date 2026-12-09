@@ -110,11 +110,11 @@ public final class CitizenEntity extends PathAwareEntity {
     private void name(){
         var v=looks();var keeper=shop==null?null:com.aetheria.city.Shops.Kind.of(shop);
         var reg=shop==null?null:com.aetheria.city.RegionalShops.Kind.of(shop);
-        if(sentinel()){setCustomName(Text.literal(CityStreetLife.name(getUuid(),kind(),female())+" · ").append(Text.translatable(female()?"citizen.aetheria.sentinel.female":"citizen.aetheria.sentinel.male",CityStreetLife.cityName(city))));return;}
-        if(reg!=null){setCustomName(Text.literal(CityStreetLife.name(getUuid(),kind(),female())+" · ").append(Text.translatable(female()?reg.womanKey:reg.manKey,CityStreetLife.cityName(city))));return;}
-        if(com.aetheria.city.CityServices.INNKEEPER_SHOP.equals(shop)){setCustomName(Text.literal(CityStreetLife.name(getUuid(),kind(),female())+" · ").append(Text.translatable(female()?"role.aetheria.innkeeper.f":"role.aetheria.innkeeper.m",CityStreetLife.cityName(city))));return;}
-        if(com.aetheria.city.CityServices.BLACKSMITH_SHOP.equals(shop)){setCustomName(Text.literal(CityStreetLife.name(getUuid(),kind(),female())+" · ").append(Text.translatable(female()?"role.aetheria.blacksmith.f":"role.aetheria.blacksmith.m",CityStreetLife.cityName(city))));return;}
-        setCustomName(Text.literal(CityStreetLife.name(getUuid(),kind(),female())+" · "+(keeper!=null?(female()?keeper.woman:keeper.man)+" de "+CityStreetLife.cityName(city):CityStreetLife.title(kind(),city,female(),CitizenLooks.trade(v)))));
+        if(sentinel()){setCustomName(Text.literal(CityStreetLife.name(getUuid(),kind(),female())+" · ").append(Text.translatable(female()?"citizen.aetheria.sentinel.female":"citizen.aetheria.sentinel.male",CityStreetLife.cityText(city))));return;}
+        if(reg!=null){setCustomName(Text.literal(CityStreetLife.name(getUuid(),kind(),female())+" · ").append(Text.translatable(female()?reg.womanKey:reg.manKey,CityStreetLife.cityText(city))));return;}
+        if(com.aetheria.city.CityServices.INNKEEPER_SHOP.equals(shop)){setCustomName(Text.literal(CityStreetLife.name(getUuid(),kind(),female())+" · ").append(Text.translatable(female()?"role.aetheria.innkeeper.f":"role.aetheria.innkeeper.m",CityStreetLife.cityText(city))));return;}
+        if(com.aetheria.city.CityServices.BLACKSMITH_SHOP.equals(shop)){setCustomName(Text.literal(CityStreetLife.name(getUuid(),kind(),female())+" · ").append(Text.translatable(female()?"role.aetheria.blacksmith.f":"role.aetheria.blacksmith.m",CityStreetLife.cityText(city))));return;}
+        setCustomName(Text.literal(CityStreetLife.name(getUuid(),kind(),female())+" · ").append(keeper!=null?Text.translatable(keeper.key(female()),CityStreetLife.cityText(city)):CityStreetLife.title(kind(),city,female(),CitizenLooks.trade(v))));
     }
     public CitizenSchedule.Persona persona(){if(persona==null)persona=CitizenSchedule.Persona.of(getUuid().getLeastSignificantBits()^getUuid().getMostSignificantBits());return persona;}
     public String trade(){return CitizenLooks.trade(looks());}

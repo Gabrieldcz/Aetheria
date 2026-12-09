@@ -41,8 +41,9 @@ public final class LandLifeRules {
     public static int flockSize(double roll){return 5+(int)(Math.max(0,Math.min(.999,roll))*7);}
     /** A firefly's glow at a tick: slow pulses with long dark gaps, 0 to 1. */
     public static float glow(long tick,int seed){
-        int period=70+Math.floorMod(seed,50);int t=(int)Math.floorMod(tick+seed*13L,(long)period);
-        return t<28?(float)Math.sin(t/28.0*Math.PI):0F;
+        // Lit for 40 of every 70 to 110 ticks: shorter flashes were caught dark in most frames.
+        int period=70+Math.floorMod(seed,40);int t=(int)Math.floorMod(tick+seed*13L,(long)period);
+        return t<40?(float)Math.sin(t/40.0*Math.PI):0F;
     }
 
     private LandLifeRules(){}

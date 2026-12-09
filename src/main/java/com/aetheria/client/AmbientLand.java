@@ -95,7 +95,7 @@ public final class AmbientLand {
     }
     private static void spawnFirefly(ClientWorld w,Vec3d eye){
         for(int t=0;t<4;t++){
-            double x=eye.x+(R.nextDouble()-.5)*28,z=eye.z+(R.nextDouble()-.5)*28;int g=ground(w,x,z);
+            double x=eye.x+(R.nextDouble()-.5)*22,z=eye.z+(R.nextDouble()-.5)*22;int g=ground(w,x,z);
             if(Math.abs(g-eye.y)>10||!w.getFluidState(new BlockPos(MathHelper.floor(x),g-1,MathHelper.floor(z))).isEmpty()&&R.nextInt(3)!=0)continue;
             double y=g+.4+R.nextDouble()*2.6;if(!w.getBlockState(BlockPos.ofFloored(x,y,z)).isAir())continue;
             FIREFLIES.add(new Fly(x,y,z));return;
@@ -153,7 +153,7 @@ public final class AmbientLand {
             for(var b:FIREFLIES){
                 float glow=LandLifeRules.glow(t,b.seed);if(glow<=0)continue;
                 float x=(float)(MathHelper.lerp(delta,b.px,b.x)-cam.x),y=(float)(MathHelper.lerp(delta,b.py,b.y)-cam.y),z=(float)(MathHelper.lerp(delta,b.pz,b.z)-cam.z);
-                float s=.16F+glow*.2F;int alpha=(int)(glow*245);int colour=(alpha<<24)|(0xC8<<16)|(0xFF<<8)|0x4A;
+                float s=.22F+glow*.28F;int alpha=(int)(glow*245);int colour=(alpha<<24)|(0xC8<<16)|(0xFF<<8)|0x4A;
                 float rx=right.x*s,ry=right.y*s,rz=right.z*s,ux=up.x*s,uy=up.y*s,uz=up.z*s;int full=LightmapTextureManager.MAX_LIGHT_COORDINATE;
                 glowVert(g,m,x-rx-ux,y-ry-uy,z-rz-uz,32/64F,8/32F,colour,full);glowVert(g,m,x+rx-ux,y+ry-uy,z+rz-uz,40/64F,8/32F,colour,full);
                 glowVert(g,m,x+rx+ux,y+ry+uy,z+rz+uz,40/64F,0,colour,full);glowVert(g,m,x-rx+ux,y-ry+uy,z-rz+uz,32/64F,0,colour,full);

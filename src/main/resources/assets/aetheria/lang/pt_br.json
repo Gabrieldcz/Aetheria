@@ -3599,5 +3599,13 @@
   "bestiary.aetheria.lore.gelada_monkey": "Macaco das encostas que vive em bando. Só morde quem mexe com ele. Aceita sementes.",
   "bestiary.aetheria.lore.sunbird": "Ave dourada que voa nas montanhas de dia. Quem estiver ferido perto dela vai se curando devagar. Inofensiva. Aceita trigo.",
   "bestiary.aetheria.lore.bunfungus": "Coelho gigante coberto de cogumelos. Calmo, mas se provocado pula e faz o chão tremer num círculo: saia da marca. Aceita cenouras.",
-  "bestiary.aetheria.lore.mungus": "Bicho de cogumelo que anda devagar pelos campos de fungos. Se provocado, espalha esporos venenosos num círculo. Aceita trigo."
+  "bestiary.aetheria.lore.mungus": "Bicho de cogumelo que anda devagar pelos campos de fungos. Se provocado, espalha esporos venenosos num círculo. Aceita trigo.",
+  "bestiary.aetheria.lore.crimson_mosquito": "Mosquito do tamanho de um gato que caça no Nether. A picada envenena: afaste-se e deixe o veneno passar.",
+  "bestiary.aetheria.lore.laviathan": "Gigante que nada nos mares de lava. Só reage se provocado, e o golpe queima. Aceita fungos distorcidos.",
+  "bestiary.aetheria.lore.soul_vulture": "Abutre que ronda os vales de almas. Atira faíscas arcanas pela linha que risca: ande para o lado.",
+  "bestiary.aetheria.lore.straddler": "Anda sobre pernas de pedra nos mares de lava. Atira bolas de fogo pela linha que risca: saia da faixa para o lado.",
+  "bestiary.aetheria.lore.stradpole": "Filhote que nada na lava. Inofensivo. Aceita fungos distorcidos.",
+  "bestiary.aetheria.lore.tusklin": "Javali de presas grandes do Nether. Se provocado, dá cabeçadas fortes. Aceita fungos distorcidos.",
+  "bestiary.aetheria.lore.warped_mosco": "Moscardo gigante das florestas distorcidas. É elite: soca com os dois braços e esmaga com os dois juntos. Recue quando ele erguer os punhos.",
+  "bestiary.aetheria.lore.warped_toad": "Sapo das florestas distorcidas. Se provocado, salta sobre quem o incomoda: saia do círculo. Aceita fungos distorcidos."
 }

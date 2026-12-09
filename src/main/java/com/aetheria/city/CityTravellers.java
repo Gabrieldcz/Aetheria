@@ -67,7 +67,8 @@ public final class CityTravellers {
         ServerEntityEvents.ENTITY_LOAD.register((e,w)->{if(e.getCommandTags().contains(TAG)&&!LIVE.contains(e.getUuid()))STRAYS.add(e);});
         ServerTickEvents.END_SERVER_TICK.register(CityTravellers::tick);
         CommandRegistrationCallback.EVENT.register((d,r,env)->d.register(literal("city").requires(s->s.hasPermissionLevel(2))
-            .then(literal("traveller").executes(c->{var p=c.getSource().getPlayerOrThrow();return spawnNear(p,true,24)?1:0;}))));
+            .then(literal("traveller").executes(c->spawnNear(c.getSource().getPlayerOrThrow(),true,24,null)?1:0)
+                .then(literal("caravan").executes(c->spawnNear(c.getSource().getPlayerOrThrow(),true,24,"caravan")?1:0)))));
     }
 
     private static void tick(MinecraftServer s){
@@ -76,7 +77,7 @@ public final class CityTravellers {
         var w=s.getOverworld();
         tidy(w);
         if(CityRoads.routes().isEmpty()||!day(w))return;
-        for(var p:w.getPlayers())if(!p.isSpectator()&&w.random.nextInt(8)==0&&noneNear(w,p))spawnNear(p,false,AHEAD);
+        for(var p:w.getPlayers())if(!p.isSpectator()&&w.random.nextInt(8)==0&&noneNear(w,p))spawnNear(p,false,AHEAD,null);
     }
     private static boolean day(ServerWorld w){long t=Math.floorMod(w.getTimeOfDay(),24000L);return t<12000;}
     private static boolean noneNear(ServerWorld w,ServerPlayerEntity p){
@@ -95,7 +96,7 @@ public final class CityTravellers {
     }
 
     /** A group on the road nearest the player, {@code ahead} blocks along it, coming towards them. */
-    static boolean spawnNear(ServerPlayerEntity p,boolean forced,int ahead){
+    static boolean spawnNear(ServerPlayerEntity p,boolean forced,int ahead,String only){
         var w=p.getServerWorld();var routes=CityRoads.routes();if(routes.isEmpty())return false;
         int best=-1;double[] near=null;
         for(int i=0;i<routes.size();i++){var b=routes.get(i);var n=RoadRules.nearest(b,RoadRules.lengths(b),p.getX(),p.getZ());if(near==null||n[1]<near[1]){near=n;best=i;}}
@@ -112,7 +113,7 @@ public final class CityTravellers {
         int y=w.getTopY(Heightmap.Type.MOTION_BLOCKING_NO_LEAVES,x,z);
         if(!w.getBlockState(new BlockPos(x,y-1,z)).isSolidBlock(w,new BlockPos(x,y-1,z)))return false;
         String[] ends=CityRoads.name(best).split("-");String from=side>0?ends[1]:ends[0]; // walking back along the road: from its far end
-        int roll=r.nextInt(8);String kind=roll<4?"lone":roll<6?"pair":"caravan";
+        int roll=r.nextInt(8);String kind=only!=null?only:roll<4?"lone":roll<6?"pair":"caravan";
         var group=new ArrayList<UUID>();
         if(kind.equals("caravan")){
             var lead=citizen(w,bends,start,-side,1,from,group);if(lead==null)return false;

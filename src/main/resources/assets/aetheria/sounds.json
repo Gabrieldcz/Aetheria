@@ -9072,5 +9072,19 @@
         "stream": true
       }
     ]
+  },
+  "sfx.step_heavy": {
+    "sounds": [
+      {
+        "name": "aetheria:sfx/step_heavy_0"
+      },
+      {
+        "name": "aetheria:sfx/step_heavy_1"
+      },
+      {
+        "name": "aetheria:sfx/step_heavy_2"
+      }
+    ],
+    "subtitle": "subtitles.aetheria.sfx.step_heavy"
   }
 }

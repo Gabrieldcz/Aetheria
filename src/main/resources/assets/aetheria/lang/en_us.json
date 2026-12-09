@@ -3649,5 +3649,6 @@
   "bestiary.aetheria.lore.flying_fish": "Leaps out of the water and glides over the waves of warm seas. Harmless. Takes kelp.",
   "bestiary.aetheria.lore.hammerhead_shark": "Hunts warm seas at night and swims faster than you. Get out of the water or face it head on.",
   "bestiary.aetheria.lore.mantis_shrimp": "A brightly coloured shrimp of the sea floor. Provoked, it throws quick punches. Takes kelp.",
-  "bestiary.aetheria.lore.mimic_octopus": "Changes colour to hide on the sea floor. Provoked, it grabs with its tentacles. Takes kelp."
+  "bestiary.aetheria.lore.mimic_octopus": "Changes colour to hide on the sea floor. Provoked, it grabs with its tentacles. Takes kelp.",
+  "subtitles.aetheria.sfx.step_heavy": "Heavy footsteps"
 }

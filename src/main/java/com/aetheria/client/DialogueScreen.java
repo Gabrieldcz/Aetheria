@@ -28,10 +28,15 @@ public final class DialogueScreen extends Screen {
     /** What is shown: the line as sent, or, when it is a key of the language files (rumors of the Traveler's Diary), its translation. */
     private final String text;private final List<String> choices;
     static String said(String line){
-        // a key with its arguments (DialogueService.line): the quest's title goes into the answer in the player's language
-        int cut=line.indexOf(com.aetheria.dialogue.DialogueService.ARG);String key=cut<0?line:line.substring(0,cut);
-        if(!net.minecraft.client.resource.language.I18n.hasTranslation(key))return line;
-        return cut<0?net.minecraft.client.resource.language.I18n.translate(key):net.minecraft.client.resource.language.I18n.translate(key,(Object[])line.substring(cut+1).split(String.valueOf(com.aetheria.dialogue.DialogueService.ARG),-1));
+        // a key with its arguments (DialogueService.line): the quest's title goes into the answer in the player's language;
+        // a key may carry the words to show when this client's language files lack it (DialogueService.lineOr)
+        String sep=String.valueOf(com.aetheria.dialogue.DialogueService.ARG);
+        int cut=line.indexOf(com.aetheria.dialogue.DialogueService.ARG);String head=cut<0?line:line.substring(0,cut);
+        int or=head.indexOf(com.aetheria.dialogue.DialogueService.OR);String key=or<0?head:head.substring(0,or);
+        if(!net.minecraft.client.resource.language.I18n.hasTranslation(key))return or<0?line:head.substring(or+1);
+        if(cut<0)return net.minecraft.client.resource.language.I18n.translate(key);
+        Object[] args=java.util.Arrays.stream(line.substring(cut+1).split(sep,-1)).map(DialogueScreen::said).toArray();
+        return net.minecraft.client.resource.language.I18n.translate(key,args);
     }
     public DialoguePayload dialogue(){return data;}
 

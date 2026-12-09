@@ -1,0 +1,141 @@
+package com.aetheria.city;
+
+import com.aetheria.Aetheria;
+import com.aetheria.util.RoadRules;
+import it.unimi.dsi.fastutil.longs.LongArrayList;
+import it.unimi.dsi.fastutil.longs.LongOpenHashSet;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
+import net.minecraft.block.Block;
+import net.minecraft.block.BlockState;
+import net.minecraft.block.Blocks;
+import net.minecraft.nbt.NbtCompound;
+import net.minecraft.nbt.NbtLongArray;
+import net.minecraft.registry.RegistryWrapper;
+import net.minecraft.registry.tag.BlockTags;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.world.ServerWorld;
+import net.minecraft.util.math.BlockPos;
+import net.minecraft.world.Heightmap;
+import net.minecraft.world.PersistentState;
+
+/**
+ * F12: roads between the five cities (RoadRules draws them). Paved a little at a time and only where the world is
+ * already loaded: a chunk the road crosses is done once its columns are, and remembered, so a world from before gets
+ * its roads too as the player travels, and nothing is ever generated just for a road. Beaten earth in the middle and
+ * coarse earth at the verges, gravel over sand, snow and rock, planks over water. The road stops at the city's gate;
+ * near a city whose outer districts are not built yet it waits for them.
+ */
+public final class CityRoads {
+    static final List<String> CITIES=List.of(CapitalCity.ID,"limiar","vidral","forjaluto","mare_vela");
+    /** Where the road waits near a city still without its outer districts (those reshape the ground out to here). */
+    static final int WAIT=150;
+    private static final int FLAGS=Block.NOTIFY_LISTENERS|Block.FORCE_STATE;
+
+    private static Map<Long,Integer> columns;private static Map<Long,LongArrayList> byChunk;private static LongArrayList pending;
+    private static List<CityRegion> towns;private static int paved,bridged;
+
+    public static void init(){
+        ServerLifecycleEvents.SERVER_STOPPED.register(s->reset());
+        ServerTickEvents.END_SERVER_TICK.register(CityRoads::tick);
+    }
+    private static void reset(){columns=null;byChunk=null;pending=null;towns=null;paved=bridged=0;}
+
+    private static void tick(MinecraftServer s){
+        if(s.getTicks()%10!=3)return;
+        var w=s.getOverworld();
+        if(CityGenerator.jobRunning(w)||CapitalCity.busy()||CityOutskirts.busy())return;
+        if(columns==null&&!plan(w))return;
+        if(pending.isEmpty())return;
+        long t0=System.nanoTime();var state=RoadState.get(w);int chunks=0;
+        for(int i=0;i<pending.size()&&chunks<3;i++){
+            long c=pending.getLong(i);if(!w.isChunkLoaded(RoadRules.x(c),RoadRules.z(c)))continue;
+            chunks++;
+            if(paveChunk(w,c)){state.done.add(c);state.markDirty();pending.removeLong(i);i--;
+                if(state.done.size()%25==0||pending.isEmpty())Aetheria.LOGGER.info("[Roads] chunks done={} pending={} paved={} bridged={}",state.done.size(),pending.size(),paved,bridged);}
+        }
+        if(chunks>0)CityTerrain.slow("roads chunks="+chunks,t0);
+    }
+
+    /** Draws the network once every city stands; false until then. */
+    private static boolean plan(ServerWorld w){
+        var state=CityWorldState.get(w);var found=new ArrayList<CityRegion>();
+        for(var id:CITIES){var r=state.cities.get(id);if(r==null||!r.built())return false;found.add(r);}
+        towns=found;columns=new HashMap<>();byChunk=new HashMap<>();
+        var points=found.stream().map(r->new RoadRules.P(r.x(),r.z())).toList();
+        for(var l:RoadRules.links(points)){
+            var a=found.get(l[0]);var b=found.get(l[1]);
+            var bends=RoadRules.route(points.get(l[0]),gate(a),points.get(l[1]),gate(b),RoadRules.pairSeed(a.id(),b.id()));
+            var cols=RoadRules.columns(bends);cols.forEach((k,v)->columns.merge(k,v,Math::max));
+            var mid=bends.get(bends.size()/2);
+            Aetheria.LOGGER.info("[Roads] road {}-{} from {} {} to {} {} mid {} {} columns={}",a.id(),b.id(),bends.get(0).x(),bends.get(0).z(),
+                bends.get(bends.size()-1).x(),bends.get(bends.size()-1).z(),mid.x(),mid.z(),cols.size());
+        }
+        for(long k:columns.keySet())byChunk.computeIfAbsent(RoadRules.chunk(k),c->new LongArrayList()).add(k);
+        var done=RoadState.get(w).done;pending=new LongArrayList();
+        for(long c:byChunk.keySet())if(!done.contains(c))pending.add(c);
+        Aetheria.LOGGER.info("[Roads] network columns={} chunks={} done={} pending={}",columns.size(),byChunk.size(),done.size(),pending.size());
+        return true;
+    }
+    /** How far from its centre a city's road starts: the capital's gatehouses, or the outer wall's gates. */
+    private static int gate(CityRegion r){return r.id().equals(CapitalCity.ID)?CapitalCity.R+1:CityOutskirts.E+1;}
+
+    /** Paves what it can of one chunk; true once nothing is left waiting there. */
+    private static boolean paveChunk(ServerWorld w,long chunk){
+        boolean waiting=false;var state=CityWorldState.get(w);
+        for(long k:byChunk.get(chunk)){
+            int x=RoadRules.x(k),z=RoadRules.z(k),zone=zone(state,x,z);
+            if(zone==1)continue;if(zone==2){waiting=true;continue;}
+            pave(w,x,z,columns.get(k));
+        }
+        return !waiting;
+    }
+    /** 0 open country, 1 inside a city (never paved), 2 near a city whose outer districts are still to come. */
+    private static int zone(CityWorldState state,int x,int z){
+        for(var r:towns){
+            int d=Math.max(Math.abs(x-r.x()),Math.abs(z-r.z()));
+            if(r.id().equals(CapitalCity.ID)){if(d<=CapitalCity.R+1)return 1;continue;}
+            if(state.outskirts.containsKey(r.id())){if(d<=CityOutskirts.E+1)return 1;}
+            else if(d<WAIT)return 2;
+        }
+        return 0;
+    }
+
+    private static void pave(ServerWorld w,int x,int z,int kind){
+        int top=w.getTopY(Heightmap.Type.MOTION_BLOCKING_NO_LEAVES,x,z);var at=new BlockPos(x,top-1,z);var ground=w.getBlockState(at);
+        if(ground.isOf(Blocks.WATER)){w.setBlockState(at,Blocks.SPRUCE_PLANKS.getDefaultState(),FLAGS);bridged++;return;}
+        boolean earth=ground.isIn(BlockTags.DIRT)&&!ground.isOf(Blocks.MOSS_BLOCK),loose=ground.isIn(BlockTags.SAND)||ground.isOf(Blocks.SNOW_BLOCK)
+            ||ground.isIn(BlockTags.BASE_STONE_OVERWORLD)||ground.isIn(BlockTags.TERRACOTTA)||ground.isOf(Blocks.SANDSTONE)||ground.isOf(Blocks.RED_SANDSTONE)||ground.isOf(Blocks.CALCITE);
+        if(!earth&&!loose)return;
+        if(!clearAbove(w,at))return;
+        BlockState road;
+        if(kind==RoadRules.MIDDLE)road=earth?Blocks.DIRT_PATH.getDefaultState():Blocks.GRAVEL.getDefaultState();
+        else if(earth&&Math.floorMod(x*31+z*17,4)!=0)road=Blocks.COARSE_DIRT.getDefaultState();
+        else return;
+        w.setBlockState(at,road,FLAGS);paved++;
+    }
+    /** Grass, flowers and snow over the road go; anything else there (a rock, a log, a wall) keeps the column as it is. */
+    private static boolean clearAbove(ServerWorld w,BlockPos at){
+        var head=w.getBlockState(at.up());
+        if(!head.isAir()&&!plant(head))return false;
+        for(int dy=1;dy<=2;dy++){var p=at.up(dy);if(plant(w.getBlockState(p)))w.setBlockState(p,Blocks.AIR.getDefaultState(),FLAGS);}
+        return true; // above that a branch may hang over the road
+    }
+    private static boolean plant(BlockState s){
+        return !s.isAir()&&s.getFluidState().isEmpty()&&(s.isReplaceable()||s.isIn(BlockTags.SMALL_FLOWERS)||s.isIn(BlockTags.TALL_FLOWERS)||s.isOf(Blocks.SWEET_BERRY_BUSH));
+    }
+
+    /** The chunks whose stretch of road is finished, kept with the world. */
+    static final class RoadState extends PersistentState {
+        private static final Type<RoadState> TYPE=new Type<>(RoadState::new,RoadState::read,null);
+        final LongOpenHashSet done=new LongOpenHashSet();
+        static RoadState get(ServerWorld w){return w.getPersistentStateManager().getOrCreate(TYPE,"aetheria_roads");}
+        @Override public NbtCompound writeNbt(NbtCompound n,RegistryWrapper.WrapperLookup lookup){n.put("done",new NbtLongArray(done.toLongArray()));return n;}
+        static RoadState read(NbtCompound n,RegistryWrapper.WrapperLookup lookup){var s=new RoadState();for(long c:n.getLongArray("done"))s.done.add(c);return s;}
+    }
+    private CityRoads(){}
+}

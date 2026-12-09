@@ -1,595 +1,595 @@
 {
- "feathered_wyrm": {
-  "nota": 4,
-  "visto": "textura agora cobre cada caixa sem falhas (uvSize)",
-  "evidencia": "docs/qa-attempts/f12/view-f4uv1-s10102026 (rodada f4uv1, depois do uvSize)"
- },
- "thorn_cockatrice": {
-  "nota": 4,
-  "visto": "silhueta clara, textura coerente, modelo inteiro no retrato",
-  "evidencia": "docs/renascimento/f4/familia-savanna.png (rodada f4fam1, retrato do bestiário a passo cheio)"
- },
- "runic_cyclops": {
-  "nota": 4,
-  "visto": "silhueta clara, textura coerente, modelo inteiro no retrato",
-  "evidencia": "docs/renascimento/f4/familia-mountain.png (rodada f4fam1, retrato do bestiário a passo cheio)"
- },
- "dune_maw": {
-  "nota": 4,
-  "visto": "textura agora cobre cada caixa sem falhas (uvSize)",
-  "evidencia": "docs/qa-attempts/f12/view-f4uv1-s10102026 (rodada f4uv1, depois do uvSize)"
- },
- "frost_beast": {
-  "nota": 4,
-  "visto": "silhueta clara, textura coerente, modelo inteiro no retrato",
-  "evidencia": "docs/renascimento/f4/familia-snow.png (rodada f4fam1, retrato do bestiário a passo cheio)"
- },
- "crypt_ghoul": {
-  "nota": 4,
-  "visto": "silhueta clara, textura coerente, modelo inteiro no retrato",
-  "evidencia": "docs/renascimento/f4/familia-cave.png (rodada f4fam1, retrato do bestiário a passo cheio)"
- },
- "root_scuttler": {
-  "nota": 4,
-  "visto": "silhueta clara, textura coerente, modelo inteiro no retrato",
-  "evidencia": "docs/renascimento/f4/familia-swamp.png (rodada f4fam1, retrato do bestiário a passo cheio)"
- },
- "lantern_wraith": {
-  "nota": 4,
-  "visto": "silhueta clara, textura coerente, modelo inteiro no retrato",
-  "evidencia": "docs/renascimento/f4/familia-cave.png (rodada f4fam1, retrato do bestiário a passo cheio)"
- },
- "moon_gorgon": {
-  "nota": 4,
-  "visto": "silhueta clara, textura coerente, modelo inteiro no retrato",
-  "evidencia": "docs/renascimento/f4/familia-swamp.png (rodada f4fam1, retrato do bestiário a passo cheio)"
- },
- "coral_hippocampus": {
-  "nota": 4,
-  "visto": "silhueta clara, textura coerente, modelo inteiro no retrato",
-  "evidencia": "docs/renascimento/f4/familia-ocean.png (rodada f4fam1, retrato do bestiário a passo cheio)"
- },
- "cloud_hippogryph": {
-  "nota": 4,
-  "visto": "silhueta clara, textura coerente, modelo inteiro no retrato",
-  "evidencia": "docs/renascimento/f4/familia-mountain.png (rodada f4fam1, retrato do bestiário a passo cheio)"
- },
- "amber_drone": {
-  "nota": 4,
-  "visto": "silhueta clara, textura coerente, modelo inteiro no retrato",
-  "evidencia": "docs/renascimento/f4/familia-desert.png (rodada f4fam1, retrato do bestiário a passo cheio)"
- },
- "amber_soldier": {
-  "nota": 4,
-  "visto": "silhueta clara, textura coerente, modelo inteiro no retrato",
-  "evidencia": "docs/renascimento/f4/familia-desert.png (rodada f4fam1, retrato do bestiário a passo cheio)"
- },
- "amber_worker": {
-  "nota": 4,
-  "visto": "silhueta clara, textura coerente, modelo inteiro no retrato",
-  "evidencia": "docs/renascimento/f4/familia-desert.png (rodada f4fam1, retrato do bestiário a passo cheio)"
- },
- "amber_queen": {
-  "nota": 4,
-  "visto": "silhueta clara, textura coerente, modelo inteiro no retrato",
-  "evidencia": "docs/renascimento/f4/familia-cave.png (rodada f4fam1, retrato do bestiário a passo cheio)"
- },
- "amber_sentinel": {
-  "nota": 4,
-  "visto": "silhueta clara, textura coerente, modelo inteiro no retrato",
-  "evidencia": "docs/renascimento/f4/familia-jungle.png (rodada f4fam1, retrato do bestiário a passo cheio)"
- },
- "glade_pixie": {
-  "nota": 4,
-  "visto": "silhueta clara, textura coerente, modelo inteiro no retrato",
-  "evidencia": "docs/renascimento/f4/familia-forest.png (rodada f4fam1, retrato do bestiário a passo cheio)"
- },
- "bronze_raptor": {
-  "nota": 4,
-  "visto": "silhueta clara, textura coerente, modelo inteiro no retrato",
-  "evidencia": "docs/renascimento/f4/familia-swamp.png (rodada f4fam1, retrato do bestiário a passo cheio)"
- },
- "moss_troll": {
-  "nota": 4,
-  "visto": "verde legível, forma de troll visível no retrato",
-  "falta": "",
-  "evidencia": "docs/renascimento/f4/vt-troll-vront.png (rodada f4vt1: textura com contraste esticado)"
- },
- "ember_drake": {
-  "nota": 4,
-  "visto": "textura agora cobre cada caixa sem falhas (uvSize)",
-  "evidencia": "docs/qa-attempts/f12/view-f4uv1-s10102026 (rodada f4uv1, depois do uvSize)"
- },
- "frost_drake": {
-  "nota": 4,
-  "visto": "textura agora cobre cada caixa sem falhas (uvSize)",
-  "evidencia": "docs/qa-attempts/f12/view-f4uv1-s10102026 (rodada f4uv1, depois do uvSize)"
- },
- "tide_serpent": {
-  "nota": 4,
-  "visto": "corpo inteiro e contínuo com a crista; os buracos eram faces lendo texels vazios (uvSize resolveu)",
-  "evidencia": "docs/qa-attempts/f12/view-f4uv1-s10102026 (rodada f4uv1, depois do uvSize)"
- },
- "river_crab": {
-  "nota": 4,
-  "visto": "silhueta clara, textura coerente, modelo inteiro no retrato",
-  "evidencia": "docs/renascimento/f4/familia-beach.png (rodada f4fam1, retrato do bestiário a passo cheio)"
- },
- "aurora_reindeer": {
-  "nota": 4,
-  "visto": "silhueta clara, textura coerente, modelo inteiro no retrato",
-  "evidencia": "docs/renascimento/f4/familia-snow.png (rodada f4fam1, retrato do bestiário a passo cheio)"
- },
- "rune_ibex": {
-  "nota": 4,
-  "visto": "silhueta clara, textura coerente, modelo inteiro no retrato",
-  "evidencia": "docs/renascimento/f4/familia-mountain.png (rodada f4fam1, retrato do bestiário a passo cheio)"
- },
- "walking_sapling": {
-  "nota": 4,
-  "visto": "silhueta clara, textura coerente, modelo inteiro no retrato",
-  "evidencia": "docs/renascimento/f4/familia-forest.png (rodada f4fam1, retrato do bestiário a passo cheio)"
- },
- "cicaptera": {
-  "nota": 4,
-  "visto": "inteira no retrato, asas e cauda dentro do quadro",
-  "evidencia": "docs/qa-attempts/f12/view-f4fix1-s10102026 (rodada f4fix1, depois das correções)"
- },
- "velvet_lurker": {
-  "nota": 4,
-  "visto": "silhueta clara, textura coerente, modelo inteiro no retrato",
-  "evidencia": "docs/renascimento/f4/familia-taiga.png (rodada f4fam1, retrato do bestiário a passo cheio)"
- },
- "glade_plumper": {
-  "nota": 4,
-  "visto": "silhueta clara, textura coerente, modelo inteiro no retrato",
-  "evidencia": "docs/renascimento/f4/familia-plains.png (rodada f4fam1, retrato do bestiário a passo cheio)"
- },
- "vrontausaurus": {
-  "nota": 4,
-  "visto": "quadrúpede pesado, pernas sob o corpo, cabeça erguida, passo curto",
-  "falta": "",
-  "evidencia": "docs/renascimento/f4/vt-troll-vront.png (rodadas f4vt1 e f4vt2)"
- },
- "alligator_snapping_turtle": {
-  "nota": 4,
-  "visto": "silhueta clara, textura coerente, modelo inteiro no retrato",
-  "evidencia": "docs/renascimento/f4/familia-swamp.png (rodada f4fam1, retrato do bestiário a passo cheio)"
- },
- "anteater": {
-  "nota": 4,
-  "visto": "silhueta clara, textura coerente, modelo inteiro no retrato",
-  "evidencia": "docs/renascimento/f4/familia-savanna.png (rodada f4fam1, retrato do bestiário a passo cheio)"
- },
- "bald_eagle": {
-  "nota": 4,
-  "visto": "silhueta clara, textura coerente, modelo inteiro no retrato",
-  "evidencia": "docs/renascimento/f4/familia-mountain.png (rodada f4fam1, retrato do bestiário a passo cheio)"
- },
- "banana_slug": {
-  "nota": 4,
-  "visto": "silhueta clara, textura coerente, modelo inteiro no retrato",
-  "evidencia": "docs/renascimento/f4/familia-forest.png (rodada f4fam1, retrato do bestiário a passo cheio)"
- },
- "bison": {
-  "nota": 4,
-  "visto": "silhueta clara, textura coerente, modelo inteiro no retrato",
-  "evidencia": "docs/renascimento/f4/familia-plains.png (rodada f4fam1, retrato do bestiário a passo cheio)"
- },
- "blobfish": {
-  "nota": 4,
-  "visto": "silhueta clara, textura coerente, modelo inteiro no retrato",
-  "evidencia": "docs/renascimento/f4/familia-deep_ocean.png (rodada f4fam1, retrato do bestiário a passo cheio)"
- },
- "blue_jay": {
-  "nota": 4,
-  "visto": "silhueta clara, textura coerente, modelo inteiro no retrato",
-  "evidencia": "docs/renascimento/f4/familia-forest.png (rodada f4fam1, retrato do bestiário a passo cheio)"
- },
- "bunfungus": {
-  "nota": 4,
-  "visto": "silhueta clara, textura coerente, modelo inteiro no retrato",
-  "evidencia": "docs/renascimento/f4/familia-mushroom.png (rodada f4fam1, retrato do bestiário a passo cheio)"
- },
- "cachalot_whale": {
-  "nota": 4,
-  "visto": "silhueta clara, textura coerente, modelo inteiro no retrato",
-  "evidencia": "docs/renascimento/f4/familia-deep_ocean.png (rodada f4fam1, retrato do bestiário a passo cheio)"
- },
- "caiman": {
-  "nota": 4,
-  "visto": "silhueta clara, textura coerente, modelo inteiro no retrato",
-  "evidencia": "docs/renascimento/f4/familia-swamp.png (rodada f4fam1, retrato do bestiário a passo cheio)"
- },
- "capuchin_monkey": {
-  "nota": 4,
-  "visto": "silhueta clara, textura coerente, modelo inteiro no retrato",
-  "evidencia": "docs/renascimento/f4/familia-jungle.png (rodada f4fam1, retrato do bestiário a passo cheio)"
- },
- "catfish": {
-  "nota": 4,
-  "visto": "silhueta clara, textura coerente, modelo inteiro no retrato",
-  "evidencia": "docs/renascimento/f4/familia-river.png (rodada f4fam1, retrato do bestiário a passo cheio)"
- },
- "cockroach": {
-  "nota": 4,
-  "visto": "silhueta clara, textura coerente, modelo inteiro no retrato",
-  "evidencia": "docs/renascimento/f4/familia-cave.png (rodada f4fam1, retrato do bestiário a passo cheio)"
- },
- "comb_jelly": {
-  "nota": 4,
-  "visto": "silhueta clara, textura coerente, modelo inteiro no retrato",
-  "evidencia": "docs/renascimento/f4/familia-ocean.png (rodada f4fam1, retrato do bestiário a passo cheio)"
- },
- "cosmaw": {
-  "nota": 4,
-  "visto": "silhueta clara, textura coerente, modelo inteiro no retrato",
-  "evidencia": "docs/renascimento/f4/familia-end.png (rodada f4fam1, retrato do bestiário a passo cheio)"
- },
- "cosmic_cod": {
-  "nota": 4,
-  "visto": "silhueta clara, textura coerente, modelo inteiro no retrato",
-  "evidencia": "docs/renascimento/f4/familia-end.png (rodada f4fam1, retrato do bestiário a passo cheio)"
- },
- "crimson_mosquito": {
-  "nota": 4,
-  "visto": "silhueta clara, textura coerente, modelo inteiro no retrato",
-  "evidencia": "docs/renascimento/f4/familia-nether.png (rodada f4fam1, retrato do bestiário a passo cheio)"
- },
- "crocodile": {
-  "nota": 4,
-  "visto": "silhueta clara, textura coerente, modelo inteiro no retrato",
-  "evidencia": "docs/renascimento/f4/familia-jungle.png (rodada f4fam1, retrato do bestiário a passo cheio)"
- },
- "crow": {
-  "nota": 4,
-  "visto": "silhueta clara, textura coerente, modelo inteiro no retrato",
-  "evidencia": "docs/renascimento/f4/familia-forest.png (rodada f4fam1, retrato do bestiário a passo cheio)"
- },
- "devils_hole_pupfish": {
-  "nota": 4,
-  "visto": "silhueta clara, textura coerente, modelo inteiro no retrato",
-  "evidencia": "docs/renascimento/f4/familia-desert_water.png (rodada f4fam1, retrato do bestiário a passo cheio)"
- },
- "drop_bear": {
-  "nota": 4,
-  "visto": "silhueta clara, textura coerente, modelo inteiro no retrato",
-  "evidencia": "docs/renascimento/f4/familia-jungle.png (rodada f4fam1, retrato do bestiário a passo cheio)"
- },
- "elephant": {
-  "nota": 4,
-  "visto": "silhueta clara, textura coerente, modelo inteiro no retrato",
-  "evidencia": "docs/renascimento/f4/familia-savanna.png (rodada f4fam1, retrato do bestiário a passo cheio)"
- },
- "emu": {
-  "nota": 4,
-  "visto": "silhueta clara, textura coerente, modelo inteiro no retrato",
-  "evidencia": "docs/renascimento/f4/familia-savanna.png (rodada f4fam1, retrato do bestiário a passo cheio)"
- },
- "endergrade": {
-  "nota": 4,
-  "visto": "inteiro no retrato",
-  "evidencia": "docs/qa-attempts/f12/view-f4fix1-s10102026 (rodada f4fix1, depois das correções)"
- },
- "enderiophage": {
-  "nota": 4,
-  "visto": "silhueta clara, textura coerente, modelo inteiro no retrato",
-  "evidencia": "docs/renascimento/f4/familia-end.png (rodada f4fam1, retrato do bestiário a passo cheio)"
- },
- "farseer": {
-  "nota": 4,
-  "visto": "silhueta clara, textura coerente, modelo inteiro no retrato",
-  "evidencia": "docs/renascimento/f4/familia-end.png (rodada f4fam1, retrato do bestiário a passo cheio)"
- },
- "flutter": {
-  "nota": 4,
-  "visto": "silhueta clara, textura coerente, modelo inteiro no retrato",
-  "evidencia": "docs/renascimento/f4/familia-magic_forest.png (rodada f4fam1, retrato do bestiário a passo cheio)"
- },
- "fly": {
-  "nota": 4,
-  "visto": "pequena e inteira no retrato",
-  "evidencia": "docs/qa-attempts/f12/view-f4fix1-s10102026 (rodada f4fix1, depois das correções)"
- },
- "flying_fish": {
-  "nota": 4,
-  "visto": "silhueta clara, textura coerente, modelo inteiro no retrato",
-  "evidencia": "docs/renascimento/f4/familia-warm_ocean.png (rodada f4fam1, retrato do bestiário a passo cheio)"
- },
- "frilled_shark": {
-  "nota": 4,
-  "visto": "silhueta clara, textura coerente, modelo inteiro no retrato",
-  "evidencia": "docs/renascimento/f4/familia-deep_ocean.png (rodada f4fam1, retrato do bestiário a passo cheio)"
- },
- "froststalker": {
-  "nota": 4,
-  "visto": "silhueta clara, textura coerente, modelo inteiro no retrato",
-  "evidencia": "docs/renascimento/f4/familia-snow.png (rodada f4fam1, retrato do bestiário a passo cheio)"
- },
- "gazelle": {
-  "nota": 4,
-  "visto": "silhueta clara, textura coerente, modelo inteiro no retrato",
-  "evidencia": "docs/renascimento/f4/familia-savanna.png (rodada f4fam1, retrato do bestiário a passo cheio)"
- },
- "gelada_monkey": {
-  "nota": 4,
-  "visto": "silhueta clara, textura coerente, modelo inteiro no retrato",
-  "evidencia": "docs/renascimento/f4/familia-mountain.png (rodada f4fam1, retrato do bestiário a passo cheio)"
- },
- "giant_squid": {
-  "nota": 4,
-  "visto": "silhueta clara, textura coerente, modelo inteiro no retrato",
-  "evidencia": "docs/renascimento/f4/familia-deep_ocean.png (rodada f4fam1, retrato do bestiário a passo cheio)"
- },
- "gorilla": {
-  "nota": 4,
-  "visto": "silhueta clara, textura coerente, modelo inteiro no retrato",
-  "evidencia": "docs/renascimento/f4/familia-jungle.png (rodada f4fam1, retrato do bestiário a passo cheio)"
- },
- "grizzly_bear": {
-  "nota": 4,
-  "visto": "silhueta clara, textura coerente, modelo inteiro no retrato",
-  "evidencia": "docs/renascimento/f4/familia-taiga.png (rodada f4fam1, retrato do bestiário a passo cheio)"
- },
- "guster": {
-  "nota": 4,
-  "visto": "silhueta clara, textura coerente, modelo inteiro no retrato",
-  "evidencia": "docs/renascimento/f4/familia-desert.png (rodada f4fam1, retrato do bestiário a passo cheio)"
- },
- "hammerhead_shark": {
-  "nota": 4,
-  "visto": "silhueta clara, textura coerente, modelo inteiro no retrato",
-  "evidencia": "docs/renascimento/f4/familia-warm_ocean.png (rodada f4fam1, retrato do bestiário a passo cheio)"
- },
- "hummingbird": {
-  "nota": 4,
-  "visto": "silhueta clara, textura coerente, modelo inteiro no retrato",
-  "evidencia": "docs/renascimento/f4/familia-jungle.png (rodada f4fam1, retrato do bestiário a passo cheio)"
- },
- "jerboa": {
-  "nota": 4,
-  "visto": "silhueta clara, textura coerente, modelo inteiro no retrato",
-  "evidencia": "docs/renascimento/f4/familia-desert.png (rodada f4fam1, retrato do bestiário a passo cheio)"
- },
- "kangaroo": {
-  "nota": 4,
-  "visto": "silhueta clara, textura coerente, modelo inteiro no retrato",
-  "evidencia": "docs/renascimento/f4/familia-savanna.png (rodada f4fam1, retrato do bestiário a passo cheio)"
- },
- "komodo_dragon": {
-  "nota": 4,
-  "visto": "silhueta clara, textura coerente, modelo inteiro no retrato",
-  "evidencia": "docs/renascimento/f4/familia-savanna.png (rodada f4fam1, retrato do bestiário a passo cheio)"
- },
- "laviathan": {
-  "nota": 4,
-  "visto": "silhueta clara, textura coerente, modelo inteiro no retrato",
-  "evidencia": "docs/renascimento/f4/familia-nether.png (rodada f4fam1, retrato do bestiário a passo cheio)"
- },
- "leafcutter_ant": {
-  "nota": 4,
-  "visto": "silhueta clara, textura coerente, modelo inteiro no retrato",
-  "evidencia": "docs/renascimento/f4/familia-jungle.png (rodada f4fam1, retrato do bestiário a passo cheio)"
- },
- "lobster": {
-  "nota": 4,
-  "visto": "silhueta clara, textura coerente, modelo inteiro no retrato",
-  "evidencia": "docs/renascimento/f4/familia-ocean.png (rodada f4fam1, retrato do bestiário a passo cheio)"
- },
- "maned_wolf": {
-  "nota": 4,
-  "visto": "silhueta clara, textura coerente, modelo inteiro no retrato",
-  "evidencia": "docs/renascimento/f4/familia-savanna.png (rodada f4fam1, retrato do bestiário a passo cheio)"
- },
- "mantis_shrimp": {
-  "nota": 4,
-  "visto": "silhueta clara, textura coerente, modelo inteiro no retrato",
-  "evidencia": "docs/renascimento/f4/familia-warm_ocean.png (rodada f4fam1, retrato do bestiário a passo cheio)"
- },
- "mimic_octopus": {
-  "nota": 4,
-  "visto": "silhueta clara, textura coerente, modelo inteiro no retrato",
-  "evidencia": "docs/renascimento/f4/familia-warm_ocean.png (rodada f4fam1, retrato do bestiário a passo cheio)"
- },
- "mimicube": {
-  "nota": 4,
-  "visto": "cubo de gelatina translúcido com o miolo e os olhos visíveis por dentro",
-  "evidencia": "docs/qa-attempts/f12/view-f4fix1-s10102026 (rodada f4fix1, depois das correções)"
- },
- "moose": {
-  "nota": 4,
-  "visto": "silhueta clara, textura coerente, modelo inteiro no retrato",
-  "evidencia": "docs/renascimento/f4/familia-taiga.png (rodada f4fam1, retrato do bestiário a passo cheio)"
- },
- "mudskipper": {
-  "nota": 4,
-  "visto": "silhueta clara, textura coerente, modelo inteiro no retrato",
-  "evidencia": "docs/renascimento/f4/familia-swamp.png (rodada f4fam1, retrato do bestiário a passo cheio)"
- },
- "mungus": {
-  "nota": 4,
-  "visto": "silhueta clara, textura coerente, modelo inteiro no retrato",
-  "evidencia": "docs/renascimento/f4/familia-mushroom.png (rodada f4fam1, retrato do bestiário a passo cheio)"
- },
- "orca": {
-  "nota": 4,
-  "visto": "silhueta clara, textura coerente, modelo inteiro no retrato",
-  "evidencia": "docs/renascimento/f4/familia-cold_ocean.png (rodada f4fam1, retrato do bestiário a passo cheio)"
- },
- "platypus": {
-  "nota": 4,
-  "visto": "silhueta clara, textura coerente, modelo inteiro no retrato",
-  "evidencia": "docs/renascimento/f4/familia-river.png (rodada f4fam1, retrato do bestiário a passo cheio)"
- },
- "potoo": {
-  "nota": 4,
-  "visto": "silhueta clara, textura coerente, modelo inteiro no retrato",
-  "evidencia": "docs/renascimento/f4/familia-jungle.png (rodada f4fam1, retrato do bestiário a passo cheio)"
- },
- "raccoon": {
-  "nota": 4,
-  "visto": "silhueta clara, textura coerente, modelo inteiro no retrato",
-  "evidencia": "docs/renascimento/f4/familia-forest.png (rodada f4fam1, retrato do bestiário a passo cheio)"
- },
- "rain_frog": {
-  "nota": 4,
-  "visto": "silhueta clara, textura coerente, modelo inteiro no retrato",
-  "evidencia": "docs/renascimento/f4/familia-desert.png (rodada f4fam1, retrato do bestiário a passo cheio)"
- },
- "rattlesnake": {
-  "nota": 4,
-  "visto": "silhueta clara, textura coerente, modelo inteiro no retrato",
-  "evidencia": "docs/renascimento/f4/familia-badlands.png (rodada f4fam1, retrato do bestiário a passo cheio)"
- },
- "rhinoceros": {
-  "nota": 4,
-  "visto": "inteiro no retrato (antes saía cortado)",
-  "evidencia": "docs/qa-attempts/f12/view-f4fix1-s10102026 (rodada f4fix1, depois das correções)"
- },
- "roadrunner": {
-  "nota": 4,
-  "visto": "silhueta clara, textura coerente, modelo inteiro no retrato",
-  "evidencia": "docs/renascimento/f4/familia-desert.png (rodada f4fam1, retrato do bestiário a passo cheio)"
- },
- "rocky_roller": {
-  "nota": 4,
-  "visto": "silhueta clara, textura coerente, modelo inteiro no retrato",
-  "evidencia": "docs/renascimento/f4/familia-cave.png (rodada f4fam1, retrato do bestiário a passo cheio)"
- },
- "sea_bear": {
-  "nota": 4,
-  "visto": "silhueta clara, textura coerente, modelo inteiro no retrato",
-  "evidencia": "docs/renascimento/f4/familia-deep_ocean.png (rodada f4fam1, retrato do bestiário a passo cheio)"
- },
- "seagull": {
-  "nota": 4,
-  "visto": "silhueta clara, textura coerente, modelo inteiro no retrato",
-  "evidencia": "docs/renascimento/f4/familia-beach.png (rodada f4fam1, retrato do bestiário a passo cheio)"
- },
- "seal": {
-  "nota": 4,
-  "visto": "silhueta clara, textura coerente, modelo inteiro no retrato",
-  "evidencia": "docs/renascimento/f4/familia-cold_ocean.png (rodada f4fam1, retrato do bestiário a passo cheio)"
- },
- "shoebill": {
-  "nota": 4,
-  "visto": "silhueta clara, textura coerente, modelo inteiro no retrato",
-  "evidencia": "docs/renascimento/f4/familia-swamp.png (rodada f4fam1, retrato do bestiário a passo cheio)"
- },
- "skelewag": {
-  "nota": 4,
-  "visto": "silhueta clara, textura coerente, modelo inteiro no retrato",
-  "evidencia": "docs/renascimento/f4/familia-ocean.png (rodada f4fam1, retrato do bestiário a passo cheio)"
- },
- "skreecher": {
-  "nota": 4,
-  "visto": "silhueta clara, textura coerente, modelo inteiro no retrato",
-  "evidencia": "docs/renascimento/f4/familia-cave.png (rodada f4fam1, retrato do bestiário a passo cheio)"
- },
- "skunk": {
-  "nota": 4,
-  "visto": "cauda erguida típica, corpo listrado legível nos dois quadros",
-  "evidencia": "docs/qa-attempts/f12/view-f4fix1-s10102026 (rodada f4fix1, depois das correções)"
- },
- "snow_leopard": {
-  "nota": 4,
-  "visto": "silhueta clara, textura coerente, modelo inteiro no retrato",
-  "evidencia": "docs/renascimento/f4/familia-snow.png (rodada f4fam1, retrato do bestiário a passo cheio)"
- },
- "soul_vulture": {
-  "nota": 4,
-  "visto": "silhueta clara, textura coerente, modelo inteiro no retrato",
-  "evidencia": "docs/renascimento/f4/familia-nether.png (rodada f4fam1, retrato do bestiário a passo cheio)"
- },
- "spectre": {
-  "nota": 4,
-  "visto": "silhueta clara, textura coerente, modelo inteiro no retrato",
-  "evidencia": "docs/renascimento/f4/familia-end.png (rodada f4fam1, retrato do bestiário a passo cheio)"
- },
- "straddler": {
-  "nota": 4,
-  "visto": "silhueta clara, textura coerente, modelo inteiro no retrato",
-  "evidencia": "docs/renascimento/f4/familia-nether.png (rodada f4fam1, retrato do bestiário a passo cheio)"
- },
- "stradpole": {
-  "nota": 4,
-  "visto": "inteiro no retrato, cauda visível",
-  "evidencia": "docs/qa-attempts/f12/view-f4fix1-s10102026 (rodada f4fix1, depois das correções)"
- },
- "sugar_glider": {
-  "nota": 4,
-  "visto": "silhueta clara, textura coerente, modelo inteiro no retrato",
-  "evidencia": "docs/renascimento/f4/familia-forest.png (rodada f4fam1, retrato do bestiário a passo cheio)"
- },
- "sunbird": {
-  "nota": 4,
-  "visto": "silhueta clara, textura coerente, modelo inteiro no retrato",
-  "evidencia": "docs/renascimento/f4/familia-mountain.png (rodada f4fam1, retrato do bestiário a passo cheio)"
- },
- "tarantula_hawk": {
-  "nota": 4,
-  "visto": "silhueta clara, textura coerente, modelo inteiro no retrato",
-  "evidencia": "docs/renascimento/f4/familia-desert.png (rodada f4fam1, retrato do bestiário a passo cheio)"
- },
- "tasmanian_devil": {
-  "nota": 4,
-  "visto": "silhueta clara, textura coerente, modelo inteiro no retrato",
-  "evidencia": "docs/renascimento/f4/familia-taiga.png (rodada f4fam1, retrato do bestiário a passo cheio)"
- },
- "terrapin": {
-  "nota": 4,
-  "visto": "silhueta clara, textura coerente, modelo inteiro no retrato",
-  "evidencia": "docs/renascimento/f4/familia-river.png (rodada f4fam1, retrato do bestiário a passo cheio)"
- },
- "tiger": {
-  "nota": 4,
-  "visto": "galope com as patas alternando e o corpo quase sem rolar; a forma lê bem a passo cheio",
-  "evidencia": "docs/qa-attempts/f12/view-f4fix1-s10102026 (rodada f4fix1, depois das correções)"
- },
- "toucan": {
-  "nota": 4,
-  "visto": "silhueta clara, textura coerente, modelo inteiro no retrato",
-  "evidencia": "docs/renascimento/f4/familia-jungle.png (rodada f4fam1, retrato do bestiário a passo cheio)"
- },
- "triops": {
-  "nota": 4,
-  "visto": "silhueta clara, textura coerente, modelo inteiro no retrato",
-  "evidencia": "docs/renascimento/f4/familia-river.png (rodada f4fam1, retrato do bestiário a passo cheio)"
- },
- "tusklin": {
-  "nota": 4,
-  "visto": "silhueta clara, textura coerente, modelo inteiro no retrato",
-  "evidencia": "docs/renascimento/f4/familia-nether.png (rodada f4fam1, retrato do bestiário a passo cheio)"
- },
- "warped_mosco": {
-  "nota": 3,
-  "visto": "nos socos o corpo afunda no alvo (folha de golpes da F3)",
-  "falta": "avanço do soco reduzido para 0,3 (F4); conferir em foto",
-  "evidencia": "docs/renascimento/f4/familia-nether.png (rodada f4fam1, retrato do bestiário a passo cheio)"
- },
- "warped_toad": {
-  "nota": 4,
-  "visto": "silhueta clara, textura coerente, modelo inteiro no retrato",
-  "evidencia": "docs/renascimento/f4/familia-nether.png (rodada f4fam1, retrato do bestiário a passo cheio)"
- },
- "basalt_colossus": {
-  "nota": 4,
-  "visto": "silhueta clara, textura coerente, modelo inteiro no retrato",
-  "evidencia": "docs/renascimento/f4/familia-mountain.png (rodada f4fam1, retrato do bestiário a passo cheio)"
- },
- "living_flame": {
-  "nota": 4,
-  "visto": "silhueta clara, textura coerente, modelo inteiro no retrato",
-  "evidencia": "docs/renascimento/f4/familia-nether.png (rodada f4fam1, retrato do bestiário a passo cheio)"
- },
- "tide_guardian": {
-  "nota": 4,
-  "visto": "silhueta clara, textura coerente, modelo inteiro no retrato",
-  "evidencia": "docs/renascimento/f4/familia-beach.png (rodada f4fam1, retrato do bestiário a passo cheio)"
- },
- "gale_lord": {
-  "nota": 4,
-  "visto": "silhueta clara, textura coerente, modelo inteiro no retrato",
-  "evidencia": "docs/renascimento/f4/familia-mountain.png (rodada f4fam1, retrato do bestiário a passo cheio)"
- }
+  "feathered_wyrm": {
+    "nota": 4,
+    "visto": "textura agora cobre cada caixa sem falhas (uvSize)",
+    "evidencia": "docs/qa-attempts/f12/view-f4uv1-s10102026 (rodada f4uv1, depois do uvSize)"
+  },
+  "thorn_cockatrice": {
+    "nota": 4,
+    "visto": "silhueta clara, textura coerente, modelo inteiro no retrato",
+    "evidencia": "docs/renascimento/f4/familia-savanna.png (rodada f4fam1, retrato do bestiário a passo cheio)"
+  },
+  "runic_cyclops": {
+    "nota": 4,
+    "visto": "silhueta clara, textura coerente, modelo inteiro no retrato",
+    "evidencia": "docs/renascimento/f4/familia-mountain.png (rodada f4fam1, retrato do bestiário a passo cheio)"
+  },
+  "dune_maw": {
+    "nota": 4,
+    "visto": "textura agora cobre cada caixa sem falhas (uvSize)",
+    "evidencia": "docs/qa-attempts/f12/view-f4uv1-s10102026 (rodada f4uv1, depois do uvSize)"
+  },
+  "frost_beast": {
+    "nota": 4,
+    "visto": "silhueta clara, textura coerente, modelo inteiro no retrato",
+    "evidencia": "docs/renascimento/f4/familia-snow.png (rodada f4fam1, retrato do bestiário a passo cheio)"
+  },
+  "crypt_ghoul": {
+    "nota": 4,
+    "visto": "silhueta clara, textura coerente, modelo inteiro no retrato",
+    "evidencia": "docs/renascimento/f4/familia-cave.png (rodada f4fam1, retrato do bestiário a passo cheio)"
+  },
+  "root_scuttler": {
+    "nota": 4,
+    "visto": "silhueta clara, textura coerente, modelo inteiro no retrato",
+    "evidencia": "docs/renascimento/f4/familia-swamp.png (rodada f4fam1, retrato do bestiário a passo cheio)"
+  },
+  "lantern_wraith": {
+    "nota": 4,
+    "visto": "silhueta clara, textura coerente, modelo inteiro no retrato",
+    "evidencia": "docs/renascimento/f4/familia-cave.png (rodada f4fam1, retrato do bestiário a passo cheio)"
+  },
+  "moon_gorgon": {
+    "nota": 4,
+    "visto": "silhueta clara, textura coerente, modelo inteiro no retrato",
+    "evidencia": "docs/renascimento/f4/familia-swamp.png (rodada f4fam1, retrato do bestiário a passo cheio)"
+  },
+  "coral_hippocampus": {
+    "nota": 4,
+    "visto": "silhueta clara, textura coerente, modelo inteiro no retrato",
+    "evidencia": "docs/renascimento/f4/familia-ocean.png (rodada f4fam1, retrato do bestiário a passo cheio)"
+  },
+  "cloud_hippogryph": {
+    "nota": 4,
+    "visto": "silhueta clara, textura coerente, modelo inteiro no retrato",
+    "evidencia": "docs/renascimento/f4/familia-mountain.png (rodada f4fam1, retrato do bestiário a passo cheio)"
+  },
+  "amber_drone": {
+    "nota": 4,
+    "visto": "silhueta clara, textura coerente, modelo inteiro no retrato",
+    "evidencia": "docs/renascimento/f4/familia-desert.png (rodada f4fam1, retrato do bestiário a passo cheio)"
+  },
+  "amber_soldier": {
+    "nota": 4,
+    "visto": "silhueta clara, textura coerente, modelo inteiro no retrato",
+    "evidencia": "docs/renascimento/f4/familia-desert.png (rodada f4fam1, retrato do bestiário a passo cheio)"
+  },
+  "amber_worker": {
+    "nota": 4,
+    "visto": "silhueta clara, textura coerente, modelo inteiro no retrato",
+    "evidencia": "docs/renascimento/f4/familia-desert.png (rodada f4fam1, retrato do bestiário a passo cheio)"
+  },
+  "amber_queen": {
+    "nota": 4,
+    "visto": "silhueta clara, textura coerente, modelo inteiro no retrato",
+    "evidencia": "docs/renascimento/f4/familia-cave.png (rodada f4fam1, retrato do bestiário a passo cheio)"
+  },
+  "amber_sentinel": {
+    "nota": 4,
+    "visto": "silhueta clara, textura coerente, modelo inteiro no retrato",
+    "evidencia": "docs/renascimento/f4/familia-jungle.png (rodada f4fam1, retrato do bestiário a passo cheio)"
+  },
+  "glade_pixie": {
+    "nota": 4,
+    "visto": "silhueta clara, textura coerente, modelo inteiro no retrato",
+    "evidencia": "docs/renascimento/f4/familia-forest.png (rodada f4fam1, retrato do bestiário a passo cheio)"
+  },
+  "bronze_raptor": {
+    "nota": 4,
+    "visto": "silhueta clara, textura coerente, modelo inteiro no retrato",
+    "evidencia": "docs/renascimento/f4/familia-swamp.png (rodada f4fam1, retrato do bestiário a passo cheio)"
+  },
+  "moss_troll": {
+    "nota": 4,
+    "visto": "verde legível, forma de troll visível no retrato",
+    "falta": "",
+    "evidencia": "docs/renascimento/f4/vt-troll-vront.png (rodada f4vt1: textura com contraste esticado)"
+  },
+  "ember_drake": {
+    "nota": 4,
+    "visto": "textura agora cobre cada caixa sem falhas (uvSize)",
+    "evidencia": "docs/qa-attempts/f12/view-f4uv1-s10102026 (rodada f4uv1, depois do uvSize)"
+  },
+  "frost_drake": {
+    "nota": 4,
+    "visto": "textura agora cobre cada caixa sem falhas (uvSize)",
+    "evidencia": "docs/qa-attempts/f12/view-f4uv1-s10102026 (rodada f4uv1, depois do uvSize)"
+  },
+  "tide_serpent": {
+    "nota": 4,
+    "visto": "corpo inteiro e contínuo com a crista; os buracos eram faces lendo texels vazios (uvSize resolveu)",
+    "evidencia": "docs/qa-attempts/f12/view-f4uv1-s10102026 (rodada f4uv1, depois do uvSize)"
+  },
+  "river_crab": {
+    "nota": 4,
+    "visto": "silhueta clara, textura coerente, modelo inteiro no retrato",
+    "evidencia": "docs/renascimento/f4/familia-beach.png (rodada f4fam1, retrato do bestiário a passo cheio)"
+  },
+  "aurora_reindeer": {
+    "nota": 4,
+    "visto": "silhueta clara, textura coerente, modelo inteiro no retrato",
+    "evidencia": "docs/renascimento/f4/familia-snow.png (rodada f4fam1, retrato do bestiário a passo cheio)"
+  },
+  "rune_ibex": {
+    "nota": 4,
+    "visto": "silhueta clara, textura coerente, modelo inteiro no retrato",
+    "evidencia": "docs/renascimento/f4/familia-mountain.png (rodada f4fam1, retrato do bestiário a passo cheio)"
+  },
+  "walking_sapling": {
+    "nota": 4,
+    "visto": "silhueta clara, textura coerente, modelo inteiro no retrato",
+    "evidencia": "docs/renascimento/f4/familia-forest.png (rodada f4fam1, retrato do bestiário a passo cheio)"
+  },
+  "cicaptera": {
+    "nota": 4,
+    "visto": "inteira no retrato, asas e cauda dentro do quadro",
+    "evidencia": "docs/qa-attempts/f12/view-f4fix1-s10102026 (rodada f4fix1, depois das correções)"
+  },
+  "velvet_lurker": {
+    "nota": 4,
+    "visto": "silhueta clara, textura coerente, modelo inteiro no retrato",
+    "evidencia": "docs/renascimento/f4/familia-taiga.png (rodada f4fam1, retrato do bestiário a passo cheio)"
+  },
+  "glade_plumper": {
+    "nota": 4,
+    "visto": "silhueta clara, textura coerente, modelo inteiro no retrato",
+    "evidencia": "docs/renascimento/f4/familia-plains.png (rodada f4fam1, retrato do bestiário a passo cheio)"
+  },
+  "vrontausaurus": {
+    "nota": 4,
+    "visto": "quadrúpede pesado, pernas sob o corpo, cabeça erguida, passo curto",
+    "falta": "",
+    "evidencia": "docs/renascimento/f4/vt-troll-vront.png (rodadas f4vt1 e f4vt2)"
+  },
+  "alligator_snapping_turtle": {
+    "nota": 4,
+    "visto": "silhueta clara, textura coerente, modelo inteiro no retrato",
+    "evidencia": "docs/renascimento/f4/familia-swamp.png (rodada f4fam1, retrato do bestiário a passo cheio)"
+  },
+  "anteater": {
+    "nota": 4,
+    "visto": "silhueta clara, textura coerente, modelo inteiro no retrato",
+    "evidencia": "docs/renascimento/f4/familia-savanna.png (rodada f4fam1, retrato do bestiário a passo cheio)"
+  },
+  "bald_eagle": {
+    "nota": 4,
+    "visto": "silhueta clara, textura coerente, modelo inteiro no retrato",
+    "evidencia": "docs/renascimento/f4/familia-mountain.png (rodada f4fam1, retrato do bestiário a passo cheio)"
+  },
+  "banana_slug": {
+    "nota": 4,
+    "visto": "silhueta clara, textura coerente, modelo inteiro no retrato",
+    "evidencia": "docs/renascimento/f4/familia-forest.png (rodada f4fam1, retrato do bestiário a passo cheio)"
+  },
+  "bison": {
+    "nota": 4,
+    "visto": "silhueta clara, textura coerente, modelo inteiro no retrato",
+    "evidencia": "docs/renascimento/f4/familia-plains.png (rodada f4fam1, retrato do bestiário a passo cheio)"
+  },
+  "blobfish": {
+    "nota": 4,
+    "visto": "silhueta clara, textura coerente, modelo inteiro no retrato",
+    "evidencia": "docs/renascimento/f4/familia-deep_ocean.png (rodada f4fam1, retrato do bestiário a passo cheio)"
+  },
+  "blue_jay": {
+    "nota": 4,
+    "visto": "silhueta clara, textura coerente, modelo inteiro no retrato",
+    "evidencia": "docs/renascimento/f4/familia-forest.png (rodada f4fam1, retrato do bestiário a passo cheio)"
+  },
+  "bunfungus": {
+    "nota": 4,
+    "visto": "silhueta clara, textura coerente, modelo inteiro no retrato",
+    "evidencia": "docs/renascimento/f4/familia-mushroom.png (rodada f4fam1, retrato do bestiário a passo cheio)"
+  },
+  "cachalot_whale": {
+    "nota": 4,
+    "visto": "silhueta clara, textura coerente, modelo inteiro no retrato",
+    "evidencia": "docs/renascimento/f4/familia-deep_ocean.png (rodada f4fam1, retrato do bestiário a passo cheio)"
+  },
+  "caiman": {
+    "nota": 4,
+    "visto": "silhueta clara, textura coerente, modelo inteiro no retrato",
+    "evidencia": "docs/renascimento/f4/familia-swamp.png (rodada f4fam1, retrato do bestiário a passo cheio)"
+  },
+  "capuchin_monkey": {
+    "nota": 4,
+    "visto": "silhueta clara, textura coerente, modelo inteiro no retrato",
+    "evidencia": "docs/renascimento/f4/familia-jungle.png (rodada f4fam1, retrato do bestiário a passo cheio)"
+  },
+  "catfish": {
+    "nota": 4,
+    "visto": "silhueta clara, textura coerente, modelo inteiro no retrato",
+    "evidencia": "docs/renascimento/f4/familia-river.png (rodada f4fam1, retrato do bestiário a passo cheio)"
+  },
+  "cockroach": {
+    "nota": 4,
+    "visto": "silhueta clara, textura coerente, modelo inteiro no retrato",
+    "evidencia": "docs/renascimento/f4/familia-cave.png (rodada f4fam1, retrato do bestiário a passo cheio)"
+  },
+  "comb_jelly": {
+    "nota": 4,
+    "visto": "silhueta clara, textura coerente, modelo inteiro no retrato",
+    "evidencia": "docs/renascimento/f4/familia-ocean.png (rodada f4fam1, retrato do bestiário a passo cheio)"
+  },
+  "cosmaw": {
+    "nota": 4,
+    "visto": "silhueta clara, textura coerente, modelo inteiro no retrato",
+    "evidencia": "docs/renascimento/f4/familia-end.png (rodada f4fam1, retrato do bestiário a passo cheio)"
+  },
+  "cosmic_cod": {
+    "nota": 4,
+    "visto": "silhueta clara, textura coerente, modelo inteiro no retrato",
+    "evidencia": "docs/renascimento/f4/familia-end.png (rodada f4fam1, retrato do bestiário a passo cheio)"
+  },
+  "crimson_mosquito": {
+    "nota": 4,
+    "visto": "silhueta clara, textura coerente, modelo inteiro no retrato",
+    "evidencia": "docs/renascimento/f4/familia-nether.png (rodada f4fam1, retrato do bestiário a passo cheio)"
+  },
+  "crocodile": {
+    "nota": 4,
+    "visto": "silhueta clara, textura coerente, modelo inteiro no retrato",
+    "evidencia": "docs/renascimento/f4/familia-jungle.png (rodada f4fam1, retrato do bestiário a passo cheio)"
+  },
+  "crow": {
+    "nota": 4,
+    "visto": "silhueta clara, textura coerente, modelo inteiro no retrato",
+    "evidencia": "docs/renascimento/f4/familia-forest.png (rodada f4fam1, retrato do bestiário a passo cheio)"
+  },
+  "devils_hole_pupfish": {
+    "nota": 4,
+    "visto": "silhueta clara, textura coerente, modelo inteiro no retrato",
+    "evidencia": "docs/renascimento/f4/familia-desert_water.png (rodada f4fam1, retrato do bestiário a passo cheio)"
+  },
+  "drop_bear": {
+    "nota": 4,
+    "visto": "silhueta clara, textura coerente, modelo inteiro no retrato",
+    "evidencia": "docs/renascimento/f4/familia-jungle.png (rodada f4fam1, retrato do bestiário a passo cheio)"
+  },
+  "elephant": {
+    "nota": 4,
+    "visto": "silhueta clara, textura coerente, modelo inteiro no retrato",
+    "evidencia": "docs/renascimento/f4/familia-savanna.png (rodada f4fam1, retrato do bestiário a passo cheio)"
+  },
+  "emu": {
+    "nota": 4,
+    "visto": "silhueta clara, textura coerente, modelo inteiro no retrato",
+    "evidencia": "docs/renascimento/f4/familia-savanna.png (rodada f4fam1, retrato do bestiário a passo cheio)"
+  },
+  "endergrade": {
+    "nota": 4,
+    "visto": "inteiro no retrato",
+    "evidencia": "docs/qa-attempts/f12/view-f4fix1-s10102026 (rodada f4fix1, depois das correções)"
+  },
+  "enderiophage": {
+    "nota": 4,
+    "visto": "silhueta clara, textura coerente, modelo inteiro no retrato",
+    "evidencia": "docs/renascimento/f4/familia-end.png (rodada f4fam1, retrato do bestiário a passo cheio)"
+  },
+  "farseer": {
+    "nota": 4,
+    "visto": "silhueta clara, textura coerente, modelo inteiro no retrato",
+    "evidencia": "docs/renascimento/f4/familia-end.png (rodada f4fam1, retrato do bestiário a passo cheio)"
+  },
+  "flutter": {
+    "nota": 4,
+    "visto": "silhueta clara, textura coerente, modelo inteiro no retrato",
+    "evidencia": "docs/renascimento/f4/familia-magic_forest.png (rodada f4fam1, retrato do bestiário a passo cheio)"
+  },
+  "fly": {
+    "nota": 4,
+    "visto": "pequena e inteira no retrato",
+    "evidencia": "docs/qa-attempts/f12/view-f4fix1-s10102026 (rodada f4fix1, depois das correções)"
+  },
+  "flying_fish": {
+    "nota": 4,
+    "visto": "silhueta clara, textura coerente, modelo inteiro no retrato",
+    "evidencia": "docs/renascimento/f4/familia-warm_ocean.png (rodada f4fam1, retrato do bestiário a passo cheio)"
+  },
+  "frilled_shark": {
+    "nota": 4,
+    "visto": "silhueta clara, textura coerente, modelo inteiro no retrato",
+    "evidencia": "docs/renascimento/f4/familia-deep_ocean.png (rodada f4fam1, retrato do bestiário a passo cheio)"
+  },
+  "froststalker": {
+    "nota": 4,
+    "visto": "silhueta clara, textura coerente, modelo inteiro no retrato",
+    "evidencia": "docs/renascimento/f4/familia-snow.png (rodada f4fam1, retrato do bestiário a passo cheio)"
+  },
+  "gazelle": {
+    "nota": 4,
+    "visto": "silhueta clara, textura coerente, modelo inteiro no retrato",
+    "evidencia": "docs/renascimento/f4/familia-savanna.png (rodada f4fam1, retrato do bestiário a passo cheio)"
+  },
+  "gelada_monkey": {
+    "nota": 4,
+    "visto": "silhueta clara, textura coerente, modelo inteiro no retrato",
+    "evidencia": "docs/renascimento/f4/familia-mountain.png (rodada f4fam1, retrato do bestiário a passo cheio)"
+  },
+  "giant_squid": {
+    "nota": 4,
+    "visto": "silhueta clara, textura coerente, modelo inteiro no retrato",
+    "evidencia": "docs/renascimento/f4/familia-deep_ocean.png (rodada f4fam1, retrato do bestiário a passo cheio)"
+  },
+  "gorilla": {
+    "nota": 4,
+    "visto": "silhueta clara, textura coerente, modelo inteiro no retrato",
+    "evidencia": "docs/renascimento/f4/familia-jungle.png (rodada f4fam1, retrato do bestiário a passo cheio)"
+  },
+  "grizzly_bear": {
+    "nota": 4,
+    "visto": "silhueta clara, textura coerente, modelo inteiro no retrato",
+    "evidencia": "docs/renascimento/f4/familia-taiga.png (rodada f4fam1, retrato do bestiário a passo cheio)"
+  },
+  "guster": {
+    "nota": 4,
+    "visto": "silhueta clara, textura coerente, modelo inteiro no retrato",
+    "evidencia": "docs/renascimento/f4/familia-desert.png (rodada f4fam1, retrato do bestiário a passo cheio)"
+  },
+  "hammerhead_shark": {
+    "nota": 4,
+    "visto": "silhueta clara, textura coerente, modelo inteiro no retrato",
+    "evidencia": "docs/renascimento/f4/familia-warm_ocean.png (rodada f4fam1, retrato do bestiário a passo cheio)"
+  },
+  "hummingbird": {
+    "nota": 4,
+    "visto": "silhueta clara, textura coerente, modelo inteiro no retrato",
+    "evidencia": "docs/renascimento/f4/familia-jungle.png (rodada f4fam1, retrato do bestiário a passo cheio)"
+  },
+  "jerboa": {
+    "nota": 4,
+    "visto": "silhueta clara, textura coerente, modelo inteiro no retrato",
+    "evidencia": "docs/renascimento/f4/familia-desert.png (rodada f4fam1, retrato do bestiário a passo cheio)"
+  },
+  "kangaroo": {
+    "nota": 4,
+    "visto": "silhueta clara, textura coerente, modelo inteiro no retrato",
+    "evidencia": "docs/renascimento/f4/familia-savanna.png (rodada f4fam1, retrato do bestiário a passo cheio)"
+  },
+  "komodo_dragon": {
+    "nota": 4,
+    "visto": "silhueta clara, textura coerente, modelo inteiro no retrato",
+    "evidencia": "docs/renascimento/f4/familia-savanna.png (rodada f4fam1, retrato do bestiário a passo cheio)"
+  },
+  "laviathan": {
+    "nota": 4,
+    "visto": "silhueta clara, textura coerente, modelo inteiro no retrato",
+    "evidencia": "docs/renascimento/f4/familia-nether.png (rodada f4fam1, retrato do bestiário a passo cheio)"
+  },
+  "leafcutter_ant": {
+    "nota": 4,
+    "visto": "silhueta clara, textura coerente, modelo inteiro no retrato",
+    "evidencia": "docs/renascimento/f4/familia-jungle.png (rodada f4fam1, retrato do bestiário a passo cheio)"
+  },
+  "lobster": {
+    "nota": 4,
+    "visto": "silhueta clara, textura coerente, modelo inteiro no retrato",
+    "evidencia": "docs/renascimento/f4/familia-ocean.png (rodada f4fam1, retrato do bestiário a passo cheio)"
+  },
+  "maned_wolf": {
+    "nota": 4,
+    "visto": "silhueta clara, textura coerente, modelo inteiro no retrato",
+    "evidencia": "docs/renascimento/f4/familia-savanna.png (rodada f4fam1, retrato do bestiário a passo cheio)"
+  },
+  "mantis_shrimp": {
+    "nota": 4,
+    "visto": "silhueta clara, textura coerente, modelo inteiro no retrato",
+    "evidencia": "docs/renascimento/f4/familia-warm_ocean.png (rodada f4fam1, retrato do bestiário a passo cheio)"
+  },
+  "mimic_octopus": {
+    "nota": 4,
+    "visto": "silhueta clara, textura coerente, modelo inteiro no retrato",
+    "evidencia": "docs/renascimento/f4/familia-warm_ocean.png (rodada f4fam1, retrato do bestiário a passo cheio)"
+  },
+  "mimicube": {
+    "nota": 4,
+    "visto": "cubo de gelatina translúcido com o miolo e os olhos visíveis por dentro",
+    "evidencia": "docs/qa-attempts/f12/view-f4fix1-s10102026 (rodada f4fix1, depois das correções)"
+  },
+  "moose": {
+    "nota": 4,
+    "visto": "silhueta clara, textura coerente, modelo inteiro no retrato",
+    "evidencia": "docs/renascimento/f4/familia-taiga.png (rodada f4fam1, retrato do bestiário a passo cheio)"
+  },
+  "mudskipper": {
+    "nota": 4,
+    "visto": "silhueta clara, textura coerente, modelo inteiro no retrato",
+    "evidencia": "docs/renascimento/f4/familia-swamp.png (rodada f4fam1, retrato do bestiário a passo cheio)"
+  },
+  "mungus": {
+    "nota": 4,
+    "visto": "silhueta clara, textura coerente, modelo inteiro no retrato",
+    "evidencia": "docs/renascimento/f4/familia-mushroom.png (rodada f4fam1, retrato do bestiário a passo cheio)"
+  },
+  "orca": {
+    "nota": 4,
+    "visto": "silhueta clara, textura coerente, modelo inteiro no retrato",
+    "evidencia": "docs/renascimento/f4/familia-cold_ocean.png (rodada f4fam1, retrato do bestiário a passo cheio)"
+  },
+  "platypus": {
+    "nota": 4,
+    "visto": "silhueta clara, textura coerente, modelo inteiro no retrato",
+    "evidencia": "docs/renascimento/f4/familia-river.png (rodada f4fam1, retrato do bestiário a passo cheio)"
+  },
+  "potoo": {
+    "nota": 4,
+    "visto": "silhueta clara, textura coerente, modelo inteiro no retrato",
+    "evidencia": "docs/renascimento/f4/familia-jungle.png (rodada f4fam1, retrato do bestiário a passo cheio)"
+  },
+  "raccoon": {
+    "nota": 4,
+    "visto": "silhueta clara, textura coerente, modelo inteiro no retrato",
+    "evidencia": "docs/renascimento/f4/familia-forest.png (rodada f4fam1, retrato do bestiário a passo cheio)"
+  },
+  "rain_frog": {
+    "nota": 4,
+    "visto": "silhueta clara, textura coerente, modelo inteiro no retrato",
+    "evidencia": "docs/renascimento/f4/familia-desert.png (rodada f4fam1, retrato do bestiário a passo cheio)"
+  },
+  "rattlesnake": {
+    "nota": 4,
+    "visto": "silhueta clara, textura coerente, modelo inteiro no retrato",
+    "evidencia": "docs/renascimento/f4/familia-badlands.png (rodada f4fam1, retrato do bestiário a passo cheio)"
+  },
+  "rhinoceros": {
+    "nota": 4,
+    "visto": "inteiro no retrato (antes saía cortado)",
+    "evidencia": "docs/qa-attempts/f12/view-f4fix1-s10102026 (rodada f4fix1, depois das correções)"
+  },
+  "roadrunner": {
+    "nota": 4,
+    "visto": "silhueta clara, textura coerente, modelo inteiro no retrato",
+    "evidencia": "docs/renascimento/f4/familia-desert.png (rodada f4fam1, retrato do bestiário a passo cheio)"
+  },
+  "rocky_roller": {
+    "nota": 4,
+    "visto": "silhueta clara, textura coerente, modelo inteiro no retrato",
+    "evidencia": "docs/renascimento/f4/familia-cave.png (rodada f4fam1, retrato do bestiário a passo cheio)"
+  },
+  "sea_bear": {
+    "nota": 4,
+    "visto": "silhueta clara, textura coerente, modelo inteiro no retrato",
+    "evidencia": "docs/renascimento/f4/familia-deep_ocean.png (rodada f4fam1, retrato do bestiário a passo cheio)"
+  },
+  "seagull": {
+    "nota": 4,
+    "visto": "silhueta clara, textura coerente, modelo inteiro no retrato",
+    "evidencia": "docs/renascimento/f4/familia-beach.png (rodada f4fam1, retrato do bestiário a passo cheio)"
+  },
+  "seal": {
+    "nota": 4,
+    "visto": "silhueta clara, textura coerente, modelo inteiro no retrato",
+    "evidencia": "docs/renascimento/f4/familia-cold_ocean.png (rodada f4fam1, retrato do bestiário a passo cheio)"
+  },
+  "shoebill": {
+    "nota": 4,
+    "visto": "silhueta clara, textura coerente, modelo inteiro no retrato",
+    "evidencia": "docs/renascimento/f4/familia-swamp.png (rodada f4fam1, retrato do bestiário a passo cheio)"
+  },
+  "skelewag": {
+    "nota": 4,
+    "visto": "silhueta clara, textura coerente, modelo inteiro no retrato",
+    "evidencia": "docs/renascimento/f4/familia-ocean.png (rodada f4fam1, retrato do bestiário a passo cheio)"
+  },
+  "skreecher": {
+    "nota": 4,
+    "visto": "silhueta clara, textura coerente, modelo inteiro no retrato",
+    "evidencia": "docs/renascimento/f4/familia-cave.png (rodada f4fam1, retrato do bestiário a passo cheio)"
+  },
+  "skunk": {
+    "nota": 4,
+    "visto": "cauda erguida típica, corpo listrado legível nos dois quadros",
+    "evidencia": "docs/qa-attempts/f12/view-f4fix1-s10102026 (rodada f4fix1, depois das correções)"
+  },
+  "snow_leopard": {
+    "nota": 4,
+    "visto": "silhueta clara, textura coerente, modelo inteiro no retrato",
+    "evidencia": "docs/renascimento/f4/familia-snow.png (rodada f4fam1, retrato do bestiário a passo cheio)"
+  },
+  "soul_vulture": {
+    "nota": 4,
+    "visto": "silhueta clara, textura coerente, modelo inteiro no retrato",
+    "evidencia": "docs/renascimento/f4/familia-nether.png (rodada f4fam1, retrato do bestiário a passo cheio)"
+  },
+  "spectre": {
+    "nota": 4,
+    "visto": "silhueta clara, textura coerente, modelo inteiro no retrato",
+    "evidencia": "docs/renascimento/f4/familia-end.png (rodada f4fam1, retrato do bestiário a passo cheio)"
+  },
+  "straddler": {
+    "nota": 4,
+    "visto": "silhueta clara, textura coerente, modelo inteiro no retrato",
+    "evidencia": "docs/renascimento/f4/familia-nether.png (rodada f4fam1, retrato do bestiário a passo cheio)"
+  },
+  "stradpole": {
+    "nota": 4,
+    "visto": "inteiro no retrato, cauda visível",
+    "evidencia": "docs/qa-attempts/f12/view-f4fix1-s10102026 (rodada f4fix1, depois das correções)"
+  },
+  "sugar_glider": {
+    "nota": 4,
+    "visto": "silhueta clara, textura coerente, modelo inteiro no retrato",
+    "evidencia": "docs/renascimento/f4/familia-forest.png (rodada f4fam1, retrato do bestiário a passo cheio)"
+  },
+  "sunbird": {
+    "nota": 4,
+    "visto": "silhueta clara, textura coerente, modelo inteiro no retrato",
+    "evidencia": "docs/renascimento/f4/familia-mountain.png (rodada f4fam1, retrato do bestiário a passo cheio)"
+  },
+  "tarantula_hawk": {
+    "nota": 4,
+    "visto": "silhueta clara, textura coerente, modelo inteiro no retrato",
+    "evidencia": "docs/renascimento/f4/familia-desert.png (rodada f4fam1, retrato do bestiário a passo cheio)"
+  },
+  "tasmanian_devil": {
+    "nota": 4,
+    "visto": "silhueta clara, textura coerente, modelo inteiro no retrato",
+    "evidencia": "docs/renascimento/f4/familia-taiga.png (rodada f4fam1, retrato do bestiário a passo cheio)"
+  },
+  "terrapin": {
+    "nota": 4,
+    "visto": "silhueta clara, textura coerente, modelo inteiro no retrato",
+    "evidencia": "docs/renascimento/f4/familia-river.png (rodada f4fam1, retrato do bestiário a passo cheio)"
+  },
+  "tiger": {
+    "nota": 4,
+    "visto": "galope com as patas alternando e o corpo quase sem rolar; a forma lê bem a passo cheio; a mordida recua e lança a cabeça até o alvo",
+    "evidencia": "docs/qa-attempts/f12/view-f4fix1-s10102026 (rodada f4fix1, depois das correções); mordida: docs/renascimento/f4/golpes-tigre-moscardo-1.png (f4strike1)"
+  },
+  "toucan": {
+    "nota": 4,
+    "visto": "silhueta clara, textura coerente, modelo inteiro no retrato",
+    "evidencia": "docs/renascimento/f4/familia-jungle.png (rodada f4fam1, retrato do bestiário a passo cheio)"
+  },
+  "triops": {
+    "nota": 4,
+    "visto": "silhueta clara, textura coerente, modelo inteiro no retrato",
+    "evidencia": "docs/renascimento/f4/familia-river.png (rodada f4fam1, retrato do bestiário a passo cheio)"
+  },
+  "tusklin": {
+    "nota": 4,
+    "visto": "silhueta clara, textura coerente, modelo inteiro no retrato",
+    "evidencia": "docs/renascimento/f4/familia-nether.png (rodada f4fam1, retrato do bestiário a passo cheio)"
+  },
+  "warped_mosco": {
+    "nota": 4,
+    "visto": "os socos chegam ao boneco na borda do alcance sem o corpo entrar nele",
+    "falta": "",
+    "evidencia": "docs/renascimento/f4/golpes-moscardo-2.png (rodada f4strike2: alcance 1,4, avanço 0,1)"
+  },
+  "warped_toad": {
+    "nota": 4,
+    "visto": "silhueta clara, textura coerente, modelo inteiro no retrato",
+    "evidencia": "docs/renascimento/f4/familia-nether.png (rodada f4fam1, retrato do bestiário a passo cheio)"
+  },
+  "basalt_colossus": {
+    "nota": 4,
+    "visto": "silhueta clara, textura coerente, modelo inteiro no retrato",
+    "evidencia": "docs/renascimento/f4/familia-mountain.png (rodada f4fam1, retrato do bestiário a passo cheio)"
+  },
+  "living_flame": {
+    "nota": 4,
+    "visto": "silhueta clara, textura coerente, modelo inteiro no retrato",
+    "evidencia": "docs/renascimento/f4/familia-nether.png (rodada f4fam1, retrato do bestiário a passo cheio)"
+  },
+  "tide_guardian": {
+    "nota": 4,
+    "visto": "silhueta clara, textura coerente, modelo inteiro no retrato",
+    "evidencia": "docs/renascimento/f4/familia-beach.png (rodada f4fam1, retrato do bestiário a passo cheio)"
+  },
+  "gale_lord": {
+    "nota": 4,
+    "visto": "silhueta clara, textura coerente, modelo inteiro no retrato",
+    "evidencia": "docs/renascimento/f4/familia-mountain.png (rodada f4fam1, retrato do bestiário a passo cheio)"
+  }
 }

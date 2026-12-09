@@ -1,5 +1,5 @@
 {
-  "width": 64,
+  "width": 128,
   "height": 64,
   "nodes": [
     {
@@ -41,7 +41,7 @@
                 16.0
               ],
               "uv": [
-                0.0,
+                64.0,
                 0.0
               ],
               "mirror": false,
@@ -237,7 +237,9 @@
   "modifications": {
     "omitted_optional_parts": [],
     "ground_alignment": 0.0,
-    "adaptations": [],
+    "adaptations": [
+      "F4: outer jelly given its own translucent texels at uv 64,0 (texture widened to 128); in the source its uv overlapped the eyes and was blank"
+    ],
     "animation": "Resolved native cycles/keyframes and flight/swim/rest transitions converted to data; remaining poses authored in Aetheria."
   },
   "texture_source": "src/main/resources/assets/alexsmobs/textures/entity/mimicube.png",

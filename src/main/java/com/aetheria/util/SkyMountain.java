@@ -27,7 +27,11 @@ public final class SkyMountain {
         // Íngreme sob o cume, suavizando até um sopé manso: (1-t)^2 (1+0.8t).
         double f=(1-t)*(1-t)*(1+.8*t);
         double rough=2.2*Math.sin(x*.13+z*.05)*Math.cos(z*.11-x*.04)+1.2*Math.sin((x-z)*.31);
-        int y=(int)Math.round(BASE+(TOP-BASE)*f+rough*(1-f));
+        // F16: terraces on the smooth profile (before the roughness), a ledge every six blocks with a short step
+        // down, so the flank reads as walkable ground and not a smooth cone; the profile stays monotonic.
+        int smooth=(int)Math.round((TOP-BASE)*f),m=Math.floorMod(smooth,6);
+        int terraced=smooth-m+(m>=4?(m-3)*2:0);
+        int y=(int)Math.round(BASE+terraced+rough*(1-f));
         return Math.min(TOP-1,Math.max(BASE-2,y));
     }
     /** Face de baixo da coluna (o bloco mais baixo), ou {@link #NONE} fora dela. */

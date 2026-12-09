@@ -70,7 +70,7 @@ public final class QuestScreen extends AetheriaScreen {
         if("off".equals(hints))return Text.translatable("ui.aetheria.quest.begins.off");
         var where=where(q,p);
         if(!"normal".equals(hints)||q.objectives().isEmpty())return where;
-        return where.copy().append(" ").append(Text.translatable("ui.aetheria.quest.begins.first",objectiveText(q.objectives().getFirst())));
+        return where.copy().append(" ").append(Text.translatable("ui.aetheria.quest.begins.first",objectiveText(q,0)));
     }
     private static Text where(QuestDefinition q,PlayerQuestData p){
         if(com.aetheria.quests.QuestTriggers.kind(q)==com.aetheria.quests.QuestTriggers.Kind.CONTEXT&&com.aetheria.quests.QuestTriggers.contextLoad(p.active())>=com.aetheria.quests.QuestTriggers.CONTEXT_LIMIT)
@@ -125,7 +125,9 @@ public final class QuestScreen extends AetheriaScreen {
         selected=Quests.byId(id).orElseThrow();category=data().isActive(id)?0:data().isClaimed(id)?1:2;
         rowsFor=null;rows(data());reveal();listShown=listScroll;
     }
-    public static Text questTitle(QuestDefinition q) { return q.title().isEmpty()?Text.translatable(q.titleKey()):Text.literal(q.title()); }
+    public static Text questTitle(QuestDefinition q) { return com.aetheria.quests.QuestText.title(q); }
+    /** A step in the reader's language: its own words when it has them, else described from its type and target. */
+    public static Text objectiveText(QuestDefinition q,int index) { var t=com.aetheria.quests.QuestText.step(q,index); return t!=null?t:objectiveText(q.objectives().get(index)); }
     public static Text objectiveText(QuestObjective objective) {
         if (!objective.label().isEmpty()) return Text.literal(objective.label());
         String id = objective.target().replace(':', '.');
@@ -232,10 +234,10 @@ public final class QuestScreen extends AetheriaScreen {
             for(int i=0;i<said.size();i++){
                 // Quests da história trazem quatro falas (oferta, lembrete, entrega, memória); tarefas podem trazer menos.
                 if(said.size()==4){if(y+9>=top&&y<=bottom)UiKit.text(c,textRenderer,Text.translatable(LINE_CAPTIONS[i]).getString(),DX,y,UiKit.TEXT_GOLD);y+=11;}
-                y=flow(c,Text.literal(said.get(i)),DX,y,DW,UiKit.TEXT,top,bottom)+6;
+                y=flow(c,com.aetheria.quests.QuestText.dialogue(selected,i),DX,y,DW,UiKit.TEXT,top,bottom)+6;
             }
         }else{
-            y=flow(c,selected.description().isEmpty()?Text.translatable("quest.aetheria."+selected.id()+".description"):Text.literal(selected.description()),DX,y,DW,UiKit.TEXT,top,bottom)+4;
+            y=flow(c,com.aetheria.quests.QuestText.description(selected),DX,y,DW,UiKit.TEXT,top,bottom)+4;
             if(y+1>=top&&y<=bottom)UiKit.divider(c,DX,y,DW);y+=7;
             // Cada passo, em ordem: concluídos, o que está em andamento (com sua barra) e os que ainda estão fechados.
             int current=0;
@@ -246,7 +248,7 @@ public final class QuestScreen extends AetheriaScreen {
                 boolean done=p.isClaimed(selected.id())||started&&progress>=objective.count(),now=started&&!done&&i==current;
                 int tint=done?UiKit.TEXT_GREEN:now?UiKit.TEXT:UiKit.TEXT_MUTED;
                 if(y+9>=top&&y<=bottom)UiKit.text(c,textRenderer,done?"✔":now?"▶":(i+1)+".",DX,y,done?UiKit.TEXT_GREEN:now?UiKit.TEXT_GOLD:UiKit.TEXT_MUTED);
-                y=flow(c,objectiveText(objective),DX+12,y,DW-12,tint,top,bottom);
+                y=flow(c,objectiveText(selected,i),DX+12,y,DW-12,tint,top,bottom);
                 if(now){
                     if(y+8>=top&&y<=bottom){UiKit.bar(c,DX+14,y+2,DW-62,5,progress/(float)objective.count(),UiKit.VIGOR_A,UiKit.VIGOR_B);
                         String count=progress+" / "+objective.count();UiKit.text(c,textRenderer,count,DX+DW-textRenderer.getWidth(count)-2,y,UiKit.TEXT);}

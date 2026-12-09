@@ -106,7 +106,7 @@ public final class QuestTracker {
         int i=0; while(i<q.objectives().size()-1 && p.progress().getOrDefault(PlayerQuestData.key(q.id(),i),0)>=q.objectives().get(i).count())i++;
         var step=q.objectives().get(i); int progress=Math.min(step.count(),p.progress().getOrDefault(PlayerQuestData.key(q.id(),i),0));
         v.titleLines=mc.textRenderer.wrapLines(QuestScreen.questTitle(q),WIDTH-27);
-        v.objectiveLines=mc.textRenderer.wrapLines(QuestScreen.objectiveText(step),WIDTH-18);
+        v.objectiveLines=mc.textRenderer.wrapLines(QuestScreen.objectiveText(q,i),WIDTH-18);
         v.progress=progress;v.count=step.count();
         v.textHeight=(v.titleLines.size()+v.objectiveLines.size())*10;
         var data = new PlayerQuestData(p.active(), p.claimed(), p.progress());

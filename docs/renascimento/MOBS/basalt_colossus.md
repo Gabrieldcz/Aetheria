@@ -33,7 +33,7 @@
 
 ## Onde nasce
 
-- **nenhum bioma** lista esta espécie
+- No santuário do campeão (evento do mundo), não em bioma
 
 ## Sons
 
@@ -48,6 +48,6 @@
 
 ## Bestiário
 
-- pt_br: **sem texto próprio** (só os rótulos de ecologia e atividade)
-- en_us: **sem texto próprio**
+- pt_br: Um monte de basalto que se levantou. Os dois punhos no alto: o chão em volta dele vai saltar, saia do círculo. A mão aberta para você: pedra sobe aos seus pés; ande antes que ela feche.
+- en_us: A hill of basalt that stood up. Both fists raised: the ground around it will heave, leave the circle. An open hand toward you: stone rises at your feet; move before it closes.
 

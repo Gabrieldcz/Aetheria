@@ -152,7 +152,7 @@ def card(s, p, geo, tex, biomes, sounds, pt, en, note):
           f"- Comida: `{p['food']}`" if p.get('food') else '- Não aceita comida',
           f"- Anfíbio: {'sim' if p.get('amphibious') else 'não'}; imune a fogo: {'sim' if p.get('fireImmune') else 'não'}", '']
     L += ['## Onde nasce', '']
-    L.append('- ' + (', '.join(f'`{b}`' for b in biomes) if biomes else '**nenhum bioma** lista esta espécie'))
+    L.append('- No santuário do campeão (evento do mundo), não em bioma' if sid in CHAMPIONS else '- ' + (', '.join(f'`{b}`' for b in biomes) if biomes else '**nenhum bioma** lista esta espécie'))
     L.append('')
     L += ['## Sons', '']
     for kind in ('ambientSound', 'hurtSound', 'deathSound'):
@@ -162,7 +162,8 @@ def card(s, p, geo, tex, biomes, sounds, pt, en, note):
     L.append('- Golpe: sons comuns de golpe da F3 (`creature_*`); passos: os do bloco pisado.')
     L.append('')
     L += ['## Loot', ''] + [f'- {x}' for x in loot_lines(sid)] + ['']
-    desc_pt, desc_en = pt.get(f'bestiary.aetheria.lore.{sid}'), en.get(f'bestiary.aetheria.lore.{sid}')
+    key = f'bestiary.aetheria.champion.{sid}' if sid in CHAMPIONS else f'bestiary.aetheria.lore.{sid}'
+    desc_pt, desc_en = pt.get(key), en.get(key)
     L += ['## Bestiário', '',
           f'- pt_br: {desc_pt}' if desc_pt else '- pt_br: **sem texto próprio** (só os rótulos de ecologia e atividade)',
           f'- en_us: {desc_en}' if desc_en else '- en_us: **sem texto próprio**', '']
@@ -195,7 +196,7 @@ def main():
             changed += 1
             if not check:
                 path.write_text(text, encoding='utf-8', newline='\n')
-        has_lore = f'bestiary.aetheria.lore.{sid}' in pt
+        has_lore = (f'bestiary.aetheria.champion.{sid}' if sid in CHAMPIONS else f'bestiary.aetheria.lore.{sid}') in pt
         moving = 'à mão' if sid in CHAMPIONS or sid in CODED else 'sim' if geo and any(d in ('walk', 'fly') for d in geo['drives']) else 'não'
         rows.append((sid, pt.get('entity.aetheria.' + sid, s['name']), ROLE.get(s['role'], s['role']),
                      note.get('nota', '—'), moving, 'sim' if has_lore else 'não', len(biomes.get(sid, []))))

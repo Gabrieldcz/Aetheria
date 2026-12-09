@@ -33,7 +33,7 @@
 
 ## Onde nasce
 
-- **nenhum bioma** lista esta espécie
+- No santuário do campeão (evento do mundo), não em bioma
 
 ## Sons
 
@@ -48,6 +48,6 @@
 
 ## Bestiário
 
-- pt_br: **sem texto próprio** (só os rótulos de ecologia e atividade)
-- en_us: **sem texto próprio**
+- pt_br: Casco, coral e uma pinça que não solta. De lado, com as barbatanas abertas: a onda vem em linha e arrasta. Erguido, com os braços no ar: gêiseres sob os seus pés. Não fique parado.
+- en_us: Shell, coral and a claw that does not let go. Side on, fins spread: the wave comes down a lane and drags. Reared up, both arms raised: geysers under your feet. Do not stand still.
 

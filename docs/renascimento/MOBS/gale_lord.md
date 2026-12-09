@@ -33,7 +33,7 @@
 
 ## Onde nasce
 
-- **nenhum bioma** lista esta espécie
+- No santuário do campeão (evento do mundo), não em bioma
 
 ## Sons
 
@@ -48,6 +48,6 @@
 
 ## Bestiário
 
-- pt_br: **sem texto próprio** (só os rótulos de ecologia e atividade)
-- en_us: **sem texto próprio**
+- pt_br: Bronze e marfim montados na própria tempestade. Braços abertos que se fecham: ele puxa tudo e depois arremessa; afaste-se cedo. A mão girando no alto: o funil vai andar até onde você estava.
+- en_us: Bronze and ivory riding their own storm. Arms flung wide, then closing: he draws everything in and hurls it out; get clear early. A hand stirring overhead: the funnel will walk to where you stood.
 

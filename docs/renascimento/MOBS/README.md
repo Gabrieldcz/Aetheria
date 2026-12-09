@@ -4,7 +4,7 @@
 
 - Com nota visual: 0 de 118
 - Com andar dirigido pelo passo ou pelo voo: 107 de 118, mais 11 com movimento escrito no código
-- Com texto próprio no bestiário: 114 de 118
+- Com texto próprio no bestiário: 118 de 118
 - Sem bioma de nascimento: 4
 
 | Criatura | Nome | Papel | Nota | Anda | Texto | Biomas |
@@ -19,7 +19,7 @@
 | [`aurora_reindeer`](aurora_reindeer.md) | Rena da Aurora | pacífico | — | sim | sim | 17 |
 | [`bald_eagle`](bald_eagle.md) | Águia-de-cabeça-branca | neutro | — | sim | sim | 18 |
 | [`banana_slug`](banana_slug.md) | Lesma-banana | pacífico | — | sim | sim | 12 |
-| [`basalt_colossus`](basalt_colossus.md) | Colosso de Basalto | hostil | — | à mão | não | 0 |
+| [`basalt_colossus`](basalt_colossus.md) | Colosso de Basalto | hostil | — | à mão | sim | 0 |
 | [`bison`](bison.md) | Bisão | neutro | — | sim | sim | 18 |
 | [`blobfish`](blobfish.md) | Peixe-bolha | pacífico | — | sim | sim | 5 |
 | [`blue_jay`](blue_jay.md) | Gaio-azul | pacífico | — | sim | sim | 14 |
@@ -57,7 +57,7 @@
 | [`frost_beast`](frost_beast.md) | Fera da Geada | hostil | — | sim | sim | 8 |
 | [`frost_drake`](frost_drake.md) | Draco Boreal | elite | — | sim | sim | 18 |
 | [`froststalker`](froststalker.md) | Caçador da Geada | hostil | — | sim | sim | 9 |
-| [`gale_lord`](gale_lord.md) | Senhor do Vendaval | hostil | — | à mão | não | 0 |
+| [`gale_lord`](gale_lord.md) | Senhor do Vendaval | hostil | — | à mão | sim | 0 |
 | [`gazelle`](gazelle.md) | Gazela | pacífico | — | sim | sim | 8 |
 | [`gelada_monkey`](gelada_monkey.md) | Gelada | neutro | — | sim | sim | 4 |
 | [`giant_squid`](giant_squid.md) | Lula-gigante | neutro | — | sim | sim | 5 |
@@ -74,7 +74,7 @@
 | [`lantern_wraith`](lantern_wraith.md) | Espectro da Lanterna | hostil | — | sim | sim | 20 |
 | [`laviathan`](laviathan.md) | Laviatã | neutro | — | sim | sim | 4 |
 | [`leafcutter_ant`](leafcutter_ant.md) | Formiga-cortadeira | pacífico | — | sim | sim | 11 |
-| [`living_flame`](living_flame.md) | Chama Viva | hostil | — | à mão | não | 0 |
+| [`living_flame`](living_flame.md) | Chama Viva | hostil | — | à mão | sim | 0 |
 | [`lobster`](lobster.md) | Lagosta | pacífico | — | sim | sim | 8 |
 | [`maned_wolf`](maned_wolf.md) | Lobo-guará | neutro | — | sim | sim | 12 |
 | [`mantis_shrimp`](mantis_shrimp.md) | Camarão-louva-a-deus | neutro | — | sim | sim | 4 |
@@ -116,7 +116,7 @@
 | [`tasmanian_devil`](tasmanian_devil.md) | Diabo-da-tasmânia | neutro | — | sim | sim | 3 |
 | [`terrapin`](terrapin.md) | Cágado | pacífico | — | sim | sim | 4 |
 | [`thorn_cockatrice`](thorn_cockatrice.md) | Cocatriz dos Espinhos | hostil | — | sim | sim | 5 |
-| [`tide_guardian`](tide_guardian.md) | Guardião da Maré | hostil | — | à mão | não | 0 |
+| [`tide_guardian`](tide_guardian.md) | Guardião da Maré | hostil | — | à mão | sim | 0 |
 | [`tide_serpent`](tide_serpent.md) | Serpente das Marés | hostil | — | à mão | sim | 11 |
 | [`tiger`](tiger.md) | Tigre | hostil | — | sim | sim | 5 |
 | [`toucan`](toucan.md) | Tucano | pacífico | — | sim | sim | 5 |

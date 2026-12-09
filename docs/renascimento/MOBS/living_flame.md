@@ -33,7 +33,7 @@
 
 ## Onde nasce
 
-- **nenhum bioma** lista esta espécie
+- No santuário do campeão (evento do mundo), não em bioma
 
 ## Sons
 
@@ -48,6 +48,6 @@
 
 ## Bestiário
 
-- pt_br: **sem texto próprio** (só os rótulos de ecologia e atividade)
-- en_us: **sem texto próprio**
+- pt_br: Fogo que aprendeu a andar. Quando afunda nas próprias brasas, o chão sob você vai entrar em erupção. Quando se inclina para trás e incha, saia da frente: a labareda corre em linha reta.
+- en_us: Fire that learned to walk. When it sinks into its own embers, the ground under you is about to erupt. When it leans back and swells, step aside: the blaze runs in a straight line.
 

@@ -7138,5 +7138,17 @@
   "story.aetheria.persefone.decisions.0.options.1.text": "Não. Algumas coisas devem ficar aqui.",
   "story.aetheria.persefone.decisions.0.options.1.reply": "Talvez. Eu fiquei, afinal. Leve então a minha bênção: ela não prende ninguém.",
   "story.aetheria.persefone.decisions.0.options.1.echo": "Você deixou a semente comigo. Plantei-a no salão. Cresce devagar, como tudo aqui, mas cresce.",
-  "story.aetheria.persefone.hears.0.line": "Um barqueiro lá de cima repete que você daria porto a quem voltasse mudado. Os mortos ouviram. Alguns estão ensaiando o caminho."
+  "story.aetheria.persefone.hears.0.line": "Um barqueiro lá de cima repete que você daria porto a quem voltasse mudado. Os mortos ouviram. Alguns estão ensaiando o caminho.",
+  "item.aetheria.atlantis.trident.atlantean": "Tridente Atlante",
+  "item.aetheria.atlantis.trident.atlantean.lore": "Lealdade e fúria das marés.",
+  "item.aetheria.atlantis.trident.storm": "Tridente da Tempestade",
+  "item.aetheria.atlantis.trident.storm.lore": "Chama o raio sobre o mar.",
+  "item.aetheria.atlantis.trident.currents": "Tridente das Correntes",
+  "item.aetheria.atlantis.trident.currents.lore": "Lança quem o empunha pela água.",
+  "item.aetheria.atlantis.trident.nerissa": "Tridente de Nerissa",
+  "item.aetheria.atlantis.trident.nerissa.lore": "Presente da Rainha de Atlântida.",
+  "item.aetheria.atlantis.coral_helm": "Elmo de Coral Atlante",
+  "item.aetheria.atlantis.coral_helm.lore": "Respire o mar como um atlante.",
+  "item.aetheria.atlantis.fin_boots": "Botas de Barbatana",
+  "item.aetheria.atlantis.fin_boots.lore": "Nade como quem corre."
 }

@@ -7138,5 +7138,17 @@
   "story.aetheria.persefone.decisions.0.options.1.text": "No. Some things should stay here.",
   "story.aetheria.persefone.decisions.0.options.1.reply": "Perhaps. I stayed, after all. Then take my blessing: it binds no one.",
   "story.aetheria.persefone.decisions.0.options.1.echo": "You left the seed with me. I planted it in the hall. It grows slowly, like everything here, but it grows.",
-  "story.aetheria.persefone.hears.0.line": "A boatman up above keeps saying you'd give harbour to anyone who came back changed. The dead heard. Some are rehearsing the way."
+  "story.aetheria.persefone.hears.0.line": "A boatman up above keeps saying you'd give harbour to anyone who came back changed. The dead heard. Some are rehearsing the way.",
+  "item.aetheria.atlantis.trident.atlantean": "Atlantean Trident",
+  "item.aetheria.atlantis.trident.atlantean.lore": "Loyalty and the fury of the tides.",
+  "item.aetheria.atlantis.trident.storm": "Storm Trident",
+  "item.aetheria.atlantis.trident.storm.lore": "Calls the lightning down upon the sea.",
+  "item.aetheria.atlantis.trident.currents": "Trident of the Currents",
+  "item.aetheria.atlantis.trident.currents.lore": "Hurls its wielder through the water.",
+  "item.aetheria.atlantis.trident.nerissa": "Nerissa's Trident",
+  "item.aetheria.atlantis.trident.nerissa.lore": "A gift from the Queen of Atlantis.",
+  "item.aetheria.atlantis.coral_helm": "Atlantean Coral Helm",
+  "item.aetheria.atlantis.coral_helm.lore": "Breathe the sea like an Atlantean.",
+  "item.aetheria.atlantis.fin_boots": "Fin Boots",
+  "item.aetheria.atlantis.fin_boots.lore": "Swim as if you were running."
 }

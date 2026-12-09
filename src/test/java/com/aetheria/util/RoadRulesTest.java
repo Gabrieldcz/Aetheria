@@ -1,0 +1,64 @@
+package com.aetheria.util;
+
+import static org.junit.jupiter.api.Assertions.*;
+
+import com.aetheria.util.RoadRules.P;
+import java.util.HashSet;
+import java.util.List;
+import org.junit.jupiter.api.Test;
+
+class RoadRulesTest {
+    // The five cities of the QA seed 24102026 (capital first).
+    static final List<P> CITIES=List.of(new P(-442,240),new P(267,-121),new P(37,-736),new P(-834,529),new P(446,695));
+
+    @Test void theNetworkReachesEveryCityWithFourRoads(){
+        var links=RoadRules.links(CITIES);
+        assertEquals(4,links.size());
+        var reached=new HashSet<Integer>();reached.add(0);
+        for(int round=0;round<4;round++)for(var l:links)if(reached.contains(l[0])||reached.contains(l[1])){reached.add(l[0]);reached.add(l[1]);}
+        assertEquals(5,reached.size());
+    }
+
+    @Test void aRoadLeavesByTheGateFacingTheOtherCity(){
+        var a=new P(0,0);
+        assertEquals(new P(104,0),RoadRules.gate(a,new P(500,100),104));
+        assertEquals(new P(0,-104),RoadRules.gate(a,new P(100,-500),104));
+        var route=RoadRules.route(a,104,new P(600,50),112,7);
+        assertEquals(new P(104,0),route.get(0));
+        assertEquals(new P(128,0),route.get(1)); // straight out of the gate first
+        assertEquals(new P(488,50),route.get(route.size()-1));
+    }
+
+    @Test void theSameRoadEveryTimeAndBendsStayNearTheLine(){
+        long seed=RoadRules.pairSeed("limiar","valcoroa");
+        assertEquals(seed,RoadRules.pairSeed("valcoroa","limiar"));
+        var a=RoadRules.route(CITIES.get(0),112,CITIES.get(1),104,seed);
+        assertEquals(a,RoadRules.route(CITIES.get(0),112,CITIES.get(1),104,seed));
+        for(var p:a.subList(2,a.size()-2)){
+            // distance from the straight line between the two straight stretches' ends
+            var s=a.get(1);var e=a.get(a.size()-2);
+            double len=Math.hypot(e.x()-s.x(),e.z()-s.z());
+            double off=Math.abs((e.x()-s.x())*(s.z()-p.z())-(s.x()-p.x())*(e.z()-s.z()))/len;
+            assertTrue(off<=RoadRules.WANDER+1,"bend "+p+" is "+off+" off the line");
+        }
+    }
+
+    @Test void theMiddleIsUnbrokenAndThreeWide(){
+        var route=RoadRules.route(CITIES.get(0),112,CITIES.get(3),104,RoadRules.pairSeed("valcoroa","forjaluto"));
+        var cols=RoadRules.columns(route);
+        // every middle column touches another (no gaps a player would step over)
+        int lonely=0;
+        for(var e:cols.entrySet()){
+            if(e.getValue()!=RoadRules.MIDDLE)continue;int x=RoadRules.x(e.getKey()),z=RoadRules.z(e.getKey()),n=0;
+            for(int dx=-1;dx<=1;dx++)for(int dz=-1;dz<=1;dz++)if((dx|dz)!=0&&cols.getOrDefault(RoadRules.pack(x+dx,z+dz),0)==RoadRules.MIDDLE)n++;
+            if(n==0)lonely++;
+        }
+        assertEquals(0,lonely);
+        // every middle column has verge or middle on all eight sides
+        for(var e:cols.entrySet())if(e.getValue()==RoadRules.MIDDLE){int x=RoadRules.x(e.getKey()),z=RoadRules.z(e.getKey());
+            for(int dx=-1;dx<=1;dx++)for(int dz=-1;dz<=1;dz++)assertTrue(cols.containsKey(RoadRules.pack(x+dx,z+dz)));}
+        assertEquals(-1,RoadRules.x(RoadRules.pack(-1,-7)));
+        assertEquals(-7,RoadRules.z(RoadRules.pack(-1,-7)));
+        assertEquals(RoadRules.pack(-1,-1),RoadRules.chunk(RoadRules.pack(-1,-7)));
+    }
+}

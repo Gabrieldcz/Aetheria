@@ -1,4 +1,5 @@
 package com.aetheria.city;
+import com.aetheria.LangLines;
 import com.aetheria.city.CitizenSchedule.Activity;
 import com.aetheria.city.CitizenSchedule.Duty;
 import com.aetheria.city.CitizenSchedule.Ledger;
@@ -84,16 +85,19 @@ class CitizenScheduleTest {
   g.offend(10,2);assertTrue(g.hostile(11));g.pardon();assertFalse(g.hostile(11));assertTrue(g.clean(11));
  }
  @Test void everyLineIsThereAndInPortuguese(){
+  // the lines are language keys now (F17): read them as a Portuguese and an English client would; a missing key fails
+  java.util.function.Consumer<String> both=l->{assertFalse(LangLines.pt(l).isBlank(),l);assertFalse(LangLines.en(l).isBlank(),l);};
   for(long s=0;s<40;s++){
-   for(int kind=0;kind<3;kind++)for(long t:new long[]{1000,8000,15000})assertFalse(CitizenTalk.greet(kind,t,s,"limiar").isBlank());
-   for(var city:List.of("limiar","vidral","forjaluto","mare_vela","valcoroa","outra")){var l=CitizenTalk.smallTalk(city,s);assertEquals(2,l.length);assertFalse(l[0].isBlank()||l[1].isBlank());assertFalse(CitizenTalk.merchantCall(city,s).isBlank());}
-   for(var v:Verdict.values())assertFalse(CitizenTalk.warning(v,s).isBlank());
+   for(int kind=0;kind<3;kind++)for(long t:new long[]{1000,8000,15000})both.accept(CitizenTalk.greet(kind,t,s,"limiar"));
+   for(var city:List.of("limiar","vidral","forjaluto","mare_vela","valcoroa","outra")){var l=CitizenTalk.smallTalk(city,s);assertEquals(2,l.length);both.accept(l[0]);both.accept(l[1]);both.accept(CitizenTalk.merchantCall(city,s));}
+   for(var v:Verdict.values())both.accept(CitizenTalk.warning(v,s));
+   both.accept(CitizenTalk.help(s));both.accept(CitizenTalk.guardCall(s));both.accept(CitizenTalk.retreat(s));
   }
-  boolean morning=false,evening=false;for(long s=0;s<20;s++){morning|=CitizenTalk.greet(2,1000,s,"limiar").contains("Bom dia");evening|=CitizenTalk.greet(0,15000,s,"limiar").contains("Boa noite");}
+  boolean morning=false,evening=false;for(long s=0;s<20;s++){morning|=LangLines.pt(CitizenTalk.greet(2,1000,s,"limiar")).contains("Bom dia");evening|=LangLines.pt(CitizenTalk.greet(0,15000,s,"limiar")).contains("Boa noite");}
   assertTrue(morning&&evening);
-  for(int ph=0;ph<3;ph++)assertTrue(CitizenTalk.watchCall(ph,"vidral",false).contains("Vidral"));
-  for(var a:Activity.values())assertFalse(CitizenTalk.doing(a,false,Duty.GATE).isBlank());
-  for(var d:Duty.values())assertFalse(CitizenTalk.doing(Activity.WORK,true,d).isBlank());
+  for(int ph=0;ph<3;ph++)for(boolean festa:new boolean[]{false,true}){assertTrue(LangLines.pt(CitizenTalk.watchCall(ph,"vidral",festa)).contains("Vidral"));assertTrue(LangLines.en(CitizenTalk.watchCall(ph,"mare_vela",festa)).contains("Maré-Vela"));}
+  for(var a:Activity.values())both.accept(CitizenTalk.doing(a,false,Duty.GATE));
+  for(var d:Duty.values())both.accept(CitizenTalk.doing(Activity.WORK,true,d));
  }
  @org.junit.jupiter.api.Test void ledgerSurvivesARestart(){
   var l=new Ledger();long t=5000;l.offend(t,2);l.offend(t+40,1);l.hunted=true;

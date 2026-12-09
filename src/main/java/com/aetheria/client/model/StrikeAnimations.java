@@ -121,6 +121,8 @@ final class StrikeAnimations {
                 // The head rears, then is thrown straight at the prey at its own height (not down at its feet).
                 for(var p:r.neck)turn(p,(-.45F*a+.05F*h)*k/n,0,0);
                 turn(r.head,(r.neck.isEmpty()?-.45F*a+.2F*h:-.35F*a+.12F*h)*k,0,0);
+                // Without a neck to stretch (the Tiger), the head itself is drawn back and thrust out at the prey.
+                if(r.neck.isEmpty()&&r.head!=null){r.head.pivotZ+=(1.2F*a-3.5F*h)*k;r.head.pivotY+=(-.6F*a+1.2F*h)*k;}
                 jaws(r,open,1F);
                 turn(r.body,(-.06F*a+.08F*h)*k,0,0);
                 for(var p:r.tail)turn(p,(.25F*a-.35F*h)*k/t,0,0);

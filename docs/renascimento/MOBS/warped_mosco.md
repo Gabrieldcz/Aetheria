@@ -11,10 +11,9 @@
 
 ## Nota visual
 
-- **Nota:** 3/5
-- **Visto nas fotos:** nos socos o corpo afunda no alvo (folha de golpes da F3)
-- **Falta:** avanço do soco reduzido para 0,3 (F4); conferir em foto
-- **Evidência:** docs/renascimento/f4/familia-nether.png (rodada f4fam1, retrato do bestiário a passo cheio)
+- **Nota:** 4/5
+- **Visto nas fotos:** os socos chegam ao boneco na borda do alcance sem o corpo entrar nele
+- **Evidência:** docs/renascimento/f4/golpes-moscardo-2.png (rodada f4strike2: alcance 1,4, avanço 0,1)
 
 ## Modelo e textura
 
@@ -26,7 +25,7 @@
 - Ciclos: 38 próprios, 0 gerados (`tools/generate_fantasy_gaits.py`); acionados por idle, walk
 - Clipes: punch_l, punch_r, slam, spit
 - Poses de estado: fly
-- Golpes: clip:punch_r@15, clip:punch_l@15, clip:slam@20 (preparo 14 ticks, alcance 0.83, avanço 0.3, clipe `slam`)
+- Golpes: clip:punch_r@15, clip:punch_l@15, clip:slam@20 (preparo 14 ticks, alcance 1.4, avanço 0.1, clipe `slam`)
 - Dano sofrido e morte: o tranco e a queda comuns de `FantasyRenderers`.
 
 ## Ecologia

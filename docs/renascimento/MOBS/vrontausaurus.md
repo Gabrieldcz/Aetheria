@@ -25,7 +25,7 @@
 - Ciclos: 0 próprios, 6 gerados (`tools/generate_fantasy_gaits.py`); acionados por walk
 - Clipes: nenhum
 - Poses de estado: nenhuma
-- Golpes: ram (preparo 14 ticks, alcance 1.33, avanço 0.35, clipe `—`)
+- Golpes: ram (preparo 14 ticks, alcance 1.39, avanço 0.35, clipe `—`)
 - Dano sofrido e morte: o tranco e a queda comuns de `FantasyRenderers`.
 
 ## Ecologia

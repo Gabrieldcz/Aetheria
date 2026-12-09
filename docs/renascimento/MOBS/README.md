@@ -125,5 +125,5 @@
 | [`velvet_lurker`](velvet_lurker.md) | Espreitador Aveludado | neutro | 4 | sim | sim | 16 |
 | [`vrontausaurus`](vrontausaurus.md) | Vrontossauro | pacífico | 4 | sim | sim | 4 |
 | [`walking_sapling`](walking_sapling.md) | Broto Andarilho | neutro | 4 | sim | sim | 15 |
-| [`warped_mosco`](warped_mosco.md) | Moscardo Distorcido | elite | 3 | sim | sim | 4 |
+| [`warped_mosco`](warped_mosco.md) | Moscardo Distorcido | elite | 4 | sim | sim | 4 |
 | [`warped_toad`](warped_toad.md) | Sapo Distorcido | neutro | 4 | sim | sim | 5 |

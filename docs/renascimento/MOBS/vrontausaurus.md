@@ -11,7 +11,10 @@
 
 ## Nota visual
 
-- Ainda sem nota: precisa da folha de fotos da família.
+- **Nota:** 3/5
+- **Visto nas fotos:** corpo baixo e largo com dentes à mostra; não parece um herbívoro de pescoço longo
+- **Falta:** silhueta: pescoço e cabeça erguidos
+- **Evidência:** docs/renascimento/f4/familia-savanna.png (rodada f4fam1, retrato do bestiário a passo cheio)
 
 ## Modelo e textura
 

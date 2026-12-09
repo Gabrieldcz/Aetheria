@@ -11,7 +11,10 @@
 
 ## Nota visual
 
-- Ainda sem nota: precisa da folha de fotos da família.
+- **Nota:** 2/5
+- **Visto nas fotos:** um cubo roxo-escuro opaco; não lê como gelatina nem como mímico
+- **Falta:** corpo externo translúcido com o miolo visível
+- **Evidência:** docs/renascimento/f4/familia-end.png (rodada f4fam1, retrato do bestiário a passo cheio)
 
 ## Modelo e textura
 

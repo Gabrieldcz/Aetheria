@@ -11,7 +11,10 @@
 
 ## Nota visual
 
-- Ainda sem nota: precisa da folha de fotos da família.
+- **Nota:** 3/5
+- **Visto nas fotos:** nos socos o corpo afunda no alvo (folha de golpes da F3)
+- **Falta:** avanço do soco reduzido para 0,3 (F4); conferir em foto
+- **Evidência:** docs/renascimento/f4/familia-nether.png (rodada f4fam1, retrato do bestiário a passo cheio)
 
 ## Modelo e textura
 

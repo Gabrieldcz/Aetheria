@@ -25,6 +25,31 @@ public final class DialogueService {
     public static final char OR=(char)30;
     /** A key of the language files with the words to show when it is missing (a quest from a data pack). */
     public static String lineOr(String key,String fallback){return fallback==null||fallback.isEmpty()?key:key+OR+fallback;}
+    /** Between whole lines said one after the other on the same page ({@link #join}); each may have its own arguments. */
+    public static final char SEQ=(char)29;
+    /** Lines said one after the other (a greeting, then the news): each keeps its own key and arguments. */
+    public static String join(String... lines){
+        var b=new StringBuilder();
+        for(String l:lines){if(l==null||l.isEmpty())continue;if(b.length()>0)b.append(SEQ);b.append(l);}
+        return b.toString();
+    }
+    private static final java.util.regex.Pattern KEY=java.util.regex.Pattern.compile("[a-z0-9_]+(\\.[a-z0-9_-]+)+");
+    /**
+     * A line as Text for the chat and the hotbar: keys become translatable, so the reader's client translates them
+     * (a dedicated server has no language files of the mod; Text.translatable(...).getString() there gives the key).
+     */
+    public static net.minecraft.text.Text text(String line){
+        if(line.indexOf(SEQ)>=0){
+            var out=net.minecraft.text.Text.empty();boolean first=true;
+            for(String part:line.split(String.valueOf(SEQ))){if(!first)out.append(" ");out.append(text(part));first=false;}
+            return out;
+        }
+        int cut=line.indexOf(ARG);String head=cut<0?line:line.substring(0,cut);
+        int or=head.indexOf(OR);String key=or<0?head:head.substring(0,or);
+        if(!KEY.matcher(key).matches())return net.minecraft.text.Text.literal(or<0?line:head.substring(or+1));
+        Object[] args=cut<0?new Object[0]:java.util.Arrays.stream(line.substring(cut+1).split(String.valueOf(ARG),-1)).map(DialogueService::text).toArray();
+        return or<0?net.minecraft.text.Text.translatable(key,args):net.minecraft.text.Text.translatableWithFallback(key,head.substring(or+1),args);
+    }
     public record Choice(String text,String next,String action){
         public Choice(String text,String next){this(text,next,"");}
     }

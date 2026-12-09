@@ -38,15 +38,17 @@ class StoryLinesTest {
         for (String npc : StoryNpcs.IDS) {
             var lore = StoryLines.lore(npc);
             assertNotNull(lore, npc);
-            String fallback = lore.get("path_default").getAsString();
-            assertFalse(fallback.isBlank(), npc);
+            assertFalse(lore.get("path_default").getAsString().isBlank(), npc);
+            // the lines go out as language keys (F17): the general one is the character's path_default key
+            String fallback = "story.aetheria." + npc + ".path_default";
             for (var c : CharacterCatalog.classes()) {
                 String line = StoryLines.classLine(npc, c.id());
                 assertFalse(line.isBlank(), npc + " is silent about " + c.id());
                 assertNotEquals(fallback, line, npc + " has only the general line for " + c.id() + " (a class or its group must have one)");
-                assertTrue(line.length() <= 300, npc + "/" + c.id());
+                assertTrue(com.aetheria.LangLines.pt(line).length() <= 300, npc + "/" + c.id());
+                assertTrue(com.aetheria.LangLines.en(line).length() <= 340, npc + "/" + c.id() + " in English");
             }
-            for (var l : CharacterCatalog.lineages()) assertFalse(StoryLines.lineageLine(npc, l.id()).isBlank(), npc + " is silent about the lineage " + l.id());
+            for (var l : CharacterCatalog.lineages()) { String b = StoryLines.lineageLine(npc, l.id()); assertFalse(b.isBlank(), npc + " is silent about the lineage " + l.id()); assertFalse(com.aetheria.LangLines.en(b).isBlank()); }
             // Ainda sem perfil: a fala geral, e nada sobre sangue.
             assertEquals(fallback, StoryLines.classLine(npc, "unknown_class"));
             assertEquals("", StoryLines.lineageLine(npc, ""));
@@ -59,12 +61,14 @@ class StoryLinesTest {
             assertTrue(lore.getAsJsonObject("classes").has(pair[1]), pair[0] + " has no line of its own for " + pair[1]);
             assertTrue(lore.getAsJsonObject("lineages").has(pair[2]), pair[0] + " has no line of its own for " + pair[2]);
         }
-        assertTrue(StoryLines.classLine("nilo", "aeromancer").contains("Olimpo"));
+        assertTrue(com.aetheria.LangLines.pt(StoryLines.classLine("nilo", "aeromancer")).contains("Olimpo"));
     }
 
     /** The conversation's own lines (answers, prompts) go out as keys: each must exist in both languages, with room for its arguments. */
     private static final java.util.Map<String, com.google.gson.JsonObject> LANGS = new java.util.HashMap<>();
     private static void translated(String npc, String line) {
+        // the characters' own words (story.aetheria.*), alone or several in a row: read in both languages, a missing key fails
+        if (line.startsWith("story.aetheria.") || line.indexOf(DialogueService.SEQ) >= 0) { assertFalse(com.aetheria.LangLines.pt(line).isBlank(), npc); assertFalse(com.aetheria.LangLines.en(line).isBlank(), npc); return; }
         if (!line.startsWith("dialogue.aetheria.")) return;
         String[] parts = line.split(String.valueOf(DialogueService.ARG), -1);
         for (String lang : List.of("pt_br", "en_us")) {
@@ -132,12 +136,12 @@ class StoryLinesTest {
         assertEquals(1, kept.choice("iara_voz")); assertEquals(0, kept.choice("brasa_ferro"));
         var later = StoryLines.build("iara", kept, between(all, "iara", kept), "mage", "astral", 9, 0, 0);
         assertTrue(later.nodes().keySet().stream().noneMatch(k -> k.startsWith("ask")));
-        assertTrue(later.nodes().get("memory").text().contains("prometeu guardar"));
+        assertTrue(com.aetheria.LangLines.pt(later.nodes().get("memory").text()).contains("prometeu guardar"));
         var vespera = StoryLines.build("vespera", kept, between(all, "vespera", kept), "mage", "astral", 9, 0, 0);
-        assertTrue(vespera.nodes().get("memory").text().contains("Iara me contou"));
+        assertTrue(com.aetheria.LangLines.pt(vespera.nodes().get("memory").text()).contains("Iara me contou"));
         var other = after.withChoice("iara_voz", 3);
         assertFalse(StoryLines.build("vespera", other, between(all, "vespera", other), "mage", "astral", 9, 0, 0).nodes().containsKey("memory"));
-        assertTrue(StoryLines.build("nilo", other, between(all, "nilo", other), "mage", "astral", 9, 0, 0).nodes().get("memory").text().contains("não quis prometer"));
+        assertTrue(com.aetheria.LangLines.pt(StoryLines.build("nilo", other, between(all, "nilo", other), "mage", "astral", 9, 0, 0).nodes().get("memory").text()).contains("não quis prometer"));
         // Uma escolha nunca muda o que uma missão exige: a história não pode ser travada por uma resposta.
         for (var q : all) assertEquals(QuestRules.state(q, after), QuestRules.state(q, kept), q.id());
         // A resposta sobrevive a um save; um save de antes de existirem as escolhas é lido como "não respondida".

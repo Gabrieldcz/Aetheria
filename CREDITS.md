@@ -24,3 +24,5 @@ Marcenaria 0.11: três desenhos originais de porta produzidos com a ferramenta i
 Herobrine visual (sessão 5): skin de Herobrine 1.0.0a / hbmod, domínio público conforme https://modrinth.com/mod/hbmod; proveniência em third_party_sources/herobrine-hbmod. Rig clássico nativo Minecraft, poses Aetheria; nenhuma dependência externa adicionada.
 
 Música de chefes (Rodada Renascimento, F5, dezembro de 2026): treze temas novos (`sounds/music/`: `cerberus_battle`, `charon_battle`, `medusa_battle`, `brood_battle`, `hag_battle`, `headless_battle`, `scorpion_battle`, `warden_battle`, `wendigo_battle`, `leviathan_battle`, `lair_battle`, `dragon_battle`, `elemental_battle`) compostos para Aetheria em `tools/aetheria_score.py` e sintetizados por `tools/music_engine.py`, sem amostras, bancos de som ou trechos de terceiros. Mesma licença do projeto.
+
+Nivelamento dos sons de Alex's Mobs (F16, 09/12/2026): 266 vozes em `sounds/ecology/` tiveram o volume igualado ao das vozes próprias do Aetheria (ganho e limitador suave, `tools/f16_sound_level.py`). Os arquivos como vieram estão em `art_sources/f16-sounds/ecology/`. A licença e a autoria continuam as da entrada acima.

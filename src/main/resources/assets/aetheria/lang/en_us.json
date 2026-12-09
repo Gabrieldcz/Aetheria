@@ -4692,5 +4692,21 @@
   "dialogue.aetheria.dragon.slay": "Deal the final blow.",
   "dialogue.aetheria.dragon.undecided": "I don't know yet.",
   "dialogue.aetheria.dragon.spared": "The dragon raises its head and rests its snout in your hand. An ancient bond closes: it is now your ally.",
-  "dialogue.aetheria.dragon.slain": "The last light leaves the dragon's eyes. The silence left behind is heavy."
+  "dialogue.aetheria.dragon.slain": "The last light leaves the dragon's eyes. The silence left behind is heavy.",
+  "combo.aetheria.describe.applies": "Leaves the target %s for %s s.",
+  "combo.aetheria.describe.shock.1": "Against a Burning target: Overload (x1.4 and an explosion).",
+  "combo.aetheria.describe.shock.2": "Against a Soaked target: Conductivity (x1.25; the lightning jumps to up to %s wet targets).",
+  "combo.aetheria.describe.burn.1": "Against a Shocked target: Overload (x1.4). Against Frozen: Thermal Shock (x1.3).",
+  "combo.aetheria.describe.burn.2": "Against a Soaked target: Vaporize (x1.45 and a blinding steam cloud). Against Fractured: Slag (x1.4, a burst of molten rock).",
+  "combo.aetheria.describe.soaked.1": "Against a Burning target: Vaporize (x1.45). Against Shocked: Conductivity (x1.25).",
+  "combo.aetheria.describe.soaked.2": "Against a Frozen target: Deep Freeze (extreme slowness). Against Fractured: Mire (no jumping and almost still).",
+  "combo.aetheria.describe.chill": "Against a Soaked target: Deep Freeze (x1.15, extreme slowness; sets up Shatter).",
+  "combo.aetheria.describe.fractured.1": "Against a Burning target: Slag (x1.4 in an area). Against Soaked: Mire (x1.2).",
+  "combo.aetheria.describe.fractured.2": "Fractured targets suffer Collapse from heavy blows and rocks (x1.4 and become Exposed).",
+  "combo.aetheria.describe.windswept": "Against a Burning, Shocked, Frozen or Soaked target: Swirl (x1.25 and spreads the state %s m).",
+  "combo.aetheria.describe.carried": "Against a Windswept target: Swirl (spreads %s to nearby enemies).",
+  "combo.aetheria.describe.crusher": "Against a Fractured target: Collapse (x1.4 and Exposed).",
+  "combo.aetheria.describe.shatter": "Against a Frozen target: Shatter (x1.5).",
+  "combo.aetheria.describe.finisher": "Against a Staggered target: Telling Blow (x1.35).",
+  "combo.aetheria.describe.expose": "Exposed targets take +15%% damage from players."
 }

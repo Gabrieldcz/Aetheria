@@ -120,6 +120,25 @@ public final class OlympusTemple {
         // Braseiros nos cantos e nos degraus.
         for(int[] b:new int[][]{{-HX+1,-HZ+1},{HX-1,-HZ+1},{-HX+1,HZ-1},{HX-1,HZ-1}}){set(w,c,b[0],1,b[1],Blocks.QUARTZ_PILLAR.getDefaultState());set(w,c,b[0],2,b[1],Blocks.CAMPFIRE.getDefaultState());}
         UnderworldSteles.ensureStele(w,c.add(4,1,HZ-4),Blocks.BIRCH_SIGN,0,"stele.aetheria.olympus");
+        architrave(w,c);
+        facade(w,c);
+    }
+    /** F16: the beam over the long sides runs whole between the standing columns (the arena below stays as it was). */
+    private static void architrave(ServerWorld w,BlockPos c){
+        for(int z:new int[]{-HZ+2,HZ-2})for(int px=-HX+2;px+4<=HX-2;px+=4){
+            if((px/4)%3==0||((px+4)/4)%3==0)continue;   // only between two standing columns
+            for(int x=px+1;x<px+4;x++)if(w.getBlockState(c.add(x,9,z)).isAir())set(w,c,x,9,z,Blocks.SMOOTH_QUARTZ_SLAB.getDefaultState());
+        }
+    }
+    /** F16: behind the altar, outside the ring, a facade with two tall columns and a stepped pediment of quartz. */
+    private static void facade(ServerWorld w,BlockPos c){
+        int z=-HZ-1;
+        for(int x:new int[]{-5,5}){set(w,c,x,0,z,Blocks.CHISELED_QUARTZ_BLOCK.getDefaultState());for(int y=1;y<=11;y++)set(w,c,x,y,z,Blocks.QUARTZ_PILLAR.getDefaultState());set(w,c,x,12,z,Blocks.CHISELED_QUARTZ_BLOCK.getDefaultState());}
+        for(int x=-6;x<=6;x++)set(w,c,x,13,z,Blocks.QUARTZ_BRICKS.getDefaultState());
+        for(int row=0;row<4;row++)for(int x=-6+row*2;x<=6-row*2;x++){
+            boolean edge=Math.abs(x)>=6-row*2-1;
+            set(w,c,x,14+row,z,edge?Blocks.SMOOTH_QUARTZ_SLAB.getDefaultState():row==1&&x==0?Blocks.GOLD_BLOCK.getDefaultState():Blocks.SMOOTH_QUARTZ.getDefaultState());
+        }
     }
     private static void pillar(ServerWorld w,BlockPos c,int x,int z,boolean broken){
         int h=broken?6:9;

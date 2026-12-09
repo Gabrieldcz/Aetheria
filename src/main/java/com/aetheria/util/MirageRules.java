@@ -7,7 +7,7 @@ package com.aetheria.util;
  */
 public final class MirageRules {
     /** Where a new mirage is put, and the distances at which it shows. */
-    public static final double PLACE=85,NEAR=30,FULL=55,FAR=150;
+    public static final double PLACE=70,NEAR=30,FULL=50,FAR=150;
     private MirageRules(){}
 
     /** From mid-morning to late afternoon (ticks 2000 to 10000 of the day), and not while it rains. */

@@ -94,6 +94,9 @@ class TalentRulesTest {
         assertNull(ComboRules.react("strike",true,EnumSet.noneOf(ComboRules.State.class)));
         assertNull(ComboRules.react("heal",false,EnumSet.allOf(ComboRules.State.class)));
         assertFalse(ComboRules.describe("firebolt",false).isEmpty());
+        // every inspector line reads in both languages (language keys since F17), for every ability and both styles of use
+        for(var ab:CharacterCatalog.abilities())for(boolean melee:new boolean[]{false,true})for(var l:ComboRules.describe(ab.effect(),melee)){assertFalse(com.aetheria.LangLines.pt(l).isBlank());assertFalse(com.aetheria.LangLines.en(l).isBlank());}
+        assertTrue(com.aetheria.LangLines.en(ComboRules.describe("firebolt",false).get(0)).contains("Burning"));
     }
     @Test void everyAbilitySoundExists(){
         for(var a:CharacterCatalog.abilities())assertTrue(com.aetheria.registry.ModSounds.NAMES.contains(com.aetheria.registry.ModSounds.cast(a.effect())),a.effect());

@@ -92,8 +92,8 @@ public final class HorizonViewSmokeTest {
             command(c,(s.dim().isEmpty()?"":"execute in "+s.dim()+" run ")+"tp @s "+s.x()+" "+y+" "+s.z()+" "+s.yaw()+" "+s.pitch());placed=true;
         }
         // F12: a view named "bando-..." sends one flock across the frame, timed to be in it when the picture is taken.
-        // F12: a view named "viajante-..." calls travellers onto the nearest road, 14 blocks along it, 15 s before the picture.
-        if(s.name().startsWith("viajante")&&tick==at+length(s)-300)command(c,"city traveller");
+        // F12: a view named "viajante-..." calls travellers onto the nearest road, 24 blocks along it, 5 s before the picture.
+        if(s.name().startsWith("viajante")&&tick==at+length(s)-100)command(c,"city traveller");
         if(s.name().startsWith("bando")&&tick==at+length(s)-120)com.aetheria.client.AmbientLand.qaFlockAhead(c.player.getEyePos(),c.player.getYaw());
         // Count once a second during the dwell, after the place has had a few seconds to fill.
         if(s.dwell()>0&&tick>at+140&&tick<=at+140+s.dwell()&&(tick-at)%20==0){

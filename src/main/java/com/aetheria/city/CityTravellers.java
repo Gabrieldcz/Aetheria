@@ -67,7 +67,7 @@ public final class CityTravellers {
         ServerEntityEvents.ENTITY_LOAD.register((e,w)->{if(e.getCommandTags().contains(TAG)&&!LIVE.contains(e.getUuid()))STRAYS.add(e);});
         ServerTickEvents.END_SERVER_TICK.register(CityTravellers::tick);
         CommandRegistrationCallback.EVENT.register((d,r,env)->d.register(literal("city").requires(s->s.hasPermissionLevel(2))
-            .then(literal("traveller").executes(c->{var p=c.getSource().getPlayerOrThrow();return spawnNear(p,true,14)?1:0;}))));
+            .then(literal("traveller").executes(c->{var p=c.getSource().getPlayerOrThrow();return spawnNear(p,true,24)?1:0;}))));
     }
 
     private static void tick(MinecraftServer s){

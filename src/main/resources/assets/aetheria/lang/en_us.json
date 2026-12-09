@@ -3641,5 +3641,9 @@
   "bestiary.aetheria.lore.caiman": "A caiman of the swamp banks, active by day. It only bites those who provoke it. Takes wheat.",
   "bestiary.aetheria.lore.fly": "Buzzes through the swamps after scraps. Harmless. Takes wheat.",
   "bestiary.aetheria.lore.mudskipper": "A fish that walks and hops in the mud. Harmless. Takes wheat.",
-  "bestiary.aetheria.lore.shoebill": "A tall, motionless bird of the swamp's edge. Provoked, it pecks hard. Takes salmon."
+  "bestiary.aetheria.lore.shoebill": "A tall, motionless bird of the swamp's edge. Provoked, it pecks hard. Takes salmon.",
+  "bestiary.aetheria.lore.velvet_lurker": "A soft-furred hunter of the taiga. Provoked, it releases a mist that blinds for a few seconds: back off. Takes salmon.",
+  "bestiary.aetheria.lore.grizzly_bear": "Roams the taiga by day after fish. Provoked, it strikes with both paws and bites. Takes salmon.",
+  "bestiary.aetheria.lore.moose": "Grazes alone in the taiga. Provoked, it rams hard with its antlers. Takes wheat.",
+  "bestiary.aetheria.lore.tasmanian_devil": "Small and quarrelsome, it lives on scraps. It only bites those who provoke it. Takes seeds."
 }

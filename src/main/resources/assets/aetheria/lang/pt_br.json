@@ -3641,5 +3641,9 @@
   "bestiary.aetheria.lore.caiman": "Jacaré da beira dos pântanos, ativo de dia. Só morde quem o provoca. Aceita trigo.",
   "bestiary.aetheria.lore.fly": "Zumbe pelos pântanos atrás de restos. Inofensiva. Aceita trigo.",
   "bestiary.aetheria.lore.mudskipper": "Peixe que anda e salta na lama. Inofensivo. Aceita trigo.",
-  "bestiary.aetheria.lore.shoebill": "Ave alta e imóvel da beira do pântano. Se provocada, bica com força. Aceita salmão."
+  "bestiary.aetheria.lore.shoebill": "Ave alta e imóvel da beira do pântano. Se provocada, bica com força. Aceita salmão.",
+  "bestiary.aetheria.lore.velvet_lurker": "Caçador de pelo macio das taigas. Se provocado, solta uma névoa que cega por alguns segundos: recue. Aceita salmão.",
+  "bestiary.aetheria.lore.grizzly_bear": "Anda pela taiga de dia atrás de peixe. Se provocado, golpeia com as duas patas e morde. Aceita salmão.",
+  "bestiary.aetheria.lore.moose": "Pasta sozinho na taiga. Se provocado, dá chifradas fortes. Aceita trigo.",
+  "bestiary.aetheria.lore.tasmanian_devil": "Pequeno e brigão, vive de restos. Só morde quem o provoca. Aceita sementes."
 }

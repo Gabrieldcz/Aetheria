@@ -1,0 +1,149 @@
+package com.aetheria.city;
+
+import static net.minecraft.server.command.CommandManager.literal;
+
+import com.aetheria.Aetheria;
+import com.aetheria.entity.CitizenEntity;
+import com.aetheria.entity.ModEntities;
+import com.aetheria.util.RoadRules;
+import java.util.ArrayList;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Set;
+import java.util.UUID;
+import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerEntityEvents;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
+import net.minecraft.entity.Entity;
+import net.minecraft.entity.EntityType;
+import net.minecraft.entity.EquipmentSlot;
+import net.minecraft.entity.SpawnReason;
+import net.minecraft.entity.passive.LlamaEntity;
+import net.minecraft.item.ItemStack;
+import net.minecraft.item.Items;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.network.ServerPlayerEntity;
+import net.minecraft.server.world.ServerWorld;
+import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.Vec3d;
+import net.minecraft.util.math.random.Random;
+import net.minecraft.world.Heightmap;
+
+/**
+ * F12: people on the roads between the cities (CityRoads). By day, near a player within reach of a road, now and then
+ * someone comes along it from a little way off, walking towards the player and on past: a lone traveller, two walking
+ * together, or a caravan - a merchant leading two pack llamas. They are townsfolk of the city they set out from
+ * (CitizenEntity: their looks, voices, greetings and small talk), follow the road a dozen blocks at a time, and are gone
+ * at its end or once nobody is near; none is ever saved with the world.
+ */
+public final class CityTravellers {
+    public static final String TAG="aetheria_traveller";
+    /** How close a player must be to a road, how far along it the newcomers start, and when they are let go. */
+    static final int REACH=48,AHEAD=48,GONE=128;
+    private static final List<List<UUID>> GROUPS=new ArrayList<>();
+    private static final Set<UUID> LIVE=new HashSet<>();
+    private static final List<Entity> STRAYS=new ArrayList<>();
+
+    /** Where one traveller is on the road and which way they go. */
+    public static final class Trip {
+        final List<RoadRules.P> bends;final double[] lengths;final int dir;double along;
+        Trip(List<RoadRules.P> bends,double along,int dir){this.bends=bends;this.lengths=RoadRules.lengths(bends);this.along=along;this.dir=dir;}
+        /** The next spot to walk to, a dozen blocks on; null at the road's end. */
+        public BlockPos next(ServerWorld w,Vec3d at){
+            double here=RoadRules.nearest(bends,lengths,at.x,at.z)[0];
+            along=dir>0?Math.max(along,here):Math.min(along,here);
+            double to=along+dir*12,total=lengths[lengths.length-1];
+            if(to<=0||to>=total)return null;
+            var p=RoadRules.at(bends,lengths,to);int x=(int)Math.floor(p[0]),z=(int)Math.floor(p[1]);
+            if(w.getChunkManager().getWorldChunk(x>>4,z>>4)==null)return null;
+            return new BlockPos(x,w.getTopY(Heightmap.Type.MOTION_BLOCKING_NO_LEAVES,x,z),z);
+        }
+    }
+
+    public static void init(){
+        ServerLifecycleEvents.SERVER_STOPPED.register(s->{GROUPS.clear();LIVE.clear();STRAYS.clear();});
+        // A llama of a caravan that was saved with its chunk (only citizens refuse to be saved) goes when it comes back.
+        ServerEntityEvents.ENTITY_LOAD.register((e,w)->{if(e.getCommandTags().contains(TAG)&&!LIVE.contains(e.getUuid()))STRAYS.add(e);});
+        ServerTickEvents.END_SERVER_TICK.register(CityTravellers::tick);
+        CommandRegistrationCallback.EVENT.register((d,r,env)->d.register(literal("city").requires(s->s.hasPermissionLevel(2))
+            .then(literal("traveller").executes(c->{var p=c.getSource().getPlayerOrThrow();return spawnNear(p,true,14)?1:0;}))));
+    }
+
+    private static void tick(MinecraftServer s){
+        if(!STRAYS.isEmpty()){STRAYS.forEach(Entity::discard);STRAYS.clear();}
+        if(s.getTicks()%100!=17)return;
+        var w=s.getOverworld();
+        tidy(w);
+        if(CityRoads.routes().isEmpty()||!day(w))return;
+        for(var p:w.getPlayers())if(!p.isSpectator()&&w.random.nextInt(8)==0&&noneNear(w,p))spawnNear(p,false,AHEAD);
+    }
+    private static boolean day(ServerWorld w){long t=Math.floorMod(w.getTimeOfDay(),24000L);return t<12000;}
+    private static boolean noneNear(ServerWorld w,ServerPlayerEntity p){
+        return w.getEntitiesByClass(CitizenEntity.class,p.getBoundingBox().expand(96,32,96),CitizenEntity::traveller).isEmpty();
+    }
+
+    /** Drops those far from everyone, and the llamas of a merchant who is gone. */
+    private static void tidy(ServerWorld w){
+        for(var it=GROUPS.iterator();it.hasNext();){
+            var g=it.next();var lead=w.getEntity(g.get(0));
+            boolean keep=lead!=null&&lead.isAlive()&&w.getClosestPlayer(lead,GONE)!=null;
+            if(keep)continue;
+            for(var id:g){var e=w.getEntity(id);if(e!=null)e.discard();LIVE.remove(id);}
+            it.remove();
+        }
+    }
+
+    /** A group on the road nearest the player, {@code ahead} blocks along it, coming towards them. */
+    static boolean spawnNear(ServerPlayerEntity p,boolean forced,int ahead){
+        var w=p.getServerWorld();var routes=CityRoads.routes();if(routes.isEmpty())return false;
+        int best=-1;double[] near=null;
+        for(int i=0;i<routes.size();i++){var b=routes.get(i);var n=RoadRules.nearest(b,RoadRules.lengths(b),p.getX(),p.getZ());if(near==null||n[1]<near[1]){near=n;best=i;}}
+        if(near==null||near[1]>REACH&&!forced)return false;
+        var bends=routes.get(best);var lengths=RoadRules.lengths(bends);var r=w.random;
+        int side=r.nextBoolean()?1:-1;double start=near[0]+side*ahead;
+        if(start<=8||start>=lengths[lengths.length-1]-8){side=-side;start=near[0]+side*ahead;}
+        var at=RoadRules.at(bends,lengths,start);int x=(int)Math.floor(at[0]),z=(int)Math.floor(at[1]);
+        if(w.getChunkManager().getWorldChunk(x>>4,z>>4)==null||CityRoads.inTown(w,x,z))return false;
+        int y=w.getTopY(Heightmap.Type.MOTION_BLOCKING_NO_LEAVES,x,z);
+        if(!w.getBlockState(new BlockPos(x,y-1,z)).isSolidBlock(w,new BlockPos(x,y-1,z)))return false;
+        String[] ends=CityRoads.name(best).split("-");String from=side>0?ends[1]:ends[0]; // walking back along the road: from its far end
+        int roll=r.nextInt(8);String kind=roll<4?"lone":roll<6?"pair":"caravan";
+        var group=new ArrayList<UUID>();
+        if(kind.equals("caravan")){
+            var lead=citizen(w,bends,start,-side,1,from,group);if(lead==null)return false;
+            for(int k=1;k<=2;k++)llama(w,bends,lengths,start+side*2.5*k,lead,r,group);
+        }else{
+            int n=kind.equals("pair")?2:1;
+            for(int k=0;k<n;k++)if(citizen(w,bends,start+side*1.5*k,-side,2+r.nextInt(4),from,group)==null)break;
+        }
+        if(group.isEmpty())return false;
+        GROUPS.add(group);LIVE.addAll(group);
+        Aetheria.LOGGER.info("[Travellers] {} of {} on {} at {} {} {} walking {}",kind,from,CityRoads.name(best),x,y,z,-side>0?"on":"back");
+        return true;
+    }
+    private static CitizenEntity citizen(ServerWorld w,List<RoadRules.P> bends,double along,int dir,int kind,String from,List<UUID> group){
+        var c=ModEntities.CITIZEN.create(w);if(c==null)return null;
+        var pos=ground(w,bends,along);if(pos==null)return null;
+        c.setup(kind,from,null);c.travel(new Trip(bends,along,dir));c.addCommandTag(TAG);
+        c.refreshPositionAndAngles(pos.getX()+.5,pos.getY(),pos.getZ()+.5,0,0);
+        if(!w.spawnEntity(c))return null;
+        group.add(c.getUuid());return c;
+    }
+    private static void llama(ServerWorld w,List<RoadRules.P> bends,double[] lengths,double along,CitizenEntity lead,Random r,List<UUID> group){
+        var l=EntityType.LLAMA.create(w);if(l==null)return;
+        var pos=ground(w,bends,along);if(pos==null)return;
+        l.refreshPositionAndAngles(pos.getX()+.5,pos.getY(),pos.getZ()+.5,0,0);
+        l.initialize(w,w.getLocalDifficulty(pos),SpawnReason.EVENT,null);
+        l.setTame(true);l.setHasChest(true);l.addCommandTag(TAG);
+        l.equipStack(EquipmentSlot.BODY,new ItemStack(r.nextBoolean()?Items.BROWN_CARPET:Items.ORANGE_CARPET));
+        if(!w.spawnEntity(l))return;
+        l.attachLeash(lead,true);group.add(l.getUuid());
+    }
+    private static BlockPos ground(ServerWorld w,List<RoadRules.P> bends,double along){
+        var at=RoadRules.at(bends,RoadRules.lengths(bends),along);int x=(int)Math.floor(at[0]),z=(int)Math.floor(at[1]);
+        if(w.getChunkManager().getWorldChunk(x>>4,z>>4)==null)return null;
+        return new BlockPos(x,w.getTopY(Heightmap.Type.MOTION_BLOCKING_NO_LEAVES,x,z),z);
+    }
+    private CityTravellers(){}
+}

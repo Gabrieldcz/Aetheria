@@ -42,7 +42,7 @@ public final class CityGenerator {
  public static boolean protectedAt(ServerWorld w,BlockPos p){return CityWorldState.get(w).cities.values().stream().anyMatch(r->r.contains(p.getX(),p.getY(),p.getZ()));}
  public static boolean blocksSpawn(ServerWorld w,BlockPos p,net.minecraft.entity.SpawnReason reason,net.minecraft.entity.EntityType<?> type){if(type.getSpawnGroup()!=net.minecraft.entity.SpawnGroup.MONSTER||reason!=net.minecraft.entity.SpawnReason.NATURAL&&reason!=net.minecraft.entity.SpawnReason.CHUNK_GENERATION||w.getRegistryKey()!=net.minecraft.world.World.OVERWORLD)return false;for(var r:CityWorldState.get(w).cities.values())if(r.blocksSpawn(true,true,p.getX(),p.getY(),p.getZ()))return true;return false;} // as duas flags já são sabidamente true aqui
  public static void init(){
-  SealSanctuaries.init();SealTrials.init();CityOutskirts.init();CityRoads.init();
+  SealSanctuaries.init();SealTrials.init();CityOutskirts.init();CityRoads.init();CityTravellers.init();
   ServerLifecycleEvents.SERVER_STOPPED.register(s->{jobs.clear();failed.clear();});
   ServerTickEvents.END_SERVER_TICK.register(s->{
    var w=s.getOverworld();

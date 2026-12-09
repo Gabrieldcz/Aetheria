@@ -89,7 +89,8 @@ public final class CityTravellers {
         for(var it=GROUPS.iterator();it.hasNext();){
             var g=it.next();var lead=w.getEntity(g.get(0));
             boolean keep=lead!=null&&lead.isAlive()&&w.getClosestPlayer(lead,GONE)!=null;
-            if(keep)continue;
+            if(keep){Aetheria.LOGGER.debug("[Travellers] lead at {}",lead.getBlockPos());continue;}
+            Aetheria.LOGGER.info("[Travellers] gone: {}",lead==null?"lead missing":!lead.isAlive()?"lead dead or arrived":"nobody near");
             for(var id:g){var e=w.getEntity(id);if(e!=null)e.discard();LIVE.remove(id);}
             it.remove();
         }

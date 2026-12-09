@@ -61,6 +61,11 @@ public final class HorizonViewSmokeTest {
                 // F12 stage 2: the client-only land life around the camera when the picture was taken.
                 Aetheria.LOGGER.info("[HorizonQA] land {} flocks {} birds {} butterflies {} fireflies {}",s.name(),com.aetheria.client.AmbientLand.flocks(),
                     com.aetheria.client.AmbientLand.birds(),com.aetheria.client.AmbientLand.butterflies(),com.aetheria.client.AmbientLand.fireflies());
+                // F12: people and llamas within 48 blocks (travellers on a road), with the nearest one's distance.
+                var folk=c.world.getEntitiesByClass(com.aetheria.entity.CitizenEntity.class,c.player.getBoundingBox().expand(48),e->true);
+                var llamas=c.world.getEntitiesByClass(net.minecraft.entity.passive.LlamaEntity.class,c.player.getBoundingBox().expand(48),e->true);
+                Aetheria.LOGGER.info("[HorizonQA] folk {} citizens {} llamas {} nearest {}",s.name(),folk.size(),llamas.size(),
+                    folk.stream().mapToDouble(e->e.distanceTo(c.player)).min().orElse(-1));
                 if(s.dwell()>0)Aetheria.LOGGER.info("[HorizonQA] life {} avg {} min {} samples {} creatures {} drawn {} depth {}",s.name(),
                     samples==0?0:String.format(java.util.Locale.ROOT,"%.1f",sum/(double)samples),samples==0?0:min,samples,mobs,drawn,c.world.getSeaLevel()-c.player.getBlockY());}
             index++;at=tick;placed=false;samples=sum=mobs=drawn=0;min=Integer.MAX_VALUE;

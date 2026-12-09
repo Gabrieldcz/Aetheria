@@ -38,14 +38,14 @@ class QuestTalkTest {
         var data = PlayerQuestData.empty().withActive(first.id());
         var tree = iara(all, data);
         var page = tree.nodes().get("q0");
-        assertEquals(first.dialogue().get(0), page.text(), "the telling is the line she used to offer the quest with");
+        assertEquals(QuestText.dialogueLine(first, 0), page.text(), "the telling is the line she used to offer the quest with (as a language key with the file's words behind it)");
         assertTrue(actions(page).contains("quest_brief:" + first.id()));
         assertTrue(actions(page).stream().noneMatch(a -> a.startsWith("quest_start")), "nothing is accepted: the quest is already under way");
         assertTrue(page.choices().stream().anyMatch(c -> c.action().isEmpty()), "one answer simply leaves it for later");
         assertEquals("ACTIVE", tree.state());
         // Told: from now on she only reminds.
         var told = iara(all, data.withBriefed(first.id())).nodes().get("q0");
-        assertEquals(first.dialogue().get(1), told.text());
+        assertEquals(QuestText.dialogueLine(first, 1), told.text());
         assertTrue(actions(told).stream().allMatch(String::isEmpty));
     }
 

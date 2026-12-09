@@ -84,7 +84,8 @@ public final class StoryLines {
         var tasks = new ArrayList<Task>();
         for (int i = 0; i < quests.size(); i++) {
             var q = quests.get(i); var state = QuestRules.state(q, data);
-            var lines = q.dialogue();
+            // the quest's own words go out as language keys (with the file's words as fallback): the reader's client picks the language
+            var lines = java.util.stream.IntStream.range(0, q.dialogue().size()).mapToObj(n -> com.aetheria.quests.QuestText.dialogueLine(q, n)).toList();
             String line = lines.get(Math.min(switch (state) { case AVAILABLE -> 0; case ACTIVE -> 1; case COMPLETED -> 2; default -> 3; }, lines.size() - 1));
             Choice choice;
             // Quests begin on their own, so nothing here is "accepted". A quest under way that its giver has not yet
@@ -93,29 +94,29 @@ public final class StoryLines {
             boolean telling = state == QuestRules.State.ACTIVE && !data.briefed(q.id()) && StoryNpcs.giver(q).equals(id);
             switch (state) {
                 case AVAILABLE -> {
-                    choice = new Choice(tasks.isEmpty() ? t("help") : t("help_more", q.title()), "q" + i, "quest_start:" + q.id());
+                    choice = new Choice(tasks.isEmpty() ? t("help") : t("help_more", com.aetheria.quests.QuestText.titleLine(q)), "q" + i, "quest_start:" + q.id());
                     nodes.put("q" + i, Node.say(line, new Choice(t("got_it"), "root")));
                 }
                 case ACTIVE -> {
                     if (telling) {
-                        choice = new Choice(tasks.isEmpty() ? t("wanted_me") : t("about_quest", q.title()), "q" + i);
+                        choice = new Choice(tasks.isEmpty() ? t("wanted_me") : t("about_quest", com.aetheria.quests.QuestText.titleLine(q)), "q" + i);
                         nodes.put("q" + i, Node.say(lines.get(0), new Choice(t("on_it"), "accepted", "quest_brief:" + q.id()),
                                 new Choice(t("what_to_do"), "hint" + i, "quest_brief:" + q.id()), new Choice(t("later"), "declined")));
-                        nodes.put("hint" + i, Node.say(q.description(), new Choice(t("got_it"), "root")));
+                        nodes.put("hint" + i, Node.say(com.aetheria.quests.QuestText.descriptionLine(q), new Choice(t("got_it"), "root")));
                         tasks.add(new Task(urgency(state) * 1000 + i, choice));
                         continue;
                     }
-                    choice = new Choice(t("regarding", q.title()), "q" + i);
+                    choice = new Choice(t("regarding", com.aetheria.quests.QuestText.titleLine(q)), "q" + i);
                     nodes.put("q" + i, Node.say(line, new Choice(t("remind_me"), "hint" + i), new Choice(t("back_soon"), "end")));
-                    nodes.put("hint" + i, Node.say(q.description(), new Choice(t("got_it"), "root")));
+                    nodes.put("hint" + i, Node.say(com.aetheria.quests.QuestText.descriptionLine(q), new Choice(t("got_it"), "root")));
                 }
                 case COMPLETED -> {
-                    choice = new Choice(t("finished", q.title()), "q" + i);
+                    choice = new Choice(t("finished", com.aetheria.quests.QuestText.titleLine(q)), "q" + i);
                     nodes.put("q" + i, Node.say(line, new Choice(t("here_it_is"), "thanks" + i, "quest_claim:" + q.id()), new Choice(t("not_yet"), "root")));
                     nodes.put("thanks" + i, Node.say(lines.get(lines.size() - 1)));
                 }
                 default -> {
-                    choice = new Choice(t("remember", q.title()), "q" + i);
+                    choice = new Choice(t("remember", com.aetheria.quests.QuestText.titleLine(q)), "q" + i);
                     nodes.put("q" + i, Node.say(line, new Choice(t("remember_yes"), "root")));
                 }
             }

@@ -212,22 +212,24 @@ public final class HorizonMarkFeature extends Feature<DefaultFeatureConfig> {
             if(y==0){int dx=face==Direction.NORTH?a:face==Direction.SOUTH?-a:face==Direction.EAST?b:-b,dz=face==Direction.NORTH?-b:face==Direction.SOUTH?b:face==Direction.EAST?a:-a;footing(w,cx+dx,cz+dz,y0,p.main);}
         }
         int y=y0+3;
-        // Legs.
-        for(int a:new int[]{-3,-2,-1,1,2,3})for(int b=-1;b<=1;b++)for(int h=0;h<10;h++)if(r.next()>erosion*.5)putF(w,cx,cz,face,a,y+h,b,p.stone(r));
+        // Legs. Seen side-on the figure must still read as a body, not a pillar: every part is as deep as it is wide.
+        for(int a:new int[]{-3,-2,-1,1,2,3})for(int b=-2;b<=2;b++)for(int h=0;h<10;h++)if(r.next()>erosion*.5)putF(w,cx,cz,face,a,y+h,b,p.stone(r));
         // Torso, narrowing.
-        for(int h=10;h<20;h++){int half=h<16?4:3;for(int a=-half;a<=half;a++)for(int b=-2;b<=2;b++)if(r.next()>erosion*(h-8)/12.0)putF(w,cx,cz,face,a,y+h,b,p.stone(r));}
+        for(int h=10;h<20;h++){int half=h<16?4:3;for(int a=-half;a<=half;a++)for(int b=-3;b<=3;b++)if(r.next()>erosion*(h-8)/12.0)putF(w,cx,cz,face,a,y+h,b,p.stone(r));}
         // Belt.
-        for(int a=-4;a<=4;a++)for(int b=-2;b<=2;b++)putF(w,cx,cz,face,a,y+10,b,p.trim);
+        for(int a=-4;a<=4;a++)for(int b=-3;b<=3;b++)putF(w,cx,cz,face,a,y+10,b,p.trim);
+        // A cloak down the back, flaring out: from the side it gives the figure a sloped, solid outline.
+        for(int h=4;h<19;h++){int depth=4+(19-h)/5;for(int a=-3;a<=3;a++)if(r.next()>erosion)putF(w,cx,cz,face,a,y+h,-depth,p.worn);}
         // Left arm down, right arm up holding a blade.
-        for(int h=9;h<19;h++)for(int a=-6;a<=-5;a++)for(int b=-1;b<=0;b++)if(r.next()>erosion)putF(w,cx,cz,face,a,y+h,b,p.stone(r));
-        for(int h=15;h<25;h++)for(int a=5;a<=6;a++)for(int b=-1;b<=0;b++)if(r.next()>erosion)putF(w,cx,cz,face,a,y+h,b,p.stone(r));
+        for(int h=9;h<19;h++)for(int a=-6;a<=-5;a++)for(int b=-2;b<=1;b++)if(r.next()>erosion)putF(w,cx,cz,face,a,y+h,b,p.stone(r));
+        for(int h=15;h<25;h++)for(int a=5;a<=6;a++)for(int b=-2;b<=1;b++)if(r.next()>erosion)putF(w,cx,cz,face,a,y+h,b,p.stone(r));
         for(int a=4;a<=7;a++)putF(w,cx,cz,face,a,y+25,-1,p.trim);
         for(int h=26;h<34;h++)if(r.next()>erosion*2)putF(w,cx,cz,face,6,y+h,-1,Blocks.POLISHED_ANDESITE.getDefaultState());
         // Head with two eyes of light facing forward, or a fallen head at its feet.
         if(!headless){
-            for(int h=20;h<25;h++)for(int a=-2;a<=2;a++)for(int b=-2;b<=2;b++)putF(w,cx,cz,face,a,y+h,b,p.stone(r));
+            for(int h=20;h<25;h++)for(int a=-2;a<=2;a++)for(int b=-3;b<=3;b++)putF(w,cx,cz,face,a,y+h,b,p.stone(r));
+            putF(w,cx,cz,face,-1,y+22,4,p.light);putF(w,cx,cz,face,1,y+22,4,p.light);
             putF(w,cx,cz,face,-1,y+22,3,p.light);putF(w,cx,cz,face,1,y+22,3,p.light);
-            putF(w,cx,cz,face,-1,y+22,2,p.light);putF(w,cx,cz,face,1,y+22,2,p.light);
         }else{
             int fa=-11,fb=4;int g=w.getTopY(Heightmap.Type.OCEAN_FLOOR,cx+fa,cz+fb);
             for(int h=0;h<5;h++)for(int a=0;a<5;a++)for(int b=0;b<5;b++)if(h<4||r.next()<.6)putF(w,cx,cz,face,fa+a,g-1+h,fb+b,p.stone(r));
@@ -269,7 +271,8 @@ public final class HorizonMarkFeature extends Feature<DefaultFeatureConfig> {
 
     /** A natural stone arch, 14 to 22 across and 12 to 20 high, capped with the land's ground. */
     static void arch(StructureWorldAccess w,int cx,int y0,int cz,Direction face,Palette p,Rnd r){
-        double a=7+r.next()*4,bH=12+r.next()*8,th=3+r.next()*1.5;int half=2+r.nextInt(2);
+        // 7 to 9 deep: thinner, it read as a wall from the side.
+        double a=7+r.next()*4,bH=12+r.next()*8,th=3+r.next()*1.5;int half=3+r.nextInt(2);
         clear(w,cx,cz,(int)a+3,y0,y0+(int)bH+4);
         for(int u=-(int)a-1;u<=(int)a+1;u++)for(int v=0;v<=(int)bH+1;v++){
             double outer=(u*u)/(a*a)+(v*v)/(bH*bH),inner=(u*u)/((a-th)*(a-th))+(v*v)/((bH-th)*(bH-th));

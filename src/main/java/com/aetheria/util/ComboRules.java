@@ -99,28 +99,24 @@ public final class ComboRules {
         if(present.contains(State.SHOCK)&&own==State.SHOCK&&!present.contains(State.CHILL))return new Reaction("Arco Voltaico",1.2F,EnumSet.noneOf(State.class),true,State.SHOCK.color,Kind.ARC);
         return null;
     }
-    /** Linhas em pt-BR para o inspetor de habilidades. */
+    /** The lines of the ability inspector, as language keys with their arguments (combo.aetheria.describe.*; see DialogueService.text). */
     public static List<String> describe(String effect,boolean melee){
         var out=new ArrayList<String>();State own=applies(effect);
-        if(own!=null)out.add("Deixa o alvo "+own.label+" por "+STATE_TICKS/20+" s.");
-        if(own==State.SHOCK){out.add("Contra alvo Em Chamas: Sobrecarga (x1,4 e explosão).");out.add("Contra alvo Encharcado: Condutividade (x1,25; o raio salta para até "+CONDUCT_JUMPS+" alvos molhados).");}
-        if(own==State.BURN){
-            out.add("Contra alvo Eletrizado: Sobrecarga (x1,4). Contra Congelado: Choque Térmico (x1,3).");
-            out.add("Contra alvo Encharcado: Vaporização (x1,45 e nuvem de vapor que cega). Contra Trincado: Escória (x1,4, explosão de rocha derretida).");
-        }
-        if(own==State.SOAKED){
-            out.add("Contra alvo Em Chamas: Vaporização (x1,45). Contra Eletrizado: Condutividade (x1,25).");
-            out.add("Contra alvo Congelado: Congelamento Profundo (lentidão extrema). Contra Trincado: Atolamento (sem pulo e quase parado).");
-        }
-        if(own==State.CHILL)out.add("Contra alvo Encharcado: Congelamento Profundo (x1,15, lentidão extrema; prepara Estilhaço).");
-        if(own==State.FRACTURED){out.add("Contra alvo Em Chamas: Escória (x1,4 em área). Contra Encharcado: Atolamento (x1,2).");out.add("Alvos Trincados sofrem Desmoronamento de golpes pesados e rochas (x1,4 e ficam Expostos).");}
-        if(own==State.WINDSWEPT)out.add("Contra alvo Em Chamas, Eletrizado, Congelado ou Encharcado: Dispersão (x1,25 e espalha o estado a "+String.valueOf(SWIRL_RADIUS).replace('.',',')+" m).");
-        if(own!=null&&CARRIED.contains(own))out.add("Contra alvo Em Vendaval: Dispersão (espalha "+own.label+" aos inimigos próximos).");
-        if(CRUSHERS.contains(effect)||melee&&CastMotion.style(effect)==CastMotion.Style.HEAVY)out.add("Contra alvo Trincado: Desmoronamento (x1,4 e Exposto).");
-        if(melee||ROCK.contains(effect))out.add("Contra alvo Congelado: Estilhaço (x1,5).");
-        if(FINISHERS.contains(effect))out.add("Contra alvo Atordoado: Golpe Certeiro (x1,35).");
-        if(own==State.EXPOSE)out.add("Alvos Expostos recebem +15% de dano de jogadores.");
+        if(own!=null)out.add(d("applies",stateKey(own),String.valueOf(STATE_TICKS/20)));
+        if(own==State.SHOCK){out.add(d("shock.1"));out.add(d("shock.2",String.valueOf(CONDUCT_JUMPS)));}
+        if(own==State.BURN){out.add(d("burn.1"));out.add(d("burn.2"));}
+        if(own==State.SOAKED){out.add(d("soaked.1"));out.add(d("soaked.2"));}
+        if(own==State.CHILL)out.add(d("chill"));
+        if(own==State.FRACTURED){out.add(d("fractured.1"));out.add(d("fractured.2"));}
+        if(own==State.WINDSWEPT)out.add(d("windswept",String.valueOf(SWIRL_RADIUS)));
+        if(own!=null&&CARRIED.contains(own))out.add(d("carried",stateKey(own)));
+        if(CRUSHERS.contains(effect)||melee&&CastMotion.style(effect)==CastMotion.Style.HEAVY)out.add(d("crusher"));
+        if(melee||ROCK.contains(effect))out.add(d("shatter"));
+        if(FINISHERS.contains(effect))out.add(d("finisher"));
+        if(own==State.EXPOSE)out.add(d("expose"));
         return out;
     }
+    public static String stateKey(State s){return "combo.aetheria.state."+s.name().toLowerCase(java.util.Locale.ROOT);}
+    private static String d(String key,String... args){return com.aetheria.dialogue.DialogueService.line("combo.aetheria.describe."+key,args);}
     private ComboRules(){}
 }

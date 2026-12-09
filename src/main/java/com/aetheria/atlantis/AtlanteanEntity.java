@@ -81,7 +81,7 @@ public final class AtlanteanEntity extends PathAwareEntity {
   dataTracker.set(VARIANT,v.index());
   for(var s:EquipmentSlot.values()){equipStack(s,ItemStack.EMPTY);setEquipmentDropChance(s,0);}
   if(v.main()!=null)equipStack(EquipmentSlot.MAINHAND,new ItemStack(Registries.ITEM.get(Identifier.of(v.main()))));
-  setCustomName(Text.literal(AtlantisPeople.name(getUuid(),role(),v.female())+" · "+AtlantisPeople.title(role(),v.female(),shop)));
+  setCustomName(Text.literal(AtlantisPeople.name(getUuid(),role(),v.female())+" · ").append(AtlantisPeople.title(role(),v.female(),shop)));
   setCustomNameVisible(role()==Role.QUEEN||role()==Role.ORACLE);
  }
 

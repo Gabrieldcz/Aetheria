@@ -117,24 +117,17 @@ final class AtlantisPeople {
   if(role==Role.QUEEN)return "Nerissa";if(role==Role.ORACLE)return "Thalassa";
   var pool=female?WOMEN:MEN;return pool.get(Math.floorMod(id.hashCode()+role.ordinal()*5,pool.size()));
  }
- static String title(Role role,boolean female,String shop){
-  if(shop!=null){var k=AtlantisShops.Kind.of(shop);if(k!=null)return (female?k.woman:k.man)+" de Atlântida";}
-  return switch(role){case QUEEN->"Rainha de Atlântida";case ORACLE->"Oráculo do Coração";case GUARD->female?"Guardiã das Cúpulas":"Guarda das Cúpulas";
-   case SCHOLAR->female?"Erudita da Academia":"Erudito da Academia";default->female?"Atlante":"Atlante";};
+ static net.minecraft.text.Text title(Role role,boolean female,String shop){
+  if(shop!=null){var k=AtlantisShops.Kind.of(shop);if(k!=null)return net.minecraft.text.Text.translatable(k.key(female));}
+  String g=female?".f":".m";
+  return net.minecraft.text.Text.translatable("citizen.aetheria.atlantis.title."+switch(role){case QUEEN->"queen";case ORACLE->"oracle";case GUARD->"guard"+g;case SCHOLAR->"scholar"+g;default->"folk";});
  }
- private static final String[][] GUARD={
-  {"Bem-vindo a Atlântida, viajante da superfície. Aqui o mar respira por nós.","Nossos tridentes guardam as cúpulas. Enquanto o Coração brilhar, nada do abismo entra.","Respire fundo: dentro das cúpulas o ar é doce. Lá fora, só com a bênção da maré."},
-  {"Os afogados rondam as ruínas além do Grande Portão. Não os traga até as eclusas.","As portas de cobre seguram o mar como uma cortina. Passe por elas sem medo.","Os conduítes dos santuários espantam os guardiões selvagens. Fique perto da luz."}};
- private static final String[][] SCHOLAR={
-  {"Shh... a Academia das Marés guarda dez mil anos de canções do mar.","Estudamos as correntes como vocês estudam as estrelas. São parecidas, sabia?","O anel de ametista flutua porque nós pedimos com educação."},
-  {"O Oráculo diz que a superfície esqueceu o nosso nome. Por isso ainda estamos vivos.","Os conduítes bebem a luz do mar e a devolvem ao Coração. Sem eles, as cúpulas apagariam.","Vendem mapas de Atlântida no Mercado. Dizem que marinheiros acham pérolas-guia em naufrágios."}};
- private static final String[][] FOLK={
-  {"Um terrestre! Que pernas engraçadas você tem.","As luzes do jardim suspenso nunca se apagam. É por isso que dormimos tão bem.","Já provou sopa de alga com pérola moída? Não? Melhor assim."},
-  {"À noite todos voltamos aos Jardins Suspensos. As bagas brilham como lanternas.","No porto ainda guardamos o velho submarino de cobre da rainha.","Dizem que a Rainha Nerissa conversa com as baleias. Eu acredito."}};
+ // Every line is a key of the language files (dialogue.aetheria.atlantis.*): the reader's client picks the language.
+ private static String l(String key,String... args){return DialogueService.line("dialogue.aetheria.atlantis."+key,args);}
 
  static void talk(ServerPlayerEntity p,AtlanteanEntity e){DialogueService.open(p,e,()->tree(p,e),"root");}
  private static DialogueService.Tree tree(ServerPlayerEntity p,AtlanteanEntity e){
-  var nodes=new LinkedHashMap<String,Node>();var back=new Choice("Entendi.","root");
+  var nodes=new LinkedHashMap<String,Node>();var back=new Choice(l("understood"),"root");
   var st=AtlantisState.get(p.getServer().getOverworld());int seed=Math.floorMod(e.getUuid().hashCode(),3);
   var profile=com.aetheria.character.CharacterService.get(p);
   boolean seaKind="hydromancer".equals(profile.vocation())||"atlantean".equals(profile.lineage())||"abyssal".equals(profile.lineage());
@@ -142,61 +135,61 @@ final class AtlantisPeople {
   switch(e.role()){
    case ORACLE->{
     int stage=st.oracle.getOrDefault(p.getUuid(),0);
-    String seaNote=seaKind?" "+net.minecraft.text.Text.translatable("dialogue.aetheria.atlantis.sea_kin").getString():"";
+    String seaNote=seaKind?DialogueService.line("dialogue.aetheria.atlantis.sea_kin"):"";
     if(stage>=2){
-     nodes.put("root",new Node("O mar lembra de você agora, filho da superfície. A estrela que você acendeu brilha no Coração."+seaNote,List.of(
-      new Choice("Renovar Bênção das Marés (10 min)","shrine","atlantis_shrine"),
-      new Choice("Fale-me sobre o Leviatã.","leviathan"),
-      new Choice("O que o mar te mostra?","vision"),
-      new Choice("Até logo.","bye"))));
+     nodes.put("root",new Node(DialogueService.join(l("oracle.root_done"),seaNote),List.of(
+      new Choice(l("oracle.renew"),"shrine","atlantis_shrine"),
+      new Choice(l("oracle.ask_leviathan"),"leviathan"),
+      new Choice(l("oracle.ask_vision"),"vision"),
+      new Choice(l("goodbye"),"bye"))));
     }else{
-     nodes.put("root",new Node("Eu vi você chegar antes de você nascer. O mar me mostra tudo... menos o que vem de cima."+seaNote,List.of(
-      new Choice("Que lugar é este?","place"),
-      new Choice("Posso ajudar Atlântida?","task"),
-      new Choice("Renovar Bênção das Marés (10 min)","shrine","atlantis_shrine"),
-      new Choice("Fale-me sobre o Leviatã.","leviathan"),
-      new Choice("Até logo.","bye"))));
-     nodes.put("place",Node.say("Atlântida afundou quando a superfície quebrou o pacto com o mar. Não morremos: aprendemos a respirar a luz. O Coração, aqui atrás de mim, é um conduíte antigo que guarda o ar de todas as cúpulas.",back));
-     nodes.put("task",Node.say("Traga-me seis cristais de prismarinho, arrancados dos guardiões do templo afundado. Com eles acendo uma nova estrela no Coração... e te dou o que o mar não dá a ninguém. Fale comigo quando os tiver.",back));
+     nodes.put("root",new Node(DialogueService.join(l("oracle.root"),seaNote),List.of(
+      new Choice(l("oracle.ask_place"),"place"),
+      new Choice(l("oracle.ask_task"),"task"),
+      new Choice(l("oracle.renew"),"shrine","atlantis_shrine"),
+      new Choice(l("oracle.ask_leviathan"),"leviathan"),
+      new Choice(l("goodbye"),"bye"))));
+     nodes.put("place",Node.say(l("oracle.place"),back));
+     nodes.put("task",Node.say(l("oracle.task"),back));
     }
-    nodes.put("leviathan",Node.say(net.minecraft.text.Text.translatable("dialogue.aetheria.atlantis.leviathan").getString(),back));
-    nodes.put("vision",Node.say(List.of("Vejo um dragão de cristal sobre muralhas de pedra... e uma maré que sobe sem lua.","Vejo naufrágios guardando pérolas que cantam o caminho até nós.","Vejo você, mais velho, ensinando outros a respirar debaixo d'água.").get(seed),back));
-    nodes.put("shrine",Node.say("Que a maré te carregue e ilumine seu caminho nas profundezas!",back));
-    nodes.put("fail",Node.say("O Coração ainda recolhe luz para uma nova bênção. Volte em instantes.",back));
-    nodes.put("bye",Node.say("As correntes nos trarão de volta um ao outro."));
+    nodes.put("leviathan",Node.say(l("leviathan"),back));
+    nodes.put("vision",Node.say(l("oracle.vision."+seed),back));
+    nodes.put("shrine",Node.say(l("oracle.shrine"),back));
+    nodes.put("fail",Node.say(l("oracle.fail"),back));
+    nodes.put("bye",Node.say(l("oracle.bye")));
    }
    case QUEEN->{
     boolean done=st.oracle.getOrDefault(p.getUuid(),0)>=2;
-    String seaGreet=seaKind?" "+net.minecraft.text.Text.translatable("dialogue.aetheria.atlantis.queen_sea_kin").getString():"";
+    String seaGreet=seaKind?DialogueService.line("dialogue.aetheria.atlantis.queen_sea_kin"):"";
     var qChoices=new ArrayList<>(List.of(
-     new Choice("Como Atlântida sobrevive aqui?","how"),
-     new Choice("Quem são os atlantes?","who"),
-     new Choice("Fale-me sobre o Leviatã e as marés.","leviathan"),
-     new Choice("Defender o Porto das Correntes (3 ondas)","defense_go","atlantis_defense"),
-     new Choice("Com sua licença, Majestade.","bye")));
-    nodes.put("root",new Node((done?"O Oráculo me contou da estrela nova no Coração. Atlântida não esquece quem a ajuda.":"Então a superfície ainda envia filhos ao fundo. Sou Nerissa, rainha de Atlântida. Seja bem-vindo às cúpulas.")+seaGreet,qChoices));
-    nodes.put("how",Node.say("Cinco cúpulas, um só Coração. Os conduítes dos santuários bebem a luz do mar e o Coração a transforma em ar. Há também um Marco de Viagem na entrada norte para ligar nossas águas a Maré-Vela.",back));
-    nodes.put("who",Node.say("Somos o que restou de um reino que preferiu afundar a se curvar. Eruditos, guardas, mercadores de pérolas... e um povo que dança quando as bagas do jardim acendem.",back));
-    nodes.put("leviathan",Node.say(net.minecraft.text.Text.translatable("dialogue.aetheria.atlantis.leviathan").getString(),back));
-    nodes.put("defense_go",Node.say("Nossos tridentes estão com você! Corra ao Porto das Correntes a sudeste e contenha as três ondas abissais!",new Choice("A caminho!","bye")));
-    nodes.put("fail",Node.say("As águas ao redor do porto estão calmas agora ou a defesa já está em curso.",back));
-    nodes.put("bye",Node.say("Vá em paz, e volte com histórias da superfície."));
+     new Choice(l("queen.ask_how"),"how"),
+     new Choice(l("queen.ask_who"),"who"),
+     new Choice(l("queen.ask_leviathan"),"leviathan"),
+     new Choice(l("queen.defend"),"defense_go","atlantis_defense"),
+     new Choice(l("queen.leave"),"bye")));
+    nodes.put("root",new Node(DialogueService.join(l(done?"queen.root_done":"queen.root"),seaGreet),qChoices));
+    nodes.put("how",Node.say(l("queen.how"),back));
+    nodes.put("who",Node.say(l("queen.who"),back));
+    nodes.put("leviathan",Node.say(l("leviathan"),back));
+    nodes.put("defense_go",Node.say(l("queen.defense_go"),new Choice(l("queen.on_way"),"bye")));
+    nodes.put("fail",Node.say(l("queen.fail"),back));
+    nodes.put("bye",Node.say(l("queen.bye")));
    }
    default->{
-    String[][] lines=e.role()==Role.GUARD?GUARD:e.role()==Role.SCHOLAR?SCHOLAR:FOLK;
+    String lines=e.role()==Role.GUARD?"guard":e.role()==Role.SCHOLAR?"scholar":"folk";
     var choices=new ArrayList<Choice>();
     if(e.role()==Role.GUARD&&"guard_harbor".equals(e.slot())){
-     choices.add(new Choice("Iniciar Defesa dos Domos (3 ondas)","defense_go","atlantis_defense"));
-     nodes.put("defense_go",Node.say("Sinal dado! Afogados e guardiões estão avançando sobre o Porto — prepare-se!",new Choice("Vamos lutar!","bye")));
-     nodes.put("fail",Node.say("O porto já está em combate ou recém-defendido. Aguarde a próxima maré.",back));
+     choices.add(new Choice(l("guard.defend"),"defense_go","atlantis_defense"));
+     nodes.put("defense_go",Node.say(l("guard.defense_go"),new Choice(l("guard.fight"),"bye")));
+     nodes.put("fail",Node.say(l("guard.fail"),back));
     }
-    choices.add(new Choice("Alguma novidade?","news"));
-    choices.add(new Choice("Onde fica cada lugar?","where"));
-    choices.add(new Choice("Até mais.","bye"));
-    nodes.put("root",new Node(lines[0][seed],choices));
-    nodes.put("news",Node.say(lines[1][seed],back));
-    nodes.put("where",Node.say("O Templo do Coração fica no centro, com a rainha, o Oráculo e o Marco de Viagem. A noroeste, a Academia; a nordeste, o Mercado das Pérolas; a sudoeste, os Jardins Suspensos; a sudeste, o Porto das Correntes.",back));
-    nodes.put("bye",Node.say(e.role()==Role.GUARD?"Que a maré te guarde.":"Até a próxima maré!"));
+    choices.add(new Choice(l("ask_news"),"news"));
+    choices.add(new Choice(l("ask_where"),"where"));
+    choices.add(new Choice(l("see_you"),"bye"));
+    nodes.put("root",new Node(l(lines+".greet."+seed),choices));
+    nodes.put("news",Node.say(l(lines+".news."+seed),back));
+    nodes.put("where",Node.say(l("where"),back));
+    nodes.put("bye",Node.say(e.role()==Role.GUARD?l("guard.bye"):l("bye")));
    }
   }
   return new DialogueService.Tree(name,voice,nodes,"","DEFAULT");

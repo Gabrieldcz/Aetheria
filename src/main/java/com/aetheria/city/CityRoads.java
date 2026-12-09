@@ -37,13 +37,13 @@ public final class CityRoads {
     private static final int FLAGS=Block.NOTIFY_LISTENERS|Block.FORCE_STATE;
 
     private static Map<Long,Integer> columns;private static Map<Long,LongArrayList> byChunk;private static LongArrayList pending;
-    private static List<CityRegion> towns;private static int paved,bridged,posts;private static long paveNs;
+    private static List<CityRegion> towns;private static final List<List<RoadRules.P>> ROUTES=new ArrayList<>();private static final List<String> NAMES=new ArrayList<>();private static int paved,bridged,posts;private static long paveNs;
 
     public static void init(){
         ServerLifecycleEvents.SERVER_STOPPED.register(s->reset());
         ServerTickEvents.END_SERVER_TICK.register(CityRoads::tick);
     }
-    private static void reset(){columns=null;byChunk=null;pending=null;towns=null;paved=bridged=posts=0;}
+    private static void reset(){ROUTES.clear();NAMES.clear();columns=null;byChunk=null;pending=null;towns=null;paved=bridged=posts=0;}
 
     private static void tick(MinecraftServer s){
         if(s.getTicks()%10!=3)return;
@@ -73,6 +73,7 @@ public final class CityRoads {
         for(var l:RoadRules.links(points)){
             var a=found.get(l[0]);var b=found.get(l[1]);
             var bends=RoadRules.route(points.get(l[0]),gate(a),points.get(l[1]),gate(b),RoadRules.pairSeed(a.id(),b.id()));
+            ROUTES.add(bends);NAMES.add(a.id()+"-"+b.id());
             var cols=RoadRules.columns(bends);cols.forEach((k,v)->columns.merge(k,v,Math::max));
             for(var p:RoadRules.posts(bends))columns.putIfAbsent(RoadRules.pack(p.x(),p.z()),RoadRules.POST);
             var mid=bends.get(bends.size()/2);
@@ -85,6 +86,11 @@ public final class CityRoads {
         Aetheria.LOGGER.info("[Roads] network columns={} chunks={} done={} pending={}",columns.size(),byChunk.size(),done.size(),pending.size());
         return true;
     }
+    /** The roads' bends, gate to gate (empty until every city stands); and which two cities each one joins. */
+    public static List<List<RoadRules.P>> routes(){return ROUTES;}
+    public static String name(int road){return NAMES.get(road);}
+    /** True inside a city's own ground, where nothing of the road is laid. */
+    static boolean inTown(ServerWorld w,int x,int z){return towns!=null&&zone(CityWorldState.get(w),x,z)==1;}
     /** How far from its centre a city's road starts: the capital's gatehouses, or the outer wall's gates. */
     private static int gate(CityRegion r){return r.id().equals(CapitalCity.ID)?CapitalCity.R+1:CityOutskirts.E+1;}
 

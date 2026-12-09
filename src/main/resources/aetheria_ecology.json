@@ -866,7 +866,7 @@
       "groupMin": 1,
       "groupMax": 2,
       "translucent": false,
-      "reach": 1.33,
+      "reach": 1.39,
       "lunge": 0.35,
       "attacks": [
         "ram"

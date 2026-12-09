@@ -144,7 +144,7 @@ public final class CityRoads {
     static List<BlockPos> camps(ServerWorld w){
         var out=new ArrayList<BlockPos>();
         for(long k:RoadState.get(w).camps){int x=RoadRules.x(k),z=RoadRules.z(k);
-            if(w.getChunkManager().getWorldChunk(x>>4,z>>4)!=null)out.add(new BlockPos(x,w.getTopY(Heightmap.Type.MOTION_BLOCKING_NO_LEAVES,x,z)-1,z));}
+            if(w.getChunkManager().getWorldChunk(x>>4,z>>4)!=null)out.add(new BlockPos(x,w.getTopY(Heightmap.Type.MOTION_BLOCKING_NO_LEAVES,x,z)-2,z));} // the campfire is the top block
         return out;
     }
     /** Every chunk the camp may touch is whole (setting a block in one that is not would hold the server). */

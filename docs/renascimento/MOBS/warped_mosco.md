@@ -26,7 +26,7 @@
 - Ciclos: 38 próprios, 0 gerados (`tools/generate_fantasy_gaits.py`); acionados por idle, walk
 - Clipes: punch_l, punch_r, slam, spit
 - Poses de estado: fly
-- Golpes: clip:punch_r@15, clip:punch_l@15, clip:slam@20 (preparo 14 ticks, alcance 0.83, avanço 0.73, clipe `slam`)
+- Golpes: clip:punch_r@15, clip:punch_l@15, clip:slam@20 (preparo 14 ticks, alcance 0.83, avanço 0.3, clipe `slam`)
 - Dano sofrido e morte: o tranco e a queda comuns de `FantasyRenderers`.
 
 ## Ecologia

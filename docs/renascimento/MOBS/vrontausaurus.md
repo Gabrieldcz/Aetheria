@@ -54,6 +54,6 @@
 
 ## Bestiário
 
-- pt_br: Gigante de pescoço longo que pasta em grupo. Inofensivo. Aceita sementes.
-- en_us: A long-necked giant that grazes in groups. Harmless. Takes seeds.
+- pt_br: Gigante verde e pesado que pasta em grupo nas savanas. Apesar dos dentes, é inofensivo. Aceita sementes.
+- en_us: A heavy green giant that grazes in groups on the savanna. Despite its teeth, it is harmless. Takes seeds.
 

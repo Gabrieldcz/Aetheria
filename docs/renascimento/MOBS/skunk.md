@@ -11,10 +11,9 @@
 
 ## Nota visual
 
-- **Nota:** 3/5
-- **Visto nas fotos:** a cauda enorme cobre o corpo no retrato
-- **Falta:** pose da cauda
-- **Evidência:** docs/renascimento/f4/familia-forest.png (rodada f4fam1, retrato do bestiário a passo cheio)
+- **Nota:** 4/5
+- **Visto nas fotos:** cauda erguida típica, corpo listrado legível nos dois quadros
+- **Evidência:** docs/qa-attempts/f12/view-f4fix1-s10102026 (rodada f4fix1, depois das correções)
 
 ## Modelo e textura
 

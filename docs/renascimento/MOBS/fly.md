@@ -11,10 +11,9 @@
 
 ## Nota visual
 
-- **Nota:** 3/5
-- **Visto nas fotos:** o retrato aumenta tanto a mosca que ela vira um bloco
-- **Falta:** enquadramento do bestiário para corpos minúsculos
-- **Evidência:** docs/renascimento/f4/familia-swamp.png (rodada f4fam1, retrato do bestiário a passo cheio)
+- **Nota:** 4/5
+- **Visto nas fotos:** pequena e inteira no retrato
+- **Evidência:** docs/qa-attempts/f12/view-f4fix1-s10102026 (rodada f4fix1, depois das correções)
 
 ## Modelo e textura
 

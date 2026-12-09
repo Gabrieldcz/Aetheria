@@ -11,10 +11,9 @@
 
 ## Nota visual
 
-- **Nota:** 3/5
-- **Visto nas fotos:** o retrato corta o corpo
-- **Falta:** enquadramento do bestiário
-- **Evidência:** docs/renascimento/f4/familia-end.png (rodada f4fam1, retrato do bestiário a passo cheio)
+- **Nota:** 4/5
+- **Visto nas fotos:** inteiro no retrato
+- **Evidência:** docs/qa-attempts/f12/view-f4fix1-s10102026 (rodada f4fix1, depois das correções)
 
 ## Modelo e textura
 

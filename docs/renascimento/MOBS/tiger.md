@@ -11,10 +11,9 @@
 
 ## Nota visual
 
-- **Nota:** 3/5
-- **Visto nas fotos:** galope importado (patas da frente juntas, corpo rolando de lado) vira um borrão no retrato a passo cheio
-- **Falta:** revisar o galope do Alex's Mobs: tirar a rolagem do corpo e defasar as patas
-- **Evidência:** docs/renascimento/f4/familia-jungle.png (rodada f4fam1, retrato do bestiário a passo cheio)
+- **Nota:** 4/5
+- **Visto nas fotos:** galope com as patas alternando e o corpo quase sem rolar; a forma lê bem a passo cheio
+- **Evidência:** docs/qa-attempts/f12/view-f4fix1-s10102026 (rodada f4fix1, depois das correções)
 
 ## Modelo e textura
 

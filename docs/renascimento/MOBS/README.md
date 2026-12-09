@@ -29,7 +29,7 @@
 | [`caiman`](caiman.md) | Jacaré | neutro | 4 | sim | sim | 4 |
 | [`capuchin_monkey`](capuchin_monkey.md) | Macaco-prego | pacífico | 4 | sim | sim | 5 |
 | [`catfish`](catfish.md) | Bagre | pacífico | 4 | sim | sim | 2 |
-| [`cicaptera`](cicaptera.md) | Cicáptera | pacífico | 3 | sim | sim | 25 |
+| [`cicaptera`](cicaptera.md) | Cicáptera | pacífico | 4 | sim | sim | 25 |
 | [`cloud_hippogryph`](cloud_hippogryph.md) | Hipogrifo das Nuvens | neutro | 4 | sim | sim | 26 |
 | [`cockroach`](cockroach.md) | Barata das Cavernas | pacífico | 4 | sim | sim | 5 |
 | [`comb_jelly`](comb_jelly.md) | Água-viva-de-pente | pacífico | 4 | à mão | sim | 11 |
@@ -46,12 +46,12 @@
 | [`elephant`](elephant.md) | Elefante | neutro | 4 | sim | sim | 3 |
 | [`ember_drake`](ember_drake.md) | Draco de Brasa | elite | 4 | sim | sim | 13 |
 | [`emu`](emu.md) | Emu | neutro | 4 | sim | sim | 9 |
-| [`endergrade`](endergrade.md) | Tardígrado do End | pacífico | 3 | sim | sim | 6 |
+| [`endergrade`](endergrade.md) | Tardígrado do End | pacífico | 4 | sim | sim | 6 |
 | [`enderiophage`](enderiophage.md) | Enderiófago | hostil | 4 | sim | sim | 6 |
 | [`farseer`](farseer.md) | Vigia do Vazio | elite | 4 | à mão | sim | 7 |
 | [`feathered_wyrm`](feathered_wyrm.md) | Serpe Emplumada | neutro | 4 | sim | sim | 6 |
 | [`flutter`](flutter.md) | Flor Alada | pacífico | 4 | à mão | sim | 18 |
-| [`fly`](fly.md) | Mosca | pacífico | 3 | sim | sim | 4 |
+| [`fly`](fly.md) | Mosca | pacífico | 4 | sim | sim | 4 |
 | [`flying_fish`](flying_fish.md) | Peixe-voador | pacífico | 4 | sim | sim | 3 |
 | [`frilled_shark`](frilled_shark.md) | Tubarão-cobra | hostil | 4 | sim | sim | 6 |
 | [`frost_beast`](frost_beast.md) | Fera da Geada | hostil | 4 | sim | sim | 8 |
@@ -79,7 +79,7 @@
 | [`maned_wolf`](maned_wolf.md) | Lobo-guará | neutro | 4 | sim | sim | 12 |
 | [`mantis_shrimp`](mantis_shrimp.md) | Camarão-louva-a-deus | neutro | 4 | sim | sim | 4 |
 | [`mimic_octopus`](mimic_octopus.md) | Polvo-mímico | neutro | 4 | à mão | sim | 4 |
-| [`mimicube`](mimicube.md) | Mímico Gelatinoso | hostil | 2 | sim | sim | 6 |
+| [`mimicube`](mimicube.md) | Mímico Gelatinoso | hostil | 4 | sim | sim | 6 |
 | [`moon_gorgon`](moon_gorgon.md) | Górgona Lunar | elite | 4 | sim | sim | 5 |
 | [`moose`](moose.md) | Alce | neutro | 4 | sim | sim | 9 |
 | [`moss_troll`](moss_troll.md) | Troll Musgoso | hostil | 3 | sim | sim | 5 |
@@ -104,12 +104,12 @@
 | [`shoebill`](shoebill.md) | Bico-de-sapato | neutro | 4 | sim | sim | 3 |
 | [`skelewag`](skelewag.md) | Corsário Esquelético | hostil | 4 | sim | sim | 8 |
 | [`skreecher`](skreecher.md) | Gritador das Profundezas | hostil | 4 | sim | sim | 2 |
-| [`skunk`](skunk.md) | Gambá-listrado | neutro | 3 | sim | sim | 2 |
+| [`skunk`](skunk.md) | Gambá-listrado | neutro | 4 | sim | sim | 2 |
 | [`snow_leopard`](snow_leopard.md) | Leopardo-das-neves | hostil | 4 | sim | sim | 12 |
 | [`soul_vulture`](soul_vulture.md) | Abutre das Almas | hostil | 4 | sim | sim | 5 |
 | [`spectre`](spectre.md) | Espectro Celeste | pacífico | 4 | sim | sim | 9 |
 | [`straddler`](straddler.md) | Arqueiro Basáltico | hostil | 4 | sim | sim | 6 |
-| [`stradpole`](stradpole.md) | Girino de Lava | pacífico | 3 | sim | sim | 5 |
+| [`stradpole`](stradpole.md) | Girino de Lava | pacífico | 4 | sim | sim | 5 |
 | [`sugar_glider`](sugar_glider.md) | Petauro | pacífico | 4 | sim | sim | 7 |
 | [`sunbird`](sunbird.md) | Ave Solar | pacífico | 4 | sim | sim | 17 |
 | [`tarantula_hawk`](tarantula_hawk.md) | Vespa-caçadora | hostil | 4 | sim | sim | 6 |
@@ -118,7 +118,7 @@
 | [`thorn_cockatrice`](thorn_cockatrice.md) | Cocatriz dos Espinhos | hostil | 4 | sim | sim | 5 |
 | [`tide_guardian`](tide_guardian.md) | Guardião da Maré | hostil | 4 | à mão | sim | 0 |
 | [`tide_serpent`](tide_serpent.md) | Serpente das Marés | hostil | 3 | à mão | sim | 11 |
-| [`tiger`](tiger.md) | Tigre | hostil | 3 | sim | sim | 5 |
+| [`tiger`](tiger.md) | Tigre | hostil | 4 | sim | sim | 5 |
 | [`toucan`](toucan.md) | Tucano | pacífico | 4 | sim | sim | 5 |
 | [`triops`](triops.md) | Triops | pacífico | 4 | sim | sim | 3 |
 | [`tusklin`](tusklin.md) | Javali Cinéreo | neutro | 4 | sim | sim | 3 |

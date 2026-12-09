@@ -11,15 +11,14 @@
 
 ## Nota visual
 
-- **Nota:** 2/5
-- **Visto nas fotos:** um cubo roxo-escuro opaco; não lê como gelatina nem como mímico
-- **Falta:** corpo externo translúcido com o miolo visível
-- **Evidência:** docs/renascimento/f4/familia-end.png (rodada f4fam1, retrato do bestiário a passo cheio)
+- **Nota:** 4/5
+- **Visto nas fotos:** cubo de gelatina translúcido com o miolo e os olhos visíveis por dentro
+- **Evidência:** docs/qa-attempts/f12/view-f4fix1-s10102026 (rodada f4fix1, depois das correções)
 
 ## Modelo e textura
 
 - 6 ossos, 5 cubos; caixa do modelo 16 × 14 × 16 px
-- Textura `src/main/resources/assets/aetheria/textures/entity/fantasy/mimicube.png`, 64×64; ≈14 texels por bloco (vanilla: 16)
+- Textura `src/main/resources/assets/aetheria/textures/entity/fantasy/mimicube.png`, 128×64; ≈14 texels por bloco (vanilla: 16)
 
 ## Animações
 

@@ -108,7 +108,7 @@
  "tide_serpent": {
   "nota": 3,
   "visto": "os segmentos do corpo aparecem soltos, com vãos entre eles",
-  "falta": "fechar os vãos entre segmentos no ondular da serpente",
+  "falta": "os pivôs do clipe do Leviatã servem no eixo z (4/7) mas não no y; tirar os pivôs separou as barbatanas do corpo (f4fix1), então voltou como estava",
   "evidencia": "docs/renascimento/f4/familia-ocean.png (rodada f4fam1, retrato do bestiário a passo cheio)"
  },
  "river_crab": {
@@ -132,10 +132,9 @@
   "evidencia": "docs/renascimento/f4/familia-forest.png (rodada f4fam1, retrato do bestiário a passo cheio)"
  },
  "cicaptera": {
-  "nota": 3,
-  "visto": "o retrato corta o corpo e as asas",
-  "falta": "enquadramento do bestiário",
-  "evidencia": "docs/renascimento/f4/familia-forest.png (rodada f4fam1, retrato do bestiário a passo cheio)"
+  "nota": 4,
+  "visto": "inteira no retrato, asas e cauda dentro do quadro",
+  "evidencia": "docs/qa-attempts/f12/view-f4fix1-s10102026 (rodada f4fix1, depois das correções)"
  },
  "velvet_lurker": {
   "nota": 4,
@@ -269,10 +268,9 @@
   "evidencia": "docs/renascimento/f4/familia-savanna.png (rodada f4fam1, retrato do bestiário a passo cheio)"
  },
  "endergrade": {
-  "nota": 3,
-  "visto": "o retrato corta o corpo",
-  "falta": "enquadramento do bestiário",
-  "evidencia": "docs/renascimento/f4/familia-end.png (rodada f4fam1, retrato do bestiário a passo cheio)"
+  "nota": 4,
+  "visto": "inteiro no retrato",
+  "evidencia": "docs/qa-attempts/f12/view-f4fix1-s10102026 (rodada f4fix1, depois das correções)"
  },
  "enderiophage": {
   "nota": 4,
@@ -290,10 +288,9 @@
   "evidencia": "docs/renascimento/f4/familia-magic_forest.png (rodada f4fam1, retrato do bestiário a passo cheio)"
  },
  "fly": {
-  "nota": 3,
-  "visto": "o retrato aumenta tanto a mosca que ela vira um bloco",
-  "falta": "enquadramento do bestiário para corpos minúsculos",
-  "evidencia": "docs/renascimento/f4/familia-swamp.png (rodada f4fam1, retrato do bestiário a passo cheio)"
+  "nota": 4,
+  "visto": "pequena e inteira no retrato",
+  "evidencia": "docs/qa-attempts/f12/view-f4fix1-s10102026 (rodada f4fix1, depois das correções)"
  },
  "flying_fish": {
   "nota": 4,
@@ -396,10 +393,9 @@
   "evidencia": "docs/renascimento/f4/familia-warm_ocean.png (rodada f4fam1, retrato do bestiário a passo cheio)"
  },
  "mimicube": {
-  "nota": 2,
-  "visto": "um cubo roxo-escuro opaco; não lê como gelatina nem como mímico",
-  "falta": "corpo externo translúcido com o miolo visível",
-  "evidencia": "docs/renascimento/f4/familia-end.png (rodada f4fam1, retrato do bestiário a passo cheio)"
+  "nota": 4,
+  "visto": "cubo de gelatina translúcido com o miolo e os olhos visíveis por dentro",
+  "evidencia": "docs/qa-attempts/f12/view-f4fix1-s10102026 (rodada f4fix1, depois das correções)"
  },
  "moose": {
   "nota": 4,
@@ -448,8 +444,8 @@
  },
  "rhinoceros": {
   "nota": 4,
-  "visto": "silhueta clara, textura coerente, modelo inteiro no retrato",
-  "evidencia": "docs/renascimento/f4/familia-savanna.png (rodada f4fam1, retrato do bestiário a passo cheio)"
+  "visto": "inteiro no retrato (antes saía cortado)",
+  "evidencia": "docs/qa-attempts/f12/view-f4fix1-s10102026 (rodada f4fix1, depois das correções)"
  },
  "roadrunner": {
   "nota": 4,
@@ -492,10 +488,9 @@
   "evidencia": "docs/renascimento/f4/familia-cave.png (rodada f4fam1, retrato do bestiário a passo cheio)"
  },
  "skunk": {
-  "nota": 3,
-  "visto": "a cauda enorme cobre o corpo no retrato",
-  "falta": "pose da cauda",
-  "evidencia": "docs/renascimento/f4/familia-forest.png (rodada f4fam1, retrato do bestiário a passo cheio)"
+  "nota": 4,
+  "visto": "cauda erguida típica, corpo listrado legível nos dois quadros",
+  "evidencia": "docs/qa-attempts/f12/view-f4fix1-s10102026 (rodada f4fix1, depois das correções)"
  },
  "snow_leopard": {
   "nota": 4,
@@ -518,10 +513,9 @@
   "evidencia": "docs/renascimento/f4/familia-nether.png (rodada f4fam1, retrato do bestiário a passo cheio)"
  },
  "stradpole": {
-  "nota": 3,
-  "visto": "o retrato aumenta demais o girino",
-  "falta": "enquadramento do bestiário para corpos minúsculos",
-  "evidencia": "docs/renascimento/f4/familia-nether.png (rodada f4fam1, retrato do bestiário a passo cheio)"
+  "nota": 4,
+  "visto": "inteiro no retrato, cauda visível",
+  "evidencia": "docs/qa-attempts/f12/view-f4fix1-s10102026 (rodada f4fix1, depois das correções)"
  },
  "sugar_glider": {
   "nota": 4,
@@ -549,10 +543,9 @@
   "evidencia": "docs/renascimento/f4/familia-river.png (rodada f4fam1, retrato do bestiário a passo cheio)"
  },
  "tiger": {
-  "nota": 3,
-  "visto": "galope importado (patas da frente juntas, corpo rolando de lado) vira um borrão no retrato a passo cheio",
-  "falta": "revisar o galope do Alex's Mobs: tirar a rolagem do corpo e defasar as patas",
-  "evidencia": "docs/renascimento/f4/familia-jungle.png (rodada f4fam1, retrato do bestiário a passo cheio)"
+  "nota": 4,
+  "visto": "galope com as patas alternando e o corpo quase sem rolar; a forma lê bem a passo cheio",
+  "evidencia": "docs/qa-attempts/f12/view-f4fix1-s10102026 (rodada f4fix1, depois das correções)"
  },
  "toucan": {
   "nota": 4,

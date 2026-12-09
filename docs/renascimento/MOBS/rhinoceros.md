@@ -12,8 +12,8 @@
 ## Nota visual
 
 - **Nota:** 4/5
-- **Visto nas fotos:** silhueta clara, textura coerente, modelo inteiro no retrato
-- **Evidência:** docs/renascimento/f4/familia-savanna.png (rodada f4fam1, retrato do bestiário a passo cheio)
+- **Visto nas fotos:** inteiro no retrato (antes saía cortado)
+- **Evidência:** docs/qa-attempts/f12/view-f4fix1-s10102026 (rodada f4fix1, depois das correções)
 
 ## Modelo e textura
 

@@ -13,7 +13,7 @@
 
 - **Nota:** 3/5
 - **Visto nas fotos:** os segmentos do corpo aparecem soltos, com vãos entre eles
-- **Falta:** fechar os vãos entre segmentos no ondular da serpente
+- **Falta:** os pivôs do clipe do Leviatã servem no eixo z (4/7) mas não no y; tirar os pivôs separou as barbatanas do corpo (f4fix1), então voltou como estava
 - **Evidência:** docs/renascimento/f4/familia-ocean.png (rodada f4fam1, retrato do bestiário a passo cheio)
 
 ## Modelo e textura

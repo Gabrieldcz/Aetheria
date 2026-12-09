@@ -30,7 +30,12 @@
             91.0,
             57.0
           ],
-          "mirror": false
+          "mirror": false,
+          "uvSize": [
+            6.0,
+            7.0,
+            4.0
+          ]
         }
       ],
       "uv": [
@@ -66,7 +71,12 @@
                 0.0,
                 54.0
               ],
-              "mirror": true
+              "mirror": true,
+              "uvSize": [
+                2.0,
+                10.0,
+                3.0
+              ]
             }
           ],
           "uv": [
@@ -102,7 +112,12 @@
                     11.0,
                     50.0
                   ],
-                  "mirror": false
+                  "mirror": false,
+                  "uvSize": [
+                    3.0,
+                    12.0,
+                    2.0
+                  ]
                 }
               ],
               "uv": [
@@ -138,7 +153,12 @@
                         22.0,
                         51.0
                       ],
-                      "mirror": false
+                      "mirror": false,
+                      "uvSize": [
+                        2.0,
+                        16.0,
+                        2.0
+                      ]
                     }
                   ],
                   "uv": [
@@ -179,7 +199,12 @@
                 34.0,
                 47.0
               ],
-              "mirror": false
+              "mirror": false,
+              "uvSize": [
+                7.0,
+                9.0,
+                20.0
+              ]
             }
           ],
           "uv": [
@@ -215,7 +240,12 @@
                     0.0,
                     75.0
                   ],
-                  "mirror": false
+                  "mirror": false,
+                  "uvSize": [
+                    3.0,
+                    17.0,
+                    3.0
+                  ]
                 }
               ],
               "uv": [
@@ -251,7 +281,12 @@
                         12.0,
                         75.0
                       ],
-                      "mirror": false
+                      "mirror": false,
+                      "uvSize": [
+                        2.0,
+                        17.0,
+                        4.0
+                      ]
                     }
                   ],
                   "uv": [
@@ -287,7 +322,12 @@
                             0.0,
                             98.0
                           ],
-                          "mirror": false
+                          "mirror": false,
+                          "uvSize": [
+                            3.0,
+                            20.0,
+                            6.0
+                          ]
                         }
                       ],
                       "uv": [
@@ -328,7 +368,12 @@
                     0.0,
                     75.0
                   ],
-                  "mirror": true
+                  "mirror": true,
+                  "uvSize": [
+                    3.0,
+                    17.0,
+                    3.0
+                  ]
                 }
               ],
               "uv": [
@@ -364,7 +409,12 @@
                         12.0,
                         75.0
                       ],
-                      "mirror": false
+                      "mirror": false,
+                      "uvSize": [
+                        2.0,
+                        17.0,
+                        4.0
+                      ]
                     }
                   ],
                   "uv": [
@@ -400,7 +450,12 @@
                             0.0,
                             98.0
                           ],
-                          "mirror": false
+                          "mirror": false,
+                          "uvSize": [
+                            3.0,
+                            20.0,
+                            6.0
+                          ]
                         }
                       ],
                       "uv": [
@@ -441,7 +496,12 @@
                     32.0,
                     22.0
                   ],
-                  "mirror": false
+                  "mirror": false,
+                  "uvSize": [
+                    5.0,
+                    5.0,
+                    7.0
+                  ]
                 }
               ],
               "uv": [
@@ -477,7 +537,12 @@
                         0.0,
                         0.0
                       ],
-                      "mirror": false
+                      "mirror": false,
+                      "uvSize": [
+                        8.0,
+                        6.0,
+                        10.0
+                      ]
                     }
                   ],
                   "uv": [
@@ -513,7 +578,12 @@
                             0.0,
                             25.0
                           ],
-                          "mirror": true
+                          "mirror": true,
+                          "uvSize": [
+                            4.0,
+                            2.0,
+                            6.0
+                          ]
                         }
                       ],
                       "uv": [
@@ -550,7 +620,12 @@
                             0.0,
                             25.0
                           ],
-                          "mirror": false
+                          "mirror": false,
+                          "uvSize": [
+                            4.0,
+                            2.0,
+                            6.0
+                          ]
                         }
                       ],
                       "uv": [
@@ -587,7 +662,12 @@
                             39.0,
                             0.0
                           ],
-                          "mirror": false
+                          "mirror": false,
+                          "uvSize": [
+                            3.0,
+                            2.0,
+                            7.0
+                          ]
                         }
                       ],
                       "uv": [
@@ -624,7 +704,12 @@
                             39.0,
                             0.0
                           ],
-                          "mirror": true
+                          "mirror": true,
+                          "uvSize": [
+                            3.0,
+                            2.0,
+                            7.0
+                          ]
                         }
                       ],
                       "uv": [
@@ -667,7 +752,12 @@
                 0.0,
                 54.0
               ],
-              "mirror": false
+              "mirror": false,
+              "uvSize": [
+                2.0,
+                10.0,
+                3.0
+              ]
             }
           ],
           "uv": [
@@ -703,7 +793,12 @@
                     11.0,
                     50.0
                   ],
-                  "mirror": true
+                  "mirror": true,
+                  "uvSize": [
+                    3.0,
+                    12.0,
+                    2.0
+                  ]
                 }
               ],
               "uv": [
@@ -739,7 +834,12 @@
                         22.0,
                         51.0
                       ],
-                      "mirror": true
+                      "mirror": true,
+                      "uvSize": [
+                        2.0,
+                        16.0,
+                        2.0
+                      ]
                     }
                   ],
                   "uv": [
@@ -780,7 +880,12 @@
                 36.0,
                 76.0
               ],
-              "mirror": false
+              "mirror": false,
+              "uvSize": [
+                9.0,
+                9.0,
+                9.0
+              ]
             }
           ],
           "uv": [
@@ -816,7 +921,12 @@
                     0.0,
                     54.0
                   ],
-                  "mirror": false
+                  "mirror": false,
+                  "uvSize": [
+                    2.0,
+                    10.0,
+                    3.0
+                  ]
                 }
               ],
               "uv": [
@@ -852,7 +962,12 @@
                         11.0,
                         50.0
                       ],
-                      "mirror": true
+                      "mirror": true,
+                      "uvSize": [
+                        3.0,
+                        12.0,
+                        2.0
+                      ]
                     }
                   ],
                   "uv": [
@@ -888,7 +1003,12 @@
                             22.0,
                             51.0
                           ],
-                          "mirror": true
+                          "mirror": true,
+                          "uvSize": [
+                            2.0,
+                            16.0,
+                            2.0
+                          ]
                         }
                       ],
                       "uv": [
@@ -929,7 +1049,12 @@
                     0.0,
                     54.0
                   ],
-                  "mirror": true
+                  "mirror": true,
+                  "uvSize": [
+                    2.0,
+                    10.0,
+                    3.0
+                  ]
                 }
               ],
               "uv": [
@@ -965,7 +1090,12 @@
                         11.0,
                         50.0
                       ],
-                      "mirror": false
+                      "mirror": false,
+                      "uvSize": [
+                        3.0,
+                        12.0,
+                        2.0
+                      ]
                     }
                   ],
                   "uv": [
@@ -1001,7 +1131,12 @@
                             22.0,
                             51.0
                           ],
-                          "mirror": false
+                          "mirror": false,
+                          "uvSize": [
+                            2.0,
+                            16.0,
+                            2.0
+                          ]
                         }
                       ],
                       "uv": [
@@ -1042,7 +1177,12 @@
                     65.0,
                     35.0
                   ],
-                  "mirror": false
+                  "mirror": false,
+                  "uvSize": [
+                    4.0,
+                    5.0,
+                    5.0
+                  ]
                 }
               ],
               "uv": [
@@ -1078,7 +1218,12 @@
                         100.0,
                         20.0
                       ],
-                      "mirror": false
+                      "mirror": false,
+                      "uvSize": [
+                        5.0,
+                        6.0,
+                        7.0
+                      ]
                     }
                   ],
                   "uv": [
@@ -1114,7 +1259,12 @@
                             65.0,
                             35.0
                           ],
-                          "mirror": false
+                          "mirror": false,
+                          "uvSize": [
+                            4.0,
+                            5.0,
+                            5.0
+                          ]
                         }
                       ],
                       "uv": [
@@ -1150,7 +1300,12 @@
                                 100.0,
                                 20.0
                               ],
-                              "mirror": false
+                              "mirror": false,
+                              "uvSize": [
+                                5.0,
+                                6.0,
+                                7.0
+                              ]
                             }
                           ],
                           "uv": [
@@ -1186,7 +1341,12 @@
                                     65.0,
                                     35.0
                                   ],
-                                  "mirror": false
+                                  "mirror": false,
+                                  "uvSize": [
+                                    4.0,
+                                    5.0,
+                                    5.0
+                                  ]
                                 }
                               ],
                               "uv": [
@@ -1222,7 +1382,12 @@
                                         100.0,
                                         20.0
                                       ],
-                                      "mirror": false
+                                      "mirror": false,
+                                      "uvSize": [
+                                        5.0,
+                                        6.0,
+                                        7.0
+                                      ]
                                     }
                                   ],
                                   "uv": [
@@ -1258,7 +1423,12 @@
                                             65.0,
                                             35.0
                                           ],
-                                          "mirror": false
+                                          "mirror": false,
+                                          "uvSize": [
+                                            4.0,
+                                            5.0,
+                                            5.0
+                                          ]
                                         }
                                       ],
                                       "uv": [
@@ -1294,7 +1464,12 @@
                                                 80.0,
                                                 38.0
                                               ],
-                                              "mirror": false
+                                              "mirror": false,
+                                              "uvSize": [
+                                                11.0,
+                                                7.0,
+                                                11.0
+                                              ]
                                             }
                                           ],
                                           "uv": [
@@ -1330,7 +1505,12 @@
                                                     60.0,
                                                     17.0
                                                   ],
-                                                  "mirror": false
+                                                  "mirror": false,
+                                                  "uvSize": [
+                                                    8.0,
+                                                    6.0,
+                                                    7.0
+                                                  ]
                                                 }
                                               ],
                                               "uv": [
@@ -1366,7 +1546,12 @@
                                                         60.0,
                                                         0.0
                                                       ],
-                                                      "mirror": false
+                                                      "mirror": false,
+                                                      "uvSize": [
+                                                        2.0,
+                                                        10.0,
+                                                        2.0
+                                                      ]
                                                     }
                                                   ],
                                                   "uv": [

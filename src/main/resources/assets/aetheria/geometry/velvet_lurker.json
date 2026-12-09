@@ -30,7 +30,12 @@
             0.0,
             34.0
           ],
-          "mirror": false
+          "mirror": false,
+          "uvSize": [
+            4.0,
+            10.0,
+            4.0
+          ]
         }
       ],
       "uv": [
@@ -67,7 +72,12 @@
             0.0,
             34.0
           ],
-          "mirror": true
+          "mirror": true,
+          "uvSize": [
+            4.0,
+            10.0,
+            4.0
+          ]
         }
       ],
       "uv": [
@@ -104,7 +114,12 @@
             28.0,
             24.0
           ],
-          "mirror": false
+          "mirror": false,
+          "uvSize": [
+            10.0,
+            16.0,
+            8.0
+          ]
         }
       ],
       "uv": [
@@ -141,7 +156,12 @@
             0.0,
             0.0
           ],
-          "mirror": false
+          "mirror": false,
+          "uvSize": [
+            8.0,
+            8.0,
+            8.0
+          ]
         }
       ],
       "uv": [
@@ -177,7 +197,12 @@
                 0.0,
                 16.0
               ],
-              "mirror": false
+              "mirror": false,
+              "uvSize": [
+                6.0,
+                4.0,
+                6.0
+              ]
             }
           ],
           "uv": [
@@ -216,7 +241,12 @@
             0.0,
             34.0
           ],
-          "mirror": true
+          "mirror": true,
+          "uvSize": [
+            4.0,
+            10.0,
+            4.0
+          ]
         }
       ],
       "uv": [
@@ -253,7 +283,12 @@
             0.0,
             34.0
           ],
-          "mirror": false
+          "mirror": false,
+          "uvSize": [
+            4.0,
+            10.0,
+            4.0
+          ]
         }
       ],
       "uv": [

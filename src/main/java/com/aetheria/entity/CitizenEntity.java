@@ -49,6 +49,8 @@ public final class CitizenEntity extends PathAwareEntity {
     /** A loja de que este lojista cuida (city/Shops), ou null: lojistas ficam atrás do balcão e negociam com uma palavra. */
     private String shop;private int leg,wait,talkTicks,slot=-1;
     // O momento, não salvo: para onde estão indo, como vai a caminhada, com quem conversam, de quem fogem ou contra quem lutam.
+    /** F12: on the road between two cities (city/CityTravellers), instead of the day in a town. */
+    private com.aetheria.city.CityTravellers.Trip trip;
     private BlockPos dest;private double lastX,lastZ;private int stuck,tries,chatTicks,chatWith=-1,fleeTicks,retreatTicks;
     private String reply;private boolean replyLoud;private java.util.UUID greeted;
     private long greetedAt=-99999,shoutAt,cryAt,homeSearchAt;private CitizenSchedule.Persona persona;
@@ -258,7 +260,7 @@ public final class CitizenEntity extends PathAwareEntity {
         if(phase%100==0&&(merchant()||shop!=null))cry(w);
         if(chatUpIn<0)chatUpIn=1+Math.floorMod(getId()*37,100);
         if(--chatUpIn<=0){chatUpIn=100;if(!guard())chatUp(w);}
-        walk(w);
+        if(trip!=null)travel(w);else walk(w);
     }
 
     // ---------------------------------------------------------------- a vigia do guarda
@@ -323,7 +325,7 @@ public final class CitizenEntity extends PathAwareEntity {
             var g=CityStreetLife.nearestGuard(w,this,24);if(g!=null&&g.squaredDistanceTo(from)>16)to=g.getBlockPos();
             if(w.getTime()>=shoutAt){shoutAt=w.getTime()+200;CityStreetLife.say(w,this,CitizenTalk.help(w.getTime()+getId()),16,true);CityStreetLife.rally(w,this,from,2);}
         }
-        if(to==null){var in=CityStreetLife.homeSpot(w,this,true);
+        if(to==null&&trip==null){var in=CityStreetLife.homeSpot(w,this,true);
             if(in!=null&&in.getSquaredDistance(getPos())<28*28&&in.getSquaredDistance(from.getPos())>squaredDistanceTo(from))to=in;}
         // Só para longe, mas para um chão que existe: não para fora de um cais, de um adarve ou para dentro do fosso.
         for(int i=0;i<3&&to==null;i++){var v=net.minecraft.entity.ai.NoPenaltyTargeting.findFrom(this,12,5,from.getPos());
@@ -377,6 +379,19 @@ public final class CitizenEntity extends PathAwareEntity {
     }
 
     // ---------------------------------------------------------------- caminhada
+
+    public void travel(com.aetheria.city.CityTravellers.Trip trip){this.trip=trip;}
+    public boolean traveller(){return trip!=null;}
+    /** A traveller is not kept with the world: the road brings others. */
+    @Override public boolean shouldSave(){return trip==null&&super.shouldSave();}
+    /** On along the road, a dozen blocks at a time; at its end (a city's gate), gone once nobody is close. */
+    private void travel(ServerWorld w){
+        if(!getNavigation().isIdle())return;
+        if(wait>0){wait--;return;}
+        var next=trip.next(w,getPos());
+        if(next==null){if(w.getClosestPlayer(this,24)==null)discard();return;}
+        dest=next;tries=0;stuck=0;go(w,next,.5);
+    }
 
     private void walk(ServerWorld w){
         if(!getNavigation().isIdle())return;

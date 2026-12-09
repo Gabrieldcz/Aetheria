@@ -557,7 +557,7 @@
       "generated": true
     },
     {
-      "bone": "legRightFront",
+      "bone": "body",
       "kind": "bob",
       "speed": 1.4,
       "degree": 0.5,

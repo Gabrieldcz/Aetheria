@@ -117,7 +117,10 @@ def gait(geo, spec, sid='', taken=frozenset()):
         if chain_root(b, 'fin'): add(b, 'flap', .3, .18, 0, invert=side(b) < 0, drive='time')
     neck = next((b for b in bs if chain_root(b, 'neck')), None) or next((b for b in bs if b['kind'] == 'head'), None)
     if neck: add(neck, 'walk', stride * 2, .05)
-    body = next((b for b in bs if b['parent'] is None), None)
+    # The body bobs: a root named like a torso, else the first root that is not a limb (a leg root bobbing alone hops).
+    roots = [b for b in bs if b['parent'] is None]
+    body = next((b for b in roots if re.match(r'^(body|torso|chest|main)', b['name'].lower())), None) \
+        or next((b for b in roots if b['kind'] not in ('leg', 'arm', 'wing', 'tail', 'fin')), None)
     if body and legs:
         add(body, 'bob', stride * 2, .5 if height > 20 else .35, invert=True)
     elif body and spec.get('flying'):

@@ -36,6 +36,7 @@ import java.util.UUID;
  * <li>{@code strafe}: at night, the player walks from side to side at four blocks a second for twenty-four seconds,
  * turning back after stretches of different lengths (a test that turns on a fixed beat can fall in step with a
  * creature's casts). Some blows should land and some should miss.</li>
+ * <li>{@code sprint}: the same stretches at a sprint, five and a half blocks a second. Whether running gets clear.</li>
  * <li>{@code day}: at noon, the creature has been struck once by the player, who then stands four blocks away for
  * twelve seconds without striking again. It should still be fighting at the end.</li>
  * </ul>
@@ -43,7 +44,7 @@ import java.util.UUID;
  */
 final class AttackTest {
     private static final int FLOOR=109,STILL=240,STRAFE=480,DAY=240;
-    private static final double STEP=.2;
+    private static final double STEP=.2,SPRINT_STEP=.28;
     private static final Box ARENA=new Box(-40,FLOOR-8,-40,40,FLOOR+40,64);
     private record Result(String id,String phase,int firstSwing,int firstHit,int firstHurt,int swings,int hits,int cancels,int lunges,int casts,int pounces,int pounceHits,int hurts,int gaveUp,boolean engaged,double nearest){}
     private static Run run;
@@ -84,7 +85,7 @@ final class AttackTest {
         var p=server.getPlayerManager().getPlayer(r.player);
         if(p==null){Aetheria.LOGGER.error("[ElementalQA] FAIL attacktest: the player went away");run=null;return;}
         var w=p.getServerWorld();String id=r.ids.get(r.index),phase=r.phases.get(r.phase);var spec=CreatureCatalog.BY_ID.get(id);
-        boolean wet=spec.aquatic(),day=phase.equals("day"),strafe=phase.equals("strafe");
+        boolean wet=spec.aquatic(),day=phase.equals("day"),sprint=phase.equals("sprint"),strafe=sprint||phase.equals("strafe");
         double py=wet?FLOOR+2:FLOOR+1,pz=wet?20.5:.5,span=wet?5:6;
         if(r.t==0){
             clear(w);w.setTimeOfDay(day?6000:18000);
@@ -108,7 +109,7 @@ final class AttackTest {
         if(strafe){
             // Each stretch ends somewhere else: the full width, then short of it by one of five different amounts.
             double far=span-new double[]{0,2.5,1,3.5,.5,2}[r.legs%6];
-            r.x+=r.dir*STEP;if(r.dir>0&&r.x>=far+.5){r.x=far+.5;r.dir=-1;r.legs++;}else if(r.dir<0&&r.x<=-far+.5){r.x=-far+.5;r.dir=1;r.legs++;}
+            r.x+=r.dir*(sprint?SPRINT_STEP:STEP);if(r.dir>0&&r.x>=far+.5){r.x=far+.5;r.dir=-1;r.legs++;}else if(r.dir<0&&r.x<=-far+.5){r.x=-far+.5;r.dir=1;r.legs++;}
         }
         double dx=mob.getX()-r.x,dz=mob.getZ()-pz,dy=mob.getBodyY(.5)-(py+p.getStandingEyeHeight());
         float yaw=(float)Math.toDegrees(Math.atan2(dz,dx))-90,pitch=(float)-Math.toDegrees(Math.atan2(dy,Math.max(.01,Math.hypot(dx,dz))));
@@ -152,7 +153,7 @@ final class AttackTest {
     private static String verdict(Result x){
         return switch(x.phase()){
             case "still" -> x.firstHurt()>=0&&x.firstHurt()<=120?"PASS":x.firstHurt()>=0?"SLOW":"NEVER";
-            case "strafe" -> {
+            case "strafe","sprint" -> {
                 int tries=x.swings()+x.casts()+x.pounces(),landed=x.hits()+x.pounceHits()+Math.clamp(x.hurts()-x.hits()-x.pounceHits(),0,x.casts());
                 yield x.hurts()==0?"NEVER":tries>=5&&landed>=tries&&x.cancels()==0?"ALWAYS":"PASS";
             }

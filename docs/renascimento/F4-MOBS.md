@@ -44,3 +44,14 @@ Na F3 o Tigre acertou 10 de 10 golpes em quem anda de lado, e ficou para decidir
 **Decisão: o Tigre fica como está.** Andar não escapa dele, correr escapa de metade dos golpes. A velocidade dele é a mesma do Leopardo (0,26); a diferença provável é o corpo mais largo (1,1 contra 0,9 bloco), que encurta a distância até o alcance e alonga o avanço do golpe (`Tactics.lunge` cresce com a largura). É a regra que a F3 fixou para os feitiços ("andando é pego, correndo ainda escapa") aplicada a um bicho de corpo. O texto do bestiário diz isso ao jogador.
 
 Achado de passagem: o **Dragão-de-komodo pega quem corre quase sempre** (13 de 14), mais do que quem anda. O alcance dele, medido no modelo, é 1,66 bloco, o dobro do Tigre (0,86). Fica anotado para a revisão de alcance da F16; não mexi, porque é o que o modelo mostra.
+
+## Fechamento (09/12)
+
+Os três que ainda estavam abaixo de 4 e a mordida do Tigre, todos conferidos em foto:
+
+- **Troll Musgoso:** o duotone agora estica o contraste da textura licenciada (faixa de 5% a 95% do brilho) e usa uma paleta mais clara. O brilho médio foi de 56 para 113 e a forma passou a ler no retrato.
+- **Vrontossauro:** o alargamento tinha levado as pernas para fora do corpo. Elas voltaram para baixo dele, a cabeça vai erguida e o passo é curto (lista `HEAVY`). O gerador de passo balançava a primeira perna da raiz como se fosse o corpo; corrigido.
+- **Moscardo Distorcido:** alcance 1,4 e avanço 0,1. O punho chega ao boneco e o corpo fica fora (`golpes-moscardo-2.png`).
+- **Tigre:** sem pescoço, a mordida recua a cabeça e depois a lança até o alvo (`golpes-tigre-moscardo-1.png`).
+
+Resultado: 118 de 118 criaturas com nota 4. O tubarão-cobra passou duas vezes seguidas no tanque à noite.

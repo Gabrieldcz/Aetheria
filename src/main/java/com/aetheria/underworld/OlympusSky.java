@@ -113,20 +113,36 @@ public final class OlympusSky {
         int lx=x&15,lz=z&15;
         if(top<128&&drop<=1&&!plateau&&lx>=2&&lx<=13&&lz>=2&&lz<=13&&hash(x,7,z)<9)olive(w,at,x,top+1,z);
     }
+    /** F16: a trail winding up the mountain (4.5 turns from the foot to the plateau), two blocks wide, in polished stone. */
+    private static boolean trail(int x,int z){
+        double r=Math.sqrt((double)x*x+(double)z*z);if(r<=SkyMountain.PLATEAU+1)return false;
+        double foot=SkyMountain.footRadius(x,z);if(r>=foot-3)return false;
+        double turn=(r-SkyMountain.PLATEAU)/(foot-SkyMountain.PLATEAU)*4.5*2*Math.PI;
+        double d=Math.atan2(z,x)-turn;d=Math.atan2(Math.sin(d),Math.cos(d));
+        return Math.abs(d)*r<1.6;
+    }
+    /** F16: strata on the bare middle slopes, bands of calcite and tuff that read from far away. */
+    private static BlockState stratum(int y,int h){
+        int band=Math.floorMod(y+(h>>7),11);
+        return band==0?Blocks.CALCITE.getDefaultState():band==5||band==6?Blocks.TUFF.getDefaultState():null;
+    }
+
     private static BlockState upperBlock(int x,int y,int z,int top,int drop,boolean plateau){
         int depth=top-y,h=hash(x,y,z);
         if(plateau)return depth==0?(h<200?Blocks.SNOW_BLOCK:Blocks.CALCITE).getDefaultState():depth<3?Blocks.CALCITE.getDefaultState():Blocks.STONE.getDefaultState();
         boolean cliff=drop>=4;
         if(depth==0){
-            if(cliff)return (h<300?Blocks.ANDESITE:h<360?Blocks.TUFF:Blocks.STONE).getDefaultState();
+            if(!cliff&&top<240&&trail(x,z))return (top>=205?Blocks.POLISHED_DIORITE:Blocks.POLISHED_ANDESITE).getDefaultState();
+            if(cliff){var band=stratum(y,h);if(band!=null)return band;return (h<300?Blocks.ANDESITE:h<360?Blocks.TUFF:Blocks.STONE).getDefaultState();}
             if(top>=205)return Blocks.SNOW_BLOCK.getDefaultState();
-            if(top>=165)return (h<220?Blocks.GRAVEL:h<500?Blocks.ANDESITE:Blocks.STONE).getDefaultState();
+            if(top>=165){var band=stratum(y,h);if(band!=null&&h<700)return band;return (h<220?Blocks.GRAVEL:h<500?Blocks.ANDESITE:Blocks.STONE).getDefaultState();}
             if(top>=125)return (h<260?Blocks.COARSE_DIRT:h<330?Blocks.STONE:Blocks.GRASS_BLOCK).getDefaultState();
             return (h<40?Blocks.COARSE_DIRT:Blocks.GRASS_BLOCK).getDefaultState();
         }
         // Terra só sob grama suave; onde um degrau mostra a lateral, a lateral é de rocha (terraços, não paredões de terra).
         if(drop<=1&&depth<=3&&top<165)return Blocks.DIRT.getDefaultState();
         if(!cliff&&depth<=2&&top>=205)return Blocks.SNOW_BLOCK.getDefaultState();
+        var band=stratum(y,h);if(band!=null)return band;
         return (h<140?Blocks.ANDESITE:h<180?Blocks.DIORITE:Blocks.STONE).getDefaultState();
     }
     private static void olive(ServerWorld w,BlockPos.Mutable at,int x,int y,int z){

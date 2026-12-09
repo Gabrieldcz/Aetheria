@@ -4,11 +4,16 @@
     python tools/f4_mob_cards.py            escreve as fichas e o índice
     python tools/f4_mob_cards.py --check    só diz quantas mudariam
 
+Também leva a nota de notas.json para as linhas "criatura" do docs/renascimento/CENSO.csv (nota_visual, problemas,
+ação, status e evidência), sem tocar nas outras linhas.
+
 Tudo o que dá para ler dos dados vem dos dados (catálogo, ecologia, geometria, textura, sons, loot, biomas, idiomas).
 O que só se sabe olhando (nota visual, o que se viu nas fotos, o que falta fazer) fica em
 docs/renascimento/MOBS/notas.json, escrito à mão depois de ver as folhas: {"<id>": {"nota": 4, "visto": "...",
 "falta": "...", "evidencia": "..."}}. Uma ficha sem nota diz isso; nunca inventa uma.
 """
+import csv
+import io
 import json
 import math
 import sys
@@ -170,6 +175,30 @@ def card(s, p, geo, tex, biomes, sounds, pt, en, note):
     return '\n'.join(L)
 
 
+def censo(notes, check):
+    path = ROOT / 'docs/renascimento/CENSO.csv'
+    raw = path.read_text(encoding='utf-8')
+    rows = list(csv.reader(io.StringIO(raw)))
+    head = rows[0]
+    col = {name: head.index(name) for name in ('tipo', 'id', 'nota_visual', 'problemas', 'acao', 'status', 'evidencia')}
+    for row in rows[1:]:
+        note = notes.get(row[col['id']]) if row[col['tipo']] == 'criatura' else None
+        if not note:
+            continue
+        row[col['nota_visual']] = str(note['nota'])
+        row[col['problemas']] = note.get('falta', '') and note['visto']
+        row[col['acao']] = note.get('falta', '')
+        row[col['status']] = 'revisado (F4)' if note['nota'] >= 4 else 'revisado (F4), a melhorar'
+        row[col['evidencia']] = note.get('evidencia', '')
+    out = io.StringIO()
+    csv.writer(out, lineterminator='\r\n' if '\r\n' in raw else '\n').writerows(rows)
+    if out.getvalue() != raw:
+        if not check:
+            path.write_text(out.getvalue(), encoding='utf-8', newline='')
+        return 1
+    return 0
+
+
 def main():
     check = '--check' in sys.argv
     creatures = load(RES / 'aetheria_creatures.json')
@@ -214,6 +243,7 @@ def main():
         changed += 1
         if not check:
             path.write_text(text, encoding='utf-8', newline='\n')
+    changed += censo(notes, check)
     print(f'{len(rows)} fichas; {changed} arquivo(s) {"mudariam" if check else "escritos"}')
 
 

@@ -11,14 +11,13 @@
 
 ## Nota visual
 
-- **Nota:** 3/5
-- **Visto nas fotos:** corpo baixo e largo com dentes à mostra; não parece um herbívoro de pescoço longo
-- **Falta:** silhueta: pescoço e cabeça erguidos
-- **Evidência:** docs/renascimento/f4/familia-savanna.png (rodada f4fam1, retrato do bestiário a passo cheio)
+- **Nota:** 4/5
+- **Visto nas fotos:** quadrúpede pesado, pernas sob o corpo, cabeça erguida, passo curto
+- **Evidência:** docs/renascimento/f4/vt-troll-vront.png (rodadas f4vt1 e f4vt2)
 
 ## Modelo e textura
 
-- 11 ossos, 11 cubos; caixa do modelo 50 × 25 × 44 px
+- 11 ossos, 11 cubos; caixa do modelo 31 × 26 × 45 px
 - Textura `src/main/resources/assets/aetheria/textures/entity/fantasy/vrontausaurus.png`, 128×64; ≈7 texels por bloco (vanilla: 16)
 
 ## Animações

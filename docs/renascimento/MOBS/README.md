@@ -82,7 +82,7 @@
 | [`mimicube`](mimicube.md) | Mímico Gelatinoso | hostil | 4 | sim | sim | 6 |
 | [`moon_gorgon`](moon_gorgon.md) | Górgona Lunar | elite | 4 | sim | sim | 5 |
 | [`moose`](moose.md) | Alce | neutro | 4 | sim | sim | 9 |
-| [`moss_troll`](moss_troll.md) | Troll Musgoso | hostil | 3 | sim | sim | 5 |
+| [`moss_troll`](moss_troll.md) | Troll Musgoso | hostil | 4 | sim | sim | 5 |
 | [`mudskipper`](mudskipper.md) | Saltador-do-lodo | pacífico | 4 | à mão | sim | 4 |
 | [`mungus`](mungus.md) | Fungo Errante | neutro | 4 | sim | sim | 7 |
 | [`orca`](orca.md) | Orca | neutro | 4 | sim | sim | 5 |
@@ -123,7 +123,7 @@
 | [`triops`](triops.md) | Triops | pacífico | 4 | sim | sim | 3 |
 | [`tusklin`](tusklin.md) | Javali Cinéreo | neutro | 4 | sim | sim | 3 |
 | [`velvet_lurker`](velvet_lurker.md) | Espreitador Aveludado | neutro | 4 | sim | sim | 16 |
-| [`vrontausaurus`](vrontausaurus.md) | Vrontossauro | pacífico | 3 | sim | sim | 4 |
+| [`vrontausaurus`](vrontausaurus.md) | Vrontossauro | pacífico | 4 | sim | sim | 4 |
 | [`walking_sapling`](walking_sapling.md) | Broto Andarilho | neutro | 4 | sim | sim | 15 |
 | [`warped_mosco`](warped_mosco.md) | Moscardo Distorcido | elite | 3 | sim | sim | 4 |
 | [`warped_toad`](warped_toad.md) | Sapo Distorcido | neutro | 4 | sim | sim | 5 |

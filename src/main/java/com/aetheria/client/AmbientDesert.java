@@ -38,6 +38,9 @@ public final class AmbientDesert {
     /** QA: the mirage's distance from the camera, or -1 when there is none. */
     public static double qaMirage(){var c=MinecraftClient.getInstance();return mirage==null||c.player==null?-1:Math.sqrt(sqH(mirage,c.player.getEyePos()));}
     public static boolean qaHeat(){return heat;}
+    /** QA: each condition of the heat, as last read. */
+    public static String qaWhy(){return why;}
+    private static String why="";
 
     public static void tick(MinecraftClient c){
         if(c.world!=world){world=c.world;mirage=null;rest=0;heat=false;}
@@ -47,6 +50,8 @@ public final class AmbientDesert {
         level=w.getRegistryKey()==net.minecraft.world.World.OVERWORLD?AmbienceRules.level(prefs.ambience,prefs.reducedMotion):0;
         int ground=w.getTopY(Heightmap.Type.MOTION_BLOCKING_NO_LEAVES,at.getX(),at.getZ());
         heat=level>0&&MirageRules.hot(w.getTimeOfDay(),w.isRaining())&&w.getBiome(at).isIn(DUNES)&&w.isSkyVisible(at)&&eye.y-ground<8;
+        why="level="+level+" hot="+MirageRules.hot(w.getTimeOfDay(),w.isRaining())+" time="+w.getTimeOfDay()+" rain="+w.isRaining()+" dunes="+w.getBiome(at).isIn(DUNES)
+            +" biome="+w.getBiome(at).getKey().map(k->k.getValue().toString()).orElse("?")+" sky="+w.isSkyVisible(at)+" above="+(eye.y-ground);
         if(!heat){mirage=null;return;}
         if(mirage!=null){
             double d=Math.sqrt(sqH(mirage,eye));

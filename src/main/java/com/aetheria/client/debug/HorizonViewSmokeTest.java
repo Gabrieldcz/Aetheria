@@ -61,7 +61,7 @@ public final class HorizonViewSmokeTest {
                 // F12 stage 2: the client-only land life around the camera when the picture was taken.
                 Aetheria.LOGGER.info("[HorizonQA] land {} flocks {} birds {} butterflies {} fireflies {}",s.name(),com.aetheria.client.AmbientLand.flocks(),
                     com.aetheria.client.AmbientLand.birds(),com.aetheria.client.AmbientLand.butterflies(),com.aetheria.client.AmbientLand.fireflies());
-                Aetheria.LOGGER.info("[HorizonQA] heat {} mirage {} heat {}",s.name(),String.format(java.util.Locale.ROOT,"%.1f",com.aetheria.client.AmbientDesert.qaMirage()),com.aetheria.client.AmbientDesert.qaHeat());
+                Aetheria.LOGGER.info("[HorizonQA] heat {} mirage {} heat {}",s.name(),String.format(java.util.Locale.ROOT,"%.1f",com.aetheria.client.AmbientDesert.qaMirage()),com.aetheria.client.AmbientDesert.qaHeat()+" "+com.aetheria.client.AmbientDesert.qaWhy());
                 // F12: people and llamas within 48 blocks (travellers on a road), with the nearest one's distance.
                 var folk=c.world.getEntitiesByClass(com.aetheria.entity.CitizenEntity.class,c.player.getBoundingBox().expand(48),e->true);
                 var llamas=c.world.getEntitiesByClass(net.minecraft.entity.passive.LlamaEntity.class,c.player.getBoundingBox().expand(48),e->true);

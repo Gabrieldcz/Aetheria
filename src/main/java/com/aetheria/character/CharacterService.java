@@ -27,7 +27,7 @@ public final class CharacterService {
         SkillDataAttachment.set(p,new PlayerSkillData(after.skillPoints()+Math.max(0,extra),List.of(c.starter()),List.of(),old.cooldowns(),List.of(classId+"_origin")));
         StatsService.set(p,CharacterRules.migrate(StatsAttachment.get(p),c,l));
         refresh(p);com.aetheria.resources.ResourceService.refill(p);sync(p);TreeService.syncToClient(p);
-        p.sendMessage(Text.translatable("message.aetheria.character.path_chosen",c.name(),l.name(),refund),false);return true;
+        p.sendMessage(Text.translatable("message.aetheria.character.path_chosen",Text.translatableWithFallback("class.aetheria."+c.id()+".name",c.name()),Text.translatableWithFallback("lineage.aetheria."+l.id()+".name",l.name()),refund),false);return true;
     }
     public static TreeRules.Result unlock(ServerPlayerEntity p,String nodeId){
         var t=CharacterCatalog.talent(nodeId);var profile=get(p);if(t==null)return TreeRules.Result.UNKNOWN_NODE;

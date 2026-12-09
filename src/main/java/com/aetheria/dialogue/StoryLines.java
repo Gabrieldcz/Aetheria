@@ -37,11 +37,34 @@ public final class StoryLines {
         } catch (java.io.IOException e) { throw new IllegalStateException(e); }
     }
 
+    /** Fields that are not words to be read: ids, conditions, actions and numbers stay as they are. */
+    private static final java.util.Set<String> NOT_TEXT = java.util.Set.of("id", "after", "action", "decision", "voice", "value");
+    /** The same file with every line replaced by its language key (story.aetheria.<npc>.<path>): what goes to the player. */
+    private static final JsonObject KEYED = keyed(LORE, "story.aetheria");
+    private static com.google.gson.JsonElement keyedElement(com.google.gson.JsonElement e, String path) {
+        if (e.isJsonObject()) return keyed(e.getAsJsonObject(), path);
+        if (e.isJsonArray()) { var out = new com.google.gson.JsonArray(); int i = 0; for (var x : e.getAsJsonArray()) out.add(keyedElement(x, path + "." + i++)); return out; }
+        if (e.isJsonPrimitive() && e.getAsJsonPrimitive().isString()) return new com.google.gson.JsonPrimitive(path);
+        return e;
+    }
+    private static JsonObject keyed(JsonObject o, String path) {
+        var out = new JsonObject();
+        for (var en : o.entrySet()) {
+            if (NOT_TEXT.contains(en.getKey())) { out.add(en.getKey(), en.getValue()); continue; }
+            out.add(en.getKey(), keyedElement(en.getValue(), path + "." + key(en.getKey())));
+        }
+        return out;
+    }
+    /** A field name as part of a key: "#melee" (a group's line) becomes "group_melee". */
+    static String key(String field) { return field.toLowerCase(Locale.ROOT).replace("#", "group_").replaceAll("[^a-z0-9_]", "_"); }
+
+    /** The file as written (Portuguese): structure for the tests and the journal. */
     public static JsonObject lore(String npc) { return LORE.getAsJsonObject(npc); }
+    private static JsonObject said(String npc) { return KEYED.getAsJsonObject(npc); }
 
     /** O que este personagem diz sobre a classe do jogador: a fala própria, a fala do grupo dela, ou a geral. */
     public static String classLine(String npc, String vocation) {
-        var lore = lore(npc); var lines = lore.getAsJsonObject("classes");
+        var lore = said(npc); var lines = lore.getAsJsonObject("classes");
         if (vocation != null && lines.has(vocation)) return lines.get(vocation).getAsString();
         var group = vocation == null ? CharacterGroups.ClassGroup.ALL : CharacterGroups.ofClass(vocation);
         String key = "#" + group.name().toLowerCase(Locale.ROOT);
@@ -50,7 +73,7 @@ public final class StoryLines {
 
     /** O que este personagem diz sobre a linhagem do jogador, ou uma string vazia quando não tem nada a dizer. */
     public static String lineageLine(String npc, String lineage) {
-        var lines = lore(npc).getAsJsonObject("lineages");
+        var lines = said(npc).getAsJsonObject("lineages");
         if (lineage == null || lineage.isEmpty()) return "";
         if (lines.has(lineage)) return lines.get(lineage).getAsString();
         var group = CharacterGroups.ofLineage(lineage);
@@ -78,7 +101,7 @@ public final class StoryLines {
      * @param focus    qual missão a conversa informa como a principal
      */
     public static DialogueService.Tree build(String id, PlayerQuestData data, List<QuestDefinition> quests, String vocation, String lineage, long day, int rumor, int focus) {
-        var lore = lore(id);
+        var lore = said(id);
         var nodes = new LinkedHashMap<String, Node>();
         record Task(int order, Choice choice) {}
         var tasks = new ArrayList<Task>();
@@ -152,7 +175,7 @@ public final class StoryLines {
         }
 
         // ---- decisões: uma pergunta feita uma vez, num momento marcado; a resposta é guardada e volta na conversa
-        var memory = new StringBuilder();
+        var memory = new ArrayList<String>();
         boolean asking = false;
         if (lore.has("decisions")) {
             var list = lore.getAsJsonArray("decisions");
@@ -175,8 +198,7 @@ public final class StoryLines {
                     }
                     nodes.put("ask" + k, new Node(d.get("ask").getAsString(), answers));
                 } else if (made <= options.size()) {
-                    if (memory.length() > 0) memory.append(' ');
-                    memory.append(options.get(made - 1).getAsJsonObject().get("echo").getAsString());
+                    memory.add(options.get(made - 1).getAsJsonObject().get("echo").getAsString());
                 }
             }
         }
@@ -186,13 +208,12 @@ public final class StoryLines {
             for (var el : lore.getAsJsonArray("hears")) {
                 var h = el.getAsJsonObject();
                 if (heard >= 2 || data.choice(h.get("decision").getAsString()) != h.get("value").getAsInt()) continue;
-                if (memory.length() > 0) memory.append(' ');
-                memory.append(h.get("line").getAsString()); heard++;
+                memory.add(h.get("line").getAsString()); heard++;
             }
         }
-        if (memory.length() > 0) {
+        if (!memory.isEmpty()) {
             talk.add(new Choice(t("what_i_said"), "memory"));
-            nodes.put("memory", Node.say(memory.toString(), new Choice(t("thats_it"), "talk")));
+            nodes.put("memory", Node.say(DialogueService.join(memory.toArray(String[]::new)), new Choice(t("thats_it"), "talk")));
         }
         talk.add(new Choice(t("back"), "root"));
         nodes.put("talk", new Node(pick(lore, "greetings", day + 1), talk));

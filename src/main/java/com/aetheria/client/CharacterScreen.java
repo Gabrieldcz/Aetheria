@@ -108,17 +108,17 @@ public final class CharacterScreen extends AetheriaScreen {
             var v=classes.get(i);int x=cardX(i),y=GY+(i/3)*CLASS_PITCH-off;if(y+CLASS_H<GY||y>GY+GH)continue;
             int col=0xff000000|v.color();boolean hover=within&&UiKit.inside(mx,my,x,y,114,CLASS_H);
             UiKit.card(c,x,y,114,CLASS_H,v==selected?col:0xff344258);if(v==selected)c.drawGuiTexture(UiKit.CARD_SELECTED,x,y,114,CLASS_H);else if(hover)c.fill(x+2,y+2,x+112,y+CLASS_H-2,0x205CDECE);
-            c.drawItem(icon(v.icon()),x+6,y+5);int nw=textRenderer.getWidth(v.name());if(nw<=84)UiKit.text(c,textRenderer,v.name(),x+25,y+8,v==selected?col:UiKit.TEXT);else small(c,v.name(),x+25,y+9,84,v==selected?col:UiKit.TEXT,84F/nw,1);
-            small(c,v.role(),x+7,y+25,104,UiKit.TEXT_MUTED,.7F,1);
+            c.drawItem(icon(v.icon()),x+6,y+5);int nw=textRenderer.getWidth(CharLang.name(v));if(nw<=84)UiKit.text(c,textRenderer,CharLang.name(v),x+25,y+8,v==selected?col:UiKit.TEXT);else small(c,CharLang.name(v),x+25,y+9,84,v==selected?col:UiKit.TEXT,84F/nw,1);
+            small(c,CharLang.role(v),x+7,y+25,104,UiKit.TEXT_MUTED,.7F,1);
         }else for(int i=0;i<lineages.size();i++){
             var l=lineages.get(i);int x=cardX(i),y=GY+(i/3)*LINEAGE_PITCH-off;if(y+LINEAGE_H<GY||y>GY+GH)continue;
             int col=0xff000000|l.color();boolean hover=within&&UiKit.inside(mx,my,x,y,114,LINEAGE_H);
             UiKit.card(c,x,y,114,LINEAGE_H,l==lineage?col:0xff344258);if(l==lineage)c.drawGuiTexture(UiKit.CARD_SELECTED,x,y,114,LINEAGE_H);else if(hover)c.fill(x+2,y+2,x+112,y+LINEAGE_H-2,0x205CDECE);
-            c.drawItem(icon(l.icon()),x+6,y+5);int nw=textRenderer.getWidth(l.name());if(nw<=84)UiKit.text(c,textRenderer,l.name(),x+25,y+9,col);else small(c,l.name(),x+25,y+10,84,col,84F/nw,1);
-            small(c,l.trait(),x+7,y+26,104,UiKit.TEXT_GOLD,.75F,1);
+            c.drawItem(icon(l.icon()),x+6,y+5);int nw=textRenderer.getWidth(CharLang.name(l));if(nw<=84)UiKit.text(c,textRenderer,CharLang.name(l),x+25,y+9,col);else small(c,CharLang.name(l),x+25,y+10,84,col,84F/nw,1);
+            small(c,CharLang.trait(l),x+7,y+26,104,UiKit.TEXT_GOLD,.75F,1);
             var bonus=new StringBuilder();for(int s=0;s<5;s++)if(l.stats().get(s)>0)bonus.append("+").append(l.stats().get(s)).append(" ").append(tr("ui.aetheria.character.short."+STATS[s])).append("  ");if(l.mana()>0)bonus.append("+").append(l.mana()).append(" ").append(tr("ui.aetheria.character.mana"));
             small(c,bonus.toString().trim(),x+7,y+38,104,UiKit.TEXT,.7F,1);
-            small(c,l.description().contains(":")?l.description().substring(l.description().indexOf(':')+1).trim():l.description(),x+7,y+48,104,UiKit.TEXT_MUTED,.65F,2);
+            small(c,CharLang.description(l).contains(":")?CharLang.description(l).substring(CharLang.description(l).indexOf(':')+1).trim():CharLang.description(l),x+7,y+48,104,UiKit.TEXT_MUTED,.65F,2);
         }
         c.disableScissor();
         if(max>0){
@@ -131,14 +131,14 @@ public final class CharacterScreen extends AetheriaScreen {
         small(c,tr(ClientCharacter.chosen()?"ui.aetheria.character.saved":"ui.aetheria.character.pending")+(max>0?"  ·  "+tr("ui.aetheria.character.scroll_hint"):""),20,308,352,UiKit.TEXT_MUTED,.8F,1);
         // Painel de resumo: história à esquerda, o modelo ao vivo à direita, depois os números e o kit.
         int color=0xff000000|selected.color(),lcol=0xff000000|lineage.color();UiKit.card(c,384,54,198,264,ancestry?lcol:color);
-        UiKit.text(c,textRenderer,selected.name(),396,62,color);UiKit.text(c,textRenderer,lineage.name(),396,73,lcol);
+        UiKit.text(c,textRenderer,CharLang.name(selected),396,62,color);UiKit.text(c,textRenderer,CharLang.name(lineage),396,73,lcol);
         String tag=tr(ancestry?CharacterGroups.ofLineage(lineage.id()).key():CharacterGroups.ofClass(selected.id()).key());
         small(c,tag,574-Math.round(textRenderer.getWidth(tag)*.7F),63,80,UiKit.TEXT_MUTED,.7F,1);
         // The element the class's abilities carry: the six casters and the Cavaleiro do Vazio, a martial class whose blade is void.
         String element=com.aetheria.util.AbilityMath.CLASS_ELEMENT.get(selected.id());
         if(element!=null){String e=tr("ui.aetheria.character.element",tr("ui.aetheria.element."+element));small(c,e,574-Math.round(textRenderer.getWidth(e)*.7F),74,80,ELEMENT_COLOR.getOrDefault(element,UiKit.TEXT_GOLD),.7F,1);}
-        if(!ancestry){small(c,selected.role(),396,87,116,UiKit.TEXT_GOLD,.75F,2);small(c,selected.lore(),396,105,116,UiKit.TEXT,.7F,8);}
-        else{small(c,lineage.trait(),396,87,116,UiKit.TEXT_GOLD,.75F,1);small(c,lineage.description(),396,97,116,UiKit.TEXT,.7F,5);small(c,lineage.lore(),396,140,116,UiKit.TEXT_MUTED,.7F,4);}
+        if(!ancestry){small(c,CharLang.role(selected),396,87,116,UiKit.TEXT_GOLD,.75F,2);small(c,CharLang.lore(selected),396,105,116,UiKit.TEXT,.7F,8);}
+        else{small(c,CharLang.trait(lineage),396,87,116,UiKit.TEXT_GOLD,.75F,1);small(c,CharLang.description(lineage),396,97,116,UiKit.TEXT,.7F,5);small(c,CharLang.lore(lineage),396,140,116,UiKit.TEXT_MUTED,.7F,4);}
         if(client!=null&&client.player!=null){var p=client.player;float body=p.bodyYaw,head=p.headYaw,yaw=p.getYaw(),pitch=p.getPitch();try{p.bodyYaw=180;p.headYaw=180;p.setYaw(180);p.setPitch(0);InventoryScreen.drawEntity(c,550F,150F,24F,new org.joml.Vector3f(),new org.joml.Quaternionf().rotateZ((float)Math.PI).rotateY(.28F),null,p);}finally{p.bodyYaw=body;p.headYaw=head;p.setYaw(yaw);p.setPitch(pitch);}}
         var stats=CharacterRules.initial(selected,lineage);
         int affinity=switch(selected.affinity()){case "strength"->0;case "vitality"->1;case "dexterity"->2;default->3;};
@@ -153,7 +153,7 @@ public final class CharacterScreen extends AetheriaScreen {
     }
     private static int thumb(int max){return Math.max(18,GH*GH/(max+GH));}
     private void abilityTip(DrawContext c,CharacterCatalog.Ability a,int mx,int my,int color){
-        var lines=new ArrayList<String>();lines.add(a.name());lines.add((a.branch()<0?tr("ui.aetheria.character.initial"):selected.branches().get(a.branch()))+" · "+(int)a.cost()+" "+tr(a.mana()?"ui.aetheria.character.mana":"ui.aetheria.character.vigor").toLowerCase(Locale.ROOT)+" · "+String.format(Locale.ROOT,"%.1f",a.cooldown()/20.0).replace('.',',')+" s");lines.add(a.description());
+        var lines=new ArrayList<String>();lines.add(CharLang.name(a));lines.add((a.branch()<0?tr("ui.aetheria.character.initial"):CharLang.branch(selected,a.branch()))+" · "+(int)a.cost()+" "+tr(a.mana()?"ui.aetheria.character.mana":"ui.aetheria.character.vigor").toLowerCase(Locale.ROOT)+" · "+String.format(Locale.ROOT,"%.1f",a.cooldown()/20.0).replace('.',',')+" s");lines.add(a.description());
         int w=180,x=Math.max(20,mx-w-8),y=Math.min(my,320-60);var m=c.getMatrices();m.push();m.translate(0,0,400);int h=0;for(var l:lines)h+=textRenderer.wrapLines(Text.literal(l),w).size()*10;
         c.fill(x-4,y-4,x+w+4,y+h+3,0xf0080d16);c.drawBorder(x-4,y-4,w+8,h+7,color);int yy=y;
         for(int i=0;i<lines.size();i++)for(var l:textRenderer.wrapLines(Text.literal(lines.get(i)),w)){c.drawText(textRenderer,l,x,yy,i==0?color:i==1?UiKit.TEXT_MUTED:UiKit.TEXT,false);yy+=10;}

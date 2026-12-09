@@ -84,8 +84,15 @@ public final class FantasyRenderers {
             var node=element.getAsJsonObject();ModelPartBuilder builder=ModelPartBuilder.create();
             for(JsonElement boxElement:node.getAsJsonArray("boxes")){
                 var box=boxElement.getAsJsonObject();var from=box.getAsJsonArray("from");var size=box.getAsJsonArray("size");var uv=box.getAsJsonArray("uv");
-                builder.uv((int)f(uv,0),(int)f(uv,1)).mirrored(box.has("mirror")&&box.get("mirror").getAsBoolean())
-                    .cuboid(f(from,0),f(from,1),f(from,2),f(size,0),f(size,1),f(size,2),box.has("inflate")?new Dilation(box.get("inflate").getAsFloat()):Dilation.NONE);
+                float inflate=box.has("inflate")?box.get("inflate").getAsFloat():0;
+                builder.uv((int)f(uv,0),(int)f(uv,1)).mirrored(box.has("mirror")&&box.get("mirror").getAsBoolean());
+                if(box.has("uvSize")){
+                    // A sculpted box keeps the face layout of the size its texture was painted for; the Dilation moves its
+                    // corners to the sculpted size without moving the texels (tools/f4_uv_sizes.py).
+                    var paint=box.getAsJsonArray("uvSize");float ex=(f(size,0)-f(paint,0))/2,ey=(f(size,1)-f(paint,1))/2,ez=(f(size,2)-f(paint,2))/2;
+                    builder.cuboid(f(from,0)+ex,f(from,1)+ey,f(from,2)+ez,f(paint,0),f(paint,1),f(paint,2),new Dilation(ex+inflate,ey+inflate,ez+inflate));
+                }
+                else builder.cuboid(f(from,0),f(from,1),f(from,2),f(size,0),f(size,1),f(size,2),inflate!=0?new Dilation(inflate):Dilation.NONE);
             }
             var p=node.getAsJsonArray("pivot");var r=node.getAsJsonArray("rotation");
             var part=parent.addChild(node.get("name").getAsString()+"#"+index++,builder,ModelTransform.of(f(p,0),f(p,1),f(p,2),f(r,0),f(r,1),f(r,2)));

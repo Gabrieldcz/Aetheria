@@ -3569,5 +3569,15 @@
   "bestiary.aetheria.lore.enderiophage": "A void parasite that flies after prey. It fires arcane sparks down the line it marks: step out of it sideways.",
   "bestiary.aetheria.lore.farseer": "An eye of the void that watches over the End. An elite: it fires three arcane sparks in a fan along the lines it marks. Stay out of all three.",
   "bestiary.aetheria.lore.mimicube": "Looks like a still block of jelly. When you come close it fires an arcane spark down the line it marks: move sideways.",
-  "bestiary.aetheria.lore.spectre": "A great sky shadow that glides slowly over the End. Harmless. Takes chorus fruit."
+  "bestiary.aetheria.lore.spectre": "A great sky shadow that glides slowly over the End. Harmless. Takes chorus fruit.",
+  "bestiary.aetheria.lore.glade_pixie": "Flies through the glades by day. Anyone hurt near it slowly heals. Harmless. Takes wheat.",
+  "bestiary.aetheria.lore.moss_troll": "Sleeps covered in moss and hunts at night. Its slam shakes a circle of ground and throws you back: leave the mark.",
+  "bestiary.aetheria.lore.walking_sapling": "A tree sapling that walks the forest by day. Attacked, roots grip anyone in the circle and slow them. Takes seeds.",
+  "bestiary.aetheria.lore.cicaptera": "An insect with glowing wings that flies among the trees by day. Harmless. Takes wheat.",
+  "bestiary.aetheria.lore.banana_slug": "A yellow slug that cleans the forest floor. Harmless. Takes wheat.",
+  "bestiary.aetheria.lore.blue_jay": "A blue bird of the treetops, active by day. Harmless. Takes seeds.",
+  "bestiary.aetheria.lore.crow": "Travels in small flocks after scraps. Harmless. Takes seeds.",
+  "bestiary.aetheria.lore.raccoon": "Rummages the forest floor for food. Harmless. Takes seeds.",
+  "bestiary.aetheria.lore.skunk": "Walks the forest by day, afraid of nothing. It only bites those who provoke it. Takes seeds.",
+  "bestiary.aetheria.lore.sugar_glider": "A small glider of the trees. Harmless. Takes seeds."
 }

@@ -3569,5 +3569,15 @@
   "bestiary.aetheria.lore.enderiophage": "Parasita do vazio que voa atrás de presas. Atira faíscas arcanas pela linha que risca: saia dela para o lado.",
   "bestiary.aetheria.lore.farseer": "Olho do vazio que vigia o End. É elite: dispara três faíscas arcanas em leque pelas linhas que risca. Fique fora das três.",
   "bestiary.aetheria.lore.mimicube": "Parece um bloco de gelatina parado. Quando você chega perto, atira uma faísca arcana pela linha que risca: ande para o lado.",
-  "bestiary.aetheria.lore.spectre": "Grande sombra celeste que plana devagar sobre o End. Inofensiva. Aceita frutas do coro."
+  "bestiary.aetheria.lore.spectre": "Grande sombra celeste que plana devagar sobre o End. Inofensiva. Aceita frutas do coro.",
+  "bestiary.aetheria.lore.glade_pixie": "Voa pelas clareiras de dia. Quem estiver ferido perto dela vai se curando devagar. Inofensiva. Aceita trigo.",
+  "bestiary.aetheria.lore.moss_troll": "Dorme coberto de musgo e caça à noite. A pancada no chão faz tremer um círculo e joga longe: saia da marca.",
+  "bestiary.aetheria.lore.walking_sapling": "Muda de árvore que anda pela floresta de dia. Se atacada, raízes prendem quem está no círculo e deixam lento. Aceita sementes.",
+  "bestiary.aetheria.lore.cicaptera": "Inseto de asas brilhantes que voa nas árvores de dia. Inofensivo. Aceita trigo.",
+  "bestiary.aetheria.lore.banana_slug": "Lesma amarela que limpa o chão da floresta. Inofensiva. Aceita trigo.",
+  "bestiary.aetheria.lore.blue_jay": "Pássaro azul das copas, ativo de dia. Inofensivo. Aceita sementes.",
+  "bestiary.aetheria.lore.crow": "Anda em bandos pequenos atrás de restos. Inofensivo. Aceita sementes.",
+  "bestiary.aetheria.lore.raccoon": "Revira o chão da floresta atrás de comida. Inofensivo. Aceita sementes.",
+  "bestiary.aetheria.lore.skunk": "Anda pela floresta de dia sem medo de nada. Só morde quem o provoca. Aceita sementes.",
+  "bestiary.aetheria.lore.sugar_glider": "Pequeno planador das árvores. Inofensivo. Aceita sementes."
 }

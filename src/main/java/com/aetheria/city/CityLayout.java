@@ -76,8 +76,20 @@ public final class CityLayout {
         // A third of the stretches stay straight; the rest want one to three blocks, as far as the room allows. Up to five
         // was tried (seed 777): the bows ate the lawns the town houses stand on, 14/14/12/10 houses fell to 8/11/9/4.
         int want=(int)Math.floorMod(mix(seed,salt),6L);want=want<2?0:Math.min(MAX_BEND,want-2);
+        // The lawn behind the bow is where the town houses go (CityQuarters, at least six deep and an alley): a bow may
+        // take a strip too narrow for a house, or what is left past one, never the house's own ground.
+        int room=room(line,from,to,kept,northSouth);
+        want=Math.min(want,room>=HOUSE?room-HOUSE:room-1);
         for(int a=want;a>=1;a--)if(clear(line,from,to,a,kept,northSouth))return a;
         return 0;
+    }
+    /** Depth of a town house's lot and the alley behind it. */
+    static final int HOUSE=7;
+    /** Free columns behind a straight street's verge and margin, all along the stretch, up to the first footprint (or 20). */
+    static int room(int line,int from,int to,List<Box> kept,boolean northSouth){
+        for(int k=0;k<20;k++){int c=line-4-k;if(c<-H)return k;
+            for(int t=from+1;t<to;t++){int x=northSouth?c:t,z=northSouth?t:c;for(var b:kept)if(b.has(x,z))return k;}}
+        return 20;
     }
     /** Every column the bowed street, its kerb, its verge and one block more newly cover is free of the kept footprints. */
     static boolean clear(int line,int from,int to,int a,List<Box> kept,boolean northSouth){

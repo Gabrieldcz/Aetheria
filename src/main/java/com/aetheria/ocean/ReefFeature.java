@@ -49,7 +49,7 @@ public final class ReefFeature extends Feature<DefaultFeatureConfig> {
     @Override public boolean generate(FeatureContext<DefaultFeatureConfig> context){
         var w=context.getWorld();var o=context.getOrigin();Random r=context.getRandom();
         int sea=w.getSeaLevel(),floor0=w.getTopY(Heightmap.Type.OCEAN_FLOOR,o.getX(),o.getZ());
-        int depth=sea-floor0;if(depth<6||depth>16)return false;
+        int depth=sea-floor0;if(depth<6||depth>16){if(QA)LOG.info("[sea] reef skipped at {}: depth {}",o.toShortString(),depth);return false;}
         int half=8+r.nextInt(6);double a=r.nextDouble()*Math.PI,bend=(r.nextDouble()-.5)*.08;
         double dx=Math.cos(a),dz=Math.sin(a);
         int crest=sea-2,palette=r.nextInt(CORAL_BLOCKS.length);
@@ -96,7 +96,7 @@ public final class ReefFeature extends Feature<DefaultFeatureConfig> {
                 if(back.isIn(net.minecraft.registry.tag.BlockTags.CORAL_BLOCKS)){put(w,p,WALL_FANS[r.nextInt(WALL_FANS.length)].getDefaultState().with(Properties.HORIZONTAL_FACING,f).with(Properties.WATERLOGGED,true));break;}
             }
         }
-        if(placed<40)return placed>0;
+        if(placed<40){if(QA)LOG.info("[sea] reef skipped at {}: only {} blocks",o.toShortString(),placed);return placed>0;}
         if(QA)LOG.info("[sea] REEF at {} depth={} length={} blocks={}",o.toShortString(),depth,2*half+1,placed);
         return true;
     }

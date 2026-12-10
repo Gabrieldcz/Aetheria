@@ -60,6 +60,10 @@ public final class TrenchFeature extends Feature<DefaultFeatureConfig> {
                     for(Direction f:Direction.Type.HORIZONTAL)if(ok&&w.getBlockState(m.offset(f)).isAir())ok=false;}
                 if(!ok)continue;
                 for(int y=bottom;y<g;y++){m.set(x,y,z);w.setBlockState(m,Blocks.WATER.getDefaultState(),Block.NOTIFY_LISTENERS);cut++;}
+                // Plants that stood on the floor cut away (seagrass, kelp) would float: they go too.
+                for(int y=g;y<g+30;y++){m.set(x,y,z);var b=w.getBlockState(m);
+                    if(b.isOf(Blocks.SEAGRASS)||b.isOf(Blocks.TALL_SEAGRASS)||b.isOf(Blocks.KELP)||b.isOf(Blocks.KELP_PLANT)||b.isOf(Blocks.SEA_PICKLE))w.setBlockState(m,Blocks.WATER.getDefaultState(),Block.NOTIFY_LISTENERS);
+                    else break;}
                 m.set(x,bottom-1,z);w.setBlockState(m,r.nextInt(3)==0?Blocks.CLAY.getDefaultState():Blocks.GRAVEL.getDefaultState(),Block.NOTIFY_LISTENERS);
                 floorCells.add(new BlockPos(x,bottom,z));
                 if(Math.abs(k)==width)for(int y=bottom;y<g;y+=2)wallCells.add(new BlockPos(x,y,z));

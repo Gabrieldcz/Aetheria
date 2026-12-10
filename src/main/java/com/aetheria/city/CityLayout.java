@@ -85,12 +85,16 @@ public final class CityLayout {
         // The lawn behind the bow is where the town houses go (CityQuarters, at least six deep and an alley): a bow may
         // take a strip too narrow for a house, or what is left past one, never the house's own ground.
         int room=room(line,from,to,kept,northSouth);ROOMS.add(northSouth?"x"+line+"/z"+from+".."+to+"="+room:"z"+line+"/x"+from+".."+to+"="+room);
-        want=Math.min(want,room>=HOUSE?room-HOUSE:room-1);
+        // A strip of six or so is not waste: narrow houses stand in it fronting the cross street. Counting it as waste
+        // let bows eat it (seed 777, Maré-Vela: x-30 had room 6 and a bow of 3; 10 houses straight fell to 6).
+        want=Math.min(want,room>=HOUSE?room-HOUSE:room>=NARROW?0:room-1);
         for(int a=want;a>=1;a--)if(clear(line,from,to,a,kept,northSouth))return a;
         return 0;
     }
     /** Depth of a town house's lot and the alley behind it. */
     static final int HOUSE=7;
+    /** The narrowest town house (CityQuarters' six-wide lots). */
+    static final int NARROW=6;
     /** Free columns behind a straight street's verge and margin, all along the stretch, up to the first footprint (or 20). */
     static int room(int line,int from,int to,List<Box> kept,boolean northSouth){
         for(int k=0;k<20;k++){int c=line-4-k;if(c<-H)return k;

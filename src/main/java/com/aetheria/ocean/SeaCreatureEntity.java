@@ -156,7 +156,23 @@ public final class SeaCreatureEntity extends WaterCreatureEntity {
      * Jubartes viajam longe a poucos blocos de profundidade, desviando de bancos de areia. Mais ou menos a cada meio minuto uma sobe para soprar;
      * de vez em quando ela salta inteira para fora d'água.
      */
+    /** Calls left in the song a humpback is singing, ticks to the next one, and the songs sung (QA). */
+    private int songLeft,songIn=600+(int)(Math.random()*1800),songs;
+    /**
+     * F13: now and then, a minute or two apart, a humpback sings: a phrase of three to five long calls, each a little
+     * higher or lower than the last, heard far through the water (volume 8: about 128 blocks).
+     */
+    private void sing(){
+        if(--songIn>0)return;
+        if(songLeft==0){songLeft=3+random.nextInt(3);songs++;com.aetheria.Aetheria.LOGGER.info("[Sea] whale {} begins a song of {} calls at {}",getId(),songLeft,getBlockPos().toShortString());}
+        var s=com.aetheria.registry.ModSounds.get("whale_song");
+        if(s!=null)playSound(s,8F,.85F+random.nextFloat()*.3F);
+        songLeft--;
+        songIn=songLeft>0?70+random.nextInt(30):1200+random.nextInt(1200);
+    }
+    public int songs(){return songs;}
     private void cruise(ServerWorld w,int sea){
+        if(isTouchingWater())sing();
         if(timer%10==0){
             var ahead=getPos().add(Vec3d.fromPolar(0,heading).multiply(10));
             int floor=w.getTopY(Heightmap.Type.OCEAN_FLOOR,(int)Math.floor(ahead.x),(int)Math.floor(ahead.z));

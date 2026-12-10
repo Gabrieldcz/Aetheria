@@ -9086,5 +9086,19 @@
       }
     ],
     "subtitle": "subtitles.aetheria.sfx.step_heavy"
+  },
+  "sfx.whale_song": {
+    "sounds": [
+      {
+        "name": "aetheria:sfx/whale_song_0"
+      },
+      {
+        "name": "aetheria:sfx/whale_song_1"
+      },
+      {
+        "name": "aetheria:sfx/whale_song_2"
+      }
+    ],
+    "subtitle": "subtitles.aetheria.sfx.whale_song"
   }
 }

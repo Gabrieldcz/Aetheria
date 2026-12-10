@@ -1,0 +1,15 @@
+{
+  "name": "aetheria:lairs/covil_escorpiao",
+  "fallback": "minecraft:empty",
+  "elements": [
+    {
+      "weight": 1,
+      "element": {
+        "element_type": "minecraft:single_pool_element",
+        "location": "aetheria:lairs/covil_escorpiao",
+        "processors": "minecraft:empty",
+        "projection": "rigid"
+      }
+    }
+  ]
+}

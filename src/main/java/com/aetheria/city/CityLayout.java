@@ -147,6 +147,8 @@ public final class CityLayout {
         var st=CityWorldState.get(w);
         if(CitySiting.legacy()||st.bends.containsKey(id))return;
         var amps=draw(b.streets().x(),b.streets().z(),kept(w,b),CitySiting.salt()^id.hashCode()*0x632BE59BD9B4E019L);
+        // QA only (a run labelled "-straight..."): the same city with straight streets, to compare.
+        if(Boolean.getBoolean("aetheria.qaStraightStreets"))Arrays.fill(amps,0);
         st.bends.put(id,amps);st.markDirty();
         com.aetheria.Aetheria.LOGGER.info("[City] layout id={} bends={}",id,Arrays.toString(amps));
     }

@@ -57,6 +57,8 @@ loom {
             vmArg "-Daetheria.bossBattleQa=${!project.hasProperty('qaQuest') || (project.findProperty('qaBossRun') ?: '').contains('story-final-')}"
             vmArg "-Daetheria.respawnQa=${project.hasProperty('qaRespawn')}"
             vmArg "-Daetheria.finalDirectQa=${(project.findProperty('qaBossRun') ?: '').startsWith('final-direct-')}"
+            // F11 QA: a run labelled "straight..." keeps every street straight, to compare with the bowed ones.
+            vmArg "-Daetheria.qaStraightStreets=${(project.findProperty('qaBossRun') ?: '').contains('-straight')}"
             programArgs "--nogui"
             // CPU sampling for optimisation passes: -PqaJfr (or ORG_GRADLE_PROJECT_qaJfr) records server.jfr in the run dir.
             if (project.hasProperty('qaJfr')) vmArg "-XX:StartFlightRecording=filename=server.jfr,settings=profile,dumponexit=true"

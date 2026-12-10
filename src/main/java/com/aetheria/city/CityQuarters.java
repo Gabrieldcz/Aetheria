@@ -117,7 +117,7 @@ public final class CityQuarters {
             if(flagRow<=63){int to=Math.min(63,flagRow+15);banners+=banners(w,r,st,flagRow,to);flagRow=to+1;return false;}
             if(CityWorldState.get(w).outskirts.getOrDefault(r.id(),0)<CityOutskirts.VERSION)CityDefense.done(w,r.id());
             CityWorldState.get(w).quarters.put(r.id(),VERSION);CityWorldState.get(w).markDirty();
-            Aetheria.LOGGER.info("[City] quarters id={} houses={} towers={} banners={} openColumns={} refusedGround={} refusedBuilt={}",r.id(),houses,tower,banners,open,top(GROUND),top(BUILT));
+            Aetheria.LOGGER.info("[City] quarters id={} houses={} towers={} banners={} openColumns={} refusedGround={} refusedBuilt={} lotsFitting={} noVerge={} noPath={}",r.id(),houses,tower,banners,open,top(GROUND),top(BUILT),fitting,noVerge,noPath);
             return true;
         }
         String stage(){return lots==null?"survey x="+x:next<lots.size()?"house "+next+"/"+lots.size():towers==null||tower<towers.size()?"tower "+tower:flagRow<=63?"flags x="+flagRow:"done";}
@@ -182,8 +182,10 @@ public final class CityQuarters {
     /** Um lote de casa: canto relativo ao mundo, largura ao longo da rua (w) e profundidade (d), e o lado voltado para a rua. */
     record Lot(int x,int z,int w,int d,Direction front,int gap,long seed){}
     private static List<Lot> lots(boolean[][] t,CityLayout L,Random rnd){return lots(t,L,rnd,MAX_HOUSES);}
+    /** Of the last choice of lots: squares that fit, those with no row in front on a verge, those whose path was blocked. */
+    private static int fitting,noVerge,noPath;
     private static List<Lot> lots(boolean[][] t,CityLayout L,Random rnd,int max){
-        var out=new ArrayList<Lot>();
+        var out=new ArrayList<Lot>();fitting=noVerge=noPath=0;
         // Casas estreitas de seis de largura por último: elas preenchem os gramados recortados de uma cidade litorânea (Maré-Vela: lagos, cais) onde nada mais largo cabe.
         int[][] sizes={{9,11},{9,10},{8,10},{9,9},{8,9},{7,9},{8,8},{7,8},{7,7},{6,9},{6,8},{6,7}};
         int[][] sum=taken(t);
@@ -192,6 +194,7 @@ public final class CityQuarters {
             for(var f:new Direction[]{Direction.NORTH,Direction.SOUTH,Direction.WEST,Direction.EAST}){
                 boolean alongX=f.getAxis()==Direction.Axis.Z;int lw=alongX?size[0]:size[1],ld=alongX?size[1]:size[0];
                 if(!fits(sum,x,z,lw,ld))continue;
+                fitting++;boolean verge=false;
                 // A borda da frente fica sobre uma margem, ou alguns passos recuada com um caminho até ela (verificado livre e mantido livre).
                 int gap=-1;
                 for(int g=0;g<=6&&gap<0;g++){
@@ -202,12 +205,13 @@ public final class CityQuarters {
                         case NORTH->L.dz(x+k,z-1-g);case SOUTH->L.dz(x+k,z+ld+g);case WEST->L.dx(x-1-g,z+k);default->L.dx(x+lw+g,z+k);});
                     boolean fronts=near==3;
                     if(!fronts)continue;
+                    verge=true;
                     boolean clear=true;int mid=alongX?x+lw/2:z+ld/2;
                     for(int k=0;k<g&&clear;k++){int px=switch(f){case WEST->x-1-k;case EAST->x+lw+k;default->mid;},pz=switch(f){case NORTH->z-1-k;case SOUTH->z+ld+k;default->mid;};
                         clear=free(t,px,pz);}
                     if(clear)gap=g;
                 }
-                if(gap<0)continue;
+                if(gap<0){if(verge)noPath++;else noVerge++;continue;}
                 out.add(new Lot(x,z,lw,ld,f,gap,rnd.nextLong()));
                 for(int a=x-1;a<x+lw+1;a++)for(int c=z-1;c<z+ld+1;c++)mark(t,a,c);
                 for(int k=0;k<gap+2;k++){int mid=alongX?x+lw/2:z+ld/2;

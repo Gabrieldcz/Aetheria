@@ -242,7 +242,7 @@ public final class CityGenerator {
     if(j.cleanup==null)j.cleanup=CityTerrain.cleanupOf(j.w,j.site,(x,z)->false,j.r);
     j.last=" cleanupPhase="+j.cleanup.phase();
     if(!j.cleanup.step())return;}
-   default->{residents(j);j.finished=true;}
+   default->{long tr=System.nanoTime();residents(j);j.finished=true;j.last=" residents="+(System.nanoTime()-tr)/1_000_000+"ms";}
   }
   j.finish++;
  }

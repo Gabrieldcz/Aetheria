@@ -107,6 +107,7 @@ public final class CityQuarters {
         InfillSurvey(ServerWorld w,CityRegion r,CityBlueprint b){this.w=w;this.r=r;this.b=b;GROUND.clear();BUILT.clear();open=0;}
         /** Surveys up to `rows` rows; true when all are done. */
         boolean step(int rows){for(int n=0;n<rows&&x<=56;n++,x++)surveyRow(w,r,b,t,x);return x>56;}
+        boolean done(){return x>56;}
         List<Lot> lots(int max){return CityQuarters.lots(settle(t,b),b,new Random(r.id().hashCode()*131L+29+CitySiting.salt()),max);}
     }
     private static void surveyRow(ServerWorld w,CityRegion r,CityBlueprint b,boolean[][] t,int x){

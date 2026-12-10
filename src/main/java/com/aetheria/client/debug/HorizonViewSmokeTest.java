@@ -61,6 +61,8 @@ public final class HorizonViewSmokeTest {
                 // F12 stage 2: the client-only land life around the camera when the picture was taken.
                 Aetheria.LOGGER.info("[HorizonQA] land {} flocks {} birds {} butterflies {} fireflies {}",s.name(),com.aetheria.client.AmbientLand.flocks(),
                     com.aetheria.client.AmbientLand.birds(),com.aetheria.client.AmbientLand.butterflies(),com.aetheria.client.AmbientLand.fireflies());
+                Aetheria.LOGGER.info("[HorizonQA] cold {} frozen {} strays {}",s.name(),c.player.getFrozenTicks(),
+                    c.world.getEntitiesByClass(net.minecraft.entity.mob.StrayEntity.class,c.player.getBoundingBox().expand(32),e->true).size());
                 Aetheria.LOGGER.info("[HorizonQA] heat {} mirage {} heat {}",s.name(),String.format(java.util.Locale.ROOT,"%.1f",com.aetheria.client.AmbientDesert.qaMirage()),com.aetheria.client.AmbientDesert.qaHeat()+" "+com.aetheria.client.AmbientDesert.qaWhy());
                 // F12: people and llamas within 48 blocks (travellers on a road), with the nearest one's distance.
                 var folk=c.world.getEntitiesByClass(com.aetheria.entity.CitizenEntity.class,c.player.getBoundingBox().expand(48),e->true);
@@ -99,6 +101,8 @@ public final class HorizonViewSmokeTest {
         }
         // F12: a view named "bando-..." sends one flock across the frame, timed to be in it when the picture is taken.
         // F12: a view named "viajante-..." calls travellers onto the nearest road, 24 blocks along it, 5 s before the picture.
+        // F14: a view named "ossada-..." calls the dunes' bones up in front of the camera, 5 s before the picture.
+        if(s.name().startsWith("ossada")&&tick==at+length(s)-100)command(c,"desertnight rise");
         if(s.name().startsWith("viajante")&&tick==at+length(s)-100)command(c,s.name().startsWith("viajante-caravana")?"city traveller caravan":s.name().startsWith("viajante-deserto")?"city traveller desert":"city traveller");
         if(s.name().startsWith("bando")&&tick==at+length(s)-120)com.aetheria.client.AmbientLand.qaFlockAhead(c.player.getEyePos(),c.player.getYaw());
         // Count once a second during the dwell, after the place has had a few seconds to fill.

@@ -75,6 +75,13 @@ public final class OceanTestCommands {
         root.then(CommandManager.literal("generation").executes(c->{var w=c.getSource().getWorld();var pos=w.locateStructure(TagKey.of(RegistryKeys.STRUCTURE,OceanContent.id("tidal_sanctum")),BlockPos.ORIGIN,8,false);require(pos!=null,"natural ocean structure missing");w.getChunk(pos);boolean found=false;
             for(var start:w.getChunk(pos).getStructureStarts().values())if(OceanContent.id("tidal_sanctum").equals(w.getRegistryManager().get(RegistryKeys.STRUCTURE).getId(start.getStructure()))){require(start.hasChildren(),"empty jigsaw");found=true;Aetheria.LOGGER.info("[OceanQA] naturalOcean=PASS pieces={} position={} bounds={}",start.getChildren().size(),pos.toShortString(),start.getBoundingBox());}require(found,"structure start");return 1;
         }));
+        // F13: the hunting fish around the caller, what each is after, and how many of the game's fish are left.
+        root.then(CommandManager.literal("hunt").executes(c->{var w=c.getSource().getWorld();var at=c.getSource().getPosition();var box=new net.minecraft.util.math.Box(at,at).expand(64);
+            int n=0;for(var h:w.getEntitiesByClass(com.aetheria.wildlife.AetherCreatureEntity.class,box,x->x.ecology()!=null&&"predatory_fish".equals(x.ecology().ecology()))){n++;
+                var t=h.getTarget();com.aetheria.Aetheria.LOGGER.info("[OceanQA] hunter {} at {} target={} hungryIn={} resting={} wet={}",h.spec().id(),h.getBlockPos().toShortString(),
+                    t==null?"none":net.minecraft.registry.Registries.ENTITY_TYPE.getId(t.getType()).getPath(),h.huntReadyIn(),h.resting(),h.isTouchingWater());}
+            int fish=w.getEntitiesByClass(net.minecraft.entity.passive.FishEntity.class,box,x->true).size();
+            com.aetheria.Aetheria.LOGGER.info("[OceanQA] hunt hunters={} fishLeft={}",n,fish);return fish;}));
         root.then(CommandManager.literal("ecology").executes(c->{
             var w=c.getSource().getWorld();var key=RegistryKey.of(RegistryKeys.PLACED_FEATURE,OceanContent.id("living_landmark"));int count=0;
             for(var entry:w.getRegistryManager().get(RegistryKeys.BIOME).getEntrySet()){

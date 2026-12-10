@@ -89,6 +89,8 @@ public final class AetherCreatureEntity extends PathAwareEntity {
     /** Presa da qual desistiu por não conseguir alcançá-la: não é caçada de novo por um tempo, a menos que ataque primeiro. */
     private LivingEntity ignored;private long ignoreUntil;
     public boolean resting(){return dataTracker.get(RESTING);}
+    /** QA: ticks until this hunter is hungry again (0 or less: hungry now). */
+    public long huntReadyIn(){return nextHunt-getWorld().getTime();}
     /** Servidor: ticks que um voador fica pousado depois de escolher descansar no chão. */
     private int perch;
     private int cooldown=40,windup=0,slam,castTotal;private boolean castCommitted;private Vec3d mark=Vec3d.ZERO,castFrom=Vec3d.ZERO;private int previousPhase=1;
@@ -208,6 +210,9 @@ public final class AetherCreatureEntity extends PathAwareEntity {
             goalSelector.add(3,new TemptGoal(this,1.05,this::isFood,false));
         }
         if(s!=null&&!s.hostile()&&!s.role().equals("passive"))goalSelector.add(4,new TemptGoal(this,1,this::isFood,false));
+        // F13: a hunting fish (shark, barracuda...) also takes the game's own fish - cod, salmon, tropical fish - when hungry.
+        if(s!=null&&"predatory_fish".equals(ecology().ecology()))targetSelector.add(5,new ActiveTargetGoal<>(this,net.minecraft.entity.passive.FishEntity.class,120,true,false,
+            e->!(e instanceof net.minecraft.entity.passive.PufferfishEntity)&&e.isTouchingWater()&&getWorld().getTime()>=nextHunt&&!resting()));
         if(s!=null&&Set.of("predator","raptor","ambush","predatory_fish","night_hunter").contains(ecology().ecology()))targetSelector.add(4,new ActiveTargetGoal<>(this,AetherCreatureEntity.class,160,true,false,e->e!=this&&e instanceof AetherCreatureEntity prey&&prey.spec().role().equals("passive")&&prey.getWidth()<getWidth()*.8F&&prey.getHeight()<getHeight()*1.2F&&getWorld().getTime()>=nextHunt&&!resting()));
     }
     public static boolean canSpawn(EntityType<AetherCreatureEntity> type,ServerWorldAccess level,SpawnReason reason,BlockPos pos,Random random){
@@ -450,7 +455,7 @@ public final class AetherCreatureEntity extends PathAwareEntity {
         if(action()!=0&&actionAge(0)>=actionDuration())dataTracker.set(ACTION,0);
         meleeTick(world);watchPrey();
         if(holdTicks>0){holdTicks--;if(getControllingPassenger()==null&&meleeTarget==null)getMoveControl().moveTo(holdTo.x,holdTo.y,holdTo.z,holdSpeed);}
-        if(getTarget() instanceof AetherCreatureEntity prey&&!prey.isAlive()){heal(4);nextHunt=world.getTime()+4800+random.nextInt(2400);setTarget(null);}
+        if((getTarget() instanceof AetherCreatureEntity||getTarget() instanceof net.minecraft.entity.passive.FishEntity)&&!getTarget().isAlive()){heal(4);nextHunt=world.getTime()+4800+random.nextInt(2400);setTarget(null);}
         if(harassed>0)harassed--;if(fearTicks>0)fearTicks--;if(retreatCooldown>0)retreatCooldown--;if(dodgeReady>0)dodgeReady--;
         // Um caçador que encontra a presa chama o resto da matilha; eles guardam rancor até de dia.
         var tgt=getTarget();
@@ -630,7 +635,9 @@ public final class AetherCreatureEntity extends PathAwareEntity {
         getNavigation().stop();
     }
     @Override public boolean onKilledOther(ServerWorld world,LivingEntity other){
-        if(other instanceof AetherCreatureEntity){heal(4);nextHunt=world.getTime()+4800+random.nextInt(2400);}
+        if(other instanceof AetherCreatureEntity||other instanceof net.minecraft.entity.passive.FishEntity){heal(4);nextHunt=world.getTime()+4800+random.nextInt(2400);
+            if(other instanceof net.minecraft.entity.passive.FishEntity)com.aetheria.Aetheria.LOGGER.info("[Ecology] {} caught a {} at {}",spec().id(),net.minecraft.registry.Registries.ENTITY_TYPE.getId(other.getType()).getPath(),other.getBlockPos().toShortString());
+            if(other instanceof net.minecraft.entity.passive.FishEntity)world.spawnParticles(net.minecraft.particle.ParticleTypes.BUBBLE,other.getX(),other.getY()+.2,other.getZ(),16,.3,.3,.3,.05);}
         return super.onKilledOther(world,other);
     }
     @Override public void onDeath(DamageSource source){clearAction();if(bar!=null)bar.clearPlayers();super.onDeath(source);}

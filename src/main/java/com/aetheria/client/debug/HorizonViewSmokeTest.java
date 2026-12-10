@@ -115,6 +115,8 @@ public final class HorizonViewSmokeTest {
         if(s.name().contains("templo-resolver")&&tick==at+200)command(c,"suntemple qa");
         // ... "templo-selo" looks at its treasure from the middle of the hall, "templo-arco" at the arch from outside.
         if(s.name().contains("templo-selo")&&tick==at+120)command(c,"suntemple look");
+        // F13: a view with "caca" in its name reports the hunting fish around it at the start and just before the picture.
+        if(s.name().contains("caca")&&(tick==at+100||tick==at+length(s)-10))command(c,"oceanqa hunt");
         if(s.name().contains("templo-arco")&&tick==at+120)command(c,"suntemple arch");
         // ... and "covil-rei-vencer..." then strikes him down, to see the lair stay quiet afterwards.
         if(s.name().startsWith("covil-rei-vencer")&&tick==at+300)command(c,"kill @e[type=aetheria:scorpion_king,distance=..64]");

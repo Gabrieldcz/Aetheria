@@ -122,7 +122,10 @@ public final class CityRoads {
 
     private static void pave(ServerWorld w,int x,int z,int kind){
         int top=w.getTopY(Heightmap.Type.MOTION_BLOCKING_NO_LEAVES,x,z);var at=new BlockPos(x,top-1,z);var ground=w.getBlockState(at);
-        if(ground.isOf(Blocks.WATER)){if(kind==RoadRules.POST)return;w.setBlockState(at,Blocks.SPRUCE_PLANKS.getDefaultState(),FLAGS);bridged++;return;}
+        // A lily pad is too thin to count for MOTION_BLOCKING, so the water under it is what the height map finds: it goes
+        // with the bridge, or it would sit on the planks (seed 24102026, Vidral).
+        if(ground.isOf(Blocks.WATER)){if(kind==RoadRules.POST)return;w.setBlockState(at,Blocks.SPRUCE_PLANKS.getDefaultState(),FLAGS);
+            if(w.getBlockState(at.up()).isOf(Blocks.LILY_PAD))w.setBlockState(at.up(),Blocks.AIR.getDefaultState(),FLAGS);bridged++;return;}
         boolean earth=ground.isIn(BlockTags.DIRT)&&!ground.isOf(Blocks.MOSS_BLOCK),loose=ground.isIn(BlockTags.SAND)||ground.isOf(Blocks.SNOW_BLOCK)
             ||ground.isIn(BlockTags.BASE_STONE_OVERWORLD)||ground.isIn(BlockTags.TERRACOTTA)||ground.isOf(Blocks.SANDSTONE)||ground.isOf(Blocks.RED_SANDSTONE)||ground.isOf(Blocks.CALCITE);
         if(!earth&&!loose)return;

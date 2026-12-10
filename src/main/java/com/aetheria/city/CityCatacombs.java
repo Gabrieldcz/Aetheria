@@ -175,9 +175,11 @@ public final class CityCatacombs {
                 if(w.getBlockState(mound).isOf(Blocks.GRASS_BLOCK)||w.getBlockState(mound).isOf(Blocks.DIRT))w.setBlockState(mound,Blocks.COARSE_DIRT.getDefaultState(),Block.NOTIFY_LISTENERS);
                 var foot=mound.up();
                 if(w.getBlockState(foot).isReplaceable()){
-                    int k=rng.nextInt(5);
-                    if(k==0)w.setBlockState(foot,Blocks.CANDLE.getDefaultState().with(CandleBlock.CANDLES,1+rng.nextInt(3)).with(CandleBlock.LIT,true),Block.NOTIFY_LISTENERS);
-                    else if(k<3)w.setBlockState(foot,flowers[rng.nextInt(flowers.length)].getDefaultState(),Block.NOTIFY_LISTENERS);
+                    // On a slope the mound's column can be lower: nothing is set where it could not stand (it would float).
+                    int k=rng.nextInt(5);BlockState offer=null;
+                    if(k==0)offer=Blocks.CANDLE.getDefaultState().with(CandleBlock.CANDLES,1+rng.nextInt(3)).with(CandleBlock.LIT,true);
+                    else if(k<3)offer=flowers[rng.nextInt(flowers.length)].getDefaultState();
+                    if(offer!=null&&offer.canPlaceAt(w,foot))w.setBlockState(foot,offer,Block.NOTIFY_LISTENERS);
                 }
             }else if(w.getBlockState(top).isReplaceable()&&rng.nextInt(9)==0&&w.getBlockState(ground).isOf(Blocks.GRASS_BLOCK))
                 w.setBlockState(top,Blocks.SHORT_GRASS.getDefaultState(),Block.NOTIFY_LISTENERS);

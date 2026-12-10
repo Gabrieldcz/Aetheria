@@ -113,6 +113,9 @@ public final class HorizonViewSmokeTest {
         // solves its puzzle there (first out of turn, then the sun's way) before the picture.
         if((s.name().contains("templo-dentro")||s.name().contains("templo-resolver"))&&tick==at+100)command(c,"suntemple tp");
         if(s.name().contains("templo-resolver")&&tick==at+200)command(c,"suntemple qa");
+        // ... "templo-selo" looks at its treasure from the middle of the hall, "templo-arco" at the arch from outside.
+        if(s.name().contains("templo-selo")&&tick==at+120)command(c,"suntemple look");
+        if(s.name().contains("templo-arco")&&tick==at+120)command(c,"suntemple arch");
         // ... and "covil-rei-vencer..." then strikes him down, to see the lair stay quiet afterwards.
         if(s.name().startsWith("covil-rei-vencer")&&tick==at+300)command(c,"kill @e[type=aetheria:scorpion_king,distance=..64]");
         if((s.name().startsWith("ossada")||s.name().startsWith("frio"))&&tick==at+length(s)-10)command(c,"desertnight status");

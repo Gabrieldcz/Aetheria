@@ -59,7 +59,36 @@ public final class SunTemple {
             .then(literal("tp").executes(ctx->{var p=ctx.getSource().getPlayerOrThrow();var c=near(p.getServerWorld(),p.getBlockPos());
                 if(c==null){Aetheria.LOGGER.info("[SunTemple] no temple near {}",p.getBlockPos());return 0;}
                 p.teleport(p.getServerWorld(),c.getPos().getX()+.5,c.getPos().getY()+2,c.getPos().getZ()+5.5,java.util.Set.of(),180,10);
-                Aetheria.LOGGER.info("[SunTemple] core at {}",c.getPos());return 1;}))));
+                Aetheria.LOGGER.info("[SunTemple] core at {}",c.getPos());return 1;}))
+            .then(literal("look").executes(ctx->view(ctx.getSource().getPlayerOrThrow(),false)))
+            .then(literal("arch").executes(ctx->view(ctx.getSource().getPlayerOrThrow(),true)))));
+    }
+
+    /**
+     * QA: from the middle of the hall, look at the treasure (the seal in front of it); or, outside, look back at the arch
+     * over the stair's mouth. Both read where things are from the blocks, whichever way the temple was turned: the sign
+     * by the entrance faces into the hall, so the stair climbs the other way.
+     */
+    private static int view(net.minecraft.server.network.ServerPlayerEntity p,boolean arch){
+        var w=p.getServerWorld();var c=near(w,p.getBlockPos());if(c==null)return 0;BlockPos core=c.getPos();
+        BlockPos chest=null,sign=null;
+        for(BlockPos q:BlockPos.iterate(core.add(-REACH,0,-REACH),core.add(REACH,REACH,REACH))){
+            var s=w.getBlockState(q);
+            if(s.isOf(Blocks.CHEST))chest=q.toImmutable();
+            if(s.isOf(Blocks.BIRCH_WALL_SIGN))sign=q.toImmutable();
+        }
+        if(arch){
+            if(sign==null)return 0;var out=w.getBlockState(sign).get(net.minecraft.block.WallSignBlock.FACING).getOpposite();
+            BlockPos at=core.offset(out,21+14).up(17);
+            p.teleport(w,at.getX()+.5,at.getY(),at.getZ()+.5,java.util.Set.of(),out.getOpposite().asRotation(),35);
+            Aetheria.LOGGER.info("[SunTemple] arch view from {} (stair climbs {})",at,out);
+        }else{
+            if(chest==null)return 0;double dx=chest.getX()-core.getX(),dz=chest.getZ()-core.getZ();
+            float yaw=(float)Math.toDegrees(Math.atan2(-dx,dz));
+            p.teleport(w,core.getX()+.5,core.getY()+1,core.getZ()+.5+(dz>0?-1:1),java.util.Set.of(),yaw,8);
+            Aetheria.LOGGER.info("[SunTemple] looking at the treasure {} from the core {}",chest,core);
+        }
+        return 1;
     }
 
     public static final class CoreBlock extends BlockWithEntity {

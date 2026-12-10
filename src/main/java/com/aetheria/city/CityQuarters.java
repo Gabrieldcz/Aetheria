@@ -266,6 +266,11 @@ public final class CityQuarters {
         var trade=Trade.values()[rnd.nextInt(8)];if(lot.seed()%3==0)trade=Trade.values()[8+(int)Math.floorMod(lot.seed()>>>8,5)];if(forced!=null)trade=forced;
         int top=floors*4;                       // o piso do sótão
         int door=W/2;
+        // F11 item 4: the facade's own draws, from a stream of their own so the rest of the house comes out as before.
+        var face=new Random(lot.seed()*0x5DEECE66DL+11);
+        int bay=face.nextInt(3)==0?2:3;          // close studding on a third of the houses, wide bays on the rest
+        boolean balcony=!jetty&&floors>1&&W>=8&&face.nextInt(3)==0;
+        boolean ivy=face.nextInt(3)==0;
 
         // Limpa o lote (e o espaço aéreo do balanço e do beiral do telhado).
         for(int x=-1;x<=W;x++)for(int z=-2;z<=D;z++)for(int y=1;y<=top+W/2+4;y++){
@@ -289,7 +294,7 @@ public final class CityQuarters {
                 f.set(x,y0,z,edge?beam(st,z==front||z==body-1?Direction.Axis.X:Direction.Axis.Z):st.floor().getDefaultState());
                 if(!edge)continue;
                 boolean corner=(x==0||x==W-1)&&(z==front||z==body-1);
-                boolean post=corner||(z==front||z==body-1)&&(x%3==0)||(x==0||x==W-1)&&(z-front)%3==0;
+                boolean post=corner||(z==front||z==body-1)&&(x%bay==0)||(x==0||x==W-1)&&(z-front)%bay==0;
                 for(int y=y0+1;y<=y0+3;y++)f.set(x,y,z,post?st.frame().getDefaultState():plaster.getDefaultState());
             }
             if(jetty)for(int x=0;x<W;x+=3){ // mísulas sob o andar em balanço
@@ -341,6 +346,7 @@ public final class CityQuarters {
                 boolean pair=x+1<W-1;
                 f.set(x,y,fz,pane(true));if(pair)f.set(x+1,y,fz,pane(true));
                 for(int k=0;k<(pair?2:1);k++){
+                    if(balcony&&s==1)continue; // the balcony's rail stands there instead
                     f.set(x+k,y-1,fz-1,st.trapdoor().getDefaultState().with(TrapdoorBlock.HALF,BlockHalf.TOP));
                     f.set(x+k,y,fz-1,pot(rnd));
                     if(W>=8&&(lot.seed()&3)==1&&s==1)f.set(x+k,y+1,fz-1,Blocks.SPRUCE_STAIRS.getDefaultState().with(StairsBlock.FACING,Direction.SOUTH).with(StairsBlock.HALF,BlockHalf.TOP));
@@ -350,6 +356,25 @@ public final class CityQuarters {
             f.set(W/2,y,body-1,pane(true));
         }
 
+        if(balcony){
+            // A plank balcony along the first storey, on beams, with a rail; a glazed door opens onto it over the entrance.
+            var fence=st.fence().getDefaultState();
+            for(int x=0;x<W;x++){
+                f.set(x,4,-1,Blocks.SPRUCE_SLAB.getDefaultState().with(SlabBlock.TYPE,SlabType.TOP));
+                f.set(x,5,-1,fence.with(FenceBlock.EAST,x<W-1).with(FenceBlock.WEST,x>0));
+            }
+            for(int x:new int[]{0,W-1})f.set(x,3,-1,Blocks.SPRUCE_STAIRS.getDefaultState().with(StairsBlock.FACING,Direction.SOUTH).with(StairsBlock.HALF,BlockHalf.TOP));
+            f.set(door,5,-1,Blocks.AIR);f.set(door,5,0,st.door().getDefaultState().with(DoorBlock.FACING,Direction.NORTH).with(DoorBlock.HALF,DoubleBlockHalf.LOWER).with(DoorBlock.HINGE,DoorHinge.RIGHT));
+            f.set(door,6,0,st.door().getDefaultState().with(DoorBlock.FACING,Direction.NORTH).with(DoorBlock.HALF,DoubleBlockHalf.UPPER).with(DoorBlock.HINGE,DoorHinge.RIGHT));
+            f.set(door-1,5,-1,fence.with(FenceBlock.WEST,door-1>0));f.set(door+1,5,-1,fence.with(FenceBlock.EAST,door+1<W-1));
+            if(door-1>=0)f.set(door-1,6,-1,pot(rnd));
+        }
+        if(ivy){
+            // Ivy up one side wall from the ground, ragged at the top.
+            int side=face.nextBoolean()?0:W-1,out=side==0?-1:W;var hang=side==0?VineBlock.EAST:VineBlock.WEST;
+            for(int z=0;z<body;z++){int h=2+face.nextInt(Math.max(2,floors*4-2));
+                for(int y=1;y<=h;y++)if(f.get(out,y,z).isAir())f.set(out,y,z,Blocks.VINE.getDefaultState().with(hang,true));}
+        }
         // Telhado: uma empena íngreme; a cumeeira vai da rua para os fundos nas casas estreitas e acompanha a rua nas largas.
         boolean ridgeBack=W<=9;
         gable(f,st,roof,plaster,W,body,front,top,ridgeBack);

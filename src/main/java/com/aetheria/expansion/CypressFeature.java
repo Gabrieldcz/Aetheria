@@ -25,6 +25,8 @@ import net.minecraft.world.gen.feature.util.FeatureContext;
 public final class CypressFeature extends Feature<DefaultFeatureConfig> {
     public static final CypressFeature INSTANCE=new CypressFeature();
     private CypressFeature(){super(DefaultFeatureConfig.CODEC);}
+    private static final boolean QA=Boolean.getBoolean("aetheria.isolatedQa");
+    private static final org.slf4j.Logger LOG=org.slf4j.LoggerFactory.getLogger("aetheria-land");
 
     private static boolean soil(BlockState s){
         return s.isOf(Blocks.MUD)||s.isOf(Blocks.DIRT)||s.isOf(Blocks.GRASS_BLOCK)||s.isOf(Blocks.CLAY)||s.isOf(Blocks.COARSE_DIRT)||s.isOf(Blocks.MUDDY_MANGROVE_ROOTS);
@@ -91,6 +93,7 @@ public final class CypressFeature extends Feature<DefaultFeatureConfig> {
             int len=2+r.nextInt(5);
             for(int y=0;y<len;y++){BlockPos q=v.down(y);if(!w.getBlockState(q).isAir())break;w.setBlockState(q,vine,Block.NOTIFY_LISTENERS);}
         }
+        if(QA)LOG.info("[land] CYPRESS at {} height={} water={}",base.toShortString(),height,water);
         // Lily pads on the open water around it.
         if(water>0)for(int i=0;i<10;i++){
             BlockPos p=new BlockPos(base.getX()+r.nextInt(11)-5,0,base.getZ()+r.nextInt(11)-5);

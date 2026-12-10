@@ -117,9 +117,10 @@ public final class HorizonViewSmokeTest {
         if(s.name().contains("templo-selo")&&tick==at+120)command(c,"suntemple look");
         // F13: a view with "caca" in its name reports the hunting fish around it at the start and just before the picture.
         if(s.name().contains("caca")&&(tick==at+100||tick==at+length(s)-10))command(c,"oceanqa hunt");
-        // ... "golfinho" puts the camera in a boat on the spot, for the dolphins to keep it company.
-        if(s.name().contains("golfinho")&&tick==at+60)command(c,"summon minecraft:boat ~ ~ ~");
-        if(s.name().contains("golfinho")&&tick==at+70)command(c,"ride @s mount @e[type=minecraft:boat,sort=nearest,limit=1]");
+        // ... "golfinho" puts the camera in the nearest boat (the setup leaves one on the spot), for the dolphins to keep it
+        // company, and later reports what they did.
+        if(s.name().contains("golfinho")&&(tick==at+20||tick==at+90))command(c,"ride @s mount @e[type=minecraft:boat,sort=nearest,limit=1,distance=..8]");
+        if(s.name().contains("golfinho")&&tick==at+length(s)-10)command(c,"oceanqa dolphins");
         if(s.name().contains("templo-arco")&&tick==at+120)command(c,"suntemple arch");
         // ... and "covil-rei-vencer..." then strikes him down, to see the lair stay quiet afterwards.
         if(s.name().startsWith("covil-rei-vencer")&&tick==at+300)command(c,"kill @e[type=aetheria:scorpion_king,distance=..64]");

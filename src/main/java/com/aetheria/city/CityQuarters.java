@@ -149,11 +149,12 @@ public final class CityQuarters {
         var out=new ArrayList<Lot>();var xs=b.streets().x();var zs=b.streets().z();
         // Casas estreitas de seis de largura por último: elas preenchem os gramados recortados de uma cidade litorânea (Maré-Vela: lagos, cais) onde nada mais largo cabe.
         int[][] sizes={{9,11},{9,10},{8,10},{9,9},{8,9},{7,9},{8,8},{7,8},{7,7},{6,9},{6,8},{6,7}};
+        int[][] sum=taken(t);
         for(int[] size:sizes)for(int z=-56;z<=56;z++)for(int x=-56;x<=56;x++){
             if(out.size()>=max)return out;
             for(var f:new Direction[]{Direction.NORTH,Direction.SOUTH,Direction.WEST,Direction.EAST}){
                 boolean alongX=f.getAxis()==Direction.Axis.Z;int lw=alongX?size[0]:size[1],ld=alongX?size[1]:size[0];
-                if(!fits(t,x,z,lw,ld))continue;
+                if(!fits(sum,x,z,lw,ld))continue;
                 // A borda da frente fica sobre uma margem, ou alguns passos recuada com um caminho até ela (verificado livre e mantido livre).
                 int gap=-1;
                 for(int g=0;g<=6&&gap<0;g++){
@@ -171,12 +172,28 @@ public final class CityQuarters {
                 for(int k=0;k<gap+2;k++){int mid=alongX?x+lw/2:z+ld/2;
                     int px=switch(f){case WEST->x-1-k;case EAST->x+lw+k;default->mid;},pz=switch(f){case NORTH->z-1-k;case SOUTH->z+ld+k;default->mid;};
                     for(int s2=-1;s2<=1;s2++)mark(t,alongX?px+s2:px,alongX?pz:pz+s2);}
+                sum=taken(t); // the lot and its path are taken now
                 break;
             }
         }
         return out;
     }
     private static boolean fits(boolean[][] t,int x,int z,int w,int d){for(int a=x;a<x+w;a++)for(int c=z;c<z+d;c++)if(!free(t,a,c))return false;return true;}
+    /**
+     * F11: a summed-area table of the taken columns, so a lot is checked in four reads, not w*d (the old way took up to
+     * 49 ms for the outskirts' 24 lots). sum[a][c] counts the taken columns with index below a and below c.
+     */
+    static int[][] taken(boolean[][] t){
+        int n=t.length;var sum=new int[n+1][n+1];
+        for(int a=0;a<n;a++)for(int c=0;c<n;c++)sum[a+1][c+1]=(t[a][c]?1:0)+sum[a][c+1]+sum[a+1][c]-sum[a][c];
+        return sum;
+    }
+    /** As {@link #fits(boolean[][],int,int,int,int)}: every column inside the square and none taken. */
+    static boolean fits(int[][] sum,int x,int z,int w,int d){
+        int a0=x+56,c0=z+56,a1=a0+w,c1=c0+d,n=sum.length-1;
+        if(a0<0||c0<0||a1>n||c1>n)return false;
+        return sum[a1][c1]-sum[a0][c1]-sum[a1][c0]+sum[a0][c0]==0;
+    }
 
     // ---------------------------------------------------------------- uma casa
 

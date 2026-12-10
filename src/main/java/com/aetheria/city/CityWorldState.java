@@ -28,6 +28,8 @@ public final class CityWorldState extends PersistentState {
     public final Map<String,Integer> embellish=new LinkedHashMap<>();
     /** F11: city id -> planned centre (x in the high 32 bits, z in the low), drawn once for worlds made after it (CitySiting). */
     public final Map<String,Long> planned=new LinkedHashMap<>();
+    /** F11: city id -> how far each stretch of its streets bows (CityLayout), drawn as the town is founded; absent: straight. */
+    public final Map<String,int[]> bends=new LinkedHashMap<>();
     /** Version of the siting that drew {@link #planned} (0 for worlds sited before F11). */
     public int siting;
     public Integer storySpawnX,storySpawnZ;
@@ -48,6 +50,7 @@ public final class CityWorldState extends PersistentState {
         var gr=new NbtCompound();gratitude.forEach(gr::putInt);n.put("gratitude",gr);
         var em=new NbtCompound();embellish.forEach(em::putInt);n.put("embellish",em);
         if(!planned.isEmpty()){var pl=new NbtCompound();planned.forEach(pl::putLong);n.put("planned",pl);n.putInt("siting",siting);}
+        if(!bends.isEmpty()){var bn=new NbtCompound();bends.forEach(bn::putIntArray);n.put("bends",bn);}
         return n;
     }
     private static CityWorldState read(NbtCompound n,RegistryWrapper.WrapperLookup lookup){
@@ -64,6 +67,7 @@ public final class CityWorldState extends PersistentState {
         var gr=n.getCompound("gratitude");for(var id:gr.getKeys())s.gratitude.put(id,gr.getInt(id));
         var em=n.getCompound("embellish");for(var id:em.getKeys())s.embellish.put(id,em.getInt(id));
         var pl=n.getCompound("planned");for(var id:pl.getKeys())s.planned.put(id,pl.getLong(id));s.siting=n.getInt("siting");
+        var bn=n.getCompound("bends");for(var id:bn.getKeys())s.bends.put(id,bn.getIntArray(id));
         return s;
     }
     private static NbtList regions(Map<String,CityRegion> regions){

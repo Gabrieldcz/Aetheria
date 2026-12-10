@@ -27,13 +27,15 @@ import java.util.*;
  * mais uma leva de casas nos seus últimos gramados livres.
  *
  * <p>Construído uma vez por cidade (também em mundos construídos antes), como um job de muitos ticks pequenos - colunas de terreno, fileiras de
- * calçamento, um prédio por tick - só depois que as cinco cidades estão de pé, e só enquanto um jogador está perto daquela cidade. O
+ * paving, one building a tick - only after all five cities stand, the ones far from every player first. The
  * cemitério (CityCatacombs) e qualquer outro local por perto ficam intocados.
  */
 public final class CityOutskirts {
     public static final int VERSION=1;
     /** A muralha nova: |x|,|z| <= E e |x|+|z| <= E+CUT (um octógono); a antiga fica em 64. */
     static final int E=104,CUT=52,G=2*E+1;
+    /** Farther than this from every player, the outskirts may be built: the new wall (104) plus 32 chunks of view. */
+    static final int UNSEEN=E+512;
     private static final int FLAGS=Block.NOTIFY_LISTENERS|Block.SKIP_DROPS;
     private static final List<String> IDS=List.of("limiar","vidral","forjaluto","mare_vela");
     private static Job job;
@@ -57,13 +59,20 @@ public final class CityOutskirts {
         // Depois da primeira geração das cinco cidades (a capital primeiro: o QA e os mundos novos esperam por ela), nunca antes.
         if(!IDS.stream().allMatch(id->state.cities.containsKey(id)&&state.cities.get(id).built()))return;
         var cap=state.cities.get(CapitalCity.ID);if((cap==null||!cap.built())&&!CapitalCity.gaveUp())return;
-        CityRegion best=null;double bestD=224*224;
+        // F11 item 6: built where nobody is looking. A city no player is within UNSEEN blocks of goes first, in order.
+        // One in sight waits until the player goes away - or, as before, comes within 224 blocks (it is then built
+        // anyway, so it is never left out). Before, every one waited for a player to come close and rose in front of them.
+        CityRegion unseen=null,best=null;double bestD=Double.MAX_VALUE;
         for(var id:IDS){var r=state.cities.get(id);
             if(failed.contains(id)||state.outskirts.getOrDefault(id,0)>=VERSION||!CityGenerator.catacombsSettled(w,id))continue;
             if(state.quarters.getOrDefault(id,0)<CityQuarters.VERSION||state.streets.getOrDefault(id,0)<CityStreets.VERSION)continue;
-            for(var p:w.getPlayers()){double d=p.squaredDistanceTo(r.x(),p.getY(),r.z());if(d<bestD){bestD=d;best=r;}}
+            double near=Double.MAX_VALUE;
+            for(var p:w.getPlayers())near=Math.min(near,p.squaredDistanceTo(r.x(),p.getY(),r.z()));
+            if(near>(double)UNSEEN*UNSEEN){if(unseen==null)unseen=r;}
+            else if(near<bestD){bestD=near;best=r;}
         }
-        if(best!=null)start(w,best.id(),false);
+        if(unseen!=null)start(w,unseen.id(),false);
+        else if(best!=null&&bestD<224*224)start(w,best.id(),false);
     }
     /** `/aetheria city outskirts <id>`: começa na hora (reconstruindo quando `force`). */
     static boolean start(ServerWorld w,String id,boolean force){

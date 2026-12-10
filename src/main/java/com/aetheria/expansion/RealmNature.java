@@ -13,6 +13,7 @@ public final class RealmNature {
         Registry.register(Registries.FEATURE,Identifier.of("aetheria","realm_landmark"),new RealmLandmarkFeature());
         for(String wood:List.of("prism","moon","cinder"))Registry.register(Registries.FEATURE,Identifier.of("aetheria",wood+"_canopy"),new CanopyTreeFeature(wood,false));
         Registry.register(Registries.FEATURE,Identifier.of("aetheria","native_canopy"),new CanopyTreeFeature("native",true));
+        Registry.register(Registries.FEATURE,Identifier.of("aetheria","charco_cypress"),CypressFeature.INSTANCE);
         Registry.register(Registries.FEATURE,Identifier.of("aetheria","wildwood"),new WildwoodTreeFeature());
         Registry.register(Registries.FEATURE,Identifier.of("aetheria","landscape_detail"),new LandscapeDetailFeature());
         // F12: one landmark seen from afar in every HorizonGrid cell, on any overworld land. Before the trees (their

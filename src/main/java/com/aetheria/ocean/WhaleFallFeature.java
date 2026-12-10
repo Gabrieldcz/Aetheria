@@ -43,7 +43,9 @@ public final class WhaleFallFeature extends Feature<DefaultFeatureConfig> {
     }
 
     @Override public boolean generate(FeatureContext<DefaultFeatureConfig> context){
-        var w=context.getWorld();var o=context.getOrigin();Random r=context.getRandom();
+        var w=context.getWorld();var o0=context.getOrigin();
+        // From the chunk centre a feature may write 24 blocks each way (the 3x3 chunks); the skull and jaws reach 18 blocks behind, so it starts there.
+        var o=new BlockPos((o0.getX()&~15)+8,o0.getY(),(o0.getZ()&~15)+8);Random r=context.getRandom();
         int sea=w.getSeaLevel(),len=7+r.nextInt(5);boolean alongX=r.nextBoolean();
         int y0=floor(w,o.getX(),o.getZ());
         if(sea-y0<10)return false;

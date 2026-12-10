@@ -52,6 +52,7 @@ public final class BeastLairs {
         LabyrinthEyes.init();
         CryptBellsPuzzle.init();
         ArenaFloorPuzzle.init();
+        ScorpionLair.init();
         CryptQa.init();
         AbyssQa.init();
         CommandRegistrationCallback.EVENT.register((d,r,e)->d.register(literal("aetheria").requires(s->s.hasPermissionLevel(2))

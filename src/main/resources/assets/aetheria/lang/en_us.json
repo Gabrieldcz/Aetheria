@@ -7150,5 +7150,6 @@
   "item.aetheria.atlantis.coral_helm": "Atlantean Coral Helm",
   "item.aetheria.atlantis.coral_helm.lore": "Breathe the sea like an Atlantean.",
   "item.aetheria.atlantis.fin_boots": "Fin Boots",
-  "item.aetheria.atlantis.fin_boots.lore": "Swim as if you were running."
+  "item.aetheria.atlantis.fin_boots.lore": "Swim as if you were running.",
+  "message.aetheria.lair.wake_scorpion": "The court's sand shudders. From the throne's shadow, claws and a stinger rise."
 }

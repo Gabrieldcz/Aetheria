@@ -109,6 +109,8 @@ public final class HorizonViewSmokeTest {
         if(s.name().startsWith("ossada")&&tick==at+length(s)-100)command(c,"desertnight rise");
         // F14: a view named "covil-rei..." steps in front of the nearest Scorpion King's treasure once the land has loaded.
         if(s.name().startsWith("covil-rei")&&tick==at+100)command(c,"scorpionlair tp");
+        // ... and "covil-rei-vencer..." then strikes him down, to see the lair stay quiet afterwards.
+        if(s.name().startsWith("covil-rei-vencer")&&tick==at+300)command(c,"kill @e[type=aetheria:scorpion_king,distance=..64]");
         if((s.name().startsWith("ossada")||s.name().startsWith("frio"))&&tick==at+length(s)-10)command(c,"desertnight status");
         if(s.name().startsWith("viajante")&&tick==at+length(s)-100)command(c,s.name().startsWith("viajante-caravana")?"city traveller caravan":s.name().startsWith("viajante-deserto")?"city traveller desert":"city traveller");
         if(s.name().startsWith("bando")&&tick==at+length(s)-120)com.aetheria.client.AmbientLand.qaFlockAhead(c.player.getEyePos(),c.player.getYaw());

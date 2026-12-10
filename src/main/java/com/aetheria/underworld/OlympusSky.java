@@ -109,6 +109,9 @@ public final class OlympusSky {
         var at=new BlockPos.Mutable();
         for(int y=top;y>=upper;y--)set(w,at,x,y,z,upperBlock(x,y,z,top,drop,plateau));
         for(int y=Math.min(lower,upper-1);y>=bottom;y--)set(w,at,x,y,z,y==bottom&&hash(x,y,z)<300?Blocks.TUFF.getDefaultState():hash(x,y,z)<160?Blocks.ANDESITE.getDefaultState():Blocks.STONE.getDefaultState());
+        // F16: low walls along both sides of the trail where it crosses level ground, so it reads from afar.
+        if(!plateau&&drop<=2&&top<240&&trailEdge(x,z)&&w.getBlockState(at.set(x,top+1,z)).isAir())
+            set(w,at,x,top+1,z,(top>=205?Blocks.DIORITE_WALL:Blocks.ANDESITE_WALL).getDefaultState());
         // Oliveiras aqui e ali na grama suave do sopé, mantidas dentro do próprio chunk.
         int lx=x&15,lz=z&15;
         if(top<128&&drop<=1&&!plateau&&lx>=2&&lx<=13&&lz>=2&&lz<=13&&hash(x,7,z)<9)olive(w,at,x,top+1,z);
@@ -120,6 +123,14 @@ public final class OlympusSky {
         double turn=(r-SkyMountain.PLATEAU)/(foot-SkyMountain.PLATEAU)*4.5*2*Math.PI;
         double d=Math.atan2(z,x)-turn;d=Math.atan2(Math.sin(d),Math.cos(d));
         return Math.abs(d)*r<1.6;
+    }
+    /** Just outside the trail, on either side. */
+    private static boolean trailEdge(int x,int z){
+        double r=Math.sqrt((double)x*x+(double)z*z);if(r<=SkyMountain.PLATEAU+1)return false;
+        double foot=SkyMountain.footRadius(x,z);if(r>=foot-3)return false;
+        double turn=(r-SkyMountain.PLATEAU)/(foot-SkyMountain.PLATEAU)*4.5*2*Math.PI;
+        double d=Math.atan2(z,x)-turn;d=Math.atan2(Math.sin(d),Math.cos(d));
+        double off=Math.abs(d)*r;return off>=1.6&&off<2.6;
     }
     /** F16: strata on the bare middle slopes, bands of calcite and tuff that read from far away. */
     private static BlockState stratum(int y,int h){

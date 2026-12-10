@@ -21,7 +21,7 @@ import net.minecraft.world.gen.feature.util.FeatureContext;
  * F13: a trench in the deep sea: a narrow, winding rift cut 14 to 24 blocks into the floor, about 36 long. Its walls
  * glow with lichen and its floor is dark gravel and clay with clusters of sea pickles, so in the dark it shimmers
  * (the client's deep glow does the rest). A column is only cut where every block of it is solid floor - never next to a
- * cave's air, so no sea pours into a cave below; every block within 20 of the origin.
+ * cave's air, so no sea pours into a cave below; every block within 21 of the origin's chunk centre.
  */
 public final class TrenchFeature extends Feature<DefaultFeatureConfig> {
     public static final TrenchFeature INSTANCE=new TrenchFeature();
@@ -34,7 +34,9 @@ public final class TrenchFeature extends Feature<DefaultFeatureConfig> {
     }
 
     @Override public boolean generate(FeatureContext<DefaultFeatureConfig> context){
-        var w=context.getWorld();var o=context.getOrigin();Random r=context.getRandom();
+        var w=context.getWorld();var o0=context.getOrigin();
+        // From the chunk centre a feature may write 24 blocks each way (the 3x3 chunks); the trench reaches ~20 blocks, so it starts there.
+        var o=new BlockPos((o0.getX()&~15)+8,o0.getY(),(o0.getZ()&~15)+8);Random r=context.getRandom();
         int sea=w.getSeaLevel(),floor0=w.getTopY(Heightmap.Type.OCEAN_FLOOR,o.getX(),o.getZ());
         if(sea-floor0<20)return false;
         int half=16+r.nextInt(3),deep=14+r.nextInt(11);double a=r.nextDouble()*Math.PI,wave=1.5+r.nextDouble()*2,phase=r.nextDouble()*6.28;

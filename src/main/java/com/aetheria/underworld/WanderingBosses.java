@@ -9,6 +9,7 @@ import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.text.Text;
 import net.minecraft.util.Formatting;
+import net.minecraft.util.Identifier;
 import net.minecraft.util.math.*;
 import net.minecraft.world.Heightmap;
 import net.minecraft.world.World;
@@ -21,6 +22,7 @@ import static net.minecraft.server.command.CommandManager.*;
  * quest manda alguém atrás deles. Eles vão embora se ninguém chegar perto, e o cavaleiro some ao amanhecer.
  */
 public final class WanderingBosses {
+    private static final net.minecraft.registry.tag.TagKey<net.minecraft.world.biome.Biome> DUNES=net.minecraft.registry.tag.TagKey.of(net.minecraft.registry.RegistryKeys.BIOME,Identifier.of("aetheria","land/dune_land"));
     private static final Map<UUID,Long> lastSeen=new HashMap<>();
     private record Wanderer(RegistryKeyHolder world,UUID id){}
     private record RegistryKeyHolder(net.minecraft.registry.RegistryKey<World> key){}
@@ -54,9 +56,10 @@ public final class WanderingBosses {
             long seen=lastSeen.getOrDefault(p.getUuid(),-UnderworldRules.WANDER_COOLDOWN*2L);
             // Uma caçada de quest os chama a cada poucos minutos até terminar; só por acaso, uma vez a cada muito tempo.
             boolean questTurn=now-seen>2400;
-            // O rei do deserto, de dia ou de noite, na areia e nas badlands.
+            // The desert's king, by day or night, on the sand and the badlands. The realm's dunes count: the vanilla desert is
+            // replaced by the Dunas de Ossos (EnchantedBiomes), so on its own the desert key almost never matched (F14).
             var biome=w.getBiome(p.getBlockPos());
-            boolean sand=!underground&&(biome.matchesKey(net.minecraft.world.biome.BiomeKeys.DESERT)||biome.isIn(net.minecraft.registry.tag.BiomeTags.IS_BADLANDS));
+            boolean sand=!underground&&(biome.matchesKey(net.minecraft.world.biome.BiomeKeys.DESERT)||biome.isIn(net.minecraft.registry.tag.BiomeTags.IS_BADLANDS)||biome.isIn(DUNES));
             // O wendigo ronda as neves à noite; a bruxa fica nos pântanos, de dia ou de noite.
             boolean snow=!underground&&biome.value().getPrecipitation(p.getBlockPos())==net.minecraft.world.biome.Biome.Precipitation.SNOW;
             boolean swamp=!underground&&(biome.matchesKey(net.minecraft.world.biome.BiomeKeys.SWAMP)||biome.matchesKey(net.minecraft.world.biome.BiomeKeys.MANGROVE_SWAMP));

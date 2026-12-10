@@ -104,8 +104,9 @@ public final class CityQuarters {
             }
             loaded=true;
             if(lots==null){
-                for(int n=0;n<8&&x<=56;n++,x++)surveyRow(w,r,b,t,x);
-                if(x>56){var L=CityLayout.of(w,r.id(),b);lots=CityQuarters.lots(settle(t,b,L),L,new Random(r.id().hashCode()*31L+7+CitySiting.salt()));}
+                if(x<=56){for(int n=0;n<8&&x<=56;n++,x++)surveyRow(w,r,b,t,x);return false;}
+                // The choice of lots on a tick of its own (with the last rows it reached 63-68 ms).
+                var L=CityLayout.of(w,r.id(),b);lots=CityQuarters.lots(settle(t,b,L),L,new Random(r.id().hashCode()*31L+7+CitySiting.salt()));
                 return false;
             }
             if(next<lots.size()){if(house(w,r,st,lots.get(next++)))houses++;return false;}
@@ -194,10 +195,12 @@ public final class CityQuarters {
                 // A borda da frente fica sobre uma margem, ou alguns passos recuada com um caminho até ela (verificado livre e mantido livre).
                 int gap=-1;
                 for(int g=0;g<=6&&gap<0;g++){
-                    // Measured at the middle of the front: in a bowed street (CityLayout) the verge runs on a curve.
-                    int mx=x+lw/2,mz=z+ld/2;
-                    boolean fronts=switch(f){
-                        case NORTH->L.dz(mx,z-1-g)==3;case SOUTH->L.dz(mx,z+ld+g)==3;case WEST->L.dx(x-1-g,mz)==3;default->L.dx(x+lw+g,mz)==3;};
+                    // The row in front touches the verge and nowhere comes nearer the road. In a bowed street (CityLayout)
+                    // the verge runs on a curve, so it is read along the whole front; on a straight one every column agrees.
+                    int near=Integer.MAX_VALUE;
+                    for(int k=0;k<(alongX?lw:ld);k++)near=Math.min(near,switch(f){
+                        case NORTH->L.dz(x+k,z-1-g);case SOUTH->L.dz(x+k,z+ld+g);case WEST->L.dx(x-1-g,z+k);default->L.dx(x+lw+g,z+k);});
+                    boolean fronts=near==3;
                     if(!fronts)continue;
                     boolean clear=true;int mid=alongX?x+lw/2:z+ld/2;
                     for(int k=0;k<g&&clear;k++){int px=switch(f){case WEST->x-1-k;case EAST->x+lw+k;default->mid;},pz=switch(f){case NORTH->z-1-k;case SOUTH->z+ld+k;default->mid;};

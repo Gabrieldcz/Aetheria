@@ -107,6 +107,8 @@ public final class HorizonViewSmokeTest {
         // F12: a view named "viajante-..." calls travellers onto the nearest road, 24 blocks along it, 5 s before the picture.
         // F14: a view named "ossada-..." calls the dunes' bones up in front of the camera, 5 s before the picture.
         if(s.name().startsWith("ossada")&&tick==at+length(s)-100)command(c,"desertnight rise");
+        // F14: a view named "covil-rei..." steps in front of the nearest Scorpion King's treasure once the land has loaded.
+        if(s.name().startsWith("covil-rei")&&tick==at+100)command(c,"scorpionlair tp");
         if((s.name().startsWith("ossada")||s.name().startsWith("frio"))&&tick==at+length(s)-10)command(c,"desertnight status");
         if(s.name().startsWith("viajante")&&tick==at+length(s)-100)command(c,s.name().startsWith("viajante-caravana")?"city traveller caravan":s.name().startsWith("viajante-deserto")?"city traveller desert":"city traveller");
         if(s.name().startsWith("bando")&&tick==at+length(s)-120)com.aetheria.client.AmbientLand.qaFlockAhead(c.player.getEyePos(),c.player.getYaw());

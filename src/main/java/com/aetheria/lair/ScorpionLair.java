@@ -28,6 +28,16 @@ public final class ScorpionLair {
 
     public static void init(){
         ServerTickEvents.END_SERVER_TICK.register(ScorpionLair::tick);
+        // QA (op): stand three blocks in front of the nearest lair treasure (within 6 chunks), facing the court.
+        net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback.EVENT.register((d,r,env)->d.register(net.minecraft.server.command.CommandManager.literal("scorpionlair")
+            .requires(s->s.hasPermissionLevel(2)).then(net.minecraft.server.command.CommandManager.literal("tp").executes(ctx->{
+                var p=ctx.getSource().getPlayerOrThrow();var w=p.getServerWorld();int cx=p.getBlockX()>>4,cz=p.getBlockZ()>>4;
+                for(int x=cx-6;x<=cx+6;x++)for(int z=cz-6;z<=cz+6;z++){var chunk=w.getChunkManager().getWorldChunk(x,z);if(chunk==null)continue;
+                    for(var be:chunk.getBlockEntities().values())if(be instanceof ChestBlockEntity chest&&chest.getCustomName()!=null&&TREASURE.equals(chest.getCustomName().getString())){
+                        var facing=chest.getCachedState().get(ChestBlock.FACING);BlockPos at=chest.getPos().offset(facing,3);
+                        p.teleport(w,at.getX()+.5,at.getY(),at.getZ()+.5,java.util.Set.of(),facing.asRotation(),15);
+                        Aetheria.LOGGER.info("[Lair] scorpion treasure at {} facing {}",chest.getPos(),facing);return 1;}}
+                Aetheria.LOGGER.info("[Lair] no scorpion treasure near {}",p.getBlockPos());return 0;}))));
         ServerLivingEntityEvents.AFTER_DEATH.register((e,src)->{
             if(!(e instanceof MiniBosses.ScorpionKing k)||!(e.getWorld() instanceof ServerWorld w))return;
             for(String t:k.getCommandTags())if(t.startsWith(TAG+":"))BeastLairs.defeated(w,Long.parseLong(t.substring(TAG.length()+1)));

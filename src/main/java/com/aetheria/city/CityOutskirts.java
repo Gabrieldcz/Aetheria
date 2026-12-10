@@ -51,7 +51,7 @@ public final class CityOutskirts {
     }
     private static void tick(MinecraftServer s){
         var w=s.getOverworld();
-        if(job!=null){var j=job;long t0=System.nanoTime();try{int stage=j.stage;advance(j);CityTerrain.slow("outskirts "+j.r.id()+" stage="+stage,t0);}catch(Exception e){job=null;failed.add(j.r.id());Aetheria.LOGGER.error("[City] outskirts failed {}",j.r.id(),e);}return;}
+        if(job!=null){var j=job;long t0=System.nanoTime();try{int stage=j.stage;advance(j);CityTerrain.slow("outskirts "+j.r.id()+" stage="+stage+(stage==5?" infill="+(j.infill==null?"none":j.step+"/"+j.infill.size()):"")+(j.cleanup!=null?" cleanupPhase="+j.cleanup.phase():""),t0);}catch(Exception e){job=null;failed.add(j.r.id());Aetheria.LOGGER.error("[City] outskirts failed {}",j.r.id(),e);}return;}
         if(s.getTicks()%100!=50||CityGenerator.jobRunning(w)||CapitalCity.busy())return;
         var state=CityWorldState.get(w);
         // Depois da primeira geração das cinco cidades (a capital primeiro: o QA e os mundos novos esperam por ela), nunca antes.
@@ -264,7 +264,8 @@ public final class CityOutskirts {
                 else next(j);
             }
             case 5->{ // os últimos gramados da cidade velha
-                if(j.infill==null)j.infill=CityQuarters.infill(j.w,j.r,j.b,24);
+                // F11: the survey of the lawns (113x113 columns, 15 high) takes its own tick; the first house waits for the next.
+                if(j.infill==null){j.infill=CityQuarters.infill(j.w,j.r,j.b,24);return;}
                 if(j.step<j.infill.size()){var l=j.infill.get(j.step++);try{if(CityQuarters.house(j.w,j.r,j.st,l))j.built++;}catch(RuntimeException e){Aetheria.LOGGER.error("[City] infill house {} failed",l,e);}}
                 else next(j);
             }

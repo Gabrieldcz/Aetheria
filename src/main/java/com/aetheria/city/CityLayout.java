@@ -21,7 +21,7 @@ public final class CityLayout {
     public static final int VERSION=1;
     /** Half-width of the paved square (CityStreets paves |x|, |z| <= 61). */
     static final int H=61;
-    static final int MAX_BEND=5;
+    static final int MAX_BEND=3;
     /** Half the plaza and its ring: no street bends across it. */
     static final int PLAZA=21;
     record Box(int x0,int z0,int x1,int z1){boolean has(int x,int z){return x>=x0&&x<=x1&&z>=z0&&z<=z1;}}
@@ -73,8 +73,9 @@ public final class CityLayout {
     private static int pick(int line,int from,int to,boolean edge,List<Box> kept,long seed,int salt,boolean northSouth){
         if(edge||Math.abs(line)<=PLAZA&&from<PLAZA&&to>-PLAZA)return 0;
         if(from<-H||to>H)return 0;
-        // A third of the stretches stay straight; the rest want one to five blocks, as far as the room allows.
-        int want=(int)Math.floorMod(mix(seed,salt),9L);want=want<3?0:Math.min(MAX_BEND,want-2);
+        // A third of the stretches stay straight; the rest want one to three blocks, as far as the room allows. Up to five
+        // was tried (seed 777): the bows ate the lawns the town houses stand on, 14/14/12/10 houses fell to 8/11/9/4.
+        int want=(int)Math.floorMod(mix(seed,salt),6L);want=want<2?0:Math.min(MAX_BEND,want-2);
         for(int a=want;a>=1;a--)if(clear(line,from,to,a,kept,northSouth))return a;
         return 0;
     }

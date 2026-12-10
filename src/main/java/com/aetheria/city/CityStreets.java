@@ -39,11 +39,11 @@ public final class CityStreets {
     public static void pave(ServerWorld w,CityRegion r,CityBlueprint b){pave(w,r,b,true);}
     /** `verges` é false enquanto a cidade ainda está sendo construída: os arbustos esperam até as casas (e suas portas) estarem de pé. */
     public static void pave(ServerWorld w,CityRegion r,CityBlueprint b,boolean verges){
-        var p=palette(r.id());var xs=b.streets().x();var zs=b.streets().z();int laid=0,lamps=0;
+        var p=palette(r.id());var xs=b.streets().x();var zs=b.streets().z();var L=CityLayout.of(w,r.id(),b);int laid=0,lamps=0;
         clearOldLamps(w,r,b);
         for(int x=-61;x<=61;x++)for(int z=-61;z<=61;z++){
             if(Math.abs(x)<=18&&Math.abs(z)<=18)continue; // a praça tem o próprio piso
-            int dx=nearest(xs,x),dz=nearest(zs,z);
+            int dx=L.dx(x,z),dz=L.dz(x,z);
             boolean road=dx<=1||dz<=1,kerb=!road&&(dx==2||dz==2),verge=!road&&!kerb&&(dx==3||dz==3);
             if(!road&&!kerb&&!verge)continue;
             var at=new BlockPos(r.x()+x,r.y(),r.z()+z);var ground=w.getBlockState(at).getBlock();
@@ -51,7 +51,7 @@ public final class CityStreets {
             if(!w.getBlockState(at.up()).isReplaceable())continue;
             if(road){
                 if(!OPEN_GROUND.contains(ground)&&!OLD_ROAD.contains(ground)&&!ours(p,ground))continue;
-                set(w,at,dx<=1&&dz<=1?crossing(p,xs,zs,x,z):sett(p,x,z));laid++;
+                set(w,at,dx<=1&&dz<=1?crossing(p,L,x,z):sett(p,x,z));laid++;
             }else{
                 if(!OPEN_GROUND.contains(ground)&&!ours(p,ground))continue;
                 if(hash(x,z,7)%23==0){ // um bueiro de ferro embutido no meio-fio
@@ -63,9 +63,10 @@ public final class CityStreets {
             if(w.getBlockState(at.up()).getBlock() instanceof PlantBlock)w.setBlockState(at.up(),Blocks.AIR.getDefaultState(),Block.NOTIFY_LISTENERS);
         }
         // Postes nos meios-fios a cada doze blocos, alternando os lados, com o braço avançando sobre a rua.
-        for(int sx:xs)for(int z=-52;z<=52;z+=12){if(Math.abs(sx)<=18&&Math.abs(z)<=18)continue;int side=(z/12)%2==0?-2:2;
+        // In a bowed street (CityLayout) the post follows the kerb where it stands.
+        for(int i=0;i<xs.size();i++)for(int z=-52;z<=52;z+=12){int sx=L.nsAt(i,z);if(Math.abs(xs.get(i))<=18&&Math.abs(z)<=18)continue;int side=(z/12)%2==0?-2:2;
             if(lamp(w,r,p,sx+side,z,side<0?Direction.EAST:Direction.WEST))lamps++;}
-        for(int sz:zs)for(int x=-46;x<=46;x+=12){if(Math.abs(sz)<=18&&Math.abs(x)<=18)continue;int side=(x/12)%2==0?-2:2;
+        for(int i=0;i<zs.size();i++)for(int x=-46;x<=46;x+=12){int sz=L.ewAt(i,x);if(Math.abs(zs.get(i))<=18&&Math.abs(x)<=18)continue;int side=(x/12)%2==0?-2:2;
             if(lamp(w,r,p,x,sz+side,side<0?Direction.SOUTH:Direction.NORTH))lamps++;}
         CityWorldState.get(w).streets.put(r.id(),VERSION);CityWorldState.get(w).markDirty();
         Aetheria.LOGGER.info("[City] streets paved id={} blocks={} lamps={}",r.id(),laid,lamps);
@@ -83,7 +84,6 @@ public final class CityStreets {
         else if(h<=4)set(w,top,List.of(Blocks.POPPY,Blocks.DANDELION,Blocks.AZURE_BLUET,Blocks.CORNFLOWER,Blocks.OXEYE_DAISY).get(hash(x,z,19)%5));
         else if(h<=8)set(w,top,Blocks.SHORT_GRASS);
     }
-    private static int nearest(List<Integer> lines,int v){int d=Integer.MAX_VALUE;for(int l:lines)d=Math.min(d,Math.abs(v-l));return d;}
     static boolean ours(Palette p,Block b){
         if(b==p.kerb()||b==p.kerbAlt()||b==p.ring()||b==p.mosaic()||b==Blocks.IRON_TRAPDOOR)return true;
         for(var s:p.setts())if(s==b)return true;for(var s:p.wear())if(s==b)return true;return false;
@@ -98,9 +98,8 @@ public final class CityStreets {
         return p.setts()[MathHelper.clamp((int)(n*p.setts().length),0,p.setts().length-1)];
     }
     /** Um mosaico 3x3 em cada cruzamento: uma pedra entalhada no meio e um anel da pedra de acabamento em volta. */
-    private static Block crossing(Palette p,List<Integer> xs,List<Integer> zs,int x,int z){
-        int cx=0,cz=0;for(int l:xs)if(Math.abs(x-l)<=1)cx=l;for(int l:zs)if(Math.abs(z-l)<=1)cz=l;
-        return x==cx&&z==cz?p.mosaic():p.ring();
+    private static Block crossing(Palette p,CityLayout L,int x,int z){
+        return x==L.nsCentre(x,z)&&z==L.ewCentre(x,z)?p.mosaic():p.ring();
     }
     static boolean lamp(ServerWorld w,CityRegion r,Palette p,int x,int z,Direction toRoad){
         var base=new BlockPos(r.x()+x,r.y(),r.z()+z);

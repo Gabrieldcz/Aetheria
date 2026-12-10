@@ -133,7 +133,8 @@ public final class CityGenerator {
   if(r!=null&&r.built()&&!rebuild)return false;
   // Inícios automáticos esperam os chunks candidatos fora da thread em vez de gerá-los aqui (um travamento de 3 s cada).
   if(r==null&&!rebuild&&!com.aetheria.util.ChunkPrefetch.ready(w,siteColumns(w,b)))return false;
-  if(r==null)r=site(w,b);
+  // F11 item 2: a town founded now gets its own bowed streets (CityLayout); one already standing keeps its grid.
+  if(r==null){r=site(w,b);CityLayout.found(w,id,b);}
   // Uma reconstrução recomeça pela primeira muralha; os distritos externos vêm depois, mais uma vez.
   r=new CityRegion(r.id(),r.name(),r.subtitle(),r.x(),r.y(),r.z(),b.radius(),false);state.outskirts.remove(id);
   state.put(r);w.getPersistentStateManager().save();jobs.put(w,new Job(w,b,r));

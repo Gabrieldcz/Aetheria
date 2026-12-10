@@ -84,6 +84,32 @@ public final class CityQuarters {
         Aetheria.LOGGER.info("[City] quarters id={} houses={} towers={} banners={} openColumns={} refusedGround={} refusedBuilt={}",r.id(),houses,towers,banners,open,top(GROUND),top(BUILT));
     }
 
+    /**
+     * F11 item 6: {@link #build} spread over ticks - the survey a few rows at a time, then one house a tick, then the
+     * towers and banners. Same draw and order as build, so the same town. Done in one tick it took 273-378 ms.
+     */
+    static final class Build {
+        final ServerWorld w;final CityRegion r;final CityBlueprint b;final Style st;final boolean[][] t=new boolean[113][113];
+        int x=-56,next,houses;List<Lot> lots;
+        Build(ServerWorld w,CityRegion r,CityBlueprint b){this.w=w;this.r=r;this.b=b;this.st=style(r.id());GROUND.clear();BUILT.clear();open=0;}
+        /** One slice; true once the quarters stand. */
+        boolean step(){
+            if(lots==null){
+                for(int n=0;n<16&&x<=56;n++,x++)surveyRow(w,r,b,t,x);
+                if(x>56)lots=CityQuarters.lots(settle(t,b),b,new Random(r.id().hashCode()*31L+7+CitySiting.salt()));
+                return false;
+            }
+            if(next<lots.size()){if(house(w,r,st,lots.get(next++)))houses++;return false;}
+            int towers=towers(w,r,st,b);
+            if(CityWorldState.get(w).outskirts.getOrDefault(r.id(),0)<CityOutskirts.VERSION)CityDefense.done(w,r.id());
+            int banners=banners(w,r,st);
+            CityWorldState.get(w).quarters.put(r.id(),VERSION);CityWorldState.get(w).markDirty();
+            Aetheria.LOGGER.info("[City] quarters id={} houses={} towers={} banners={} openColumns={} refusedGround={} refusedBuilt={}",r.id(),houses,towers,banners,open,top(GROUND),top(BUILT));
+            return true;
+        }
+        String stage(){return lots==null?"survey x="+x:next<lots.size()?"house "+next+"/"+lots.size():"towers";}
+    }
+
     /** Mais sobrados nos gramados ainda livres dentro da muralha velha, sorteados como os primeiros (CityOutskirts os constrói um por tick). */
     static List<Lot> infill(ServerWorld w,CityRegion r,CityBlueprint b,int max){return lots(occupancy(w,r,b),b,new Random(r.id().hashCode()*131L+29+CitySiting.salt()),max);}
 

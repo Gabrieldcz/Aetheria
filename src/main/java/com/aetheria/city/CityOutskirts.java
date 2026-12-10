@@ -39,21 +39,27 @@ public final class CityOutskirts {
     private static final int FLAGS=Block.NOTIFY_LISTENERS|Block.SKIP_DROPS;
     private static final List<String> IDS=List.of("limiar","vidral","forjaluto","mare_vela");
     private static Job job;
+    /** Town houses laid out of sight (F11 item 6), a slice a tick. */
+    private static CityQuarters.Build quarters;
     private static final Set<String> failed=new HashSet<>();
     private static final Map<String,Plan> PLANS=new HashMap<>();
 
-    public static boolean busy(){return job!=null;}
+    public static boolean busy(){return job!=null||quarters!=null;}
     static boolean expanded(CityRegion r){return r.radius()>=E;}
 
     // ---------------------------------------------------------------- agendamento
 
     static void init(){
-        net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents.SERVER_STOPPED.register(s->{job=null;failed.clear();PLANS.clear();});
+        net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents.SERVER_STOPPED.register(s->{job=null;quarters=null;failed.clear();PLANS.clear();});
         net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents.END_SERVER_TICK.register(CityOutskirts::tick);
     }
     private static void tick(MinecraftServer s){
         var w=s.getOverworld();
         if(job!=null){var j=job;long t0=System.nanoTime();try{int stage=j.stage;advance(j);CityTerrain.slow("outskirts "+j.r.id()+" stage="+stage+(stage==5?" infill="+(j.infill==null?"none":j.step+"/"+j.infill.size()):"")+(j.cleanup!=null?" cleanupPhase="+j.cleanup.phase():""),t0);}catch(Exception e){job=null;failed.add(j.r.id());Aetheria.LOGGER.error("[City] outskirts failed {}",j.r.id(),e);}return;}
+        if(quarters!=null){var q=quarters;long t0=System.nanoTime();String stage=q.stage();
+            try{if(q.step())quarters=null;CityTerrain.slow("quarters "+q.r.id()+" "+stage,t0);}
+            catch(Exception e){quarters=null;failed.add(q.r.id());Aetheria.LOGGER.error("[City] quarters failed {}",q.r.id(),e);}
+            return;}
         if(s.getTicks()%100!=50||CityGenerator.jobRunning(w)||CapitalCity.busy())return;
         var state=CityWorldState.get(w);
         // Depois da primeira geração das cinco cidades (a capital primeiro: o QA e os mundos novos esperam por ela), nunca antes.
@@ -72,9 +78,9 @@ public final class CityOutskirts {
                 // The streets and town houses came when a player first walked in (CityStreetLife), so they rose in front
                 // of them; out of sight they are laid now, one step a round, timed.
                 if(near<=(double)UNSEEN*UNSEEN)continue;
-                long t0=System.nanoTime();
-                if(!paved)CityStreets.pave(w,r,CityBlueprint.load(w,id));else CityQuarters.build(w,r,CityBlueprint.load(w,id));
-                Aetheria.LOGGER.info("[City] {} laid out of sight id={} in {} ms",paved?"quarters":"streets",id,(System.nanoTime()-t0)/1_000_000);
+                if(paved){quarters=new CityQuarters.Build(w,r,CityBlueprint.load(w,id));Aetheria.LOGGER.info("[City] quarters out of sight id={}",id);return;}
+                long t0=System.nanoTime();CityStreets.pave(w,r,CityBlueprint.load(w,id));
+                Aetheria.LOGGER.info("[City] streets laid out of sight id={} in {} ms",id,(System.nanoTime()-t0)/1_000_000);
                 return;
             }
             if(near>(double)UNSEEN*UNSEEN){if(unseen==null)unseen=r;}

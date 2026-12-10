@@ -51,6 +51,12 @@ public final class OceanLife {
         // F13: whale falls on the open floor, seagrass meadows in temperate seas, thicker kelp forests in cool ones.
         Registry.register(Registries.FEATURE,OceanContent.id("whale_fall"),WhaleFallFeature.INSTANCE);
         BiomeModifications.addFeature(BiomeSelectors.tag(net.minecraft.registry.tag.BiomeTags.IS_OCEAN),GenerationStep.Feature.VEGETAL_DECORATION,RegistryKey.of(RegistryKeys.PLACED_FEATURE,OceanContent.id("whale_fall")));
+        // F13 stage 2: coral reefs in the warm seas, trenches in the deep ones. The trench is cut before the floor is dressed.
+        Registry.register(Registries.FEATURE,OceanContent.id("reef"),ReefFeature.INSTANCE);
+        Registry.register(Registries.FEATURE,OceanContent.id("trench"),TrenchFeature.INSTANCE);
+        BiomeModifications.addFeature(BiomeSelectors.includeByKey(net.minecraft.world.biome.BiomeKeys.WARM_OCEAN,net.minecraft.world.biome.BiomeKeys.LUKEWARM_OCEAN,net.minecraft.world.biome.BiomeKeys.DEEP_LUKEWARM_OCEAN),
+            GenerationStep.Feature.VEGETAL_DECORATION,RegistryKey.of(RegistryKeys.PLACED_FEATURE,OceanContent.id("reef")));
+        BiomeModifications.addFeature(BiomeSelectors.tag(net.minecraft.registry.tag.BiomeTags.IS_DEEP_OCEAN),GenerationStep.Feature.LOCAL_MODIFICATIONS,RegistryKey.of(RegistryKeys.PLACED_FEATURE,OceanContent.id("trench")));
         BiomeModifications.addFeature(BiomeSelectors.includeByKey(net.minecraft.world.biome.BiomeKeys.OCEAN,net.minecraft.world.biome.BiomeKeys.LUKEWARM_OCEAN,net.minecraft.world.biome.BiomeKeys.DEEP_LUKEWARM_OCEAN),GenerationStep.Feature.VEGETAL_DECORATION,RegistryKey.of(RegistryKeys.PLACED_FEATURE,OceanContent.id("sea_meadow")));
         BiomeModifications.addFeature(BiomeSelectors.includeByKey(net.minecraft.world.biome.BiomeKeys.COLD_OCEAN,net.minecraft.world.biome.BiomeKeys.DEEP_COLD_OCEAN,net.minecraft.world.biome.BiomeKeys.OCEAN,net.minecraft.world.biome.BiomeKeys.DEEP_OCEAN),GenerationStep.Feature.VEGETAL_DECORATION,RegistryKey.of(RegistryKeys.PLACED_FEATURE,OceanContent.id("kelp_forest")));
         ItemGroupEvents.modifyEntriesEvent(RegistryKey.of(RegistryKeys.ITEM_GROUP,OceanContent.id("general"))).register(e->{e.add(GLOW_ALGAE);e.add(SEA_ANEMONE);e.add(GIANT_CLAM);e.add(PEARL);});

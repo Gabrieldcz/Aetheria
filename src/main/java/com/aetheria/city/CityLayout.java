@@ -84,7 +84,7 @@ public final class CityLayout {
         int want=(int)Math.floorMod(mix(seed,salt),6L);want=want<2?0:Math.min(MAX_BEND,want-2);
         // The lawn behind the bow is where the town houses go (CityQuarters, at least six deep and an alley): a bow may
         // take a strip too narrow for a house, or what is left past one, never the house's own ground.
-        int room=room(line,from,to,kept,northSouth);
+        int room=room(line,from,to,kept,northSouth);ROOMS.add(northSouth?"x"+line+"/z"+from+".."+to+"="+room:"z"+line+"/x"+from+".."+to+"="+room);
         want=Math.min(want,room>=HOUSE?room-HOUSE:room-1);
         for(int a=want;a>=1;a--)if(clear(line,from,to,a,kept,northSouth))return a;
         return 0;
@@ -109,6 +109,8 @@ public final class CityLayout {
         }
         return true;
     }
+    /** QA: the room each stretch of the last drawing found (logged by found in an isolated QA run). */
+    static final List<String> ROOMS=new ArrayList<>();
     static long mix(long seed,int salt){long h=seed^salt*0x9E3779B97F4A7C15L;h^=h>>>33;h*=0xff51afd7ed558ccdL;h^=h>>>33;h*=0xc4ceb9fe1a85ec53L;h^=h>>>33;return h;}
 
     /** The footprints the streets must keep clear of: what the town lays down at fixed places, besides its streets. */
@@ -146,7 +148,9 @@ public final class CityLayout {
     static void found(ServerWorld w,String id,CityBlueprint b){
         var st=CityWorldState.get(w);
         if(CitySiting.legacy()||st.bends.containsKey(id))return;
-        var amps=draw(b.streets().x(),b.streets().z(),kept(w,b),CitySiting.salt()^id.hashCode()*0x632BE59BD9B4E019L);
+        ROOMS.clear();var kept=kept(w,b);
+        var amps=draw(b.streets().x(),b.streets().z(),kept,CitySiting.salt()^id.hashCode()*0x632BE59BD9B4E019L);
+        if(Boolean.getBoolean("aetheria.isolatedQa"))com.aetheria.Aetheria.LOGGER.info("[City] layout id={} rooms={} kept={}",id,ROOMS,kept);
         // QA only (a run labelled "-straight..."): the same city with straight streets, to compare.
         if(Boolean.getBoolean("aetheria.qaStraightStreets"))Arrays.fill(amps,0);
         st.bends.put(id,amps);st.markDirty();

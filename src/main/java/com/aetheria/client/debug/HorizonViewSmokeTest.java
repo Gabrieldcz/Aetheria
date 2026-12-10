@@ -121,6 +121,9 @@ public final class HorizonViewSmokeTest {
         // company, and later reports what they did.
         if(s.name().contains("golfinho")&&(tick==at+20||tick==at+90))command(c,"ride @s mount @e[type=minecraft:boat,sort=nearest,limit=1,distance=..8]");
         if(s.name().contains("golfinho")&&tick==at+length(s)-10)command(c,"oceanqa dolphins");
+        // ... "desova" brings a nesting turtle ashore near the camera and, before the picture, counts the eggs laid.
+        if(s.name().contains("desova")&&tick==at+100)command(c,"oceanqa nest");
+        if(s.name().contains("desova")&&tick==at+length(s)-10)command(c,"oceanqa nest status");
         if(s.name().contains("templo-arco")&&tick==at+120)command(c,"suntemple arch");
         // ... and "covil-rei-vencer..." then strikes him down, to see the lair stay quiet afterwards.
         if(s.name().startsWith("covil-rei-vencer")&&tick==at+300)command(c,"kill @e[type=aetheria:scorpion_king,distance=..64]");

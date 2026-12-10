@@ -76,6 +76,14 @@ public final class OceanTestCommands {
             for(var start:w.getChunk(pos).getStructureStarts().values())if(OceanContent.id("tidal_sanctum").equals(w.getRegistryManager().get(RegistryKeys.STRUCTURE).getId(start.getStructure()))){require(start.hasChildren(),"empty jigsaw");found=true;Aetheria.LOGGER.info("[OceanQA] naturalOcean=PASS pieces={} position={} bounds={}",start.getChildren().size(),pos.toShortString(),start.getBoundingBox());}require(found,"structure start");return 1;
         }));
         // F13: the hunting fish around the caller, what each is after, and how many of the game's fish are left.
+        // F13: bring a nesting turtle ashore near the caller now; "nest status" counts turtles nesting and eggs on the sand.
+        root.then(CommandManager.literal("nest").executes(c->{var p=c.getSource().getPlayerOrThrow();var home=TurtleNesting.tend(p.getServerWorld(),p,true);
+                com.aetheria.Aetheria.LOGGER.info("[OceanQA] nest forced home={}",home==null?"none":home.toShortString());return home==null?0:1;})
+            .then(CommandManager.literal("status").executes(c->{var p=c.getSource().getPlayerOrThrow();var w=p.getServerWorld();int eggs=0;
+                for(var q:net.minecraft.util.math.BlockPos.iterate(p.getBlockPos().add(-48,-8,-48),p.getBlockPos().add(48,8,48)))if(w.getBlockState(q).isOf(net.minecraft.block.Blocks.TURTLE_EGG))eggs+=w.getBlockState(q).get(net.minecraft.block.TurtleEggBlock.EGGS);
+                var ts=w.getEntitiesByClass(net.minecraft.entity.passive.TurtleEntity.class,p.getBoundingBox().expand(64),t->t.getCommandTags().contains(TurtleNesting.TAG));
+                for(var t:ts)com.aetheria.Aetheria.LOGGER.info("[OceanQA] nester at {} hasEgg={} digging={}",t.getBlockPos().toShortString(),t.hasEgg(),t.isDiggingSand());
+                com.aetheria.Aetheria.LOGGER.info("[OceanQA] nest status nesters={} eggs={} arrivals={}",ts.size(),eggs,TurtleNesting.arrivals());return eggs;})));
         root.then(CommandManager.literal("dolphins").executes(c->{var p=c.getSource().getPlayerOrThrow();
             com.aetheria.Aetheria.LOGGER.info("[OceanQA] dolphins {} vehicle={} dolphinsNear={}",DolphinPlay.diagnostics(),p.getVehicle()==null?"none":net.minecraft.registry.Registries.ENTITY_TYPE.getId(p.getVehicle().getType()),
                 p.getServerWorld().getEntitiesByClass(net.minecraft.entity.passive.DolphinEntity.class,p.getBoundingBox().expand(24),x->true).size());return 1;}));

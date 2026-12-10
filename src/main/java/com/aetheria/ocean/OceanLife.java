@@ -56,6 +56,7 @@ public final class OceanLife {
         ItemGroupEvents.modifyEntriesEvent(RegistryKey.of(RegistryKeys.ITEM_GROUP,OceanContent.id("general"))).register(e->{e.add(GLOW_ALGAE);e.add(SEA_ANEMONE);e.add(GIANT_CLAM);e.add(PEARL);});
         SeaLifeDirector.init();
         DolphinPlay.init();
+        TurtleNesting.init();
         // Atlântida escolhe o local em tempo de execução; os naufrágios ficam a ~200 blocos dela quando ela é conhecida. Buscado
         // por reflexão para que os dois pacotes continuem independentes.
         net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents.END_SERVER_TICK.register(s->{if(s.getTicks()%200==3&&ShipwreckStructure.reserved==null)ShipwreckStructure.reserved=atlantis(s);});

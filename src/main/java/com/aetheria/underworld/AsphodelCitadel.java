@@ -184,6 +184,7 @@ public final class AsphodelCitadel {
                 if(Math.abs(x)==2&&Math.abs(z)==2||x==0||z==0)set(w,cx,cz,tx+x,top+1,tz+z,Blocks.POLISHED_BLACKSTONE_BRICK_WALL.getDefaultState());
             }
             set(w,cx,cz,tx,top+1,tz,Blocks.SOUL_CAMPFIRE.getDefaultState());
+            well(w,cx,cz,tx,tz,top);
         }
         // The four mouths: a forecourt cut open beyond the tunnel and a gate across it.
         for(var d:Direction.Type.HORIZONTAL){
@@ -201,6 +202,27 @@ public final class AsphodelCitadel {
             }
             for(int side=-2;side<=2;side++){int x=ax*TUNNEL+az*side,z=az*TUNNEL+ax*side;set(w,cx,cz,x,6,z,bricks);set(w,cx,cz,x,7,z,side==0?gilded:bricks);}
             for(int side=-1;side<=1;side++){int x=ax*TUNNEL+az*side,z=az*TUNNEL+ax*side;for(int y=1;y<=5;y++)set(w,cx,cz,x,y,z,Blocks.AIR.getDefaultState());}
+        }
+    }
+    /**
+     * F16: the towers stand in the rock around the dome. Where the cavern above is near (air within 24 blocks over the
+     * parapet), a 7 x 7 well is cut round the tower from y 12 up into it (never into the dome), so the tower is seen rising out of a pit;
+     * lava or air on the well's rim becomes blackstone so nothing pours in. No cavern near: the tower stays buried.
+     */
+    private static void well(ServerWorld w,int cx,int cz,int tx,int tz,int top){
+        int open=-1;var p=new BlockPos.Mutable();
+        for(int y=top+2;y<=top+24&&Y+y<120;y++){p.set(cx+tx,Y+y,cz+tz);if(w.getBlockState(p).isAir()){open=y;break;}}
+        if(open<0)return;
+        for(int x=-4;x<=4;x++)for(int z=-4;z<=4;z++){
+            // Over the dome and its shell the well only seals (from y 15, above the dome's lowest edge): the hall stays shut.
+            boolean dome=Math.hypot(tx+x,tz+z)<=HALL+2,edge=Math.abs(x)==4||Math.abs(z)==4,tower=Math.abs(x)<=2&&Math.abs(z)<=2;
+            for(int y=dome?15:12;y<=open;y++){
+                if(tower&&y<=top+1)continue;
+                boolean rim=edge||dome&&y<=22;
+                p.set(cx+tx+x,Y+y,cz+tz+z);var b=w.getBlockState(p);
+                if(rim){if(!b.getFluidState().isEmpty()||y<=top&&b.isAir())set(w,cx,cz,tx+x,y,tz+z,Blocks.BLACKSTONE.getDefaultState());}
+                else if(!tower||y>top+1)set(w,cx,cz,tx+x,y,tz+z,(y==12?Blocks.SOUL_SOIL:Blocks.AIR).getDefaultState());
+            }
         }
     }
     private static void placeSteles(ServerWorld w,int cx,int cz){

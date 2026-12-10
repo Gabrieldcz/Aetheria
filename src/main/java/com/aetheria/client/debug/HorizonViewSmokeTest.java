@@ -78,6 +78,9 @@ public final class HorizonViewSmokeTest {
             // F16: a view named "nv-..." is shot with night vision (dark places such as the Nether citadel).
             command(c,s.name().startsWith("nv-")?"effect give @s minecraft:night_vision 9999 0 true":"effect clear @s minecraft:night_vision");
             command(c,"gamemode "+s.mode());
+            // F14: a view named "frio-..." is stood in survival on the night dunes; cacti and the night's creatures must not
+            // kill the camera before the cold has set in (resistance does not stop the freezing, which never hurts anyway).
+            command(c,s.name().startsWith("frio")?"effect give @s minecraft:resistance 9999 4 true":"effect clear @s minecraft:resistance");
             command(c,"weather "+s.weather()+" 100000");
             // Relative heights first go to the surface, so the column below loads before the floor is looked for.
             double y=s.y().startsWith("g")?200:s.y().startsWith("f")||s.y().startsWith("s")?c.world.getSeaLevel()-1:Double.parseDouble(s.y());

@@ -13,7 +13,7 @@ public final class BiomeHaze {
         return switch(path){
             case "charco_profundo"->.30F;
             case "mata_fechada"->.40F;
-            case "moonlit_forest"->night?.35F:.60F;
+            case "moonlit_forest"->night?.35F:.80F;  // F15: by day only a light haze, so the forest reads
             case "dunas_de_ossos"->.55F;
             case "desfiladeiro_rubro"->.70F;
             case "pico_das_tempestades"->.50F;

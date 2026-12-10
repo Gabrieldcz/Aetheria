@@ -31,7 +31,7 @@ public final class RealmNature {
         for(String wood:List.of("prism","moon","cinder")){
             add(wood+"_log",new PillarBlock(AbstractBlock.Settings.copy(Blocks.OAK_LOG)));
             add(wood+"_planks",new Block(AbstractBlock.Settings.copy(Blocks.OAK_PLANKS)));
-            add(wood+"_leaves",new LeavesBlock(AbstractBlock.Settings.copy(Blocks.AZALEA_LEAVES).luminance(s->wood.equals("prism")?2:0)));
+            add(wood+"_leaves",new LeavesBlock(AbstractBlock.Settings.copy(Blocks.AZALEA_LEAVES).luminance(s->wood.equals("prism")?2:wood.equals("moon")?3:0)));
             var feature=RegistryKey.<net.minecraft.world.gen.feature.ConfiguredFeature<?,?>>of(RegistryKeys.CONFIGURED_FEATURE,Identifier.of("aetheria",wood+"_tree"));
             add(wood+"_sapling",new SaplingBlock(new SaplingGenerator("aetheria:"+wood,Optional.empty(),Optional.of(feature),Optional.empty()),AbstractBlock.Settings.copy(Blocks.OAK_SAPLING)));
         }

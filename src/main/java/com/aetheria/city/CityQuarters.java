@@ -106,7 +106,9 @@ public final class CityQuarters {
             if(lots==null){
                 if(x<=56){for(int n=0;n<8&&x<=56;n++,x++)surveyRow(w,r,b,t,x);return false;}
                 // The choice of lots on a tick of its own (with the last rows it reached 63-68 ms).
-                var L=CityLayout.of(w,r.id(),b);lots=CityQuarters.lots(settle(t,b,L),L,new Random(r.id().hashCode()*31L+7+CitySiting.salt()));
+                var L=CityLayout.of(w,r.id(),b);var grid=settle(t,b,L);var before=Boolean.getBoolean("aetheria.isolatedQa")?copy(grid):null;
+                lots=CityQuarters.lots(grid,L,new Random(r.id().hashCode()*31L+7+CitySiting.salt()));
+                if(before!=null)dump(r.id(),before,L,lots);
                 return false;
             }
             if(next<lots.size()){if(house(w,r,st,lots.get(next++)))houses++;return false;}
@@ -174,6 +176,18 @@ public final class CityQuarters {
             grown[a][c]=true;}
         for(int x=0;x<113;x++)for(int z=0;z<113;z++)t[x][z]|=grown[x][z];
         return t;
+    }
+    private static boolean[][] copy(boolean[][] t){var c=new boolean[t.length][];for(int i=0;i<t.length;i++)c[i]=t[i].clone();return c;}
+    /**
+     * Isolated QA only: the town's ground as the lots saw it, one character a column (x across, z down), into the run
+     * folder: '#' taken, '.' free, '=' street band, and each lot drawn with a letter of its own.
+     */
+    private static void dump(String id,boolean[][] t,CityLayout L,List<Lot> lots){
+        var g=new char[113][113];
+        for(int x=0;x<113;x++)for(int z=0;z<113;z++)g[z][x]=L.dx(x-56,z-56)<=3||L.dz(x-56,z-56)<=3?'=':t[x][z]?'#':'.';
+        for(int i=0;i<lots.size();i++){var l=lots.get(i);for(int x=l.x();x<l.x()+l.w();x++)for(int z=l.z();z<l.z()+l.d();z++)if(Math.abs(x)<=56&&Math.abs(z)<=56)g[z+56][x+56]=(char)('A'+i%26);}
+        var sb=new StringBuilder();for(var row:g)sb.append(row).append('\n');
+        try{java.nio.file.Files.writeString(java.nio.file.Path.of("city-lots-"+id+".txt"),sb);}catch(java.io.IOException e){Aetheria.LOGGER.warn("[City] lots dump failed",e);}
     }
     private static String top(Map<String,Integer> m){return m.entrySet().stream().sorted(Map.Entry.<String,Integer>comparingByValue().reversed()).limit(6).map(e->e.getKey()+"="+e.getValue()).toList().toString();}
     private static void mark(boolean[][] t,int x,int z){if(Math.abs(x)<=56&&Math.abs(z)<=56)t[x+56][z+56]=true;}

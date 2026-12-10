@@ -31,6 +31,10 @@
         "type": "minecraft:snowflake"
       },
       "probability": 0.012
+    },
+    "additions_sound": {
+      "sound": "aetheria:sfx.wind_gust",
+      "tick_chance": 0.0025
     }
   },
   "features": [

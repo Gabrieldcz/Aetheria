@@ -32,6 +32,10 @@
         "type": "minecraft:spore_blossom_air"
       },
       "probability": 0.0008
+    },
+    "additions_sound": {
+      "sound": "aetheria:sfx.amb_frog",
+      "tick_chance": 0.004
     }
   },
   "features": [

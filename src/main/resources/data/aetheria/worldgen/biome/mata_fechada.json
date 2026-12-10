@@ -31,6 +31,10 @@
         "type": "minecraft:mycelium"
       },
       "probability": 0.008
+    },
+    "additions_sound": {
+      "sound": "aetheria:sfx.amb_creak",
+      "tick_chance": 0.0025
     }
   },
   "features": [

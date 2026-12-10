@@ -31,6 +31,10 @@
         "type": "minecraft:spore_blossom_air"
       },
       "probability": 0.0006
+    },
+    "additions_sound": {
+      "sound": "aetheria:sfx.amb_owl",
+      "tick_chance": 0.003
     }
   },
   "features": [

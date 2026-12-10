@@ -32,6 +32,10 @@
         "type": "minecraft:ash"
       },
       "probability": 0.008
+    },
+    "additions_sound": {
+      "sound": "aetheria:sfx.wind_gust",
+      "tick_chance": 0.002
     }
   },
   "features": [

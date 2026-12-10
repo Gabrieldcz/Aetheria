@@ -31,6 +31,10 @@
         "type": "minecraft:electric_spark"
       },
       "probability": 0.003
+    },
+    "additions_sound": {
+      "sound": "aetheria:sfx.wind_gust",
+      "tick_chance": 0.003
     }
   },
   "features": [

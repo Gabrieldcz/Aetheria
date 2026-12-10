@@ -57,7 +57,7 @@ public final class CityGenerator {
     if(!laid)for(var id:IDS){var r=state.cities.get(id);if((r==null||!r.built())&&!failed.contains(id)){start(w,id,false);break;}}
    }
    if(!relocations.isEmpty()&&!jobs.containsKey(w)&&!CityOutskirts.busy()){var it=relocations.entrySet().iterator();var e=it.next();it.remove();relocate(w,e.getKey(),e.getValue()[0],e.getValue()[1],e.getValue()[2]==1);}
-   var j=jobs.get(w);long t0=System.nanoTime();if(j!=null)try{advance(j);CityTerrain.slow("city "+j.b.id()+j.last+" terrain="+j.terrain+" piece="+j.piece+" finish="+j.finish,t0);}catch(Exception e){jobs.remove(w);failed.add(j.b.id());Aetheria.LOGGER.error("[City] generation failed {}",j.b.id(),e);}
+   var j=jobs.get(w);long t0=System.nanoTime();if(j!=null)try{String pass=j.finished?" settle="+j.settle:!j.terrain?"":j.piece<j.b.pieces().size()?" piece":" pass="+j.finish;advance(j);CityTerrain.slow("city "+j.b.id()+j.last+pass+" terrain="+j.terrain+" piece="+j.piece+" finish="+j.finish,t0);}catch(Exception e){jobs.remove(w);failed.add(j.b.id());Aetheria.LOGGER.error("[City] generation failed {}",j.b.id(),e);}
   });
   CommandRegistrationCallback.EVENT.register((dispatcher,registry,environment)->{
    var city=literal("city");

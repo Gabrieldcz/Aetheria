@@ -144,7 +144,7 @@ public final class CapitalCity {
 
     private static void tick(MinecraftServer s){
         var w=s.getOverworld();
-        if(job!=null){long t0=System.nanoTime();try{int stage=job.stage;advance(job);CityTerrain.slow("capital stage="+stage,t0);}catch(Exception e){Aetheria.LOGGER.error("[Capital] generation failed",e);job=null;failed=true;}return;}
+        if(job!=null){long t0=System.nanoTime();try{int stage=job.stage;advance(job);CityTerrain.slow("capital stage="+stage+(job!=null&&job.cleanup!=null?" cleanupPhase="+job.cleanup.phase():""),t0);}catch(Exception e){Aetheria.LOGGER.error("[Capital] generation failed",e);job=null;failed=true;}return;}
         if(s.getTicks()%100==0&&!failed&&!CityGenerator.busy(w)){
             var state=CityWorldState.get(w);var r=state.cities.get(ID);
             boolean cities=java.util.stream.Stream.of("limiar","vidral","forjaluto","mare_vela").allMatch(id->state.cities.containsKey(id)&&state.cities.get(id).built());

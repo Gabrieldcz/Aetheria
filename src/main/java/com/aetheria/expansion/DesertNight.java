@@ -45,18 +45,21 @@ public final class DesertNight {
     private static final TagKey<Biome> DUNES=TagKey.of(RegistryKeys.BIOME,Identifier.of("aetheria","land/dune_land"));
     /** Per walker, refreshed once a second: whether the cold reaches them. */
     private static final Map<UUID,Boolean> CHILLED=new HashMap<>();
+    /** QA: log each walker's cold once a second. */
+    private static boolean trace;
     private DesertNight(){}
 
     public static void init(){
         ServerTickEvents.END_SERVER_TICK.register(DesertNight::tick);
-        net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents.SERVER_STOPPED.register(s->CHILLED.clear());
+        net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents.SERVER_STOPPED.register(s->{CHILLED.clear();trace=false;});
         // QA (op): bones rise beside the one who asks, whatever the hour and their game mode.
         CommandRegistrationCallback.EVENT.register((d,r,env)->d.register(literal("desertnight").requires(s->s.hasPermissionLevel(2))
             .then(literal("rise").executes(ctx->{var p=ctx.getSource().getPlayerOrThrow();return rise(p.getServerWorld(),p.getBlockPos(),p.getYaw(),true)?1:0;}))
+            .then(literal("trace").executes(ctx->{trace=!trace;return trace?1:0;}))
             .then(literal("status").executes(ctx->{var p=ctx.getSource().getPlayerOrThrow();var w=p.getServerWorld();
                 var risen=w.getEntitiesByClass(StrayEntity.class,p.getBoundingBox().expand(64),e->e.getCommandTags().contains(TAG));
-                Aetheria.LOGGER.info("[DesertNight] status {} frozen={} chilled={} canFreeze={} mode={} time={} difficulty={} risen={} {}",p.getName().getString(),
-                    p.getFrozenTicks(),qaChilled(p),p.canFreeze(),p.interactionManager.getGameMode().asString(),w.getTimeOfDay(),w.getDifficulty().getName(),risen.size(),
+                Aetheria.LOGGER.info("[DesertNight] status {} tickFrozen={} age={} worldTime={} frozen={} chilled={} canFreeze={} mode={} time={} difficulty={} risen={} {}",p.getName().getString(),
+                    w.getTickManager().isFrozen(),p.age,w.getTime(),p.getFrozenTicks(),qaChilled(p),p.canFreeze(),p.interactionManager.getGameMode().asString(),w.getTimeOfDay(),w.getDifficulty().getName(),risen.size(),
                     risen.stream().map(e->String.format(java.util.Locale.ROOT,"[%.0f %.0f %.0f hp=%.0f]",e.getX(),e.getY(),e.getZ(),e.getHealth())).toList());
                 return risen.size();}))));
     }
@@ -64,6 +67,8 @@ public final class DesertNight {
     private static void tick(MinecraftServer server){
         ServerWorld w=server.getOverworld();long time=w.getTimeOfDay();boolean second=server.getTicks()%20==0;
         for(ServerPlayerEntity p:w.getPlayers()){
+            if(second&&trace)Aetheria.LOGGER.info("[DesertNight] trace {} age={} frozen={} chilled={} canFreeze={} tickEntity={} pos={}",p.getName().getString(),p.age,
+                p.getFrozenTicks(),CHILLED.get(p.getUuid()),p.canFreeze(),w.shouldTickEntity(p.getBlockPos()),p.getBlockPos().toShortString());
             if(second){
                 boolean now=chilled(w,p,time);Boolean before=CHILLED.put(p.getUuid(),now);
                 if(before==null?now:before!=now)Aetheria.LOGGER.info("[DesertNight] chill {} {} frozen={}",p.getName().getString(),now?"on":"off",p.getFrozenTicks());

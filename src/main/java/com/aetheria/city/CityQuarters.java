@@ -90,10 +90,19 @@ public final class CityQuarters {
      */
     static final class Build {
         final ServerWorld w;final CityRegion r;final CityBlueprint b;final Style st;final boolean[][] t=new boolean[113][113];
-        int x=-56,next,houses,tower;List<Lot> lots;List<int[]> towers;
+        int x=-56,next,houses,tower,flagRow=-63,banners,waited;boolean loaded;List<Lot> lots;List<int[]> towers;
         Build(ServerWorld w,CityRegion r,CityBlueprint b){this.w=w;this.r=r;this.b=b;this.st=style(r.id());GROUND.clear();BUILT.clear();open=0;}
         /** One slice; true once the quarters stand. */
         boolean step(){
+            // The town's chunks are held and loaded by the ticket first. The survey's first slice took about 60 ms with
+            // 16 rows and with 8, so probably loading chunks rather than reading them.
+            CityGenerator.holdSite(w,r.x(),r.z(),72);
+            if(!loaded&&++waited<400){ // up to 20 s; then on regardless, as before
+                for(int cx=(r.x()-64)>>4;cx<=(r.x()+64)>>4;cx++)for(int cz=(r.z()-64)>>4;cz<=(r.z()+64)>>4;cz++)
+                    if(!w.getChunkManager().isChunkLoaded(cx,cz))return false;
+                loaded=true;return false;
+            }
+            loaded=true;
             if(lots==null){
                 for(int n=0;n<8&&x<=56;n++,x++)surveyRow(w,r,b,t,x);
                 if(x>56)lots=CityQuarters.lots(settle(t,b),b,new Random(r.id().hashCode()*31L+7+CitySiting.salt()));
@@ -103,13 +112,14 @@ public final class CityQuarters {
             // The towers too, one a tick (all twelve in one tick took 130-206 ms).
             if(towers==null)towers=CityDefense.innerTowers(b.wall().radius());
             if(tower<towers.size()){var q=towers.get(tower++);tower(w,r,st,q[0],q[1],q[2],q[3]);return false;}
+            // The old flags become banners, 16 rows of the town a tick (the whole sweep took 60-110 ms).
+            if(flagRow<=63){int to=Math.min(63,flagRow+15);banners+=banners(w,r,st,flagRow,to);flagRow=to+1;return false;}
             if(CityWorldState.get(w).outskirts.getOrDefault(r.id(),0)<CityOutskirts.VERSION)CityDefense.done(w,r.id());
-            int banners=banners(w,r,st);
             CityWorldState.get(w).quarters.put(r.id(),VERSION);CityWorldState.get(w).markDirty();
             Aetheria.LOGGER.info("[City] quarters id={} houses={} towers={} banners={} openColumns={} refusedGround={} refusedBuilt={}",r.id(),houses,tower,banners,open,top(GROUND),top(BUILT));
             return true;
         }
-        String stage(){return lots==null?"survey x="+x:next<lots.size()?"house "+next+"/"+lots.size():towers==null||tower<towers.size()?"tower "+tower:"banners";}
+        String stage(){return lots==null?"survey x="+x:next<lots.size()?"house "+next+"/"+lots.size():towers==null||tower<towers.size()?"tower "+tower:flagRow<=63?"flags x="+flagRow:"done";}
     }
 
     /** Mais sobrados nos gramados ainda livres dentro da muralha velha, sorteados como os primeiros (CityOutskirts os constrói um por tick). */
@@ -504,9 +514,11 @@ public final class CityQuarters {
     // ---------------------------------------------------------------- estandartes
 
     /** As bandeiras antigas (um bloco de lã num poste de cerca) viram estandartes de verdade com o brasão da cidade. */
-    private static int banners(ServerWorld w,CityRegion r,Style st){
+    private static int banners(ServerWorld w,CityRegion r,Style st){return banners(w,r,st,-63,63);}
+    /** The flags in rows x0..x1 of the town. */
+    private static int banners(ServerWorld w,CityRegion r,Style st,int x0,int x1){
         int n=0;Block wool=switch(st.color()){case RED->Blocks.RED_WOOL;case PURPLE->Blocks.PURPLE_WOOL;case ORANGE->Blocks.ORANGE_WOOL;default->Blocks.CYAN_WOOL;};
-        for(int x=-63;x<=63;x++)for(int z=-63;z<=63;z++)for(int y=2;y<=5;y++){
+        for(int x=x0;x<=x1;x++)for(int z=-63;z<=63;z++)for(int y=2;y<=5;y++){
             var p=new BlockPos(r.x()+x,r.y()+y,r.z()+z);
             if(!w.getBlockState(p).isOf(wool))continue;
             var below=w.getBlockState(p.down());

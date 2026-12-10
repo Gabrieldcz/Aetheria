@@ -55,6 +55,7 @@ public final class ScorpionLair {
                 if(chunk==null)continue;
                 for(var be:chunk.getBlockEntities().values()){
                     if(!(be instanceof ChestBlockEntity chest)||chest.getCustomName()==null||!TREASURE.equals(chest.getCustomName().getString()))continue;
+                    if(!DRY.contains(chest.getPos().asLong())&&drain(w,chest))DRY.add(chest.getPos().asLong());
                     if(chest.getPos().getSquaredDistance(p.getPos())>24*24)continue;
                     long key=chest.getPos().asLong();
                     if(BeastLairs.State.get(w).beaten.contains(key))continue;
@@ -66,6 +67,40 @@ public final class ScorpionLair {
                 }
             }
         }
+    }
+
+    /** Lairs whose court was found dry this run (no water in or on its ring). */
+    private static final java.util.Set<Long> DRY=new java.util.HashSet<>();
+    private static final int R=12;
+
+    /**
+     * The court is sunk two blocks into the dune with a low, broken wall, so a river or an oasis beside it floods it. The
+     * first time a player comes near, water in the court is taken away and water on the wall's ring (out to three blocks
+     * past it) becomes a bank of sand. Water still running in from further out is caught the next pass, forty ticks
+     * later; returns true once a pass finds none. The court's middle lies eight blocks out from the chest, the way it
+     * faces, and two blocks to the chest's left (the generator puts the chest right of the throne).
+     */
+    static boolean drain(ServerWorld w,ChestBlockEntity chest){
+        var facing=chest.getCachedState().get(ChestBlock.FACING);
+        BlockPos c=chest.getPos().offset(facing,8).offset(facing.rotateYCounterclockwise(),-2);
+        int y0=chest.getPos().getY()-1,y1=chest.getPos().getY()+6,court=0,bank=0;
+        var m=new BlockPos.Mutable();
+        for(int dx=-R-3;dx<=R+3;dx++)for(int dz=-R-3;dz<=R+3;dz++){
+            double d=Math.hypot(dx,dz);if(d>R+3)continue;
+            for(int y=y0;y<=y1;y++){
+                m.set(c.getX()+dx,y,c.getZ()+dz);
+                if(!w.getFluidState(m).isIn(net.minecraft.registry.tag.FluidTags.WATER))continue;
+                var st=w.getBlockState(m);
+                if(d<R-.5){
+                    if(st.contains(net.minecraft.state.property.Properties.WATERLOGGED))w.setBlockState(m,st.with(net.minecraft.state.property.Properties.WATERLOGGED,false),2);
+                    else if(st.isOf(net.minecraft.block.Blocks.WATER))w.setBlockState(m,net.minecraft.block.Blocks.AIR.getDefaultState(),2);
+                    else continue;
+                    court++;
+                }else if(st.isOf(net.minecraft.block.Blocks.WATER)){w.setBlockState(m,net.minecraft.block.Blocks.SAND.getDefaultState(),2);bank++;}
+            }
+        }
+        if(court+bank>0)Aetheria.LOGGER.info("[Lair] scorpion court at {} drained: {} water taken, {} sand banked",c,court,bank);
+        return court+bank==0;
     }
 
     private static boolean wake(ServerWorld w,BlockPos heart,String tag){

@@ -74,6 +74,9 @@ public final class Aetheria implements ModInitializer {
         net.minecraft.registry.Registry.register(net.minecraft.registry.Registries.STRUCTURE_TYPE,
                 net.minecraft.util.Identifier.of(MOD_ID,"regional_terrain"),
                 com.aetheria.worldcontent.RegionalTerrainStructure.TYPE);
+        net.minecraft.registry.Registry.register(net.minecraft.registry.Registries.STRUCTURE_TYPE,
+                net.minecraft.util.Identifier.of(MOD_ID,"dry_jigsaw"),
+                com.aetheria.lair.DryJigsawStructure.TYPE);
         com.aetheria.expansion.LivingBiomes.init();
         com.aetheria.expansion.ForestLife.init();
         com.aetheria.expansion.StructureRepairs.init();

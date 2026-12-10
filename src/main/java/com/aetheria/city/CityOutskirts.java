@@ -456,10 +456,10 @@ public final class CityOutskirts {
 
     /** As margens da cidade velha ganham os mesmos bancos, barris e estandartes (só na grama nua). */
     private static void innerRow(Job j,int x){
-        var xs=j.b.streets().x();var zs=j.b.streets().z();
+        var L=CityLayout.of(j.w,j.r.id(),j.b);
         for(int z=-61;z<=61;z++){
             if(Math.abs(x)<=18&&Math.abs(z)<=18)continue;
-            int dx=near(xs,x),dz=near(zs,z);
+            int dx=L.dx(x,z),dz=L.dz(x,z);
             if(dx<=2||dz<=2||(dx!=3&&dz!=3))continue;
             var ground=at(j,x,0,z);var top=ground.up();
             if(!j.w.getBlockState(ground).isOf(Blocks.GRASS_BLOCK)||!j.w.getBlockState(top).isAir())continue;
@@ -467,7 +467,7 @@ public final class CityOutskirts {
             boolean clear=true;for(var n:BlockPos.iterate(top.add(-2,-1,-2),top.add(2,1,2))){var s=j.w.getBlockState(n);
                 if(s.getBlock() instanceof DoorBlock||s.isOf(Blocks.DIRT_PATH)||s.getBlock() instanceof FenceBlock||s.getBlock() instanceof StairsBlock||s.getBlock() instanceof BannerBlock||s.isOf(Blocks.BARREL)){clear=false;break;}}
             if(!clear)continue;
-            Direction road=dx==3?(nearLine(xs,x)>x?Direction.EAST:Direction.WEST):(nearLine(zs,z)>z?Direction.SOUTH:Direction.NORTH);
+            Direction road=dx==3?(L.nsCentre(x,z)>x?Direction.EAST:Direction.WEST):(L.ewCentre(x,z)>z?Direction.SOUTH:Direction.NORTH);
             switch(h){
                 case 0,1->set(j,x,1,z,benchOf(j).getDefaultState().with(StairsBlock.FACING,road.getOpposite()));
                 case 2->set(j,x,1,z,Blocks.BARREL.getDefaultState().with(BarrelBlock.FACING,Direction.UP));
@@ -478,8 +478,6 @@ public final class CityOutskirts {
             j.laid++;
         }
     }
-    private static int near(List<Integer> lines,int v){int d=Integer.MAX_VALUE;for(int l:lines)d=Math.min(d,Math.abs(v-l));return d;}
-    private static int nearLine(List<Integer> lines,int v){int best=lines.get(0);for(int l:lines)if(Math.abs(v-l)<Math.abs(v-best))best=l;return best;}
 
     /** Calçadas descendo dos quatro portões novos, como as antigas (CityGenerator.approaches), até encontrarem o chão. */
     private static void approaches(Job j){

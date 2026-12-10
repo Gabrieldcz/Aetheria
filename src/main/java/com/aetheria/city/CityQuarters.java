@@ -73,7 +73,7 @@ public final class CityQuarters {
     public static void build(ServerWorld w,CityRegion r,CityBlueprint b){
         var st=style(r.id());
         boolean[][] taken=occupancy(w,r,b);
-        var lots=lots(taken,b,new Random(r.id().hashCode()*31L+7+CitySiting.salt()));
+        var lots=lots(taken,CityLayout.of(w,r.id(),b),new Random(r.id().hashCode()*31L+7+CitySiting.salt()));
         int houses=0;
         for(var lot:lots){if(house(w,r,st,lot))houses++;}
         int towers=towers(w,r,st,b);
@@ -105,7 +105,7 @@ public final class CityQuarters {
             loaded=true;
             if(lots==null){
                 for(int n=0;n<8&&x<=56;n++,x++)surveyRow(w,r,b,t,x);
-                if(x>56)lots=CityQuarters.lots(settle(t,b),b,new Random(r.id().hashCode()*31L+7+CitySiting.salt()));
+                if(x>56){var L=CityLayout.of(w,r.id(),b);lots=CityQuarters.lots(settle(t,b,L),L,new Random(r.id().hashCode()*31L+7+CitySiting.salt()));}
                 return false;
             }
             if(next<lots.size()){if(house(w,r,st,lots.get(next++)))houses++;return false;}
@@ -123,7 +123,7 @@ public final class CityQuarters {
     }
 
     /** Mais sobrados nos gramados ainda livres dentro da muralha velha, sorteados como os primeiros (CityOutskirts os constrói um por tick). */
-    static List<Lot> infill(ServerWorld w,CityRegion r,CityBlueprint b,int max){return lots(occupancy(w,r,b),b,new Random(r.id().hashCode()*131L+29+CitySiting.salt()),max);}
+    static List<Lot> infill(ServerWorld w,CityRegion r,CityBlueprint b,int max){return lots(occupancy(w,r,b),CityLayout.of(w,r.id(),b),new Random(r.id().hashCode()*131L+29+CitySiting.salt()),max);}
 
     // ---------------------------------------------------------------- achando os lotes
 
@@ -134,7 +134,7 @@ public final class CityQuarters {
         GROUND.clear();BUILT.clear();open=0;
         var t=new boolean[113][113];
         for(int x=-56;x<=56;x++)surveyRow(w,r,b,t,x);
-        return settle(t,b);
+        return settle(t,b,CityLayout.of(w,r.id(),b));
     }
     /**
      * F11: the same survey spread over ticks, a few rows at a time (all 113 rows in one tick took up to 54 ms in the
@@ -146,12 +146,12 @@ public final class CityQuarters {
         /** Surveys up to `rows` rows; true when all are done. */
         boolean step(int rows){for(int n=0;n<rows&&x<=56;n++,x++)surveyRow(w,r,b,t,x);return x>56;}
         boolean done(){return x>56;}
-        List<Lot> lots(int max){return CityQuarters.lots(settle(t,b),b,new Random(r.id().hashCode()*131L+29+CitySiting.salt()),max);}
+        List<Lot> lots(int max){var L=CityLayout.of(w,r.id(),b);return CityQuarters.lots(settle(t,b,L),L,new Random(r.id().hashCode()*131L+29+CitySiting.salt()),max);}
     }
     private static void surveyRow(ServerWorld w,CityRegion r,CityBlueprint b,boolean[][] t,int x){
-        var xs=b.streets().x();var zs=b.streets().z();
+        var L=CityLayout.of(w,r.id(),b);
         for(int z=-56;z<=56;z++){
-            boolean used=Math.abs(x)<=21&&Math.abs(z)<=21||near(xs,x)<=3||near(zs,z)<=3||Math.hypot(Math.max(0,Math.abs(x)-50),Math.max(0,Math.abs(z)-50))>3;
+            boolean used=Math.abs(x)<=21&&Math.abs(z)<=21||L.dx(x,z)<=3||L.dz(x,z)<=3||Math.hypot(Math.max(0,Math.abs(x)-50),Math.max(0,Math.abs(z)-50))>3;
             if(!used){
                 var ground=w.getBlockState(new BlockPos(r.x()+x,r.y(),r.z()+z));
                 // Qualquer piso natural: gramados no interior, areia e cascalho no litoral (Maré-Vela).
@@ -162,15 +162,14 @@ public final class CityQuarters {
             t[x+56][z+56]=used;
         }
     }
-    private static boolean[][] settle(boolean[][] t,CityBlueprint b){
-        var xs=b.streets().x();var zs=b.streets().z();
+    private static boolean[][] settle(boolean[][] t,CityBlueprint b,CityLayout L){
         for(var res:b.residents())for(int dx=-2;dx<=2;dx++)for(int dz=-2;dz<=2;dz++)mark(t,res.x()+dx,res.z()+dz);
         // Mantém um beco de um bloco em volta de tudo o que já está de pé.
         var grown=new boolean[113][113];
         for(int x=0;x<113;x++)for(int z=0;z<113;z++)if(t[x][z])for(int dx=-1;dx<=1;dx++)for(int dz=-1;dz<=1;dz++){
             int a=x+dx,c=z+dz;if(a<0||c<0||a>=113||c>=113)continue;
             // As ruas não empurram o beco: as casas dão a frente direto para a margem.
-            int wx=x-56,wz=z-56;if(near(xs,wx)<=3||near(zs,wz)<=3)continue;
+            int wx=x-56,wz=z-56;if(L.dx(wx,wz)<=3||L.dz(wx,wz)<=3)continue;
             grown[a][c]=true;}
         for(int x=0;x<113;x++)for(int z=0;z<113;z++)t[x][z]|=grown[x][z];
         return t;
@@ -178,13 +177,12 @@ public final class CityQuarters {
     private static String top(Map<String,Integer> m){return m.entrySet().stream().sorted(Map.Entry.<String,Integer>comparingByValue().reversed()).limit(6).map(e->e.getKey()+"="+e.getValue()).toList().toString();}
     private static void mark(boolean[][] t,int x,int z){if(Math.abs(x)<=56&&Math.abs(z)<=56)t[x+56][z+56]=true;}
     private static boolean free(boolean[][] t,int x,int z){return Math.abs(x)<=56&&Math.abs(z)<=56&&!t[x+56][z+56];}
-    private static int near(List<Integer> lines,int v){int d=Integer.MAX_VALUE;for(int l:lines)d=Math.min(d,Math.abs(v-l));return d;}
 
     /** Um lote de casa: canto relativo ao mundo, largura ao longo da rua (w) e profundidade (d), e o lado voltado para a rua. */
     record Lot(int x,int z,int w,int d,Direction front,int gap,long seed){}
-    private static List<Lot> lots(boolean[][] t,CityBlueprint b,Random rnd){return lots(t,b,rnd,MAX_HOUSES);}
-    private static List<Lot> lots(boolean[][] t,CityBlueprint b,Random rnd,int max){
-        var out=new ArrayList<Lot>();var xs=b.streets().x();var zs=b.streets().z();
+    private static List<Lot> lots(boolean[][] t,CityLayout L,Random rnd){return lots(t,L,rnd,MAX_HOUSES);}
+    private static List<Lot> lots(boolean[][] t,CityLayout L,Random rnd,int max){
+        var out=new ArrayList<Lot>();
         // Casas estreitas de seis de largura por último: elas preenchem os gramados recortados de uma cidade litorânea (Maré-Vela: lagos, cais) onde nada mais largo cabe.
         int[][] sizes={{9,11},{9,10},{8,10},{9,9},{8,9},{7,9},{8,8},{7,8},{7,7},{6,9},{6,8},{6,7}};
         int[][] sum=taken(t);
@@ -196,8 +194,10 @@ public final class CityQuarters {
                 // A borda da frente fica sobre uma margem, ou alguns passos recuada com um caminho até ela (verificado livre e mantido livre).
                 int gap=-1;
                 for(int g=0;g<=6&&gap<0;g++){
+                    // Measured at the middle of the front: in a bowed street (CityLayout) the verge runs on a curve.
+                    int mx=x+lw/2,mz=z+ld/2;
                     boolean fronts=switch(f){
-                        case NORTH->near(zs,z-1-g)==3;case SOUTH->near(zs,z+ld+g)==3;case WEST->near(xs,x-1-g)==3;default->near(xs,x+lw+g)==3;};
+                        case NORTH->L.dz(mx,z-1-g)==3;case SOUTH->L.dz(mx,z+ld+g)==3;case WEST->L.dx(x-1-g,mz)==3;default->L.dx(x+lw+g,mz)==3;};
                     if(!fronts)continue;
                     boolean clear=true;int mid=alongX?x+lw/2:z+ld/2;
                     for(int k=0;k<g&&clear;k++){int px=switch(f){case WEST->x-1-k;case EAST->x+lw+k;default->mid;},pz=switch(f){case NORTH->z-1-k;case SOUTH->z+ld+k;default->mid;};

@@ -111,7 +111,8 @@ public final class CityCatacombs {
     static int dropLooseLeaves(ServerWorld w,java.util.List<BlockPos> cut){
         var near=new java.util.HashSet<BlockPos>();var queue=new java.util.ArrayDeque<BlockPos>();
         java.util.function.Predicate<BlockPos> natural=b->{var st=w.getBlockState(b);return st.isIn(net.minecraft.registry.tag.BlockTags.LEAVES)&&st.contains(LeavesBlock.PERSISTENT)&&!st.get(LeavesBlock.PERSISTENT);};
-        for(var c:cut)for(var dir:net.minecraft.util.math.Direction.values()){var n=c.offset(dir);if(natural.test(n)&&near.add(n))queue.add(n);}
+        for(var c:cut){if(natural.test(c)&&near.add(c))queue.add(c);
+            for(var dir:net.minecraft.util.math.Direction.values()){var n=c.offset(dir);if(natural.test(n)&&near.add(n))queue.add(n);}}
         // Every natural leaf reachable within seven steps of a cut trunk.
         var depth=new java.util.HashMap<BlockPos,Integer>();for(var b:queue)depth.put(b,1);
         while(!queue.isEmpty()){var b=queue.poll();int dd=depth.get(b);if(dd>=7)continue;
@@ -127,7 +128,7 @@ public final class CityCatacombs {
                     if(k+1<6&&st.isIn(net.minecraft.registry.tag.BlockTags.LEAVES)){seen.add(n);steps.put(n,k+1);q.add(n);}}}
             if(!held){w.setBlockState(leaf,Blocks.AIR.getDefaultState(),Block.NOTIFY_LISTENERS);gone++;}
         }
-        if(gone>0)Aetheria.LOGGER.info("[Catacombs] cleared {} loose leaves of {} cut trunks",gone,cut.size());
+        if(gone>0)Aetheria.LOGGER.info("[Catacombs] cleared {} loose leaves (from {} cut trunks and leaves in the entrance)",gone,cut.size());
         return gone;
     }
 
@@ -147,6 +148,12 @@ public final class CityCatacombs {
                 if(tree||s.isReplaceable()&&!s.isAir()&&s.getFluidState().isEmpty()){w.setBlockState(q,Blocks.AIR.getDefaultState(),Block.NOTIFY_LISTENERS);if(s.isIn(net.minecraft.registry.tag.BlockTags.LOGS))cut.add(q);}
                 else if(!s.isAir())break;}
         }
+        // The entrance itself was set over trees too: a trunk its stones replaced is not in `cut`, so the natural leaves
+        // left inside its box are checked as well.
+        var inBox=new java.util.ArrayList<BlockPos>();
+        for(BlockPos p:BlockPos.iterate(entrance.getMinX(),entrance.getMinY(),entrance.getMinZ(),entrance.getMaxX(),entrance.getMaxY()+1,entrance.getMaxZ()))
+            if(w.getBlockState(p).isIn(net.minecraft.registry.tag.BlockTags.LEAVES))inBox.add(p.toImmutable());
+        cut.addAll(inBox);
         dropLooseLeaves(w,cut);
         for(int dx=-R;dx<=R;dx++)for(int dz=-R;dz<=R;dz++){
             int x=center.getX()+dx,z=center.getZ()+dz;

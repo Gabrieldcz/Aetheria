@@ -79,13 +79,14 @@ public final class SunTemple {
         }
         if(arch){
             if(sign==null)return 0;var out=w.getBlockState(sign).get(net.minecraft.block.WallSignBlock.FACING).getOpposite();
-            BlockPos at=core.offset(out,21+14).up(17);
-            p.teleport(w,at.getX()+.5,at.getY(),at.getZ()+.5,java.util.Set.of(),out.getOpposite().asRotation(),35);
+            BlockPos at=core.offset(out,21+7).up(15);
+            p.teleport(w,at.getX()+.5,at.getY(),at.getZ()+.5,java.util.Set.of(),out.getOpposite().asRotation(),40);
             Aetheria.LOGGER.info("[SunTemple] arch view from {} (stair climbs {})",at,out);
         }else{
             if(chest==null)return 0;double dx=chest.getX()-core.getX(),dz=chest.getZ()-core.getZ();
-            float yaw=(float)Math.toDegrees(Math.atan2(-dx,dz));
-            p.teleport(w,core.getX()+.5,core.getY()+1,core.getZ()+.5+(dz>0?-1:1),java.util.Set.of(),yaw,8);
+            // From across the hall: four blocks back from the obelisk, away from the treasure.
+            double l=Math.hypot(dx,dz);float yaw=(float)Math.toDegrees(Math.atan2(-dx,dz));
+            p.teleport(w,core.getX()+.5-dx/l*4,core.getY()+1,core.getZ()+.5-dz/l*4,java.util.Set.of(),yaw,8);
             Aetheria.LOGGER.info("[SunTemple] looking at the treasure {} from the core {}",chest,core);
         }
         return 1;

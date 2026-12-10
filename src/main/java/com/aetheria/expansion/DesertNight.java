@@ -52,7 +52,13 @@ public final class DesertNight {
         net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents.SERVER_STOPPED.register(s->CHILLED.clear());
         // QA (op): bones rise beside the one who asks, whatever the hour and their game mode.
         CommandRegistrationCallback.EVENT.register((d,r,env)->d.register(literal("desertnight").requires(s->s.hasPermissionLevel(2))
-            .then(literal("rise").executes(ctx->{var p=ctx.getSource().getPlayerOrThrow();return rise(p.getServerWorld(),p.getBlockPos(),p.getYaw(),true)?1:0;}))));
+            .then(literal("rise").executes(ctx->{var p=ctx.getSource().getPlayerOrThrow();return rise(p.getServerWorld(),p.getBlockPos(),p.getYaw(),true)?1:0;}))
+            .then(literal("status").executes(ctx->{var p=ctx.getSource().getPlayerOrThrow();var w=p.getServerWorld();
+                var risen=w.getEntitiesByClass(StrayEntity.class,p.getBoundingBox().expand(64),e->e.getCommandTags().contains(TAG));
+                Aetheria.LOGGER.info("[DesertNight] status {} frozen={} chilled={} canFreeze={} mode={} time={} difficulty={} risen={} {}",p.getName().getString(),
+                    p.getFrozenTicks(),qaChilled(p),p.canFreeze(),p.interactionManager.getGameMode().asString(),w.getTimeOfDay(),w.getDifficulty().getName(),risen.size(),
+                    risen.stream().map(e->String.format(java.util.Locale.ROOT,"[%.0f %.0f %.0f hp=%.0f]",e.getX(),e.getY(),e.getZ(),e.getHealth())).toList());
+                return risen.size();}))));
     }
 
     private static void tick(MinecraftServer server){

@@ -164,6 +164,44 @@ public final class AsphodelCitadel {
         for(int i=0;i<16;i++){double a=i*Math.PI/8;int x=(int)Math.round(Math.cos(a)*27.5),z=(int)Math.round(Math.sin(a)*27.5);set(w,cx,cz,x,1,z,Blocks.POLISHED_BLACKSTONE_WALL.getDefaultState());set(w,cx,cz,x,2,z,Blocks.SOUL_LANTERN.getDefaultState());}
         for(int[] g:new int[][]{{2,29},{-2,29},{2,-29},{-2,-29},{29,2},{29,-2},{-29,2},{-29,-2}})set(w,cx,cz,g[0],3,g[1],Blocks.BLACK_BANNER.getDefaultState());
         placeSteles(w,cx,cz);
+        facade(w,cx,cz);
+    }
+    /**
+     * F16 (nota 3, "um domo baixo engolido pela floresta carmesim, sem fachada nem torre que se leia de longe"): four
+     * towers rise over the dome on its diagonals, and each tunnel ends in a cleared forecourt under a gate of two
+     * pillars and a lintel. Built with the hall; a hall already standing keeps its look.
+     */
+    private static void facade(ServerWorld w,int cx,int cz){
+        var bricks=Blocks.POLISHED_BLACKSTONE_BRICKS.getDefaultState();var gilded=Blocks.GILDED_BLACKSTONE.getDefaultState();
+        for(int i=0;i<4;i++){
+            int tx=(i&1)==0?23:-23,tz=(i&2)==0?23:-23,top=30;
+            for(int x=-1;x<=1;x++)for(int z=-1;z<=1;z++)for(int y=-2;y<=top;y++)
+                set(w,cx,cz,tx+x,y,tz+z,y%8==0?gilded:x==0&&z==0&&y>2?Blocks.BLACKSTONE.getDefaultState():bricks);
+            // A parapet with merlons on the corners and soul fire in the middle.
+            for(int x=-2;x<=2;x++)for(int z=-2;z<=2;z++){
+                if(Math.abs(x)<2&&Math.abs(z)<2)continue;
+                set(w,cx,cz,tx+x,top,tz+z,bricks);
+                if(Math.abs(x)==2&&Math.abs(z)==2||x==0||z==0)set(w,cx,cz,tx+x,top+1,tz+z,Blocks.POLISHED_BLACKSTONE_BRICK_WALL.getDefaultState());
+            }
+            set(w,cx,cz,tx,top+1,tz,Blocks.SOUL_CAMPFIRE.getDefaultState());
+        }
+        // The four mouths: a forecourt cut open beyond the tunnel and a gate across it.
+        for(var d:Direction.Type.HORIZONTAL){
+            int ax=d.getOffsetX(),az=d.getOffsetZ();
+            for(int n=TUNNEL+1;n<=TUNNEL+8;n++)for(int side=-4;side<=4;side++){
+                int x=ax*n+az*side,z=az*n+ax*side;
+                set(w,cx,cz,x,0,z,Math.abs(side)<=1?bricks:Blocks.POLISHED_BLACKSTONE.getDefaultState());
+                set(w,cx,cz,x,-1,z,Blocks.BLACKSTONE.getDefaultState());
+                for(int y=1;y<=8;y++)set(w,cx,cz,x,y,z,Blocks.AIR.getDefaultState());
+            }
+            for(int side:new int[]{-3,3}){
+                int x=ax*TUNNEL+az*side,z=az*TUNNEL+ax*side;
+                for(int y=0;y<=7;y++)set(w,cx,cz,x,y,z,y==7?gilded:Blocks.POLISHED_BASALT.getDefaultState());
+                set(w,cx,cz,x,8,z,Blocks.SOUL_CAMPFIRE.getDefaultState());
+            }
+            for(int side=-2;side<=2;side++){int x=ax*TUNNEL+az*side,z=az*TUNNEL+ax*side;set(w,cx,cz,x,6,z,bricks);set(w,cx,cz,x,7,z,side==0?gilded:bricks);}
+            for(int side=-1;side<=1;side++){int x=ax*TUNNEL+az*side,z=az*TUNNEL+ax*side;for(int y=1;y<=5;y++)set(w,cx,cz,x,y,z,Blocks.AIR.getDefaultState());}
+        }
     }
     private static void placeSteles(ServerWorld w,int cx,int cz){
         UnderworldSteles.ensureStele(w,new BlockPos(cx-6,Y+1,cz+14),Blocks.CRIMSON_SIGN,8,"stele.aetheria.asphodel");

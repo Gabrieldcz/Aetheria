@@ -29,12 +29,16 @@ public final class CityLayout {
     final List<Integer> xs,zs;
     /** ns[i][z+H]: offset in x of north-south street i at z; ew[k][x+H]: offset in z of east-west street k at x. */
     final int[][] ns,ew;
+    /** dx and dz over the paved square, worked out once: the lot search asks them a few million times. */
+    private final byte[][] dxs,dzs;
 
     CityLayout(List<Integer> xs,List<Integer> zs,int[] amps){
         this.xs=xs;this.zs=zs;ns=new int[xs.size()][2*H+1];ew=new int[zs.size()][2*H+1];
         int n=0;
         for(int i=0;i<xs.size();i++)for(int k=0;k+1<zs.size();k++,n++)if(amps!=null&&n<amps.length)bow(ns[i],zs.get(k),zs.get(k+1),amps[n]);
         for(int i=0;i<zs.size();i++)for(int k=0;k+1<xs.size();k++,n++)if(amps!=null&&n<amps.length)bow(ew[i],xs.get(k),xs.get(k+1),amps[n]);
+        dxs=new byte[2*H+1][2*H+1];dzs=new byte[2*H+1][2*H+1];
+        for(int x=-H;x<=H;x++)for(int z=-H;z<=H;z++){dxs[x+H][z+H]=(byte)Math.min(127,dxSlow(x,z));dzs[x+H][z+H]=(byte)Math.min(127,dzSlow(x,z));}
     }
     /** A half sine of height `a` between crossings at `from` and `to`, towards the lower coordinate. */
     private static void bow(int[] line,int from,int to,int a){
@@ -44,9 +48,11 @@ public final class CityLayout {
     static int offset(int a,int from,int to,int t){return (int)Math.round(a*Math.sin(Math.PI*(t-from)/(double)(to-from)));}
 
     /** Distance across to the nearest north-south street's centre. */
-    int dx(int x,int z){int d=Integer.MAX_VALUE;for(int i=0;i<xs.size();i++)d=Math.min(d,Math.abs(x-nsAt(i,z)));return d;}
+    int dx(int x,int z){return Math.abs(x)<=H&&Math.abs(z)<=H?dxs[x+H][z+H]:dxSlow(x,z);}
+    int dz(int x,int z){return Math.abs(x)<=H&&Math.abs(z)<=H?dzs[x+H][z+H]:dzSlow(x,z);}
+    private int dxSlow(int x,int z){int d=Integer.MAX_VALUE;for(int i=0;i<xs.size();i++)d=Math.min(d,Math.abs(x-nsAt(i,z)));return d;}
     /** Distance across to the nearest east-west street's centre. */
-    int dz(int x,int z){int d=Integer.MAX_VALUE;for(int i=0;i<zs.size();i++)d=Math.min(d,Math.abs(z-ewAt(i,x)));return d;}
+    private int dzSlow(int x,int z){int d=Integer.MAX_VALUE;for(int i=0;i<zs.size();i++)d=Math.min(d,Math.abs(z-ewAt(i,x)));return d;}
     /** Centre x of north-south street i where it passes z. */
     int nsAt(int i,int z){return xs.get(i)+(Math.abs(z)<=H?ns[i][z+H]:0);}
     /** Centre z of east-west street i where it passes x. */

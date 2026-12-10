@@ -403,16 +403,24 @@ final class CityTerrain {
         /** Uma fatia de trabalho; verdadeiro quando terminou. */
         /** For the slow-tick log: which phase is running (0 scan, 1 overhangs, 2 solve, 5 floods, 3 removal, 4 plants). */
         int phase(){return phase;}
+        /** F11: a slice also ends after this much wall time (the counted budgets alone let ticks reach 70-125 ms). */
+        static final long STEP_NANOS=18_000_000L;
+        private long deadline=Long.MAX_VALUE;
+        private boolean time(){return System.nanoTime()<deadline;}
         boolean step(){
+            deadline=System.nanoTime()+STEP_NANOS;
+            try{return stepSlice();}finally{deadline=Long.MAX_VALUE;}
+        }
+        private boolean stepSlice(){
             switch(phase){
                 case 0->{ // troncos, folhas e plantas, lidos direto das seções de chunk que têm algum
                     int x0=(minX-MARGIN)>>4,x1=(maxX+MARGIN)>>4,z0=(minZ-MARGIN)>>4,z1=(maxZ+MARGIN)>>4,cw=x1-x0+1,count=cw*(z1-z0+1);
-                    for(int k=0;k<6&&chunk<count;k++,chunk++)scanChunk(x0+chunk%cw,z0+chunk/cw);
+                    for(int k=0;k<6&&chunk<count&&time();k++,chunk++)scanChunk(x0+chunk%cw,z0+chunk/cw);
                     if(chunk>=count)phase++;
                 }
                 case 1->{ // terra e rocha sem nada embaixo, nas colunas ao lado de um corte
                     int w0=maxX-minX+1,count=w0*(maxZ-minZ+1);
-                    for(int k=0;k<1500&&column<count;k++,column++)overhangColumn(minX+column%w0,minZ+column/w0);
+                    for(int k=0;k<1500&&column<count&&(k%64!=0||time());k++,column++)overhangColumn(minX+column%w0,minZ+column/w0);
                     if(column>=count)phase++;
                 }
                 case 2->{if(solveStep())phase++;}
@@ -420,7 +428,7 @@ final class CityTerrain {
                 case 3->{
                     if(!floodsDone){phase=5;return false;}
                     if(!remove){removedAt=doomed.size();}
-                    for(int k=0;k<4096&&removedAt<doomed.size();k++,removedAt++)w.setBlockState(BlockPos.fromLong(doomed.getLong(removedAt)),Blocks.AIR.getDefaultState(),FLAGS);
+                    for(int k=0;k<4096&&removedAt<doomed.size()&&(k%128!=0||time());k++,removedAt++)w.setBlockState(BlockPos.fromLong(doomed.getLong(removedAt)),Blocks.AIR.getDefaultState(),FLAGS);
                     if(removedAt>=doomed.size())phase++;
                 }
                 case 4->{plants();phase=6;
@@ -475,7 +483,7 @@ final class CityTerrain {
         private LongArrayList frontier,nextFrontier;
         /** One slice of the solve; true once it is complete. */
         private boolean solveStep(){
-            int budget=SOLVE_BUDGET;
+            int budget=time()?SOLVE_BUDGET:0;
             switch(solveStage){
                 case 0->{ // logs standing on firm ground (or in the town, or outside the box)
                     if(logOrder==null){logOrder=logs.toLongArray();solveAt=0;}
@@ -513,7 +521,7 @@ final class CityTerrain {
         /** Terra e rocha: um pedaço não mais largo que o limite de inundação que se apoia no nada. Cerca de 60 000 blocos examinados por tick. */
         private boolean floods(){
             int budget=60_000;
-            for(;nextOverhang<overhangs.size()&&budget>0;nextOverhang++){long start=overhangs.getLong(nextOverhang);if(seen.contains(start))continue;
+            for(;nextOverhang<overhangs.size()&&budget>0&&time();nextOverhang++){long start=overhangs.getLong(nextOverhang);if(seen.contains(start))continue;
                 var piece=new LongArrayList();var q=new LongArrayFIFOQueue();q.enqueue(start);seen.add(start);boolean rests=false;
                 while(!q.isEmpty()&&!rests){long p=q.dequeueLong();piece.add(p);if(piece.size()>flood){rests=true;break;}
                     var a=BlockPos.fromLong(p);if(!inBox(a.getX(),a.getZ())||built.test(a.getX(),a.getZ())){rests=true;break;}

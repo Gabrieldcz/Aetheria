@@ -84,6 +84,21 @@ public final class OceanTestCommands {
                 var ts=w.getEntitiesByClass(net.minecraft.entity.passive.TurtleEntity.class,p.getBoundingBox().expand(64),t->t.getCommandTags().contains(TurtleNesting.TAG));
                 for(var t:ts)com.aetheria.Aetheria.LOGGER.info("[OceanQA] nester at {} hasEgg={} digging={}",t.getBlockPos().toShortString(),t.hasEgg(),t.isDiggingSand());
                 com.aetheria.Aetheria.LOGGER.info("[OceanQA] nest status nesters={} eggs={} arrivals={}",ts.size(),eggs,TurtleNesting.arrivals());return eggs;})));
+        // F13: go to the nearest sea cave treasure ("cave") or sunken ruin chest ("ruin") within six chunks and look at it
+        // from a few blocks off, a little above.
+        root.then(CommandManager.literal("find").then(CommandManager.argument("kind",com.mojang.brigadier.arguments.StringArgumentType.word()).executes(c->{
+            var p=c.getSource().getPlayerOrThrow();var w=p.getServerWorld();String kind=com.mojang.brigadier.arguments.StringArgumentType.getString(c,"kind");
+            int cx=p.getBlockX()>>4,cz=p.getBlockZ()>>4;net.minecraft.block.entity.ChestBlockEntity best=null;double bd=Double.MAX_VALUE;
+            for(int x=cx-6;x<=cx+6;x++)for(int z=cz-6;z<=cz+6;z++){var ch=w.getChunkManager().getWorldChunk(x,z);if(ch==null)continue;
+                for(var be:ch.getBlockEntities().values()){if(!(be instanceof net.minecraft.block.entity.ChestBlockEntity chest))continue;
+                    boolean hit=kind.equals("cave")?chest.getCustomName()!=null&&"Tesouro da Gruta".equals(chest.getCustomName().getString())
+                        :chest.getLootTable()!=null&&chest.getLootTable().getValue().getPath().contains("underwater_ruin");
+                    double dist=chest.getPos().getSquaredDistance(p.getPos());if(hit&&dist<bd){bd=dist;best=chest;}}}
+            if(best==null){com.aetheria.Aetheria.LOGGER.info("[OceanQA] find {}: none near {}",kind,p.getBlockPos().toShortString());return 0;}
+            var at=best.getPos();var face=best.getCachedState().get(net.minecraft.block.ChestBlock.FACING);
+            var eye=at.offset(face,kind.equals("cave")?4:6).up(kind.equals("cave")?1:3);
+            p.teleport(w,eye.getX()+.5,eye.getY(),eye.getZ()+.5,java.util.Set.of(),face.getOpposite().asRotation(),kind.equals("cave")?12:25);
+            com.aetheria.Aetheria.LOGGER.info("[OceanQA] find {}: chest at {} loot={} facing {}",kind,at.toShortString(),best.getLootTable()==null?"-":best.getLootTable().getValue(),face);return 1;})));
         root.then(CommandManager.literal("dolphins").executes(c->{var p=c.getSource().getPlayerOrThrow();
             com.aetheria.Aetheria.LOGGER.info("[OceanQA] dolphins {} vehicle={} dolphinsNear={}",DolphinPlay.diagnostics(),p.getVehicle()==null?"none":net.minecraft.registry.Registries.ENTITY_TYPE.getId(p.getVehicle().getType()),
                 p.getServerWorld().getEntitiesByClass(net.minecraft.entity.passive.DolphinEntity.class,p.getBoundingBox().expand(24),x->true).size());return 1;}));

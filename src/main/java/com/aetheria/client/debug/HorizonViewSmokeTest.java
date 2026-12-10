@@ -123,6 +123,9 @@ public final class HorizonViewSmokeTest {
         if(s.name().contains("golfinho")&&tick==at+length(s)-10)command(c,"oceanqa dolphins");
         // ... "desova" brings a nesting turtle ashore near the camera and, before the picture, counts the eggs laid.
         if(s.name().contains("desova")&&tick==at+100)command(c,"oceanqa nest");
+        // ... "gruta" and "ruina" go to the nearest sea cave treasure or sunken ruin chest and look at it.
+        if(s.name().contains("gruta")&&tick==at+100)command(c,"oceanqa find cave");
+        if(s.name().contains("ruina")&&tick==at+100)command(c,"oceanqa find ruin");
         if(s.name().contains("desova")&&tick==at+length(s)-10)command(c,"oceanqa nest status");
         if(s.name().contains("templo-arco")&&tick==at+120)command(c,"suntemple arch");
         // ... and "covil-rei-vencer..." then strikes him down, to see the lair stay quiet afterwards.

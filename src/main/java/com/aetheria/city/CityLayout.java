@@ -89,13 +89,8 @@ public final class CityLayout {
         for(int a=want;a>=1;a--)if(clear(line,from,to,a,kept,northSouth))return a;
         return 0;
     }
-    /**
-     * Room a bow leaves behind the verge: the deepest town house (eleven) and its alley. Seven (the shallowest house) was
-     * too little: lots front a bowed verge at its nearest point and lose depth along the rest, and the alley takes one
-     * more; on seed 777 the squares where a lot fitted fell from 52 to 28 in Maré-Vela (10 houses to 6) with nearly the
-     * same open ground (2432 to 2390 columns).
-     */
-    static final int HOUSE=12;
+    /** Depth of a town house's lot and the alley behind it. */
+    static final int HOUSE=7;
     /** Free columns behind a straight street's verge and margin, all along the stretch, up to the first footprint (or 20). */
     static int room(int line,int from,int to,List<Box> kept,boolean northSouth){
         for(int k=0;k<20;k++){int c=line-4-k;if(c<-H)return k;

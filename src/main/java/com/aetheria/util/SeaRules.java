@@ -44,7 +44,12 @@ public final class SeaRules {
     /** Spray particles a tick over a stormy sea: none when calm, more in thunder. */
     public static int spray(boolean raining,boolean thunder,boolean ocean,boolean nearSurface){
         if(!raining||!ocean||!nearSurface)return 0;
-        return thunder?4:2;
+        return thunder?14:6;
+    }
+    /** One in how many ticks a breaking crest (a burst of spray along a wave) shows over a stormy sea; 0 for never. */
+    public static int crestOdds(boolean raining,boolean thunder,boolean ocean,boolean nearSurface){
+        if(!raining||!ocean||!nearSurface)return 0;
+        return thunder?6:15;
     }
     /** One in how many ticks a glow speck shows around a submerged camera: the deep glows, more so at night. */
     public static int glowOdds(int depth,boolean night){

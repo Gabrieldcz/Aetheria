@@ -110,9 +110,20 @@ public final class AmbientSea {
         var w=c.world;int n=com.aetheria.util.SeaRules.spray(w.isRaining(),w.isThundering(),ocean,Math.abs(eye.y-sea)<24);
         if(n==0)return;
         for(int i=0;i<n;i++){
-            double x=eye.x+(R.nextDouble()-.5)*24,z=eye.z+(R.nextDouble()-.5)*24;
+            double x=eye.x+(R.nextDouble()-.5)*32,z=eye.z+(R.nextDouble()-.5)*32;
             if(!water(w,x,sea-.5,z))continue;
             w.addParticle(R.nextInt(3)==0?net.minecraft.particle.ParticleTypes.CLOUD:net.minecraft.particle.ParticleTypes.SPLASH,x,sea+.2+R.nextDouble()*.6,z,.25+R.nextDouble()*.2,.05,.08);
+        }
+        // Now and then a wave breaks: a white line of spray and foam thrown up along its crest, downwind.
+        int crest=com.aetheria.util.SeaRules.crestOdds(w.isRaining(),w.isThundering(),ocean,Math.abs(eye.y-sea)<24);
+        if(crest>0&&R.nextInt(crest)==0){
+            double a=R.nextDouble()*6.28,d=6+R.nextDouble()*16,cx=eye.x+Math.cos(a)*d,cz=eye.z+Math.sin(a)*d;
+            if(water(w,cx,sea-.5,cz))for(int k=-5;k<=5;k++){
+                double x=cx+k*.5,z=cz+k*.35;
+                for(int j=0;j<3;j++)w.addParticle(j==0?net.minecraft.particle.ParticleTypes.CLOUD:net.minecraft.particle.ParticleTypes.SPLASH,
+                    x+R.nextGaussian()*.2,sea+.3+R.nextDouble()*1.2,z+R.nextGaussian()*.2,.3+R.nextDouble()*.15,.12+R.nextDouble()*.1,.1);
+                if(k%2==0)w.addParticle(net.minecraft.particle.ParticleTypes.BUBBLE_POP,x,sea+.1,z,0,.05,0);
+            }
         }
         if(--gustIn<=0){gustIn=(w.isThundering()?60:120)+R.nextInt(80);
             var gust=net.minecraft.registry.Registries.SOUND_EVENT.get(Identifier.of("aetheria","sfx.wind_gust"));

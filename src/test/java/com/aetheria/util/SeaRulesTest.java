@@ -31,5 +31,7 @@ class SeaRulesTest {
         assertEquals(0,SeaRules.leapEvery(true,true,true));assertTrue(SeaRules.leapEvery(false,true,true)<SeaRules.leapEvery(false,true,false));
         assertEquals(0,SeaRules.spray(false,false,true,true));assertTrue(SeaRules.spray(true,true,true,true)>SeaRules.spray(true,false,true,true));
         assertEquals(0,SeaRules.spray(true,true,true,false));
+        assertEquals(0,SeaRules.crestOdds(false,false,true,true));assertEquals(0,SeaRules.crestOdds(true,true,false,true));
+        assertTrue(SeaRules.crestOdds(true,true,true,true)<SeaRules.crestOdds(true,false,true,true),"thunder breaks crests more often");
     }
 }

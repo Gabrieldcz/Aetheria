@@ -9100,5 +9100,61 @@
       }
     ],
     "subtitle": "subtitles.aetheria.sfx.whale_song"
+  },
+  "sfx.amb_owl": {
+    "sounds": [
+      {
+        "name": "aetheria:sfx/amb_owl_0"
+      },
+      {
+        "name": "aetheria:sfx/amb_owl_1"
+      },
+      {
+        "name": "aetheria:sfx/amb_owl_2"
+      }
+    ],
+    "subtitle": "subtitles.aetheria.sfx.amb_owl"
+  },
+  "sfx.amb_frog": {
+    "sounds": [
+      {
+        "name": "aetheria:sfx/amb_frog_0"
+      },
+      {
+        "name": "aetheria:sfx/amb_frog_1"
+      },
+      {
+        "name": "aetheria:sfx/amb_frog_2"
+      }
+    ],
+    "subtitle": "subtitles.aetheria.sfx.amb_frog"
+  },
+  "sfx.amb_ember": {
+    "sounds": [
+      {
+        "name": "aetheria:sfx/amb_ember_0"
+      },
+      {
+        "name": "aetheria:sfx/amb_ember_1"
+      },
+      {
+        "name": "aetheria:sfx/amb_ember_2"
+      }
+    ],
+    "subtitle": "subtitles.aetheria.sfx.amb_ember"
+  },
+  "sfx.amb_creak": {
+    "sounds": [
+      {
+        "name": "aetheria:sfx/amb_creak_0"
+      },
+      {
+        "name": "aetheria:sfx/amb_creak_1"
+      },
+      {
+        "name": "aetheria:sfx/amb_creak_2"
+      }
+    ],
+    "subtitle": "subtitles.aetheria.sfx.amb_creak"
   }
 }

@@ -22,7 +22,7 @@ public final class ModSounds {
         "cast_slash","cast_heavy","cast_bow","cast_bolt","cast_ritual","cast_guard","cast_restore","cast_summon","cast_mobility","cast_martial",
         "hit_blade","hit_heavy","hit_martial","arrow_hit","fire_burst","frost_shatter","poison_hiss","holy_chime","shadow_drain",
         "thorn_crack","spark_zap","arcane_ping","heal_sparkle","ward_hum","blink","summon_appear","stone_skin","mist_veil","power_up",
-        "echo_strike","wind_gust","whale_song","earth_quake","water_splash","creature_lunge","creature_charge","boss_phase","boss_beam","boss_arena","boss_blink",
+        "echo_strike","wind_gust","whale_song","amb_owl","amb_frog","amb_ember","amb_creak","earth_quake","water_splash","creature_lunge","creature_charge","boss_phase","boss_beam","boss_arena","boss_blink",
         "boss_charge_astral","boss_charge_cinder","boss_charge_tide","boss_charge_root","boss_charge_void",
         "boss_impact_astral","boss_impact_cinder","boss_impact_tide","boss_impact_root","boss_impact_void","voice_blip",
         "boss_roar","creature_roar","sonic_wave","arena_rise","cave_omen","ominous_wake","portal_rise",

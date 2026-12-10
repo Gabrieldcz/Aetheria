@@ -7160,5 +7160,9 @@
   "sign.aetheria.sun_path.2": "COMO O SOL ANDA",
   "sign.aetheria.sun_path.3": "E DEIXE A NOITE",
   "sign.aetheria.sun_path.4": "DORMIR",
-  "subtitles.aetheria.sfx.whale_song": "Baleia canta"
+  "subtitles.aetheria.sfx.whale_song": "Baleia canta",
+  "subtitles.aetheria.sfx.amb_owl": "Coruja pia",
+  "subtitles.aetheria.sfx.amb_frog": "Sapo coaxa",
+  "subtitles.aetheria.sfx.amb_ember": "Brasa estala",
+  "subtitles.aetheria.sfx.amb_creak": "Tronco range"
 }

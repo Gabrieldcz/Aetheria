@@ -23,10 +23,11 @@ import net.minecraft.world.biome.Biome;
 import org.joml.Matrix4f;
 
 /**
- * F14: the desert's heat, client-only. In the hot hours of a clear day, out on the dunes, a mirage lies on the sand far
+ * F14: the desert's mirage, client-only. In the hot hours of a clear day, out on the dunes, a mirage lies on the sand far
  * ahead - a band of sky-coloured light like water, its top edge trembling - and fades as the walker comes near (it is
- * never reached; a new one shows further on a while later). Nearer, a faint strip of air trembles low over the sand.
- * Both thin out with the ambience setting; reduced motion stills the tremor.
+ * never reached; a new one shows further on a while later). It thins out with
+ * the ambience setting; reduced motion stills the tremor of its top edge. (A strip of trembling air nearer the eye was
+ * tried and dropped: a flat translucent quad reads as a pane of glass, not heat - real shimmer would need a post shader.)
  * Heights come from MOTION_BLOCKING: the client is not sent the NO_LEAVES map, and read it as the world's bottom.
  */
 @Environment(EnvType.CLIENT)
@@ -35,7 +36,7 @@ public final class AmbientDesert {
     private static final TagKey<Biome> DUNES=TagKey.of(RegistryKeys.BIOME,Identifier.of("aetheria","land/dune_land"));
     private static final int COLUMNS=12;
     private static ClientWorld world;
-    private static Vec3d mirage;private static int rest;private static boolean heat;private static float level;
+    private static Vec3d mirage;private static int rest;private static boolean heat;private static float level;private static String placed="";
     /** QA: the mirage's distance from the camera, or -1 when there is none. */
     public static double qaMirage(){var c=MinecraftClient.getInstance();return mirage==null||c.player==null?-1:Math.sqrt(sqH(mirage,c.player.getEyePos()));}
     public static boolean qaHeat(){return heat;}
@@ -52,7 +53,7 @@ public final class AmbientDesert {
         int ground=w.getTopY(Heightmap.Type.MOTION_BLOCKING,at.getX(),at.getZ());
         heat=level>0&&MirageRules.hot(w.getTimeOfDay(),w.isRaining())&&w.getBiome(at).isIn(DUNES)&&w.isSkyVisible(at)&&eye.y-ground<8;
         why="level="+level+" hot="+MirageRules.hot(w.getTimeOfDay(),w.isRaining())+" time="+w.getTimeOfDay()+" rain="+w.isRaining()+" dunes="+w.getBiome(at).isIn(DUNES)
-            +" biome="+w.getBiome(at).getKey().map(k->k.getValue().toString()).orElse("?")+" sky="+w.isSkyVisible(at)+" above="+(eye.y-ground);
+            +" biome="+w.getBiome(at).getKey().map(k->k.getValue().toString()).orElse("?")+" sky="+w.isSkyVisible(at)+" above="+(eye.y-ground)+" placed="+placed;
         if(!heat){mirage=null;return;}
         if(mirage!=null){
             double d=Math.sqrt(sqH(mirage,eye));
@@ -64,19 +65,19 @@ public final class AmbientDesert {
         double yaw=Math.toRadians(c.player.getYaw()+(w.random.nextFloat()-.5F)*30);
         double x=eye.x-Math.sin(yaw)*MirageRules.PLACE,z=eye.z+Math.cos(yaw)*MirageRules.PLACE;
         var p=BlockPos.ofFloored(x,0,z);
-        if(!w.isChunkLoaded(p.getX()>>4,p.getZ()>>4)||!w.getBiome(p.withY(ground)).isIn(DUNES))return;
+        if(!w.isChunkLoaded(p.getX()>>4,p.getZ()>>4)||!w.getBiome(p.withY(ground)).isIn(DUNES)){placed="not dunes there";return;}
         // On the line of the horizon, where the ground meets the sky: the steepest rise of the ground seen along the way,
         // carried out to the mirage's distance. Lying on the sand it was hidden by every dune between (heat5); at a fixed
         // height under the eye it floated in the sky when seen from a hill (heat6).
         double rise=-1;
         for(double d=8;d<=MirageRules.PLACE;d+=4){
             int gx=MathHelper.floor(eye.x-Math.sin(yaw)*d),gz=MathHelper.floor(eye.z+Math.cos(yaw)*d);
-            if(!w.isChunkLoaded(gx>>4,gz>>4))return;
+            if(!w.isChunkLoaded(gx>>4,gz>>4)){placed="unloaded";return;}
             rise=Math.max(rise,(w.getTopY(Heightmap.Type.MOTION_BLOCKING,gx,gz)-eye.y)/d);
         }
-        if(rise>=0)return; // a dune higher than the eye in the way: it would be behind it
+        if(rise>=0){placed="dune in the way";return;} // a dune higher than the eye in the way: it would be behind it
         int y=w.getTopY(Heightmap.Type.MOTION_BLOCKING,p.getX(),p.getZ());
-        mirage=new Vec3d(x,Math.max(y+.05,eye.y+rise*MirageRules.PLACE-.4),z);
+        mirage=new Vec3d(x,Math.max(y+.05,eye.y+rise*MirageRules.PLACE-.4),z);placed="yes";
     }
 
     public static void render(WorldRenderContext ctx){
@@ -91,11 +92,6 @@ public final class AmbientDesert {
             float fade=MirageRules.fade(Math.sqrt(sqH(mirage,cam)))*level;
             if(fade>0)band(v,m,mirage,cam,30,2.4F,(int)(fade*.95F*255),r,g,b,t,delta,still);
         }
-        // The heat itself: a faint trembling strip of air low over the sand, 16 blocks ahead of the eye.
-        var look=ctx.camera().getHorizontalPlane();
-        double hx=cam.x+look.x()*16,hz=cam.z+look.z()*16;
-        int hy=world.getTopY(Heightmap.Type.MOTION_BLOCKING,MathHelper.floor(hx),MathHelper.floor(hz));
-        if(hy<=cam.y)band(v,m,new Vec3d(hx,Math.max(hy+.1,cam.y-2.5),hz),cam,40,1.2F,(int)(.14F*level*255),255,250,235,t+40,delta,still);
         immediate.draw(layer);
     }
 

@@ -12,6 +12,8 @@ public final class SkyMountain {
     /** A coluna mais externa que o construtor precisa visitar. */
     public static final int EXTENT=(int)Math.ceil(RADIUS*1.27)+2;
     public static final int NONE=Integer.MIN_VALUE;
+    /** Width of a terrace ring and the share of it that stays level. */
+    static final double BAND=12,LEDGE=.55;
 
     /** Raio do sopé na direção de (x, z): cristas e ravinas para que a montanha não seja um cone. */
     public static double footRadius(double x,double z){
@@ -24,14 +26,15 @@ public final class SkyMountain {
         if(r<=PLATEAU)return TOP;
         double foot=footRadius(x,z);if(r>=foot)return NONE;
         double t=(r-PLATEAU)/(foot-PLATEAU);
+        // F16, second pass (nota 3: "segue um cone íngreme"): the flank is cut in rings BAND blocks wide; the inner part
+        // of each ring stays level at the ring's upper height, a wide terrace, and the outer part drops to the next as a
+        // cliff (bare rock with its strata). Steps six blocks high every few blocks read as a cone from afar.
+        double band=BAND/(foot-PLATEAU);int k=(int)(t/band);double u=t/band-k,t0=k*band,t1=Math.min(1,(k+1)*band);
+        double tt=u<LEDGE?t0:t0+(t1-t0)*(u-LEDGE)/(1-LEDGE);
         // Íngreme sob o cume, suavizando até um sopé manso: (1-t)^2 (1+0.8t).
-        double f=(1-t)*(1-t)*(1+.8*t);
+        double f=(1-tt)*(1-tt)*(1+.8*tt),fs=(1-t)*(1-t)*(1+.8*t);
         double rough=2.2*Math.sin(x*.13+z*.05)*Math.cos(z*.11-x*.04)+1.2*Math.sin((x-z)*.31);
-        // F16: terraces on the smooth profile (before the roughness), a ledge every six blocks with a short step
-        // down, so the flank reads as walkable ground and not a smooth cone; the profile stays monotonic.
-        int smooth=(int)Math.round((TOP-BASE)*f),m=Math.floorMod(smooth,6);
-        int terraced=smooth-m+(m>=4?(m-3)*2:0);
-        int y=(int)Math.round(BASE+terraced+rough*(1-f));
+        int y=(int)Math.round(BASE+(TOP-BASE)*f+rough*(1-fs)*.5);
         return Math.min(TOP-1,Math.max(BASE-2,y));
     }
     /** Face de baixo da coluna (o bloco mais baixo), ou {@link #NONE} fora dela. */

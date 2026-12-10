@@ -94,8 +94,24 @@ public final class CityQuarters {
     private static final Map<String,Integer> GROUND=new TreeMap<>(),BUILT=new TreeMap<>();private static int open;
     private static boolean[][] occupancy(ServerWorld w,CityRegion r,CityBlueprint b){
         GROUND.clear();BUILT.clear();open=0;
-        var t=new boolean[113][113];var xs=b.streets().x();var zs=b.streets().z();
-        for(int x=-56;x<=56;x++)for(int z=-56;z<=56;z++){
+        var t=new boolean[113][113];
+        for(int x=-56;x<=56;x++)surveyRow(w,r,b,t,x);
+        return settle(t,b);
+    }
+    /**
+     * F11: the same survey spread over ticks, a few rows at a time (all 113 rows in one tick took up to 54 ms in the
+     * outskirts' stage 5).
+     */
+    static final class InfillSurvey {
+        final ServerWorld w;final CityRegion r;final CityBlueprint b;final boolean[][] t=new boolean[113][113];int x=-56;
+        InfillSurvey(ServerWorld w,CityRegion r,CityBlueprint b){this.w=w;this.r=r;this.b=b;GROUND.clear();BUILT.clear();open=0;}
+        /** Surveys up to `rows` rows; true when all are done. */
+        boolean step(int rows){for(int n=0;n<rows&&x<=56;n++,x++)surveyRow(w,r,b,t,x);return x>56;}
+        List<Lot> lots(int max){return CityQuarters.lots(settle(t,b),b,new Random(r.id().hashCode()*131L+29+CitySiting.salt()),max);}
+    }
+    private static void surveyRow(ServerWorld w,CityRegion r,CityBlueprint b,boolean[][] t,int x){
+        var xs=b.streets().x();var zs=b.streets().z();
+        for(int z=-56;z<=56;z++){
             boolean used=Math.abs(x)<=21&&Math.abs(z)<=21||near(xs,x)<=3||near(zs,z)<=3||Math.hypot(Math.max(0,Math.abs(x)-50),Math.max(0,Math.abs(z)-50))>3;
             if(!used){
                 var ground=w.getBlockState(new BlockPos(r.x()+x,r.y(),r.z()+z));
@@ -106,6 +122,9 @@ public final class CityQuarters {
             }
             t[x+56][z+56]=used;
         }
+    }
+    private static boolean[][] settle(boolean[][] t,CityBlueprint b){
+        var xs=b.streets().x();var zs=b.streets().z();
         for(var res:b.residents())for(int dx=-2;dx<=2;dx++)for(int dz=-2;dz<=2;dz++)mark(t,res.x()+dx,res.z()+dz);
         // Mantém um beco de um bloco em volta de tudo o que já está de pé.
         var grown=new boolean[113][113];

@@ -234,7 +234,7 @@ public final class CityOutskirts {
 
     private static final class Job {
         final ServerWorld w;final CityRegion r;final CityBlueprint b;final Plan p;final CityQuarters.Style st;final CityStreets.Palette pal;
-        int stage,step;List<CityQuarters.Lot> infill;final List<int[]> lamps=new ArrayList<>();int built,laid;
+        int stage,step;List<CityQuarters.Lot> infill;CityQuarters.InfillSurvey survey;final List<int[]> lamps=new ArrayList<>();int built,laid;
         CityTerrain.Site site;CityTerrain.Cleanup cleanup;
         Job(ServerWorld w,CityRegion r,CityBlueprint b,Plan p){this.w=w;this.r=r;this.b=b;this.p=p;st=CityQuarters.style(r.id());pal=CityStreets.palette(r.id());}
     }
@@ -265,7 +265,8 @@ public final class CityOutskirts {
             }
             case 5->{ // os últimos gramados da cidade velha
                 // F11: the survey of the lawns (113x113 columns, 15 high) takes its own tick; the first house waits for the next.
-                if(j.infill==null){j.infill=CityQuarters.infill(j.w,j.r,j.b,24);return;}
+                if(j.infill==null){if(j.survey==null)j.survey=new CityQuarters.InfillSurvey(j.w,j.r,j.b);
+                    if(j.survey.step(16)){j.infill=j.survey.lots(24);j.survey=null;}return;}
                 if(j.step<j.infill.size()){var l=j.infill.get(j.step++);try{if(CityQuarters.house(j.w,j.r,j.st,l))j.built++;}catch(RuntimeException e){Aetheria.LOGGER.error("[City] infill house {} failed",l,e);}}
                 else next(j);
             }

@@ -65,9 +65,18 @@ public final class CityOutskirts {
         CityRegion unseen=null,best=null;double bestD=Double.MAX_VALUE;
         for(var id:IDS){var r=state.cities.get(id);
             if(failed.contains(id)||state.outskirts.getOrDefault(id,0)>=VERSION||!CityGenerator.catacombsSettled(w,id))continue;
-            if(state.quarters.getOrDefault(id,0)<CityQuarters.VERSION||state.streets.getOrDefault(id,0)<CityStreets.VERSION)continue;
             double near=Double.MAX_VALUE;
             for(var p:w.getPlayers())near=Math.min(near,p.squaredDistanceTo(r.x(),p.getY(),r.z()));
+            boolean paved=state.streets.getOrDefault(id,0)>=CityStreets.VERSION,housed=state.quarters.getOrDefault(id,0)>=CityQuarters.VERSION;
+            if(!paved||!housed){
+                // The streets and town houses came when a player first walked in (CityStreetLife), so they rose in front
+                // of them; out of sight they are laid now, one step a round, timed.
+                if(near<=(double)UNSEEN*UNSEEN)continue;
+                long t0=System.nanoTime();
+                if(!paved)CityStreets.pave(w,r,CityBlueprint.load(w,id));else CityQuarters.build(w,r,CityBlueprint.load(w,id));
+                Aetheria.LOGGER.info("[City] {} laid out of sight id={} in {} ms",paved?"quarters":"streets",id,(System.nanoTime()-t0)/1_000_000);
+                return;
+            }
             if(near>(double)UNSEEN*UNSEEN){if(unseen==null)unseen=r;}
             else if(near<bestD){bestD=near;best=r;}
         }

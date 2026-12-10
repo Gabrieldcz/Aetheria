@@ -61,6 +61,7 @@ public final class Aetheria implements ModInitializer {
         com.aetheria.lair.BeastLairs.init();
         com.aetheria.expansion.RealmNature.init();
         com.aetheria.expansion.DesertNight.init();
+        com.aetheria.expansion.SunTemple.init();
         com.aetheria.expansion.ArtisanBlocks.init();
         com.aetheria.expansion.RealmCommands.init();
         com.aetheria.expansion.MoonArchivePuzzle.init();

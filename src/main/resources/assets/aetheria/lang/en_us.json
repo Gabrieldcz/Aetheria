@@ -7151,5 +7151,13 @@
   "item.aetheria.atlantis.coral_helm.lore": "Breathe the sea like an Atlantean.",
   "item.aetheria.atlantis.fin_boots": "Fin Boots",
   "item.aetheria.atlantis.fin_boots.lore": "Swim as if you were running.",
-  "message.aetheria.lair.wake_scorpion": "The court's sand shudders. From the throne's shadow, claws and a stinger rise."
+  "message.aetheria.lair.wake_scorpion": "The court's sand shudders. From the throne's shadow, claws and a stinger rise.",
+  "block.aetheria.sun_temple_core": "Sun Temple Heart",
+  "message.aetheria.sun_temple.wrong": "The braziers go out in a breath of sand.",
+  "message.aetheria.sun_temple.hint": "A whisper in the stone: the sun rises in the east, stands high, and lies down in the west.",
+  "message.aetheria.sun_temple.open": "The red sandstone seal crumbles. The temple shows what it kept.",
+  "sign.aetheria.sun_path.1": "LIGHT THE FIRE",
+  "sign.aetheria.sun_path.2": "AS THE SUN GOES",
+  "sign.aetheria.sun_path.3": "AND LET THE",
+  "sign.aetheria.sun_path.4": "NIGHT SLEEP"
 }

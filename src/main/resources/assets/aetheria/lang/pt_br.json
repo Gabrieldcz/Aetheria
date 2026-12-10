@@ -7151,5 +7151,13 @@
   "item.aetheria.atlantis.coral_helm.lore": "Respire o mar como um atlante.",
   "item.aetheria.atlantis.fin_boots": "Botas de Barbatana",
   "item.aetheria.atlantis.fin_boots.lore": "Nade como quem corre.",
-  "message.aetheria.lair.wake_scorpion": "A areia do pátio estremece. Das sombras do trono, garras e um ferrão se erguem."
+  "message.aetheria.lair.wake_scorpion": "A areia do pátio estremece. Das sombras do trono, garras e um ferrão se erguem.",
+  "block.aetheria.sun_temple_core": "Coração do Templo do Sol",
+  "message.aetheria.sun_temple.wrong": "As braseiras se apagam num sopro de areia.",
+  "message.aetheria.sun_temple.hint": "Um sussurro na pedra: o sol nasce a leste, para no alto e se deita a oeste.",
+  "message.aetheria.sun_temple.open": "O selo de arenito vermelho se desfaz. O templo mostra o que guardava.",
+  "sign.aetheria.sun_path.1": "ACENDA O FOGO",
+  "sign.aetheria.sun_path.2": "COMO O SOL ANDA",
+  "sign.aetheria.sun_path.3": "E DEIXE A NOITE",
+  "sign.aetheria.sun_path.4": "DORMIR"
 }

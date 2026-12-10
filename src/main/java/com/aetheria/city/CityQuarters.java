@@ -373,7 +373,9 @@ public final class CityQuarters {
             // Ivy up one side wall from the ground, ragged at the top.
             int side=face.nextBoolean()?0:W-1,out=side==0?-1:W;var hang=side==0?VineBlock.EAST:VineBlock.WEST;
             for(int z=0;z<body;z++){int h=2+face.nextInt(Math.max(2,floors*4-2));
-                for(int y=1;y<=h;y++)if(f.get(out,y,z).isAir())f.set(out,y,z,Blocks.VINE.getDefaultState().with(hang,true));}
+                // Only up a face it can cling to: a window pane stops it (the vine would hang loose).
+                var vine=Blocks.VINE.getDefaultState().with(hang,true);
+                for(int y=1;y<=h;y++){if(!f.get(out,y,z).isAir()||!vine.rotate(f.rot).canPlaceAt(w,f.at(out,y,z)))break;f.set(out,y,z,vine);}}
         }
         // Telhado: uma empena íngreme; a cumeeira vai da rua para os fundos nas casas estreitas e acompanha a rua nas largas.
         boolean ridgeBack=W<=9;

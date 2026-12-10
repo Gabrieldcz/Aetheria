@@ -28,7 +28,7 @@ public final class CityGenerator {
  static final int[][] FLOOR_SAMPLES={{0,0},{-48,-48},{48,-48},{48,48},{-48,48},{0,-52},{0,52},{-52,0},{52,0}};
  static double reach(int x,int z){return Math.hypot(Math.max(0,Math.abs(x)-56),Math.max(0,Math.abs(z)-56))-8;}
  private static class Job {
-  final ServerWorld w;final CityBlueprint b;final CityRegion r;int column,piece,settle,finish,regrow;boolean terrain,finished;
+  final ServerWorld w;final CityBlueprint b;final CityRegion r;int column,piece,settle,finish,regrow,resident;boolean terrain,finished;
   CityTerrain.Site site;CityTerrain.Cleanup cleanup;
   /** What the last tick of the terrain stage spent its time on (for the slow-tick log). */
   String last="";
@@ -242,7 +242,9 @@ public final class CityGenerator {
     if(j.cleanup==null)j.cleanup=CityTerrain.cleanupOf(j.w,j.site,(x,z)->false,j.r);
     j.last=" cleanupPhase="+j.cleanup.phase();
     if(!j.cleanup.step())return;}
-   default->{long tr=System.nanoTime();residents(j);j.finished=true;j.last=" residents="+(System.nanoTime()-tr)/1_000_000+"ms";}
+   default->{ // the residents, one a tick (all at once took 55 ms in F11 QA)
+    if(j.resident<j.b.residents().size()){long tr=System.nanoTime();resident(j,j.b.residents().get(j.resident++));j.last=" resident="+(System.nanoTime()-tr)/1_000_000+"ms";return;}
+    j.finished=true;}
   }
   j.finish++;
  }
@@ -357,7 +359,7 @@ public final class CityGenerator {
  private static void gardens(Job j){for(var g:j.b.gardens())for(int x=-2;x<=2;x++)for(int z=-2;z<=2;z++){
    set(j,g.x()+x,0,g.z()+z,Blocks.MOSS_BLOCK.getDefaultState());if((x+z)%2==0)set(j,g.x()+x,1,g.z()+z,Blocks.AZALEA.getDefaultState());
   }}
- private static void residents(Job j){for(var r:j.b.residents()){
+ private static void resident(Job j,CityBlueprint.Resident r){{
   var n=StoryNpcs.TYPES.get(r.type()).create(j.w);if(n==null)throw new IllegalStateException("Resident absent "+r.type());
   n.refreshPositionAndAngles(j.r.x()+r.x()+.5,j.r.y()+1,j.r.z()+r.z()+.5,180,0);n.addCommandTag("aetheria_city_"+j.b.id());n.setPersistent();
   if(!j.w.spawnEntity(n))throw new IllegalStateException("Resident spawn failed");

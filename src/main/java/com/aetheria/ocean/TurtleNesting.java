@@ -50,10 +50,11 @@ public final class TurtleNesting {
             NEXT.put(p.getUuid(),now+NestRules.COOLDOWN_MIN+w.random.nextInt(NestRules.COOLDOWN_SPAN));
             if(!NestRules.arrive(w.getTimeOfDay(),beach,nesting,w.random.nextInt(3)))return null;
         }else if(nesting>=NestRules.MAX_NEAR)return null;
-        for(int attempt=0;attempt<24;attempt++){
-            double a=w.random.nextDouble()*Math.PI*2;int d=10+w.random.nextInt(30);
-            int x=p.getBlockX()+(int)(Math.cos(a)*d),z=p.getBlockZ()+(int)(Math.sin(a)*d);
-            BlockPos home=nest(w,x,z);if(home==null)continue;
+        // Every patch of beach sand within 40 blocks, every second column; one picked at random that has the sea close by.
+        var spots=new java.util.ArrayList<BlockPos>();
+        for(int dx=-40;dx<=40;dx+=2)for(int dz=-40;dz<=40;dz+=2){BlockPos h=nest(w,p.getBlockX()+dx,p.getBlockZ()+dz);if(h!=null)spots.add(h);}
+        java.util.Collections.shuffle(spots,new java.util.Random(w.random.nextLong()));
+        for(BlockPos home:spots.subList(0,Math.min(12,spots.size()))){
             BlockPos sea=water(w,home);if(sea==null)continue;
             var t=EntityType.TURTLE.create(w);if(t==null)return null;
             t.refreshPositionAndAngles(sea.getX()+.5,sea.getY(),sea.getZ()+.5,w.random.nextFloat()*360,0);
@@ -71,22 +72,22 @@ public final class TurtleNesting {
         return null;
     }
 
-    /** Dry sand two blocks or more above the sea, open to the sky, on a beach: where eggs can be laid. */
+    /** Dry sand at or a little above the waterline, open to the sky, on a beach: where eggs can be laid. */
     private static BlockPos nest(ServerWorld w,int x,int z){
         int top=w.getTopY(Heightmap.Type.MOTION_BLOCKING_NO_LEAVES,x,z)-1;
-        if(top<w.getSeaLevel()+1||top>w.getSeaLevel()+6)return null;
+        if(top<w.getSeaLevel()||top>w.getSeaLevel()+6)return null;
         BlockPos pos=new BlockPos(x,top,z);
         if(!w.getBlockState(pos).isOf(Blocks.SAND)||!w.getBlockState(pos.up()).isAir())return null;
         if(!w.getBiome(pos).isIn(BiomeTags.IS_BEACH))return null;
         return pos.up();
     }
 
-    /** Open water near the nest, out to 14 blocks, a block under the surface: where the turtle comes in from. */
+    /** Open water near the nest, out to 14 blocks, just under the surface (two deep if it can): where the turtle comes in from. */
     private static BlockPos water(ServerWorld w,BlockPos home){
         int sea=w.getSeaLevel()-1;
         for(int r=4;r<=14;r+=2)for(int k=0;k<12;k++){
             double a=k*Math.PI/6;BlockPos p=new BlockPos(home.getX()+(int)(Math.cos(a)*r),sea-1,home.getZ()+(int)(Math.sin(a)*r));
-            if(w.getFluidState(p).isIn(FluidTags.WATER)&&w.getFluidState(p.up()).isIn(FluidTags.WATER))return p;
+            if(w.getFluidState(p.up()).isIn(FluidTags.WATER)&&w.getBlockState(p.up(2)).isAir())return w.getFluidState(p).isIn(FluidTags.WATER)?p:p.up();
         }
         return null;
     }

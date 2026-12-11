@@ -16,7 +16,7 @@ public final class RoadRules {
     /** How far out of the gate the road runs straight before it starts to wander, and how far apart the bends are. */
     public static final int STRAIGHT=24,BEND=48,WANDER=12;
     /** A column of the road: the middle (packed dirt, gravel or planks) or the verge beside it. */
-    public static final int SIDE=1,MIDDLE=2,POST=3,CAMP=4;
+    public static final int SIDE=1,MIDDLE=2,POST=3,CAMP=4,MARK=5;
 
     /** The pairs (indices into the list) the network joins: n-1 of them, every city reached, the least road in all. */
     public static List<int[]> links(List<P> cities){
@@ -90,6 +90,30 @@ public final class RoadRules {
         return out;
     }
     public static final int CAMP_OFF=7;
+    /**
+     * A milestone: the post at {@code at} carries a sign that faces the road ({@code rotation}, the 16 steps of a
+     * standing sign, 0 facing south) and names the city {@code toEnd ? last : first} with the metres left along the road.
+     */
+    public record Mark(P at,int rotation,boolean toEnd,int metres){}
+    /**
+     * The first and the last lamp post of a road become milestones: just outside each gate, the way to the city at the
+     * other end and how far it is (F9 leftover: road signs). Metres along the road, rounded to tens.
+     */
+    public static List<Mark> marks(List<P> bends){
+        var posts=posts(bends);var out=new ArrayList<Mark>();if(posts.isEmpty())return out;
+        double[] lengths=lengths(bends);double total=lengths[lengths.length-1];
+        for(int k=0;k<(posts.size()>1?2:1);k++){
+            P p=k==0?posts.getFirst():posts.getLast();double along=nearest(bends,lengths,p.x(),p.z())[0];
+            double[] road=at(bends,lengths,along);
+            out.add(new Mark(p,rotationToward(road[0]-p.x(),road[1]-p.z()),k==0,(int)Math.round((k==0?total-along:along)/10)*10));
+        }
+        return out;
+    }
+    /** The standing-sign rotation (0..15, 0 facing south, 4 west, 8 north, 12 east) whose face points along (dx, dz). */
+    public static int rotationToward(double dx,double dz){
+        double yaw=Math.toDegrees(Math.atan2(-dx,dz));
+        return (int)Math.floor(yaw*16/360+.5)&15;
+    }
     /** Distance along the road at each bend (the first is 0, the last the road's length). */
     public static double[] lengths(List<P> bends){
         double[] out=new double[bends.size()];

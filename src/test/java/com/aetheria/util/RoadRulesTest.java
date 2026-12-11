@@ -91,4 +91,21 @@ class RoadRulesTest {
             assertNotEquals(RoadRules.MIDDLE,cols.getOrDefault(RoadRules.pack(c.x(),c.z()),0),"camp "+c+" on the road");
         }
     }
+    @Test void milestonesFaceTheRoadAndCountWhatIsLeft(){
+        assertEquals(0,RoadRules.rotationToward(0,1));assertEquals(4,RoadRules.rotationToward(-1,0));
+        assertEquals(8,RoadRules.rotationToward(0,-1));assertEquals(12,RoadRules.rotationToward(1,0));
+        var route=RoadRules.route(CITIES.get(0),112,CITIES.get(1),104,RoadRules.pairSeed("valcoroa","limiar"));
+        var marks=RoadRules.marks(route);var posts=RoadRules.posts(route);double[] lengths=RoadRules.lengths(route);
+        assertEquals(2,marks.size());
+        assertEquals(posts.getFirst(),marks.get(0).at());assertEquals(posts.getLast(),marks.get(1).at());
+        assertTrue(marks.get(0).toEnd()&&!marks.get(1).toEnd());
+        double total=lengths[lengths.length-1];
+        // Near the start, nearly the whole road is left to the far city; near the end, nearly all of it back.
+        for(var m:marks){assertEquals(0,m.metres()%10);assertTrue(m.metres()>total-250&&m.metres()<=total+10,m+" of "+total);}
+        // The sign's face points at the road, within one step of the 16.
+        for(var m:marks){double along=RoadRules.nearest(route,lengths,m.at().x(),m.at().z())[0];double[] r=RoadRules.at(route,lengths,along);
+            double yaw=m.rotation()*22.5,fx=-Math.sin(Math.toRadians(yaw)),fz=Math.cos(Math.toRadians(yaw));
+            double dx=r[0]-m.at().x(),dz=r[1]-m.at().z(),len=Math.hypot(dx,dz);
+            assertTrue((fx*dx+fz*dz)/len>Math.cos(Math.toRadians(23)),m+" faces away from the road");}
+    }
 }

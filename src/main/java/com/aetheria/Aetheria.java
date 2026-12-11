@@ -133,6 +133,6 @@ public final class Aetheria implements ModInitializer {
         if (net.fabricmc.loader.api.FabricLoader.getInstance().isDevelopmentEnvironment()) com.aetheria.exploration.AdventureTestCommands.init();
         if (net.fabricmc.loader.api.FabricLoader.getInstance().isDevelopmentEnvironment()) com.aetheria.expansion.RealmTestCommands.init();
         if (net.fabricmc.loader.api.FabricLoader.getInstance().isDevelopmentEnvironment()) { com.aetheria.ocean.OceanTestCommands.init(); com.aetheria.audit.FoeTestCommands.init(); }
-        LOGGER.info("[Aetheria] Inicializado. Aetheria 0.12.0-dev: ecologia e diário de campo em validação.");
+        LOGGER.info("[Aetheria] Inicializado. Aetheria 0.13.0 (Renascimento).");
     }
 }

@@ -39,6 +39,8 @@ public final class UnderworldTour {
             // F5: once per boss and move, the frame the blow lands on.
             if(boss!=null&&boss.isAlive()&&boss.move()!=0&&contacts.add(boss.bossId()+":"+boss.move()))capture(c,"uw-"+boss.bossId()+"-contact-"+boss.move()+".png");}lastHp=hp;
         // F5: the helm's warned blow (tick 60: the wedge is drawn at 56, the blow at 70); the darkness must be gone by then.
+        // The helm is drawn at random (weight 1.3 from phase 2) and can miss a whole fight: once in phase 2, ask for it once.
+        if(boss instanceof com.aetheria.underworld.HadesEntity&&boss.isAlive()&&boss.bossPhase()>=2&&contacts.add("helm-asked"))command(c,"tag @e[type=aetheria:hades] add aetheria_qa_helm");
         if(boss instanceof com.aetheria.underworld.HadesEntity&&boss.isAlive()&&boss.move()==com.aetheria.util.UnderworldRules.H_HELM&&boss.moveSeconds(0)>=3F&&contacts.add("helm-warning")){
             var dark=c.player.getStatusEffect(net.minecraft.entity.effect.StatusEffects.DARKNESS);
             Aetheria.LOGGER.info("[UnderworldQA] helm warning darkness={} fade={}",dark!=null,dark==null?0:dark.getFadeFactor(c.player,0));

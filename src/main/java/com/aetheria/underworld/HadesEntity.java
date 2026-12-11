@@ -44,6 +44,8 @@ public final class HadesEntity extends UnderworldBoss {
         boolean signature=casts++%3==2&&canJudgement;
         int move=hadesMove(d,still,minions(),bossPhase(),signature,lastMove,repeats,random.nextDouble());
         if(move==H_JUDGEMENT&&!canJudgement)move=hadesMove(d,still,minions(),Math.min(2,bossPhase()),false,lastMove,repeats,random.nextDouble());
+        // QA only (UnderworldTour): a tag asks for the helm once, so its warning can be photographed in every run.
+        if(bossPhase()>=2&&removeCommandTag("aetheria_qa_helm"))move=H_HELM;
         if(move==H_JUDGEMENT)nextJudgement=com.aetheria.util.BossEncounterRules.nextArenaTick(combatTicks+length("hades",H_JUDGEMENT));
         return move;
     }
@@ -127,7 +129,9 @@ public final class HadesEntity extends UnderworldBoss {
                 if(t==0){
                     say(w,"helm");setInvisible(true);sound(w,SoundEvents.ENTITY_ILLUSIONER_MIRROR_MOVE,1.4F,.5F);
                     w.spawnParticles(ParticleTypes.LARGE_SMOKE,getX(),getY()+1.5,getZ(),40,.6,1.2,.6,.03);
-                    for(var p:w.getPlayers(this::eligible))p.addStatusEffect(new StatusEffectInstance(StatusEffects.DARKNESS,70,0),this);
+                    // 52 ticks: the darkness fades over its last 22 and is gone before the warned blow's wedge at 56
+                    // (F5: at 70 it lasted through the whole warning, and the warning could not be seen).
+                    for(var p:w.getPlayers(this::eligible))p.addStatusEffect(new StatusEffectInstance(StatusEffects.DARKNESS,52,0),this);
                 }
                 if(t>0&&t<56){
                     if(t%5==0)getNavigation().startMovingTo(target,1.25);

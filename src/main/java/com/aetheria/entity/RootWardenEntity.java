@@ -91,7 +91,7 @@ public final class RootWardenEntity extends HostileEntity {
         int desired = com.aetheria.util.CombatRules.phase(getHealth(), getMaxHealth());
         if (desired > phase()) {
             dataTracker.set(PHASE, desired); dataTracker.set(SHIELDED, true); transition = 40;
-            dataTracker.set(CASTING, false); windup = 0; bar.setColor(desired == 3 ? BossBar.Color.RED : BossBar.Color.PURPLE);
+            dataTracker.set(CASTING, false); windup = 0; dataTracker.set(VISUAL_ATTACK, 0); bar.setColor(desired == 3 ? BossBar.Color.RED : BossBar.Color.PURPLE);
             if (level.getBlockEntity(controller) instanceof DungeonCoreBlockEntity core) core.activateAnchors();
             com.aetheria.registry.ModSounds.play(level, getPos(), "boss_roar", SoundCategory.HOSTILE, 1.5F, .8F);
             com.aetheria.registry.ModSounds.play(level, getPos(), "boss_phase", SoundCategory.HOSTILE, 1.2F, .9F);

@@ -77,6 +77,8 @@ public final class HorizonViewSmokeTest {
             command(c,"time set "+s.time());
             // F16: a view named "nv-..." is shot with night vision (dark places such as the Nether citadel).
             command(c,s.name().startsWith("nv-")?"effect give @s minecraft:night_vision 9999 0 true":"effect clear @s minecraft:night_vision");
+            // A view named "...-hud" keeps the HUD on, for what only the HUD shows (the frost frame of the cold nights, F14).
+            c.options.hudHidden=!s.name().endsWith("-hud");
             command(c,"gamemode "+s.mode());
             // F14: a view stood in survival (the cold nights, a lair's master waking) must not kill the camera: not the fall
             // from y=200 of a "g+N" view, nor a cactus, nor the night's creatures (resistance does not stop the freezing,

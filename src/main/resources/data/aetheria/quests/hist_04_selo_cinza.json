@@ -3,7 +3,7 @@
   "title": "O preço da ordem",
   "npc": "brasa",
   "tier": 3,
-  "description": "Ouça Brasa em Forjaluto. No santuário de Cinza em (-1536,-768) do spawn, vença o Arconte. Entregue dois ferros à forja e estabilize o segundo selo com o testemunho de Brasa.",
+  "description": "Ouça Brasa em Forjaluto. No santuário de Cinza, longe a oeste do ponto de partida, vença o Arconte. Entregue dois ferros à forja e estabilize o segundo selo com o testemunho de Brasa.",
   "prerequisites": [
     "hist_03_selo_memoria"
   ],
@@ -18,7 +18,7 @@
       "type": "REACH_LOCATION",
       "target": "aetheria:seal_2;0;1;0;24",
       "count": 1,
-      "text": "Chegar a Cinza: spawn (-1536,-768)"
+      "text": "Chegar a Cinza, a oeste"
     },
     {
       "type": "DEFEAT_BOSS",
@@ -55,9 +55,9 @@
     ]
   },
   "dialogue": {
-    "available": "O Arconte conserva uma ordem que ninguém mais pediu. O santuário está em (-1536,-768) do spawn. Ouça-me antes de partir; volte inteiro.",
-    "active": "Vença o Arconte no santuário de Cinza, em (-1536,-768). Depois traga dois ferros à minha forja. O resto eu conserto. Se o resto colaborar.",
+    "available": "O Arconte conserva uma ordem que ninguém mais pediu. O santuário está longe a oeste do ponto de partida. Ouça-me antes de partir; volte inteiro.",
+    "active": "Vença o Arconte no santuário de Cinza, longe a oeste. Depois traga dois ferros à minha forja. O resto eu conserto. Se o resto colaborar.",
     "completed": "As cidades compraram segurança com o amanhã. Não repetiremos a troca. Cinza resiste. Mael espera no cais de Maré-Vela, ao sul.",
-    "claimed": "Procure Mael em Maré-Vela; o selo de Maré fica em (+1024,+1536) do spawn. A forja e a ronda também precisam de ajuda."
+    "claimed": "Procure Mael em Maré-Vela; o selo de Maré fica longe a sudeste do ponto de partida. A forja e a ronda também precisam de ajuda."
   }
 }

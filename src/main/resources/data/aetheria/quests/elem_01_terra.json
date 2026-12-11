@@ -3,7 +3,7 @@
   "title": "Provação da Terra",
   "npc": "salvia",
   "tier": 6,
-  "description": "Raiz está firme, mas o chão do santuário ainda treme. Volte a Raiz, em (-1024,+1536) do spawn, toque a pedra do selo para acordar o eco da terra, segure o círculo contra os Espreitadores e mostre ao chão que suas habilidades trabalham juntas. Provação opcional.",
+  "description": "Raiz está firme, mas o chão do santuário ainda treme. Volte a Raiz, longe a sudoeste do ponto de partida, toque a pedra do selo para acordar o eco da terra, segure o círculo contra os Espreitadores e mostre ao chão que suas habilidades trabalham juntas. Provação opcional.",
   "prerequisites": [
     "hist_06_selo_raiz"
   ],

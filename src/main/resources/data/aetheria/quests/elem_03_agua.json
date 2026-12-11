@@ -3,7 +3,7 @@
   "title": "Provação da Água",
   "npc": "mael",
   "tier": 5,
-  "description": "Depois do rito dos nomes, a maré do santuário não baixou. Volte a Maré, em (+1024,+1536) do spawn, toque a pedra do selo, resista aos afogados que a água devolver e deixe suas habilidades correrem até ela se acalmar. Provação opcional.",
+  "description": "Depois do rito dos nomes, a maré do santuário não baixou. Volte a Maré, longe a sudeste do ponto de partida, toque a pedra do selo, resista aos afogados que a água devolver e deixe suas habilidades correrem até ela se acalmar. Provação opcional.",
   "prerequisites": [
     "hist_05_selo_mare"
   ],

@@ -3,7 +3,7 @@
   "title": "O céu que não esquece",
   "npc": "elian",
   "tier": 2,
-  "description": "Encontre o santuário de Memória em (+1024,-1024) do spawn. Vença sua Sentinela dentro da arena e volte a Elian em Vidral com um fragmento de cristal. Não destrua o selo: estabilize-o.",
+  "description": "Encontre o santuário de Memória longe a nordeste do ponto de partida. Vença sua Sentinela dentro da arena e volte a Elian em Vidral com um fragmento de cristal. Não destrua o selo: estabilize-o.",
   "prerequisites": [
     "hist_02_mapa_partido"
   ],
@@ -12,7 +12,7 @@
       "type": "REACH_LOCATION",
       "target": "aetheria:seal_1;0;1;0;24",
       "count": 1,
-      "text": "Chegar a Memória: spawn (+1024,-1024)"
+      "text": "Chegar a Memória, a nordeste"
     },
     {
       "type": "DEFEAT_BOSS",
@@ -49,9 +49,9 @@
     ]
   },
   "dialogue": {
-    "available": "A Sentinela guarda a noite em que os guardiões traíram sua própria promessa. Vá a (+1024,-1024) do spawn; ela despertará no santuário.",
-    "active": "O santuário de Memória está em (+1024,-1024). Vença a Sentinela ali, traga um fragmento de cristal a Vidral e eu preservarei seu testemunho.",
+    "available": "A Sentinela guarda a noite em que os guardiões traíram sua própria promessa. Vá longe a nordeste do ponto de partida; ela despertará no santuário.",
+    "active": "O santuário de Memória está longe a nordeste. Vença a Sentinela ali, traga um fragmento de cristal a Vidral e eu preservarei seu testemunho.",
     "completed": "O céu recorda: Herobrine chamou sua prisão de paz. Memória se estabiliza porque alguém aceita lembrar. Brasa espera em Forjaluto, a oeste.",
-    "claimed": "Memória resiste. Brasa, na forja de Forjaluto, conhece Cinza em (-1536,-768) do spawn. Meu caderno perdido agora também pode ser recuperado."
+    "claimed": "Memória resiste. Brasa, na forja de Forjaluto, conhece Cinza longe a oeste do ponto de partida. Meu caderno perdido agora também pode ser recuperado."
   }
 }

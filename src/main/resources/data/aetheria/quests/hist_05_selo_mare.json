@@ -3,7 +3,7 @@
   "title": "Nomes sob a água",
   "npc": "mael",
   "tier": 4,
-  "description": "Visite o santuário de Maré em (+1024,+1536) do spawn. Reúna oito algas e entregue-as a Mael em Maré-Vela, como lastro do rito. Os nomes esquecidos precisam de uma testemunha. A Guardiã das Marés desperta quando você chega: vença-a antes do rito.",
+  "description": "Visite o santuário de Maré longe a sudeste do ponto de partida. Reúna oito algas e entregue-as a Mael em Maré-Vela, como lastro do rito. Os nomes esquecidos precisam de uma testemunha. A Guardiã das Marés desperta quando você chega: vença-a antes do rito.",
   "prerequisites": [
     "hist_04_selo_cinza"
   ],
@@ -12,7 +12,7 @@
       "type": "REACH_LOCATION",
       "target": "aetheria:seal_3;0;1;0;24",
       "count": 1,
-      "text": "Chegar a Maré: spawn (+1024,+1536)"
+      "text": "Chegar a Maré, a sudeste"
     },
     {
       "type": "DEFEAT_BOSS",
@@ -55,9 +55,9 @@
     ]
   },
   "dialogue": {
-    "available": "A maré devolve objetos; nomes, nem sempre. Vá ao santuário em (+1024,+1536) do spawn. Traga oito algas: os vivos ainda precisam de lastro.",
+    "available": "A maré devolve objetos; nomes, nem sempre. Vá ao santuário longe a sudeste do ponto de partida. Traga oito algas: os vivos ainda precisam de lastro.",
     "active": "Visite o santuário de Maré, reúna oito algas e entregue-as a mim no cais de Maré-Vela. Escute da margem. Ela costuma ser menos molhada.",
     "completed": "Pronunciamos seus nomes. Nenhuma promessa os trará de volta, mas o silêncio não os levará outra vez. Procure Sálvia em Vidral.",
-    "claimed": "Maré resiste. Sálvia conhece Raiz, em (-1024,+1536) do spawn. Mael e Nilo têm novos pedidos sobre as rotas e o farol."
+    "claimed": "Maré resiste. Sálvia conhece Raiz, longe a sudoeste do ponto de partida. Mael e Nilo têm novos pedidos sobre as rotas e o farol."
   }
 }

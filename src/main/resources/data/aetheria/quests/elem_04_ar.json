@@ -3,7 +3,7 @@
   "title": "Provação do Ar",
   "npc": "nilo",
   "tier": 3,
-  "description": "Sobre o santuário de Memória sopra um vento que não vem de lugar nenhum, e os instrumentos de Nilo enlouquecem. Volte a Memória, em (+1024,-1024) do spawn, toque a pedra do selo, enfrente os ecos alados que o vento soltar e use suas habilidades até o ar assentar. Provação opcional.",
+  "description": "Sobre o santuário de Memória sopra um vento que não vem de lugar nenhum, e os instrumentos de Nilo enlouquecem. Volte a Memória, longe a nordeste do ponto de partida, toque a pedra do selo, enfrente os ecos alados que o vento soltar e use suas habilidades até o ar assentar. Provação opcional.",
   "prerequisites": [
     "hist_03_selo_memoria"
   ],

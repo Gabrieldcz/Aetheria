@@ -3,7 +3,7 @@
   "title": "Provação do Fogo",
   "npc": "brasa",
   "tier": 4,
-  "description": "A arena de Cinza esfriou depressa demais, e fogo que esfria depressa guarda rancor. Volte a Cinza, em (-1536,-768) do spawn, acenda o selo com as mãos, aguente os Arqueiros Basálticos que a brasa chamar e gaste suas habilidades até a arena aquecer. Provação opcional.",
+  "description": "A arena de Cinza esfriou depressa demais, e fogo que esfria depressa guarda rancor. Volte a Cinza, longe a oeste do ponto de partida, acenda o selo com as mãos, aguente os Arqueiros Basálticos que a brasa chamar e gaste suas habilidades até a arena aquecer. Provação opcional.",
   "prerequisites": [
     "hist_04_selo_cinza"
   ],

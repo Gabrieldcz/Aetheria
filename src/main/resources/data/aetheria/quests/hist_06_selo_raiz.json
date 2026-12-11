@@ -3,7 +3,7 @@
   "title": "O pacto dos vivos",
   "npc": "salvia",
   "tier": 5,
-  "description": "Visite o santuário de Raiz em (-1024,+1536) do spawn, na trilha da lua. Entregue oito bagas brilhantes a Sálvia em Vidral e leve seu testemunho a Véspera, no portão sul de Limiar. O Arauto das Raízes desperta quando você chega: vença-o antes do pacto.",
+  "description": "Visite o santuário de Raiz longe a sudoeste do ponto de partida, na trilha da lua. Entregue oito bagas brilhantes a Sálvia em Vidral e leve seu testemunho a Véspera, no portão sul de Limiar. O Arauto das Raízes desperta quando você chega: vença-o antes do pacto.",
   "prerequisites": [
     "hist_05_selo_mare"
   ],
@@ -12,7 +12,7 @@
       "type": "REACH_LOCATION",
       "target": "aetheria:seal_4;0;1;0;24",
       "count": 1,
-      "text": "Chegar a Raiz: spawn (-1024,+1536)"
+      "text": "Chegar a Raiz, a sudoeste"
     },
     {
       "type": "DEFEAT_BOSS",
@@ -49,9 +49,9 @@
     ]
   },
   "dialogue": {
-    "available": "A memória pertence aos vivos. Visite Raiz em (-1024,+1536) do spawn; depois traga oito bagas brilhantes. Deixe raízes para quem vem depois.",
-    "active": "Raiz espera em (-1024,+1536). Entregue oito bagas a mim em Vidral e ouça Véspera no portão sul de Limiar. A ronda também é uma promessa.",
-    "completed": "Guardaremos quem ainda pode voltar. Raiz se firma. Nilo espera em Limiar; o último santuário está no End, em (0,-2560) do spawn original.",
+    "available": "A memória pertence aos vivos. Visite Raiz longe a sudoeste do ponto de partida; depois traga oito bagas brilhantes. Deixe raízes para quem vem depois.",
+    "active": "Raiz espera longe a sudoeste. Entregue oito bagas a mim em Vidral e ouça Véspera no portão sul de Limiar. A ronda também é uma promessa.",
+    "completed": "Guardaremos quem ainda pode voltar. Raiz se firma. Nilo espera em Limiar; o último santuário está no End, bem ao norte da ilha central.",
     "claimed": "Raiz resiste. Procure Nilo no observatório de Limiar. Elian e Orun têm relatos novos; nenhum deles precisa de mais animais mortos."
   }
 }

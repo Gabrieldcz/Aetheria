@@ -3,7 +3,7 @@
   "title": "A última testemunha",
   "npc": "nilo",
   "tier": 6,
-  "description": "Entre no End pelos meios conhecidos e visite Vazio em (0,-2560), relativo ao spawn original. Reúna quatro pérolas e entregue-as a Nilo em Limiar. Ouça Iara para unir os cinco testemunhos. O Eco do Vazio desperta quando você chega: vença-o antes do testemunho.",
+  "description": "Entre no End pelos meios conhecidos e visite Vazio bem ao norte da ilha central. Reúna quatro pérolas e entregue-as a Nilo em Limiar. Ouça Iara para unir os cinco testemunhos. O Eco do Vazio desperta quando você chega: vença-o antes do testemunho.",
   "prerequisites": [
     "hist_06_selo_raiz"
   ],
@@ -12,7 +12,7 @@
       "type": "REACH_LOCATION",
       "target": "aetheria:seal_5;0;1;0;24",
       "count": 1,
-      "text": "Visitar Vazio no End: spawn (0,-2560)"
+      "text": "Visitar Vazio no End, ao norte da ilha central"
     },
     {
       "type": "DEFEAT_BOSS",
@@ -55,8 +55,8 @@
     ]
   },
   "dialogue": {
-    "available": "O último mapa não termina neste mundo. No End, Vazio espera em (0,-2560) do spawn original. Traga quatro pérolas; Iara ouvirá o que restou.",
-    "active": "Visite Vazio no End em (0,-2560), reúna quatro pérolas e entregue-as a mim em Limiar. Depois procure Iara na praça. Marque a volta.",
+    "available": "O último mapa não termina neste mundo. No End, Vazio espera bem ao norte da ilha central. Traga quatro pérolas; Iara ouvirá o que restou.",
+    "active": "Visite Vazio no End, bem ao norte da ilha central, reúna quatro pérolas e entregue-as a mim em Limiar. Depois procure Iara na praça. Marque a volta.",
     "completed": "Cinco selos, cinco escolhas. Herobrine sussurra: eu poderia poupar vocês de escolher. Iara responde: então não seríamos nós. Vazio se estabiliza.",
     "claimed": "Os cinco selos resistem. Iara tem uma última lanterna para Véspera. A Convergência e o confronto com Herobrine aguardam a próxima sessão."
   }

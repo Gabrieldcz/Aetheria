@@ -38,6 +38,11 @@ public final class UnderworldTour {
         float hp=c.player.getHealth()+c.player.getAbsorptionAmount();if(hp<lastHp-.01F&&c.player.hurtTime>0){float loss=lastHp-hp;maxHit=Math.max(maxHit,loss);lossSum+=loss;lossCount++;
             // F5: once per boss and move, the frame the blow lands on.
             if(boss!=null&&boss.isAlive()&&boss.move()!=0&&contacts.add(boss.bossId()+":"+boss.move()))capture(c,"uw-"+boss.bossId()+"-contact-"+boss.move()+".png");}lastHp=hp;
+        // F5: the helm's warned blow (tick 60: the wedge is drawn at 56, the blow at 70); the darkness must be gone by then.
+        if(boss instanceof com.aetheria.underworld.HadesEntity&&boss.isAlive()&&boss.move()==com.aetheria.util.UnderworldRules.H_HELM&&boss.moveSeconds(0)>=3F&&contacts.add("helm-warning")){
+            var dark=c.player.getStatusEffect(net.minecraft.entity.effect.StatusEffects.DARKNESS);
+            Aetheria.LOGGER.info("[UnderworldQA] helm warning darkness={} fade={}",dark!=null,dark==null?0:dark.getFadeFactor(c.player,0));
+            capture(c,"uw-hades-helm-warning.png");}
         if(respawned&&c.player.isAlive()){respawned=false;if(stage>=3&&stage<=5)command(c,"aetheria underworld tp");if(stage==6)command(c,"aetheria olympus tp");if(stage==8)command(c,"aetheria tartarus tp");gear(c);}
         if(c.currentScreen instanceof net.minecraft.client.gui.screen.GameMenuScreen||c.currentScreen instanceof com.aetheria.client.CharacterScreen)c.setScreen(null);
         if(tick==20)net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking.send(new com.aetheria.network.CharacterActionPayload("create","warrior","human"));

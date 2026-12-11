@@ -104,7 +104,13 @@ public final class CityQuarters {
             }
             loaded=true;
             if(lots==null){
-                if(x<=56){for(int n=0;n<8&&x<=56;n++,x++)surveyRow(w,r,b,t,x);return false;}
+                if(x<=56){
+                    // QA only: where the first slice's time goes (it alone passed 60 ms in lift12), row by row.
+                    boolean qa=Boolean.getBoolean("aetheria.isolatedQa")&&x==-56;long t0=System.nanoTime();var rows=qa?new StringBuilder():null;
+                    if(qa){CityLayout.of(w,r.id(),b);rows.append("layout=").append((System.nanoTime()-t0)/100_000/10.0);}
+                    for(int n=0;n<8&&x<=56;n++,x++){long a=System.nanoTime();surveyRow(w,r,b,t,x);if(qa)rows.append(' ').append((System.nanoTime()-a)/100_000/10.0);}
+                    if(qa)Aetheria.LOGGER.info("[City] first survey slice id={} total={} ms parts={}",r.id(),(System.nanoTime()-t0)/100_000/10.0,rows);
+                    return false;}
                 // The choice of lots on a tick of its own (with the last rows it reached 63-68 ms).
                 var L=CityLayout.of(w,r.id(),b);var grid=settle(t,b,L);var before=Boolean.getBoolean("aetheria.isolatedQa")?copy(grid):null;
                 lots=CityQuarters.lots(grid,L,new Random(r.id().hashCode()*31L+7+CitySiting.salt()));

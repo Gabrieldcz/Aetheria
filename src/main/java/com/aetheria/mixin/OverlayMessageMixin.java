@@ -71,6 +71,9 @@ public abstract class OverlayMessageMixin {
     private void aetheria$lift(DrawContext c,RenderTickCounter counter,CallbackInfo ci){
         float lift=ResourceHud.active()?HudLayout.lift(ResourceHud.plan(),c.getScaledWindowHeight()-68,1):0;
         lift+=aetheria$clearOfChat(c,c.getScaledWindowHeight()-68-lift,overlayMessage==null?-1:MinecraftClient.getInstance().textRenderer.getWidth(overlayMessage));
+        // Always a line above the item name, wherever the name went (both rose to the same place over the chat, f8-itemname-2).
+        float name=aetheria$nameScreenY(c);
+        if(!Float.isNaN(name))lift=Math.max(lift,c.getScaledWindowHeight()-68-(name-11));
         aetheria$lifted=lift>0;
         if(aetheria$lifted){c.getMatrices().push();c.getMatrices().translate(0,-lift,0);}
     }
@@ -78,16 +81,26 @@ public abstract class OverlayMessageMixin {
     private void aetheria$drop(DrawContext c,RenderTickCounter counter,CallbackInfo ci){
         if(aetheria$lifted){c.getMatrices().pop();aetheria$lifted=false;}
     }
+    /** Where the game draws the item name: 14 lower when there are no status bars (creative). */
+    private static int aetheria$nameY(DrawContext c){
+        var im=MinecraftClient.getInstance().interactionManager;
+        return c.getScaledWindowHeight()-59+(im!=null&&!im.hasStatusBars()?14:0);
+    }
+    /** How far the item name goes up: clear of the HUD group and of the chat lines on screen. */
+    private float aetheria$nameLift(DrawContext c,boolean shown){
+        int nameY=aetheria$nameY(c);
+        float lift=ResourceHud.active()?HudLayout.lift(ResourceHud.plan(),nameY,0):0;
+        // The name's text runs from about y+0 to y+9; the band test is centred on y+1.
+        return lift+aetheria$clearOfChat(c,nameY+1-lift,shown?MinecraftClient.getInstance().textRenderer.getWidth(currentStack.getName()):-1);
+    }
+    private boolean aetheria$nameShown(){return heldItemTooltipFade>0&&currentStack!=null&&!currentStack.isEmpty();}
+    /** The item name's line on screen, or NaN when no name is showing. */
+    private float aetheria$nameScreenY(DrawContext c){return aetheria$nameShown()?aetheria$nameY(c)-aetheria$nameLift(c,true):Float.NaN;}
     @Inject(method="renderHeldItemTooltip",at=@At("HEAD"))
     private void aetheria$liftName(DrawContext c,CallbackInfo ci){
-        // The game draws the name 14 lower when there are no status bars (creative): lift from where it really is, or the
-        // name lands on the level badge at the top of the orb (photo f8-itemname-1).
-        var im=MinecraftClient.getInstance().interactionManager;
-        int nameY=c.getScaledWindowHeight()-59+(im!=null&&!im.hasStatusBars()?14:0);
-        float lift=ResourceHud.active()?HudLayout.lift(ResourceHud.plan(),nameY,0):0;
-        boolean shown=heldItemTooltipFade>0&&currentStack!=null&&!currentStack.isEmpty();
-        // The name line is drawn at height-59 (its text from about y+0 to y+9); the band test below is centred on y+1.
-        lift+=aetheria$clearOfChat(c,nameY+1-lift,shown?MinecraftClient.getInstance().textRenderer.getWidth(currentStack.getName()):-1);
+        // Lifting from where the name really is: from the survival height, the name landed on the level badge at the
+        // top of the orb in creative (photo f8-itemname-1).
+        float lift=aetheria$nameLift(c,aetheria$nameShown());
         aetheria$nameLifted=lift>0;
         if(aetheria$nameLifted){c.getMatrices().push();c.getMatrices().translate(0,-lift,0);}
     }

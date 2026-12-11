@@ -9156,5 +9156,41 @@
       }
     ],
     "subtitle": "subtitles.aetheria.sfx.amb_creak"
+  },
+  "amb_loop.wind": {
+    "sounds": [
+      {
+        "name": "aetheria:amb/wind_loop",
+        "stream": true
+      }
+    ],
+    "subtitle": "subtitles.aetheria.amb_loop.wind"
+  },
+  "amb_loop.marsh": {
+    "sounds": [
+      {
+        "name": "aetheria:amb/marsh_loop",
+        "stream": true
+      }
+    ],
+    "subtitle": "subtitles.aetheria.amb_loop.marsh"
+  },
+  "amb_loop.embers": {
+    "sounds": [
+      {
+        "name": "aetheria:amb/embers_loop",
+        "stream": true
+      }
+    ],
+    "subtitle": "subtitles.aetheria.amb_loop.embers"
+  },
+  "amb_loop.forest": {
+    "sounds": [
+      {
+        "name": "aetheria:amb/forest_loop",
+        "stream": true
+      }
+    ],
+    "subtitle": "subtitles.aetheria.amb_loop.forest"
   }
 }

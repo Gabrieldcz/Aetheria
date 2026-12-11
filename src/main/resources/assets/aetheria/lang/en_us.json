@@ -7162,5 +7162,9 @@
   "subtitles.aetheria.sfx.amb_ember": "Embers crackle",
   "subtitles.aetheria.sfx.amb_creak": "Trunk creaks",
   "sign.aetheria.road.to": "To",
-  "sign.aetheria.road.metres": "%s m"
+  "sign.aetheria.road.metres": "%s m",
+  "subtitles.aetheria.amb_loop.wind": "Wind blows",
+  "subtitles.aetheria.amb_loop.marsh": "Marsh insects drone",
+  "subtitles.aetheria.amb_loop.embers": "Embers crackle",
+  "subtitles.aetheria.amb_loop.forest": "Leaves rustle"
 }

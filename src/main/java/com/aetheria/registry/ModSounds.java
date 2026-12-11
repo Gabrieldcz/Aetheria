@@ -42,6 +42,8 @@ public final class ModSounds {
     public static final List<String> ELEMENTS=List.of("astral","cinder","tide","root","void");
     /** Canções curtas e originais de ocarina para momentos do jogo (renderizadas por tools/generate_boss_music.py). */
     public static final List<String> SONGS=List.of("quest","trial","puzzle","heart","treasure");
+    /** F15: the biomes' ambient loops (tools/generate_ambient_loops.py), played by the biome's ambient_sound. */
+    public static final List<String> LOOPS=List.of("wind","marsh","embers","forest");
     private static final Map<String,SoundEvent> EVENTS=new HashMap<>();
     /** Mobs fora do catálogo de ecologia com vozes sintetizadas próprias (tools/generate_creature_voices.py). */
     public static final List<String> CREATURES=List.of("crystal_deer","root_stalker","root_warden","songbird","echo_guide","leviathan","guardian","herobrine","traveler","minotaur","naja","bellringer",
@@ -52,6 +54,7 @@ public final class ModSounds {
         for(String name:NAMES){var id=Identifier.of("aetheria","sfx."+name);EVENTS.put(name,Registry.register(Registries.SOUND_EVENT,id,SoundEvent.of(id)));}
         for(String mob:CREATURES)for(String kind:List.of("ambient","hurt","death")){var id=Identifier.of("aetheria","creature."+mob+"."+kind);EVENTS.put("creature."+mob+"."+kind,Registry.register(Registries.SOUND_EVENT,id,SoundEvent.of(id)));}
         for(String name:SONGS){var id=Identifier.of("aetheria","song."+name);EVENTS.put("song."+name,Registry.register(Registries.SOUND_EVENT,id,SoundEvent.of(id)));}
+        for(String name:LOOPS){var id=Identifier.of("aetheria","amb_loop."+name);EVENTS.put("amb_loop."+name,Registry.register(Registries.SOUND_EVENT,id,SoundEvent.of(id)));}
     }
 
     /** Toca uma das canções de ocarina só para este jogador, no canal de música. */

@@ -7162,5 +7162,9 @@
   "subtitles.aetheria.sfx.amb_ember": "Brasa estala",
   "subtitles.aetheria.sfx.amb_creak": "Tronco range",
   "sign.aetheria.road.to": "Rumo a",
-  "sign.aetheria.road.metres": "%s m"
+  "sign.aetheria.road.metres": "%s m",
+  "subtitles.aetheria.amb_loop.wind": "Vento sopra",
+  "subtitles.aetheria.amb_loop.marsh": "Insetos zumbem no brejo",
+  "subtitles.aetheria.amb_loop.embers": "Brasas estalam",
+  "subtitles.aetheria.amb_loop.forest": "Folhas farfalham"
 }

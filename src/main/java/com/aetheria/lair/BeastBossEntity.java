@@ -218,7 +218,9 @@ public final class BeastBossEntity extends HostileEntity {
         if(k<34){
             // Só bolhas de slime: os esporos duram meio minuto e se acumulavam às centenas.
             if(k%2==0)for(int i=1;i<=10;i++){Vec3d a=mouth.add(aim.multiply(i*1.2));w.spawnParticles(ParticleTypes.ITEM_SLIME,a.x,a.y,a.z,2,.08*i,.08*i,.08*i,.01);}
-            if(k%5==0)for(var v:w.getPlayers(this::eligible)){Vec3d to=v.getEyePos().subtract(mouth);if(to.length()<13&&to.normalize().dotProduct(aim)>.88){v.damage(getDamageSources().mobAttack(this),4);v.addStatusEffect(new StatusEffectInstance(StatusEffects.POISON,100,1));}}
+            // The game drops a repeat hit inside its 10-tick hurt window, so only every other pulse wounds (k=15 and 25):
+            // that is the damage the lair rounds measured; the pulses between keep the poison fresh.
+            if(k%5==0)for(var v:w.getPlayers(this::eligible)){Vec3d to=v.getEyePos().subtract(mouth);if(to.length()<13&&to.normalize().dotProduct(aim)>.88){if(k%10==5)v.damage(getDamageSources().mobAttack(this),4);v.addStatusEffect(new StatusEffectInstance(StatusEffects.POISON,100,1));}}
             if(k==14)com.aetheria.registry.ModSounds.play(w,mouth,"poison_hiss",SoundCategory.HOSTILE,2,.8F);
             return;
         }
@@ -342,7 +344,8 @@ public final class BeastBossEntity extends HostileEntity {
             if(k%2==0)for(int i=1;i<=14;i++){Vec3d a=mouth.add(dir.multiply(i*.9));w.spawnParticles(ParticleTypes.SPLASH,a.x,a.y,a.z,6,.15,.15,.15,.1);w.spawnParticles(ParticleTypes.BUBBLE_POP,a.x,a.y,a.z,2,.1,.1,.1,.02);}
             if(k%6==0)com.aetheria.registry.ModSounds.play(w,mouth,"water_splash",SoundCategory.HOSTILE,1.8F,.7F);
             if(k%4==0)for(var v:w.getPlayers(this::eligible)){Vec3d to=v.getPos().add(0,1,0).subtract(mouth);
-                if(to.length()<13&&to.normalize().dotProduct(dir)>.92){v.damage(getDamageSources().mobAttack(this),3);Vec3d push=dir.multiply(1,0,1).normalize().multiply(.9);v.addVelocity(push.x,.15,push.z);v.velocityModified=true;}}
+                // Wounds at k=20 and 32 only, the two pulses that land past the game's 10-tick hurt window; every pulse pushes.
+                if(to.length()<13&&to.normalize().dotProduct(dir)>.92){if((k-20)%12==0)v.damage(getDamageSources().mobAttack(this),3);Vec3d push=dir.multiply(1,0,1).normalize().multiply(.9);v.addVelocity(push.x,.15,push.z);v.velocityModified=true;}}
             return;
         }
         begin(0);

@@ -37,13 +37,16 @@ public final class CityRoads {
     private static final int FLAGS=Block.NOTIFY_LISTENERS|Block.FORCE_STATE;
 
     private static Map<Long,Integer> columns;private static Map<Long,LongArrayList> byChunk;private static LongArrayList pending;
-    private static List<CityRegion> towns;private static final List<List<RoadRules.P>> ROUTES=new ArrayList<>();private static final List<String> NAMES=new ArrayList<>();private static int paved,bridged,posts,camps;private static long paveNs;
+    private static List<CityRegion> towns;private static final List<List<RoadRules.P>> ROUTES=new ArrayList<>();private static final List<String> NAMES=new ArrayList<>();private static int paved,bridged,posts,camps,marks;private static long paveNs;
+    /** The milestones, by packed column: what the sign says (the city's region and the metres along the road) and where it faces. */
+    private record Milestone(CityRegion to,int metres,int rotation){}
+    private static final Map<Long,Milestone> MILESTONES=new HashMap<>();
 
     public static void init(){
         ServerLifecycleEvents.SERVER_STOPPED.register(s->reset());
         ServerTickEvents.END_SERVER_TICK.register(CityRoads::tick);
     }
-    private static void reset(){ROUTES.clear();NAMES.clear();columns=null;byChunk=null;pending=null;towns=null;paved=bridged=posts=camps=0;}
+    private static void reset(){ROUTES.clear();NAMES.clear();MILESTONES.clear();columns=null;byChunk=null;pending=null;towns=null;paved=bridged=posts=camps=marks=0;}
 
     private static void tick(MinecraftServer s){
         if(s.getTicks()%10!=3)return;
@@ -77,6 +80,9 @@ public final class CityRoads {
             var cols=RoadRules.columns(bends);cols.forEach((k,v)->columns.merge(k,v,Math::max));
             for(var p:RoadRules.posts(bends))columns.putIfAbsent(RoadRules.pack(p.x(),p.z()),RoadRules.POST);
             for(var p:RoadRules.camps(bends))columns.putIfAbsent(RoadRules.pack(p.x(),p.z()),RoadRules.CAMP);
+            // The first and last post: a milestone naming the city at the other end (a lamp post where they would meet).
+            for(var m:RoadRules.marks(bends)){long k=RoadRules.pack(m.at().x(),m.at().z());
+                if(columns.get(k)!=null&&columns.get(k)==RoadRules.POST){columns.put(k,RoadRules.MARK);MILESTONES.put(k,new Milestone(m.toEnd()?b:a,m.metres(),m.rotation()));}}
             Aetheria.LOGGER.info("[Roads] camps {}-{}: {}",a.id(),b.id(),RoadRules.camps(bends).stream().map(p->p.x()+" "+p.z()).toList());
             var mid=bends.get(bends.size()/2);
             Aetheria.LOGGER.info("[Roads] road {}-{} from {} {} to {} {} mid {} {} columns={}",a.id(),b.id(),bends.get(0).x(),bends.get(0).z(),
@@ -124,13 +130,14 @@ public final class CityRoads {
         int top=w.getTopY(Heightmap.Type.MOTION_BLOCKING_NO_LEAVES,x,z);var at=new BlockPos(x,top-1,z);var ground=w.getBlockState(at);
         // A lily pad is too thin to count for MOTION_BLOCKING, so the water under it is what the height map finds: it goes
         // with the bridge, or it would sit on the planks (seed 24102026, Vidral).
-        if(ground.isOf(Blocks.WATER)){if(kind==RoadRules.POST)return;w.setBlockState(at,Blocks.SPRUCE_PLANKS.getDefaultState(),FLAGS);
+        if(ground.isOf(Blocks.WATER)){if(kind==RoadRules.POST||kind==RoadRules.MARK)return;w.setBlockState(at,Blocks.SPRUCE_PLANKS.getDefaultState(),FLAGS);
             if(w.getBlockState(at.up()).isOf(Blocks.LILY_PAD))w.setBlockState(at.up(),Blocks.AIR.getDefaultState(),FLAGS);bridged++;return;}
         boolean earth=ground.isIn(BlockTags.DIRT)&&!ground.isOf(Blocks.MOSS_BLOCK),loose=ground.isIn(BlockTags.SAND)||ground.isOf(Blocks.SNOW_BLOCK)
             ||ground.isIn(BlockTags.BASE_STONE_OVERWORLD)||ground.isIn(BlockTags.TERRACOTTA)||ground.isOf(Blocks.SANDSTONE)||ground.isOf(Blocks.RED_SANDSTONE)||ground.isOf(Blocks.CALCITE);
         if(!earth&&!loose)return;
         if(!clearAbove(w,at))return;
         if(kind==RoadRules.POST){post(w,at);return;}
+        if(kind==RoadRules.MARK){milestone(w,at,MILESTONES.get(RoadRules.pack(x,z)));return;}
         BlockState road;
         if(kind==RoadRules.MIDDLE)road=earth?Blocks.DIRT_PATH.getDefaultState():Blocks.GRAVEL.getDefaultState();
         else if(earth&&Math.floorMod(x*31+z*17,4)!=0)road=Blocks.COARSE_DIRT.getDefaultState();
@@ -198,6 +205,27 @@ public final class CityRoads {
         w.setBlockState(ground.up(),Blocks.SPRUCE_FENCE.getDefaultState(),FLAGS);
         w.setBlockState(ground.up(2),Blocks.SPRUCE_FENCE.getDefaultState(),FLAGS);
         w.setBlockState(ground.up(3),Blocks.LANTERN.getDefaultState(),Block.NOTIFY_ALL);posts++;
+    }
+    /**
+     * A milestone by the gate: a carved stone with a waxed spruce sign on it, facing the road, naming the city at the
+     * other end and how far along the road it is (F9 leftover). The words are translation keys, read in each player's
+     * language.
+     */
+    private static void milestone(ServerWorld w,BlockPos ground,Milestone m){
+        if(m==null){post(w,ground);return;}
+        for(int dy=1;dy<=2;dy++)if(!w.getBlockState(ground.up(dy)).isAir())return;
+        w.setBlockState(ground.up(),Blocks.CHISELED_STONE_BRICKS.getDefaultState(),FLAGS);
+        var at=ground.up(2);
+        w.setBlockState(at,Blocks.SPRUCE_SIGN.getDefaultState().with(net.minecraft.block.SignBlock.ROTATION,m.rotation()),Block.NOTIFY_ALL);
+        if(w.getBlockEntity(at) instanceof net.minecraft.block.entity.SignBlockEntity sign){
+            var text=new net.minecraft.block.entity.SignText()
+                .withMessage(1,net.minecraft.text.Text.translatable("sign.aetheria.road.to"))
+                .withMessage(2,net.minecraft.text.Text.translatableWithFallback("city.aetheria."+m.to().id()+".name",m.to().name()))
+                .withMessage(3,net.minecraft.text.Text.translatable("sign.aetheria.road.metres",m.metres()));
+            sign.setText(text,true);sign.setWaxed(true);sign.markDirty();
+            w.updateListeners(at,w.getBlockState(at),w.getBlockState(at),Block.NOTIFY_ALL);
+        }
+        marks++;Aetheria.LOGGER.info("[Roads] milestone at {} {} {} to {} {} m rotation={}",at.getX(),at.getY(),at.getZ(),m.to().id(),m.metres(),m.rotation());
     }
     /** Grass, flowers and snow over the road go; anything else there (a rock, a log, a wall) keeps the column as it is. */
     private static boolean clearAbove(ServerWorld w,BlockPos at){

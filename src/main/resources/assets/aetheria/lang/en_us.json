@@ -7160,5 +7160,7 @@
   "subtitles.aetheria.sfx.amb_owl": "Owl hoots",
   "subtitles.aetheria.sfx.amb_frog": "Frog croaks",
   "subtitles.aetheria.sfx.amb_ember": "Embers crackle",
-  "subtitles.aetheria.sfx.amb_creak": "Trunk creaks"
+  "subtitles.aetheria.sfx.amb_creak": "Trunk creaks",
+  "sign.aetheria.road.to": "To",
+  "sign.aetheria.road.metres": "%s m"
 }

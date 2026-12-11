@@ -33,6 +33,7 @@
       },
       "probability": 0.016
     },
+    "ambient_sound": "aetheria:amb_loop.embers",
     "additions_sound": {
       "sound": "aetheria:sfx.amb_ember",
       "tick_chance": 0.004

@@ -32,6 +32,7 @@
       },
       "probability": 0.0006
     },
+    "ambient_sound": "aetheria:amb_loop.forest",
     "additions_sound": {
       "sound": "aetheria:sfx.amb_owl",
       "tick_chance": 0.003

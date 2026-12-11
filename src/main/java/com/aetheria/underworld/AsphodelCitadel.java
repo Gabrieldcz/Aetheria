@@ -34,6 +34,9 @@ import static net.minecraft.server.command.CommandManager.*;
  */
 public final class AsphodelCitadel {
     public static final int OFFSET_X=160,OFFSET_Z=-120,Y=64,FLOOR=24,MOAT=26,HALL=30,TUNNEL=52;
+    /** F16: the cavern opened round the dome, out to CAVE, under a vault CAVE_TOP high over the centre (nota 3: the hall sat in solid rock). */
+    static final int CAVE=48,CAVE_TOP=46;
+    static int vault(double r){return (int)Math.round(CAVE_TOP*Math.sqrt(Math.max(0,1-(r/(CAVE+4))*(r/(CAVE+4)))));}
     public static final List<String> QUESTS=List.of("sub_01_brasas","sub_02_cerbero","sub_03_caronte","sub_04_hades");
 
     public static final class State extends PersistentState {
@@ -100,9 +103,10 @@ public final class AsphodelCitadel {
         // Uma cota de colunas trabalhadas por tick (cerca de 600 escritas de bloco): o salão sobe em ~25 s sem travar.
         for(int work=0;work<20&&column<size*size;column++){
             int x=column%size-TUNNEL,z=column/size-TUNNEL;double r=Math.hypot(x,z);
-            if(r<=HALL){hallColumn(w,cx,cz,x,z,r);work++;}
+            if(r<=HALL){hallColumn(w,cx,cz,x,z,r);openAbove(w,cx,cz,x,z,r);work+=2;}
+            else if(r<=HALL+3){wallColumn(w,cx,cz,x,z,r);work+=2;}
+            else if(r<=CAVE){caveColumn(w,cx,cz,x,z,r);work+=2;}
             else if(Math.abs(x)<=1&&Math.abs(z)>HALL||Math.abs(z)<=1&&Math.abs(x)>HALL){tunnelColumn(w,cx,cz,x,z);work++;}
-            else if(r<=HALL+3){shellColumn(w,cx,cz,x,z);work++;}
         }
         if(column<size*size)return;
         ornaments(w,cx,cz);
@@ -130,9 +134,41 @@ public final class AsphodelCitadel {
         if(r>MOAT+.5&&r<=MOAT+1.5&&!(Math.abs(x)<=1||Math.abs(z)<=1))set(w,cx,cz,x,1,z,Blocks.POLISHED_BLACKSTONE_BRICK_WALL.getDefaultState());
         if(r>HALL-1){for(int y=1;y<=4;y++)set(w,cx,cz,x,y,z,(Math.abs(x)<=1||Math.abs(z)<=1)&&y<=3?Blocks.AIR.getDefaultState():Blocks.POLISHED_BLACKSTONE_BRICKS.getDefaultState());}
     }
-    /** Logo fora do salão: lava e buracos viram blackstone, para que nada escorra por cima da muralha. */
-    private static void shellColumn(ServerWorld w,int cx,int cz,int x,int z){
-        for(int y=-3;y<=22;y++){var p=new BlockPos(cx+x,Y+y,cz+z);var b=w.getBlockState(p);if(!b.getFluidState().isEmpty()||y<=6&&b.isAir())set(w,cx,cz,x,y,z,Blocks.BLACKSTONE.getDefaultState());}
+    /** Over the dome: its crust is laid in blackstone, and the rock above is cut away up to the vault, so the dome stands free. */
+    private static void openAbove(ServerWorld w,int cx,int cz,int x,int z,double r){
+        int dome=(int)Math.round(5+15*Math.sqrt(Math.max(0,1-(r/(HALL+1))*(r/(HALL+1)))));
+        for(int y=dome+1;y<=dome+2;y++)set(w,cx,cz,x,y,z,Blocks.BLACKSTONE.getDefaultState());
+        int top=vault(r);for(int y=dome+3;y<=top;y++)set(w,cx,cz,x,y,z,Blocks.AIR.getDefaultState());
+        seal(w,cx,cz,x,z,top);
+    }
+    /** The dome's foot: a solid ring of blackstone to the height of the dome's rim, open cavern above it. */
+    private static void wallColumn(ServerWorld w,int cx,int cz,int x,int z,double r){
+        boolean gate=Math.abs(x)<=1||Math.abs(z)<=1;
+        for(int y=-3;y<=11;y++)set(w,cx,cz,x,y,z,gate&&y>=1&&y<=4?Blocks.AIR.getDefaultState():y==11?Blocks.POLISHED_BLACKSTONE_BRICKS.getDefaultState():Blocks.BLACKSTONE.getDefaultState());
+        if(gate)set(w,cx,cz,x,0,z,Blocks.POLISHED_BLACKSTONE_BRICKS.getDefaultState());
+        int top=vault(r);for(int y=12;y<=top;y++)set(w,cx,cz,x,y,z,Blocks.AIR.getDefaultState());
+        seal(w,cx,cz,x,z,top);
+    }
+    /** The cavern round the dome: a floor of soul soil with paths to the four gates, open to the vault; its rim and roof sealed. */
+    private static void caveColumn(ServerWorld w,int cx,int cz,int x,int z,double r){
+        boolean path=Math.abs(x)<=1||Math.abs(z)<=1;
+        for(int y=-3;y<=-1;y++){var b=w.getBlockState(new BlockPos(cx+x,Y+y,cz+z));if(!b.getFluidState().isEmpty()||b.isAir())set(w,cx,cz,x,y,z,Blocks.BLACKSTONE.getDefaultState());}
+        set(w,cx,cz,x,0,z,path?Blocks.POLISHED_BLACKSTONE_BRICKS.getDefaultState():(x*7+z*13&3)==0?Blocks.SOUL_SAND.getDefaultState():Blocks.SOUL_SOIL.getDefaultState());
+        int top=vault(r);for(int y=1;y<=top;y++)set(w,cx,cz,x,y,z,Blocks.AIR.getDefaultState());
+        // A few soul fires on the cavern floor: without them the towers stand in the dark.
+        if(!path&&Math.floorMod(x*31+z*17,53)==0)set(w,cx,cz,x,1,z,Blocks.SOUL_FIRE.getDefaultState());
+        if(path&&(Math.abs(x)+Math.abs(z))%8==0&&(Math.abs(x)==1||Math.abs(z)==1))set(w,cx,cz,x,1,z,Blocks.SOUL_LANTERN.getDefaultState().with(LanternBlock.HANGING,false));
+        seal(w,cx,cz,x,z,top);
+        // The rim: lava, gravel and open cave in the wall become blackstone, so nothing pours or falls in.
+        if(r>CAVE-1.5)for(int[] d:new int[][]{{1,0},{-1,0},{0,1},{0,-1}}){int ox=x+d[0],oz=z+d[1];if(Math.hypot(ox,oz)<=CAVE)continue;
+            for(int y=-1;y<=top+2;y++){var b=w.getBlockState(new BlockPos(cx+ox,Y+y,cz+oz));if(b.isAir()||!b.getFluidState().isEmpty()||b.getBlock() instanceof net.minecraft.block.FallingBlock)set(w,cx,cz,ox,y,oz,Blocks.BLACKSTONE.getDefaultState());}}
+    }
+    /**
+     * The three blocks over the vault: lava, gravel and air there become blackstone. Air too: a natural cave just over the
+     * vault let a lava fall from higher up pour in (cave1: two falls, 189 lava blocks on the cavern floor).
+     */
+    private static void seal(ServerWorld w,int cx,int cz,int x,int z,int top){
+        for(int y=top+1;y<=top+3;y++){var b=w.getBlockState(new BlockPos(cx+x,Y+y,cz+z));if(b.isAir()||!b.getFluidState().isEmpty()||b.getBlock() instanceof net.minecraft.block.FallingBlock)set(w,cx,cz,x,y,z,Blocks.BLACKSTONE.getDefaultState());}
     }
     private static void tunnelColumn(ServerWorld w,int cx,int cz,int x,int z){
         set(w,cx,cz,x,0,z,Blocks.POLISHED_BLACKSTONE_BRICKS.getDefaultState());set(w,cx,cz,x,-1,z,Blocks.BLACKSTONE.getDefaultState());

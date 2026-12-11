@@ -80,10 +80,14 @@ public abstract class OverlayMessageMixin {
     }
     @Inject(method="renderHeldItemTooltip",at=@At("HEAD"))
     private void aetheria$liftName(DrawContext c,CallbackInfo ci){
-        float lift=ResourceHud.active()?HudLayout.lift(ResourceHud.plan(),c.getScaledWindowHeight()-59,0):0;
+        // The game draws the name 14 lower when there are no status bars (creative): lift from where it really is, or the
+        // name lands on the level badge at the top of the orb (photo f8-itemname-1).
+        var im=MinecraftClient.getInstance().interactionManager;
+        int nameY=c.getScaledWindowHeight()-59+(im!=null&&!im.hasStatusBars()?14:0);
+        float lift=ResourceHud.active()?HudLayout.lift(ResourceHud.plan(),nameY,0):0;
         boolean shown=heldItemTooltipFade>0&&currentStack!=null&&!currentStack.isEmpty();
         // The name line is drawn at height-59 (its text from about y+0 to y+9); the band test below is centred on y+1.
-        lift+=aetheria$clearOfChat(c,c.getScaledWindowHeight()-59+1-lift,shown?MinecraftClient.getInstance().textRenderer.getWidth(currentStack.getName()):-1);
+        lift+=aetheria$clearOfChat(c,nameY+1-lift,shown?MinecraftClient.getInstance().textRenderer.getWidth(currentStack.getName()):-1);
         aetheria$nameLifted=lift>0;
         if(aetheria$nameLifted){c.getMatrices().push();c.getMatrices().translate(0,-lift,0);}
     }

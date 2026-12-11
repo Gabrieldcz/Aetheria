@@ -306,7 +306,10 @@ public final class ElementalSmokeTest {
             at(790,()->{c.setScreen(null);seen("reward-claimed-by-hand",q.get().isClaimed(h1));seen("next-chapter-begins-on-the-claim",q.get().isActive(h2));
                 seen("side-story-begins-beside-its-giver",q.get().isActive(s1));seen("far-givers-wait",!q.get().isActive("side_03_guarda_limiar")&&!q.get().isActive("def_01_cerco_noturno"));
                 Aetheria.LOGGER.info("[ElementalQA] AUTOSTART after claim active={}",q.get().active());});
-            at(800,()->shot("autostart-06-after-claim.png"));
+            at(800,()->{shot("autostart-06-after-claim.png");cmd("item replace entity @s hotbar.4 with minecraft:diamond_sword");});
+            // The chat still holds the claim's lines: the name of a newly selected item must stand above them (F8 leftover).
+            at(806,()->c.player.getInventory().selectedSlot=4);
+            at(814,()->shot("autostart-06b-item-name.png"));
             // ---- the journey: a milestone, and its reward is fetched by hand too
             at(820,()->{cmd("clear @s");cmd("give @s minecraft:crafting_table 1");});
             at(880,()->{var d=q.get();seen("journey-begins-on-its-milestone",d.isActive("despertar"));seen("journey-reward-waits-for-the-player",!d.isClaimed("despertar"));act.accept("despertar",com.aetheria.network.QuestActionPayload.CLAIM);});

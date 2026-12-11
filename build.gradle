@@ -62,6 +62,8 @@ loom {
             programArgs "--nogui"
             // CPU sampling for optimisation passes: -PqaJfr (or ORG_GRADLE_PROJECT_qaJfr) records server.jfr in the run dir.
             if (project.hasProperty('qaJfr')) vmArg "-XX:StartFlightRecording=filename=server.jfr,settings=profile,dumponexit=true"
+            // Garbage-collector pauses with the wall clock, to set against the slow ticks in latest.log.
+            vmArg "-Xlog:gc:file=gc.log:time"
             if (project.hasProperty('qaNoCull')) vmArg "-Daetheria.noCull=true"
         }
         clientBossBattleQA {

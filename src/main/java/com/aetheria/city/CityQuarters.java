@@ -107,9 +107,10 @@ public final class CityQuarters {
                 if(x<=56){
                     // QA only: where the first slice's time goes (it alone passed 60 ms in lift12), row by row.
                     boolean qa=Boolean.getBoolean("aetheria.isolatedQa")&&x==-56;long t0=System.nanoTime();var rows=qa?new StringBuilder():null;
+                    PROBE=qa;probeMax=0;probeAt="";
                     if(qa){CityLayout.of(w,r.id(),b);rows.append("layout=").append((System.nanoTime()-t0)/100_000/10.0);}
                     for(int n=0;n<8&&x<=56;n++,x++){long a=System.nanoTime();surveyRow(w,r,b,t,x);if(qa)rows.append(' ').append((System.nanoTime()-a)/100_000/10.0);}
-                    if(qa)Aetheria.LOGGER.info("[City] first survey slice id={} total={} ms parts={}",r.id(),(System.nanoTime()-t0)/100_000/10.0,rows);
+                    if(qa)Aetheria.LOGGER.info("[City] first survey slice id={} total={} ms parts={} slowest column {} ms at {}",r.id(),(System.nanoTime()-t0)/100_000/10.0,rows,probeMax/100_000/10.0,probeAt);PROBE=false;
                     return false;}
                 // The choice of lots on a tick of its own (with the last rows it reached 63-68 ms).
                 var L=CityLayout.of(w,r.id(),b);var grid=settle(t,b,L);var before=Boolean.getBoolean("aetheria.isolatedQa")?copy(grid):null;
@@ -159,7 +160,7 @@ public final class CityQuarters {
     }
     private static void surveyRow(ServerWorld w,CityRegion r,CityBlueprint b,boolean[][] t,int x){
         var L=CityLayout.of(w,r.id(),b);
-        for(int z=-56;z<=56;z++){
+        for(int z=-56;z<=56;z++){long c0=PROBE?System.nanoTime():0;
             boolean used=Math.abs(x)<=21&&Math.abs(z)<=21||L.dx(x,z)<=3||L.dz(x,z)<=3||Math.hypot(Math.max(0,Math.abs(x)-50),Math.max(0,Math.abs(z)-50))>3;
             if(!used){
                 var ground=w.getBlockState(new BlockPos(r.x()+x,r.y(),r.z()+z));
@@ -169,8 +170,11 @@ public final class CityQuarters {
                 if(!used)open++;
             }
             t[x+56][z+56]=used;
+            if(PROBE){long c=System.nanoTime()-c0;if(c>probeMax){probeMax=c;probeAt="x="+x+" z="+z+" ground="+w.getBlockState(new BlockPos(r.x()+x,r.y(),r.z()+z)).getBlock();}}
         }
     }
+    /** QA only: the slowest column of the first survey slice. */
+    private static boolean PROBE;private static long probeMax;private static String probeAt="";
     private static boolean[][] settle(boolean[][] t,CityBlueprint b,CityLayout L){
         for(var res:b.residents())for(int dx=-2;dx<=2;dx++)for(int dz=-2;dz<=2;dz++)mark(t,res.x()+dx,res.z()+dz);
         // Mantém um beco de um bloco em volta de tudo o que já está de pé.

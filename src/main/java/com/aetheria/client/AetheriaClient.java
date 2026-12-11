@@ -58,10 +58,11 @@ public final class AetheriaClient implements ClientModInitializer {
         com.aetheria.client.accessory.AccessoryClient.init();
         com.aetheria.client.backpack.BackpackClient.init();
         com.aetheria.client.comfort.ComfortClient.init();
+        // The city's title before the lock-on, so a locked target's frame is drawn over it, not under it.
+        HudRenderCallback.EVENT.register(CityTitleHud::render);
         LockOn.init();
         DragonRiderKeys.init();
         ClientPlayNetworking.registerGlobalReceiver(com.aetheria.network.CityTitlePayload.ID,(p,ctx)->ctx.client().execute(()->{CityTitleHud.receive(p);BossMusic.cityTheme(ctx.client(),p.id());}));
-        HudRenderCallback.EVENT.register(CityTitleHud::render);
         if(com.aetheria.util.DevelopmentChecks.enabled("aetheria.horizonViewQa"))ClientTickEvents.END_CLIENT_TICK.register(new com.aetheria.client.debug.HorizonViewSmokeTest()::tick);
         if(com.aetheria.util.DevelopmentChecks.enabled("aetheria.bossBattleQa"))ClientTickEvents.END_CLIENT_TICK.register(Boolean.getBoolean("aetheria.respawnQa") ? new com.aetheria.client.debug.RespawnSmokeTest()::tick : new com.aetheria.client.debug.BossBattleSmokeTest()::tick);
         ClientPlayNetworking.registerGlobalReceiver(com.aetheria.network.BossMusicPayload.ID,(p,ctx)->ctx.client().execute(()->BossMusic.receive(p)));

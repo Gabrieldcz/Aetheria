@@ -57,6 +57,9 @@ public final class LockOn {
     // Posições na tela do ponto de mira e do marcador acima do alvo, projetadas com o último frame renderizado.
     private static float sx,sy,ax,ay;
     private static boolean onScreen,arrowOnScreen;
+    /** The target's frame (name, bar, numbers, states) as last drawn, {x0, y0, x1, y1} in GUI pixels, or null. */
+    private static float[] frame;
+    public static float[] frame(){return frame;}
 
     public static void init(){
         key=KeyBindingHelper.registerKeyBinding(new KeyBinding("key.aetheria.lock_on",InputUtil.Type.KEYSYM,GLFW.GLFW_KEY_Z,"category.aetheria"));
@@ -225,7 +228,7 @@ public final class LockOn {
 
     private static final HudAtlas.Sprite RETICLE=HudAtlas.get("reticle"),MARKER=HudAtlas.get("marker"),BAR_TRACK=HudAtlas.get("bar_track"),BAR_FILL=HudAtlas.get("bar_fill"),STATE_BACK=HudAtlas.get("state_back");
     private static void hud(DrawContext g,RenderTickCounter counter){
-        var c=MinecraftClient.getInstance();
+        var c=MinecraftClient.getInstance();frame=null;
         if(target==null||c.options.hudHidden||c.world==null)return;
         float delta=counter.getTickDelta(true),t=age+delta;
         boolean boss=target.getMaxHealth()>=100;
@@ -252,6 +255,8 @@ public final class LockOn {
             b.bar(BAR_TRACK,BAR_FILL,x,y+13.5F,length,1,hp,Math.max(hp,lag),tint,HudBatch.alpha(0xFFF2E6C4,alpha),tone);
             if(boss)for(int q=1;q<4;q++){float qx=x-(length/2-1.3F)+(length-2.6F)*q/4;b.fill(qx-.5F,y+11.75F,qx+.5F,y+15.25F,HudBatch.alpha(0xFF000000,alpha*.45F));}
             boolean numbers=ClientPreferences.get().numbers;
+            float half=Math.max(length,font.getWidth(target.getDisplayName()))/2+3;
+            frame=new float[]{x-half,y-3,x+half,y+(states.isEmpty()?(numbers?27:18):(numbers?33:26)+8)};
             if(numbers)b.text(font,Math.round(target.getHealth())+" / "+Math.round(target.getMaxHealth()),x,y+19,.65F,1,HudBatch.alpha(0xFFE8E2D4,alpha),true);
             // One emblem per elemental state on it, ringed by the time it has left.
             if(!states.isEmpty()){

@@ -32,8 +32,13 @@ public final class CityTitleHud {
         var lines=font.wrapLines(net.minecraft.text.Text.translatableWithFallback("city.aetheria."+title.id()+".subtitle",title.subtitle()),Math.min(w-24,300));
         int widest=Math.round(nameWidth*scale);for(var line:lines)widest=Math.max(widest,font.getWidth(line));
         // The card: a soft haze so the words stand on any sky, the name, a flourish, the city's line.
-        var b=com.aetheria.client.hud.HudBatch.shared();b.begin(d);
         float bottom=y+9*scale+14+lines.size()*10;
+        // Over a locked target's frame the card steps back to a shadow of itself, so the target's bar stays readable
+        // for the 3 seconds the name is up (F6 leftover); the frame is also drawn after the card.
+        float[] f=LockOn.frame();
+        if(f!=null&&f[0]<w/2F+widest*.5F+12&&f[2]>w/2F-widest*.5F-12&&f[1]<bottom+6&&f[3]>y-6)alpha=(int)(alpha*.3F);
+        if(alpha<5)return;
+        var b=com.aetheria.client.hud.HudBatch.shared();b.begin(d);
         b.stretch(HAZE,w/2F-widest*.5F-46,y-16,w/2F+widest*.5F+46,bottom+12,alpha<<24|0xFFFFFF);
         b.text(font,name,w/2F,y,scale,1,(alpha<<24)|0xF0DCA4,true);
         b.draw(FLOURISH,w/2F,y+9*scale+5,Math.min(1.2F,Math.max(.7F,widest/120F)),alpha<<24|0xFFFFFF);

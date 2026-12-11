@@ -117,7 +117,7 @@ public final class BestiaryScreen extends AetheriaScreen {
         var s=ENTRIES.get(selected);UiKit.card(c,250,55,332,267,UiKit.TEXT_GOLD);UiKit.centered(c,textRenderer,name(s),416,64,UiKit.TEXT_GOLD);
         String status=ClientFieldNotes.defeated(s.id())?"won":ClientFieldNotes.discovered(s.id())?"seen":"unknown";
         UiKit.centered(c,textRenderer,text(status).getString()+"  ·  "+text("role."+s.role()).getString(),416,80,s.hostile()?0xffe59d9f:0xff8ed6b2);
-        renderModel(c,s);boolean spinHover=UiKit.inside(mx,my,548,180,24,18);UiKit.button(c,548,180,24,18,Text.empty(),spinHover,true);UiKit.turnArrow(c,553,182,spinHover?0xFFFFF4D2:UiKit.TEXT);
+        renderModel(c,s);boolean spinHover=UiKit.inside(mx,my,548,180,24,18);UiKit.button(c,548,180,24,18,Text.empty(),spinHover,true);UiKit.turnArrow(c,552,181,spinHover?0xFFFFF4D2:UiKit.TEXT);
         UiKit.button(c,264,201,144,18,text("creature"),!materials,true);UiKit.button(c,418,201,150,18,text("materials"),materials,true);
         if(materials)renderMaterials(c,mx,my,s);else renderEcology(c,s);renderedIndex=selected;
         if(biomePicker)renderBiomes(c,mx,my);

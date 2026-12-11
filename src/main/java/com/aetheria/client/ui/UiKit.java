@@ -98,8 +98,9 @@ public final class UiKit {
                 label, x + width / 2, y + (height - 8) / 2, color);
     }
 
-    /** Clockwise turn arrow, 7x7 pixel art drawn at twice the size (14x14): the font's arrow glyph was too small to read. */
-    private static final String[] TURN = {".###...", "#...#..", "#.#####", "#..###.", "#...#..", "#......", ".###..."};
+    /** Turn arrow, 8x8 pixel art drawn at twice the size (16x16): a ring open on the right with the head at its top end.
+     *  The font's arrow glyph was too small to read. */
+    private static final String[] TURN = {"..####..", ".#....##", "#....###", "#.......", "#.......", "#......#", ".#....#.", "..####.."};
     public static void turnArrow(DrawContext c, int x, int y, int color) {
         // Shadow first, then the arrow, so no shadow pixel lands on the arrow itself.
         for (int pass = 0; pass < 2; pass++) for (int row = 0; row < TURN.length; row++) for (int col = 0; col < TURN[row].length(); col++)

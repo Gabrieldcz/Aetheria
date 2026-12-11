@@ -19,13 +19,16 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
  * The game's two lines of text over the hotbar (the name of the item just selected, and the action-bar message of
  * boss warnings and combo names) and its chat are drawn above the mod's HUD instead of across it. The action-bar
  * message also stands above the chat lines on screen when they would run under it (a claimed quest writes to the chat
- * at the very moment the next one is announced there).
+ * at the very moment the next one is announced there). The name of the item just selected does the same (F8 leftover,
+ * 11/12).
  */
 @Mixin(InGameHud.class)
 public abstract class OverlayMessageMixin {
     private boolean aetheria$lifted,aetheria$nameLifted,aetheria$chatLifted;
     @Shadow private Text overlayMessage;
     @Shadow private int ticks;
+    @Shadow private int heldItemTooltipFade;
+    @Shadow private net.minecraft.item.ItemStack currentStack;
     /** How far the chat, while nobody is typing in it, rises to stand on top of the group instead of running across it. */
     private static float aetheria$chatLift(DrawContext c,ChatHud chat){
         if(!ResourceHud.active()||chat.isChatFocused())return 0;
@@ -34,12 +37,13 @@ public abstract class OverlayMessageMixin {
         return 0;
     }
     /**
-     * How much higher the action-bar message (whose line would sit at {@code y}) must go to stand clear of the chat
-     * lines on screen. Never above a little under the middle of the screen, where the crosshair is.
+     * How much higher a centred line {@code width} pixels wide (the action-bar message or the item name, at {@code y})
+     * must go to stand clear of the chat lines on screen. Never above a little under the middle of the screen, where
+     * the crosshair is. A negative width means nothing is drawn.
      */
-    private float aetheria$clearOfChat(DrawContext c,float y){
+    private float aetheria$clearOfChat(DrawContext c,float y,int width){
         var mc=MinecraftClient.getInstance();var chat=mc.inGameHud.getChatHud();
-        if(overlayMessage==null||chat.isChatFocused()||mc.options.getChatVisibility().getValue()==ChatVisibility.HIDDEN)return 0;
+        if(width<0||chat.isChatFocused()||mc.options.getChatVisibility().getValue()==ChatVisibility.HIDDEN)return 0;
         var lines=((ChatHudAccessor)chat).aetheria$visibleMessages();
         int shown=0,most=Math.min(lines.size(),chat.getVisibleLineCount());
         while(shown<most&&ticks-lines.get(shown).addedTime()<200)shown++;   // the chat shows a line for 200 ticks
@@ -47,7 +51,7 @@ public abstract class OverlayMessageMixin {
         double scale=chat.getChatScale();
         double lineHeight=(int)(9.0*(mc.options.getChatLineSpacing().getValue()+1.0))*scale;
         double bottom=c.getScaledWindowHeight()-40-aetheria$chatLift(c,chat),top=bottom-shown*lineHeight;
-        double right=chat.getWidth()+12*scale,left=c.getScaledWindowWidth()/2.0-mc.textRenderer.getWidth(overlayMessage)/2.0-4;
+        double right=chat.getWidth()+12*scale,left=c.getScaledWindowWidth()/2.0-width/2.0-4;
         double bandTop=y-6,bandBottom=y+7;
         if(left>=right||bandBottom<=top||bandTop>=bottom)return 0;
         double room=bandTop-(c.getScaledWindowHeight()/2.0+12);
@@ -66,7 +70,7 @@ public abstract class OverlayMessageMixin {
     @Inject(method="renderOverlayMessage",at=@At("HEAD"))
     private void aetheria$lift(DrawContext c,RenderTickCounter counter,CallbackInfo ci){
         float lift=ResourceHud.active()?HudLayout.lift(ResourceHud.plan(),c.getScaledWindowHeight()-68,1):0;
-        lift+=aetheria$clearOfChat(c,c.getScaledWindowHeight()-68-lift);
+        lift+=aetheria$clearOfChat(c,c.getScaledWindowHeight()-68-lift,overlayMessage==null?-1:MinecraftClient.getInstance().textRenderer.getWidth(overlayMessage));
         aetheria$lifted=lift>0;
         if(aetheria$lifted){c.getMatrices().push();c.getMatrices().translate(0,-lift,0);}
     }
@@ -77,6 +81,9 @@ public abstract class OverlayMessageMixin {
     @Inject(method="renderHeldItemTooltip",at=@At("HEAD"))
     private void aetheria$liftName(DrawContext c,CallbackInfo ci){
         float lift=ResourceHud.active()?HudLayout.lift(ResourceHud.plan(),c.getScaledWindowHeight()-59,0):0;
+        boolean shown=heldItemTooltipFade>0&&currentStack!=null&&!currentStack.isEmpty();
+        // The name line is drawn at height-59 (its text from about y+0 to y+9); the band test below is centred on y+1.
+        lift+=aetheria$clearOfChat(c,c.getScaledWindowHeight()-59+1-lift,shown?MinecraftClient.getInstance().textRenderer.getWidth(currentStack.getName()):-1);
         aetheria$nameLifted=lift>0;
         if(aetheria$nameLifted){c.getMatrices().push();c.getMatrices().translate(0,-lift,0);}
     }

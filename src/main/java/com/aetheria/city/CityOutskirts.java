@@ -294,7 +294,7 @@ public final class CityOutskirts {
                     if(!j.survey.done()){j.survey.step(16);return;}
                     long tl=System.nanoTime();j.infill=j.survey.lots(24);j.survey=null;
                     Aetheria.LOGGER.info("[City] outskirts id={} infill lots={} in {} ms",j.r.id(),j.infill.size(),(System.nanoTime()-tl)/1_000_000);return;}
-                if(j.step<j.infill.size()){var l=j.infill.get(j.step++);try{if(CityQuarters.house(j.w,j.r,j.st,l))j.built++;}catch(RuntimeException e){Aetheria.LOGGER.error("[City] infill house {} failed",l,e);}}
+                if(j.step<j.infill.size()){var l=j.infill.get(j.step++);try{if(CityQuarters.house(j.w,j.r,j.st,l,null,CityQuarters.lift(j.w,j.r,l)))j.built++;}catch(RuntimeException e){Aetheria.LOGGER.error("[City] infill house {} failed",l,e);}}
                 else next(j);
             }
             case 6->{ // torres na muralha nova: ao lado de cada portão e nos oito cantos do octógono

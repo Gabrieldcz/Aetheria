@@ -337,7 +337,7 @@ public final class CityStreetLife {
         var found=new ArrayList<BlockPos>();var m=new BlockPos.Mutable();
         for(int dx=-14;dx<=14;dx++)for(int dz=-14;dz<=14;dz++){
             if(!w.isChunkLoaded(ax+dx>>4,az+dz>>4))continue;
-            for(int y=r.y()+1;y<=r.y()+3;y++){var s=w.getBlockState(m.set(ax+dx,y,az+dz));
+            for(int y=r.y()+1;y<=r.y()+4;y++){var s=w.getBlockState(m.set(ax+dx,y,az+dz)); // up to +4: terraced lots (CityQuarters.lift)
                 if(s.getBlock() instanceof DoorBlock&&s.get(DoorBlock.HALF)==DoubleBlockHalf.LOWER&&s.isIn(BlockTags.WOODEN_DOORS)){found.add(m.toImmutable());break;}}
         }
         return found.isEmpty()?null:found.get(Math.floorMod(h>>>7,found.size()));

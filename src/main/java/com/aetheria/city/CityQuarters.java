@@ -90,7 +90,7 @@ public final class CityQuarters {
      */
     static final class Build {
         final ServerWorld w;final CityRegion r;final CityBlueprint b;final Style st;final boolean[][] t=new boolean[113][113];
-        int x=-56,next,houses,tower,flagRow=-63,banners,waited;boolean loaded;List<Lot> lots;List<int[]> towers;
+        int x=-56,next,houses,tower,flagRow=-63,banners,waited;boolean loaded;List<Lot> lots;List<int[]> towers;final int[] lifts=new int[4];
         Build(ServerWorld w,CityRegion r,CityBlueprint b){this.w=w;this.r=r;this.b=b;this.st=style(r.id());GROUND.clear();BUILT.clear();open=0;}
         /** One slice; true once the quarters stand. */
         boolean step(){
@@ -111,7 +111,7 @@ public final class CityQuarters {
                 if(before!=null)dump(r.id(),before,L,lots);
                 return false;
             }
-            if(next<lots.size()){if(house(w,r,st,lots.get(next++)))houses++;return false;}
+            if(next<lots.size()){var l=lots.get(next++);int up=lift(w,r,l);lifts[up]++;if(house(w,r,st,l,null,up))houses++;return false;}
             // The towers too, one a tick (all twelve in one tick took 130-206 ms).
             if(towers==null)towers=CityDefense.innerTowers(b.wall().radius());
             if(tower<towers.size()){var q=towers.get(tower++);tower(w,r,st,q[0],q[1],q[2],q[3]);return false;}
@@ -119,7 +119,7 @@ public final class CityQuarters {
             if(flagRow<=63){int to=Math.min(63,flagRow+15);banners+=banners(w,r,st,flagRow,to);flagRow=to+1;return false;}
             if(CityWorldState.get(w).outskirts.getOrDefault(r.id(),0)<CityOutskirts.VERSION)CityDefense.done(w,r.id());
             CityWorldState.get(w).quarters.put(r.id(),VERSION);CityWorldState.get(w).markDirty();
-            Aetheria.LOGGER.info("[City] quarters id={} houses={} towers={} banners={} openColumns={} refusedGround={} refusedBuilt={} lotsFitting={} noVerge={} noPath={}",r.id(),houses,tower,banners,open,top(GROUND),top(BUILT),fitting,noVerge,noPath);
+            Aetheria.LOGGER.info("[City] quarters id={} houses={} towers={} banners={} openColumns={} refusedGround={} refusedBuilt={} lotsFitting={} noVerge={} noPath={} lifts={}",r.id(),houses,tower,banners,open,top(GROUND),top(BUILT),fitting,noVerge,noPath,java.util.Arrays.toString(lifts));
             return true;
         }
         String stage(){return lots==null?"survey x="+x:next<lots.size()?"house "+next+"/"+lots.size():towers==null||tower<towers.size()?"tower "+tower:flagRow<=63?"flags x="+flagRow:"done";}
@@ -259,10 +259,12 @@ public final class CityQuarters {
     /** Referencial local de uma casa: lx corre ao longo da rua (da esquerda para a direita, visto dela), lz vai da parede da frente para os fundos, ly sobe a partir do piso. */
     static final class Frame{
         final ServerWorld w;final BlockPos origin;final BlockRotation rot;
-        Frame(ServerWorld w,CityRegion r,Lot lot,int width,int depth){
+        Frame(ServerWorld w,CityRegion r,Lot lot,int width,int depth){this(w,r,lot,width,depth,0);}
+        /** `lift`: the floor stands that many blocks over the town's (a lot terraced into the old hillside). */
+        Frame(ServerWorld w,CityRegion r,Lot lot,int width,int depth,int lift){
             this.w=w;rot=switch(lot.front()){case SOUTH->BlockRotation.CLOCKWISE_180;case EAST->BlockRotation.CLOCKWISE_90;case WEST->BlockRotation.COUNTERCLOCKWISE_90;default->BlockRotation.NONE;};
             var a=new BlockPos(0,0,0).rotate(rot);var c=new BlockPos(width-1,0,depth-1).rotate(rot);
-            origin=new BlockPos(r.x()+lot.x()-Math.min(a.getX(),c.getX()),r.y(),r.z()+lot.z()-Math.min(a.getZ(),c.getZ()));
+            origin=new BlockPos(r.x()+lot.x()-Math.min(a.getX(),c.getX()),r.y()+lift,r.z()+lot.z()-Math.min(a.getZ(),c.getZ()));
         }
         BlockPos at(int x,int y,int z){return origin.add(new BlockPos(x,y,z).rotate(rot));}
         void set(int x,int y,int z,BlockState s){var p=at(x,y,z);var rs=s.rotate(rot);if(!w.getBlockState(p).equals(rs))w.setBlockState(p,rs,FLAGS);}
@@ -274,10 +276,23 @@ public final class CityQuarters {
 
     static boolean house(ServerWorld w,CityRegion r,Style st,Lot lot){return house(w,r,st,lot,null);}
     /** `forced` define o ofício do térreo (a estalagem dos arredores); null o sorteia pela seed do lote, como qualquer outra casa. */
-    static boolean house(ServerWorld w,CityRegion r,Style st,Lot lot,Trade forced){
+    static boolean house(ServerWorld w,CityRegion r,Style st,Lot lot,Trade forced){return house(w,r,st,lot,forced,0);}
+    /**
+     * F11 item 2: how high a lot stands over the town floor. The town was levelled out of whatever the land was; where the
+     * old ground (read from the world generator, nothing loaded) rose over the floor, the house keeps a third of that rise
+     * as a terrace, up to three blocks and never more than the steps its path to the street has room for.
+     */
+    static int lift(ServerWorld w,CityRegion r,Lot lot){
+        if(lot.gap()<1)return 0;
+        var gen=w.getChunkManager().getChunkGenerator();var noise=w.getChunkManager().getNoiseConfig();
+        int ground=gen.getHeight(r.x()+lot.x()+lot.w()/2,r.z()+lot.z()+lot.d()/2,net.minecraft.world.Heightmap.Type.OCEAN_FLOOR_WG,w,noise)-1;
+        return lift(ground-r.y(),lot.gap());
+    }
+    static int lift(int rise,int gap){return Math.max(0,Math.min(Math.min(3,gap),rise/3));}
+    static boolean house(ServerWorld w,CityRegion r,Style st,Lot lot,Trade forced,int lift){
         var rnd=new Random(lot.seed());
         int W=lot.front().getAxis()==Direction.Axis.Z?lot.w():lot.d(),D=lot.front().getAxis()==Direction.Axis.Z?lot.d():lot.w();
-        var f=new Frame(w,r,lot,W,D);
+        var f=new Frame(w,r,lot,W,D,lift);
         int body=D-1;                            // a última fileira fica para a chaminé
         int floors=W>=8&&rnd.nextInt(3)>0?3:2;
         boolean jetty=rnd.nextInt(4)>0;
@@ -297,6 +312,11 @@ public final class CityQuarters {
         for(int x=-1;x<=W;x++)for(int z=-2;z<=D;z++)for(int y=1;y<=top+W/2+4;y++){
             var s=f.get(x,y,z);if(!s.isAir()&&(s.isReplaceable()||s.isIn(net.minecraft.registry.tag.BlockTags.LEAVES)||z>=0&&x>=0&&x<W&&z<D))f.set(x,y,z,Blocks.AIR);}
 
+        // A terraced lot: a stone retaining wall round a dirt fill under the house and the front step row.
+        if(lift>0)for(int x=0;x<W;x++)for(int z=-1;z<D;z++)for(int y=-lift;y<=(z<0?0:-1);y++){
+            boolean edge=x==0||x==W-1||z==-1||z==D-1;
+            f.set(x,y,z,!edge?Blocks.DIRT:y==0||y==-1&&z>=0?st.baseAlt():st.base());
+        }
         // Térreo: paredes de embasamento de pedra, piso de tábuas.
         for(int x=0;x<W;x++)for(int z=0;z<body;z++){
             boolean edge=x==0||x==W-1||z==0||z==body-1;
@@ -333,7 +353,11 @@ public final class CityQuarters {
         for(int x=door-1;x<=door+1;x++){f.set(x,1,-1,Blocks.AIR);f.set(x,1,-2,Blocks.AIR);}
         f.set(door,0,-1,Blocks.POLISHED_ANDESITE);
         // Um caminho até a rua para as casas recuadas.
-        for(int k=2;k<=lot.gap()+1;k++){f.set(door,0,-k,k%3==0?Blocks.COBBLESTONE:Blocks.DIRT_PATH);for(int y=1;y<=2;y++)f.set(door,y,-k,Blocks.AIR);}
+        for(int k=2;k<=lot.gap()+1;k++){
+            // Down a terrace, a flight of steps (on a stone footing) until the path meets the street's level.
+            if(k<=lift){int y=1-k;for(int d=-lift;d<y;d++)f.set(door,d,-k,st.base());
+                f.set(door,y,-k,Blocks.STONE_BRICK_STAIRS.getDefaultState().with(StairsBlock.FACING,Direction.SOUTH));for(int u=y+1;u<=y+2;u++)f.set(door,u,-k,Blocks.AIR);continue;}
+            f.set(door,-lift,-k,k%3==0?Blocks.COBBLESTONE:Blocks.DIRT_PATH);for(int y=1-lift;y<=2-lift;y++)f.set(door,y,-k,Blocks.AIR);}
         f.set(door,1,-1,Blocks.AIR);
         if(jetty&&floors>1)f.set(door+1,3,-1,Blocks.LANTERN.getDefaultState().with(LanternBlock.HANGING,true));
         else{f.set(door+1,3,-1,Blocks.SPRUCE_TRAPDOOR.getDefaultState().with(TrapdoorBlock.HALF,BlockHalf.TOP));f.set(door+1,2,-1,Blocks.LANTERN.getDefaultState().with(LanternBlock.HANGING,true));}

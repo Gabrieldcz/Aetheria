@@ -109,5 +109,9 @@ public final class CitySiteRules {
         return switch(id){case "limiar"->new int[]{224,0};case "vidral"->new int[]{0,-736};case "forjaluto"->new int[]{-832,0};
             case "mare_vela"->new int[]{0,960};default->new int[]{-480,0};};
     }
+    /** Blocks of a city template laid in one tick; a bigger one is cut into that many horizontal layers (F12). */
+    public static final int LAYER_BLOCKS=16384;
+    /** How many layers a template of this size is laid in: at least one, at most one per block of height. */
+    public static int layers(int sx,int sy,int sz){long v=(long)sx*sy*sz;return (int)Math.max(1,Math.min(sy,(v+LAYER_BLOCKS-1)/LAYER_BLOCKS));}
     private CitySiteRules(){}
 }

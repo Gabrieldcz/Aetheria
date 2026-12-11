@@ -76,4 +76,12 @@ class CitySiteRulesTest {
             assertNotNull(best,s.id());placed.put(s.id(),best);}
         assertEquals(5,placed.size());
     }
+    @Test void largePiecesAreLaidInLayers(){
+        assertEquals(1,CitySiteRules.layers(16,16,16));          // 4 096 blocks: whole
+        assertEquals(1,CitySiteRules.layers(32,16,32));          // exactly the budget
+        assertEquals(2,CitySiteRules.layers(32,17,32));          // just over it
+        assertEquals(5,CitySiteRules.layers(40,40,48));          // 76 800 blocks
+        assertEquals(3,CitySiteRules.layers(200,3,200));         // never more layers than blocks of height
+        assertEquals(1,CitySiteRules.layers(0,0,0));
+    }
 }

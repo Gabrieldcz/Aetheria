@@ -28,7 +28,7 @@ public final class CityGenerator {
  static final int[][] FLOOR_SAMPLES={{0,0},{-48,-48},{48,-48},{48,48},{-48,48},{0,-52},{0,52},{-52,0},{52,0}};
  static double reach(int x,int z){return Math.hypot(Math.max(0,Math.abs(x)-56),Math.max(0,Math.abs(z)-56))-8;}
  private static class Job {
-  final ServerWorld w;final CityBlueprint b;final CityRegion r;int column,piece,settle,finish,regrow,resident;boolean terrain,finished;
+  final ServerWorld w;final CityBlueprint b;final CityRegion r;int column,piece,slice,settle,finish,regrow,resident;boolean terrain,finished;
   CityTerrain.Site site;CityTerrain.Cleanup cleanup;
   /** What the last tick of the terrain stage spent its time on (for the slow-tick log). */
   String last="";
@@ -237,7 +237,10 @@ public final class CityGenerator {
    for(var e:j.w.getEntitiesByClass(StoryNpcEntity.class,new Box(j.r.x()-radius,j.w.getBottomY(),j.r.z()-radius,j.r.x()+radius+1,j.w.getTopY(),j.r.z()+radius+1),e->e.getCommandTags().contains("aetheria_city_"+j.b.id())))e.discard();
    place(j,j.b.plaza(),-17,0,-17);return;
   }
-  if(j.piece<j.b.pieces().size()){var p=j.b.pieces().get(j.piece++);place(j,p.template(),p.x(),p.y(),p.z());return;}
+  if(j.piece<j.b.pieces().size()){var p=j.b.pieces().get(j.piece);
+   // A large piece goes down in horizontal layers, one a tick: whole, the first big ones took 51-62 ms (F12).
+   if(placeLayer(j,p.template(),p.x(),p.y(),p.z(),j.slice)){j.piece++;j.slice=0;}else j.slice++;
+   j.last=" layer="+j.slice;return;}
   // As passadas de acabamento dividiam um único tick (um travamento longo do servidor); agora cada uma tem o seu, na mesma ordem.
   switch(j.finish){
    case 0->gardens(j);case 1->avenueGardens(j);case 2->approaches(j);case 3->streetDetails(j);case 4->districtDetails(j);
@@ -362,6 +365,21 @@ public final class CityGenerator {
    for(int x:rnd==null?new int[]{-15,12}:new int[]{-18+rnd.nextInt(10),5+rnd.nextInt(10)}){set(j,x,1,34,Blocks.BARREL.getDefaultState());set(j,x+1,1,34,Blocks.WHITE_WOOL.getDefaultState());}
    for(int x=-12;x<=12;x+=6){set(j,x,1,18,Blocks.PRISMARINE_WALL.getDefaultState());set(j,x,2,18,Blocks.SEA_LANTERN.getDefaultState());}
   }
+ }
+ /** Lays layer {@code k} of the piece; true once the last layer (and the jigsaw clean-up) is down. */
+ private static boolean placeLayer(Job j,String id,int x,int y,int z,int k){
+  var t=j.w.getStructureTemplateManager().getTemplate(Identifier.of(id)).orElseThrow(()->new IllegalStateException("Missing city template "+id));
+  var s=t.getSize();int n=com.aetheria.util.CitySiteRules.layers(s.getX(),s.getY(),s.getZ());
+  if(n<=1){place(j,id,x,y,z);return true;}
+  var p=new BlockPos(j.r.x()+x,j.r.y()+y,j.r.z()+z);
+  int y0=p.getY()+s.getY()*k/n,y1=p.getY()+s.getY()*(k+1)/n-1;
+  var settings=new StructurePlacementData().setIgnoreEntities(true).addProcessor(BlockIgnoreStructureProcessor.IGNORE_STRUCTURE_BLOCKS)
+   .setBoundingBox(new net.minecraft.util.math.BlockBox(p.getX(),y0,p.getZ(),p.getX()+s.getX()-1,y1,p.getZ()+s.getZ()-1));
+  t.place(j.w,p,p,settings,j.w.random,CITY_FLAGS);
+  if(k<n-1)return false;
+  var all=new StructurePlacementData().setIgnoreEntities(true).addProcessor(BlockIgnoreStructureProcessor.IGNORE_STRUCTURE_BLOCKS);
+  for(var info:t.getInfosForBlock(p,all,Blocks.JIGSAW))j.w.setBlockState(info.pos(),info.pos().getY()>j.r.y()?Blocks.AIR.getDefaultState():Blocks.STONE_BRICKS.getDefaultState(),CITY_FLAGS);
+  return true;
  }
  private static void place(Job j,String id,int x,int y,int z){
   var t=j.w.getStructureTemplateManager().getTemplate(Identifier.of(id)).orElseThrow(()->new IllegalStateException("Missing city template "+id));

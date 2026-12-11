@@ -312,7 +312,7 @@ public final class ElementalSmokeTest {
             // leftover), in survival and in creative, where the game draws the name 14 lower.
             at(806,()->c.player.getInventory().selectedSlot=4);
             at(813,()->{shot("autostart-06b-item-name-survival.png");c.player.getInventory().selectedSlot=3;cmd("gamemode creative");});
-            at(816,()->c.player.getInventory().selectedSlot=4);
+            at(816,()->{c.player.getInventory().selectedSlot=4;for(int i=1;i<=3;i++)c.inGameHud.getChatHud().addMessage(net.minecraft.text.Text.literal("QA: linha de chat "+i+" de 3, no criativo"));});
             at(819,()->shot("autostart-06c-item-name-creative.png"));
             // ---- the journey: a milestone, and its reward is fetched by hand too
             at(820,()->{cmd("clear @s");cmd("give @s minecraft:crafting_table 1");});

@@ -61,7 +61,8 @@ public final class CharacterScreen extends AetheriaScreen {
     private static int cardX(int i){return GX+(i%3)*118;}
     private int sx(int ux){return Math.round((float)((ux-uiX(0))*uiScale()));}
     private int sy(int uy){return Math.round((float)((uy-uiY(0))*uiScale()));}
-    private int max(int step){int rows=((step==0?classes.size():lineages.size())+2)/3;return Math.max(0,rows*(step==0?CLASS_PITCH:LINEAGE_PITCH)-4-GH);}
+    /** Scroll end, rounded up to a whole row: stopping between rows left the top row cut under the tabs (F7). */
+    private int max(int step){int rows=((step==0?classes.size():lineages.size())+2)/3,pitch=step==0?CLASS_PITCH:LINEAGE_PITCH;return Math.ceilDiv(Math.max(0,rows*pitch-4-GH),pitch)*pitch;}
     private void filter(){
         classes=CharacterCatalog.classes().stream().filter(v->classGroup.holds(v.id())).toList();
         lineages=CharacterCatalog.lineages().stream().filter(l->lineageGroup.holds(l.id())).toList();

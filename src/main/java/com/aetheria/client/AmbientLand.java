@@ -153,13 +153,18 @@ public final class AmbientLand {
             for(var b:FIREFLIES){
                 float glow=LandLifeRules.glow(t,b.seed);if(glow<=0)continue;
                 float x=(float)(MathHelper.lerp(delta,b.px,b.x)-cam.x),y=(float)(MathHelper.lerp(delta,b.py,b.y)-cam.y),z=(float)(MathHelper.lerp(delta,b.pz,b.z)-cam.z);
-                float s=.22F+glow*.28F;int alpha=(int)(glow*245);int colour=(alpha<<24)|(0xC8<<16)|(0xFF<<8)|0x4A;
-                float rx=right.x*s,ry=right.y*s,rz=right.z*s,ux=up.x*s,uy=up.y*s,uz=up.z*s;int full=LightmapTextureManager.MAX_LIGHT_COORDINATE;
-                glowVert(g,m,x-rx-ux,y-ry-uy,z-rz-uz,32/64F,8/32F,colour,full);glowVert(g,m,x+rx-ux,y+ry-uy,z+rz-uz,40/64F,8/32F,colour,full);
-                glowVert(g,m,x+rx+ux,y+ry+uy,z+rz+uz,40/64F,0,colour,full);glowVert(g,m,x-rx+ux,y-ry+uy,z-rz+uz,32/64F,0,colour,full);
+                // A faint wide halo, then the bright core: at night in the fog of a swamp the core alone was a dot of a pixel or two.
+                glowQuad(g,m,right,up,x,y,z,(.9F+glow*.8F),(int)(glow*90),0xC8FF4A);
+                glowQuad(g,m,right,up,x,y,z,(.32F+glow*.4F),(int)(glow*255),0xE8FF8A);
             }
             immediate.draw(glowLayer);
         }
+    }
+    private static void glowQuad(VertexConsumer g,Matrix4f m,Vector3f right,Vector3f up,float x,float y,float z,float s,int alpha,int rgb){
+        int colour=(alpha<<24)|rgb;int full=LightmapTextureManager.MAX_LIGHT_COORDINATE;
+        float rx=right.x*s,ry=right.y*s,rz=right.z*s,ux=up.x*s,uy=up.y*s,uz=up.z*s;
+        glowVert(g,m,x-rx-ux,y-ry-uy,z-rz-uz,32/64F,8/32F,colour,full);glowVert(g,m,x+rx-ux,y+ry-uy,z+rz-uz,40/64F,8/32F,colour,full);
+        glowVert(g,m,x+rx+ux,y+ry+uy,z+rz+uz,40/64F,0,colour,full);glowVert(g,m,x-rx+ux,y-ry+uy,z-rz+uz,32/64F,0,colour,full);
     }
     /** A quad along the forward axis (head first in the texture, u0..u0+16, v0..v0+vh in a 64 x 32 atlas). */
     private static void quad(VertexConsumer v,Matrix4f m,int light,double x,double y,double z,float fx,float fy,float fz,float ux,float uy,float uz,float nx,float ny,float nz,float len,float h,float u0,float v0,int vh){

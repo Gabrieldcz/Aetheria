@@ -246,6 +246,11 @@ public final class HorizonMarkFeature extends Feature<DefaultFeatureConfig> {
             putF(w,cx,cz,face,-7,y+h,b,e<.15?p.trim:p.stone(r));}
         for(int h=15;h<25;h++)for(int a=5;a<=6;a++)for(int b=-2;b<=1;b++)if(r.next()>erosion)putF(w,cx,cz,face,a,y+h,b,p.stone(r));
         for(int a=4;a<=7;a++)putF(w,cx,cz,face,a,y+25,-1,p.trim);
+        // A standard hung from the raised arm, flat to the side like the shield: from the blade's side the figure was still a column.
+        for(int h=11;h<=23;h++)for(int b=-6;b<=4;b++){if(h<14&&(b+h)%3==0||r.next()<erosion)continue;
+            putF(w,cx,cz,face,7,y+h,b,h==23||b==-6?p.trim:p.worn);}
+        // Pauldrons, broad over both shoulders.
+        for(int a:new int[]{-5,-4,4,5})for(int b=-4;b<=3;b++)for(int h=18;h<=19;h++)putF(w,cx,cz,face,a,y+h,b,p.trim);
         for(int h=26;h<34;h++)if(r.next()>erosion*2)putF(w,cx,cz,face,6,y+h,-1,Blocks.POLISHED_ANDESITE.getDefaultState());
         // Head with two eyes of light facing forward, or a fallen head at its feet.
         if(!headless){

@@ -267,7 +267,54 @@ public final class CityGenerator {
    }
   }
  }
+ /**
+  * F11 item 4: a town founded after F11 (it has its own street bends) draws its furniture from the world's seed; one
+  * founded before keeps the old fixed places. Null for the latter.
+  */
+ private static Random decor(Job j,int salt){
+  if(!CityWorldState.get(j.w).bends.containsKey(j.b.id()))return null;
+  return new Random(CityLayout.mix(CitySiting.salt()^j.b.id().hashCode()*0x9E3779B97F4A7C15L,salt));
+ }
+ private static BlockPos at(Job j,int x,int y,int z){return new BlockPos(j.r.x()+x,j.r.y()+y,j.r.z()+z);}
+ /** A spot a few blocks either way of `z` on the avenue column `x`, off every street and with nothing standing there yet. */
+ private static int spot(Job j,CityLayout L,int x,int z,Random rnd){
+  for(int n=0;n<6;n++){int c=z+rnd.nextInt(9)-4;
+   if(L.dz(x,c)>3&&L.dz(x,c+1)>3&&j.w.getBlockState(at(j,x,1,c)).isAir()&&j.w.getBlockState(at(j,x,1,c+1)).isAir()&&j.w.getBlockState(at(j,x,0,c)).isSolidBlock(j.w,at(j,x,0,c)))return c;}
+  return Integer.MIN_VALUE;
+ }
+ /** One of the avenue's props, two blocks long in z: a bench, barrels by a log, a hay rick, a woodpile or a crate stack. */
+ private static void prop(Job j,int kind,int x,int z){
+  switch(kind){
+   case 0->{var s=Blocks.SPRUCE_STAIRS.getDefaultState().with(StairsBlock.FACING,x<0?Direction.WEST:Direction.EAST);set(j,x,1,z,s);set(j,x,1,z+1,s);}
+   case 1->{set(j,x,1,z,Blocks.BARREL.getDefaultState());set(j,x,1,z+1,Blocks.STRIPPED_OAK_LOG.getDefaultState());}
+   case 2->{set(j,x,1,z,Blocks.HAY_BLOCK.getDefaultState());set(j,x,1,z+1,Blocks.HAY_BLOCK.getDefaultState());set(j,x,2,z,Blocks.HAY_BLOCK.getDefaultState());}
+   case 3->{var log=Blocks.OAK_LOG.getDefaultState().with(PillarBlock.AXIS,Direction.Axis.Z);set(j,x,1,z,log);set(j,x,1,z+1,log);set(j,x,2,z,Blocks.SPRUCE_SLAB.getDefaultState());}
+   default->{set(j,x,1,z,Blocks.BARREL.getDefaultState());set(j,x,1,z+1,Blocks.BARREL.getDefaultState());set(j,x,2,z+1,Blocks.BARREL.getDefaultState());set(j,x,2,z,Blocks.LANTERN.getDefaultState());}
+  }
+ }
  private static void streetDetails(Job j){
+  var rnd=decor(j,1);if(rnd==null){streetDetailsFixed(j);return;}
+  var color=switch(j.b.id()){case "limiar"->Blocks.RED_WOOL;case "forjaluto"->Blocks.ORANGE_WOOL;case "mare_vela"->Blocks.CYAN_WOOL;default->Blocks.PURPLE_WOOL;};
+  var L=CityLayout.of(j.w,j.b.id(),j.b);
+  for(int z:new int[]{-48,-16,16,48}){
+   // The avenue's corners: what stands there, and a few blocks either way; now and then nothing.
+   for(int x:new int[]{-62,62})if(rnd.nextInt(6)>0){int c=spot(j,L,x,z,rnd);if(c!=Integer.MIN_VALUE)prop(j,rnd.nextInt(5),x,c);}
+   // The flags hang over their street's verge, wherever the street has bent to.
+   int fz=z+rnd.nextInt(5)-2,fx=L.nsCentre(-30,fz)-2;
+   set(j,fx,4,fz,color.getDefaultState());set(j,fx,3,fz,Blocks.OAK_FENCE.getDefaultState());
+  }
+  // The market's two stalls slide along its front, their goods drawn; the canopies keep the town's colour.
+  var goods=new Block[]{Blocks.BARREL,Blocks.HAY_BLOCK,Blocks.MELON,Blocks.PUMPKIN,Blocks.COMPOSTER,Blocks.BARREL};
+  for(int x:new int[]{-12+rnd.nextInt(3),6+rnd.nextInt(3)}){
+   for(int n=0;n<5;n++){set(j,x+n,1,21,goods[rnd.nextInt(goods.length)].getDefaultState());set(j,x+n,4,21,(rnd.nextInt(4)==0?Blocks.WHITE_WOOL:color).getDefaultState());}
+   for(int n:new int[]{0,4})for(int y=1;y<=3;y++)set(j,x+n,y,21,Blocks.OAK_FENCE.getDefaultState());
+  }
+  var feed=new Block[]{Blocks.HAY_BLOCK,Blocks.HAY_BLOCK,Blocks.BARREL,Blocks.PUMPKIN};
+  for(int x=38;x<=42;x++){set(j,x,1,34,Blocks.SPRUCE_SLAB.getDefaultState());set(j,x,2,34,feed[rnd.nextInt(feed.length)].getDefaultState());}
+  var tools=new Block[]{Blocks.GRINDSTONE,Blocks.SMITHING_TABLE,Blocks.FLETCHING_TABLE,Blocks.GRINDSTONE};
+  for(int x:new int[]{38,42})for(int z:new int[]{33,35})set(j,x,1,z,tools[rnd.nextInt(tools.length)].getDefaultState());
+ }
+ private static void streetDetailsFixed(Job j){
   var color=switch(j.b.id()){case "limiar"->Blocks.RED_WOOL;case "forjaluto"->Blocks.ORANGE_WOOL;case "mare_vela"->Blocks.CYAN_WOOL;default->Blocks.PURPLE_WOOL;};
   // Esquinas e a borda do mercado têm funções definidas; mantém livre a rua de três blocos de largura.
   for(int z:new int[]{-48,-16,16,48}){
@@ -286,10 +333,12 @@ public final class CityGenerator {
   if(j.b.id().equals("forjaluto")){
    // Leste: depósito de carvão ao lado da forja, com uma faixa de carga coberta.
    for(int x=35;x<=49;x++)for(int z=-31;z<=-25;z++)set(j,x,0,z,Blocks.POLISHED_BLACKSTONE_BRICKS.getDefaultState());
-   for(int x:new int[]{36,44})for(int z=-30;z<=-27;z++){set(j,x,1,z,Blocks.COAL_BLOCK.getDefaultState());set(j,x+1,1,z,Blocks.COAL_BLOCK.getDefaultState());if(z%2==0)set(j,x,2,z,Blocks.COAL_BLOCK.getDefaultState());}
+   var rnd=decor(j,3);
+   for(int x:new int[]{36,44})for(int z=-30;z<=-27;z++){set(j,x,1,z,Blocks.COAL_BLOCK.getDefaultState());set(j,x+1,1,z,Blocks.COAL_BLOCK.getDefaultState());if(rnd==null?z%2==0:rnd.nextBoolean())set(j,x+(rnd==null?0:rnd.nextInt(2)),2,z,Blocks.COAL_BLOCK.getDefaultState());}
    for(int x:new int[]{34,50})for(int z:new int[]{-32,-24}){for(int y=1;y<=4;y++)set(j,x,y,z,Blocks.DARK_OAK_FENCE.getDefaultState());set(j,x,5,z,Blocks.LANTERN.getDefaultState());}
    for(int x=34;x<=50;x++)for(int z=-32;z<=-24;z++)if(z==-32||z==-24)set(j,x,4,z,Blocks.DARK_OAK_SLAB.getDefaultState());
-   set(j,40,1,-29,Blocks.ANVIL.getDefaultState());set(j,41,1,-29,Blocks.BLAST_FURNACE.getDefaultState());
+   int ax=rnd==null?40:39+rnd.nextInt(3);
+   set(j,ax,1,-29,Blocks.ANVIL.getDefaultState());set(j,ax+1,1,-29,Blocks.BLAST_FURNACE.getDefaultState());
   }else if(j.b.id().equals("mare_vela")){
    // Cais abrigado da cidade: bacia de água delimitada, ponte de travessia e frades de amarração com lanterna.
    for(int x=-20;x<=20;x++)for(int z=25;z<=33;z++){
@@ -298,10 +347,13 @@ public final class CityGenerator {
     boolean quay=x==-20||x==20||z==25||z==33||Math.abs(x+2)<=2;
     set(j,x,0,z,quay?Blocks.SPRUCE_PLANKS.getDefaultState():Blocks.WATER.getDefaultState());
    }
-   for(int x:new int[]{-18,-10,6,18})for(int z:new int[]{25,33}){
+   var rnd=decor(j,4);
+   // The bollards stand at drawn places along the quay (never on the crossing bridge, |x+2| <= 2).
+   int[] bollards=rnd==null?new int[]{-18,-10,6,18}:new int[]{-18+rnd.nextInt(5),-11+rnd.nextInt(5),6+rnd.nextInt(5),14+rnd.nextInt(5)};
+   for(int x:bollards)for(int z:new int[]{25,33}){
     set(j,x,1,z,Blocks.OAK_FENCE.getDefaultState());set(j,x,2,z,Blocks.LANTERN.getDefaultState());
    }
-   for(int x:new int[]{-15,12}){set(j,x,1,34,Blocks.BARREL.getDefaultState());set(j,x+1,1,34,Blocks.WHITE_WOOL.getDefaultState());}
+   for(int x:rnd==null?new int[]{-15,12}:new int[]{-18+rnd.nextInt(10),5+rnd.nextInt(10)}){set(j,x,1,34,Blocks.BARREL.getDefaultState());set(j,x+1,1,34,Blocks.WHITE_WOOL.getDefaultState());}
    for(int x=-12;x<=12;x+=6){set(j,x,1,18,Blocks.PRISMARINE_WALL.getDefaultState());set(j,x,2,18,Blocks.SEA_LANTERN.getDefaultState());}
   }
  }
@@ -315,6 +367,8 @@ public final class CityGenerator {
  private static void streets(Job j){CityStreets.pave(j.w,j.r,j.b,false);}
  private static void avenueGardens(Job j){
   // Faixas verdes definidas ao lado das ruas e fora da área das casas, não árvores aleatórias.
+  var rnd=decor(j,2);
+  if(rnd!=null){avenueTrees(j,rnd);return;}
   for(int x:new int[]{-61,61})for(int z:new int[]{-40,-8,24,48}){
    for(int dx=-1;dx<=1;dx++)for(int dz=-2;dz<=2;dz++){
     set(j,x+dx,0,z+dz,Blocks.ROOTED_DIRT.getDefaultState());
@@ -323,6 +377,22 @@ public final class CityGenerator {
    for(int y=1;y<=5;y++)set(j,x,y,z,(j.b.id().equals("vidral")?Blocks.BIRCH_LOG:Blocks.OAK_LOG).getDefaultState());
    for(int dx=-2;dx<=2;dx++)for(int dz=-2;dz<=2;dz++)for(int y=4;y<=6;y++)if(Math.abs(dx)+Math.abs(dz)+Math.abs(y-5)<=3)set(j,x+dx,y,z+dz,Blocks.OAK_LEAVES.getDefaultState().with(LeavesBlock.PERSISTENT,true));
    set(j,x,4,z,Blocks.OAK_LOG.getDefaultState());set(j,x,5,z,Blocks.OAK_LOG.getDefaultState());
+  }
+  for(var g:j.b.gardens())for(int dx=-3;dx<=3;dx++)for(int dz=-3;dz<=3;dz++)if(Math.max(Math.abs(dx),Math.abs(dz))==3&&dx!=0&&dz!=0)set(j,g.x()+dx,1,g.z()+dz,Blocks.OAK_FENCE.getDefaultState());
+ }
+ /** F11 item 4: the avenue's trees of a town founded after F11, each a little along its strip and of its own height and crown. */
+ private static void avenueTrees(Job j,Random rnd){
+  boolean birch=j.b.id().equals("vidral");
+  var log=(birch?Blocks.BIRCH_LOG:Blocks.OAK_LOG).getDefaultState();
+  var leaves=(birch?Blocks.BIRCH_LEAVES:rnd.nextInt(3)==0?Blocks.AZALEA_LEAVES:Blocks.OAK_LEAVES).getDefaultState().with(LeavesBlock.PERSISTENT,true);
+  for(int x:new int[]{-61,61})for(int z0:new int[]{-40,-8,24,48}){
+   int z=Math.max(-40,Math.min(48,z0+rnd.nextInt(7)-3)),h=4+rnd.nextInt(3),reach=rnd.nextInt(3)==0?2:3;
+   for(int dx=-1;dx<=1;dx++)for(int dz=-2;dz<=2;dz++){
+    set(j,x+dx,0,z+dz,Blocks.ROOTED_DIRT.getDefaultState());
+    if(Math.abs(dx)==1||Math.abs(dz)==2)set(j,x+dx,1,z+dz,Blocks.MOSSY_COBBLESTONE_WALL.getDefaultState());
+   }
+   for(int dx=-2;dx<=2;dx++)for(int dz=-2;dz<=2;dz++)for(int y=h-1;y<=h+1;y++)if(Math.abs(dx)+Math.abs(dz)+Math.abs(y-h)<=reach)set(j,x+dx,y,z+dz,leaves);
+   for(int y=1;y<=h;y++)set(j,x,y,z,log);
   }
   for(var g:j.b.gardens())for(int dx=-3;dx<=3;dx++)for(int dz=-3;dz<=3;dz++)if(Math.max(Math.abs(dx),Math.abs(dz))==3&&dx!=0&&dz!=0)set(j,g.x()+dx,1,g.z()+dz,Blocks.OAK_FENCE.getDefaultState());
  }

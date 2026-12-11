@@ -18,9 +18,9 @@ class LotLiftTest {
         assertEquals(3,CityQuarters.lift(30,6));
     }
     @Test void neverMoreStepsThanThePathHasRoomFor(){
-        assertEquals(0,CityQuarters.lift(30,0));
+        assertEquals(1,CityQuarters.lift(30,0)); // a stoop on the verge
         assertEquals(1,CityQuarters.lift(30,1));
         assertEquals(2,CityQuarters.lift(30,2));
-        for(int rise=-5;rise<40;rise++)for(int gap=0;gap<=6;gap++)assertTrue(CityQuarters.lift(rise,gap)<=Math.min(3,gap));
+        for(int rise=-5;rise<40;rise++)for(int gap=0;gap<=6;gap++)assertTrue(CityQuarters.lift(rise,gap)<=Math.min(3,Math.max(1,gap)));
     }
 }

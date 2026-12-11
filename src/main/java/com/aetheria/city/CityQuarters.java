@@ -283,10 +283,11 @@ public final class CityQuarters {
      * as a terrace, up to three blocks and never more than the steps its path to the street has room for.
      */
     static int lift(ServerWorld w,CityRegion r,Lot lot){
-        if(lot.gap()<1)return 0;
         var gen=w.getChunkManager().getChunkGenerator();var noise=w.getChunkManager().getNoiseConfig();
         int ground=gen.getHeight(r.x()+lot.x()+lot.w()/2,r.z()+lot.z()+lot.d()/2,net.minecraft.world.Heightmap.Type.OCEAN_FLOOR_WG,w,noise)-1;
-        return lift(ground-r.y(),lot.gap());
+        int up=lift(ground-r.y(),lot.gap());
+        if(Boolean.getBoolean("aetheria.isolatedQa"))Aetheria.LOGGER.info("[City] lift id={} lot={},{} gap={} rise={} lift={}",r.id(),lot.x(),lot.z(),lot.gap(),ground-r.y(),up);
+        return up;
     }
     static int lift(int rise,int gap){return Math.max(0,Math.min(Math.min(3,gap),rise/3));}
     static boolean house(ServerWorld w,CityRegion r,Style st,Lot lot,Trade forced,int lift){

@@ -91,7 +91,9 @@ public final class CityOutskirts {
     }
     /** `/aetheria city outskirts <id>`: começa na hora (reconstruindo quando `force`). */
     static boolean start(ServerWorld w,String id,boolean force){
-        if(job!=null||CityGenerator.jobRunning(w)||CapitalCity.busy())return false;
+        // Not while a town's houses and towers are going up either: the outskirts' last pass clears what those cut
+        // (leaves of the trees by the wall), so started first it left them hanging (QA f11-lift6: 69 leaves in Limiar).
+        if(job!=null||quarters!=null||CityGenerator.jobRunning(w)||CapitalCity.busy())return false;
         var state=CityWorldState.get(w);var r=state.cities.get(id);
         if(r==null||!r.built()||!IDS.contains(id))return false;
         if(!force&&state.outskirts.getOrDefault(id,0)>=VERSION)return false;

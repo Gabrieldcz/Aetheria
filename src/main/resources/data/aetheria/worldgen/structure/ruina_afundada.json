@@ -3,7 +3,7 @@
   "biomes": "#aetheria:has_structure/ruina_afundada",
   "step": "surface_structures",
   "spawn_overrides": {},
-  "terrain_adaptation": "none",
+  "terrain_adaptation": "beard_thin",
   "start_pool": "aetheria:sea/ruina_afundada",
   "size": 1,
   "start_height": {

@@ -44,6 +44,12 @@ public final class CityGenerator {
  public static void init(){
   SealSanctuaries.init();SealTrials.init();CityOutskirts.init();CityRoads.init();CityTravellers.init();
   ServerLifecycleEvents.SERVER_STOPPED.register(s->{jobs.clear();failed.clear();});
+  // F11 item 6: the first townsperson made on a server cost 52-59 ms of a generation tick (the next ones a few ms):
+  // the villager's classes loading. One made and dropped as the server starts, before any tick, pays that there.
+  ServerLifecycleEvents.SERVER_STARTED.register(s->{
+   long t=System.nanoTime();var n=com.aetheria.quests.StoryNpcs.TYPES.values().iterator().next().create(s.getOverworld());if(n!=null)n.discard();
+   Aetheria.LOGGER.info("[City] townsfolk warm-up {} ms",(System.nanoTime()-t)/1_000_000);
+  });
   ServerTickEvents.END_SERVER_TICK.register(s->{
    var w=s.getOverworld();
    // Os santuários compartilham o ciclo de vida do gerador de cidades, com um job de blueprint finito à parte.
@@ -431,10 +437,10 @@ public final class CityGenerator {
    set(j,g.x()+x,0,g.z()+z,Blocks.MOSS_BLOCK.getDefaultState());if((x+z)%2==0)set(j,g.x()+x,1,g.z()+z,Blocks.AZALEA.getDefaultState());
   }}
  private static void resident(Job j,CityBlueprint.Resident r){{
-  var n=StoryNpcs.TYPES.get(r.type()).create(j.w);if(n==null)throw new IllegalStateException("Resident absent "+r.type());
+  long t=System.nanoTime();var n=StoryNpcs.TYPES.get(r.type()).create(j.w);if(n==null)throw new IllegalStateException("Resident absent "+r.type());long made=System.nanoTime()-t;
   n.refreshPositionAndAngles(j.r.x()+r.x()+.5,j.r.y()+1,j.r.z()+r.z()+.5,180,0);n.addCommandTag("aetheria_city_"+j.b.id());n.setPersistent();
   if(!j.w.spawnEntity(n))throw new IllegalStateException("Resident spawn failed");
-  Aetheria.LOGGER.info("[City] resident city={} npc={} uuid={}",j.b.id(),r.type(),n.getUuid());
+  Aetheria.LOGGER.info("[City] resident city={} npc={} uuid={} createMs={} spawnMs={}",j.b.id(),r.type(),n.getUuid(),made/100_000/10.0,(System.nanoTime()-t-made)/100_000/10.0);
  }}
  private CityGenerator(){}
 }

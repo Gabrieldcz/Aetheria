@@ -18,7 +18,9 @@ import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Vec3d;
+import java.util.ArrayDeque;
 import java.util.ArrayList;
+import java.util.Deque;
 import java.util.List;
 import java.util.Locale;
 import java.util.UUID;
@@ -67,7 +69,12 @@ final class AimTest {
             .then(CommandManager.literal("stop").executes(c->start(c.getSource().getPlayerOrThrow(),StringArgumentType.getString(c,"ability"),StringArgumentType.getString(c,"modes"),true)))));
     }
 
+    /** Abilities still to measure after this one (an "a.b.c" list: a word argument takes no comma), each cast by the class that owns it (F2: every bolt, not only the rock). */
+    private static final Deque<String> QUEUE=new ArrayDeque<>();
     private static int start(ServerPlayerEntity p,String id,String modes,boolean stop){
+        if(id.contains(".")){QUEUE.clear();QUEUE.addAll(List.of(id.split("\\.")));id=QUEUE.removeFirst();}
+        var first=CharacterCatalog.ability(id);
+        if(first!=null&&!SkillDataAttachment.get(p).isLearned(id))ClassTestCommands.become(p,CharacterCatalog.vocation(first.owner()));
         var ability=CharacterCatalog.ability(id);
         if(ability==null||!SkillDataAttachment.get(p).isLearned(id)){Aetheria.LOGGER.error("[ElementalQA] FAIL aimtest: {} is not an ability this character has",id);return 0;}
         run=new Run(p.getUuid(),ability,List.of(modes.split("\\+")),stop);
@@ -131,6 +138,8 @@ final class AimTest {
         if(++r.mode<r.modes.size())return;
         r.target.discard();run=null;
         Aetheria.LOGGER.info("[ElementalQA] AIMDONE {}",r.ability.id());
+        if(!QUEUE.isEmpty()){start(p,QUEUE.removeFirst(),String.join("+",r.modes),r.stop);if(run!=null)return;}
+        Aetheria.LOGGER.info("[ElementalQA] AIMALLDONE");
         if(r.stop)server.stop(false);
     }
 

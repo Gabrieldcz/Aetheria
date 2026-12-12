@@ -523,10 +523,12 @@ public final class ElementalSmokeTest {
             at(40,()->{cmd("gamemode creative");cmd("gamerule doDaylightCycle false");cmd("gamerule doMobSpawning false");cmd("gamerule sendCommandFeedback false");cmd("time set noon");cmd("weather clear");cmd("forceload add -32 -32 32 48");c.options.setPerspective(net.minecraft.client.option.Perspective.FIRST_PERSON);});
             at(100,()->cmd("elementalqa arena"));
             at(140,()->cmd("classqa geomancer"));
-            at(170,()->{stopping=true;cmd("elementalqa aimtest geomancer_initiate "+modes+" stop");});
+            // AETHERIA_QA_ABILITIES: "a.b.c" measures each in turn, by the class that owns it (default: the geomancer's rock).
+            String abilities=System.getenv("AETHERIA_QA_ABILITIES")==null?"geomancer_initiate":System.getenv("AETHERIA_QA_ABILITIES");
+            at(170,()->{stopping=true;cmd("elementalqa aimtest "+abilities+" "+modes+" stop");});
             for(int i=0;i<6;i++){int n=i;at(196+i*4,()->shot("aim-first-shot-"+n+".png"));}
             for(int i=1;i<=12;i++){int n=i;at(170+i*400,()->shot("aim-run-"+n+".png"));}
-            end=40000;steps.sort(java.util.Comparator.comparingInt(Step::tick));return;
+            end=System.getenv("AETHERIA_QA_ABILITIES")==null?40000:400000;steps.sort(java.util.Comparator.comparingInt(Step::tick));return;
         }
         // The Geomancer's rock alone (AETHERIA_QA_ONLY=rip), frame by frame: torn out of real ground (third and first person),
         // copied from a floor that may not be opened, and taking shape in the hand with no ground in reach.

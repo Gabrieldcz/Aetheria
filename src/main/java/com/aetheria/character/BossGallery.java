@@ -65,12 +65,18 @@ final class BossGallery {
         Aetheria.LOGGER.info("[ElementalQA] BOSSGALLERY {} view={} move={} tick={} height={} width={}",id,view,m,t,String.format(java.util.Locale.ROOT,"%.2f",h),String.format(java.util.Locale.ROOT,"%.2f",wd));
         return 1;
     }
-    /** Waits for the clients to have the boss, sets the pose, then freezes the game the tick after. */
+    /**
+     * The renderers crossfade 7 ticks into a new move (client/model/PoseTransitions): the move is set LEAD ticks before
+     * the freeze, that many ticks short, so the blend is over and the frame is the one asked for. Set the tick before
+     * the freeze, the first frame of every move still showed the stance it came from.
+     */
+    private static final int LEAD=9;
+    /** Waits for the clients to have the boss, sets the pose, then freezes the game once it has played out to the frame. */
     static void tick(MinecraftServer server){
         if(wait<0||mob==null)return;
         // The body turns toward the head a few degrees a tick: hold all three on the north until the freeze.
         mob.setYaw(180);mob.setBodyYaw(180);mob.setHeadYaw(180);mob.prevBodyYaw=180;mob.prevHeadYaw=180;mob.prevYaw=180;
-        if(--wait==1&&mob instanceof com.aetheria.util.GalleryPose b)b.qaPose(move,tick);
+        if(--wait==LEAD+1&&mob instanceof com.aetheria.util.GalleryPose b)b.qaPose(move,move==0?0:tick-LEAD);
         if(wait==0){server.getTickManager().setFrozen(true);wait=-1;}
     }
     private BossGallery(){}

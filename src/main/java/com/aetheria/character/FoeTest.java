@@ -287,7 +287,7 @@ final class FoeTest {
         }
         if(r.t==6){
             ResourceService.refill(p);ClassCombat.clearRecoveryForTest(p);SkillDataAttachment.set(p,SkillDataAttachment.get(p).withCooldown(c[2],0));
-            r.heard.clear();int start=r.t;com.aetheria.registry.ModSounds.qaListener=(name,at)->{if(name.equals(c[3])&&r.before<0)r.before=run.t-start;};
+            r.heard.clear();int start=r.t;com.aetheria.registry.ModSounds.qaListener=(name,at)->{if(name.equals(c[3])&&r.before<0&&run.t-start>=15)r.before=run.t-start;};
             Aetheria.LOGGER.info("[ClassQA] FOECAST fade-{} result={}",c[0],ClassCombat.cast(p,CharacterCatalog.ability(c[2]),now,-1,true));
         }
         // The leap goes straight up and comes down on the platform: off its edge the fall would be the end of the test.

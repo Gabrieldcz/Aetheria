@@ -338,7 +338,7 @@ final class FoeTest {
     private static final List<String[]> TONE=List.of(new String[]{"crescendo","bard","bard_2_1"},new String[]{"echonote","bard","bard_2_0"});
     private static final List<LivingEntity> BAND=new java.util.ArrayList<>();
     private static void tone(MinecraftServer server,ServerPlayerEntity p,Run r,long now,int i){
-        if(i>=TONE.size()){BAND.forEach(LivingEntity::discard);BAND.clear();family(server,p,r,now,i-TONE.size());return;}
+        if(i>=TONE.size()){family(server,p,r,now,i-TONE.size());return;}
         var c=TONE.get(i);
         if(r.t==0){
             ClassTestCommands.become(p,CharacterCatalog.vocation(c[1]));ClassCombat.cancelActions(p);
@@ -358,6 +358,7 @@ final class FoeTest {
         for(int k=1;k<r.heard.size();k++)if(Float.parseFloat(r.heard.get(k))<=Float.parseFloat(r.heard.get(k-1)))rising=false;
         if(rising)r.pass++;else r.fail++;
         Aetheria.LOGGER.info("[ClassQA] FOE tone-{} pitches={} verdict={}",c[0],r.heard,rising?"PASS":"FAIL");
+        if(i==TONE.size()-1){BAND.forEach(LivingEntity::discard);BAND.clear();}
         r.t=0;++r.index;
     }
     /** F2: each gesture sounds like what it is: a snare bites, a wolf snarls, runes ring, a catalyst hisses, a shock wave winds up heavy.
@@ -464,7 +465,7 @@ final class FoeTest {
     }
     /** F2: a sentry with no one about keeps its shots, and once foes come it shoots the nearest. */
     private static void sentry(MinecraftServer server,ServerPlayerEntity p,Run r,long now,int i){
-        if(i>0){BAND.forEach(LivingEntity::discard);BAND.clear();summary(server,r);return;}
+        if(i>0){summary(server,r);return;}
         var a=CharacterCatalog.ability("artificer_1_0");
         if(r.t==0){
             ClassTestCommands.become(p,CharacterCatalog.vocation("artificer"));ClassCombat.cancelActions(p);
@@ -488,7 +489,7 @@ final class FoeTest {
         boolean ok=r.before==0&&after>=1&&nearHurt&&farUntouched;
         if(ok)r.pass++;else r.fail++;
         Aetheria.LOGGER.info("[ClassQA] FOE sentry shotsBeforeFoes={} shotsAfter={} nearHurt={} farUntouched={} verdict={}",(int)r.before,after,nearHurt,farUntouched,ok?"PASS":"FAIL");
-        r.t=0;++r.index;
+        BAND.forEach(LivingEntity::discard);BAND.clear();r.t=0;++r.index;
     }
     private static void summary(MinecraftServer server,Run r){
         Aetheria.LOGGER.info("[ClassQA] FOESUMMARY pass={} fail={} verdict={}",r.pass,r.fail,r.fail==0?"PASS":"FAIL");

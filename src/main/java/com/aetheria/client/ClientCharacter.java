@@ -20,7 +20,7 @@ public final class ClientCharacter {
     public static boolean chosen(){return CharacterCatalog.vocation(state.vocation())!=null;}
     public static CharacterSyncPayload get(){return state;}
     public static String slot(int i){return state.slots().get(i);}
-    public static void cast(SkillCastVisualPayload p){var c=net.minecraft.client.MinecraftClient.getInstance();if(c.player!=null&&c.player.getUuid().equals(p.player())){var a=CharacterCatalog.ability(p.ability());if(a!=null){COOLDOWNS.put(a.id(),p.started()+p.cooldown());TOTALS.put(a.id(),Math.max(1,p.cooldown()));}}CharacterAnimations.cast(p);}
+    public static void cast(SkillCastVisualPayload p){var c=net.minecraft.client.MinecraftClient.getInstance();if(c.player!=null&&c.player.getUuid().equals(p.player())&&p.cooldown()>=0){var a=CharacterCatalog.ability(p.ability());if(a!=null){COOLDOWNS.put(a.id(),p.started()+p.cooldown());TOTALS.put(a.id(),Math.max(1,p.cooldown()));}}CharacterAnimations.cast(p);}
     public static int cooldown(String id,long now){return (int)Math.max(0,COOLDOWNS.getOrDefault(id,0L)-now);}
     /** Fração do último cooldown conhecido que ainda falta, para a varredura da barra de habilidades. */
     public static float cooldownFraction(String id,long now){int left=cooldown(id,now);if(left<=0)return 0;var a=CharacterCatalog.ability(id);int total=TOTALS.getOrDefault(id,a==null?left:a.cooldown());return Math.clamp(left/(float)Math.max(left,total),0,1);}

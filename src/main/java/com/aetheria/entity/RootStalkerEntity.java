@@ -27,6 +27,12 @@ public class RootStalkerEntity extends ZombieEntity {
      */
     private static final net.minecraft.entity.data.TrackedData<Integer> BITE=net.minecraft.entity.data.DataTracker.registerData(RootStalkerEntity.class,net.minecraft.entity.data.TrackedDataHandlerRegistry.INTEGER);
     public static final int BITE_WINDUP=8,BITE_TICKS=18;
+    /**
+     * Blocks between the boxes the head reaches. As a box widened by 1.5 it reached 2.1 along a diagonal; at a gap of 1.5
+     * prey walking off for the seven ticks of the windup (1.5 blocks) was still bitten 10 times in 12. Bites start
+     * within .35 of the prey (DelayedBlowTest, 12/12/2026), so 1 still takes prey that stands.
+     */
+    public static final double BITE_REACH=1;
     private net.minecraft.entity.Entity biteTarget;
     @Override protected void initDataTracker(net.minecraft.entity.data.DataTracker.Builder builder){super.initDataTracker(builder);builder.add(ROOTING,false);builder.add(BITE,0);}
     public boolean rooting(){return dataTracker.get(ROOTING);}
@@ -37,6 +43,11 @@ public class RootStalkerEntity extends ZombieEntity {
         com.aetheria.registry.ModSounds.play(world,getPos().add(0,.6,0),com.aetheria.registry.ModSounds.first("strike_snarl_medium","creature_charge"),net.minecraft.sound.SoundCategory.HOSTILE,.8F,1.15F);
         return true;
     }
+    /**
+     * Drawn back for the bite, the stalker holds still until its head comes down: it no longer keeps closing while the
+     * palps are open, so prey that walks off during the windup gets clear (measured by character/DelayedBlowTest).
+     */
+    @Override protected boolean isImmobile(){int bite=dataTracker.get(BITE);return super.isImmobile()||bite>0&&bite<BITE_WINDUP;}
     /** QA (character/StrikeShow): bites at nothing, to be photographed. */
     public void qaBite(){biteTarget=null;dataTracker.set(BITE,1);}
     /** The bite under way: the air two ticks before it lands, then the damage if its prey is still in front of it. */
@@ -46,7 +57,7 @@ public class RootStalkerEntity extends ZombieEntity {
         if(bite==BITE_WINDUP){
             var prey=biteTarget;biteTarget=null;
             // A step back is still caught (the head is thrown most of a block); out of its reach or behind a wall it snaps at air.
-            if(prey!=null&&prey.isAlive()&&isAlive()&&getBoundingBox().expand(1.5,.8,1.5).intersects(prey.getBoundingBox())&&getVisibilityCache().canSee(prey)&&super.tryAttack(prey))
+            if(prey!=null&&prey.isAlive()&&isAlive()&&com.aetheria.util.GuardTactics.reaches(getBoundingBox(),prey.getBoundingBox(),BITE_REACH,.8)&&getVisibilityCache().canSee(prey)&&super.tryAttack(prey))
                 com.aetheria.registry.ModSounds.play(world,prey.getPos().add(0,prey.getHeight()*.5,0),com.aetheria.registry.ModSounds.first("strike_bite","hit_heavy"),net.minecraft.sound.SoundCategory.HOSTILE,.9F,1F);
         }
         dataTracker.set(BITE,bite>=BITE_TICKS?0:bite+1);

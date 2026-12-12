@@ -252,7 +252,7 @@ final class FoeTest {
     /** F2: a blast left on the ground whose caster dies (the caster's actions cancelled) fizzles out where it lay instead of vanishing. */
     private static final List<String[]> DROP=List.of(new String[]{"bigbomb","alchemist","alchemist_0_1","stun_crash"},new String[]{"paradox","chronomancer","chronomancer_0_1","vacuum_pop"});
     private static void drop(MinecraftServer server,ServerPlayerEntity p,Run r,long now,int i){
-        if(i>=DROP.size()){summary(server,r);return;}
+        if(i>=DROP.size()){fade(server,p,r,now,i-DROP.size());return;}
         var c=DROP.get(i);
         if(r.t==0){
             ClassTestCommands.become(p,CharacterCatalog.vocation(c[1]));ClassCombat.cancelActions(p);
@@ -273,6 +273,30 @@ final class FoeTest {
         if(ok)r.pass++;else r.fail++;
         Aetheria.LOGGER.info("[ClassQA] FOE drop-{} heard={} verdict={}",c[0],r.heard,ok?"PASS":"FAIL");
         r.t=0;++r.index;
+    }
+    /** F2: the end of a buff is heard: a glide touching down, the crystal armour falling away, the haste running out. */
+    private static final List<String[]> FADE=List.of(new String[]{"zephyrstep","aeromancer","aeromancer_0_1","dodge_whoosh"},
+        new String[]{"crystalarmor","cryomancer","cryomancer_1_1","frost_shatter"},new String[]{"haste","chronomancer","chronomancer_2_0","arcane_ping"});
+    private static void fade(MinecraftServer server,ServerPlayerEntity p,Run r,long now,int i){
+        if(i>=FADE.size()){summary(server,r);return;}
+        var c=FADE.get(i);
+        if(r.t==0){
+            ClassTestCommands.become(p,CharacterCatalog.vocation(c[1]));ClassCombat.cancelActions(p);p.clearStatusEffects();
+            if(r.cow!=null)r.cow.discard();if(r.zombie!=null)r.zombie.discard();r.cow=r.zombie=null;
+            p.networkHandler.requestTeleport(.5,FLOOR+1,.5,180,0);p.setVelocity(Vec3d.ZERO);r.before=-1;
+        }
+        if(r.t==6){
+            ResourceService.refill(p);ClassCombat.clearRecoveryForTest(p);SkillDataAttachment.set(p,SkillDataAttachment.get(p).withCooldown(c[2],0));
+            r.heard.clear();int start=r.t;com.aetheria.registry.ModSounds.qaListener=(name,at)->{if(name.equals(c[3])&&r.before<0)r.before=run.t-start;};
+            Aetheria.LOGGER.info("[ClassQA] FOECAST fade-{} result={}",c[0],ClassCombat.cast(p,CharacterCatalog.ability(c[2]),now,-1,true));
+        }
+        if(++r.t<320&&r.before<0)return;
+        com.aetheria.registry.ModSounds.qaListener=null;
+        // Heard, and only once the buff has had time to run (not as it is cast).
+        boolean ok=r.before>=15;
+        if(ok)r.pass++;else r.fail++;
+        Aetheria.LOGGER.info("[ClassQA] FOE fade-{} endSound={} heardAfterTicks={} verdict={}",c[0],c[3],r.before,ok?"PASS":"FAIL");
+        p.clearStatusEffects();r.t=0;++r.index;
     }
     private static void summary(MinecraftServer server,Run r){
         Aetheria.LOGGER.info("[ClassQA] FOESUMMARY pass={} fail={} verdict={}",r.pass,r.fail,r.fail==0?"PASS":"FAIL");

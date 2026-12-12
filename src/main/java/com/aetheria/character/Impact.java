@@ -20,6 +20,10 @@ import java.util.UUID;
 final class Impact {
     /** Set by the engines while a lasting field or zone pulses (server thread only). */
     static boolean pulsing;
+    /** Set by a caller around a blow that should be heard higher or louder than the plain one (a song's rising wave, a note's next bounce); server thread only. */
+    static float pitch=1,volume=1;
+    static void tone(float p,float v){pitch=p;volume=v;}
+    static void plain(){pitch=1;volume=1;}
     private static final Map<UUID,Long> STOPPED=new HashMap<>(),SOUNDED=new HashMap<>();
     /** Ticks between two hit-stops of one player: a volley or a sweep through a crowd holds once. */
     static final int STOP_REST=8;
@@ -36,13 +40,13 @@ final class Impact {
         if(SOUNDED.getOrDefault(p.getUuid(),-1L)==now)return;
         SOUNDED.put(p.getUuid(),now);
         var at=e.getBoundingBox().getCenter();
-        if(!own)com.aetheria.registry.ModSounds.play(w,at,ClassCombat.impactSound(effect),SoundCategory.PLAYERS,.85F,1);
+        if(!own)com.aetheria.registry.ModSounds.play(w,at,ClassCombat.impactSound(effect),SoundCategory.PLAYERS,.85F*volume,pitch);
         if(weight>=AbilityMath.HEAVY){
             com.aetheria.registry.ModSounds.play(w,at,"strike_thud",SoundCategory.PLAYERS,.55F,.8F);
             if(!own&&AbilityMath.shake(effect)==0)AbilityFx.shake(w,at,10,5,.22F);
         }
     }
     static void forget(UUID id){STOPPED.remove(id);SOUNDED.remove(id);}
-    static void clear(){STOPPED.clear();SOUNDED.clear();pulsing=false;}
+    static void clear(){STOPPED.clear();SOUNDED.clear();pulsing=false;plain();}
     private Impact(){}
 }

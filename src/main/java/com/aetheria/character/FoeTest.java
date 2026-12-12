@@ -1,0 +1,94 @@
+package com.aetheria.character;
+
+import com.aetheria.Aetheria;
+import com.aetheria.resources.ResourceService;
+import com.aetheria.skills.SkillDataAttachment;
+import com.mojang.brigadier.builder.LiteralArgumentBuilder;
+import net.minecraft.entity.EntityType;
+import net.minecraft.entity.LivingEntity;
+import net.minecraft.entity.attribute.EntityAttributes;
+import net.minecraft.entity.effect.StatusEffects;
+import net.minecraft.entity.mob.MobEntity;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.command.CommandManager;
+import net.minecraft.server.command.ServerCommandSource;
+import net.minecraft.server.network.ServerPlayerEntity;
+import net.minecraft.util.math.Vec3d;
+import java.util.List;
+import java.util.UUID;
+
+/**
+ * {@code /elementalqa foes [stop]}: what answers to "hostile" (F2). A cow and a zombie stand side by side, still, in
+ * front of the caster, and four abilities whose text says "hostile" are cast at them: the warrior's shout (weakens),
+ * the ranger's trap (springs), the artificer's chain (jumps on) and the warrior's guard (taunts, seen as the zombie's
+ * target). Each case first with the cow alone and then with both: the cow must never be weakened, spring or be hurt by the trap, or
+ * take a jump of the chain, and the zombie must. Isolated QA commands only.
+ */
+final class FoeTest {
+    private static final int FLOOR=109;
+    /** Under the 200 at which a creature counts as a boss (and has its statuses shortened). */
+    private static final float HEALTH=100;
+    private record Case(String name,String vocation,String ability){}
+    private static final List<Case> CASES=List.of(new Case("rally","warrior","warrior_2_1"),new Case("trap","ranger","ranger_1_0"),
+        new Case("chain","artificer","artificer_1_1"),new Case("guard","warrior","warrior_2_0"));
+    private static Run run;
+    private static final class Run {
+        final UUID player;final boolean stop;int index,t,pass,fail;LivingEntity cow,zombie;boolean withZombie;
+        Run(UUID player,boolean stop){this.player=player;this.stop=stop;}
+    }
+    static LiteralArgumentBuilder<ServerCommandSource> command(){
+        return CommandManager.literal("foes").executes(c->start(c.getSource().getPlayerOrThrow(),false))
+            .then(CommandManager.literal("stop").executes(c->start(c.getSource().getPlayerOrThrow(),true)));
+    }
+    private static int start(ServerPlayerEntity p,boolean stop){run=new Run(p.getUuid(),stop);Aetheria.LOGGER.info("[ClassQA] FOESTART cases={}",CASES.size()*2);return 1;}
+    private static LivingEntity spawn(ServerPlayerEntity p,EntityType<? extends MobEntity> type,double x){
+        var w=p.getServerWorld();var mob=type.create(w);if(mob==null)return null;
+        mob.getAttributeInstance(EntityAttributes.GENERIC_MAX_HEALTH).setBaseValue(HEALTH);mob.setHealth(HEALTH);
+        mob.setAiDisabled(true);mob.setPersistent();mob.setSilent(true);mob.addCommandTag("classqa");
+        mob.refreshPositionAndAngles(x,FLOOR+1,4.5,180,0);w.spawnEntity(mob);return mob;
+    }
+    static void tick(MinecraftServer server){
+        var r=run;if(r==null)return;
+        var p=server.getPlayerManager().getPlayer(r.player);
+        if(p==null||!p.isAlive()){Aetheria.LOGGER.error("[ClassQA] FAIL foes: the player went away");finish(server,r);return;}
+        var w=p.getServerWorld();long now=w.getTime();var c=CASES.get(r.index/2);r.withZombie=r.index%2==1;
+        if(r.t==0){
+            ClassTestCommands.become(p,CharacterCatalog.vocation(c.vocation()));ClassCombat.cancelActions(p);
+            if(r.cow!=null)r.cow.discard();if(r.zombie!=null)r.zombie.discard();r.zombie=null;
+            // The cow straight ahead, under the aim; the zombie a step and a half beside it.
+            r.cow=spawn(p,EntityType.COW,.5);if(r.withZombie)r.zombie=spawn(p,EntityType.ZOMBIE,2);
+            p.networkHandler.requestTeleport(.5,FLOOR+1,.5,0,c.name().equals("trap")?35:12);p.setVelocity(Vec3d.ZERO);
+        }
+        if(r.t==6){
+            ResourceService.refill(p);ClassCombat.clearRecoveryForTest(p);SkillDataAttachment.set(p,SkillDataAttachment.get(p).withCooldown(c.ability(),0));
+            // The chain is aimed at the zombie when it stands there (its first target is the aimed one): the cow may only be a jump.
+            int lock=c.name().equals("chain")&&r.zombie!=null?r.zombie.getId():-1;
+            var result=ClassCombat.cast(p,CharacterCatalog.ability(c.ability()),now,lock,true);
+            Aetheria.LOGGER.info("[ClassQA] FOECAST {} zombie={} result={}",c.name(),r.withZombie,result);
+        }
+        if(++r.t<50)return;
+        boolean cowTouched=touched(c.name(),r.cow,p),zombieTouched=r.zombie!=null&&touched(c.name(),r.zombie,p);
+        // The chain has no first target with the cow alone (aimed at, a cow is a valid target: that blow is the player's choice).
+        boolean ok=c.name().equals("chain")&&!r.withZombie?true:!cowTouched&&(!r.withZombie||zombieTouched);
+        if(ok)r.pass++;else r.fail++;
+        Aetheria.LOGGER.info("[ClassQA] FOE {} zombie={} cowTouched={} zombieTouched={} cowHealth={} verdict={}",c.name(),r.withZombie,cowTouched,zombieTouched,
+            String.format(java.util.Locale.ROOT,"%.1f",r.cow.getHealth()),ok?"PASS":"FAIL");
+        r.t=0;
+        if(++r.index<CASES.size()*2)return;
+        Aetheria.LOGGER.info("[ClassQA] FOESUMMARY pass={} fail={} verdict={}",r.pass,r.fail,r.fail==0?"PASS":"FAIL");
+        finish(server,r);
+    }
+    /** Whether the ability reached this creature: weakened, hurt, or made to hunt the caster. */
+    private static boolean touched(String kind,LivingEntity e,ServerPlayerEntity p){
+        return switch(kind){
+            case "rally"->e.hasStatusEffect(StatusEffects.WEAKNESS);
+            case "guard"->e instanceof MobEntity mob&&mob.getTarget()==p;
+            default->e.getHealth()<HEALTH;
+        };
+    }
+    private static void finish(MinecraftServer server,Run r){
+        if(r.cow!=null)r.cow.discard();if(r.zombie!=null)r.zombie.discard();run=null;Aetheria.LOGGER.info("[ClassQA] FOEDONE");
+        if(r.stop)server.stop(false);
+    }
+    private FoeTest(){}
+}

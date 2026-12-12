@@ -68,9 +68,9 @@ public final class ElementalQaCommands {
         ClassCombat.cancelActions(p);
         p.setAttached(CharacterService.PROFILE,CharacterProfile.empty());SkillService.applyToggleModifiers(p,false);SkillDataAttachment.set(p,PlayerSkillData.starting());StatsService.set(p,PlayerStats.STARTING);
     }
-    public static void init(){MobBehaviourQa.init();net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents.END_SERVER_TICK.register(AimTest::tick);net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents.END_SERVER_TICK.register(ClassBench::tick);net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents.END_SERVER_TICK.register(AimSweep::tick);ClassBench.init();net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents.END_SERVER_TICK.register(LeapChainTest::tick);LeapChainTest.init();CommandRegistrationCallback.EVENT.register((d,r,e)->{
+    public static void init(){MobBehaviourQa.init();net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents.END_SERVER_TICK.register(AimTest::tick);net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents.END_SERVER_TICK.register(ClassBench::tick);net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents.END_SERVER_TICK.register(AimSweep::tick);ClassBench.init();net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents.END_SERVER_TICK.register(LeapChainTest::tick);LeapChainTest.init();net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents.END_SERVER_TICK.register(FoeTest::tick);CommandRegistrationCallback.EVENT.register((d,r,e)->{
         var root=CommandManager.literal("elementalqa").requires(s->s.hasPermissionLevel(4));
-        root.then(AimTest.command());root.then(AimSweep.command());root.then(ClassBench.command());root.then(LeapChainTest.command());
+        root.then(AimTest.command());root.then(AimSweep.command());root.then(ClassBench.command());root.then(LeapChainTest.command());root.then(FoeTest.command());
         root.then(CommandManager.literal("arena").executes(c->{
             var p=c.getSource().getPlayerOrThrow();var w=p.getServerWorld();var m=new BlockPos.Mutable();
             for(int x=X0;x<=X1;x++)for(int z=Z0;z<=Z1;z++){

@@ -515,12 +515,13 @@ public final class ElementalSmokeTest {
         // Every aimed ability of every class on a still husk (AETHERIA_QA_ONLY=aimsweep, classes in AETHERIA_QA_CLASSES, "all"
         // or ids joined with +), and what each class deals to one target (AETHERIA_QA_ONLY=bench, seconds in AETHERIA_QA_SECONDS).
         // A leap cast in the air of another (AETHERIA_QA_ONLY=leapchain): the server counts the landing blows and stops itself.
-        if("leapchain".equals(System.getenv("AETHERIA_QA_ONLY"))){
+        if("leapchain".equals(System.getenv("AETHERIA_QA_ONLY"))||"foes".equals(System.getenv("AETHERIA_QA_ONLY"))){
+            String which="foes".equals(System.getenv("AETHERIA_QA_ONLY"))?"foes":"leapchain";
             at(40,()->{cmd("gamemode creative");cmd("gamerule doDaylightCycle false");cmd("gamerule doMobSpawning false");cmd("gamerule sendCommandFeedback false");cmd("time set noon");cmd("weather clear");cmd("forceload add -32 -32 32 48");});
             at(100,()->cmd("elementalqa arena"));
             at(140,()->cmd("classqa geomancer"));
-            at(170,()->{stopping=true;cmd("gamemode survival");cmd("elementalqa leapchain stop");});
-            for(int i=1;i<=6;i++){int n=i;at(170+i*80,()->shot("leapchain-"+n+".png"));}
+            at(170,()->{stopping=true;cmd("gamemode survival");cmd("elementalqa "+which+" stop");});
+            for(int i=1;i<=6;i++){int n=i;at(170+i*80,()->shot(which+"-"+n+".png"));}
             end=12000;steps.sort(java.util.Comparator.comparingInt(Step::tick));return;
         }
         if("aimsweep".equals(System.getenv("AETHERIA_QA_ONLY"))||"bench".equals(System.getenv("AETHERIA_QA_ONLY"))){

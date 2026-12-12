@@ -82,6 +82,8 @@ public final class ModSounds {
 
     /** O som de preparação de uma habilidade de classe, pela sua coreografia. */
     public static String cast(String effect){
+        // A shock wave of brute force (the Titan's Tremor, the palm's wave) winds up heavy, not as a rite (F2).
+        if(effect.equals("wave"))return "cast_heavy";
         return switch(CastMotion.style(effect)){
             case SLASH->"cast_slash";case HEAVY->"cast_heavy";case BOW->"cast_bow";case BOLT->"cast_bolt";case RITUAL->"cast_ritual";
             case GUARD->"cast_guard";case RESTORE->"cast_restore";case SUMMON->"cast_summon";case MOBILITY->"cast_mobility";case MARTIAL->"cast_martial";
@@ -100,7 +102,9 @@ public final class ModSounds {
             case "flask","firepool" -> "fire_burst";
             case "acidflask" -> "poison_hiss";
             case "frostflask" -> "frost_shatter";
-            case "elixir","catalyst" -> "heal_sparkle";
+            case "elixir" -> "heal_sparkle";
+            // A catalyst is a reaction, not a cure: the hiss of something brewing over (F2).
+            case "catalyst" -> first("react_steam","poison_hiss");
             case "impale","whirl" -> "hit_blade";
             case "jumpslam","skydive" -> "earth_quake";
             case "harpoon" -> "chain_rattle";
@@ -125,10 +129,15 @@ public final class ModSounds {
             case "thornbolt","roots","thorns"->"thorn_crack";
             case "sparkbolt","chain","turret"->"spark_zap";
             case "wave"->"earth_quake";
-            case "bolt","nova","runeburst","trap","runetrap"->"arcane_ping";
+            case "bolt","nova","runeburst","runetrap"->"arcane_ping";
+            // A sprung snare bites shut (F2).
+            case "trap"->first("strike_bite","hit_blade");
             case "guard","counter","ward","aura"->"ward_hum";
-            case "heal","secondwind","meditate","enchant"->"heal_sparkle";
-            case "rally","fury","aspect"->"power_up";
+            case "heal","secondwind","meditate"->"heal_sparkle";
+            // Runes laid on a blade ring like runes, not like a cure; the wolf's aspect snarls (F2).
+            case "enchant"->"arcane_ping";
+            case "aspect"->first("strike_snarl_medium","power_up");
+            case "rally","fury"->"power_up";
             case "familiar","companion","procession"->"summon_appear";
             case "dash","lunge","leap"->"cast_mobility";
             case "blink"->"blink";

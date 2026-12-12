@@ -51,9 +51,14 @@ public final class BeastRenderer extends MobEntityRenderer<BeastBossEntity,Beast
             var b=el.getAsJsonObject();String name=b.get("name").getAsString();
             var parent=b.get("parent").isJsonNull()?data.getRoot():parts.get(b.get("parent").getAsString());
             var pv=b.getAsJsonArray("pivot");var o=b.getAsJsonArray("origin");var s=b.getAsJsonArray("size");var uv=b.getAsJsonArray("uv");
-            parts.put(name,parent.addChild(name,ModelPartBuilder.create().uv(uv.get(0).getAsInt(),uv.get(1).getAsInt())
-                .cuboid(o.get(0).getAsFloat(),o.get(1).getAsFloat(),o.get(2).getAsFloat(),s.get(0).getAsFloat(),s.get(1).getAsFloat(),s.get(2).getAsFloat()),
-                ModelTransform.pivot(pv.get(0).getAsFloat(),pv.get(1).getAsFloat(),pv.get(2).getAsFloat())));
+            var builder=ModelPartBuilder.create().uv(uv.get(0).getAsInt(),uv.get(1).getAsInt())
+                .cuboid(o.get(0).getAsFloat(),o.get(1).getAsFloat(),o.get(2).getAsFloat(),s.get(0).getAsFloat(),s.get(1).getAsFloat(),s.get(2).getAsFloat());
+            // The reworked rigs (tools/generate_beast_rigs.py) hang more boxes on a bone: horns, straps, plates, teeth.
+            if(b.has("boxes"))for(var extra:b.getAsJsonArray("boxes")){
+                var x=extra.getAsJsonObject();var xo=x.getAsJsonArray("origin");var xs=x.getAsJsonArray("size");var xu=x.getAsJsonArray("uv");
+                builder.uv(xu.get(0).getAsInt(),xu.get(1).getAsInt()).cuboid(xo.get(0).getAsFloat(),xo.get(1).getAsFloat(),xo.get(2).getAsFloat(),xs.get(0).getAsFloat(),xs.get(1).getAsFloat(),xs.get(2).getAsFloat());
+            }
+            parts.put(name,parent.addChild(name,builder,ModelTransform.pivot(pv.get(0).getAsFloat(),pv.get(1).getAsFloat(),pv.get(2).getAsFloat())));
         }
         var size=json.getAsJsonArray("texture_size");
         return TexturedModelData.of(data,size.get(0).getAsInt(),size.get(1).getAsInt());
@@ -156,13 +161,14 @@ public final class BeastRenderer extends MobEntityRenderer<BeastBossEntity,Beast
         @Override public void render(MatrixStack m,VertexConsumer v,int light,int overlay,int color){root.render(m,v,light,overlay,color);}
     }
 
-    /** A isca, os olhos e as manchas ao longo dos flancos do Vigia brilham no escuro. */
+    /** Each beast's glow layer: the Vigia's lure, eyes and flank spots pulse; the others burn steady. */
     private static final class Glow extends net.minecraft.client.render.entity.feature.FeatureRenderer<BeastBossEntity,Model> {
         Glow(net.minecraft.client.render.entity.feature.FeatureRendererContext<BeastBossEntity,Model> ctx){super(ctx);}
         @Override public void render(MatrixStack m,net.minecraft.client.render.VertexConsumerProvider v,int light,BeastBossEntity e,float limb,float amount,float delta,float age,float yaw,float pitch){
-            if(e.kind()!=3||e.isInvisible())return;
-            var layer=net.minecraft.client.render.RenderLayer.getEyes(com.aetheria.client.TextureCache.entity("beast/abyss_glow"));
-            int pulse=(int)(180+75*MathHelper.sin(age*.12F));
+            if(e.isInvisible())return;
+            // Eyes, lures, the Naja's crown gems and the Bellringer's sockets: every beast now has a glow layer of its own.
+            var layer=net.minecraft.client.render.RenderLayer.getEyes(com.aetheria.client.TextureCache.entity("beast/"+e.kindId()+"_glow"));
+            int pulse=e.kind()==3?(int)(180+75*MathHelper.sin(age*.12F)):255;
             getContextModel().render(m,v.getBuffer(layer),0xF000F0,net.minecraft.client.render.OverlayTexture.DEFAULT_UV,0xFF000000|pulse<<16|pulse<<8|pulse);
         }
     }

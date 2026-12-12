@@ -31,7 +31,7 @@ import java.util.*;
  * jogadores presentes, o teto de 12% do reino para qualquer golpe isolado que ele recebe e o teto de 45% para qualquer golpe que ele causa.
  * As subclasses escolhem o golpe de acordo com a luta e o executam tick a tick.
  */
-public abstract class UnderworldBoss extends HostileEntity {
+public abstract class UnderworldBoss extends HostileEntity implements com.aetheria.util.GalleryPose {
     /** A boss never leaves its fight through a portal (as the Ender Dragon and the Wither): Herobrine fell into the
      *  End's exit portal mid-fight on 03/12 and was carried out of the End. */
     @Override public boolean canUsePortals(boolean allowVehicles){return false;}
@@ -195,7 +195,7 @@ public abstract class UnderworldBoss extends HostileEntity {
     }
     /** QA only ({@code /aetheria underworld cover}): starts a move now, aimed at whoever is the target this tick. */
     /** QA only (character/BossGallery): shows move {@code m} as if it began {@code tick} ticks ago, without running it. */
-    public void qaPose(int m,int tick){dataTracker.set(MOVE,m);dataTracker.set(MOVE_START,getWorld().getTime()-tick);}
+    @Override public void qaPose(int m,int tick){dataTracker.set(MOVE,m);dataTracker.set(MOVE_START,getWorld().getTime()-tick);}
     public void qaStart(int m){setMove(m);moveTick=0;cooldown=0;getNavigation().stop();}
     protected void setMove(int m){dataTracker.set(MOVE,m);dataTracker.set(MOVE_START,getWorld().getTime());}
     protected double horizontal(Entity e){double dx=e.getX()-getX(),dz=e.getZ()-getZ();return dx*dx+dz*dz;}

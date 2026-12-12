@@ -1,7 +1,6 @@
 package com.aetheria.character;
 
 import com.aetheria.Aetheria;
-import com.aetheria.underworld.UnderworldBoss;
 import com.mojang.brigadier.arguments.IntegerArgumentType;
 import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
@@ -70,7 +69,7 @@ final class BossGallery {
         if(wait<0||mob==null)return;
         // The body turns toward the head a few degrees a tick: hold all three on the north until the freeze.
         mob.setYaw(180);mob.setBodyYaw(180);mob.setHeadYaw(180);mob.prevBodyYaw=180;mob.prevHeadYaw=180;mob.prevYaw=180;
-        if(--wait==1&&mob instanceof UnderworldBoss b)b.qaPose(move,tick);
+        if(--wait==1&&mob instanceof com.aetheria.util.GalleryPose b)b.qaPose(move,tick);
         if(wait==0){server.getTickManager().setFrozen(true);wait=-1;}
     }
     private BossGallery(){}

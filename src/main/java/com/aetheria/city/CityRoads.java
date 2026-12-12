@@ -45,6 +45,39 @@ public final class CityRoads {
     public static void init(){
         ServerLifecycleEvents.SERVER_STOPPED.register(s->reset());
         ServerTickEvents.END_SERVER_TICK.register(CityRoads::tick);
+        // Touching a milestone's back: the rumor written there goes into the diary, as if someone had told it.
+        net.fabricmc.fabric.api.event.player.UseBlockCallback.EVENT.register((player,world,hand,hit)->{
+            if(hand!=net.minecraft.util.Hand.MAIN_HAND||!(player instanceof net.minecraft.server.network.ServerPlayerEntity p))return net.minecraft.util.ActionResult.PASS;
+            String id=signRumor(world.getBlockEntity(hit.getBlockPos()));
+            if(id==null)return net.minecraft.util.ActionResult.PASS;
+            com.aetheria.journey.TravelerDiary.heard(p,id,"sign",hit.getBlockPos());
+            Aetheria.LOGGER.info("[Roads] sign rumor read id={} at {} by {}",id,hit.getBlockPos().toShortString(),p.getName().getString());
+            return net.minecraft.util.ActionResult.SUCCESS;
+        });
+        // Isolated QA only: /aetheria roadmark <x> <z> <rotation> builds a milestone on the ground there, as a road would.
+        if(Boolean.getBoolean("aetheria.isolatedQa"))net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback.EVENT.register((d,reg,env)->d.register(
+            net.minecraft.server.command.CommandManager.literal("aetheria").requires(s->s.hasPermissionLevel(2)).then(net.minecraft.server.command.CommandManager.literal("roadmark")
+                .then(net.minecraft.server.command.CommandManager.argument("x",com.mojang.brigadier.arguments.IntegerArgumentType.integer())
+                .then(net.minecraft.server.command.CommandManager.argument("z",com.mojang.brigadier.arguments.IntegerArgumentType.integer())
+                .then(net.minecraft.server.command.CommandManager.argument("rotation",com.mojang.brigadier.arguments.IntegerArgumentType.integer(0,15)).executes(c->{
+                    var w=c.getSource().getServer().getOverworld();
+                    int x=com.mojang.brigadier.arguments.IntegerArgumentType.getInteger(c,"x"),z=com.mojang.brigadier.arguments.IntegerArgumentType.getInteger(c,"z");
+                    var to=CityWorldState.get(w).cities.values().stream().findFirst().orElse(null);
+                    if(to==null){Aetheria.LOGGER.error("[Roads] roadmark: no city");return 0;}
+                    int y=w.getTopY(Heightmap.Type.MOTION_BLOCKING_NO_LEAVES,x,z)-1;
+                    milestone(w,new BlockPos(x,y,z),new Milestone(to,120,com.mojang.brigadier.arguments.IntegerArgumentType.getInteger(c,"rotation")));
+                    return 1;})))))));
+    }
+    /** The rumor on a milestone's back, read from its words (the keys written by {@link #milestone}); null for any other sign. */
+    static String signRumor(net.minecraft.block.entity.BlockEntity be){
+        if(!(be instanceof net.minecraft.block.entity.SignBlockEntity sign))return null;
+        var back=sign.getBackText();
+        if(!(back.getMessage(3,false).getContent() instanceof net.minecraft.text.TranslatableTextContent touch)||!touch.getKey().equals("sign.aetheria.road.touch"))return null;
+        if(!(back.getMessage(1,false).getContent() instanceof net.minecraft.text.TranslatableTextContent line))return null;
+        String key=line.getKey();
+        if(!key.startsWith("sign.aetheria.rumor.")||!key.endsWith(".1"))return null;
+        String id=key.substring(20,key.length()-2);
+        return RoadRules.SIGN_RUMORS.contains(id)?id:null;
     }
     private static void reset(){ROUTES.clear();NAMES.clear();MILESTONES.clear();columns=null;byChunk=null;pending=null;towns=null;paved=bridged=posts=camps=marks=0;}
 
@@ -222,7 +255,15 @@ public final class CityRoads {
                 .withMessage(1,net.minecraft.text.Text.translatable("sign.aetheria.road.to"))
                 .withMessage(2,net.minecraft.text.Text.translatableWithFallback("city.aetheria."+m.to().id()+".name",m.to().name()))
                 .withMessage(3,net.minecraft.text.Text.translatable("sign.aetheria.road.metres",m.metres()));
-            sign.setText(text,true);sign.setWaxed(true);sign.markDirty();
+            sign.setText(text,true);
+            // The back: a rumor of the road, which a touch writes into the diary (the F9 leftover).
+            String rumor=RoadRules.signRumor(at.getX(),at.getZ());
+            sign.setText(new net.minecraft.block.entity.SignText()
+                .withMessage(0,net.minecraft.text.Text.translatable("sign.aetheria.road.word"))
+                .withMessage(1,net.minecraft.text.Text.translatable("sign.aetheria.rumor."+rumor+".1"))
+                .withMessage(2,net.minecraft.text.Text.translatable("sign.aetheria.rumor."+rumor+".2"))
+                .withMessage(3,net.minecraft.text.Text.translatable("sign.aetheria.road.touch")),false);
+            sign.setWaxed(true);sign.markDirty();
             w.updateListeners(at,w.getBlockState(at),w.getBlockState(at),Block.NOTIFY_ALL);
         }
         marks++;Aetheria.LOGGER.info("[Roads] milestone at {} {} {} to {} {} m rotation={}",at.getX(),at.getY(),at.getZ(),m.to().id(),m.metres(),m.rotation());

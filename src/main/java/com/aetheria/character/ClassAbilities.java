@@ -22,7 +22,8 @@ import java.util.function.Consumer;
  * recente do cronomante e os lançamentos com desconto do catalisador. Tudo é limitado e descartado ao desconectar.
  */
 final class ClassAbilities {
-    private record Task(UUID player,long due,RegistryKey<World> world,Consumer<ServerPlayerEntity> run){}
+    /** A blow put off for later; {@code fizzle}, when there is one, is what is seen and heard if it is dropped (its caster dead, gone or elsewhere). */
+    private record Task(UUID player,long due,RegistryKey<World> world,Consumer<ServerPlayerEntity> run,Runnable fizzle){}
     private record Field(UUID player,CharacterCatalog.Ability skill,Vec3d center,boolean follow,long start,int duration,int interval,double radius,RegistryKey<World> world){}
     /** A leap in the air; {@code prior} is a leap still in the air when this one was cast, which lands with it (F2). */
     private record Leap(UUID player,CharacterCatalog.Ability skill,long start,double peak,double radius,RegistryKey<World> world,Leap prior){
@@ -51,7 +52,17 @@ final class ClassAbilities {
     static boolean catalystReady(ServerPlayerEntity p,CharacterCatalog.Ability a,long now){var c=CATALYST.get(p.getUuid());return c!=null&&c.until()>now&&c.charges()>0&&!a.effect().equals("catalyst");}
     static void consumeCatalyst(ServerPlayerEntity p){var c=CATALYST.get(p.getUuid());if(c==null)return;if(c.charges()<=1)CATALYST.remove(p.getUuid());else CATALYST.put(p.getUuid(),new Catalyst(c.charges()-1,c.until()));}
     static void remember(ServerPlayerEntity p,CharacterCatalog.Ability a,long now){if(!a.effect().equals("recast"))LAST.put(p.getUuid(),new Last(a,now));}
-    private static void later(ServerPlayerEntity p,int ticks,Consumer<ServerPlayerEntity> run){TASKS.add(new Task(p.getUuid(),p.getServerWorld().getTime()+ticks,p.getWorld().getRegistryKey(),run));}
+    private static void later(ServerPlayerEntity p,int ticks,Consumer<ServerPlayerEntity> run){TASKS.add(new Task(p.getUuid(),p.getServerWorld().getTime()+ticks,p.getWorld().getRegistryKey(),run,null));}
+    /** A blast announced on the ground that will not go off when its caster dies or leaves: the warning is taken back and the charge fizzles out where it lay, in smoke, never in silence (F2). */
+    private static void later(ServerPlayerEntity p,int ticks,Consumer<ServerPlayerEntity> run,int fx,Vec3d at,double radius,int color){
+        var w=p.getServerWorld();
+        TASKS.add(new Task(p.getUuid(),w.getTime()+ticks,p.getWorld().getRegistryKey(),run,()->{
+            AbilityFx.end(w,fx,at.add(0,.5,0),Math.min(radius,1.5),color);w.spawnParticles(net.minecraft.particle.ParticleTypes.LARGE_SMOKE,at.x,at.y+.4,at.z,18,radius*.3,.2,radius*.3,.02);
+            if(com.aetheria.registry.ModSounds.qaListener!=null)com.aetheria.registry.ModSounds.qaListener.accept("delayed_fizzle",at);
+            w.playSound(null,at.x,at.y,at.z,net.minecraft.sound.SoundEvents.BLOCK_FIRE_EXTINGUISH,SoundCategory.PLAYERS,.7F,.8F);
+        }));
+    }
+    private static void drop(Task t){if(t.fizzle()!=null)t.fizzle().run();}
     /** "Rastro de Choque": habilidades de movimento terminam com uma onda de choque onde o jogador pousa. */
     /** F2: a step through space is heard where it ends, not only where it began (the storm dash, the rewind, the paradox's return). */
     /** A step that did not happen (refused by a dungeon, nowhere to go back to): said, and half its cost back, as an empty aim is (F2). */
@@ -113,9 +124,9 @@ final class ClassAbilities {
                 else{departed(w,from,effect);AbilityFx.streak(w,from.add(0,1,0),back.pos().add(0,1,0),.5,c,false,14);AbilityFx.pillar(w,back.pos(),.8,c,0,14);AbilityFx.burst(w,from.add(0,1,0),1,c);
                     p.setHealth(Math.max(p.getHealth(),Math.min(back.health(),p.getHealth()+8)));landed(w,back.pos(),"blink",.75F);arrive(p,a,1);}
                 ClassCombat.cleanse(p);}
-            case "paradox"->{Vec3d anchor=p.getPos();double radius=ClassCombat.zoneRadius(p,a,3.5);AbilityFx.telegraph(w,anchor,radius,c,60,3);AbilityFx.pillar(w,anchor,.45,c,0,60);warn(p,anchor,radius,60);
+            case "paradox"->{Vec3d anchor=p.getPos();double radius=ClassCombat.zoneRadius(p,a,3.5);int fx=AbilityFx.warning(w,anchor,radius,c,60,3,.45);warn(p,anchor,radius,60);
                 later(p,60,q->{var qw=q.getServerWorld();for(var e:ClassCombat.around(q,anchor.add(0,.6,0),radius))ClassCombat.hit(q,e,a,1);AbilityFx.burst(qw,anchor.add(0,1,0),radius,c);AbilityFx.ring(qw,anchor.add(0,.05,0),radius*1.3,c,14);com.aetheria.registry.ModSounds.play(qw,anchor,"vacuum_pop",SoundCategory.PLAYERS,.9F,.8F);
-                    if(q.getPos().squaredDistanceTo(anchor)<48*48){Vec3d from=q.getPos();if(ClassCombat.teleport(q,anchor)){AbilityFx.streak(qw,from.add(0,1,0),anchor.add(0,1,0),.45,c,false,12);landed(qw,anchor,"blink",.7F);arrive(q,a,1);}}});}
+                    if(q.getPos().squaredDistanceTo(anchor)<48*48){Vec3d from=q.getPos();if(ClassCombat.teleport(q,anchor)){AbilityFx.streak(qw,from.add(0,1,0),anchor.add(0,1,0),.45,c,false,12);landed(qw,anchor,"blink",.7F);arrive(q,a,1);}}},fx,anchor,radius,c);}
             case "stasis"->{Vec3d center=AimService.ground(p,cast,o,dir,r);double radius=ClassCombat.zoneRadius(p,a,4);field(p,a,center,false,80,10,radius);int life=ClassCombat.augmented(p,a,AbilityMath.Augment.ZONE)?90:80;AbilityFx.dome(w,null,center,radius,c,2,life);AbilityFx.sigil(w,null,center,radius,c,1,life);}
             case "delayedblast"->{var target=AimService.single(p,cast,o,dir,r,.93);if(target==null||!ClassCombat.enemy(p,target)){ElementalAbilities.refundHalf(p,a,"message.aetheria.elemental.no_target");break;}DELAYED.put(target.getUuid(),new Delayed(p.getUuid(),a,now+60,0,w.getRegistryKey()));
                 AbilityFx.beam(w,o,target.getEyePos(),.12,c,false,8);AbilityFx.sigil(w,target,target.getPos(),Math.max(.8,target.getWidth()),c,1,60);
@@ -170,9 +181,9 @@ final class ClassAbilities {
             case "firepool"->{double radius=ClassCombat.zoneRadius(p,a,3);field(p,a,ground,false,80,20,radius);AbilityFx.burst(w,at,1.4,c);AbilityFx.sigil(w,null,ground,radius,c,4,84);AbilityFx.aura(w,null,ground,radius,c,4,84);}
             case "acidflask"->{double radius=ClassCombat.zoneRadius(p,a,3);field(p,a,ground,false,60,20,radius);AbilityFx.burst(w,at,1.4,c);AbilityFx.sigil(w,null,ground,radius,c,0,64);AbilityFx.aura(w,null,ground,radius,c,2,64);}
             case "frostflask"->{double radius=ClassCombat.zoneRadius(p,a,3.5);field(p,a,ground,false,60,20,radius);AbilityFx.burst(w,at,1.4,c);AbilityFx.dome(w,null,ground,radius,c,2,64);}
-            case "bigbomb"->{double radius=ClassCombat.zoneRadius(p,a,5);AbilityFx.telegraph(w,ground,radius,c,30,3);AbilityFx.pillar(w,ground,.35,c,0,30);warn(p,ground,radius,30);
+            case "bigbomb"->{double radius=ClassCombat.zoneRadius(p,a,5);int fx=AbilityFx.warning(w,ground,radius,c,30,3,.35);warn(p,ground,radius,30);
                 later(p,30,q->{var qw=q.getServerWorld();for(var e:ClassCombat.around(q,ground.add(0,.6,0),radius)){ClassCombat.hit(q,e,a,scale);push(e,ground,1,.45);}AbilityFx.burst(qw,ground.add(0,.8,0),radius,c);AbilityFx.ring(qw,ground.add(0,.05,0),radius*1.25,c,18);
-                    qw.spawnParticles(net.minecraft.particle.ParticleTypes.EXPLOSION,ground.x,ground.y+.5,ground.z,4,radius*.3,.3,radius*.3,0);com.aetheria.registry.ModSounds.play(qw,ground,"stun_crash",SoundCategory.PLAYERS,1.1F,.7F);ClassCombat.shake(qw,a.effect(),ground,radius);});}
+                    qw.spawnParticles(net.minecraft.particle.ParticleTypes.EXPLOSION,ground.x,ground.y+.5,ground.z,4,radius*.3,.3,radius*.3,0);com.aetheria.registry.ModSounds.play(qw,ground,"stun_crash",SoundCategory.PLAYERS,1.1F,.7F);ClassCombat.shake(qw,a.effect(),ground,radius);},fx,ground,radius,c);}
             default->{}
         }
         // The bomb only thuds as it lands: its burst, sound and shake come with the blast, thirty ticks later.
@@ -219,7 +230,7 @@ final class ClassAbilities {
         com.aetheria.registry.ModSounds.play(w,p.getPos(),"earth_quake",SoundCategory.PLAYERS,1,1);p.fallDistance=0;arrive(p,a,0);com.aetheria.util.QaCounters.bump("leap_slam");
     }
     static void tick(net.minecraft.server.MinecraftServer server){
-        if(!TASKS.isEmpty()){var due=new ArrayList<Task>();for(var it=TASKS.iterator();it.hasNext();){var t=it.next();var p=ClassCombat.player(server,t.player());if(p==null||p.getWorld().getRegistryKey()!=t.world()){it.remove();continue;}if(p.getServerWorld().getTime()>=t.due()){due.add(t);it.remove();}}
+        if(!TASKS.isEmpty()){var due=new ArrayList<Task>();for(var it=TASKS.iterator();it.hasNext();){var t=it.next();var p=ClassCombat.player(server,t.player());if(p==null||p.getWorld().getRegistryKey()!=t.world()){it.remove();drop(t);continue;}if(p.getServerWorld().getTime()>=t.due()){due.add(t);it.remove();}}
             for(var t:due){var p=ClassCombat.player(server,t.player());if(p!=null)t.run().accept(p);}}
         for(var it=FIELDS.iterator();it.hasNext();){var f=it.next();var p=ClassCombat.player(server,f.player());if(p==null||p.getWorld().getRegistryKey()!=f.world()||!CharacterService.get(p).vocation().equals(f.skill().owner())){it.remove();continue;}
             long age=p.getServerWorld().getTime()-f.start();boolean eager=EAGER.contains(f.skill().effect());
@@ -238,7 +249,7 @@ final class ClassAbilities {
     }
     /** Whether the player is in the air in a leap that ends in a landing blow (the bench lets it land before putting them back). */
     static boolean leaping(UUID id){return LEAPS.containsKey(id);}
-    static void cancel(UUID id){TASKS.removeIf(t->t.player().equals(id));FIELDS.removeIf(f->f.player().equals(id));LEAPS.remove(id);HISTORY.remove(id);CATALYST.remove(id);LAST.remove(id);DELAYED.values().removeIf(d->d.owner().equals(id));}
+    static void cancel(UUID id){TASKS.removeIf(t->{if(!t.player().equals(id))return false;drop(t);return true;});FIELDS.removeIf(f->f.player().equals(id));LEAPS.remove(id);HISTORY.remove(id);CATALYST.remove(id);LAST.remove(id);DELAYED.values().removeIf(d->d.owner().equals(id));}
     static void clear(){TASKS.clear();FIELDS.clear();LEAPS.clear();HISTORY.clear();DELAYED.clear();CATALYST.clear();LAST.clear();com.aetheria.util.HazardZones.clear();}
     private ClassAbilities(){}
 }

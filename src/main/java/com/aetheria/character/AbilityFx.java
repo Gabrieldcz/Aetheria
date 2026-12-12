@@ -43,6 +43,8 @@ public final class AbilityFx {
     public static void streak(ServerWorld w,Vec3d from,Vec3d to,double width,int color,boolean lightning,int duration){send(w,STREAK,0,-1,from,to,width,color,lightning?1:0,0,duration);}
     public static int sigil(ServerWorld w,Entity follow,Vec3d at,double r,int color,int style,int duration){int id=id();send(w,SIGIL,id,follow==null?-1:follow.getId(),at,at,r,color,style,0,duration);return id;}
     public static void aura(ServerWorld w,Entity follow,Vec3d at,double r,int color,int style,int duration){send(w,AURA,0,follow==null?-1:follow.getId(),at,at,r,color,style,0,duration);}
+    /** An aura that {@link #end} can take back early (a meditation broken off). */
+    public static int auraId(ServerWorld w,Entity follow,Vec3d at,double r,int color,int style,int duration){int id=id();send(w,AURA,id,follow==null?-1:follow.getId(),at,at,r,color,style,0,duration);return id;}
     public static void burst(ServerWorld w,Vec3d at,double r,int color){send(w,BURST,0,-1,at,at,r,color,0,0,10);}
     public static void end(ServerWorld w,int id,Vec3d at,double r,int color){if(id!=0)send(w,END,id,-1,at,at,r,color,0,0,10);}
     public static void vortex(ServerWorld w,Vec3d c,double r,int color,int style,int duration){send(w,VORTEX,0,-1,c,c,r,color,style,0,duration);}

@@ -91,7 +91,9 @@ public final class ClassCombat {
         if(style==CastMotion.Style.GUARD)AbilityFx.dome(w,p,p.getPos(),1.25,color(a),0,delay+50);
         if(catalyst)AbilityFx.burst(w,p.getPos().add(0,1,0),.8,0x7BD389);
         p.swingHand(Hand.MAIN_HAND,true);var packet=new com.aetheria.network.SkillCastVisualPayload(p.getUuid(),a.id(),now,AbilityMath.visualTicks(a.effect()),cooldown);ServerPlayNetworking.send(p,packet);for(var observer:PlayerLookup.tracking(p))ServerPlayNetworking.send(observer,packet);
-        com.aetheria.registry.ModSounds.play(w,p.getPos(),com.aetheria.registry.ModSounds.cast(a.effect()),SoundCategory.PLAYERS,.8F,1);
+        // A gesture with no real wind-up whose own sound plays at the caster when it happens (a dash, a fury, a skin of
+        // basalt) is heard once, in that sound: the family's wind-up sound a fifth of a second before made two (F2).
+        if(!(AbilityMath.soundsAtCaster(a.effect())&&delay<=4))com.aetheria.registry.ModSounds.play(w,p.getPos(),com.aetheria.registry.ModSounds.cast(a.effect()),SoundCategory.PLAYERS,.8F,1);
         CombatFeed.cast(p,a);
         return SkillService.CastResult.OK;
     }

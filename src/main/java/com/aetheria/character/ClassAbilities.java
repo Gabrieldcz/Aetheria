@@ -141,7 +141,7 @@ final class ClassAbilities {
                 AbilityFx.aura(w,p,p.getPos(),1.1,c,1,t);AbilityFx.streak(w,p.getPos(),p.getPos().add(0,2.4,0),.4,c,false,10);}
             case "recast"->{var last=LAST.get(p.getUuid());
                 if(last!=null&&now-last.tick()<=200&&last.skill().owner().equals(a.owner())&&!last.skill().effect().equals("recast")){var again=last.skill();
-                    ClassCombat.CASTS.add(new ClassCombat.Cast(p.getUuid(),ClassCombat.derived(again,again.effect(),again.range(),.7F),o,dir,now,0,w.getRegistryKey(),false,cast.lock(),cast.assist()));AbilityFx.burst(w,p.getEyePos(),1.2,c);AbilityFx.sigil(w,p,p.getPos(),1.4,c,1,14);}
+                    ClassCombat.CASTS.add(new ClassCombat.Cast(p.getUuid(),ClassCombat.derived(again,again.effect(),again.range(),.7F),o,dir,now,0,w.getRegistryKey(),false,cast.lock(),cast.assist()));ClassCombat.replay(p,again,now);AbilityFx.burst(w,p.getEyePos(),1.2,c);AbilityFx.sigil(w,p,p.getPos(),1.4,c,1,14);}
                 else{var res=ResourcesAttachment.get(p);ResourcesAttachment.set(p,res.withMana(res.mana()+a.cost()*.5,ResourceService.maxMana(p)));p.sendMessage(net.minecraft.text.Text.translatable("message.aetheria.ability.no_echo"),true);}
                 if(ClassCombat.augmented(p,a,AbilityMath.Augment.BUFF))ClassCombat.absorb(p,4);}
             case "elixir"->{boolean bless=ClassCombat.augmented(p,a,AbilityMath.Augment.HEAL);float amount=Math.min(6,ClassCombat.power(p,a))*(bless?AbilityMath.HEAL_BONUS:1);

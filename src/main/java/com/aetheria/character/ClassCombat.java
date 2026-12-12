@@ -97,6 +97,13 @@ public final class ClassCombat {
         CombatFeed.cast(p,a);
         return SkillService.CastResult.OK;
     }
+    /** A cast's motion and wind-up sound without its cost or cooldown (a Recast's replica): a negative cooldown tells clients to leave the bar alone (F2). */
+    static void replay(ServerPlayerEntity p,CharacterCatalog.Ability a,long now){
+        var w=p.getServerWorld();p.swingHand(Hand.MAIN_HAND,true);
+        var packet=new com.aetheria.network.SkillCastVisualPayload(p.getUuid(),a.id(),now,AbilityMath.visualTicks(a.effect()),-1);
+        ServerPlayNetworking.send(p,packet);for(var observer:PlayerLookup.tracking(p))ServerPlayNetworking.send(observer,packet);
+        com.aetheria.registry.ModSounds.play(w,p.getPos(),com.aetheria.registry.ModSounds.cast(a.effect()),SoundCategory.PLAYERS,.7F,1.1F);
+    }
     // ---------- auxiliares compartilhados (ClassAbilities também os usa) ----------
     static ServerPlayerEntity player(net.minecraft.server.MinecraftServer s,UUID id){var p=s.getPlayerManager().getPlayer(id);return p!=null&&p.isAlive()&&!p.isSpectator()?p:null;}
     /** Compartilhado com o arsenal: monstros, animais e (com PvP) jogadores; nunca pets, companheiros ou moradores. */

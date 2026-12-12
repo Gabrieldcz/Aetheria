@@ -59,6 +59,9 @@ final class BossGallery {
         double x=.5-Math.sin(angle)*back,z=.5-Math.cos(angle)*back;
         double eye=FLOOR+1+p.getStandingEyeHeight();float pitch=(float)Math.toDegrees(Math.atan2(eye-midY,back));
         float yaw=(float)Math.toDegrees(Math.atan2(-(.5-x),.5-z));
+        // Flying, so that a view farther out than the arena's floor holds still instead of falling into the void.
+        if(p.getAbilities().allowFlying&&!p.getAbilities().flying){p.getAbilities().flying=true;p.sendAbilitiesUpdate();}
+        p.setVelocity(net.minecraft.util.math.Vec3d.ZERO);
         p.networkHandler.requestTeleport(x,FLOOR+1,z,yaw,pitch);
         // A boss just spawned turns on the client for a while: give the first view of each one more time.
         move=m;tick=t;wait=fresh?40:16;fresh=false;

@@ -39,6 +39,12 @@ final class FoeTest {
     private record Shot(String name,String vocation,String ability,float pitch,String expect){}
     private static final List<Shot> WALL=List.of(new Shot("bolt-wall","mage","mage_initiate",0,"shot_wall"),new Shot("arrow-wall","ranger","ranger_initiate",0,"shot_wall"),
         new Shot("bolt-sky","mage","mage_initiate",-40,"shot_fizzle"),new Shot("arrow-sky","ranger","ranger_initiate",-40,null));
+    /** F2: steps through space must be heard where they end. `move` ticks after the start the player is moved away first, so
+     * the rewind and the paradox's return really travel; the sounds asked for must be heard within 3 blocks of the end. */
+    private record Arrive(String name,String vocation,String ability,int move,int cast,int settle,List<String> expect){}
+    private static final List<Arrive> ARRIVE=List.of(new Arrive("stormdash","stormcaller","stormcaller_1_0",-1,6,30,List.of("spark_zap")),
+        new Arrive("rewind","chronomancer","chronomancer_0_0",20,30,30,List.of("blink")),
+        new Arrive("paradox","chronomancer","chronomancer_0_1",-1,6,90,List.of("vacuum_pop","blink")));
     private static Run run;
     private static final class Run {
         final UUID player;final boolean stop;int index,t,pass,fail,refunds0;double before;LivingEntity cow,zombie;boolean withZombie;final List<String> heard=new java.util.ArrayList<>();
@@ -109,7 +115,7 @@ final class FoeTest {
         r.t=0;++r.index;
     }
     private static void wall(MinecraftServer server,ServerPlayerEntity p,Run r,long now,int i){
-        if(i>=WALL.size()){summary(server,r);return;}
+        if(i>=WALL.size()){arrive(server,p,r,now,i-WALL.size());return;}
         var c=WALL.get(i);var w=p.getServerWorld();
         if(r.t==0){
             ClassTestCommands.become(p,CharacterCatalog.vocation(c.vocation()));ClassCombat.cancelActions(p);
@@ -128,6 +134,30 @@ final class FoeTest {
         if(ok)r.pass++;else r.fail++;
         Aetheria.LOGGER.info("[ClassQA] FOE {} heard={} expected={} verdict={}",c.name(),r.heard,c.expect()==null?"nothing":c.expect(),ok?"PASS":"FAIL");
         if(i==WALL.size()-1)for(int x=-3;x<=3;x++)for(int y=FLOOR+1;y<=FLOOR+5;y++)w.setBlockState(new net.minecraft.util.math.BlockPos(x,y,7),net.minecraft.block.Blocks.AIR.getDefaultState());
+        r.t=0;++r.index;
+    }
+    private static void arrive(MinecraftServer server,ServerPlayerEntity p,Run r,long now,int i){
+        if(i>=ARRIVE.size()){summary(server,r);return;}
+        var c=ARRIVE.get(i);
+        if(r.t==0){
+            ClassTestCommands.become(p,CharacterCatalog.vocation(c.vocation()));ClassCombat.cancelActions(p);
+            p.networkHandler.requestTeleport(.5,FLOOR+1,.5,180,0);p.setVelocity(Vec3d.ZERO);
+        }
+        if(r.t==c.move())p.networkHandler.requestTeleport(.5,FLOOR+1,-3.5,180,0);
+        if(r.t==c.cast()){
+            ResourceService.refill(p);ClassCombat.clearRecoveryForTest(p);SkillDataAttachment.set(p,SkillDataAttachment.get(p).withCooldown(c.ability(),0));
+            r.heard.clear();com.aetheria.registry.ModSounds.qaListener=(name,at)->r.heard.add(name+"@"+at.x+","+at.y+","+at.z);
+            Aetheria.LOGGER.info("[ClassQA] FOECAST {} result={}",c.name(),ClassCombat.cast(p,CharacterCatalog.ability(c.ability()),now,-1,true));
+        }
+        // The paradox drops its anchor where it was cast: walk away so its return is a real step.
+        if(c.name().equals("paradox")&&r.t==c.cast()+10)p.networkHandler.requestTeleport(.5,FLOOR+1,-3.5,180,0);
+        if(++r.t<c.cast()+c.settle())return;
+        com.aetheria.registry.ModSounds.qaListener=null;
+        Vec3d end=p.getPos();var near=new java.util.ArrayList<String>();
+        for(var h:r.heard){var at=h.substring(h.indexOf('@')+1).split(",");if(new Vec3d(Double.parseDouble(at[0]),Double.parseDouble(at[1]),Double.parseDouble(at[2])).distanceTo(end)<3)near.add(h.substring(0,h.indexOf('@')));}
+        boolean ok=near.containsAll(c.expect());
+        if(ok)r.pass++;else r.fail++;
+        Aetheria.LOGGER.info("[ClassQA] FOE arrive-{} end={} heardNearEnd={} expected={} verdict={}",c.name(),String.format(java.util.Locale.ROOT,"%.1f,%.1f,%.1f",end.x,end.y,end.z),near,c.expect(),ok?"PASS":"FAIL");
         r.t=0;++r.index;
     }
     private static void summary(MinecraftServer server,Run r){

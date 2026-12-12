@@ -59,8 +59,21 @@ public final class GuardTactics {
      * deals the damage on the first; a guard's blade lands when the arm is half way through, where it is seen to.
      */
     public static final int BLOW_DELAY=3;
-    /** Blocks beyond its own box a blow already swung still reaches: a foe that only leaned back is struck, one that stepped away is not. */
-    public static final double BLOW_REACH=1.4;
+    /**
+     * Blocks between the two boxes a blow already swung still reaches: a foe that only leaned back is struck, one that
+     * stepped away is not. At 1.4 (measured from the corners of a widened box) a foe walking straight back was struck 14
+     * times in 14 (character/DelayedBlowTest, 12/12/2026): a swing starts some .6 apart and three ticks of walking add .65.
+     */
+    public static final double BLOW_REACH=1;
+    /** Horizontal space between two boxes, 0 when they overlap: a reach measured the same way along every bearing. */
+    public static double gap(double aMinX,double aMinZ,double aMaxX,double aMaxZ,double bMinX,double bMinZ,double bMaxX,double bMaxZ){
+        double dx=Math.max(0,Math.max(aMinX-bMaxX,bMinX-aMaxX)),dz=Math.max(0,Math.max(aMinZ-bMaxZ,bMinZ-aMaxZ));
+        return Math.hypot(dx,dz);
+    }
+    /** Whether a blow reaching {@code reach} blocks from {@code a}'s box (and {@code up} above or below it) meets {@code b}'s. */
+    public static boolean reaches(net.minecraft.util.math.Box a,net.minecraft.util.math.Box b,double reach,double up){
+        return a.minY-up<b.maxY&&b.minY<a.maxY+up&&gap(a.minX,a.minZ,a.maxX,a.maxZ,b.minX,b.minZ,b.maxX,b.maxZ)<=reach;
+    }
 
     // ---------------------------------------------------------------- andando pelas ruas
     public enum Wedge { NONE, READ, REPATH, JUMP_AHEAD, ABANDON }

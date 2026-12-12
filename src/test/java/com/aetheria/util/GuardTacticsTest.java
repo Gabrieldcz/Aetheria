@@ -73,4 +73,20 @@ class GuardTacticsTest {
         // Morto, ou fora da arena, é liberado na hora: nenhuma luta fica mais difícil de abandonar.
         assertFalse(holdsTarget(10,false,true));assertFalse(holdsTarget(10,true,false));
     }
+
+    @Test void aBlowReachesTheSameDistanceAlongEveryBearing(){
+        // Two 0.6-wide boxes 1.2 apart straight ahead: 0.6 between them; diagonally, the corners are as far as the sides.
+        assertEquals(.6,gap(0,0,.6,.6,1.2,0,1.8,.6),1e-9);
+        assertEquals(Math.hypot(.6,.6),gap(0,0,.6,.6,1.2,1.2,1.8,1.8),1e-9);
+        assertEquals(0,gap(0,0,1,1,.5,.5,1.5,1.5),1e-9);
+        var a=new net.minecraft.util.math.Box(0,0,0,.6,1.8,.6);
+        // Straight back three ticks at a walk from .6 apart (1.25): beyond a guard's blade; on the diagonal a widened box reached it.
+        assertFalse(reaches(a,new net.minecraft.util.math.Box(1.85,0,0,2.45,1.8,.6),BLOW_REACH,.6));
+        assertTrue(reaches(a,new net.minecraft.util.math.Box(1.2,0,0,1.8,1.8,.6),BLOW_REACH,.6));
+        // The stalker's bite on prey 1.84 off along a diagonal (DelayedBlowTest): the widened box took it, the gap does not.
+        var off=new net.minecraft.util.math.Box(1.9,0,1.9,2.5,1.8,2.5);
+        assertTrue(a.expand(1.5,.8,1.5).intersects(off));
+        assertFalse(reaches(a,off,1.5,.8));
+        assertFalse(reaches(a,new net.minecraft.util.math.Box(.6,3,0,1.2,4.8,.6),BLOW_REACH,.6));
+    }
 }

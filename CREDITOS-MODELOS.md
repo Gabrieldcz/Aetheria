@@ -43,7 +43,7 @@ As licenças completas estão em `src/main/resources/licenses/` e dentro do JAR.
 
 ## Recursos adicionados em 0.5.0
 
-- cleannrooster, coleção forg-cleannrooster-assets, MIT. Modelos Gemini e Archmagefire; animações Gemini/Magus; armaduras runegleam/runeblaze e ícones de armas. Commit a1ca6f85e56ae4fbcca31aca3c1981b190dc31a8. https://github.com/cleannrooster/forg-cleannrooster-assets
+- cleannrooster, coleção forg-cleannrooster-assets, MIT. Modelos Gemini e Archmagefire; animações Gemini/Magus; armaduras runegleam/runeblaze e ícones de armas (entre eles `hexblade`, a Lâmina do Vazio, sem alteração). Commit a1ca6f85e56ae4fbcca31aca3c1981b190dc31a8. https://github.com/cleannrooster/forg-cleannrooster-assets
 - Conversões de UV, hierarquia e coordenadas; amostragem de clipes; animação, combates e construções de Aetheria. Originais e verificações de integridade em third_party_sources/cleannrooster.
 - TerraBlender Fabric 1.21.1-4.1.0.8, Glitchfiend/Adubbz, LGPL v3. Biblioteca incluída sem alterações. Fontes correspondentes em third_party_sources/terrablender. https://github.com/Glitchfiend/TerraBlender/tree/1.21.1
 

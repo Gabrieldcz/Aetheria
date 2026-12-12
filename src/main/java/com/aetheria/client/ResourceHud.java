@@ -183,7 +183,12 @@ public final class ResourceHud {
             if(old>level+.004F)b.window(ORB_WHITE,x,y,s,l,ghostTop,right,top,ghost(HEALTH,HEALTH_TINT,alpha),false);
             if(level>.01F&&level<.995F)b.window(ORB_WHITE,x,y,s,l,top,right,top+.7F,HudBatch.alpha(WHITE,alpha*.42F),false);
         }
-        b.draw(ORB_SHADE,x,y,s,tone);b.draw(ORB_GLASS,x,y,s,tone);
+        b.draw(ORB_SHADE,x,y,s,tone);
+        // The class, engraved low in the glass under the number of life (front F6); faint while the "+N" of absorption
+        // sits there instead.
+        var emblem=classEmblem();
+        if(emblem!=null)b.draw(emblem,x+.5F*s,y+10.5F*s,.55F*s,HudBatch.alpha(WHITE,alpha*(p.getAbsorptionAmount()>0?.3F:.9F)));
+        b.draw(ORB_GLASS,x,y,s,tone);
         if(HEALTH.flash>0)b.draw(ORB_WHITE,x,y,s,HudBatch.alpha(WHITE,alpha*HEALTH.flash*.4F));
         // the thread of the mod's own level, from the bottom round, and the ring over everything
         var stats=ClientStats.get();int lv=stats.level(),base=LevelCurve.totalXpForLevel(lv),need=LevelCurve.xpToNextLevel(lv);
@@ -192,6 +197,12 @@ public final class ResourceHud {
         b.draw(ORB_RING,x,y,s,danger>0?HudBatch.alpha(HudBatch.mix(WHITE,0xffffb0a0,danger*.6F),alpha):tone);
         float absorb=p.getMaxHealth()<=0?0:Math.min(1,p.getAbsorptionAmount()/p.getMaxHealth());
         if(absorb>0)b.sweep(ORB_ABSORB,x,y,s,0,360*absorb,13.5F,21,tone,false);
+    }
+    private static final java.util.Map<String,Sprite> EMBLEMS=new java.util.HashMap<>();
+    /** The emblem of the class the player chose (class_<id> in the HUD atlas), or none before the choice. */
+    private static Sprite classEmblem(){
+        if(!ClientCharacter.chosen())return null;
+        return EMBLEMS.computeIfAbsent(ClientCharacter.get().vocation(),id->HudAtlas.has("class_"+id)?HudAtlas.get("class_"+id):null);
     }
     private static void orbText(HudBatch b,TextRenderer font,net.minecraft.client.network.ClientPlayerEntity p,float x,float y,float s,float alpha,float danger,boolean numbers){
         int colour=HudBatch.mix(0xfffffaf0,0xffff6a5a,danger);if(HEALTH.flash>0)colour=HudBatch.mix(colour,WHITE,HEALTH.flash);

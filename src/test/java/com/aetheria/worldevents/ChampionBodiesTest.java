@@ -85,9 +85,12 @@ class ChampionBodiesTest {
 
             var texture=ImageIO.read(new java.io.ByteArrayInputStream(bytes("/assets/aetheria/textures/entity/fantasy/"+id+".png")));
             var glow=ImageIO.read(new java.io.ByteArrayInputStream(bytes("/assets/aetheria/textures/entity/fantasy/"+id+"_glow.png")));
-            assertEquals(width,texture.getWidth());assertEquals(height,texture.getHeight());assertEquals(width,glow.getWidth());assertEquals(height,glow.getHeight());
+            // The texture covers the atlas at a whole number of texels a pixel (the bosses' art is painted at four).
+            int k=texture.getWidth()/width;
+            assertTrue(k>=1&&k<=4,id+" texture is "+texture.getWidth()+" wide for a "+width+" atlas");
+            assertEquals(width*k,texture.getWidth());assertEquals(height*k,texture.getHeight());assertEquals(width*k,glow.getWidth());assertEquals(height*k,glow.getHeight());
             int painted=0,lit=0;
-            for(int y=0;y<height;y++)for(int x=0;x<width;x++){
+            for(int y=0;y<height*k;y++)for(int x=0;x<width*k;x++){
                 int t=texture.getRGB(x,y)>>>24,g=glow.getRGB(x,y)>>>24;
                 if(t>0)painted++;
                 if(g>0){lit++;assertTrue(t>0,id+" glows where nothing is painted at "+x+","+y);}

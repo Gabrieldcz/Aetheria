@@ -752,7 +752,7 @@ final class ElementalAbilities {
                 });
             }
             case "voidstep"->{
-                Vec3d from=p.getPos(),goal=ClassCombat.path(p,dir,r);if(!ClassCombat.teleport(p,goal))break;
+                Vec3d from=p.getPos(),goal=ClassCombat.path(p,dir,r);if(!ClassCombat.teleport(p,goal)){ClassAbilities.denied(p,a,"message.aetheria.ability.teleport_denied");break;}
                 AbilityFx.rift(w,from.add(0,.1,0),from.add(0,2.2,0),.8,c,22);AbilityFx.streak(w,from.add(0,1,0),goal.add(0,1,0),.35,c,false,8);AbilityFx.burst(w,goal.add(0,1,0),1,c);
                 AbilityFx.sigil(w,null,from,1.2,c,0,20);ClassAbilities.warn(p,from,3,20);sound(w,from,.9F,1,"void_rift","blink");
                 // O eco deixado para trás é real por um segundo, depois se desfaz.

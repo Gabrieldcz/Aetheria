@@ -54,6 +54,12 @@ final class ClassAbilities {
     private static void later(ServerPlayerEntity p,int ticks,Consumer<ServerPlayerEntity> run){TASKS.add(new Task(p.getUuid(),p.getServerWorld().getTime()+ticks,p.getWorld().getRegistryKey(),run));}
     /** "Rastro de Choque": habilidades de movimento terminam com uma onda de choque onde o jogador pousa. */
     /** F2: a step through space is heard where it ends, not only where it began (the storm dash, the rewind, the paradox's return). */
+    /** A step that did not happen (refused by a dungeon, nowhere to go back to): said, and half its cost back, as an empty aim is (F2). */
+    static void denied(ServerPlayerEntity p,CharacterCatalog.Ability a,String message){ElementalAbilities.refundHalf(p,a,message);com.aetheria.util.QaCounters.bump("denied_refund");}
+    /** The sound of setting off, played only when the step is taken. */
+    static void departed(net.minecraft.server.world.ServerWorld w,Vec3d from,String effect){com.aetheria.registry.ModSounds.play(w,from,com.aetheria.registry.ModSounds.blow(effect),SoundCategory.PLAYERS,.85F,1);}
+    /** QA: forgets where the player has been, as for someone who has only just become a Chronomancer. */
+    static void forgetPast(UUID id){HISTORY.remove(id);}
     static void landed(net.minecraft.server.world.ServerWorld w,Vec3d at,String sound,float pitch){com.aetheria.registry.ModSounds.play(w,at.add(0,1,0),sound,SoundCategory.PLAYERS,.8F,pitch);}
     static void arrive(ServerPlayerEntity p,CharacterCatalog.Ability a,int after){
         if(!ClassCombat.augmented(p,a,AbilityMath.Augment.MOBILITY))return;
@@ -88,7 +94,7 @@ final class ClassAbilities {
             case "balllightning"->ClassCombat.launch(p,a,o.add(dir.multiply(.7)),dir.multiply(.45),1,0);
             case "thunder"->{Vec3d center=AimService.ground(p,cast,o,dir,r);double radius=ClassCombat.zoneRadius(p,a,2.5);AbilityFx.telegraph(w,center,radius,c,18,3);warn(p,center,radius,18);later(p,18,q->strike(q,a,center,radius,1));}
             case "tempest"->{Vec3d center=AimService.ground(p,cast,o,dir,r);double radius=ClassCombat.zoneRadius(p,a,5);field(p,a,center,false,120,20,radius);int life=ClassCombat.augmented(p,a,AbilityMath.Augment.ZONE)?140:120;AbilityFx.vortex(w,center.add(0,6,0),radius,c,2,life);AbilityFx.sigil(w,null,center,radius,c,3,life);}
-            case "stormdash"->{Vec3d from=p.getPos(),goal=ClassCombat.path(p,dir,r);if(!ClassCombat.teleport(p,goal))break;Vec3d a1=from.add(0,1,0),b1=goal.add(0,1,0);
+            case "stormdash"->{Vec3d from=p.getPos(),goal=ClassCombat.path(p,dir,r);if(!ClassCombat.teleport(p,goal)){denied(p,a,"message.aetheria.ability.teleport_denied");break;}departed(w,from,effect);Vec3d a1=from.add(0,1,0),b1=goal.add(0,1,0);
                 for(var e:w.getEntitiesByClass(LivingEntity.class,new Box(a1,b1).expand(1.4),v->ClassCombat.enemy(p,v)))if(toSegment(e.getBoundingBox().getCenter(),a1,b1)<1.4)ClassCombat.hit(p,e,a,1);
                 AbilityFx.streak(w,a1,b1,.7,c,true,12);AbilityFx.beam(w,a1,b1,.2,0xFFFFFF,true,6);AbilityFx.burst(w,b1,1.1,c);landed(w,goal,"spark_zap",1.2F);arrive(p,a,1);}
             case "cyclone"->{double radius=ClassCombat.zoneRadius(p,a,6);field(p,a,p.getPos(),false,30,10,radius);AbilityFx.vortex(w,p.getPos().add(0,.2,0),radius,c,0,32);}
@@ -101,7 +107,9 @@ final class ClassAbilities {
                 AbilityFx.ring(w,p.getPos().add(0,.05,0),ClassCombat.zoneRadius(p,a,radius),c,14);AbilityFx.burst(w,p.getEyePos(),radius*.35,c);
                 if(!cast.echo()){var t=AbilityMath.followUpTicks(effect);ClassCombat.CASTS.add(new ClassCombat.Cast(p.getUuid(),ClassCombat.derived(a,effect,5,.8F),o,dir,now,t.get(0),w.getRegistryKey(),true,cast.lock(),cast.assist()));ClassCombat.CASTS.add(new ClassCombat.Cast(p.getUuid(),ClassCombat.derived(a,effect,7,1.2F),o,dir,now,t.get(1),w.getRegistryKey(),true,cast.lock(),cast.assist()));}}
             case "rewind"->{var past=HISTORY.get(p.getUuid());Snapshot back=past==null?null:past.stream().filter(s->s.world()==p.getWorld().getRegistryKey()).findFirst().orElse(null);Vec3d from=p.getPos();
-                if(back!=null&&back.pos().squaredDistanceTo(from)<64*64&&ClassCombat.teleport(p,back.pos())){AbilityFx.streak(w,from.add(0,1,0),back.pos().add(0,1,0),.5,c,false,14);AbilityFx.pillar(w,back.pos(),.8,c,0,14);AbilityFx.burst(w,from.add(0,1,0),1,c);
+                if(back==null||back.pos().squaredDistanceTo(from)>=64*64)denied(p,a,"message.aetheria.ability.no_past");
+                else if(!ClassCombat.teleport(p,back.pos()))denied(p,a,"message.aetheria.ability.teleport_denied");
+                else{departed(w,from,effect);AbilityFx.streak(w,from.add(0,1,0),back.pos().add(0,1,0),.5,c,false,14);AbilityFx.pillar(w,back.pos(),.8,c,0,14);AbilityFx.burst(w,from.add(0,1,0),1,c);
                     p.setHealth(Math.max(p.getHealth(),Math.min(back.health(),p.getHealth()+8)));landed(w,back.pos(),"blink",.75F);arrive(p,a,1);}
                 ClassCombat.cleanse(p);}
             case "paradox"->{Vec3d anchor=p.getPos();double radius=ClassCombat.zoneRadius(p,a,3.5);AbilityFx.telegraph(w,anchor,radius,c,60,3);AbilityFx.pillar(w,anchor,.45,c,0,60);warn(p,anchor,radius,60);

@@ -109,6 +109,16 @@ public final class RoadRules {
         }
         return out;
     }
+    /**
+     * The rumors a milestone's back may carry, the road talk of the diary (journey/DiaryRules.RUMORS): the beasts and the
+     * places met along a road, never the cities its front already names (F9 leftover: rumor on the road signs).
+     */
+    public static final List<String> SIGN_RUMORS=List.of("headless_knight","wrecks","dragons","wendigo","swamp_hag","scorpion_king","champions","minotaur","naja","crypt");
+    /** The rumor the milestone standing at (x, z) carries: fixed by its place, so the two ends of a road differ as often as not. */
+    public static String signRumor(int x,int z){
+        long h=(x*0x9E3779B97F4A7C15L)^(z*0xC2B2AE3D27D4EB4FL);h^=h>>>31;h*=0xBF58476D1CE4E5B9L;h^=h>>>29;
+        return SIGN_RUMORS.get((int)Math.floorMod(h,(long)SIGN_RUMORS.size()));
+    }
     /** The standing-sign rotation (0..15, 0 facing south, 4 west, 8 north, 12 east) whose face points along (dx, dz). */
     public static int rotationToward(double dx,double dz){
         double yaw=Math.toDegrees(Math.atan2(-dx,dz));

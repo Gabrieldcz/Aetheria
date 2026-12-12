@@ -108,4 +108,15 @@ class RoadRulesTest {
             double dx=r[0]-m.at().x(),dz=r[1]-m.at().z(),len=Math.hypot(dx,dz);
             assertTrue((fx*dx+fz*dz)/len>Math.cos(Math.toRadians(23)),m+" faces away from the road");}
     }
+
+    @Test void milestonesCarryARumorOfTheRoad(){
+        // Every rumor a sign can carry is one the diary knows, none of them a city (the front already names one).
+        for(String id:RoadRules.SIGN_RUMORS){assertTrue(com.aetheria.journey.DiaryRules.RUMORS.containsKey(id),id);assertFalse(id.startsWith("city_"),id);}
+        // Fixed by the place, and spread over all of them along a few hundred posts.
+        assertEquals(RoadRules.signRumor(228,-287),RoadRules.signRumor(228,-287));
+        var seen=new java.util.HashSet<String>();
+        for(int i=0;i<400;i++)seen.add(RoadRules.signRumor(i*37-7000,i*-53+900));
+        assertEquals(RoadRules.SIGN_RUMORS.size(),seen.size());
+    }
 }
+

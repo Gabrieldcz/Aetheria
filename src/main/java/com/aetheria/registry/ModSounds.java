@@ -71,8 +71,11 @@ public final class ModSounds {
 
     /** Isolated QA only (the aim sweep): told of every sound the server plays, to prove none of a blow's comes early. */
     public static java.util.function.BiConsumer<String,Vec3d> qaListener;
+    /** Isolated QA only: told the pitch each sound is asked for, to prove a song's waves and a note's bounces rise. */
+    public static java.util.function.BiConsumer<String,Float> qaPitchListener;
     public static void play(ServerWorld w,Vec3d at,String name,SoundCategory category,float volume,float pitch){
         if(qaListener!=null)qaListener.accept(name,at);
+        if(qaPitchListener!=null)qaPitchListener.accept(name,pitch);
         var event=EVENTS.get(name);
         if(event!=null)w.playSound(null,at.x,at.y,at.z,event,category,volume,pitch*(.96F+w.random.nextFloat()*.08F));
     }

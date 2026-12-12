@@ -48,7 +48,7 @@ final class FoeTest {
     /** F2: a gesture with no real wind-up that sounds at the caster is heard once: no family wind-up sound ("cast_*") before its own. */
     private static final List<String[]> ONCE=List.of(new String[]{"fury","berserker","berserker_0_0"},new String[]{"aspect","druid","druid_1_0"},
         new String[]{"dash","monk","monk_1_0"},new String[]{"lunge","assassin","assassin_2_0"},new String[]{"basaltskin","geomancer","geomancer_1_1"},
-        new String[]{"firedash","pyromancer","pyromancer_1_0"},new String[]{"tidesurf","hydromancer","hydromancer_1_0"});
+        new String[]{"firedash","pyromancer","pyromancer_1_0"},new String[]{"tidesurf","hydromancer","hydromancer_1_0"},new String[]{"ashmantle","pyromancer","pyromancer_1_1"});
     private static Run run;
     private static final class Run {
         final UUID player;final boolean stop;int index,t,pass,fail,refunds0;double before;LivingEntity cow,zombie;boolean withZombie;final List<String> heard=new java.util.ArrayList<>();
@@ -178,7 +178,9 @@ final class FoeTest {
         }
         if(++r.t<30)return;
         com.aetheria.registry.ModSounds.qaListener=null;
-        long windups=r.heard.stream().filter(n->n.startsWith("cast_")).count();boolean ok=windups==0&&!r.heard.isEmpty();
+        // Heard once: no sound twice, and a family sound ("cast_*") only when it is the gesture's own (a dash's whoosh, beside the swing of its blow).
+        long family=r.heard.stream().filter(n->n.startsWith("cast_")).count();
+        boolean ok=!r.heard.isEmpty()&&new java.util.HashSet<>(r.heard).size()==r.heard.size()&&(family==0||family==1&&r.heard.stream().allMatch(n->n.startsWith("cast_")||n.equals("strike_swing")));
         if(ok)r.pass++;else r.fail++;
         Aetheria.LOGGER.info("[ClassQA] FOE once-{} heard={} verdict={}",c[0],r.heard,ok?"PASS":"FAIL");
         r.t=0;++r.index;

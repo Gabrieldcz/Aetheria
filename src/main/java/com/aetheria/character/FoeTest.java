@@ -48,7 +48,7 @@ final class FoeTest {
     /** F2: a gesture with no real wind-up that sounds at the caster is heard once: no family wind-up sound ("cast_*") before its own. */
     private static final List<String[]> ONCE=List.of(new String[]{"fury","berserker","berserker_0_0"},new String[]{"aspect","druid","druid_1_0"},
         new String[]{"dash","monk","monk_1_0"},new String[]{"lunge","assassin","assassin_2_0"},new String[]{"basaltskin","geomancer","geomancer_1_1"},
-        new String[]{"firedash","pyromancer","pyromancer_1_0"},new String[]{"tidesurf","hydromancer","hydromancer_1_0"},new String[]{"ashmantle","pyromancer","pyromancer_1_1"});
+        new String[]{"firedash","pyromancer","pyromancer_1_0"},new String[]{"tidesurf","hydromancer","hydromancer_1_0"},new String[]{"ashmantle","pyromancer","pyromancer_1_1"},new String[]{"voidstep","voidblade","voidblade_0_0"});
     /** F2: an elemental blow is heard where it lands, not on the caster; a line that cannot be born (a wall against the caster) is silent. */
     private record Land(String name,String vocation,String ability,boolean blocked){}
     private static final List<Land> LAND=List.of(new Land("fissure","geomancer","geomancer_1_0",false),new Land("fissure-blocked","geomancer","geomancer_1_0",true),
@@ -193,7 +193,7 @@ final class FoeTest {
         r.t=0;++r.index;
     }
     private static void land(MinecraftServer server,ServerPlayerEntity p,Run r,long now,int i){
-        if(i>=LAND.size()){summary(server,r);return;}
+        if(i>=LAND.size()){nopast(server,p,r,now,i-LAND.size());return;}
         var c=LAND.get(i);var w=p.getServerWorld();
         if(r.t==0){
             ClassTestCommands.become(p,CharacterCatalog.vocation(c.vocation()));ClassCombat.cancelActions(p);
@@ -222,6 +222,31 @@ final class FoeTest {
         if(ok)r.pass++;else r.fail++;
         Aetheria.LOGGER.info("[ClassQA] FOE land-{} heard={} hurt={} verdict={}",c.name(),r.heard,r.zombie!=null&&r.zombie.getHealth()<HEALTH,ok?"PASS":"FAIL");
         if(i==LAND.size()-1)for(int x=-3;x<=3;x++)for(int y=FLOOR+1;y<=FLOOR+5;y++)w.setBlockState(new net.minecraft.util.math.BlockPos(x,y,1),net.minecraft.block.Blocks.AIR.getDefaultState());
+        r.t=0;++r.index;
+    }
+    /** F2: a Rewind with nowhere to go back to says so, gives half its cost back and makes no sound of a step. */
+    private static void nopast(MinecraftServer server,ServerPlayerEntity p,Run r,long now,int i){
+        if(i>0){summary(server,r);return;}
+        var a=CharacterCatalog.ability("chronomancer_0_0");
+        if(r.t==0){
+            ClassTestCommands.become(p,CharacterCatalog.vocation("chronomancer"));ClassCombat.cancelActions(p);
+            if(r.cow!=null)r.cow.discard();if(r.zombie!=null)r.zombie.discard();r.cow=r.zombie=null;
+            p.networkHandler.requestTeleport(.5,FLOOR+1,.5,0,0);p.setVelocity(Vec3d.ZERO);
+        }
+        if(r.t==6){
+            ResourceService.refill(p);ClassCombat.clearRecoveryForTest(p);SkillDataAttachment.set(p,SkillDataAttachment.get(p).withCooldown(a.id(),0));
+            ClassAbilities.forgetPast(p.getUuid());
+            var res=com.aetheria.resources.ResourcesAttachment.get(p);r.before=a.mana()?res.mana():res.vigor();r.refunds0=com.aetheria.util.QaCounters.get("denied_refund");
+            r.heard.clear();com.aetheria.registry.ModSounds.qaListener=(name,at)->{if(!name.startsWith("cast_"))r.heard.add(name);};
+            Aetheria.LOGGER.info("[ClassQA] FOECAST nopast-rewind result={}",ClassCombat.cast(p,a,now,-1,true));
+        }
+        if(++r.t<40)return;
+        com.aetheria.registry.ModSounds.qaListener=null;
+        var res=com.aetheria.resources.ResourcesAttachment.get(p);double spent=r.before-(a.mana()?res.mana():res.vigor());
+        int refunds=com.aetheria.util.QaCounters.get("denied_refund")-r.refunds0;
+        boolean ok=refunds==1&&spent<a.cost()&&r.heard.isEmpty();
+        if(ok)r.pass++;else r.fail++;
+        Aetheria.LOGGER.info("[ClassQA] FOE nopast-rewind listedCost={} spent={} refunds={} heard={} verdict={}",a.cost(),String.format(java.util.Locale.ROOT,"%.1f",spent),refunds,r.heard,ok?"PASS":"FAIL");
         r.t=0;++r.index;
     }
     private static void summary(MinecraftServer server,Run r){

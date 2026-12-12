@@ -10,7 +10,7 @@ import java.util.Set;
  */
 public final class CreatureGlow {
     public static final Set<String> IDS=Set.of(
-        "comb_jelly","cosmic_cod","crimson_mosquito","crypt_ghoul","ember_drake","endergrade","enderiophage","farseer","flutter","frost_drake",
+        "amber_queen","comb_jelly","cosmic_cod","crimson_mosquito","crypt_ghoul","ember_drake","endergrade","enderiophage","farseer","flutter","frost_drake",
         "froststalker","glade_pixie","laviathan","moon_gorgon","mungus","root_scuttler","runic_cyclops","skreecher","soul_vulture");
 
     /** Com que intensidade a camada aparece num dado momento: uma respiração lenta e rasa, estável quando o movimento é reduzido. */

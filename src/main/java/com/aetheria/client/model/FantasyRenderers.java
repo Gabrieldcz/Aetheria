@@ -53,7 +53,6 @@ public final class FantasyRenderers {
         EntityRendererRegistry.register(com.aetheria.character.ClassCompanions.ECHO,c->new Renderer<com.aetheria.character.ClassCompanions.Companion>(c,"crypt_ghoul",fit("crypt_ghoul",1.1F),.35F));
         EntityRendererRegistry.register(com.aetheria.character.ClassCompanions.GROVE,c->new Renderer<com.aetheria.character.ClassCompanions.Companion>(c,"walking_sapling",fit("walking_sapling",1.1F),.35F));
         for(var id:com.aetheria.quests.StoryNpcs.IDS){
-            String asset="npc_"+id;
             // Skins de jogador pintadas (tools/generate_story_npc_skins.py), não as antigas figuras de blocos.
             EntityRendererRegistry.register(com.aetheria.quests.StoryNpcs.TYPES.get(id),StoryNpcRenderer::new);
         }

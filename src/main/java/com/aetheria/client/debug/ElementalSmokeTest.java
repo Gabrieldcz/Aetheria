@@ -229,6 +229,30 @@ public final class ElementalSmokeTest {
             at(done,()->{Aetheria.LOGGER.info("[ElementalQA] HUDCOST {}",com.aetheria.client.ResourceHud.cost());Aetheria.LOGGER.info("[ElementalQA] clientScenarioFinished ticks={}",tick);stopping=true;cmd("stop");});
             end=done+40;steps.sort(java.util.Comparator.comparingInt(Step::tick));return;
         }
+        // The boss rigs for the model review of front F18 (AETHERIA_QA_ONLY=gallery; rigs in AETHERIA_QA_RIGS joined with +,
+        // "all" for every Underworld rig): standing from four sides, then each move a little before and just after its blow.
+        if("gallery".equals(System.getenv("AETHERIA_QA_ONLY"))){
+            var moves=new java.util.LinkedHashMap<String,Integer>();
+            for(String r:new String[]{"zeus:8","hades:8","cronos:8","medusa:5","cerberus:4","charon:5","brood_mother:4","headless_knight:4","scorpion_king:4","wendigo:4","swamp_hag:5"})moves.put(r.split(":")[0],Integer.parseInt(r.split(":")[1]));
+            String which=System.getenv("AETHERIA_QA_RIGS")==null?"all":System.getenv("AETHERIA_QA_RIGS");
+            at(40,()->{cmd("gamemode creative");cmd("gamerule doDaylightCycle false");cmd("gamerule doMobSpawning false");cmd("gamerule sendCommandFeedback false");cmd("time set 6000");cmd("weather clear");cmd("forceload add -32 -32 32 48");c.options.setPerspective(net.minecraft.client.option.Perspective.FIRST_PERSON);c.options.hudHidden=true;});
+            at(100,()->cmd("elementalqa arena"));
+            int t=160;
+            for(var rig:moves.entrySet()){
+                String id=rig.getKey();if(!which.equals("all")&&!java.util.List.of(which.split("\\+")).contains(id))continue;
+                for(String view:new String[]{"front","three","side","back"}){
+                    at(t,()->cmd("behaviourqa bossgallery "+id+" "+view+" 0 0"));at(t+30,()->shot("gallery-"+id+"-"+view+".png"));t+=36;
+                }
+                for(int m=1;m<=rig.getValue();m++)for(int frame:new int[]{11,15}){
+                    int move=m;
+                    at(t,()->cmd("behaviourqa bossgallery "+id+" three "+move+" "+frame));at(t+30,()->shot("gallery-"+id+"-m"+move+"-t"+frame+".png"));t+=36;
+                }
+            }
+            int done=t;
+            at(done,()->cmd("behaviourqa bossgallery off"));
+            at(done+40,()->{Aetheria.LOGGER.info("[ElementalQA] clientScenarioFinished ticks={}",tick);stopping=true;cmd("stop");});
+            end=done+80;steps.sort(java.util.Comparator.comparingInt(Step::tick));return;
+        }
         // Every blow of every species, photographed from the side with the game frozen at the end of the anticipation
         // and on the contact tick (AETHERIA_QA_ONLY=strike; species in AETHERIA_QA_STRIKE: all, hostile, or ids joined with +).
         if("strike".equals(System.getenv("AETHERIA_QA_ONLY"))){

@@ -194,6 +194,8 @@ public abstract class UnderworldBoss extends HostileEntity {
         between(w,p,d);
     }
     /** QA only ({@code /aetheria underworld cover}): starts a move now, aimed at whoever is the target this tick. */
+    /** QA only (character/BossGallery): shows move {@code m} as if it began {@code tick} ticks ago, without running it. */
+    public void qaPose(int m,int tick){dataTracker.set(MOVE,m);dataTracker.set(MOVE_START,getWorld().getTime()-tick);}
     public void qaStart(int m){setMove(m);moveTick=0;cooldown=0;getNavigation().stop();}
     protected void setMove(int m){dataTracker.set(MOVE,m);dataTracker.set(MOVE_START,getWorld().getTime());}
     protected double horizontal(Entity e){double dx=e.getX()-getX(),dz=e.getZ()-getZ();return dx*dx+dz*dz;}

@@ -50,7 +50,7 @@ final class BossGallery {
         }
         // The boss faces north (yaw 180); the viewer walks round it.
         mob.refreshPositionAndAngles(.5,FLOOR+1,.5,180,0);mob.setBodyYaw(180);mob.setHeadYaw(180);mob.setPitch(0);
-        double h=mob.getHeight(),wd=mob.getWidth(),back=Math.max(4,Math.max(h*1.55,wd*2.2)),midY=FLOOR+1+h*.5;
+        double h=mob.getHeight(),wd=mob.getWidth(),back=Math.min(12,Math.max(4,Math.max(h*1.55,wd*2.2))),midY=FLOOR+1+h*.5;
         double angle=switch(view){case "three"->Math.toRadians(35);case "side"->Math.toRadians(90);case "back"->Math.PI;default->0;};
         double x=.5-Math.sin(angle)*back,z=.5-Math.cos(angle)*back;
         double eye=FLOOR+1+p.getStandingEyeHeight();float pitch=(float)Math.toDegrees(Math.atan2(eye-midY,back));

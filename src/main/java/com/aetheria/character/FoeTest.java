@@ -304,7 +304,7 @@ final class FoeTest {
     private static final List<String[]> PULSE=List.of(new String[]{"meditate","monk","monk_2_0"},new String[]{"silenceveil","voidblade","voidblade_2_0"},
         new String[]{"drainblade","voidblade","voidblade_1_1"});
     private static void pulse(MinecraftServer server,ServerPlayerEntity p,Run r,long now,int i){
-        if(i>=PULSE.size()){summary(server,r);return;}
+        if(i>=PULSE.size()){tone(server,p,r,now,i-PULSE.size());return;}
         var c=PULSE.get(i);
         if(r.t==0){
             ClassTestCommands.become(p,CharacterCatalog.vocation(c[1]));ClassCombat.cancelActions(p);p.clearStatusEffects();
@@ -332,6 +332,32 @@ final class FoeTest {
         Aetheria.LOGGER.info("[ClassQA] FOE pulse-{} heard={} verdict={}",c[0],r.heard,ok?"PASS":"FAIL");
         p.clearStatusEffects();r.t=0;++r.index;
     }
+    /** F2: a song that grows and a note that climbs: the pitch of each blow's sound rises from one to the next. */
+    private static final List<String[]> TONE=List.of(new String[]{"crescendo","bard","bard_2_1"},new String[]{"echonote","bard","bard_2_0"});
+    private static final List<LivingEntity> BAND=new java.util.ArrayList<>();
+    private static void tone(MinecraftServer server,ServerPlayerEntity p,Run r,long now,int i){
+        if(i>=TONE.size()){BAND.forEach(LivingEntity::discard);BAND.clear();summary(server,r);return;}
+        var c=TONE.get(i);
+        if(r.t==0){
+            ClassTestCommands.become(p,CharacterCatalog.vocation(c[1]));ClassCombat.cancelActions(p);
+            if(r.cow!=null)r.cow.discard();if(r.zombie!=null)r.zombie.discard();r.cow=r.zombie=null;BAND.forEach(LivingEntity::discard);BAND.clear();
+            if(c[0].equals("crescendo")){var z=spawn(p,EntityType.ZOMBIE,.5);if(z!=null){z.refreshPositionAndAngles(.5,FLOOR+1,2,180,0);BAND.add(z);}}
+            else for(double x:new double[]{.5,3,5.5}){var z=spawn(p,EntityType.ZOMBIE,x);if(z!=null)BAND.add(z);}
+            p.networkHandler.requestTeleport(.5,FLOOR+1,.5,0,12);p.setVelocity(Vec3d.ZERO);
+        }
+        if(r.t==6){
+            ResourceService.refill(p);ClassCombat.clearRecoveryForTest(p);SkillDataAttachment.set(p,SkillDataAttachment.get(p).withCooldown(c[2],0));
+            r.heard.clear();com.aetheria.registry.ModSounds.qaPitchListener=(name,pitch)->{if(name.equals("holy_chime"))r.heard.add(String.format(java.util.Locale.ROOT,"%.2f",pitch));};
+            Aetheria.LOGGER.info("[ClassQA] FOECAST tone-{} result={}",c[0],ClassCombat.cast(p,CharacterCatalog.ability(c[2]),now,-1,true));
+        }
+        if(++r.t<70)return;
+        com.aetheria.registry.ModSounds.qaPitchListener=null;
+        boolean rising=r.heard.size()>=3;
+        for(int k=1;k<r.heard.size();k++)if(Float.parseFloat(r.heard.get(k))<=Float.parseFloat(r.heard.get(k-1)))rising=false;
+        if(rising)r.pass++;else r.fail++;
+        Aetheria.LOGGER.info("[ClassQA] FOE tone-{} pitches={} verdict={}",c[0],r.heard,rising?"PASS":"FAIL");
+        r.t=0;++r.index;
+    }
     private static void summary(MinecraftServer server,Run r){
         Aetheria.LOGGER.info("[ClassQA] FOESUMMARY pass={} fail={} verdict={}",r.pass,r.fail,r.fail==0?"PASS":"FAIL");
         finish(server,r);
@@ -345,7 +371,7 @@ final class FoeTest {
         };
     }
     private static void finish(MinecraftServer server,Run r){
-        com.aetheria.registry.ModSounds.qaListener=null;if(r.cow!=null)r.cow.discard();if(r.zombie!=null)r.zombie.discard();run=null;Aetheria.LOGGER.info("[ClassQA] FOEDONE");
+        com.aetheria.registry.ModSounds.qaListener=null;com.aetheria.registry.ModSounds.qaPitchListener=null;BAND.forEach(LivingEntity::discard);BAND.clear();if(r.cow!=null)r.cow.discard();if(r.zombie!=null)r.zombie.discard();run=null;Aetheria.LOGGER.info("[ClassQA] FOEDONE");
         if(r.stop)server.stop(false);
     }
     private FoeTest(){}

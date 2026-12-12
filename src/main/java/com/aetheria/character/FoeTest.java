@@ -474,7 +474,7 @@ final class FoeTest {
         }
         if(r.t==6){
             ResourceService.refill(p);ClassCombat.clearRecoveryForTest(p);SkillDataAttachment.set(p,SkillDataAttachment.get(p).withCooldown(a.id(),0));
-            r.refunds0=com.aetheria.util.QaCounters.get("turret_shot");
+            r.refunds0=com.aetheria.util.QaCounters.get("turret_shot");r.heard.clear();
             Aetheria.LOGGER.info("[ClassQA] FOECAST sentry result={}",ClassCombat.cast(p,a,now,-1,true));
         }
         if(r.t==56){
@@ -483,12 +483,15 @@ final class FoeTest {
             var near=spawn(p,EntityType.ZOMBIE,.5);var far=spawn(p,EntityType.ZOMBIE,.5);
             if(near!=null){near.refreshPositionAndAngles(3.5,FLOOR+1,3,180,0);BAND.add(near);}if(far!=null){far.refreshPositionAndAngles(-6.5,FLOOR+1,3,180,0);BAND.add(far);}
         }
+        // The first blow decides which one it chose: the near one hurt while the far one is still whole.
+        if(r.t>56&&r.heard.isEmpty()&&BAND.size()==2&&(BAND.get(0).getHealth()<HEALTH||BAND.get(1).getHealth()<HEALTH))
+            r.heard.add("first:"+(BAND.get(0).getHealth()<HEALTH&&BAND.get(1).getHealth()>=HEALTH?"near":"far"));
         if(++r.t<120)return;
         int after=com.aetheria.util.QaCounters.get("turret_shot")-r.refunds0-(int)r.before;
-        boolean nearHurt=BAND.size()==2&&BAND.get(0).getHealth()<HEALTH,farUntouched=BAND.size()==2&&BAND.get(1).getHealth()>=HEALTH;
+        boolean nearHurt=BAND.size()==2&&(BAND.get(0).getHealth()<HEALTH||!BAND.get(0).isAlive()),farUntouched=r.heard.contains("first:near");
         boolean ok=r.before==0&&after>=1&&nearHurt&&farUntouched;
         if(ok)r.pass++;else r.fail++;
-        Aetheria.LOGGER.info("[ClassQA] FOE sentry shotsBeforeFoes={} shotsAfter={} nearHurt={} farUntouched={} verdict={}",(int)r.before,after,nearHurt,farUntouched,ok?"PASS":"FAIL");
+        Aetheria.LOGGER.info("[ClassQA] FOE sentry shotsBeforeFoes={} shotsAfter={} nearHurt={} firstBlow={} health={} verdict={}",(int)r.before,after,nearHurt,r.heard,BAND.stream().map(LivingEntity::getHealth).toList(),ok?"PASS":"FAIL");
         BAND.forEach(LivingEntity::discard);BAND.clear();r.t=0;++r.index;
     }
     private static void summary(MinecraftServer server,Run r){

@@ -123,6 +123,9 @@ public final class HorizonViewSmokeTest {
         // company, and later reports what they did.
         if(s.name().contains("golfinho")&&(tick==at+20||tick==at+90))command(c,"ride @s mount @e[type=minecraft:boat,sort=nearest,limit=1,distance=..8]");
         if(s.name().contains("golfinho")&&tick==at+length(s)-10)command(c,"oceanqa dolphins");
+        // ... "reliquias" (F5) lays the relics of the seal guardians in the hotbar and holds the first, so its name shows.
+        if(s.name().startsWith("reliquias")&&tick==at+20){String[] r={"tideblade","rootblade","voidblade","tide_sigil","root_sigil","void_sigil","moonblade","sunblade"};
+            for(int i=0;i<r.length;i++)command(c,"item replace entity @s hotbar."+i+" with aetheria:"+r[i]);c.player.getInventory().selectedSlot=0;}
         // ... "desova" brings a nesting turtle ashore near the camera and, before the picture, counts the eggs laid.
         if(s.name().contains("desova")&&tick==at+100)command(c,"oceanqa nest");
         // ... "gruta" and "ruina" go to the nearest sea cave treasure or sunken ruin chest and look at it.

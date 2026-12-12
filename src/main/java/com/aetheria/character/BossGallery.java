@@ -13,6 +13,7 @@ import net.minecraft.server.command.CommandManager;
 import net.minecraft.server.command.ServerCommandSource;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.util.Identifier;
+import net.minecraft.util.math.BlockPos;
 
 /**
  * {@code /behaviourqa bossgallery <id> <front|three|side|back> <move> <tick>}: one boss standing still in daylight at
@@ -42,8 +43,11 @@ final class BossGallery {
         var w=p.getServerWorld();
         if(mob==null||!mob.isAlive()||!id.equals(shown)){
             if(mob!=null)mob.discard();
-            var type=Registries.ENTITY_TYPE.getOrEmpty(Identifier.of("aetheria",id)).orElse(null);
+            // The lair beasts share one entity: beast_<kind> picks the kind (minotaur, naja, bellringer, abyss).
+            int beast=id.startsWith("beast_")?java.util.List.of(com.aetheria.lair.BeastBossEntity.KINDS).indexOf(id.substring(6)):-1;
+            var type=beast>=0?com.aetheria.lair.BeastLairs.BEAST:Registries.ENTITY_TYPE.getOrEmpty(Identifier.of("aetheria",id)).orElse(null);
             if(type==null||!(type.create(w) instanceof MobEntity e)){Aetheria.LOGGER.error("[ElementalQA] FAIL bossgallery: no boss {}",id);return 0;}
+            if(e instanceof com.aetheria.lair.BeastBossEntity b)b.setup(beast,BlockPos.ORIGIN.up(FLOOR+1),0);
             e.refreshPositionAndAngles(.5,FLOOR+1,.5,180,0);e.initialize(w,w.getLocalDifficulty(e.getBlockPos()),SpawnReason.COMMAND,null);
             e.setAiDisabled(true);e.setPersistent();e.setSilent(true);e.addCommandTag("elementalqa");e.addCommandTag("bossgallery");
             w.spawnEntity(e);mob=e;shown=id;fresh=true;

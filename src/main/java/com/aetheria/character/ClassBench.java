@@ -44,7 +44,7 @@ final class ClassBench {
         final UUID player;final List<String> classes;final int seconds;final boolean stop;
         int index,t,casts,ttk=-1;float dealt;double mana,vigor;HuskEntity dummy;final Map<String,Integer> by=new LinkedHashMap<>();
         /** Damage each ability put on the dummy by its own blows (burns, poison and summons are the rest). */
-        final Map<String,Float> dealtBy=new TreeMap<>();final Map<String,Integer> sounds=new TreeMap<>();int poolSounds;
+        final Map<String,Float> dealtBy=new TreeMap<>();final Map<String,Integer> sounds=new TreeMap<>();int poolSounds,fieldSounds;
         Run(UUID player,List<String> classes,int seconds,boolean stop){this.player=player;this.classes=classes;this.seconds=seconds;this.stop=stop;}
     }
 
@@ -106,7 +106,7 @@ final class ClassBench {
             if(r.dummy!=null)r.dummy.discard();
             r.dummy=spawn(p);if(r.dummy==null){Aetheria.LOGGER.error("[ClassQA] FAIL bench: no dummy");finish(server,r);return;}
             r.dealt=0;r.casts=0;r.ttk=-1;r.mana=0;r.vigor=0;r.by.clear();r.dealtBy.clear();p.setHealth(p.getMaxHealth());
-            r.sounds.clear();r.poolSounds=com.aetheria.util.QaCounters.get("pool_pulse_sound");var run0=r;
+            r.sounds.clear();r.poolSounds=com.aetheria.util.QaCounters.get("pool_pulse_sound");r.fieldSounds=com.aetheria.util.QaCounters.get("field_pulse_sound");var run0=r;
             com.aetheria.registry.ModSounds.qaListener=(name,at)->{if(run==run0)run0.sounds.merge(name,1,Integer::sum);};
         }
         // The dummy stands where it stood and never dies; the player is put back if a dash carried them off, but a leap
@@ -137,7 +137,7 @@ final class ClassBench {
             String.format(Locale.ROOT,"%.1f",r.dealt),String.format(Locale.ROOT,"%.2f",r.dealt/r.seconds),r.ttk<0?"-":String.format(Locale.ROOT,"%.1f",r.ttk/20.0),
             String.format(Locale.ROOT,"%.2f",r.mana/r.seconds),String.format(Locale.ROOT,"%.2f",r.vigor/r.seconds),r.casts,r.by);
         // What the class sounded like (F2: the later pulses of the flask pools had no sound): every sound the server played, by name.
-        Aetheria.LOGGER.info("[ClassQA] BENCHSOUNDS {} poolPulses={} {}",id,com.aetheria.util.QaCounters.get("pool_pulse_sound")-r.poolSounds,r.sounds);
+        Aetheria.LOGGER.info("[ClassQA] BENCHSOUNDS {} poolPulses={} songPulses={} {}",id,com.aetheria.util.QaCounters.get("pool_pulse_sound")-r.poolSounds,com.aetheria.util.QaCounters.get("field_pulse_sound")-r.fieldSounds,r.sounds);
         r.t=0;
         if(++r.index<r.classes.size())return;
         finish(server,r);

@@ -106,7 +106,7 @@ public final class FantasyRenderers {
             champion=ChampionAnimations.RIGS.contains(id);
             if(id.equals("mimic_octopus")){overlay("mimic_octopus_overlay",0xffb8a994);overlay("mimic_octopus_eyes",0xffffffff);}
             if(id.equals("herobrine")){overlay("herobrine_eyes",0xffffffff);radiantBody();}
-            if(id.equals("void_echo")||id.equals("tide_warden")||id.equals("root_herald")||UnderworldAnimations.RIGS.contains(id))overlay(id+"_glow",0xffffffff);
+            if(id.equals("void_echo")||id.equals("tide_warden")||id.equals("root_herald")||id.equals("astral_sentinel")||id.equals("cinder_archon")||UnderworldAnimations.RIGS.contains(id))overlay(id+"_glow",0xffffffff);
             if(id.equals("guster"))overlay("guster_eye",0xffffffff);
             // Olhos, núcleos, veios de magma e bioluminescência recortados da própria textura da criatura (tools/generate_creature_glow.py).
             if(com.aetheria.util.CreatureGlow.IDS.contains(id))overlay(id+"_glow",0xffffffff);

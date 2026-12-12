@@ -365,7 +365,7 @@ final class FoeTest {
         new Family("aspect","druid","druid_1_0",0,0,"strike_snarl_medium","power_up"),new Family("enchant","artificer","artificer_2_0",0,0,"arcane_ping","heal_sparkle"),
         new Family("catalyst","alchemist","alchemist_2_1",0,0,"react_steam","heal_sparkle"),new Family("wave","berserker","berserker_1_1",0,0,"cast_heavy","cast_ritual"));
     private static void family(MinecraftServer server,ServerPlayerEntity p,Run r,long now,int i){
-        if(i>=FAMILY.size()){summary(server,r);return;}
+        if(i>=FAMILY.size()){replica(server,p,r,now,i-FAMILY.size());return;}
         var c=FAMILY.get(i);
         if(r.t==0){
             ClassTestCommands.become(p,CharacterCatalog.vocation(c.vocation()));ClassCombat.cancelActions(p);p.clearStatusEffects();
@@ -384,6 +384,33 @@ final class FoeTest {
         if(ok)r.pass++;else r.fail++;
         Aetheria.LOGGER.info("[ClassQA] FOE family-{} heard={} expected={} never={} verdict={}",c.name(),r.heard,c.expect(),c.never(),ok?"PASS":"FAIL");
         p.clearStatusEffects();r.t=0;++r.index;
+    }
+    /** F2: a Recast's replica winds up as the blow it repeats (its sound, its motion), and leaves that blow's cooldown as it was. */
+    private static void replica(MinecraftServer server,ServerPlayerEntity p,Run r,long now,int i){
+        if(i>0){summary(server,r);return;}
+        var first=CharacterCatalog.ability("chronomancer_initiate");var recast=CharacterCatalog.ability("chronomancer_2_1");
+        String windup=com.aetheria.registry.ModSounds.cast(first.effect());
+        if(r.t==0){
+            ClassTestCommands.become(p,CharacterCatalog.vocation("chronomancer"));ClassCombat.cancelActions(p);
+            if(r.cow!=null)r.cow.discard();if(r.zombie!=null)r.zombie.discard();r.cow=r.zombie=null;
+            p.networkHandler.requestTeleport(.5,FLOOR+1,.5,0,0);p.setVelocity(Vec3d.ZERO);
+        }
+        if(r.t==6){
+            ResourceService.refill(p);ClassCombat.clearRecoveryForTest(p);SkillDataAttachment.set(p,SkillDataAttachment.get(p).withCooldown(first.id(),0).withCooldown(recast.id(),0));
+            Aetheria.LOGGER.info("[ClassQA] FOECAST replica-first result={}",ClassCombat.cast(p,first,now,-1,true));
+        }
+        if(r.t==26){
+            ResourceService.refill(p);ClassCombat.clearRecoveryForTest(p);r.before=SkillDataAttachment.get(p).cooldownEnd(first.id());
+            r.heard.clear();com.aetheria.registry.ModSounds.qaListener=(name,at)->r.heard.add(name);
+            Aetheria.LOGGER.info("[ClassQA] FOECAST replica-recast result={}",ClassCombat.cast(p,recast,now,-1,true));
+        }
+        if(++r.t<70)return;
+        com.aetheria.registry.ModSounds.qaListener=null;
+        boolean same=SkillDataAttachment.get(p).cooldownEnd(first.id())==(long)r.before;
+        boolean ok=r.heard.contains(windup)&&same;
+        if(ok)r.pass++;else r.fail++;
+        Aetheria.LOGGER.info("[ClassQA] FOE replica heard={} expected={} firstCooldownUnchanged={} verdict={}",r.heard,windup,same,ok?"PASS":"FAIL");
+        r.t=0;++r.index;
     }
     private static void summary(MinecraftServer server,Run r){
         Aetheria.LOGGER.info("[ClassQA] FOESUMMARY pass={} fail={} verdict={}",r.pass,r.fail,r.fail==0?"PASS":"FAIL");

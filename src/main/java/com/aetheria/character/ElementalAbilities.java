@@ -791,10 +791,12 @@ final class ElementalAbilities {
             case "silenceveil"->{
                 Vec3d at=p.getPos();double radius=ClassCombat.zoneRadius(p,a,5);int life=100;
                 field(p,a,at,false,life,10,radius,(q,fl,age)->{
-                    long t=q.getServerWorld().getTime();boolean inside=q.getPos().squaredDistanceTo(fl.center)<fl.radius*fl.radius;
+                    var qw=q.getServerWorld();long t=qw.getTime();boolean inside=q.getPos().squaredDistanceTo(fl.center)<fl.radius*fl.radius;int heard=0;
                     for(var e:ClassCombat.around(q,fl.center.add(0,.8,0),fl.radius)){
                         ClassCombat.state(e,State.EXPOSE,t);interrupt(e);
-                        if(age%20==0)ClassCombat.hit(q,e,a,.3F);else ClassCombat.status(q,a,e,StatusEffects.WEAKNESS,30,0);
+                        // F2: every pulse marks the one it touches; the wounding one is heard there.
+                        Vec3d mid=e.getBoundingBox().getCenter();qw.spawnParticles(ParticleTypes.SQUID_INK,mid.x,mid.y,mid.z,4,.25,.3,.25,.01);
+                        if(age%20==0){ClassCombat.hit(q,e,a,.3F);if(heard++<6)struck(qw,e,.45F,.8F,"void_echo","shadow_drain");}else ClassCombat.status(q,a,e,StatusEffects.WEAKNESS,30,0);
                         // Dentro do véu quem conjura não faz nenhum som pelo qual possa ser caçado.
                         if(inside&&e instanceof MobEntity mob&&mob.getTarget()==q&&!ClassCombat.boss(e))mob.setTarget(null);
                     }

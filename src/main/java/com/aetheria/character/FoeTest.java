@@ -226,7 +226,7 @@ final class FoeTest {
     }
     /** F2: a Rewind with nowhere to go back to says so, gives half its cost back and makes no sound of a step. */
     private static void nopast(MinecraftServer server,ServerPlayerEntity p,Run r,long now,int i){
-        if(i>0){summary(server,r);return;}
+        if(i>0){drop(server,p,r,now,i-1);return;}
         var a=CharacterCatalog.ability("chronomancer_0_0");
         if(r.t==0){
             ClassTestCommands.become(p,CharacterCatalog.vocation("chronomancer"));ClassCombat.cancelActions(p);
@@ -247,6 +247,31 @@ final class FoeTest {
         boolean ok=refunds==1&&spent<a.cost()&&r.heard.isEmpty();
         if(ok)r.pass++;else r.fail++;
         Aetheria.LOGGER.info("[ClassQA] FOE nopast-rewind listedCost={} spent={} refunds={} heard={} verdict={}",a.cost(),String.format(java.util.Locale.ROOT,"%.1f",spent),refunds,r.heard,ok?"PASS":"FAIL");
+        r.t=0;++r.index;
+    }
+    /** F2: a blast left on the ground whose caster dies (the caster's actions cancelled) fizzles out where it lay instead of vanishing. */
+    private static final List<String[]> DROP=List.of(new String[]{"bigbomb","alchemist","alchemist_0_1","stun_crash"},new String[]{"paradox","chronomancer","chronomancer_0_1","vacuum_pop"});
+    private static void drop(MinecraftServer server,ServerPlayerEntity p,Run r,long now,int i){
+        if(i>=DROP.size()){summary(server,r);return;}
+        var c=DROP.get(i);
+        if(r.t==0){
+            ClassTestCommands.become(p,CharacterCatalog.vocation(c[1]));ClassCombat.cancelActions(p);
+            if(r.cow!=null)r.cow.discard();if(r.zombie!=null)r.zombie.discard();r.cow=r.zombie=null;
+            p.networkHandler.requestTeleport(.5,FLOOR+1,.5,0,30);p.setVelocity(Vec3d.ZERO);r.before=-1;
+        }
+        if(r.t==6){
+            ResourceService.refill(p);ClassCombat.clearRecoveryForTest(p);SkillDataAttachment.set(p,SkillDataAttachment.get(p).withCooldown(c[2],0));
+            r.heard.clear();com.aetheria.registry.ModSounds.qaListener=(name,at)->{if(!name.startsWith("cast_"))r.heard.add(name);};
+            Aetheria.LOGGER.info("[ClassQA] FOECAST drop-{} result={}",c[0],ClassCombat.cast(p,CharacterCatalog.ability(c[2]),now,-1,true));
+        }
+        // The bomb is cut off once it has landed (its thud), the paradox once its anchor is down; as a death would.
+        boolean armed=c[0].equals("bigbomb")?r.heard.contains("strike_thud"):r.t>=20;
+        if(r.t>6&&armed&&r.before<0){r.before=r.t;ClassCombat.cancelActions(p);Aetheria.LOGGER.info("[ClassQA] FOE drop-{} cancelled at t={}",c[0],r.t);}
+        if(++r.t<100)return;
+        com.aetheria.registry.ModSounds.qaListener=null;
+        boolean ok=r.before>0&&r.heard.contains("delayed_fizzle")&&!r.heard.contains(c[3]);
+        if(ok)r.pass++;else r.fail++;
+        Aetheria.LOGGER.info("[ClassQA] FOE drop-{} heard={} verdict={}",c[0],r.heard,ok?"PASS":"FAIL");
         r.t=0;++r.index;
     }
     private static void summary(MinecraftServer server,Run r){

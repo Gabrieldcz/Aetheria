@@ -235,6 +235,9 @@ public final class ElementalSmokeTest {
             var moves=new java.util.LinkedHashMap<String,Integer>();
             for(String r:new String[]{"zeus:8","hades:8","cronos:8","medusa:5","cerberus:4","charon:5","brood_mother:4","headless_knight:4","scorpion_king:4","wendigo:4","swamp_hag:5"})moves.put(r.split(":")[0],Integer.parseInt(r.split(":")[1]));
             String which=System.getenv("AETHERIA_QA_RIGS")==null?"all":System.getenv("AETHERIA_QA_RIGS");
+            // Bosses outside the Underworld (realm bosses, the Leviathan, the Root Warden, champions) are shown from the four
+            // sides only: their blows are not posed by the gallery yet.
+            if(!which.equals("all"))for(String r:which.split("\\+"))moves.putIfAbsent(r,0);
             at(40,()->{cmd("gamemode creative");cmd("gamerule doDaylightCycle false");cmd("gamerule doMobSpawning false");cmd("gamerule sendCommandFeedback false");cmd("time set 6000");cmd("weather clear");cmd("forceload add -32 -32 32 48");c.options.setPerspective(net.minecraft.client.option.Perspective.FIRST_PERSON);c.options.hudHidden=true;});
             at(100,()->cmd("elementalqa arena"));
             int t=160;

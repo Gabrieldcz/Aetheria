@@ -46,6 +46,15 @@ public final class CharacterScreen extends AetheriaScreen {
     }
     /** Leva a etapa atual ao fim da sua lista (capturas de QA das últimas fileiras). */
     public void scrollToEnd(){int m=ancestry?1:0;scroll[m]=max(m);shown[m]=scroll[m];}
+    /**
+     * The class's own emblem from the HUD atlas (the one on the orb's clasp), in the 16-pixel square an item icon took:
+     * the classes were shown by game items (an iron sword for two of them, a bone, a note block).
+     */
+    private void classIcon(DrawContext c,CharacterCatalog.Vocation v,int x,int y){
+        String piece="class_"+v.id();
+        if(!com.aetheria.client.hud.HudAtlas.has(piece)){c.drawItem(icon(v.icon()),x,y);return;}
+        var b=com.aetheria.client.hud.HudBatch.shared();b.begin(c);b.draw(com.aetheria.client.hud.HudAtlas.get(piece),x+8,y+8,1.45F,0xFFFFFFFF);b.finish();
+    }
     private ItemStack icon(String id){return ICONS.computeIfAbsent(id,k->new ItemStack(Registries.ITEM.get(Identifier.of(k))));}
     /** The colours of the seven elements, as their spells glow (earth, fire, water, air, ice, storm, void). */
     private static final java.util.Map<String,Integer> ELEMENT_COLOR=java.util.Map.of("earth",0xFFD2A866,"fire",0xFFFF8A48,"water",0xFF5AB4FF,
@@ -109,7 +118,7 @@ public final class CharacterScreen extends AetheriaScreen {
             var v=classes.get(i);int x=cardX(i),y=GY+(i/3)*CLASS_PITCH-off;if(y+CLASS_H<GY||y>GY+GH)continue;
             int col=0xff000000|v.color();boolean hover=within&&UiKit.inside(mx,my,x,y,114,CLASS_H);
             UiKit.card(c,x,y,114,CLASS_H,v==selected?col:0xff344258);if(v==selected)c.drawGuiTexture(UiKit.CARD_SELECTED,x,y,114,CLASS_H);else if(hover)c.fill(x+2,y+2,x+112,y+CLASS_H-2,0x205CDECE);
-            c.drawItem(icon(v.icon()),x+6,y+5);int nw=textRenderer.getWidth(CharLang.name(v));if(nw<=84)UiKit.text(c,textRenderer,CharLang.name(v),x+25,y+8,v==selected?col:UiKit.TEXT);else small(c,CharLang.name(v),x+25,y+9,84,v==selected?col:UiKit.TEXT,84F/nw,1);
+            classIcon(c,v,x+6,y+5);int nw=textRenderer.getWidth(CharLang.name(v));if(nw<=84)UiKit.text(c,textRenderer,CharLang.name(v),x+25,y+8,v==selected?col:UiKit.TEXT);else small(c,CharLang.name(v),x+25,y+9,84,v==selected?col:UiKit.TEXT,84F/nw,1);
             small(c,CharLang.role(v),x+7,y+25,104,UiKit.TEXT_MUTED,.7F,1);
         }else for(int i=0;i<lineages.size();i++){
             var l=lineages.get(i);int x=cardX(i),y=GY+(i/3)*LINEAGE_PITCH-off;if(y+LINEAGE_H<GY||y>GY+GH)continue;

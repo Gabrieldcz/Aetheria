@@ -126,6 +126,9 @@ public final class HorizonViewSmokeTest {
         // ... "reliquias" (F5) lays the relics of the seal guardians in the hotbar and holds the first, so its name shows.
         if(s.name().startsWith("reliquias")&&tick==at+20){String[] r={"tideblade","rootblade","voidblade","tide_sigil","root_sigil","void_sigil","moonblade","sunblade"};
             for(int i=0;i<r.length;i++)command(c,"item replace entity @s hotbar."+i+" with aetheria:"+r[i]);c.player.getInventory().selectedSlot=0;}
+        // ... "placa-toque" (F9) touches the block in the crosshair (a milestone's back) as a player would, to note its rumor.
+        if(s.name().startsWith("placa-toque")&&tick==at+80&&c.crosshairTarget instanceof net.minecraft.util.hit.BlockHitResult hit&&c.interactionManager!=null)
+            c.interactionManager.interactBlock(c.player,net.minecraft.util.Hand.MAIN_HAND,hit);
         // ... "desova" brings a nesting turtle ashore near the camera and, before the picture, counts the eggs laid.
         if(s.name().contains("desova")&&tick==at+100)command(c,"oceanqa nest");
         // ... "gruta" and "ruina" go to the nearest sea cave treasure or sunken ruin chest and look at it.

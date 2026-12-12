@@ -22,6 +22,18 @@ public final class BossEncounterRules {
     public static float damageScale(int players,int ticks){return (float)((1+.12*(Math.clamp(players,1,8)-1))*enrage(ticks));}
     public static double enrage(int ticks){return 1+Math.clamp((ticks-2400)/4800.0,0,.35);}
     public static int windup(int attack,int phase){return Math.max(14,(attack==SUMMON?30:attack==METEOR?28:24)-(phase-1)*3);}
+    /** Ticks between the arcs of a combo (the server swings arc {@code i} at windup + gap*i). */
+    public static int comboGap(int phase){return phase>=3?14:18;}
+    /**
+     * F5: ticks since the latest blow of a pattern at tick {@code t}, or -1 before the release. After the release come the
+     * beam's two later pulses (14 and 28 ticks on) and the combo's later arcs; the body bursts on each, not only the first.
+     */
+    public static float sinceBlow(int attack,int phase,float t){
+        int w=windup(attack,phase);if(t<w)return -1;float s=t-w;
+        if(attack==BEAM)return s>=28?s-28:s>=14?s-14:s;
+        if(attack==COMBO){int gap=comboGap(phase);return s-gap*Math.min(phase,(int)(s/gap));}
+        return s;
+    }
     /** Cooldown mínimo (30 segundos = 600 ticks) entre explosões de santuário que cobrem a arena inteira. */
     public static final int ARENA_COOLDOWN_TICKS=600;
     public static int nextArenaTick(int combatTicks){return combatTicks+ARENA_COOLDOWN_TICKS;}

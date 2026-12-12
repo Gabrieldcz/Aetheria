@@ -261,7 +261,7 @@ public final class RealmBossEntity extends HostileEntity {
             if(attack()==2&&(elapsed==windup+14||elapsed==windup+28))beam(w);
             if(attack()==1&&elapsed==windup+22){impact(w,mark,4.6,8);}
             if(attack()==3&&elapsed==windup+22){wave(w,true);}
-            if(attack()==5){int gap=pattern.phase()>=3?14:18;for(int i=1;i<pattern.comboHits();i++)if(elapsed==windup+gap*i)combo(w,i);}
+            if(attack()==5){int gap=BossEncounterRules.comboGap(pattern.phase());for(int i=1;i<pattern.comboHits();i++)if(elapsed==windup+gap*i)combo(w,i);}
             if(finalBoss()&&attack()==7&&elapsed==windup+20)cross(w,true);
             if(finalBoss()&&attack()==8){int gap=com.aetheria.util.FinalEncounterRules.silenceGap(phase);int hits=com.aetheria.util.FinalEncounterRules.silenceHits(phase);for(int i=1;i<hits;i++)if(elapsed==windup+gap*i){impact(w,mark,com.aetheria.util.FinalEncounterRules.silenceRadius(phase,seal(1)),com.aetheria.util.FinalEncounterRules.silenceDamage(phase),8);BossEffects.pillar(w,mark,1.2,9,BossEffects.VOID,0);if(i<hits-1)BossEffects.sigil(w,mark,com.aetheria.util.FinalEncounterRules.silenceRadius(phase,seal(1)),BossEffects.VOID,gap);}}
             if(elapsed>=windup+(attack()==5?pattern.comboHits()*(pattern.phase()==3?14:18):attack()==2?44:attack()==1||attack()==3||attack()>=7?42:20)){
@@ -638,7 +638,7 @@ public final class RealmBossEntity extends HostileEntity {
             case 4->{com.aetheria.registry.ModSounds.play(w,getPos(),com.aetheria.registry.ModSounds.creature(fire()?"fire":element()==2?"frost":"arcane"),SoundCategory.HOSTILE,1.3F,.8F);for(int i=0;i<2;i++){var b=ModEntities.ECHO_BOLT.create(w);if(b!=null){b.setOwner(this);b.configureSchool(fire()?"fire":element()==2?"frost":"arcane");if(!finalBoss())b.setPalette(fxPalette());b.setPosition(getX()+(i==0?-3:3),getEyeY(),getZ());b.configureSeeker(getTarget().getUuid(),pattern.phase(),i*20);w.spawnEntity(b);owned.add(b);}}}
             case 5->{combo(w,0);
                 // Todo arco seguinte do combo é avisado agora, cada um se enchendo até o próprio golpe.
-                {int gap=pattern.phase()>=3?14:18;for(int i=1;i<pattern.comboHits();i++)BossEffects.wedge(w,floorPos(),floorPos().add(comboAim(i)),6,COMBO_HALF,fxPalette(),gap*i);}}
+                {int gap=BossEncounterRules.comboGap(pattern.phase());for(int i=1;i<pattern.comboHits();i++)BossEffects.wedge(w,floorPos(),floorPos().add(comboAim(i)),6,COMBO_HALF,fxPalette(),gap*i);}}
             case 6->{summon(w);com.aetheria.registry.ModSounds.play(w,getPos(),"summon_appear",SoundCategory.HOSTILE,1.4F,.7F);}
             case 7->{cross(w,false);for(int i=0;i<4;i++){Vec3d dir=new Vec3d(Math.cos(i*Math.PI/2),0,Math.sin(i*Math.PI/2));BossEffects.lane(w,mark,mark.add(dir.multiply(14)),2,BossEffects.VOID,20);}}
             case 8->{impact(w,mark,com.aetheria.util.FinalEncounterRules.silenceRadius(phase,seal(1)),com.aetheria.util.FinalEncounterRules.silenceDamage(phase),8);BossEffects.pillar(w,mark,1.2,9,BossEffects.VOID,0);BossEffects.sigil(w,mark,com.aetheria.util.FinalEncounterRules.silenceRadius(phase,seal(1)),BossEffects.VOID,com.aetheria.util.FinalEncounterRules.silenceGap(phase));com.aetheria.registry.ModSounds.play(w,mark,"sonic_wave",SoundCategory.HOSTILE,1.5F,.5F);com.aetheria.registry.ModSounds.play(w,mark,"boss_impact_void",SoundCategory.HOSTILE,1.6F,.8F);}

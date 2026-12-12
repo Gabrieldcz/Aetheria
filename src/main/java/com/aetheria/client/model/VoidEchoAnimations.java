@@ -13,7 +13,9 @@ final class VoidEchoAnimations {
     static void pose(Map<String,ModelPart> parts,RealmBossEntity boss,float age,float delta){
         int attack=boss.attack(),phase=Math.min(3,BossEncounterRules.phase(boss.getHealth(),boss.getMaxHealth()));
         float t=boss.animationSeconds(delta)*20,w=attack==0?1:BossEncounterRules.windup(Math.min(6,attack),phase);
-        float charge=attack==0?0:smooth(t/w),burst=attack==0||t<w?0:Math.max(0,1-(t-w)/12F),spin=1+2.5F*charge+3*burst;
+        // Each blow bursts the body, not only the release: the beam's later pulses and the combo's arcs 2-4 too.
+        float since=attack==0?-1:BossEncounterRules.sinceBlow(Math.min(6,attack),phase,t);
+        float charge=attack==0?0:smooth(t/w),burst=since<0?0:Math.max(0,1-since/12F),spin=1+2.5F*charge+3*burst;
         float bob=MathHelper.sin(age*.06F)*1.6F;
         var core=parts.get("core");
         if(core!=null){

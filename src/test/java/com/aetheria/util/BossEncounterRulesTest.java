@@ -71,4 +71,17 @@ class BossEncounterRulesTest {
             for(int i=1;i<pulses.size();i++)assertEquals(18,pulses.get(i)-pulses.get(i-1));
         }
     }
+    @Test void everyBeamPulseAndComboArcStartsItsOwnBurst(){
+        int w=BossEncounterRules.windup(BossEncounterRules.BEAM,1);
+        assertEquals(-1,BossEncounterRules.sinceBlow(BossEncounterRules.BEAM,1,w-1));
+        assertEquals(0,BossEncounterRules.sinceBlow(BossEncounterRules.BEAM,1,w));
+        assertEquals(1,BossEncounterRules.sinceBlow(BossEncounterRules.BEAM,1,w+15));
+        assertEquals(2,BossEncounterRules.sinceBlow(BossEncounterRules.BEAM,1,w+30));
+        for(int p=1;p<=3;p++){int c=BossEncounterRules.windup(BossEncounterRules.COMBO,p),gap=BossEncounterRules.comboGap(p);
+            for(int i=0;i<=p;i++)assertEquals(0,BossEncounterRules.sinceBlow(BossEncounterRules.COMBO,p,c+gap*i));
+            // After the last arc (phase+1 arcs in all) nothing new starts.
+            assertEquals(gap+5,BossEncounterRules.sinceBlow(BossEncounterRules.COMBO,p,c+gap*(p+1)+5));}
+        int m=BossEncounterRules.windup(BossEncounterRules.METEOR,2);
+        assertEquals(30,BossEncounterRules.sinceBlow(BossEncounterRules.METEOR,2,m+30));
+    }
 }

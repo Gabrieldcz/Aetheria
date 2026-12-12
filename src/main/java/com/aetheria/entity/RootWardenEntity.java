@@ -80,7 +80,7 @@ public final class RootWardenEntity extends HostileEntity {
         if (!(getWorld() instanceof ServerWorld level)) return;
         if(!isAlive()){bar.clearPlayers();return;}
         if(!casting()&&animationSeconds(0)>2.4F)dataTracker.set(VISUAL_ATTACK,0);
-        if (controller == null || arena == null) { if (age > 5) discard(); return; }
+        if (controller == null || arena == null) { if (age > 5 && !getCommandTags().contains("bossgallery")) discard(); return; }
         if (age%20==0) music.sync(level,this,!level.getPlayers(p->musicEligible(p)&&p.squaredDistanceTo(Vec3d.ofCenter(arena))<28*28).isEmpty(),this::musicEligible);
         if (age%20==0 && isAlive() && level.isChunkLoaded(controller)
                 && level.getBlockEntity(controller) instanceof DungeonCoreBlockEntity core && !core.ownsBoss(getUuid())) { discard(); return; }

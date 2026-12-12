@@ -45,7 +45,7 @@ final class BossGallery {
             var type=Registries.ENTITY_TYPE.getOrEmpty(Identifier.of("aetheria",id)).orElse(null);
             if(type==null||!(type.create(w) instanceof MobEntity e)){Aetheria.LOGGER.error("[ElementalQA] FAIL bossgallery: no boss {}",id);return 0;}
             e.refreshPositionAndAngles(.5,FLOOR+1,.5,180,0);e.initialize(w,w.getLocalDifficulty(e.getBlockPos()),SpawnReason.COMMAND,null);
-            e.setAiDisabled(true);e.setPersistent();e.setSilent(true);e.addCommandTag("elementalqa");
+            e.setAiDisabled(true);e.setPersistent();e.setSilent(true);e.addCommandTag("elementalqa");e.addCommandTag("bossgallery");
             w.spawnEntity(e);mob=e;shown=id;fresh=true;
         }
         // The boss faces north (yaw 180); the viewer walks round it.

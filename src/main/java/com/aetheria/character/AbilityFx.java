@@ -33,6 +33,8 @@ public final class AbilityFx {
     }
     public static void ring(ServerWorld w,Vec3d c,double r,int color,int duration){send(w,RING,0,-1,c,c,r,color,0,0,duration);}
     public static void telegraph(ServerWorld w,Vec3d c,double r,int color,int fill,int linger){send(w,TELEGRAPH,0,-1,c,c,r,color,0,fill,fill+linger);}
+    /** A warning and its pillar under one id, so that {@link #end} can take both back when what they announce will not come (F2). */
+    public static int warning(ServerWorld w,Vec3d c,double r,int color,int fill,int linger,double pillar){int id=id();send(w,TELEGRAPH,id,-1,c,c,r,color,0,fill,fill+linger);send(w,PILLAR,id,-1,c,c,pillar,color,0,0,fill);return id;}
     public static void slash(ServerWorld w,Entity caster,Vec3d dir,double reach,int color,int style,int duration){var o=caster.getPos().add(0,caster.getHeight()*.55,0);send(w,SLASH,0,caster.getId(),o,o.add(dir),reach,color,style,0,duration);}
     public static int orb(ServerWorld w,Vec3d from,Vec3d velocity,double size,int color,int style,int life){int id=id();send(w,ORB,id,-1,from,velocity,size,color,style,0,life);return id;}
     public static void beam(ServerWorld w,Vec3d from,Vec3d to,double width,int color,boolean lightning,int duration){send(w,BEAM,0,-1,from,to,width,color,lightning?1:0,0,duration);}

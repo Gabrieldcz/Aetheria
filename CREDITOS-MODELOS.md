@@ -88,3 +88,4 @@ Três atlas de madeira originais foram gerados com a ferramenta integrada image_
 - O Leviatã Abissal usa ainda o esqueleto e as poses do SeaSerpent de Ice and Fire (LGPL 3.0, acima); as caixas e a textura do corpo agora são originais de Aetheria (`tools/generate_leviathan_model.py`).
 - O Guardião da Raiz deixou de usar o troll de Ice and Fire: modelo, textura e esqueleto originais de Aetheria (`tools/generate_root_warden_model.py`).
 
+- Os elites Górgona Lunar, Ciclope Rúnico, Matriarca de Âmbar, Draco de Brasa e Draco Boreal (geometria de Ice and Fire, LGPL 3.0) e Vigia do Vazio, Urso das Profundezas e Moscardo Distorcido (geometria de Alex's Mobs, acima) mantêm a forma, os ossos e as animações de origem; a textura de cada um agora é pintada por Aetheria (`tools/reskin_elites.py`), que só aproveita da original o recorte das faces (asas, presas, cabelo).

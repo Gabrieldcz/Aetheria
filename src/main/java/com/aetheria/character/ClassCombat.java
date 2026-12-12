@@ -493,8 +493,21 @@ public final class ClassCombat {
             if(alive)nextShots.add(new Shot(shot.player(),a,to,flask?shot.velocity().add(0,-AbilityMath.FLASK_GRAVITY,0):shot.velocity(),shot.age()+1,shot.hit(),shot.world(),shot.fx(),shot.scale(),shot.life()));
             else{Vec3d at=stop?stopAt:end;AbilityFx.end(w,shot.fx(),at,flask?.5:ball?1:.6,color(a));
                 if(flask)ClassAbilities.shatter(p,a,at.add(shot.velocity().normalize().multiply(-.2)),shot.scale());
-                else if(!e.equals("echonote")||shot.hit().isEmpty())particles(w,at,a,5,.1);}
+                else if(!e.equals("echonote")||shot.hit().isEmpty())particles(w,at,a,5,.1);
+                if(!flask&&!ball&&shot.hit().isEmpty())endSound(w,at,e,wall);}
         }SHOTS.addAll(nextShots);
+    }
+    /**
+     * F2: a shot that ends without touching anyone is heard where it stops, not only seen as dust: against a wall, the
+     * thud of an arrow or the knock of the block it struck; at the end of its reach, a spell fizzles out (an arrow just
+     * falls away, silent). Named "shot_wall" and "shot_fizzle" to the QA listener.
+     */
+    static void endSound(net.minecraft.server.world.ServerWorld w,Vec3d at,String effect,net.minecraft.util.hit.BlockHitResult wall){
+        boolean onWall=wall.getType()==net.minecraft.util.hit.HitResult.Type.BLOCK,arrow=Set.of("arrow","pierce","volley","harpoon").contains(effect);
+        if(!onWall&&arrow)return;
+        if(com.aetheria.registry.ModSounds.qaListener!=null)com.aetheria.registry.ModSounds.qaListener.accept(onWall?"shot_wall":"shot_fizzle",at);
+        var sound=onWall?arrow?net.minecraft.sound.SoundEvents.ENTITY_ARROW_HIT:w.getBlockState(wall.getBlockPos()).getSoundGroup().getHitSound():net.minecraft.sound.SoundEvents.BLOCK_FIRE_EXTINGUISH;
+        w.playSound(null,at.x,at.y,at.z,sound,SoundCategory.PLAYERS,onWall?arrow?.7F:.9F:.25F,onWall?arrow?1.2F:.8F:1.4F+w.random.nextFloat()*.2F);
     }
     private static void tickZones(net.minecraft.server.MinecraftServer server){
         var nextZones=new ArrayList<Zone>();for(var z:ZONES){var p=player(server,z.player());if(p==null||p.getWorld().getRegistryKey()!=z.world())continue;var w=p.getServerWorld();long age=w.getTime()-z.start();String kind=z.skill().effect();boolean trap=kind.equals("trap")||kind.equals("runetrap");double radius=z.radius();

@@ -47,12 +47,12 @@ public final class CharacterScreen extends AetheriaScreen {
     /** Leva a etapa atual ao fim da sua lista (capturas de QA das últimas fileiras). */
     public void scrollToEnd(){int m=ancestry?1:0;scroll[m]=max(m);shown[m]=scroll[m];}
     /**
-     * The class's own emblem from the HUD atlas (the one on the orb's clasp), in the 16-pixel square an item icon took:
-     * the classes were shown by game items (an iron sword for two of them, a bone, a note block).
+     * A class's or lineage's own emblem from the HUD atlas (the class one is also the orb's clasp), in the 16-pixel
+     * square an item icon took: they were shown by game items (an iron sword for two classes, a bone, a book, a
+     * cobblestone). The item stays as the fallback for one not painted yet.
      */
-    private void classIcon(DrawContext c,CharacterCatalog.Vocation v,int x,int y){
-        String piece="class_"+v.id();
-        if(!com.aetheria.client.hud.HudAtlas.has(piece)){c.drawItem(icon(v.icon()),x,y);return;}
+    private void emblem(DrawContext c,String piece,String item,int x,int y){
+        if(!com.aetheria.client.hud.HudAtlas.has(piece)){c.drawItem(icon(item),x,y);return;}
         var b=com.aetheria.client.hud.HudBatch.shared();b.begin(c);b.draw(com.aetheria.client.hud.HudAtlas.get(piece),x+8,y+8,1.45F,0xFFFFFFFF);b.finish();
     }
     private ItemStack icon(String id){return ICONS.computeIfAbsent(id,k->new ItemStack(Registries.ITEM.get(Identifier.of(k))));}
@@ -118,13 +118,13 @@ public final class CharacterScreen extends AetheriaScreen {
             var v=classes.get(i);int x=cardX(i),y=GY+(i/3)*CLASS_PITCH-off;if(y+CLASS_H<GY||y>GY+GH)continue;
             int col=0xff000000|v.color();boolean hover=within&&UiKit.inside(mx,my,x,y,114,CLASS_H);
             UiKit.card(c,x,y,114,CLASS_H,v==selected?col:0xff344258);if(v==selected)c.drawGuiTexture(UiKit.CARD_SELECTED,x,y,114,CLASS_H);else if(hover)c.fill(x+2,y+2,x+112,y+CLASS_H-2,0x205CDECE);
-            classIcon(c,v,x+6,y+5);int nw=textRenderer.getWidth(CharLang.name(v));if(nw<=84)UiKit.text(c,textRenderer,CharLang.name(v),x+25,y+8,v==selected?col:UiKit.TEXT);else small(c,CharLang.name(v),x+25,y+9,84,v==selected?col:UiKit.TEXT,84F/nw,1);
+            emblem(c,"class_"+v.id(),v.icon(),x+6,y+5);int nw=textRenderer.getWidth(CharLang.name(v));if(nw<=84)UiKit.text(c,textRenderer,CharLang.name(v),x+25,y+8,v==selected?col:UiKit.TEXT);else small(c,CharLang.name(v),x+25,y+9,84,v==selected?col:UiKit.TEXT,84F/nw,1);
             small(c,CharLang.role(v),x+7,y+25,104,UiKit.TEXT_MUTED,.7F,1);
         }else for(int i=0;i<lineages.size();i++){
             var l=lineages.get(i);int x=cardX(i),y=GY+(i/3)*LINEAGE_PITCH-off;if(y+LINEAGE_H<GY||y>GY+GH)continue;
             int col=0xff000000|l.color();boolean hover=within&&UiKit.inside(mx,my,x,y,114,LINEAGE_H);
             UiKit.card(c,x,y,114,LINEAGE_H,l==lineage?col:0xff344258);if(l==lineage)c.drawGuiTexture(UiKit.CARD_SELECTED,x,y,114,LINEAGE_H);else if(hover)c.fill(x+2,y+2,x+112,y+LINEAGE_H-2,0x205CDECE);
-            c.drawItem(icon(l.icon()),x+6,y+5);int nw=textRenderer.getWidth(CharLang.name(l));if(nw<=84)UiKit.text(c,textRenderer,CharLang.name(l),x+25,y+9,col);else small(c,CharLang.name(l),x+25,y+10,84,col,84F/nw,1);
+            emblem(c,"lineage_"+l.id(),l.icon(),x+6,y+5);int nw=textRenderer.getWidth(CharLang.name(l));if(nw<=84)UiKit.text(c,textRenderer,CharLang.name(l),x+25,y+9,col);else small(c,CharLang.name(l),x+25,y+10,84,col,84F/nw,1);
             small(c,CharLang.trait(l),x+7,y+26,104,UiKit.TEXT_GOLD,.75F,1);
             var bonus=new StringBuilder();for(int s=0;s<5;s++)if(l.stats().get(s)>0)bonus.append("+").append(l.stats().get(s)).append(" ").append(tr("ui.aetheria.character.short."+STATS[s])).append("  ");if(l.mana()>0)bonus.append("+").append(l.mana()).append(" ").append(tr("ui.aetheria.character.mana"));
             small(c,bonus.toString().trim(),x+7,y+38,104,UiKit.TEXT,.7F,1);

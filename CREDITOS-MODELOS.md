@@ -81,3 +81,10 @@ Três atlas de madeira originais foram gerados com a ferramenta integrada image_
 - 44 rigs licenciados (LGPL-3.0, Ice and Fire e Alex's Mobs) ganharam ciclos de andar escritos por
   `tools/generate_fantasy_gaits.py` a partir dos nomes e posições dos ossos. A geometria e as texturas não mudaram;
   os ciclos de fora ficaram como estavam. Cada ciclo gerado leva `"generated": true`.
+
+## Chefes refeitos — 12/12/2026 (F18)
+
+- A Sentinela do Eclipse e o Arconte das Cinzas usam ainda o esqueleto e as animações Gemini/Magus de cleannrooster (MIT, acima); as caixas e as texturas do corpo agora são originais de Aetheria (`tools/generate_realm_lords.py`).
+- O Leviatã Abissal usa ainda o esqueleto e as poses do SeaSerpent de Ice and Fire (LGPL 3.0, acima); as caixas e a textura do corpo agora são originais de Aetheria (`tools/generate_leviathan_model.py`).
+- O Guardião da Raiz deixou de usar o troll de Ice and Fire: modelo, textura e esqueleto originais de Aetheria (`tools/generate_root_warden_model.py`).
+

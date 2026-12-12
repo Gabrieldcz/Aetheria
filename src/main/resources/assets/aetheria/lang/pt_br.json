@@ -7210,5 +7210,7 @@
   "sign.aetheria.rumor.crypt.1": "um sino que",
   "sign.aetheria.rumor.crypt.2": "toca sozinho",
   "diary.aetheria.heard.sign": "Estava escrito numa placa de estrada.",
-  "diary.aetheria.heard.sign.city": "Estava escrito numa placa de estrada perto de %s."
+  "diary.aetheria.heard.sign.city": "Estava escrito numa placa de estrada perto de %s.",
+  "message.aetheria.ability.teleport_denied": "Este lugar não deixa você se teleportar: metade do custo devolvida.",
+  "message.aetheria.ability.no_past": "Ainda não há um momento para onde voltar: metade do custo devolvida."
 }

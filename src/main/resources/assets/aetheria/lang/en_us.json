@@ -7210,5 +7210,7 @@
   "sign.aetheria.rumor.crypt.1": "a bell that",
   "sign.aetheria.rumor.crypt.2": "rings alone",
   "diary.aetheria.heard.sign": "It was written on a road sign.",
-  "diary.aetheria.heard.sign.city": "It was written on a road sign near %s."
+  "diary.aetheria.heard.sign.city": "It was written on a road sign near %s.",
+  "message.aetheria.ability.teleport_denied": "This place does not let you teleport: half the cost refunded.",
+  "message.aetheria.ability.no_past": "There is no moment to go back to yet: half the cost refunded."
 }

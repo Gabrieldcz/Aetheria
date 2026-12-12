@@ -481,14 +481,30 @@ public final class ElementalSmokeTest {
                 at(base,()->cmd("classqa "+id));
                 for(int j=0;j<vocation.skills().size();j++){
                     var a=vocation.skills().get(j);int s=base+20+j*90;String primer=PRIMER.get(a.effect());boolean self=SELF.contains(a.effect())||!com.aetheria.util.AbilityMath.aimed(a.effect())&&com.aetheria.util.AbilityMath.soundsAtCaster(a.effect());
+                    // From behind. Casts that hold the arm forward (a cut at -1.7 rad, a bolt) are hidden by the body from here: in
+                    // f2-poses-20261212-a3 the pose stood at full weight and none of it showed. From the front (a4) the camera
+                    // stands between the caster and the targets, and a target fills the picture.
                     var behind=net.minecraft.client.option.Perspective.THIRD_PERSON_BACK;
                     at(s,()->{c.options.setPerspective(behind);cmd("kill @e[tag=classqa]");cmd("tp @s 0.5 110 0.5 0 5");cmd("classqa targets");cmd("classqa ready");});
                     int cast=primer!=null?30:8,windup=com.aetheria.util.AbilityMath.windupTicks(a.effect());
                     if(primer!=null){var opener=vocation.skills().stream().filter(k->k.effect().equals(primer)).findFirst().orElse(null);if(opener!=null)at(s+6,()->cast(opener.id()));}
                     at(s+cast,()->cast(a.id()));
                     String pose=String.format("sheet-%s-%d-%s-pose.png",id,j,a.effect()),landed=String.format("sheet-%s-%d-%s-impact.png",id,j,a.effect());
-                    at(s+cast+Math.max(1,windup/2),()->shot(pose));
-                    if(!self)at(s+cast+Math.max(2,windup/2+1),()->c.options.setPerspective(net.minecraft.client.option.Perspective.FIRST_PERSON));
+                    // The pose is shot once the cast has reached this client and the pose stands at full weight (six tenths of the
+                    // windup): counted from the key press, the short windups (3-4 ticks) were shot before the cast came back
+                    // from the server, arms still down (F2). Checked every tick from the press to the release. A picture is of the
+                    // frame drawn before this tick, so the cast must have been seen on an earlier tick: the tick it arrives,
+                    // the last frame drawn has no pose yet.
+                    boolean[] posed={false,false,false};float full=Math.max(1,windup*.6F);
+                    for(int k=1;k<=windup+6;k++)at(s+cast+k,()->{
+                        // The tick after the pose picture, the eyes for the blow (unless it happens at the caster).
+                        if(posed[0]){if(!posed[1]&&!self)c.options.setPerspective(net.minecraft.client.option.Perspective.FIRST_PERSON);posed[1]=true;return;}
+                        if(c.player==null)return;var seen=com.aetheria.client.CharacterAnimations.debugCast(c.player.getUuid());
+                        if(seen==null||!seen.ability().equals(a.id())||c.world==null)return;float elapsed=c.world.getTime()-seen.started();
+                        if(!posed[2]){posed[2]=true;return;}
+                        if(elapsed<full&&elapsed<windup)return;posed[0]=true;var sampled=com.aetheria.util.CastMotion.sample(a.effect(),elapsed);
+                        Aetheria.LOGGER.info("[ElementalQA] SHEETPOSE {} elapsed={} windup={} weight={} mainPitch={} usingItem={} swinging={}",a.id(),(int)elapsed,windup,String.format(java.util.Locale.ROOT,"%.2f",sampled.weight()),
+                            String.format(java.util.Locale.ROOT,"%.2f",sampled.main().pitch()),c.player.isUsingItem(),c.player.handSwinging);shot(pose);});
                     at(s+cast+windup+impactDelay(a.effect()),()->shot(landed));
                 }
                 t=base+20+7*90+40;

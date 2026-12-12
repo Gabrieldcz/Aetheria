@@ -1845,6 +1845,10 @@ public final class BossBattleSmokeTest {
         if(attack!=0&&age>=7&&pictures.add(attack)){capture(c,"boss-"+stage+"-attack-"+attack+"-warning.png");}
         // F5: the frame the blow lands on (the release at the end of the warning), to check the pose is the strike.
         if(!finalStory&&attack>0&&attack<=6){int w=com.aetheria.util.BossEncounterRules.windup(attack,Math.min(3,observedPhase()));if(age>=w&&age<=w+1&&pictures.add(700+stage*10+attack))capture(c,"boss-"+stage+"-attack-"+attack+"-contact.png");}
+        // F5: the later blows of the beam (two more pulses) and of the combo (arcs 2-4) each burst the body: one frame two
+        // ticks before each (the last burst spent) and one just after (the new one at its height).
+        if(!finalStory&&(attack==BossEncounterRules.BEAM||attack==BossEncounterRules.COMBO)){int p=Math.min(3,observedPhase()),w=BossEncounterRules.windup(attack,p),gap=attack==BossEncounterRules.BEAM?14:BossEncounterRules.comboGap(p),n=attack==BossEncounterRules.BEAM?2:p;
+            for(int k=1;k<=n;k++){int b=w+gap*k;if(age>=b-2&&age<b&&pictures.add(800+stage*40+attack*5+k))capture(c,"boss-"+stage+"-attack-"+attack+"-blow-"+(k+1)+"-before.png");if(age>=b+1&&age<=b+2&&pictures.add(820+stage*40+attack*5+k))capture(c,"boss-"+stage+"-attack-"+attack+"-blow-"+(k+1)+".png");}}
         if(attack!=0&&age>=(finalStory?com.aetheria.util.FinalEncounterRules.warning(observedPhase()):BossEncounterRules.windup(attack,observedPhase()))+2&&pictures.add(attack+20))capture(c,"boss-"+stage+"-attack-"+attack+"-impact.png");
         var orb=c.world.getEntitiesByClass(com.aetheria.entity.EchoBoltEntity.class,c.player.getBoundingBox().expand(40),e->e.isAlive()&&e.getOwner()==boss&&e.age>=9).stream().findFirst().orElse(null);
         if(orb!=null&&pictures.add(54))capture(c,"boss-"+stage+"-attack-4-orbs.png");

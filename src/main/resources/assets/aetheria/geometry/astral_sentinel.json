@@ -1465,8 +1465,8 @@
    ]
   }
  ],
- "license": "Aetheria original",
- "source": "Aetheria",
+ "license": "MIT",
+ "source": "cleannrooster (skeleton) + Aetheria (body)",
  "originalModel": "tools/generate_realm_lords.py",
  "bounds": [
   -18.0,

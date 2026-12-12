@@ -31,7 +31,7 @@ import net.minecraft.world.World;
  * covil e se reiniciam quando ninguém luta com eles. Os golpes são escolhidos pela situação (Tactics.beastAttack): distância, visão, um
  * alvo que fica parado num só lugar, invocações já em campo e nunca o mesmo golpe três vezes seguidas.
  */
-public final class BeastBossEntity extends HostileEntity {
+public final class BeastBossEntity extends HostileEntity implements com.aetheria.util.GalleryPose {
     /** A boss never leaves its fight through a portal (as the Ender Dragon and the Wither): Herobrine fell into the
      *  End's exit portal mid-fight on 03/12 and was carried out of the End. */
     @Override public boolean canUsePortals(boolean allowVehicles){return false;}
@@ -87,6 +87,7 @@ public final class BeastBossEntity extends HostileEntity {
     /** QA (character/StrikeShow): stands still and acts out one of its attacks, with nothing struck, to be photographed. */
     private boolean qaPose;
     public void qaShow(int attack){qaPose=true;begin(attack);}
+    @Override public void qaPose(int move,int tick){qaPose=true;begin(move);dataTracker.set(ATTACK_START,getWorld().getTime()-tick);}
     private boolean eligible(PlayerEntity p){return p.isAlive()&&!p.isCreative()&&!p.isSpectator()&&squaredDistanceTo(p)<40*40;}
 
     @Override public void tick(){

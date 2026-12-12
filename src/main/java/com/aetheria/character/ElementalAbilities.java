@@ -868,7 +868,8 @@ final class ElementalAbilities {
                 for(var e:ClassCombat.around(p,centre.add(0,.8,0),radius))ClassCombat.hit(p,e,a,ClassCombat.has(e,State.CHILL,now)?1F:.6F);
                 AbilityFx.ring(w,centre.add(0,.05,0),radius,c,22);AbilityFx.reaction(w,centre.add(0,1,0),radius,c,FX_ICE);AbilityFx.burst(w,p.getEyePos(),radius*.4,c);
                 w.spawnParticles(ParticleTypes.SNOWFLAKE,centre.x,centre.y+1,centre.z,80,radius*.5,.8,radius*.5,.12);
-                AbilityFx.shake(w,centre,radius+12,12,.9F);sound(w,centre,1.2F,.8F,"frost_shatter");sound(w,centre,1,.9F,"ice_tomb","stun_crash");
+                // Felt over the area and six blocks past it, not twenty; never by the caster's allies (F2).
+                AbilityFx.shakeFoes(w,p,centre,radius+6,12,.9F);sound(w,centre,1.2F,.8F,"frost_shatter");sound(w,centre,1,.9F,"ice_tomb","stun_crash");
             }
             default->{return false;}
         }

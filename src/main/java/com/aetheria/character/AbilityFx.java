@@ -69,5 +69,13 @@ public final class AbilityFx {
     public static void shake(ServerWorld w,Vec3d at,double reach,int ticks,float strength){
         for(var p:w.getPlayers(p->p.squaredDistanceTo(at)<reach*reach)){float k=(float)Math.max(.25,1-Math.sqrt(p.squaredDistanceTo(at))/reach);com.aetheria.network.CameraShakePayload.send(p,ticks,strength*k);}
     }
+    /**
+     * A shake felt by the caster and by players who are not the caster's allies: a friend's spell does not rattle a
+     * clanmate's view (F2: the absolute zero reached allies twenty blocks off).
+     */
+    public static void shakeFoes(ServerWorld w,net.minecraft.server.network.ServerPlayerEntity caster,Vec3d at,double reach,int ticks,float strength){
+        for(var p:w.getPlayers(p->p.squaredDistanceTo(at)<reach*reach&&(p==caster||!ClassCombat.ally(caster,p)))){
+            float k=(float)Math.max(.25,1-Math.sqrt(p.squaredDistanceTo(at))/reach);com.aetheria.network.CameraShakePayload.send(p,ticks,strength*k);com.aetheria.util.QaCounters.bump("shake_sent");}
+    }
     private AbilityFx(){}
 }

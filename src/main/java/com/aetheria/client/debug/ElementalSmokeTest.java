@@ -259,6 +259,16 @@ public final class ElementalSmokeTest {
             at(done+40,()->{Aetheria.LOGGER.info("[ElementalQA] clientScenarioFinished ticks={}",tick);stopping=true;cmd("stop");});
             end=done+80;steps.sort(java.util.Comparator.comparingInt(Step::tick));return;
         }
+        // Whether the blows that land after their swing let a foe step away (AETHERIA_QA_ONLY=delayblow, F3): the Root
+        // Stalker's bite and the guards' blade, each on a dummy that stays and on one that walks off; the server stops itself.
+        if("delayblow".equals(System.getenv("AETHERIA_QA_ONLY"))){
+            at(40,()->{cmd("gamemode creative");cmd("gamerule doDaylightCycle false");cmd("gamerule doMobSpawning false");cmd("gamerule sendCommandFeedback false");cmd("difficulty normal");cmd("weather clear");cmd("forceload add -32 -32 32 48");c.options.setPerspective(net.minecraft.client.option.Perspective.THIRD_PERSON_BACK);});
+            at(100,()->cmd("elementalqa arena"));
+            at(150,()->cmd("tp @s 0.5 110 -5 0 20"));
+            at(170,()->{stopping=true;cmd("behaviourqa delayblow stop");});
+            for(int i=1;i<=6;i++){int n=i;at(170+i*300-150,()->shot(String.format("delayblow-%02d.png",n)));}
+            end=200000;steps.sort(java.util.Comparator.comparingInt(Step::tick));return;
+        }
         // Whether the hostile creatures really attack (AETHERIA_QA_ONLY=attack; species in AETHERIA_QA_ATTACK, phases in
         // AETHERIA_QA_PHASES, ticks a second in AETHERIA_QA_RATE): the server runs every trial and stops itself.
         if("attack".equals(System.getenv("AETHERIA_QA_ONLY"))){

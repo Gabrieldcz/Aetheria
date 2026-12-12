@@ -115,10 +115,10 @@ final class MobBehaviourQa {
     private static String reports(List<Track> tracks){var text=new StringBuilder();for(var t:tracks)text.append(' ').append(t.report());return text.toString().trim();}
 
     static void init(){
-        ServerTickEvents.END_SERVER_TICK.register(MobBehaviourQa::tick);ServerTickEvents.END_SERVER_TICK.register(AttackTest::tick);ServerTickEvents.END_SERVER_TICK.register(StrikeShow::tick);
+        ServerTickEvents.END_SERVER_TICK.register(MobBehaviourQa::tick);ServerTickEvents.END_SERVER_TICK.register(AttackTest::tick);ServerTickEvents.END_SERVER_TICK.register(StrikeShow::tick);ServerTickEvents.END_SERVER_TICK.register(DelayedBlowTest::tick);
         CommandRegistrationCallback.EVENT.register((d,r,e)->{
             var root=CommandManager.literal("behaviourqa").requires(s->s.hasPermissionLevel(4));
-            root.then(AttackTest.command());root.then(StrikeShow.command());
+            root.then(AttackTest.command());root.then(StrikeShow.command());root.then(DelayedBlowTest.command());
             root.then(CommandManager.literal("baseline").executes(c->{BASELINE.clear();BASELINE.putAll(QaCounters.all());return 1;}));
             root.then(CommandManager.literal("gained").then(CommandManager.argument("key",StringArgumentType.word()).then(CommandManager.argument("min",IntegerArgumentType.integer(0)).executes(c->{
                 String key=StringArgumentType.getString(c,"key");int n=QaCounters.get(key)-BASELINE.getOrDefault(key,0);

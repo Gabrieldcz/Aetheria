@@ -219,8 +219,10 @@ public final class CapitalCity {
             }
             case 2->{if(CapitalLandmarks.wall(j.w,j.r,j.step++))next(j);}
             case 3->{boolean done;try{done=CapitalLandmarks.landmark(j.w,j.r,p,j.step);}catch(RuntimeException e){Aetheria.LOGGER.error("[Capital] landmark {} failed",j.step,e);done=j.step>=4;}j.step++;if(done)next(j);}
-            case 4->{ // os lotes, dois por tick
-                for(int n=0;n<2&&j.step<p.lots.size();n++){var l=p.lots.get(j.step++);
+            case 4->{ // the lots: one a tick, and a second only when the first was quick
+                // Two a tick reached 51-65 ms (15 of 72 runs, F11): a big lot alone takes some 25-33 ms.
+                long t0=System.nanoTime();
+                for(int n=0;n<2&&j.step<p.lots.size()&&(n==0||System.nanoTime()-t0<12_000_000L);n++){var l=p.lots.get(j.step++);
                     // Um lote com problema não pode parar a cidade: registra no log e segue construindo.
                     try{build(j.w,j.r,p,l);}catch(RuntimeException e){Aetheria.LOGGER.error("[Capital] lot {} failed",l,e);}}
                 if(j.step>=p.lots.size())next(j);

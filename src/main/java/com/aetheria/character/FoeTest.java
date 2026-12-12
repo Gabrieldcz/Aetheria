@@ -216,7 +216,9 @@ final class FoeTest {
         if(++r.t<80)return;
         com.aetheria.registry.ModSounds.qaListener=null;
         boolean atCaster=r.heard.stream().anyMatch(n->n.startsWith("caster:")),onTarget=r.heard.stream().anyMatch(n->n.startsWith("target:"));
-        boolean ok=c.blocked()?r.heard.isEmpty():onTarget&&!atCaster;
+        // A nova centred on the caster (absolute zero) bursts there once; the rest is heard on those it catches.
+        long casterSounds=r.heard.stream().filter(n->n.startsWith("caster:")).count();
+        boolean ok=c.blocked()?r.heard.isEmpty():onTarget&&(c.name().equals("absolutezero")?casterSounds<=1:!atCaster);
         if(ok)r.pass++;else r.fail++;
         Aetheria.LOGGER.info("[ClassQA] FOE land-{} heard={} hurt={} verdict={}",c.name(),r.heard,r.zombie!=null&&r.zombie.getHealth()<HEALTH,ok?"PASS":"FAIL");
         if(i==LAND.size()-1)for(int x=-3;x<=3;x++)for(int y=FLOOR+1;y<=FLOOR+5;y++)w.setBlockState(new net.minecraft.util.math.BlockPos(x,y,1),net.minecraft.block.Blocks.AIR.getDefaultState());

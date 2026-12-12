@@ -442,7 +442,7 @@ final class FoeTest {
     }
     /** F2: a meditation broken off by a step takes its aura back at once. */
     private static void broken(MinecraftServer server,ServerPlayerEntity p,Run r,long now,int i){
-        if(i>0){summary(server,r);return;}
+        if(i>0){sentry(server,p,r,now,i-1);return;}
         var a=CharacterCatalog.ability("monk_2_0");
         if(r.t==0){
             ClassTestCommands.become(p,CharacterCatalog.vocation("monk"));ClassCombat.cancelActions(p);
@@ -460,6 +460,34 @@ final class FoeTest {
         boolean ok=broken==1;
         if(ok)r.pass++;else r.fail++;
         Aetheria.LOGGER.info("[ClassQA] FOE broken-meditate auraTakenBack={} verdict={}",broken,ok?"PASS":"FAIL");
+        r.t=0;++r.index;
+    }
+    /** F2: a sentry with no one about keeps its shots, and once foes come it shoots the nearest. */
+    private static void sentry(MinecraftServer server,ServerPlayerEntity p,Run r,long now,int i){
+        if(i>0){BAND.forEach(LivingEntity::discard);BAND.clear();summary(server,r);return;}
+        var a=CharacterCatalog.ability("artificer_1_0");
+        if(r.t==0){
+            ClassTestCommands.become(p,CharacterCatalog.vocation("artificer"));ClassCombat.cancelActions(p);
+            if(r.cow!=null)r.cow.discard();if(r.zombie!=null)r.zombie.discard();r.cow=r.zombie=null;BAND.forEach(LivingEntity::discard);BAND.clear();
+            p.networkHandler.requestTeleport(.5,FLOOR+1,.5,0,35);p.setVelocity(Vec3d.ZERO);
+        }
+        if(r.t==6){
+            ResourceService.refill(p);ClassCombat.clearRecoveryForTest(p);SkillDataAttachment.set(p,SkillDataAttachment.get(p).withCooldown(a.id(),0));
+            r.refunds0=com.aetheria.util.QaCounters.get("turret_shot");
+            Aetheria.LOGGER.info("[ClassQA] FOECAST sentry result={}",ClassCombat.cast(p,a,now,-1,true));
+        }
+        if(r.t==56){
+            r.before=com.aetheria.util.QaCounters.get("turret_shot")-r.refunds0;
+            // The near one three blocks off the sentry (it stands where the look meets the floor, about z 3), the far one seven.
+            var near=spawn(p,EntityType.ZOMBIE,.5);var far=spawn(p,EntityType.ZOMBIE,.5);
+            if(near!=null){near.refreshPositionAndAngles(3.5,FLOOR+1,3,180,0);BAND.add(near);}if(far!=null){far.refreshPositionAndAngles(-6.5,FLOOR+1,3,180,0);BAND.add(far);}
+        }
+        if(++r.t<120)return;
+        int after=com.aetheria.util.QaCounters.get("turret_shot")-r.refunds0-(int)r.before;
+        boolean nearHurt=BAND.size()==2&&BAND.get(0).getHealth()<HEALTH,farUntouched=BAND.size()==2&&BAND.get(1).getHealth()>=HEALTH;
+        boolean ok=r.before==0&&after>=1&&nearHurt&&farUntouched;
+        if(ok)r.pass++;else r.fail++;
+        Aetheria.LOGGER.info("[ClassQA] FOE sentry shotsBeforeFoes={} shotsAfter={} nearHurt={} farUntouched={} verdict={}",(int)r.before,after,nearHurt,farUntouched,ok?"PASS":"FAIL");
         r.t=0;++r.index;
     }
     private static void summary(MinecraftServer server,Run r){

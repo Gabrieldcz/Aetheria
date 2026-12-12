@@ -342,7 +342,7 @@ public final class ClassCombat {
         var family=CastMotion.style(effect);
         // At the caster only what happens at the caster (a ward rising, a heal, a summon, a step): the sound of a blow is
         // played where and when it lands (Impact.landed, the zones' pulses, the engines' own strikes), never before.
-        if(AbilityMath.soundsAtCaster(effect))com.aetheria.registry.ModSounds.play(w,p.getPos(),impactSound(effect),SoundCategory.PLAYERS,.85F,1);
+        if(AbilityMath.soundsAtCaster(effect)&&!AbilityMath.ownSoundAtCaster(effect))com.aetheria.registry.ModSounds.play(w,p.getPos(),impactSound(effect),SoundCategory.PLAYERS,.85F,1);
         if(family==CastMotion.Style.RESTORE)AbilityFx.ring(w,p.getPos().add(0,.05,0),Math.max(1.5,Math.min(3,r)),col,16);
         if(AbilityMath.isProjectile(effect)){
             int count=AbilityMath.shotCount(effect);double spread=effect.equals("volley")?.09:effect.equals("icelance")?.1:.14;boolean split=augmented(p,a,AbilityMath.Augment.PROJECTILE);

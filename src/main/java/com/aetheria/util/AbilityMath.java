@@ -59,6 +59,9 @@ public final class AbilityMath {
      * happen: a guard or a ward rising, a heal, a song, a buff, a summon, a step. Everything else is a blow, heard where
      * and when it lands.
      */
+    /** Elemental abilities whose engine plays their own sound at the caster when they happen: the shared caster sound would repeat it (F2). */
+    public static final Set<String> OWN_CASTER_SOUND=Set.of("basaltskin","firedash","tidesurf","ashmantle","zephyrstep","crystalarmor","restoringtide","gustdeflect","earthwall","drainblade");
+    public static boolean ownSoundAtCaster(String effect){return OWN_CASTER_SOUND.contains(effect);}
     public static boolean soundsAtCaster(String effect){
         // A leap that lands on someone, a turret set down over there, an echo left to burst: blows, heard when they land.
         if(Set.of("jumpslam","skydive","paradox","turret","shadowecho").contains(effect))return false;

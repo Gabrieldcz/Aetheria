@@ -278,7 +278,7 @@ final class FoeTest {
     private static final List<String[]> FADE=List.of(new String[]{"zephyrstep","aeromancer","aeromancer_0_1","dodge_whoosh"},
         new String[]{"crystalarmor","cryomancer","cryomancer_1_1","frost_shatter"},new String[]{"haste","chronomancer","chronomancer_2_0","arcane_ping"});
     private static void fade(MinecraftServer server,ServerPlayerEntity p,Run r,long now,int i){
-        if(i>=FADE.size()){summary(server,r);return;}
+        if(i>=FADE.size()){pulse(server,p,r,now,i-FADE.size());return;}
         var c=FADE.get(i);
         if(r.t==0){
             ClassTestCommands.become(p,CharacterCatalog.vocation(c[1]));ClassCombat.cancelActions(p);p.clearStatusEffects();
@@ -298,6 +298,38 @@ final class FoeTest {
         boolean ok=r.before>=15;
         if(ok)r.pass++;else r.fail++;
         Aetheria.LOGGER.info("[ClassQA] FOE fade-{} endSound={} heardAfterTicks={} verdict={}",c[0],c[3],r.before,ok?"PASS":"FAIL");
+        p.clearStatusEffects();r.t=0;++r.index;
+    }
+    /** F2: pulses that were silent are heard: the monk's breaths, the veil's wound on the one inside, the blade's drain on the one struck. */
+    private static final List<String[]> PULSE=List.of(new String[]{"meditate","monk","monk_2_0"},new String[]{"silenceveil","voidblade","voidblade_2_0"},
+        new String[]{"drainblade","voidblade","voidblade_1_1"});
+    private static void pulse(MinecraftServer server,ServerPlayerEntity p,Run r,long now,int i){
+        if(i>=PULSE.size()){summary(server,r);return;}
+        var c=PULSE.get(i);
+        if(r.t==0){
+            ClassTestCommands.become(p,CharacterCatalog.vocation(c[1]));ClassCombat.cancelActions(p);p.clearStatusEffects();
+            if(r.cow!=null)r.cow.discard();if(r.zombie!=null)r.zombie.discard();r.cow=null;
+            r.zombie=c[0].equals("meditate")?null:spawn(p,EntityType.ZOMBIE,.5);
+            p.networkHandler.requestTeleport(.5,FLOOR+1,.5,0,12);p.setVelocity(Vec3d.ZERO);
+        }
+        if(r.t==6){
+            ResourceService.refill(p);ClassCombat.clearRecoveryForTest(p);SkillDataAttachment.set(p,SkillDataAttachment.get(p).withCooldown(c[2],0));
+            r.heard.clear();int start=r.t;
+            com.aetheria.registry.ModSounds.qaListener=(name,at)->{if(run.t-start<10)return;
+                r.heard.add((r.zombie!=null&&at.distanceTo(r.zombie.getBoundingBox().getCenter())<1.6?"target:":"")+name);};
+            Aetheria.LOGGER.info("[ClassQA] FOECAST pulse-{} result={}",c[0],ClassCombat.cast(p,CharacterCatalog.ability(c[2]),now,-1,true));
+        }
+        // The drain is the blade's: a blow struck while it is held.
+        if(r.t==30&&c[0].equals("drainblade")&&r.zombie!=null)ClassCombat.hit(p,r.zombie,CharacterCatalog.ability("voidblade_initiate"),1);
+        if(++r.t<90)return;
+        com.aetheria.registry.ModSounds.qaListener=null;
+        boolean ok=switch(c[0]){
+            case "meditate"->r.heard.stream().filter(n->n.equals("heal_sparkle")).count()>=2;
+            case "silenceveil"->r.heard.stream().anyMatch(n->n.startsWith("target:void_echo"));
+            default->r.heard.contains("target:shadow_drain");
+        };
+        if(ok)r.pass++;else r.fail++;
+        Aetheria.LOGGER.info("[ClassQA] FOE pulse-{} heard={} verdict={}",c[0],r.heard,ok?"PASS":"FAIL");
         p.clearStatusEffects();r.t=0;++r.index;
     }
     private static void summary(MinecraftServer server,Run r){

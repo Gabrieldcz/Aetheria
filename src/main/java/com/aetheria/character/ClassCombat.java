@@ -409,7 +409,8 @@ public final class ClassCombat {
                 int fx=0;
                 if(effect.equals("meteor")){AbilityFx.telegraph(w,center,radius,col,20,4);var sky=center.add(-3,14,-2);AbilityFx.orb(w,sky,center.subtract(sky).multiply(1/20.0),.9,col,AbilityFx.ORB_GLOW,20);ClassAbilities.warn(p,center,radius,20);}
                 else if(trap)fx=AbilityFx.sigil(w,null,center,radius,col,effect.equals("trap")?5:0,200);
-                else if(effect.equals("turret"))AbilityFx.pillar(w,center,.6,col,1,pulses*22+10);
+                // F2: the sentry stands its whole life (twelve seconds) and is taken back when its last shot is spent.
+                else if(effect.equals("turret"))fx=AbilityFx.pillarId(w,center,.6,col,1,240);
                 else{AbilityFx.sigil(w,null,center,radius,col,motif(a),pulses*20+10);AbilityFx.aura(w,null,center,radius,col,effect.equals("thorns")?5:effect.equals("poisoncloud")?6:2,pulses*20+10);com.aetheria.util.HazardZones.add(w,center,radius,pulses*20+10,p.getUuid(),false);}
                 ZONES.add(new Zone(p.getUuid(),a,center,w.getTime(),0,w.getRegistryKey(),radius,pulses,fx));}
             case "ward","aura"->{double radius=zoneRadius(p,a,Math.min(7,r));int pulses=4+(augmented(p,a,AbilityMath.Augment.HEAL)?1:0);ZONES.add(new Zone(p.getUuid(),a,p.getPos(),w.getTime(),0,w.getRegistryKey(),radius,pulses,0));AbilityFx.dome(w,effect.equals("aura")?p:null,p.getPos(),radius,col,1,pulses*30+10);}
@@ -539,7 +540,12 @@ public final class ClassCombat {
                 w.spawnParticles(net.minecraft.particle.ParticleTypes.HAPPY_VILLAGER,p.getX(),p.getY()+1.2,p.getZ(),5,.35,.4,.35,0);com.aetheria.registry.ModSounds.play(w,p.getPos().add(0,1,0),"heal_sparkle",SoundCategory.PLAYERS,.3F,1.25F);}}
             else if(age>=interval&&age%interval==0){
                 var a=z.skill();int col=color(a);
-                if(kind.equals("turret")){var found=around(p,z.center(),8);if(!found.isEmpty()){var e=found.getFirst();Vec3d from=z.center().add(0,.9,0);launch(p,derived(a,"sparkbolt",12,1),from,e.getEyePos().subtract(from).normalize(),1,0);}}
+                // F2: the sentry shoots the foe nearest to it, where it will be when the bolt arrives, and only a shot fired is spent (and heard).
+                if(kind.equals("turret")){Vec3d from=z.center().add(0,.9,0);var e=around(p,z.center(),8).stream().min(Comparator.comparingDouble(v->v.squaredDistanceTo(z.center()))).orElse(null);
+                    if(e==null){if(age+interval>=240)AbilityFx.end(w,z.fx(),from,.6,col);else nextZones.add(new Zone(z.player(),a,z.center(),z.start(),pulses,z.world(),z.radius(),z.maxPulses(),z.fx()));continue;}
+                    double lead=Math.min(20,e.getEyePos().distanceTo(from));Vec3d aim=e.getEyePos().add(e.getVelocity().multiply(lead));
+                    launch(p,derived(a,"sparkbolt",12,1),from,aim.subtract(from).normalize(),1,0);com.aetheria.util.QaCounters.bump("turret_shot");
+                    if(pulses+1>=z.maxPulses())AbilityFx.end(w,z.fx(),from,.6,col);}
                 // A ward stays where it was raised; an aura walks with its caster.
                 else if(kind.equals("ward")||kind.equals("aura")){boolean bless=augmented(p,a,AbilityMath.Augment.HEAL);Vec3d at=kind.equals("aura")?p.getPos():z.center();healAllies(p,at,radius,2*(bless?AbilityMath.HEAL_BONUS:1),bless);for(var friend:allies(p,at,radius))friend.addStatusEffect(new StatusEffectInstance(StatusEffects.RESISTANCE,45,0));AbilityFx.ring(w,at.add(0,.05,0),radius,col,14);}
                 else if(kind.equals("meteor")){boolean impact=pulses==0;for(var e:around(p,z.center(),radius)){hit(p,e,a,impact?1:.3F);e.setOnFireFor(2);}

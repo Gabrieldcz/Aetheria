@@ -336,7 +336,7 @@ final class FoeTest {
     private static final List<String[]> TONE=List.of(new String[]{"crescendo","bard","bard_2_1"},new String[]{"echonote","bard","bard_2_0"});
     private static final List<LivingEntity> BAND=new java.util.ArrayList<>();
     private static void tone(MinecraftServer server,ServerPlayerEntity p,Run r,long now,int i){
-        if(i>=TONE.size()){BAND.forEach(LivingEntity::discard);BAND.clear();summary(server,r);return;}
+        if(i>=TONE.size()){BAND.forEach(LivingEntity::discard);BAND.clear();family(server,p,r,now,i-TONE.size());return;}
         var c=TONE.get(i);
         if(r.t==0){
             ClassTestCommands.become(p,CharacterCatalog.vocation(c[1]));ClassCombat.cancelActions(p);
@@ -357,6 +357,33 @@ final class FoeTest {
         if(rising)r.pass++;else r.fail++;
         Aetheria.LOGGER.info("[ClassQA] FOE tone-{} pitches={} verdict={}",c[0],r.heard,rising?"PASS":"FAIL");
         r.t=0;++r.index;
+    }
+    /** F2: each gesture sounds like what it is: a snare bites, a wolf snarls, runes ring, a catalyst hisses, a shock wave winds up heavy.
+     *  name, vocation, ability, pitch, the zombie's distance ahead (0: none), the sound expected, a sound that must not play. */
+    private record Family(String name,String vocation,String ability,float pitch,double zombie,String expect,String never){}
+    private static final List<Family> FAMILY=List.of(new Family("trap","ranger","ranger_1_0",35,2.8,"strike_bite","arcane_ping"),
+        new Family("aspect","druid","druid_1_0",0,0,"strike_snarl_medium","power_up"),new Family("enchant","artificer","artificer_2_0",0,0,"arcane_ping","heal_sparkle"),
+        new Family("catalyst","alchemist","alchemist_2_1",0,0,"react_steam","heal_sparkle"),new Family("wave","berserker","berserker_1_1",0,0,"cast_heavy","cast_ritual"));
+    private static void family(MinecraftServer server,ServerPlayerEntity p,Run r,long now,int i){
+        if(i>=FAMILY.size()){summary(server,r);return;}
+        var c=FAMILY.get(i);
+        if(r.t==0){
+            ClassTestCommands.become(p,CharacterCatalog.vocation(c.vocation()));ClassCombat.cancelActions(p);p.clearStatusEffects();
+            if(r.cow!=null)r.cow.discard();if(r.zombie!=null)r.zombie.discard();r.cow=r.zombie=null;
+            if(c.zombie()>0){r.zombie=spawn(p,EntityType.ZOMBIE,.5);if(r.zombie!=null)r.zombie.refreshPositionAndAngles(.5,FLOOR+1,.5+c.zombie(),180,0);}
+            p.networkHandler.requestTeleport(.5,FLOOR+1,.5,0,c.pitch());p.setVelocity(Vec3d.ZERO);
+        }
+        if(r.t==6){
+            ResourceService.refill(p);ClassCombat.clearRecoveryForTest(p);SkillDataAttachment.set(p,SkillDataAttachment.get(p).withCooldown(c.ability(),0));
+            r.heard.clear();com.aetheria.registry.ModSounds.qaListener=(name,at)->r.heard.add(name);
+            Aetheria.LOGGER.info("[ClassQA] FOECAST family-{} result={}",c.name(),ClassCombat.cast(p,CharacterCatalog.ability(c.ability()),now,-1,true));
+        }
+        if(++r.t<70)return;
+        com.aetheria.registry.ModSounds.qaListener=null;
+        boolean ok=r.heard.contains(c.expect())&&!r.heard.contains(c.never());
+        if(ok)r.pass++;else r.fail++;
+        Aetheria.LOGGER.info("[ClassQA] FOE family-{} heard={} expected={} never={} verdict={}",c.name(),r.heard,c.expect(),c.never(),ok?"PASS":"FAIL");
+        p.clearStatusEffects();r.t=0;++r.index;
     }
     private static void summary(MinecraftServer server,Run r){
         Aetheria.LOGGER.info("[ClassQA] FOESUMMARY pass={} fail={} verdict={}",r.pass,r.fail,r.fail==0?"PASS":"FAIL");

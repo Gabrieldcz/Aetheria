@@ -167,6 +167,10 @@ final class ClassAbilities {
     static void damaged(LivingEntity victim,float amount){var d=DELAYED.get(victim.getUuid());if(d!=null)DELAYED.put(victim.getUuid(),new Delayed(d.owner(),d.skill(),d.due(),d.taken()+amount,d.world()));}
     private static void pulse(ServerPlayerEntity p,Field f,long age){
         var w=p.getServerWorld();var a=f.skill();int c=col(a);Vec3d center=f.follow()?p.getPos():f.center();double radius=f.radius();long now=w.getTime();
+        // A flask's pool after the break (whose burst is its first pulse): each later pulse sizzles softly in its own sound,
+        // so a bite is heard as well as seen (F2: the later pulses of the flasks were silent).
+        if(age>0&&HAZARDS.contains(a.effect())&&!a.effect().equals("tempest"))
+        {com.aetheria.registry.ModSounds.play(w,center,ClassCombat.impactSound(a.effect()),SoundCategory.PLAYERS,.35F,1.25F);com.aetheria.util.QaCounters.bump("pool_pulse_sound");}
         switch(a.effect()){
             case "tempest"->{var found=ClassCombat.around(p,center.add(0,.6,0),radius);if(found.isEmpty())break;var e=found.get(w.random.nextInt(found.size()));Vec3d at=e.getPos();AbilityFx.telegraph(w,at,1.3,c,8,2);later(p,8,q->strike(q,a,at,1.4,1));}
             case "cyclone"->{if(age<30){for(var e:ClassCombat.around(p,center.add(0,.6,0),radius))if(!ClassCombat.boss(e)){Vec3d d=center.subtract(e.getPos());e.setVelocity(d.normalize().multiply(.35).add(0,.08,0));e.velocityModified=true;}}

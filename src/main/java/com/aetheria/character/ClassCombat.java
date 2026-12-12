@@ -243,7 +243,11 @@ public final class ClassCombat {
         ClassCompanions.focus(p,e);
         if(kind.equals("firebolt")||kind.equals("flask")||AbilityMath.element(kind).equals("fire"))e.setOnFireFor(3);
         Lineages.struck(p,lineage,kind,e,now);
-        if(ElementalAbilities.draining(p,now))sustain(p,Math.min(3,damage*.15F),4);
+        // F2: the drain is seen and heard when it takes: a thread of shadow from the one struck back to the blade's bearer.
+        if(ElementalAbilities.draining(p,now)&&sustain(p,Math.min(3,damage*.15F),4)){
+            AbilityFx.streak(w,e.getBoundingBox().getCenter(),p.getPos().add(0,1,0),.12,0x8A4FD8,false,8);
+            com.aetheria.registry.ModSounds.play(w,e.getBoundingBox().getCenter(),"shadow_drain",SoundCategory.PLAYERS,.5F,1.3F);
+        }
         CombatFeed.damage(p,e,shown,kind,crit,reaction);ClassBench.struck(e,a.id(),shown);
         var impact=AbilityMath.impactStatus(kind);
         if(impact!=null)status(p,a,e,switch(impact.kind()){
@@ -278,7 +282,7 @@ public final class ClassCombat {
         if(augmented(p,a,AbilityMath.Augment.MELEE))BLEEDS.put(e.getUuid(),new Bleed(p.getUuid(),now+AbilityMath.BLEED_TICKS,now+20));
         particles(w,e.getBoundingBox().getCenter(),a,4,.22);Impact.landed(p,e,a,damage);return damage;
     }
-    static void sustain(ServerPlayerEntity p,float heal,double vigor){long now=p.getServerWorld().getTime();if(now<SUSTAIN.getOrDefault(p.getUuid(),0L))return;SUSTAIN.put(p.getUuid(),now+25);p.heal(heal);var r=ResourcesAttachment.get(p);ResourcesAttachment.set(p,r.withVigor(r.vigor()+vigor,ResourceService.maxVigor(p)));}
+    static boolean sustain(ServerPlayerEntity p,float heal,double vigor){long now=p.getServerWorld().getTime();if(now<SUSTAIN.getOrDefault(p.getUuid(),0L))return false;SUSTAIN.put(p.getUuid(),now+25);p.heal(heal);var r=ResourcesAttachment.get(p);ResourcesAttachment.set(p,r.withVigor(r.vigor()+vigor,ResourceService.maxVigor(p)));return true;}
     static void cleanse(LivingEntity e){for(var effect:List.copyOf(e.getStatusEffects()))if(effect.getEffectType().value().getCategory()==StatusEffectCategory.HARMFUL)e.removeStatusEffect(effect.getEffectType());}
     static void absorb(LivingEntity e,float amount){absorb(e,amount,240);}
     /**
@@ -517,7 +521,9 @@ public final class ClassCombat {
             // A sprung trap and the meteor's landing are blows; every other pulse is a tick of something already there.
             Impact.pulsing=!trap&&!(kind.equals("meteor")&&pulses==0);
             if(trap){var found=around(p,z.center(),radius);if(found.stream().anyMatch(e->foe(p,e))){found.stream().filter(e->foe(p,e)).forEach(e->hit(p,e,z.skill(),1));AbilityFx.end(w,z.fx(),z.center(),radius,color(z.skill()));AbilityFx.burst(w,z.center().add(0,.4,0),radius*.7,color(z.skill()));com.aetheria.registry.ModSounds.play(w,z.center(),impactSound(kind),SoundCategory.PLAYERS,.8F,1);done=true;}if(age>200){AbilityFx.end(w,z.fx(),z.center(),.5,color(z.skill()));done=true;}}
-            else if(kind.equals("meditate")){if(p.getPos().squaredDistanceTo(z.center())>.7||p.hurtTime>0||age>60)done=true;else if(age%15==0){var resource=ResourcesAttachment.get(p);ResourcesAttachment.set(p,new PlayerResources(Math.min(ResourceService.maxVigor(p),resource.vigor()+6),Math.min(ResourceService.maxMana(p),resource.mana()+5),resource.lastUseTick()));p.heal(.5F);}}
+            else if(kind.equals("meditate")){if(p.getPos().squaredDistanceTo(z.center())>.7||p.hurtTime>0||age>60)done=true;else if(age%15==0){var resource=ResourcesAttachment.get(p);ResourcesAttachment.set(p,new PlayerResources(Math.min(ResourceService.maxVigor(p),resource.vigor()+6),Math.min(ResourceService.maxMana(p),resource.mana()+5),resource.lastUseTick()));p.heal(.5F);
+                // F2: each breath that restores is heard and seen, softly.
+                w.spawnParticles(net.minecraft.particle.ParticleTypes.HAPPY_VILLAGER,p.getX(),p.getY()+1.2,p.getZ(),5,.35,.4,.35,0);com.aetheria.registry.ModSounds.play(w,p.getPos().add(0,1,0),"heal_sparkle",SoundCategory.PLAYERS,.3F,1.25F);}}
             else if(age>=interval&&age%interval==0){
                 var a=z.skill();int col=color(a);
                 if(kind.equals("turret")){var found=around(p,z.center(),8);if(!found.isEmpty()){var e=found.getFirst();Vec3d from=z.center().add(0,.9,0);launch(p,derived(a,"sparkbolt",12,1),from,e.getEyePos().subtract(from).normalize(),1,0);}}

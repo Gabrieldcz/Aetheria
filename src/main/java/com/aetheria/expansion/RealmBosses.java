@@ -23,10 +23,17 @@ public final class RealmBosses {
     public static final EntityType<RealmBossEntity> VOID=type("void_echo",3.3F);
     public static final Item ASTRAL_SIGIL=item("astral_sigil",new Item(new Item.Settings().rarity(Rarity.EPIC)));
     public static final Item CINDER_SIGIL=item("cinder_sigil",new Item(new Item.Settings().rarity(Rarity.EPIC).fireproof()));
-    public static final Item MOONBLADE=item("moonblade",new RelicSword(false));
+    // F5: the seal guardians of Maré, Raiz and Vazio leave their own sigil too, and each opens its own relic blade.
+    public static final Item TIDE_SIGIL=item("tide_sigil",new Item(new Item.Settings().rarity(Rarity.EPIC)));
+    public static final Item ROOT_SIGIL=item("root_sigil",new Item(new Item.Settings().rarity(Rarity.EPIC)));
+    public static final Item VOID_SIGIL=item("void_sigil",new Item(new Item.Settings().rarity(Rarity.EPIC).fireproof()));
+    public static final Item MOONBLADE=item("moonblade",new RelicSword(0));
+    public static final Item TIDEBLADE=item("tideblade",new RelicSword(2));
+    public static final Item ROOTBLADE=item("rootblade",new RelicSword(3));
+    public static final Item VOIDBLADE=item("voidblade",new RelicSword(4));
     /** A lâmina do próprio Herobrine: dropada por ele, traz o seu Passo Sombrio. */
     public static final Item UNWRITTEN_BLADE=item("unwritten_blade",new UnwrittenBlade());
-    public static final Item SUNBLADE=item("sunblade",new RelicSword(true));
+    public static final Item SUNBLADE=item("sunblade",new RelicSword(1));
     private static EntityType<RealmBossEntity> type(String id,float height){
         return Registry.register(Registries.ENTITY_TYPE,Identifier.of("aetheria",id),EntityType.Builder.create(RealmBossEntity::new,SpawnGroup.MONSTER).dimensions(1.1F,height).eyeHeight(height*.88F).maxTrackingRange(8).trackingTickInterval(id.equals("herobrine")?1:2).build()); // o servidor faz Herobrine voar: todo tick chega ao cliente
     }
@@ -41,14 +48,25 @@ public final class RealmBosses {
             });
         }
         for(var type:java.util.List.of(ASTRAL,CINDER,HEROBRINE,TIDE,ROOT,VOID))FabricDefaultAttributeRegistry.register(type,HostileEntity.createHostileAttributes().add(EntityAttributes.GENERIC_MAX_HEALTH,type==HEROBRINE?840:com.aetheria.util.BossEncounterRules.guardianHealth(type==CINDER?1:type==TIDE?2:type==ROOT?3:type==VOID?4:0)).add(EntityAttributes.GENERIC_MOVEMENT_SPEED,.24).add(EntityAttributes.GENERIC_ATTACK_DAMAGE,6).add(EntityAttributes.GENERIC_FOLLOW_RANGE,40).add(EntityAttributes.GENERIC_KNOCKBACK_RESISTANCE,.9));
-        ItemGroupEvents.modifyEntriesEvent(RegistryKey.of(RegistryKeys.ITEM_GROUP,Identifier.of("aetheria","general"))).register(e->{e.add(ASTRAL_SIGIL);e.add(CINDER_SIGIL);e.add(MOONBLADE);e.add(UNWRITTEN_BLADE);e.add(SUNBLADE);});
+        ItemGroupEvents.modifyEntriesEvent(RegistryKey.of(RegistryKeys.ITEM_GROUP,Identifier.of("aetheria","general"))).register(e->{e.add(ASTRAL_SIGIL);e.add(CINDER_SIGIL);e.add(TIDE_SIGIL);e.add(ROOT_SIGIL);e.add(VOID_SIGIL);e.add(MOONBLADE);e.add(UNWRITTEN_BLADE);e.add(SUNBLADE);e.add(TIDEBLADE);e.add(ROOTBLADE);e.add(VOIDBLADE);});
     }
+    /** The relic blades of the seal guardians: one stat line, one touch of the guardian's element on each hit. */
     private static class RelicSword extends SwordItem {
-        private final boolean fire;
-        RelicSword(boolean fire){super(EchoToolMaterial.EMBERSTEEL,new Item.Settings().fireproof().rarity(Rarity.EPIC).attributeModifiers(SwordItem.createAttributeModifiers(EchoToolMaterial.EMBERSTEEL,4,-2.6F)));this.fire=fire;}
+        /** 0 Sentinela (slows), 1 Arconte (burns), 2 Maré (pushes back), 3 Raiz (heals the wielder), 4 Vazio (withers). */
+        private final int element;
+        RelicSword(int element){super(EchoToolMaterial.EMBERSTEEL,new Item.Settings().fireproof().rarity(Rarity.EPIC).attributeModifiers(SwordItem.createAttributeModifiers(EchoToolMaterial.EMBERSTEEL,4,-2.6F)));this.element=element;}
         @Override public boolean postHit(ItemStack stack,LivingEntity target,LivingEntity attacker){
-            if(!attacker.getWorld().isClient){if(fire)target.setOnFireFor(3);else target.addStatusEffect(new net.minecraft.entity.effect.StatusEffectInstance(net.minecraft.entity.effect.StatusEffects.SLOWNESS,40,0));}
+            if(!attacker.getWorld().isClient)switch(element){
+                case 1->target.setOnFireFor(3);
+                case 2->target.takeKnockback(.6,attacker.getX()-target.getX(),attacker.getZ()-target.getZ());
+                case 3->attacker.heal(1);
+                case 4->target.addStatusEffect(new net.minecraft.entity.effect.StatusEffectInstance(net.minecraft.entity.effect.StatusEffects.WITHER,40,0));
+                default->target.addStatusEffect(new net.minecraft.entity.effect.StatusEffectInstance(net.minecraft.entity.effect.StatusEffects.SLOWNESS,40,0));
+            }
             return super.postHit(stack,target,attacker);
+        }
+        @Override public void appendTooltip(ItemStack stack,TooltipContext context,java.util.List<net.minecraft.text.Text> tooltip,net.minecraft.item.tooltip.TooltipType type){
+            tooltip.add(net.minecraft.text.Text.translatable("tooltip.aetheria.relic_blade."+element).formatted(net.minecraft.util.Formatting.GRAY));
         }
     }
     private RealmBosses(){}

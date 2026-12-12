@@ -1,0 +1,23 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    " S ",
+    " I ",
+    " H "
+  ],
+  "key": {
+    "S": {
+      "item": "aetheria:tide_sigil"
+    },
+    "I": {
+      "item": "aetheria:aetherite_ingot"
+    },
+    "H": {
+      "item": "minecraft:prismarine_shard"
+    }
+  },
+  "result": {
+    "id": "aetheria:tideblade",
+    "count": 1
+  }
+}

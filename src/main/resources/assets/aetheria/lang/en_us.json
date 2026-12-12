@@ -7166,5 +7166,16 @@
   "subtitles.aetheria.amb_loop.wind": "Wind blows",
   "subtitles.aetheria.amb_loop.marsh": "Marsh insects drone",
   "subtitles.aetheria.amb_loop.embers": "Embers crackle",
-  "subtitles.aetheria.amb_loop.forest": "Leaves rustle"
+  "subtitles.aetheria.amb_loop.forest": "Leaves rustle",
+  "item.aetheria.tide_sigil": "Tide Sigil",
+  "item.aetheria.root_sigil": "Root Sigil",
+  "item.aetheria.void_sigil": "Void Sigil",
+  "item.aetheria.tideblade": "Tide Blade",
+  "item.aetheria.rootblade": "Root Blade",
+  "item.aetheria.voidblade": "Void Blade",
+  "tooltip.aetheria.relic_blade.0": "Each hit slows the target.",
+  "tooltip.aetheria.relic_blade.1": "Each hit sets the target on fire.",
+  "tooltip.aetheria.relic_blade.2": "Each hit pushes the target back like a wave.",
+  "tooltip.aetheria.relic_blade.3": "Each hit gives half a heart back to the wielder.",
+  "tooltip.aetheria.relic_blade.4": "Each hit makes the target wither."
 }

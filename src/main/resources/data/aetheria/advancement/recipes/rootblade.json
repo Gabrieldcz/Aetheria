@@ -1,0 +1,19 @@
+{
+  "criteria": {
+    "victory": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "aetheria:root_sigil"
+          }
+        ]
+      }
+    }
+  },
+  "rewards": {
+    "recipes": [
+      "aetheria:rootblade"
+    ]
+  }
+}

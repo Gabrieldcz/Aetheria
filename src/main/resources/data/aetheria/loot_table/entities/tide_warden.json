@@ -11,6 +11,20 @@
       "entries": [
         {
           "type": "minecraft:item",
+          "name": "aetheria:tide_sigil"
+        }
+      ]
+    },
+    {
+      "rolls": 1,
+      "conditions": [
+        {
+          "condition": "minecraft:killed_by_player"
+        }
+      ],
+      "entries": [
+        {
+          "type": "minecraft:item",
           "name": "minecraft:heart_of_the_sea"
         }
       ]

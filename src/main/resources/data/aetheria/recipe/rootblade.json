@@ -1,0 +1,23 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    " S ",
+    " I ",
+    " H "
+  ],
+  "key": {
+    "S": {
+      "item": "aetheria:root_sigil"
+    },
+    "I": {
+      "item": "aetheria:aetherite_ingot"
+    },
+    "H": {
+      "item": "minecraft:stick"
+    }
+  },
+  "result": {
+    "id": "aetheria:rootblade",
+    "count": 1
+  }
+}

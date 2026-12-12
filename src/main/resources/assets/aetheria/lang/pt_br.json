@@ -7166,5 +7166,16 @@
   "subtitles.aetheria.amb_loop.wind": "Vento sopra",
   "subtitles.aetheria.amb_loop.marsh": "Insetos zumbem no brejo",
   "subtitles.aetheria.amb_loop.embers": "Brasas estalam",
-  "subtitles.aetheria.amb_loop.forest": "Folhas farfalham"
+  "subtitles.aetheria.amb_loop.forest": "Folhas farfalham",
+  "item.aetheria.tide_sigil": "Insígnia da Maré",
+  "item.aetheria.root_sigil": "Insígnia da Raiz",
+  "item.aetheria.void_sigil": "Insígnia do Vazio",
+  "item.aetheria.tideblade": "Lâmina da Maré",
+  "item.aetheria.rootblade": "Lâmina da Raiz",
+  "item.aetheria.voidblade": "Lâmina do Vazio",
+  "tooltip.aetheria.relic_blade.0": "Cada golpe deixa o alvo lento.",
+  "tooltip.aetheria.relic_blade.1": "Cada golpe incendeia o alvo.",
+  "tooltip.aetheria.relic_blade.2": "Cada golpe empurra o alvo como uma onda.",
+  "tooltip.aetheria.relic_blade.3": "Cada golpe devolve meio coração a quem empunha.",
+  "tooltip.aetheria.relic_blade.4": "Cada golpe faz o alvo definhar."
 }

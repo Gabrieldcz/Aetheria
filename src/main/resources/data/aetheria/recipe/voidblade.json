@@ -1,0 +1,23 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    " S ",
+    " I ",
+    " H "
+  ],
+  "key": {
+    "S": {
+      "item": "aetheria:void_sigil"
+    },
+    "I": {
+      "item": "aetheria:aetherite_ingot"
+    },
+    "H": {
+      "item": "minecraft:end_rod"
+    }
+  },
+  "result": {
+    "id": "aetheria:voidblade",
+    "count": 1
+  }
+}

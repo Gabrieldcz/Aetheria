@@ -37,5 +37,16 @@ public final class AbilityTargets {
         if(e instanceof MerchantEntity||e instanceof GolemEntity||e instanceof com.aetheria.entity.CitizenEntity||e instanceof com.aetheria.entity.TravelerEntity)return false;
         return p.getWorld().getGameRules().getBoolean(HIT_PASSIVE);
     }
+    /**
+     * A target the caster may strike that is also a foe: a monster, a creature hunting the caster, another player outside
+     * the clan, or a training dummy. Peaceful animals, which {@link #valid} lets aimed blows reach (the gamerule), are left
+     * out: taunts, weakening shouts, the jumps of a chain and the trigger of a trap say "hostile" and mean it (F2).
+     */
+    public static boolean hostile(ServerPlayerEntity p,LivingEntity e){
+        if(!valid(p,e))return false;
+        if(e instanceof com.aetheria.entity.TrainingDummyEntity||e instanceof ServerPlayerEntity)return true;
+        var spec=com.aetheria.wildlife.CreatureCatalog.spec(e.getType());
+        return e instanceof HostileEntity||spec!=null&&spec.hostile()||e instanceof MobEntity mob&&mob.getTarget()==p;
+    }
     private AbilityTargets(){}
 }

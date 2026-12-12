@@ -81,6 +81,8 @@ final class ElementalAbilities {
     private static final List<Mod> MODS=new ArrayList<>();
     private static final Map<UUID,Long> BASALT=new HashMap<>(),ASH=new HashMap<>(),STORM=new HashMap<>(),DRAIN=new HashMap<>(),CRYSTAL=new HashMap<>(),GLIDE=new HashMap<>(),SOFT_LANDING=new HashMap<>(),REFLECT=new HashMap<>();
     private static final List<Map<UUID,Long>> TIMERS=List.of(BASALT,ASH,STORM,DRAIN,CRYSTAL,GLIDE,SOFT_LANDING,REFLECT);
+    /** Gliders seen off the ground since the leap: their touching down is the end of the glide. */
+    private static final Set<UUID> ALOFT=new HashSet<>();
     private static final Map<UUID,Integer> HELD=new HashMap<>(),WALLS=new HashMap<>(),BARRAGE=new HashMap<>();
     /** Efeitos cujo golpe vem de um ponto ou objeto, não dos olhos de quem conjura: não precisam de linha de visão até quem conjura. */
     static final Set<String> UNSEEN=Set.of("rockthrow","pillar","firedash","voidstep","shadowecho","frozentomb","voidrend","chaincombust","glacialprison","tidesurf");
@@ -679,7 +681,7 @@ final class ElementalAbilities {
             case "zephyrstep"->{
                 Vec3d f=flat(dir);double up=Math.clamp(.85+dir.y*.5,.7,1.05);
                 p.setVelocity(f.multiply(.8).add(0,up,0));p.velocityModified=true;p.fallDistance=0;
-                int t=ClassCombat.buffTicks(p,a,80);GLIDE.put(id,now+t);SOFT_LANDING.put(id,now+t+40);
+                int t=ClassCombat.buffTicks(p,a,80);GLIDE.put(id,now+t);ALOFT.remove(id);SOFT_LANDING.put(id,now+t+40);
                 p.addStatusEffect(new StatusEffectInstance(StatusEffects.SLOW_FALLING,t,0,false,false));if(ClassCombat.augmented(p,a,AbilityMath.Augment.BUFF))ClassCombat.absorb(p,4);
                 AbilityFx.vortex(w,p.getPos(),2.2,c,1,16);AbilityFx.ring(w,p.getPos().add(0,.05,0),2.2,c,10);sound(w,p.getPos(),1,1.1F,"wind_gust");
                 ClassAbilities.arrive(p,a,16);
@@ -980,6 +982,20 @@ final class ElementalAbilities {
         }
         for(var p:server.getPlayerManager().getPlayerList()){
             UUID id=p.getUuid();long now=p.getServerWorld().getTime();
+            // F2: the end of a glide or of the crystal armour is heard, and seen: the player knows the four seconds (the ten) are over.
+            if(GLIDE.containsKey(id)){
+                var w=p.getServerWorld();boolean landed=ALOFT.contains(id)&&(p.isOnGround()||p.isTouchingWater());
+                if(!p.isOnGround())ALOFT.add(id);
+                if(landed||!active(GLIDE,id,now)){
+                    GLIDE.remove(id);ALOFT.remove(id);
+                    w.spawnParticles(ParticleTypes.CLOUD,p.getX(),p.getY()+.1,p.getZ(),landed?10:5,.4,.05,.4,.02);
+                    sound(w,p.getPos(),landed?.7F:.5F,landed?1:.7F,landed?"dodge_whoosh":"wind_gust");
+                }
+            }
+            if(CRYSTAL.containsKey(id)&&!active(CRYSTAL,id,now)){
+                CRYSTAL.remove(id);var w=p.getServerWorld();
+                w.spawnParticles(ParticleTypes.SNOWFLAKE,p.getX(),p.getY()+1,p.getZ(),16,.4,.6,.4,.04);sound(w,p.getPos(),.5F,1.4F,"frost_shatter");
+            }
             // O planar do Aeromante: um pequeno empurrão na direção do olhar enquanto está no ar, para que o salto possa ser guiado.
             if(active(GLIDE,id,now)&&!p.isOnGround()&&now%4==0){
                 Vec3d f=flat(p.getRotationVector()),v=p.getVelocity();double along=v.x*f.x+v.z*f.z;
@@ -998,7 +1014,7 @@ final class ElementalAbilities {
     }
     static void cancel(UUID id){
         TASKS.removeIf(t->t.player().equals(id));FIELDS.removeIf(f->f.player.equals(id));FALLS.removeIf(f->f.owner().equals(id));
-        for(var t:TIMERS)t.remove(id);HELD.remove(id);WALLS.remove(id);BARRAGE.remove(id);
+        for(var t:TIMERS)t.remove(id);ALOFT.remove(id);HELD.remove(id);WALLS.remove(id);BARRAGE.remove(id);
     }
     /** Ao deixar a classe ou resetá-la: tudo que foi conjurado cai junto com as linhas do tempo. */
     static void cancel(ServerPlayerEntity p){
@@ -1008,7 +1024,7 @@ final class ElementalAbilities {
     }
     static void clear(){
         for(var m:MODS){var inst=m.entity().getAttributeInstance(m.attribute());if(inst!=null)inst.removeModifier(m.id());}
-        MODS.clear();TASKS.clear();FIELDS.clear();FALLS.clear();for(var t:TIMERS)t.clear();HELD.clear();WALLS.clear();BARRAGE.clear();
+        MODS.clear();TASKS.clear();FIELDS.clear();FALLS.clear();for(var t:TIMERS)t.clear();ALOFT.clear();HELD.clear();WALLS.clear();BARRAGE.clear();
     }
     static void init(){EarthBoulderEntity.impact=new RockImpact();}
     private ElementalAbilities(){}

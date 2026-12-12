@@ -556,6 +556,8 @@ public final class ClassCombat {
                 if(bastion>0&&p.getHealth()<p.getMaxHealth()*.3F&&now>=BASTION.getOrDefault(p.getUuid(),0L)){BASTION.put(p.getUuid(),now+2400);absorb(p,(float)bastion);AbilityFx.dome(p.getServerWorld(),p,p.getPos(),1.3,0xE8C46A,0,40);}
             }
         });
+        // A caster who dies drops what was still to come: the blasts it left on the ground fizzle out where they lay (F2).
+        ServerLivingEntityEvents.AFTER_DEATH.register((victim,source)->{if(victim instanceof ServerPlayerEntity dead)cancelActions(dead);});
         ServerLivingEntityEvents.AFTER_DEATH.register((victim,source)->{
             if(!(source.getAttacker() instanceof ServerPlayerEntity p)||!enemy(p,victim)&&!(victim instanceof HostileEntity))return;var profile=CharacterService.get(p);if(!profile.chosen())return;long now=p.getServerWorld().getTime();
             if(profile.lineage().equals("beastkin")&&now>=PREY.getOrDefault(p.getUuid(),0L)){PREY.put(p.getUuid(),now+60);p.heal(2);var r=ResourcesAttachment.get(p);ResourcesAttachment.set(p,r.withVigor(r.vigor()+10,ResourceService.maxVigor(p)));}

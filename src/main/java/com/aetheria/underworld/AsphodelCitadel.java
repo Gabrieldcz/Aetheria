@@ -69,10 +69,25 @@ public final class AsphodelCitadel {
         net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback.EVENT.register((d,r,e)->d.register(literal("aetheria").requires(c->c.hasPermissionLevel(2)).then(literal("underworld")
             .then(literal("tp").executes(c->{var s=c.getSource().getServer();var at=center(s);if(at==null){c.getSource().sendError(Text.translatable("command.aetheria.underworld.citadel_missing"));return 0;}
                 c.getSource().getPlayerOrThrow().teleport(nether(s),at.getX()+.5,at.getY()+1,at.getZ()+21.5,Set.of(),180,0);return 1;}))
+            .then(literal("cover").executes(c->cover(c.getSource(),false)).then(literal("open").executes(c->cover(c.getSource(),true))))
             .then(literal("build").executes(c->{var st=State.get(c.getSource().getServer());st.built=false;st.markDirty();column=0;failed=false;return 1;}))
             .then(literal("status").executes(c->{var s=c.getSource().getServer();var st=State.get(s);c.getSource().sendFeedback(()->Text.literal("Asfódelo: built="+st.built+" at="+st.x+","+Y+","+st.z+" column="+column+" hadesDefeats="+st.hadesDefeats),false);return 1;}))
             .then(literal("summon").then(argument("boss",com.mojang.brigadier.arguments.StringArgumentType.word()).suggests((c,b)->net.minecraft.command.CommandSource.suggestMatching(List.of("cerberus","charon","hades"),b)).executes(c->{
                 var s=c.getSource().getServer();return summon(s,com.mojang.brigadier.arguments.StringArgumentType.getString(c,"boss"))?1:0;}))))));
+    }
+
+    /**
+     * QA only (UnderworldTour): Hades and the player on one line through the first basalt column (its middle is 18 east,
+     * 8 south of the centre), or with {@code open} on the clear line due east between two columns; Hades throws the
+     * bident at once. Behind the column the throw must not wound; in the open it must.
+     */
+    private static int cover(net.minecraft.server.command.ServerCommandSource src,boolean open)throws com.mojang.brigadier.exceptions.CommandSyntaxException{
+        var s=src.getServer();var at=center(s);var p=src.getPlayerOrThrow();if(at==null)return 0;var w=nether(s);
+        var h=w.getEntitiesByClass(HadesEntity.class,new net.minecraft.util.math.Box(at).expand(48),e->e.isAlive()).stream().findFirst().orElse(null);if(h==null)return 0;
+        double ux=open?1:18/Math.hypot(18,8),uz=open?0:8/Math.hypot(18,8),mx=at.getX()+(open?19.7:18),mz=at.getZ()+(open?.5:8);
+        h.refreshPositionAndAngles(mx-ux*11,at.getY()+1,mz-uz*11,0,0);h.setVelocity(net.minecraft.util.math.Vec3d.ZERO);
+        p.teleport(w,mx+ux*3.5,at.getY()+1,mz+uz*3.5,Set.of(),(float)Math.toDegrees(Math.atan2(-ux,uz))+180,0);
+        h.qaStart(com.aetheria.util.UnderworldRules.H_THROW);return 1;
     }
 
     private static void tick(MinecraftServer s){

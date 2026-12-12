@@ -135,6 +135,15 @@ public final class UnderworldTour {
             if(m!=0&&m!=lastMove){moves.add(m);if(shots<5&&age>60){shots++;capture(c,"uw-"+id+"-move-"+m+"-"+age+".png");}}
             lastMove=m;maxPhase=Math.max(maxPhase,boss.bossPhase());
             if(c.player.hurtTime==9)hurts++;
+            // F5: the basalt columns are cover from the thrown bident (UnderworldBoss#exposed). One throw with the first
+            // column between Hades and the player, one on the clear line beside it; the health each costs is logged.
+            if(index==2&&(age==1000||age==1080)){command(c,"aetheria underworld cover"+(age==1080?" open":""));coverHp=c.player.getHealth();coverHurt=false;}
+            if(index==2&&age>1000&&age<1150){
+                if(c.player.hurtTime==9)coverHurt=true;
+                if(age==1022||age==1102)capture(c,"uw-hades-cover-"+(age==1102?"open":"column")+".png");
+                if(age==1050||age==1130)Aetheria.LOGGER.info("[UnderworldQA] cover throw open={} loss={} hurt={} move={}",age==1130,coverHp-c.player.getHealth(),coverHurt,boss.move());
+                return;
+            }
             c.player.lookAt(net.minecraft.command.argument.EntityAnchorArgumentType.EntityAnchor.EYES,boss.getBoundingBox().getCenter());
             if(age%14==0&&c.player.distanceTo(boss)<4.2)c.interactionManager.attackEntity(c.player,boss);
             if(age%30==0&&c.player.distanceTo(boss)>9)command(c,"tp @s "+boss.getX()+" "+boss.getY()+" "+(boss.getZ()+5));
@@ -338,6 +347,7 @@ public final class UnderworldTour {
     private boolean stoned;
     private int skyAt,fallAt;
     private static boolean inSky(MinecraftClient c){return c.world!=null&&c.world.getRegistryKey().getValue().toString().equals("aetheria:olympus");}
+    private float coverHp;private boolean coverHurt;
     private int holdEnd,rescues,deaths,lossCount;private boolean respawned;private int deadTicks;private float lastHp,maxHit,lossSum;private float minHp=99;
     /** As execuções padrão lutam com Resistência III; as "-armor-" usam netherite com Proteção IV e mantêm só a saturação. */
     private void gear(MinecraftClient c){

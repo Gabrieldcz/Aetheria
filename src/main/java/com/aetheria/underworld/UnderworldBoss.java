@@ -193,6 +193,8 @@ public abstract class UnderworldBoss extends HostileEntity {
         }
         between(w,p,d);
     }
+    /** QA only ({@code /aetheria underworld cover}): starts a move now, aimed at whoever is the target this tick. */
+    public void qaStart(int m){setMove(m);moveTick=0;cooldown=0;getNavigation().stop();}
     protected void setMove(int m){dataTracker.set(MOVE,m);dataTracker.set(MOVE_START,getWorld().getTime());}
     protected double horizontal(Entity e){double dx=e.getX()-getX(),dz=e.getZ()-getZ();return dx*dx+dz*dz;}
     protected Vec3d flat(Vec3d v){Vec3d f=new Vec3d(v.x,0,v.z);return f.lengthSquared()<1e-6?new Vec3d(0,0,1):f.normalize();}

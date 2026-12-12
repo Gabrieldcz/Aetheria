@@ -22,7 +22,8 @@ import java.util.UUID;
  * front of the caster, and four abilities whose text says "hostile" are cast at them: the warrior's shout (weakens),
  * the ranger's trap (springs), the artificer's chain (jumps on) and the warrior's guard (taunts, seen as the zombie's
  * target). Each case first with the cow alone and then with both: the cow must never be weakened, spring or be hurt by the trap, or
- * take a jump of the chain, and the zombie must. Isolated QA commands only.
+ * take a jump of the chain, and the zombie must. Then shots that touch nobody, into a wall and at the sky, must be heard
+ * where they end (an arrow out of reach stays silent). Isolated QA commands only.
  */
 final class FoeTest {
     private static final int FLOOR=109;
@@ -34,9 +35,13 @@ final class FoeTest {
     /** Cast with nothing under the aim, looking at the sky: half the cost must come back, with the word on the action bar. */
     private static final List<Case> EMPTY=List.of(new Case("mark","ranger","ranger_2_1"),new Case("curse","necromancer","necromancer_1_0"),
         new Case("drain","necromancer","necromancer_2_0"),new Case("chain","mage","mage_2_0"));
+    /** F2: shots that touch nobody. Into a stone wall ahead and up at the sky: the server must say where each ended, or stay silent for an arrow out of reach. */
+    private record Shot(String name,String vocation,String ability,float pitch,String expect){}
+    private static final List<Shot> WALL=List.of(new Shot("bolt-wall","mage","mage_initiate",0,"shot_wall"),new Shot("arrow-wall","ranger","ranger_initiate",0,"shot_wall"),
+        new Shot("bolt-sky","mage","mage_initiate",-40,"shot_fizzle"),new Shot("arrow-sky","ranger","ranger_initiate",-40,null));
     private static Run run;
     private static final class Run {
-        final UUID player;final boolean stop;int index,t,pass,fail,refunds0;double before;LivingEntity cow,zombie;boolean withZombie;
+        final UUID player;final boolean stop;int index,t,pass,fail,refunds0;double before;LivingEntity cow,zombie;boolean withZombie;final List<String> heard=new java.util.ArrayList<>();
         Run(UUID player,boolean stop){this.player=player;this.stop=stop;}
     }
     static LiteralArgumentBuilder<ServerCommandSource> command(){
@@ -82,7 +87,7 @@ final class FoeTest {
     }
     private static void empty(MinecraftServer server,ServerPlayerEntity p,Run r,long now){
         int i=r.index-CASES.size()*2;
-        if(i>=EMPTY.size()){summary(server,r);return;}
+        if(i>=EMPTY.size()){wall(server,p,r,now,i-EMPTY.size());return;}
         var c=EMPTY.get(i);var a=CharacterCatalog.ability(c.ability());
         if(r.t==0){
             ClassTestCommands.become(p,CharacterCatalog.vocation(c.vocation()));ClassCombat.cancelActions(p);
@@ -103,6 +108,28 @@ final class FoeTest {
         Aetheria.LOGGER.info("[ClassQA] FOE empty-{} listedCost={} spent={} refunds={} verdict={}",c.name(),a.cost(),String.format(java.util.Locale.ROOT,"%.1f",spent),refunds,ok?"PASS":"FAIL");
         r.t=0;++r.index;
     }
+    private static void wall(MinecraftServer server,ServerPlayerEntity p,Run r,long now,int i){
+        if(i>=WALL.size()){summary(server,r);return;}
+        var c=WALL.get(i);var w=p.getServerWorld();
+        if(r.t==0){
+            ClassTestCommands.become(p,CharacterCatalog.vocation(c.vocation()));ClassCombat.cancelActions(p);
+            if(r.cow!=null)r.cow.discard();if(r.zombie!=null)r.zombie.discard();r.cow=r.zombie=null;
+            for(int x=-3;x<=3;x++)for(int y=FLOOR+1;y<=FLOOR+5;y++)w.setBlockState(new net.minecraft.util.math.BlockPos(x,y,7),net.minecraft.block.Blocks.STONE.getDefaultState());
+            p.networkHandler.requestTeleport(.5,FLOOR+1,.5,0,c.pitch());p.setVelocity(Vec3d.ZERO);
+        }
+        if(r.t==6){
+            ResourceService.refill(p);ClassCombat.clearRecoveryForTest(p);SkillDataAttachment.set(p,SkillDataAttachment.get(p).withCooldown(c.ability(),0));
+            r.heard.clear();com.aetheria.registry.ModSounds.qaListener=(name,at)->{if(name.startsWith("shot_"))r.heard.add(name);};
+            Aetheria.LOGGER.info("[ClassQA] FOECAST {} result={}",c.name(),ClassCombat.cast(p,CharacterCatalog.ability(c.ability()),now,-1,true));
+        }
+        if(++r.t<60)return;
+        com.aetheria.registry.ModSounds.qaListener=null;
+        boolean ok=c.expect()==null?r.heard.isEmpty():r.heard.equals(List.of(c.expect()));
+        if(ok)r.pass++;else r.fail++;
+        Aetheria.LOGGER.info("[ClassQA] FOE {} heard={} expected={} verdict={}",c.name(),r.heard,c.expect()==null?"nothing":c.expect(),ok?"PASS":"FAIL");
+        if(i==WALL.size()-1)for(int x=-3;x<=3;x++)for(int y=FLOOR+1;y<=FLOOR+5;y++)w.setBlockState(new net.minecraft.util.math.BlockPos(x,y,7),net.minecraft.block.Blocks.AIR.getDefaultState());
+        r.t=0;++r.index;
+    }
     private static void summary(MinecraftServer server,Run r){
         Aetheria.LOGGER.info("[ClassQA] FOESUMMARY pass={} fail={} verdict={}",r.pass,r.fail,r.fail==0?"PASS":"FAIL");
         finish(server,r);
@@ -116,7 +143,7 @@ final class FoeTest {
         };
     }
     private static void finish(MinecraftServer server,Run r){
-        if(r.cow!=null)r.cow.discard();if(r.zombie!=null)r.zombie.discard();run=null;Aetheria.LOGGER.info("[ClassQA] FOEDONE");
+        com.aetheria.registry.ModSounds.qaListener=null;if(r.cow!=null)r.cow.discard();if(r.zombie!=null)r.zombie.discard();run=null;Aetheria.LOGGER.info("[ClassQA] FOEDONE");
         if(r.stop)server.stop(false);
     }
     private FoeTest(){}

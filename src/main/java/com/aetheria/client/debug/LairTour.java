@@ -13,7 +13,7 @@ import java.util.*;
 /**
  * QA tour (run directory containing "lairqa-"): the four lair beasts and then the Leviathan, each fought in turn on a
  * flat world by a player with a netherite sword ("-armor-": Protection IV netherite; otherwise Resistance III and
- * regeneration). It logs the moves each one used, how often and how hard it landed, the lowest health, and saves one
+ * regeneration; "-bare-": the sword alone, no armour and no effects, the control for how hard a lair hits). It logs the moves each one used, how often and how hard it landed, the lowest health, and saves one
  * screenshot on the tick each kind of blow lands (F5: the pose on the frame of contact) and one as each move begins.
  * The Leviathan swims in a glass tank; the player stands on its rim.
  */
@@ -52,7 +52,11 @@ public final class LairTour {
             for(String[] a:new String[][]{{"head","helmet"},{"chest","chestplate"},{"legs","leggings"},{"feet","boots"}})
                 command(c,"item replace entity @s armor."+a[0]+" with minecraft:netherite_"+a[1]+"[enchantments={levels:{\"minecraft:protection\":4}}]");
             command(c,"effect give @s saturation 100000 0 true");
-        }else for(String s:List.of("effect give @s resistance 100000 2 true","effect give @s regeneration 100000 1 true","effect give @s saturation 100000 0 true"))command(c,s);
+        }else if(c.runDirectory.getName().contains("-bare-")){
+            // No regeneration here: each fight (and each return after a death) starts at full health, or the wear of the
+            // last beast decides the next (lairqa bare d2: in at 2.0 HP, dead at tick 105 of the Watcher).
+            command(c,"effect give @s saturation 100000 0 true");command(c,"effect give @s instant_health 1 4 true");}
+        else for(String s:List.of("effect give @s resistance 100000 2 true","effect give @s regeneration 100000 1 true","effect give @s saturation 100000 0 true"))command(c,s);
     }
     private void reset(){moves.clear();landed.clear();hurts=0;rescues=0;minHp=99;maxHit=0;lastMove=0;}
 

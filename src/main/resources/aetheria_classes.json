@@ -1729,7 +1729,7 @@
           "range": 12,
           "branch": 2,
           "icon": "minecraft:bone",
-          "description": "Convoque um companheiro temporário que luta ao seu lado. Limite de duas invocações.",
+          "description": "Convoca um lobo companheiro (18 de vida, mordida de 3) por 20 s. Até dois ao mesmo tempo; chamar com dois ao lado renova os dois.",
           "mana": false
         },
         {
@@ -2219,7 +2219,7 @@
           "kind": "skill",
           "skill": "ranger_2_0",
           "name": "Chamado da Clareira",
-          "description": "Convoque um companheiro temporário que luta ao seu lado. Limite de duas invocações.",
+          "description": "Convoca um lobo companheiro (18 de vida, mordida de 3) por 20 s. Até dois ao mesmo tempo; chamar com dois ao lado renova os dois.",
           "value": 0.1,
           "excludes": []
         },
@@ -2479,7 +2479,7 @@
           "range": 7,
           "branch": 0,
           "icon": "minecraft:ender_pearl",
-          "description": "Teleporte curto; você fica invisível por 1 s e o próximo golpe causa 30% a mais.",
+          "description": "Teleporte curto; você fica invisível por 1 s e o próximo golpe que você causar, de qualquer habilidade ou zona, causa 30% a mais.",
           "mana": false
         },
         {
@@ -2494,7 +2494,7 @@
           "range": 4,
           "branch": 0,
           "icon": "minecraft:iron_axe",
-          "description": "Golpe de proximidade mais eficaz contra alvos já enfraquecidos.",
+          "description": "Corte em cone de 4 m à frente que acerta todos nele. Contra alvos com menos de 35% de vida (sem contar absorção), causa 50% a mais.",
           "mana": false
         },
         {
@@ -2509,7 +2509,7 @@
           "range": 16,
           "branch": 1,
           "icon": "minecraft:spider_eye",
-          "description": "Agulha que aplica veneno por tempo limitado.",
+          "description": "Agulha que envenena o primeiro alvo atingido por 3 s e o deixa Exposto (+15% de dano de jogadores por 5 s). Mortos-vivos e aranhas não sofrem o veneno.",
           "mana": false
         },
         {
@@ -2589,7 +2589,7 @@
           "kind": "skill",
           "skill": "assassin_0_0",
           "name": "Passo Velado",
-          "description": "Teleporte curto; você fica invisível por 1 s e o próximo golpe causa 30% a mais.",
+          "description": "Teleporte curto; você fica invisível por 1 s e o próximo golpe que você causar, de qualquer habilidade ou zona, causa 30% a mais.",
           "value": 0.1,
           "excludes": []
         },
@@ -2679,7 +2679,7 @@
           "kind": "skill",
           "skill": "assassin_0_1",
           "name": "Execução Sombria",
-          "description": "Golpe de proximidade mais eficaz contra alvos já enfraquecidos.",
+          "description": "Corte em cone de 4 m à frente que acerta todos nele. Contra alvos com menos de 35% de vida (sem contar absorção), causa 50% a mais.",
           "value": 0.1,
           "excludes": []
         },
@@ -2809,7 +2809,7 @@
           "kind": "skill",
           "skill": "assassin_1_0",
           "name": "Agulha Venenosa",
-          "description": "Agulha que aplica veneno por tempo limitado.",
+          "description": "Agulha que envenena o primeiro alvo atingido por 3 s e o deixa Exposto (+15% de dano de jogadores por 5 s). Mortos-vivos e aranhas não sofrem o veneno.",
           "value": 0.1,
           "excludes": []
         },
@@ -4939,7 +4939,7 @@
           "range": 0,
           "branch": 1,
           "icon": "minecraft:rabbit_foot",
-          "description": "Assuma o aspecto do lobo: mobilidade e vigor por tempo limitado.",
+          "description": "Assuma o aspecto do lobo: +15 de vigor na hora, Velocidade I e Salto I por 7 s.",
           "mana": true
         },
         {
@@ -4969,7 +4969,7 @@
           "range": 5,
           "branch": 2,
           "icon": "minecraft:glistering_melon_slice",
-          "description": "Restaure vida do conjurador e aliados próximos; cura tem intervalo próprio.",
+          "description": "Cura na hora você e os aliados do clã que você vê a até 5 m.",
           "mana": true
         },
         {
@@ -5239,7 +5239,7 @@
           "kind": "skill",
           "skill": "druid_1_0",
           "name": "Aspecto do Lobo",
-          "description": "Assuma o aspecto do lobo: mobilidade e vigor por tempo limitado.",
+          "description": "Assuma o aspecto do lobo: +15 de vigor na hora, Velocidade I e Salto I por 7 s.",
           "value": 0.1,
           "excludes": []
         },
@@ -5459,7 +5459,7 @@
           "kind": "skill",
           "skill": "druid_2_0",
           "name": "Seiva Restauradora",
-          "description": "Restaure vida do conjurador e aliados próximos; cura tem intervalo próprio.",
+          "description": "Cura na hora você e os aliados do clã que você vê a até 5 m.",
           "value": 0.1,
           "excludes": []
         },
@@ -5719,7 +5719,7 @@
           "range": 0,
           "branch": 0,
           "icon": "minecraft:blaze_powder",
-          "description": "Fúria: Força I e Velocidade I por 7 s; acertos de habilidade curam 0,5 de vida. Você recebe 15% a mais de dano.",
+          "description": "Fúria: Força I e Velocidade I por 7 s; cada acerto de habilidade cura 0,5 de vida, por alvo e por pulso. Você recebe 15% a mais de dano.",
           "mana": false
         },
         {
@@ -5734,7 +5734,7 @@
           "range": 4,
           "branch": 0,
           "icon": "minecraft:iron_axe",
-          "description": "Golpe de proximidade mais eficaz contra alvos já enfraquecidos.",
+          "description": "Corte em cone de 4 m à frente que acerta todos nele. Contra alvos com menos de 35% de vida (sem contar absorção), causa 50% a mais.",
           "mana": false
         },
         {
@@ -5749,7 +5749,7 @@
           "range": 4,
           "branch": 1,
           "icon": "minecraft:iron_axe",
-          "description": "Golpe pesado que enfraquece a presa e reduz a ofensiva dela.",
+          "description": "Golpe pesado em cone de 4 m: Fraqueza por 3,5 s e deixa a presa Atordoada por 5 s, o que abre o Golpe Certeiro.",
           "mana": false
         },
         {
@@ -5779,7 +5779,7 @@
           "range": 0,
           "branch": 2,
           "icon": "minecraft:cooked_beef",
-          "description": "Recupera vida e 18 de vigor e remove Lentidão e Fraqueza.",
+          "description": "Recupera vida e 18 de vigor e remove Lentidão e Fraqueza. Aliados do clã a até 1 bloco também se curam.",
           "mana": false
         },
         {
@@ -5829,7 +5829,7 @@
           "kind": "skill",
           "skill": "berserker_0_0",
           "name": "Fúria Contida",
-          "description": "Fúria: Força I e Velocidade I por 7 s; acertos de habilidade curam 0,5 de vida. Você recebe 15% a mais de dano.",
+          "description": "Fúria: Força I e Velocidade I por 7 s; cada acerto de habilidade cura 0,5 de vida, por alvo e por pulso. Você recebe 15% a mais de dano.",
           "value": 0.1,
           "excludes": []
         },
@@ -5919,7 +5919,7 @@
           "kind": "skill",
           "skill": "berserker_0_1",
           "name": "Ímpeto Vermelho",
-          "description": "Golpe de proximidade mais eficaz contra alvos já enfraquecidos.",
+          "description": "Corte em cone de 4 m à frente que acerta todos nele. Contra alvos com menos de 35% de vida (sem contar absorção), causa 50% a mais.",
           "value": 0.1,
           "excludes": []
         },
@@ -6049,7 +6049,7 @@
           "kind": "skill",
           "skill": "berserker_1_0",
           "name": "Quebra Ossos",
-          "description": "Golpe pesado com recuperação mais longa que reduz a ofensiva da presa.",
+          "description": "Golpe pesado em cone de 4 m: Fraqueza por 3,5 s e deixa a presa Atordoada por 5 s, o que abre o Golpe Certeiro.",
           "value": 0.1,
           "excludes": []
         },
@@ -6269,7 +6269,7 @@
           "kind": "skill",
           "skill": "berserker_2_0",
           "name": "Fôlego de Guerra",
-          "description": "Recupera vida e 18 de vigor e remove Lentidão e Fraqueza.",
+          "description": "Recupera vida e 18 de vigor e remove Lentidão e Fraqueza. Aliados do clã a até 1 bloco também se curam.",
           "value": 0.1,
           "excludes": []
         },
@@ -8149,7 +8149,7 @@
           "range": 16,
           "branch": 0,
           "icon": "minecraft:lightning_rod",
-          "description": "Marca o chão por 0,9 s; então um raio cai em 2,5 m, causa dano e deixa os atingidos Eletrizados.",
+          "description": "Marca o chão por 0,9 s; então um raio cai em 2,5 m, causa dano e deixa os atingidos Eletrizados e lentos por 1,5 s.",
           "mana": true
         },
         {
@@ -8260,7 +8260,7 @@
           "kind": "skill",
           "skill": "stormcaller_0_0",
           "name": "Martelo do Céu",
-          "description": "Marca o chão por 0,9 s; então um raio cai em 2,5 m, causa dano e deixa os atingidos Eletrizados.",
+          "description": "Marca o chão por 0,9 s; então um raio cai em 2,5 m, causa dano e deixa os atingidos Eletrizados e lentos por 1,5 s.",
           "value": 0.1,
           "excludes": []
         },
@@ -8959,7 +8959,7 @@
           "range": 7,
           "branch": 0,
           "icon": "minecraft:goat_horn",
-          "description": "Por 8 s, você e aliados em 7 m recebem Força I e Velocidade I, renovadas a cada 2 s.",
+          "description": "Por 8 s, você e aliados em 7 m recebem Força I e Velocidade I, renovadas a cada 2 s; o último pulso faz os efeitos durarem uns 10 s.",
           "mana": true
         },
         {
@@ -8989,7 +8989,7 @@
           "range": 6,
           "branch": 1,
           "icon": "minecraft:bell",
-          "description": "Rajada sonora em cone: empurra forte, enfraquece e expõe os hostis.",
+          "description": "Rajada sonora em cone: empurra forte, enfraquece e expõe os hostis. Golpe pesado: Estilhaço contra Congelados e Desmoronamento contra Trincados.",
           "mana": true
         },
         {
@@ -9004,7 +9004,7 @@
           "range": 6,
           "branch": 1,
           "icon": "minecraft:white_wool",
-          "description": "Por 5 s, hostis em 6 m ficam lentos; após 2,5 s adormecem (Lentidão V).",
+          "description": "Campo de 6 m que fica onde você cantou, por 5 s: hostis dentro ficam lentos e Congelados; após 2,5 s adormecem (Lentidão V).",
           "mana": true
         },
         {
@@ -9019,7 +9019,7 @@
           "range": 18,
           "branch": 2,
           "icon": "minecraft:echo_shard",
-          "description": "Nota que ricocheteia entre até 5 hostis, perdendo 10% de força a cada salto.",
+          "description": "Nota que ricocheteia entre até 5 hostis, perdendo 10% de força a cada salto; cada acerto deixa o alvo Atordoado.",
           "mana": true
         },
         {
@@ -9070,7 +9070,7 @@
           "kind": "skill",
           "skill": "bard_0_0",
           "name": "Hino de Bravura",
-          "description": "Por 8 s, você e aliados em 7 m recebem Força I e Velocidade I, renovadas a cada 2 s.",
+          "description": "Por 8 s, você e aliados em 7 m recebem Força I e Velocidade I, renovadas a cada 2 s; o último pulso faz os efeitos durarem uns 10 s.",
           "value": 0.1,
           "excludes": []
         },
@@ -9290,7 +9290,7 @@
           "kind": "skill",
           "skill": "bard_1_0",
           "name": "Acorde Dissonante",
-          "description": "Rajada sonora em cone: empurra forte, enfraquece e expõe os hostis.",
+          "description": "Rajada sonora em cone: empurra forte, enfraquece e expõe os hostis. Golpe pesado: Estilhaço contra Congelados e Desmoronamento contra Trincados.",
           "value": 0.1,
           "excludes": []
         },
@@ -9380,7 +9380,7 @@
           "kind": "skill",
           "skill": "bard_1_1",
           "name": "Canção de Ninar",
-          "description": "Por 5 s, hostis em 6 m ficam lentos; após 2,5 s adormecem (Lentidão V).",
+          "description": "Campo de 6 m que fica onde você cantou, por 5 s: hostis dentro ficam lentos e Congelados; após 2,5 s adormecem (Lentidão V).",
           "value": 0.1,
           "excludes": []
         },
@@ -9510,7 +9510,7 @@
           "kind": "skill",
           "skill": "bard_2_0",
           "name": "Eco Ricocheteante",
-          "description": "Nota que ricocheteia entre até 5 hostis, perdendo 10% de força a cada salto.",
+          "description": "Nota que ricocheteia entre até 5 hostis, perdendo 10% de força a cada salto; cada acerto deixa o alvo Atordoado.",
           "value": 0.1,
           "excludes": []
         },
@@ -9799,7 +9799,7 @@
           "range": 14,
           "branch": 1,
           "icon": "minecraft:glass",
-          "description": "Bolha de 4 m no ponto mirado por 4 s: hostis quase param (Lentidão IV) e ficam Congelados.",
+          "description": "Bolha de 4 m no ponto mirado por 4 s: hostis quase param (Lentidão IV) e ficam Congelados. Ao fim, um golpe leve em todos dentro estilhaça os Congelados.",
           "mana": true
         },
         {
@@ -9829,7 +9829,7 @@
           "range": 0,
           "branch": 2,
           "icon": "minecraft:sugar",
-          "description": "Velocidade II e Pressa II por 6 s; reduz em 3 s a recarga das suas outras habilidades.",
+          "description": "Velocidade II e Pressa II por 6 s; reduz em 3 s a recarga das suas outras habilidades que já estão recarregando.",
           "mana": true
         },
         {
@@ -9844,7 +9844,7 @@
           "range": 0,
           "branch": 2,
           "icon": "minecraft:nether_star",
-          "description": "Repete a última habilidade usada nos últimos 10 s, sem custo, com 70% do poder.",
+          "description": "Repete a última habilidade usada nos últimos 10 s, sem custo, com 70% do poder. Sem nada a repetir, devolve metade da mana, e a recarga corre.",
           "mana": true
         }
       ],
@@ -10100,7 +10100,7 @@
           "kind": "skill",
           "skill": "chronomancer_1_0",
           "name": "Bolha de Estase",
-          "description": "Bolha de 4 m no ponto mirado por 4 s: hostis quase param (Lentidão IV) e ficam Congelados.",
+          "description": "Bolha de 4 m no ponto mirado por 4 s: hostis quase param (Lentidão IV) e ficam Congelados. Ao fim, um golpe leve em todos dentro estilhaça os Congelados.",
           "value": 0.1,
           "excludes": []
         },
@@ -10320,7 +10320,7 @@
           "kind": "skill",
           "skill": "chronomancer_2_0",
           "name": "Aceleração",
-          "description": "Velocidade II e Pressa II por 6 s; reduz em 3 s a recarga das suas outras habilidades.",
+          "description": "Velocidade II e Pressa II por 6 s; reduz em 3 s a recarga das suas outras habilidades que já estão recarregando.",
           "value": 0.1,
           "excludes": []
         },
@@ -10410,7 +10410,7 @@
           "kind": "skill",
           "skill": "chronomancer_2_1",
           "name": "Eco do Instante",
-          "description": "Repete a última habilidade usada nos últimos 10 s, sem custo, com 70% do poder.",
+          "description": "Repete a última habilidade usada nos últimos 10 s, sem custo, com 70% do poder. Sem nada a repetir, devolve metade da mana, e a recarga corre.",
           "value": 0.1,
           "excludes": []
         },
@@ -10609,7 +10609,7 @@
           "range": 16,
           "branch": 1,
           "icon": "minecraft:slime_ball",
-          "description": "Poça ácida de 3 m por 4 s: Veneno, Fraqueza e deixa os hostis Expostos.",
+          "description": "Poça ácida de 3 m por 4 s: a cada segundo, dano de metade do poder, Veneno, Fraqueza, e deixa os hostis Expostos.",
           "mana": false
         },
         {
@@ -10639,7 +10639,7 @@
           "range": 4,
           "branch": 2,
           "icon": "minecraft:honey_bottle",
-          "description": "Cura 4 de vida, Regeneração II por 5 s e remove Veneno e Murchamento de você e aliados em 4 m.",
+          "description": "Cura de 4 a 6 de vida, conforme o atributo, Regeneração II por 5 s e remove Veneno e Murchamento de você e aliados em 4 m.",
           "mana": true
         },
         {
@@ -10654,7 +10654,7 @@
           "range": 0,
           "branch": 2,
           "icon": "minecraft:glowstone_dust",
-          "description": "Por 10 s, as próximas 2 habilidades custam 50% e recarregam 40% mais rápido; Força I.",
+          "description": "Por 10 s, as próximas 2 habilidades custam metade (de mana ou vigor, o que cada uma usar) e recarregam 40% mais rápido; Força I.",
           "mana": false
         }
       ],
@@ -10910,7 +10910,7 @@
           "kind": "skill",
           "skill": "alchemist_1_0",
           "name": "Ácido Corrosivo",
-          "description": "Poça ácida de 3 m por 4 s: Veneno, Fraqueza e deixa os hostis Expostos.",
+          "description": "Poça ácida de 3 m por 4 s: a cada segundo, dano de metade do poder, Veneno, Fraqueza, e deixa os hostis Expostos.",
           "value": 0.1,
           "excludes": []
         },
@@ -11130,7 +11130,7 @@
           "kind": "skill",
           "skill": "alchemist_2_0",
           "name": "Elixir Vital",
-          "description": "Cura 4 de vida, Regeneração II por 5 s e remove Veneno e Murchamento de você e aliados em 4 m.",
+          "description": "Cura de 4 a 6 de vida, conforme o atributo, Regeneração II por 5 s e remove Veneno e Murchamento de você e aliados em 4 m.",
           "value": 0.1,
           "excludes": []
         },
@@ -11220,7 +11220,7 @@
           "kind": "skill",
           "skill": "alchemist_2_1",
           "name": "Catalisador",
-          "description": "Por 10 s, as próximas 2 habilidades custam 50% e recarregam 40% mais rápido; Força I.",
+          "description": "Por 10 s, as próximas 2 habilidades custam metade (de mana ou vigor, o que cada uma usar) e recarregam 40% mais rápido; Força I.",
           "value": 0.1,
           "excludes": []
         },
@@ -11404,7 +11404,7 @@
           "range": 16,
           "branch": 0,
           "icon": "minecraft:elytra",
-          "description": "Salta sobre o hostil mirado e mergulha sobre ele com a lança.",
+          "description": "Salta sobre o hostil mirado e mergulha sobre ele com a lança. Sem hostil na mira, vira um salto para a frente.",
           "mana": false
         },
         {
@@ -11464,7 +11464,7 @@
           "range": 4,
           "branch": 2,
           "icon": "minecraft:wind_charge",
-          "description": "Arremessa hostis em 4 m para o alto; você ganha Salto II e Queda Lenta por 3 s.",
+          "description": "Arremessa hostis em 4 m para o alto (chefes não) e os deixa Atordoados; conta como golpe pesado nas reações. Você ganha Salto II e Queda Lenta por 3 s.",
           "mana": false
         }
       ],
@@ -11590,7 +11590,7 @@
           "kind": "skill",
           "skill": "lancer_0_1",
           "name": "Mergulho Celeste",
-          "description": "Salta sobre o hostil mirado e mergulha sobre ele com a lança.",
+          "description": "Salta sobre o hostil mirado e mergulha sobre ele com a lança. Sem hostil na mira, vira um salto para a frente.",
           "value": 0.1,
           "excludes": []
         },
@@ -12030,7 +12030,7 @@
           "kind": "skill",
           "skill": "lancer_2_1",
           "name": "Vendaval Ascendente",
-          "description": "Arremessa hostis em 4 m para o alto; você ganha Salto II e Queda Lenta por 3 s.",
+          "description": "Arremessa hostis em 4 m para o alto (chefes não) e os deixa Atordoados; conta como golpe pesado nas reações. Você ganha Salto II e Queda Lenta por 3 s.",
           "value": 0.1,
           "excludes": []
         },
@@ -16310,7 +16310,7 @@
           "range": 12,
           "branch": 2,
           "icon": "minecraft:ice",
-          "description": "Encerra o inimigo na mira em uma tumba de gelo real por 3 s. Ao fim, a tumba estoura: dano em 3 m e Estilhaço em quem estiver Congelado.",
+          "description": "Golpeia o inimigo na mira e o encerra numa tumba de gelo real por 3 s (chefes só levam o golpe). Ao fim, a tumba estoura: dano em 3 m e Estilhaço em quem estiver Congelado.",
           "mana": true
         },
         {
@@ -16325,7 +16325,7 @@
           "range": 8,
           "branch": 2,
           "icon": "minecraft:blue_ice",
-          "description": "Tudo em 8 m: o que está Congelado estilhaça de uma vez (x1,5); o resto fica Congelado e quase parado por 2,5 s.",
+          "description": "Tudo em 8 m com linha livre até você: o que está Congelado estilhaça de uma vez (x1,5); o resto leva 60% do golpe e fica Congelado e quase parado por 2,5 s.",
           "mana": true
         }
       ],
@@ -16800,7 +16800,7 @@
           "kind": "skill",
           "skill": "cryomancer_2_0",
           "name": "Tumba Congelada",
-          "description": "Encerra o inimigo na mira em uma tumba de gelo real por 3 s. Ao fim, a tumba estoura: dano em 3 m e Estilhaço em quem estiver Congelado.",
+          "description": "Golpeia o inimigo na mira e o encerra numa tumba de gelo real por 3 s (chefes só levam o golpe). Ao fim, a tumba estoura: dano em 3 m e Estilhaço em quem estiver Congelado.",
           "value": 0.1,
           "excludes": []
         },
@@ -16890,7 +16890,7 @@
           "kind": "skill",
           "skill": "cryomancer_2_1",
           "name": "Zero Absoluto",
-          "description": "Tudo em 8 m: o que está Congelado estilhaça de uma vez (x1,5); o resto fica Congelado e quase parado por 2,5 s.",
+          "description": "Tudo em 8 m com linha livre até você: o que está Congelado estilhaça de uma vez (x1,5); o resto leva 60% do golpe e fica Congelado e quase parado por 2,5 s.",
           "value": 0.1,
           "excludes": []
         },

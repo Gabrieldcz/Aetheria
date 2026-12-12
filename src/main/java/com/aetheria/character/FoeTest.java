@@ -31,9 +31,12 @@ final class FoeTest {
     private record Case(String name,String vocation,String ability){}
     private static final List<Case> CASES=List.of(new Case("rally","warrior","warrior_2_1"),new Case("trap","ranger","ranger_1_0"),
         new Case("chain","artificer","artificer_1_1"),new Case("guard","warrior","warrior_2_0"));
+    /** Cast with nothing under the aim, looking at the sky: half the cost must come back, with the word on the action bar. */
+    private static final List<Case> EMPTY=List.of(new Case("mark","ranger","ranger_2_1"),new Case("curse","necromancer","necromancer_1_0"),
+        new Case("drain","necromancer","necromancer_2_0"),new Case("chain","mage","mage_2_0"));
     private static Run run;
     private static final class Run {
-        final UUID player;final boolean stop;int index,t,pass,fail;LivingEntity cow,zombie;boolean withZombie;
+        final UUID player;final boolean stop;int index,t,pass,fail,refunds0;double before;LivingEntity cow,zombie;boolean withZombie;
         Run(UUID player,boolean stop){this.player=player;this.stop=stop;}
     }
     static LiteralArgumentBuilder<ServerCommandSource> command(){
@@ -51,7 +54,9 @@ final class FoeTest {
         var r=run;if(r==null)return;
         var p=server.getPlayerManager().getPlayer(r.player);
         if(p==null||!p.isAlive()){Aetheria.LOGGER.error("[ClassQA] FAIL foes: the player went away");finish(server,r);return;}
-        var w=p.getServerWorld();long now=w.getTime();var c=CASES.get(r.index/2);r.withZombie=r.index%2==1;
+        var w=p.getServerWorld();long now=w.getTime();
+        if(r.index>=CASES.size()*2){empty(server,p,r,now);return;}
+        var c=CASES.get(r.index/2);r.withZombie=r.index%2==1;
         if(r.t==0){
             ClassTestCommands.become(p,CharacterCatalog.vocation(c.vocation()));ClassCombat.cancelActions(p);
             if(r.cow!=null)r.cow.discard();if(r.zombie!=null)r.zombie.discard();r.zombie=null;
@@ -73,8 +78,32 @@ final class FoeTest {
         if(ok)r.pass++;else r.fail++;
         Aetheria.LOGGER.info("[ClassQA] FOE {} zombie={} cowTouched={} zombieTouched={} cowHealth={} verdict={}",c.name(),r.withZombie,cowTouched,zombieTouched,
             String.format(java.util.Locale.ROOT,"%.1f",r.cow.getHealth()),ok?"PASS":"FAIL");
-        r.t=0;
-        if(++r.index<CASES.size()*2)return;
+        r.t=0;++r.index;
+    }
+    private static void empty(MinecraftServer server,ServerPlayerEntity p,Run r,long now){
+        int i=r.index-CASES.size()*2;
+        if(i>=EMPTY.size()){summary(server,r);return;}
+        var c=EMPTY.get(i);var a=CharacterCatalog.ability(c.ability());
+        if(r.t==0){
+            ClassTestCommands.become(p,CharacterCatalog.vocation(c.vocation()));ClassCombat.cancelActions(p);
+            if(r.cow!=null)r.cow.discard();if(r.zombie!=null)r.zombie.discard();r.cow=r.zombie=null;
+            p.networkHandler.requestTeleport(.5,FLOOR+1,.5,0,-40);p.setVelocity(Vec3d.ZERO);
+        }
+        if(r.t==6){
+            ResourceService.refill(p);ClassCombat.clearRecoveryForTest(p);SkillDataAttachment.set(p,SkillDataAttachment.get(p).withCooldown(c.ability(),0));
+            var res=com.aetheria.resources.ResourcesAttachment.get(p);r.before=a.mana()?res.mana():res.vigor();r.refunds0=com.aetheria.util.QaCounters.get("no_target_refund");
+            Aetheria.LOGGER.info("[ClassQA] FOECAST empty-{} result={}",c.name(),ClassCombat.cast(p,a,now,-1,true));
+        }
+        if(++r.t<40)return;
+        var res=com.aetheria.resources.ResourcesAttachment.get(p);double spent=r.before-(a.mana()?res.mana():res.vigor());
+        int refunds=com.aetheria.util.QaCounters.get("no_target_refund")-r.refunds0;
+        // What a full cast costs this character (flow, talents) is not a.cost(); the refund is half the listed cost.
+        boolean ok=refunds==1&&spent<a.cost();
+        if(ok)r.pass++;else r.fail++;
+        Aetheria.LOGGER.info("[ClassQA] FOE empty-{} listedCost={} spent={} refunds={} verdict={}",c.name(),a.cost(),String.format(java.util.Locale.ROOT,"%.1f",spent),refunds,ok?"PASS":"FAIL");
+        r.t=0;++r.index;
+    }
+    private static void summary(MinecraftServer server,Run r){
         Aetheria.LOGGER.info("[ClassQA] FOESUMMARY pass={} fail={} verdict={}",r.pass,r.fail,r.fail==0?"PASS":"FAIL");
         finish(server,r);
     }

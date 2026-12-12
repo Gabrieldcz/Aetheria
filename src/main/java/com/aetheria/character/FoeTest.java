@@ -380,7 +380,7 @@ final class FoeTest {
         }
         if(++r.t<70)return;
         com.aetheria.registry.ModSounds.qaListener=null;
-        boolean ok=r.heard.contains(c.expect())&&!r.heard.contains(c.never());
+        boolean ok=r.heard.stream().filter(n->n.equals(c.expect())).count()==1&&!r.heard.contains(c.never());
         if(ok)r.pass++;else r.fail++;
         Aetheria.LOGGER.info("[ClassQA] FOE family-{} heard={} expected={} never={} verdict={}",c.name(),r.heard,c.expect(),c.never(),ok?"PASS":"FAIL");
         p.clearStatusEffects();r.t=0;++r.index;

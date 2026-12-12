@@ -290,6 +290,8 @@ final class FoeTest {
             r.heard.clear();int start=r.t;com.aetheria.registry.ModSounds.qaListener=(name,at)->{if(name.equals(c[3])&&r.before<0)r.before=run.t-start;};
             Aetheria.LOGGER.info("[ClassQA] FOECAST fade-{} result={}",c[0],ClassCombat.cast(p,CharacterCatalog.ability(c[2]),now,-1,true));
         }
+        // The leap goes straight up and comes down on the platform: off its edge the fall would be the end of the test.
+        if(r.t>6&&c[0].equals("zephyrstep")){var v=p.getVelocity();p.setVelocity(0,v.y,0);p.velocityModified=true;}
         if(++r.t<320&&r.before<0)return;
         com.aetheria.registry.ModSounds.qaListener=null;
         // Heard, and only once the buff has had time to run (not as it is cast).

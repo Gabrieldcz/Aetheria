@@ -103,6 +103,8 @@ final class ElementalAbilities {
     private static void lift(LivingEntity e,double up){if(ClassCombat.boss(e))return;e.setVelocity(e.getVelocity().x*.3,up,e.getVelocity().z*.3);e.velocityModified=true;}
     /** Toca o primeiro destes efeitos que existir: sons novos recorrem a um mais antigo da mesma família. */
     private static void sound(ServerWorld w,Vec3d at,float volume,float pitch,String... names){ModSounds.play(w,at,ModSounds.first(names),SoundCategory.PLAYERS,volume,pitch);}
+    /** The sound of a blow landing, played where it lands: on the one struck, not on the caster (F2). */
+    private static void struck(ServerWorld w,LivingEntity e,float volume,float pitch,String... names){sound(w,e.getBoundingBox().getCenter(),volume,pitch,names);}
     private static boolean active(Map<UUID,Long> timer,UUID id,long now){return timer.getOrDefault(id,0L)>now;}
     static boolean draining(ServerPlayerEntity p,long now){return active(DRAIN,p.getUuid(),now);}
     private static CharacterCatalog.Ability owned(ServerPlayerEntity p,String effect){var v=CharacterService.vocation(p);if(v==null)return null;for(var s:v.skills())if(s.effect().equals(effect))return s;return null;}
@@ -294,23 +296,24 @@ final class ElementalAbilities {
         }
         return null;
     }
-    private static void line(ServerPlayerEntity p,CharacterCatalog.Ability a,Vec3d dir,double reach,int style,boolean spikes,BiConsumer<ServerPlayerEntity,LivingEntity> each){
+    private static boolean line(ServerPlayerEntity p,CharacterCatalog.Ability a,Vec3d dir,double reach,int style,boolean spikes,BiConsumer<ServerPlayerEntity,LivingEntity> each){
         var w=p.getServerWorld();Vec3d f=flat(dir),start=p.getPos();int steps=(int)Math.min(14,Math.round(reach));
         var points=new ArrayList<Vec3d>();Vec3d last=snap(p,start);
         for(int i=1;i<=steps;i++){Vec3d at=creep(w,last,start.x+f.x*i,start.z+f.z*i);if(at==null)break;points.add(at);last=at;}
-        if(points.isEmpty())return;
+        if(points.isEmpty())return false;
         AbilityFx.fissure(w,points.getFirst(),points.getLast(),1.1,col(a),style,points.size(),16);
         var struck=new HashSet<UUID>();
         for(int i=0;i<points.size();i++){
             Vec3d at=points.get(i);int step=i;
             later(p,i+1,q->{
                 var qw=q.getServerWorld();
-                for(var e:ClassCombat.around(q,at.add(0,.5,0),1.3))if(struck.add(e.getUuid()))each.accept(q,e);
+                for(var e:ClassCombat.around(q,at.add(0,.5,0),1.3))if(struck.add(e.getUuid())){each.accept(q,e);struck(qw,e,.7F,1.1F,style==0?"rock_impact":"frost_shatter");}
                 if(style==0)dust(qw,at,8,.3,.18);else qw.spawnParticles(ParticleTypes.SNOWFLAKE,at.x,at.y+.4,at.z,6,.3,.4,.3,.03);
                 // Estalagmites que ficam de pé por menos de um segundo: blocos reais, colocados só no ar e retirados depois.
                 if(spikes&&step%2==1){var ground=floor(qw,at,0,1);if(ground!=null)ElementalTerrainService.raise(q,ground.up(),Blocks.POINTED_DRIPSTONE.getDefaultState(),0,14,3,0,Kind.PILLAR);}
             });
         }
+        return true;
     }
     /** Prende um alvo em gelo: um golpe, uma jaula de gelo translúcido ao redor e uma tampa quando há espaço. Retorna o grupo da jaula. */
     private static int encase(ServerPlayerEntity p,CharacterCatalog.Ability a,LivingEntity t,float scale,int life){
@@ -421,7 +424,7 @@ final class ElementalAbilities {
                     if(extra!=null)pillar(p,a,extra.getPos(),AbilityMath.TARGET_EXTRA_POWER);
                 }
             }
-            case "fissure"->{line(p,a,dir,ClassCombat.zoneRadius(p,a,r),0,true,(q,e)->{ClassCombat.hit(q,e,a,1);lift(e,.55);});AbilityFx.shake(w,p.getPos(),10,8,.5F);sound(w,p.getPos(),1.1F,1,"earth_fissure","earth_quake");}
+            case "fissure"->{if(line(p,a,dir,ClassCombat.zoneRadius(p,a,r),0,true,(q,e)->{ClassCombat.hit(q,e,a,1);lift(e,.55);})){AbilityFx.shake(w,p.getPos(),10,8,.5F);sound(w,p.getPos().add(flat(dir).multiply(2)),1.1F,1,"earth_fissure","earth_quake");}}
             case "basaltskin"->{
                 int t=ClassCombat.buffTicks(p,a,160);BASALT.put(id,now+t);
                 p.addStatusEffect(new StatusEffectInstance(StatusEffects.RESISTANCE,t,0));ClassCombat.absorb(p,6+(ClassCombat.augmented(p,a,AbilityMath.Augment.BUFF)?4:0));
@@ -551,10 +554,10 @@ final class ElementalAbilities {
                 for(var e:ClassCombat.targets(p,eye,r)){
                     Vec3d to=e.getBoundingBox().getCenter().subtract(eye);if(to.lengthSquared()>=.01&&dir.dotProduct(to.normalize())<=.6)continue;
                     boolean wet=ClassCombat.has(e,State.SOAKED,now);
-                    if(ClassCombat.hit(p,e,a,1)>0){e.extinguish();if(wet)pull(e,p.getPos(),.7,.15);else push(e,p.getPos(),.4,.1);}
+                    if(ClassCombat.hit(p,e,a,1)>0){e.extinguish();if(wet)pull(e,p.getPos(),.7,.15);else push(e,p.getPos(),.4,.1);struck(w,e,.8F,1,"wave_crash","water_splash");}
                 }
                 douse(p,p.getPos().add(0,.5,0),dir,Math.min(r,8),2);
-                AbilityFx.arc(w,p,dir,r,c,AbilityFx.ARC_WATER,0,9);w.spawnParticles(ParticleTypes.SPLASH,eye.x+dir.x*2,eye.y-.4,eye.z+dir.z*2,14,.8,.2,.8,.1);sound(w,p.getPos(),.9F,1,"water_whip","water_splash");
+                AbilityFx.arc(w,p,dir,r,c,AbilityFx.ARC_WATER,0,9);w.spawnParticles(ParticleTypes.SPLASH,eye.x+dir.x*2,eye.y-.4,eye.z+dir.z*2,14,.8,.2,.8,.1);sound(w,eye.add(dir.multiply(Math.min(r,4))),.7F,1,"water_whip","water_splash");
             }
             case "tidalwave"->{
                 Vec3d f=flat(dir),side=new Vec3d(-f.z,0,f.x),start=snap(p,p.getPos().add(f.multiply(1.2)));
@@ -568,7 +571,7 @@ final class ElementalAbilities {
                     for(var e:qw.getEntitiesByClass(LivingEntity.class,new Box(next,next).expand(half+1.5,3,half+1.5),e->ClassCombat.enemy(q,e))){
                         Vec3d rel=e.getPos().subtract(next);double fw=rel.dotProduct(f),lat=rel.dotProduct(side);
                         if(Math.abs(lat)>half||fw<-1.2||fw>1.4||Math.abs(rel.y)>2.6)continue;
-                        if(struck.add(e.getUuid()))ClassCombat.hit(q,e,a,1);else ClassCombat.state(e,State.SOAKED,t);
+                        if(struck.add(e.getUuid())){ClassCombat.hit(q,e,a,1);struck(qw,e,.9F,1,"wave_crash","water_splash");}else ClassCombat.state(e,State.SOAKED,t);
                         e.extinguish();
                         if(!ClassCombat.boss(e)){e.setVelocity(f.x*speed*1.05,Math.max(e.getVelocity().y,.12),f.z*speed*1.05);e.velocityModified=true;}
                     }
@@ -723,8 +726,8 @@ final class ElementalAbilities {
                 // Três cortes, cada um num leque mais largo que o anterior; os seguintes caem nos ticks em que a coreografia alterna as mãos.
                 int stage=cast.echo()?Math.min(2,BARRAGE.merge(id,1,Integer::sum)):0;if(!cast.echo())BARRAGE.put(id,0);
                 double[] dots={.6,.45,.3};float[] scale={.7F,.8F,1F};double reach=r*(.8+.1*stage);Vec3d eye=p.getEyePos(),look=dir.normalize();
-                for(var e:ClassCombat.targets(p,eye,reach)){Vec3d to=e.getBoundingBox().getCenter().subtract(eye);if(to.lengthSquared()<.01||look.dotProduct(to.normalize())>dots[stage])ClassCombat.hit(p,e,a,scale[stage]);}
-                AbilityFx.arc(w,p,look,reach,c,AbilityFx.ARC_WIND,stage,8);sound(w,p.getPos(),.9F,1+stage*.1F,"wind_slice","wind_gust");
+                for(var e:ClassCombat.targets(p,eye,reach)){Vec3d to=e.getBoundingBox().getCenter().subtract(eye);if(to.lengthSquared()<.01||look.dotProduct(to.normalize())>dots[stage]){ClassCombat.hit(p,e,a,scale[stage]);struck(w,e,.7F,1.2F+stage*.1F,"wind_slice","wind_gust");}}
+                AbilityFx.arc(w,p,look,reach,c,AbilityFx.ARC_WIND,stage,8);sound(w,eye.add(look.multiply(Math.min(reach,3))),.5F,1+stage*.1F,"wind_gust","wind_slice");
                 if(!cast.echo())for(int after:AbilityMath.followUpTicks(effect))ClassCombat.CASTS.add(new ClassCombat.Cast(id,a,o,dir,now,after,w.getRegistryKey(),true,cast.lock(),cast.assist()));
             }
             case "stormeye"->{
@@ -826,13 +829,13 @@ final class ElementalAbilities {
                 ClassAbilities.arrive(p,a,chain.size()*3+1);
             }
             // ============================================================ CRIOMANTE
-            case "frostspikes"->{line(p,a,dir,ClassCombat.zoneRadius(p,a,r),1,false,(q,e)->{ClassCombat.hit(q,e,a,1);lift(e,.3);});sound(w,p.getPos(),1,1,"ice_spike","frost_shatter");}
+            case "frostspikes"->{if(line(p,a,dir,ClassCombat.zoneRadius(p,a,r),1,false,(q,e)->{ClassCombat.hit(q,e,a,1);lift(e,.3);}))sound(w,p.getPos().add(flat(dir).multiply(2)),1,1,"ice_spike","frost_shatter");}
             case "blizzard"->{
                 Vec3d at=AimService.ground(p,cast,o,dir,r);double radius=ClassCombat.zoneRadius(p,a,5.5);int life=120;var stacks=new HashMap<UUID,Integer>();
                 var f=field(p,a,at,false,life,20,radius,(q,fl,age)->{
                     var qw=q.getServerWorld();
                     for(var e:ClassCombat.around(q,fl.center.add(0,.6,0),fl.radius)){
-                        ClassCombat.hit(q,e,a,1);
+                        ClassCombat.hit(q,e,a,1);struck(qw,e,.5F,1.3F,"frost_shatter");
                         // A terceira rajada que pega a mesma vítima a congela onde está.
                         if(stacks.merge(e.getUuid(),1,Integer::sum)==3){ClassCombat.status(q,a,e,StatusEffects.SLOWNESS,40,6);AbilityFx.reaction(qw,e.getBoundingBox().getCenter(),1.4,c,FX_ICE);sound(qw,e.getPos(),.8F,1,"ice_tomb","frost_shatter");}
                     }
@@ -865,11 +868,11 @@ final class ElementalAbilities {
             }
             case "absolutezero"->{
                 Vec3d centre=p.getPos();double radius=ClassCombat.zoneRadius(p,a,Math.min(8,r));
-                for(var e:ClassCombat.around(p,centre.add(0,.8,0),radius))ClassCombat.hit(p,e,a,ClassCombat.has(e,State.CHILL,now)?1F:.6F);
+                int heard=0;for(var e:ClassCombat.around(p,centre.add(0,.8,0),radius)){ClassCombat.hit(p,e,a,ClassCombat.has(e,State.CHILL,now)?1F:.6F);if(heard++<6)struck(w,e,.7F,1.1F,"frost_shatter");}
                 AbilityFx.ring(w,centre.add(0,.05,0),radius,c,22);AbilityFx.reaction(w,centre.add(0,1,0),radius,c,FX_ICE);AbilityFx.burst(w,p.getEyePos(),radius*.4,c);
                 w.spawnParticles(ParticleTypes.SNOWFLAKE,centre.x,centre.y+1,centre.z,80,radius*.5,.8,radius*.5,.12);
                 // Felt over the area and six blocks past it, not twenty; never by the caster's allies (F2).
-                AbilityFx.shakeFoes(w,p,centre,radius+6,12,.9F);sound(w,centre,1.2F,.8F,"frost_shatter");sound(w,centre,1,.9F,"ice_tomb","stun_crash");
+                AbilityFx.shakeFoes(w,p,centre,radius+6,12,.9F);sound(w,centre,1.2F,.85F,"ice_tomb","stun_crash");
             }
             default->{return false;}
         }

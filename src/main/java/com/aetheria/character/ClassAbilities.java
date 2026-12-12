@@ -177,6 +177,9 @@ final class ClassAbilities {
         // so a bite is heard as well as seen (F2: the later pulses of the flasks were silent).
         if(age>0&&HAZARDS.contains(a.effect())&&!a.effect().equals("tempest"))
         {com.aetheria.registry.ModSounds.play(w,center,ClassCombat.impactSound(a.effect()),SoundCategory.PLAYERS,.35F,1.25F);com.aetheria.util.QaCounters.bump("pool_pulse_sound");}
+        // The bard's songs renew (the anthem) or heal (the ballad) on every pulse after the first: a soft chime marks each.
+        if(age>0&&(a.effect().equals("anthem")||a.effect().equals("ballad")))
+        {com.aetheria.registry.ModSounds.play(w,center,"holy_chime",SoundCategory.PLAYERS,.3F,a.effect().equals("anthem")?1.35F:1.15F);com.aetheria.util.QaCounters.bump("field_pulse_sound");}
         switch(a.effect()){
             case "tempest"->{var found=ClassCombat.around(p,center.add(0,.6,0),radius);if(found.isEmpty())break;var e=found.get(w.random.nextInt(found.size()));Vec3d at=e.getPos();AbilityFx.telegraph(w,at,1.3,c,8,2);later(p,8,q->strike(q,a,at,1.4,1));}
             case "cyclone"->{if(age<30){for(var e:ClassCombat.around(p,center.add(0,.6,0),radius))if(!ClassCombat.boss(e)){Vec3d d=center.subtract(e.getPos());e.setVelocity(d.normalize().multiply(.35).add(0,.08,0));e.velocityModified=true;}}

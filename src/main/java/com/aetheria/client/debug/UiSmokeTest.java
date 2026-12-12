@@ -349,7 +349,8 @@ public final class UiSmokeTest {
         if(!c.player.getAbilities().flying){c.player.getAbilities().flying=true;c.player.sendAbilitiesUpdate();}
         if(sideQuests==null){
             sideQuests=com.aetheria.quests.Quests.dataDefinitions().stream().filter(q->q.id().startsWith("side_")).sorted(java.util.Comparator.comparing(com.aetheria.quests.QuestDefinition::id)).toList();
-            require(sideQuests.size()==12,"Exactly twelve narrative secondary quests synchronized");
+            // Twelve at first; the six beast hunts (side_13 to side_18) joined later, all given by the residents.
+            require(sideQuests.size()==18,"All eighteen secondary quests synchronized ("+sideQuests.size()+")");
             try{sideLocations=com.google.gson.JsonParser.parseString(Files.readString(c.runDirectory.toPath().resolve("quest-locations.json"))).getAsJsonObject();}catch(IOException e){throw new IllegalStateException(e);}
             var previous=c.runDirectory.toPath().resolve("side-results.json");
             if(Files.exists(previous)){
@@ -377,9 +378,12 @@ public final class UiSmokeTest {
             if(sideStage!=0 && System.nanoTime()-sideStarted>480_000_000_000L)throw new IllegalStateException("PENDENTE: teto de 8 minutos");
             switch(sideStage){
                 case 0 -> {sideStarted=System.nanoTime();sideMoveNpc(c,q.npc());sidePage=0;sideStage=1;if(sideResumed&&questData().active().contains(q.id())){sideStep=0;sideStage=4;}}
-                case 1 -> {npcTalk(c,q.npc());sideStage=2;}
-                case 2 -> {var screen=sideScreen(c);if(screen==null)throw new IllegalStateException("Dialogue absent");if(!screen.dialogue().quest().equals(q.id())){if(++sidePage>16)throw new IllegalStateException("Quest absent from NPC choices");screen.action("next");return;}screen.action("accept");sideStage=3;}
-                case 3 -> {require(questData().active().contains(q.id()),q.id()+" accepted by its NPC");sideStep=0;sideStage=4;}
+                // F8: a side story begins by itself once the player is near whoever gives it; nothing is clicked to accept it.
+                // The eight residents stand side by side, so up to three (QuestTriggers.CONTEXT_LIMIT) may already be under way.
+                case 1 -> {
+                    if(questData().active().contains(q.id())){Aetheria.LOGGER.info("[SideQA] {} began by itself beside {} after {} checks",q.id(),q.npc(),sidePage);sideStep=0;sideStage=4;return;}
+                    if(++sidePage>20)throw new IllegalStateException("did not begin by itself beside "+q.npc()+"; active="+questData().active());
+                }
                 case 4 -> {
                     if(sideStep>=q.objectives().size()){sideMoveNpc(c,com.aetheria.quests.StoryNpcs.recipient(q));sideStage=7;return;}
                     var o=q.objectives().get(sideStep);if(questData().progress().getOrDefault(com.aetheria.quests.PlayerQuestData.key(q.id(),sideStep),0)>=o.count()){sideStep++;return;}c.setScreen(null);

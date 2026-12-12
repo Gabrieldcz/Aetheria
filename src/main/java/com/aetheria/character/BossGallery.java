@@ -23,7 +23,7 @@ import net.minecraft.util.Identifier;
  */
 final class BossGallery {
     private static final int FLOOR=109;
-    private static MobEntity mob;private static String shown;private static int wait=-1,move,tick;
+    private static MobEntity mob;private static String shown;private static int wait=-1,move,tick;private static boolean fresh;
 
     static LiteralArgumentBuilder<ServerCommandSource> command(){
         return CommandManager.literal("bossgallery")
@@ -46,7 +46,7 @@ final class BossGallery {
             if(type==null||!(type.create(w) instanceof MobEntity e)){Aetheria.LOGGER.error("[ElementalQA] FAIL bossgallery: no boss {}",id);return 0;}
             e.refreshPositionAndAngles(.5,FLOOR+1,.5,180,0);e.initialize(w,w.getLocalDifficulty(e.getBlockPos()),SpawnReason.COMMAND,null);
             e.setAiDisabled(true);e.setPersistent();e.setSilent(true);e.addCommandTag("elementalqa");
-            w.spawnEntity(e);mob=e;shown=id;
+            w.spawnEntity(e);mob=e;shown=id;fresh=true;
         }
         // The boss faces north (yaw 180); the viewer walks round it.
         mob.refreshPositionAndAngles(.5,FLOOR+1,.5,180,0);mob.setBodyYaw(180);mob.setHeadYaw(180);mob.setPitch(0);
@@ -56,13 +56,16 @@ final class BossGallery {
         double eye=FLOOR+1+p.getStandingEyeHeight();float pitch=(float)Math.toDegrees(Math.atan2(eye-midY,back));
         float yaw=(float)Math.toDegrees(Math.atan2(-(.5-x),.5-z));
         p.networkHandler.requestTeleport(x,FLOOR+1,z,yaw,pitch);
-        move=m;tick=t;wait=6;
+        // A boss just spawned turns on the client for a while: give the first view of each one more time.
+        move=m;tick=t;wait=fresh?40:16;fresh=false;
         Aetheria.LOGGER.info("[ElementalQA] BOSSGALLERY {} view={} move={} tick={} height={} width={}",id,view,m,t,String.format(java.util.Locale.ROOT,"%.2f",h),String.format(java.util.Locale.ROOT,"%.2f",wd));
         return 1;
     }
     /** Waits for the clients to have the boss, sets the pose, then freezes the game the tick after. */
     static void tick(MinecraftServer server){
         if(wait<0||mob==null)return;
+        // The body turns toward the head a few degrees a tick: hold all three on the north until the freeze.
+        mob.setYaw(180);mob.setBodyYaw(180);mob.setHeadYaw(180);mob.prevBodyYaw=180;mob.prevHeadYaw=180;mob.prevYaw=180;
         if(--wait==1&&mob instanceof UnderworldBoss b)b.qaPose(move,tick);
         if(wait==0){server.getTickManager().setFrozen(true);wait=-1;}
     }

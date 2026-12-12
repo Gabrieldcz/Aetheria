@@ -241,11 +241,12 @@ public final class ElementalSmokeTest {
             for(var rig:moves.entrySet()){
                 String id=rig.getKey();if(!which.equals("all")&&!java.util.List.of(which.split("\\+")).contains(id))continue;
                 for(String view:new String[]{"front","three","side","back"}){
-                    at(t,()->cmd("behaviourqa bossgallery "+id+" "+view+" 0 0"));at(t+30,()->shot("gallery-"+id+"-"+view+".png"));t+=36;
+                    int wait=view.equals("front")?58:34;
+                    at(t,()->cmd("behaviourqa bossgallery "+id+" "+view+" 0 0"));at(t+wait,()->shot("gallery-"+id+"-"+view+".png"));t+=wait+6;
                 }
                 for(int m=1;m<=rig.getValue();m++)for(int frame:new int[]{11,15}){
                     int move=m;
-                    at(t,()->cmd("behaviourqa bossgallery "+id+" three "+move+" "+frame));at(t+30,()->shot("gallery-"+id+"-m"+move+"-t"+frame+".png"));t+=36;
+                    at(t,()->cmd("behaviourqa bossgallery "+id+" three "+move+" "+frame));at(t+34,()->shot("gallery-"+id+"-m"+move+"-t"+frame+".png"));t+=40;
                 }
             }
             int done=t;

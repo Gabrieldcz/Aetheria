@@ -49,6 +49,13 @@ final class FoeTest {
     private static final List<String[]> ONCE=List.of(new String[]{"fury","berserker","berserker_0_0"},new String[]{"aspect","druid","druid_1_0"},
         new String[]{"dash","monk","monk_1_0"},new String[]{"lunge","assassin","assassin_2_0"},new String[]{"basaltskin","geomancer","geomancer_1_1"},
         new String[]{"firedash","pyromancer","pyromancer_1_0"},new String[]{"tidesurf","hydromancer","hydromancer_1_0"},new String[]{"ashmantle","pyromancer","pyromancer_1_1"});
+    /** F2: an elemental blow is heard where it lands, not on the caster; a line that cannot be born (a wall against the caster) is silent. */
+    private record Land(String name,String vocation,String ability,boolean blocked){}
+    private static final List<Land> LAND=List.of(new Land("fissure","geomancer","geomancer_1_0",false),new Land("fissure-blocked","geomancer","geomancer_1_0",true),
+        new Land("frostspikes","cryomancer","cryomancer_0_0",false),new Land("frostspikes-blocked","cryomancer","cryomancer_0_0",true),
+        new Land("waterwhip","hydromancer","hydromancer_initiate",false),new Land("tidalwave","hydromancer","hydromancer_0_0",false),
+        new Land("galebarrage","aeromancer","aeromancer_2_0",false),new Land("blizzard","cryomancer","cryomancer_0_1",false),
+        new Land("absolutezero","cryomancer","cryomancer_2_1",false));
     private static Run run;
     private static final class Run {
         final UUID player;final boolean stop;int index,t,pass,fail,refunds0;double before;LivingEntity cow,zombie;boolean withZombie;final List<String> heard=new java.util.ArrayList<>();
@@ -165,7 +172,7 @@ final class FoeTest {
         r.t=0;++r.index;
     }
     private static void once(MinecraftServer server,ServerPlayerEntity p,Run r,long now,int i){
-        if(i>=ONCE.size()){summary(server,r);return;}
+        if(i>=ONCE.size()){land(server,p,r,now,i-ONCE.size());return;}
         var c=ONCE.get(i);
         if(r.t==0){
             ClassTestCommands.become(p,CharacterCatalog.vocation(c[1]));ClassCombat.cancelActions(p);
@@ -183,6 +190,36 @@ final class FoeTest {
         boolean ok=!r.heard.isEmpty()&&new java.util.HashSet<>(r.heard).size()==r.heard.size()&&(family==0||family==1&&r.heard.stream().allMatch(n->n.startsWith("cast_")||n.equals("strike_swing")));
         if(ok)r.pass++;else r.fail++;
         Aetheria.LOGGER.info("[ClassQA] FOE once-{} heard={} verdict={}",c[0],r.heard,ok?"PASS":"FAIL");
+        r.t=0;++r.index;
+    }
+    private static void land(MinecraftServer server,ServerPlayerEntity p,Run r,long now,int i){
+        if(i>=LAND.size()){summary(server,r);return;}
+        var c=LAND.get(i);var w=p.getServerWorld();
+        if(r.t==0){
+            ClassTestCommands.become(p,CharacterCatalog.vocation(c.vocation()));ClassCombat.cancelActions(p);
+            if(r.cow!=null)r.cow.discard();if(r.zombie!=null)r.zombie.discard();r.cow=r.zombie=null;
+            for(int x=-3;x<=3;x++)for(int y=FLOOR+1;y<=FLOOR+5;y++)w.setBlockState(new net.minecraft.util.math.BlockPos(x,y,1),(c.blocked()?net.minecraft.block.Blocks.STONE:net.minecraft.block.Blocks.AIR).getDefaultState());
+            if(!c.blocked())r.zombie=spawn(p,EntityType.ZOMBIE,.5);
+            p.networkHandler.requestTeleport(.5,FLOOR+1,.5,0,12);p.setVelocity(Vec3d.ZERO);
+        }
+        if(r.t==6){
+            ResourceService.refill(p);ClassCombat.clearRecoveryForTest(p);SkillDataAttachment.set(p,SkillDataAttachment.get(p).withCooldown(c.ability(),0));
+            r.heard.clear();
+            // Each sound of the blow is filed by where it plays: on the zombie, on the caster, or elsewhere (the tip of a lash, the line's start).
+            com.aetheria.registry.ModSounds.qaListener=(name,at)->{
+                if(name.startsWith("cast_"))return;
+                String where=r.zombie!=null&&at.distanceTo(r.zombie.getBoundingBox().getCenter())<1.6?"target":at.distanceTo(p.getPos())<1.2||at.distanceTo(p.getEyePos())<1.2?"caster":"away";
+                r.heard.add(where+":"+name);
+            };
+            Aetheria.LOGGER.info("[ClassQA] FOECAST land-{} result={}",c.name(),ClassCombat.cast(p,CharacterCatalog.ability(c.ability()),now,-1,true));
+        }
+        if(++r.t<80)return;
+        com.aetheria.registry.ModSounds.qaListener=null;
+        boolean atCaster=r.heard.stream().anyMatch(n->n.startsWith("caster:")),onTarget=r.heard.stream().anyMatch(n->n.startsWith("target:"));
+        boolean ok=c.blocked()?r.heard.isEmpty():onTarget&&!atCaster;
+        if(ok)r.pass++;else r.fail++;
+        Aetheria.LOGGER.info("[ClassQA] FOE land-{} heard={} hurt={} verdict={}",c.name(),r.heard,r.zombie!=null&&r.zombie.getHealth()<HEALTH,ok?"PASS":"FAIL");
+        if(i==LAND.size()-1)for(int x=-3;x<=3;x++)for(int y=FLOOR+1;y<=FLOOR+5;y++)w.setBlockState(new net.minecraft.util.math.BlockPos(x,y,1),net.minecraft.block.Blocks.AIR.getDefaultState());
         r.t=0;++r.index;
     }
     private static void summary(MinecraftServer server,Run r){

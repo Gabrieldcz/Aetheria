@@ -298,8 +298,12 @@ public final class CityQuarters {
         if(Boolean.getBoolean("aetheria.isolatedQa"))Aetheria.LOGGER.info("[City] lift id={} lot={},{} gap={} rise={} lift={}",r.id(),lot.x(),lot.z(),lot.gap(),ground-r.y(),up);
         return up;
     }
-    /** A lot fronting the verge (no path) still takes one block: its step stands on the verge as a stoop. */
-    static int lift(int rise,int gap){return Math.max(0,Math.min(Math.min(3,Math.max(1,gap)),rise/3));}
+    /**
+     * A lot fronting the verge (no path) still takes up to two blocks: its front row holds the steps, one straight up to
+     * the door for a single block, two climbing along the row (beside the door, then onto the sill) for two.
+     */
+    static int lift(int rise,int gap){return Math.max(0,Math.min(maxLift(gap),rise/3));}
+    static int maxLift(int gap){return gap==0?2:Math.min(3,gap);}
     static boolean house(ServerWorld w,CityRegion r,Style st,Lot lot,Trade forced,int lift){
         var rnd=new Random(lot.seed());
         int W=lot.front().getAxis()==Direction.Axis.Z?lot.w():lot.d(),D=lot.front().getAxis()==Direction.Axis.Z?lot.d():lot.w();
@@ -369,7 +373,14 @@ public final class CityQuarters {
             if(k<=lift){int y=1-k;for(int d=-lift;d<y;d++)f.set(door,d,-k,st.base());
                 f.set(door,y,-k,Blocks.STONE_BRICK_STAIRS.getDefaultState().with(StairsBlock.FACING,Direction.SOUTH));for(int u=y+1;u<=y+2;u++)f.set(door,u,-k,Blocks.AIR);continue;}
             f.set(door,-lift,-k,k%3==0?Blocks.COBBLESTONE:Blocks.DIRT_PATH);for(int y=1-lift;y<=2-lift;y++)f.set(door,y,-k,Blocks.AIR);}
-        if(lift>0&&lot.gap()==0)f.set(door,0,-1,Blocks.STONE_BRICK_STAIRS.getDefaultState().with(StairsBlock.FACING,Direction.SOUTH));
+        if(lift==1&&lot.gap()==0)f.set(door,0,-1,Blocks.STONE_BRICK_STAIRS.getDefaultState().with(StairsBlock.FACING,Direction.SOUTH));
+        if(lift==2&&lot.gap()==0){
+            // Two blocks over the verge and no path: the flight runs along the front row, up from the verge beside the
+            // door and then sideways onto the sill, so the facade stays as it is.
+            f.set(door-1,-1,-1,Blocks.STONE_BRICK_STAIRS.getDefaultState().with(StairsBlock.FACING,Direction.SOUTH));
+            f.set(door-1,0,-1,Blocks.AIR);
+            f.set(door,0,-1,Blocks.STONE_BRICK_STAIRS.getDefaultState().with(StairsBlock.FACING,Direction.EAST));
+        }
         f.set(door,1,-1,Blocks.AIR);
         if(jetty&&floors>1)f.set(door+1,3,-1,Blocks.LANTERN.getDefaultState().with(LanternBlock.HANGING,true));
         else{f.set(door+1,3,-1,Blocks.SPRUCE_TRAPDOOR.getDefaultState().with(TrapdoorBlock.HALF,BlockHalf.TOP));f.set(door+1,2,-1,Blocks.LANTERN.getDefaultState().with(LanternBlock.HANGING,true));}

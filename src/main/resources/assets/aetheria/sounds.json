@@ -9192,5 +9192,158 @@
       }
     ],
     "subtitle": "subtitles.aetheria.amb_loop.forest"
+  },
+  "creature.tide_warden.ambient": {
+    "sounds": [
+      {
+        "name": "aetheria:creature/guardian_tide_idle_0",
+        "pitch": 1.0
+      },
+      {
+        "name": "aetheria:creature/guardian_tide_idle_1",
+        "pitch": 0.97
+      },
+      {
+        "name": "aetheria:creature/guardian_tide_idle_2",
+        "pitch": 1.03
+      }
+    ],
+    "subtitle": "subtitles.aetheria.creature.tide_warden.ambient"
+  },
+  "creature.tide_warden.hurt": {
+    "sounds": [
+      {
+        "name": "aetheria:creature/guardian_tide_hurt_0",
+        "pitch": 1.0
+      },
+      {
+        "name": "aetheria:creature/guardian_tide_hurt_1",
+        "pitch": 0.97
+      },
+      {
+        "name": "aetheria:creature/guardian_tide_hurt_2",
+        "pitch": 1.03
+      }
+    ],
+    "subtitle": "subtitles.aetheria.creature.tide_warden.hurt"
+  },
+  "creature.tide_warden.death": {
+    "sounds": [
+      {
+        "name": "aetheria:creature/guardian_tide_death_0",
+        "pitch": 1.0
+      },
+      {
+        "name": "aetheria:creature/guardian_tide_death_1",
+        "pitch": 0.97
+      },
+      {
+        "name": "aetheria:creature/guardian_tide_death_2",
+        "pitch": 1.03
+      }
+    ],
+    "subtitle": "subtitles.aetheria.creature.tide_warden.death"
+  },
+  "creature.root_herald.ambient": {
+    "sounds": [
+      {
+        "name": "aetheria:creature/guardian_root_idle_0",
+        "pitch": 1.0
+      },
+      {
+        "name": "aetheria:creature/guardian_root_idle_1",
+        "pitch": 0.97
+      },
+      {
+        "name": "aetheria:creature/guardian_root_idle_2",
+        "pitch": 1.03
+      }
+    ],
+    "subtitle": "subtitles.aetheria.creature.root_herald.ambient"
+  },
+  "creature.root_herald.hurt": {
+    "sounds": [
+      {
+        "name": "aetheria:creature/guardian_root_hurt_0",
+        "pitch": 1.0
+      },
+      {
+        "name": "aetheria:creature/guardian_root_hurt_1",
+        "pitch": 0.97
+      },
+      {
+        "name": "aetheria:creature/guardian_root_hurt_2",
+        "pitch": 1.03
+      }
+    ],
+    "subtitle": "subtitles.aetheria.creature.root_herald.hurt"
+  },
+  "creature.root_herald.death": {
+    "sounds": [
+      {
+        "name": "aetheria:creature/guardian_root_death_0",
+        "pitch": 1.0
+      },
+      {
+        "name": "aetheria:creature/guardian_root_death_1",
+        "pitch": 0.97
+      },
+      {
+        "name": "aetheria:creature/guardian_root_death_2",
+        "pitch": 1.03
+      }
+    ],
+    "subtitle": "subtitles.aetheria.creature.root_herald.death"
+  },
+  "creature.void_echo.ambient": {
+    "sounds": [
+      {
+        "name": "aetheria:creature/guardian_void_idle_0",
+        "pitch": 1.0
+      },
+      {
+        "name": "aetheria:creature/guardian_void_idle_1",
+        "pitch": 0.97
+      },
+      {
+        "name": "aetheria:creature/guardian_void_idle_2",
+        "pitch": 1.03
+      }
+    ],
+    "subtitle": "subtitles.aetheria.creature.void_echo.ambient"
+  },
+  "creature.void_echo.hurt": {
+    "sounds": [
+      {
+        "name": "aetheria:creature/guardian_void_hurt_0",
+        "pitch": 1.0
+      },
+      {
+        "name": "aetheria:creature/guardian_void_hurt_1",
+        "pitch": 0.97
+      },
+      {
+        "name": "aetheria:creature/guardian_void_hurt_2",
+        "pitch": 1.03
+      }
+    ],
+    "subtitle": "subtitles.aetheria.creature.void_echo.hurt"
+  },
+  "creature.void_echo.death": {
+    "sounds": [
+      {
+        "name": "aetheria:creature/guardian_void_death_0",
+        "pitch": 1.0
+      },
+      {
+        "name": "aetheria:creature/guardian_void_death_1",
+        "pitch": 0.97
+      },
+      {
+        "name": "aetheria:creature/guardian_void_death_2",
+        "pitch": 1.03
+      }
+    ],
+    "subtitle": "subtitles.aetheria.creature.void_echo.death"
   }
 }

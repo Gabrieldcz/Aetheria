@@ -7177,5 +7177,14 @@
   "tooltip.aetheria.relic_blade.1": "Each hit sets the target on fire.",
   "tooltip.aetheria.relic_blade.2": "Each hit pushes the target back like a wave.",
   "tooltip.aetheria.relic_blade.3": "Each hit gives half a heart back to the wielder.",
-  "tooltip.aetheria.relic_blade.4": "Each hit makes the target wither."
+  "tooltip.aetheria.relic_blade.4": "Each hit makes the target wither.",
+  "subtitles.aetheria.creature.tide_warden.ambient": "Tide Warden roars",
+  "subtitles.aetheria.creature.tide_warden.hurt": "Tide Warden is hurt",
+  "subtitles.aetheria.creature.tide_warden.death": "Tide Warden dies",
+  "subtitles.aetheria.creature.root_herald.ambient": "Root Herald roars",
+  "subtitles.aetheria.creature.root_herald.hurt": "Root Herald is hurt",
+  "subtitles.aetheria.creature.root_herald.death": "Root Herald dies",
+  "subtitles.aetheria.creature.void_echo.ambient": "Void Echo roars",
+  "subtitles.aetheria.creature.void_echo.hurt": "Void Echo is hurt",
+  "subtitles.aetheria.creature.void_echo.death": "Void Echo dies"
 }

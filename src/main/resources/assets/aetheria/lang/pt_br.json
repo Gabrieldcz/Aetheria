@@ -7177,5 +7177,14 @@
   "tooltip.aetheria.relic_blade.1": "Cada golpe incendeia o alvo.",
   "tooltip.aetheria.relic_blade.2": "Cada golpe empurra o alvo como uma onda.",
   "tooltip.aetheria.relic_blade.3": "Cada golpe devolve meio coração a quem empunha.",
-  "tooltip.aetheria.relic_blade.4": "Cada golpe faz o alvo definhar."
+  "tooltip.aetheria.relic_blade.4": "Cada golpe faz o alvo definhar.",
+  "subtitles.aetheria.creature.tide_warden.ambient": "Guardiã das Marés ruge",
+  "subtitles.aetheria.creature.tide_warden.hurt": "Guardiã das Marés se fere",
+  "subtitles.aetheria.creature.tide_warden.death": "Guardiã das Marés morre",
+  "subtitles.aetheria.creature.root_herald.ambient": "Arauto das Raízes ruge",
+  "subtitles.aetheria.creature.root_herald.hurt": "Arauto das Raízes se fere",
+  "subtitles.aetheria.creature.root_herald.death": "Arauto das Raízes morre",
+  "subtitles.aetheria.creature.void_echo.ambient": "Eco do Vazio ruge",
+  "subtitles.aetheria.creature.void_echo.hurt": "Eco do Vazio se fere",
+  "subtitles.aetheria.creature.void_echo.death": "Eco do Vazio morre"
 }

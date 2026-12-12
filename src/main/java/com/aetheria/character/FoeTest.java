@@ -387,7 +387,7 @@ final class FoeTest {
     }
     /** F2: a Recast's replica winds up as the blow it repeats (its sound, its motion), and leaves that blow's cooldown as it was. */
     private static void replica(MinecraftServer server,ServerPlayerEntity p,Run r,long now,int i){
-        if(i>0){summary(server,r);return;}
+        if(i>0){room(server,p,r,now,i-1);return;}
         var first=CharacterCatalog.ability("chronomancer_initiate");var recast=CharacterCatalog.ability("chronomancer_2_1");
         String windup=com.aetheria.registry.ModSounds.cast(first.effect());
         if(r.t==0){
@@ -410,6 +410,32 @@ final class FoeTest {
         boolean ok=r.heard.contains(windup)&&same;
         if(ok)r.pass++;else r.fail++;
         Aetheria.LOGGER.info("[ClassQA] FOE replica heard={} expected={} firstCooldownUnchanged={} verdict={}",r.heard,windup,same,ok?"PASS":"FAIL");
+        r.t=0;++r.index;
+    }
+    /** F2: a companion stands up ahead of where the caster looks; walled in on every side, the call says so and gives half its cost back. */
+    private static void room(MinecraftServer server,ServerPlayerEntity p,Run r,long now,int i){
+        if(i>=2){summary(server,r);return;}
+        boolean walled=i==1;var w=p.getServerWorld();var a=CharacterCatalog.ability("ranger_2_0");
+        if(r.t==0){
+            ClassTestCommands.become(p,CharacterCatalog.vocation("ranger"));ClassCombat.cancelActions(p);ClassCompanions.dismiss(p);
+            if(r.cow!=null)r.cow.discard();if(r.zombie!=null)r.zombie.discard();r.cow=r.zombie=null;
+            for(int x=-4;x<=4;x++)for(int z=-4;z<=4;z++)for(int y=FLOOR+1;y<=FLOOR+3;y++)
+                w.setBlockState(new net.minecraft.util.math.BlockPos(x,y,z),(walled&&!(x==0&&z==0)?net.minecraft.block.Blocks.STONE:net.minecraft.block.Blocks.AIR).getDefaultState());
+            p.networkHandler.requestTeleport(.5,FLOOR+1,.5,0,0);p.setVelocity(Vec3d.ZERO);
+        }
+        if(r.t==6){
+            ResourceService.refill(p);ClassCombat.clearRecoveryForTest(p);SkillDataAttachment.set(p,SkillDataAttachment.get(p).withCooldown(a.id(),0));
+            r.refunds0=com.aetheria.util.QaCounters.get("denied_refund");
+            Aetheria.LOGGER.info("[ClassQA] FOECAST room-{} result={}",walled?"walled":"open",ClassCombat.cast(p,a,now,-1,true));
+        }
+        if(++r.t<30)return;
+        var stood=ClassCompanions.standing(p);int refunds=com.aetheria.util.QaCounters.get("denied_refund")-r.refunds0;
+        // Looking along +z: the first one stands ahead of the caster, not at a fixed corner of the world.
+        boolean ok=walled?stood.isEmpty()&&refunds==1:stood.size()==1&&stood.getFirst().z>p.getZ()+.8&&refunds==0;
+        if(ok)r.pass++;else r.fail++;
+        Aetheria.LOGGER.info("[ClassQA] FOE room-{} standing={} refunds={} verdict={}",walled?"walled":"open",stood,refunds,ok?"PASS":"FAIL");
+        ClassCompanions.dismiss(p);
+        if(walled)for(int x=-4;x<=4;x++)for(int z=-4;z<=4;z++)for(int y=FLOOR+1;y<=FLOOR+3;y++)w.setBlockState(new net.minecraft.util.math.BlockPos(x,y,z),net.minecraft.block.Blocks.AIR.getDefaultState());
         r.t=0;++r.index;
     }
     private static void summary(MinecraftServer server,Run r){

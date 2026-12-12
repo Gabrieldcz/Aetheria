@@ -39,6 +39,8 @@ public final class AbilityFx {
     public static int orb(ServerWorld w,Vec3d from,Vec3d velocity,double size,int color,int style,int life){int id=id();send(w,ORB,id,-1,from,velocity,size,color,style,0,life);return id;}
     public static void beam(ServerWorld w,Vec3d from,Vec3d to,double width,int color,boolean lightning,int duration){send(w,BEAM,0,-1,from,to,width,color,lightning?1:0,0,duration);}
     public static void pillar(ServerWorld w,Vec3d at,double r,int color,int style,int duration){send(w,PILLAR,0,-1,at,at,r,color,style,0,duration);}
+    /** A pillar that {@link #end} can take back when what it stands for is gone (a sentry out of shots). */
+    public static int pillarId(ServerWorld w,Vec3d at,double r,int color,int style,int duration){int id=id();send(w,PILLAR,id,-1,at,at,r,color,style,0,duration);return id;}
     public static void dome(ServerWorld w,Entity follow,Vec3d at,double r,int color,int style,int duration){send(w,DOME,0,follow==null?-1:follow.getId(),at,at,r,color,style,0,duration);}
     public static void streak(ServerWorld w,Vec3d from,Vec3d to,double width,int color,boolean lightning,int duration){send(w,STREAK,0,-1,from,to,width,color,lightning?1:0,0,duration);}
     public static int sigil(ServerWorld w,Entity follow,Vec3d at,double r,int color,int style,int duration){int id=id();send(w,SIGIL,id,follow==null?-1:follow.getId(),at,at,r,color,style,0,duration);return id;}

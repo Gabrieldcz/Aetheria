@@ -21,7 +21,7 @@ import net.minecraft.world.*;
 import java.util.*;
 
 /** Padrões comprometidos e avisados, com ciclo de vida limitado e pertencente ao encontro. */
-public final class RealmBossEntity extends HostileEntity {
+public final class RealmBossEntity extends HostileEntity implements com.aetheria.util.GalleryPose {
     /** A boss never leaves its fight through a portal (as the Ender Dragon and the Wither): Herobrine fell into the
      *  End's exit portal mid-fight on 03/12 and was carried out of the End. */
     @Override public boolean canUsePortals(boolean allowVehicles){return false;}
@@ -145,6 +145,8 @@ public final class RealmBossEntity extends HostileEntity {
     public boolean magusRig(){return fire();}
     public int attack(){return dataTracker.get(ATTACK);}
     public float animationSeconds(float delta){return (getWorld().getTime()-dataTracker.get(START)+delta)/20F;}
+    private boolean galleryPose;
+    @Override public void qaPose(int move,int tick){galleryPose=true;dataTracker.set(ATTACK,move);dataTracker.set(START,getWorld().getTime()-tick);}
     public int casts(){return casts;}
     public int phase(){return phase;}
     public boolean engaged(){return engaged;}
@@ -199,6 +201,7 @@ public final class RealmBossEntity extends HostileEntity {
     private boolean eligible(PlayerEntity p){return p.isAlive()&&!p.isCreative()&&!p.isSpectator()&&p.squaredDistanceTo(this)<48*48;}
     @Override public void tick(){
         super.tick();if(!(getWorld() instanceof ServerWorld w))return;
+        if(galleryPose)return;
         if(!isAlive()){cleanup();bar.clearPlayers();return;}
         if(descent>0){descend(w);return;}
         if(home==null){home=getBlockPos();if(finalBoss()&&getCommandTags().contains("aetheria_final")&&!getCommandTags().contains("aetheria_end")){var site=com.aetheria.city.SealSanctuaries.region(getServer(),6);if(site!=null)home=new BlockPos(site.x(),site.y()+1,site.z());}}

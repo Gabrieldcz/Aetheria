@@ -10,6 +10,7 @@ import net.minecraft.server.world.ServerWorld;
 import net.minecraft.text.Text;
 import net.minecraft.util.Identifier;
 import java.util.*;
+import net.minecraft.util.math.Vec3d;
 
 /** Aliados invocados são limitados e temporários; sobras persistidas são removidas ao carregar. */
 public final class ClassCompanions {
@@ -88,23 +89,34 @@ public final class ClassCompanions {
             default -> {}
         }
     }
-    public static void summon(ServerPlayerEntity p,CharacterCatalog.Ability a,int count){summon(p,a,count,400,0);}
-    /** duração em ticks; bonus soma à mordida do companheiro ("Elo Profundo"). */
-    public static void summon(ServerPlayerEntity p,CharacterCatalog.Ability a,int count,int duration,int bonus){
+    public static List<Vec3d> summon(ServerPlayerEntity p,CharacterCatalog.Ability a,int count){return summon(p,a,count,400,0);}
+    /** Where companions may stand up, in order: ahead to either hand of where the caster looks, then beside, behind, further ahead. */
+    static List<Vec3d> spots(ServerPlayerEntity p){
+        Vec3d look=p.getRotationVector();Vec3d f=new Vec3d(look.x,0,look.z);f=f.lengthSquared()<1e-4?new Vec3d(0,0,1):f.normalize();Vec3d side=new Vec3d(-f.z,0,f.x);
+        double[][] at={{1.3,1.3},{1.3,-1.3},{2.2,0},{0,1.6},{0,-1.6},{-1.4,1.3},{-1.4,-1.3},{3,1.5},{3,-1.5}};
+        var out=new ArrayList<Vec3d>();for(var k:at)out.add(p.getPos().add(f.multiply(k[0])).add(side.multiply(k[1])));return out;
+    }
+    /** duration in ticks; bonus adds to the companion's bite ("Elo Profundo"). Returns where the new ones stood up; null when the call renewed the two already out. */
+    public static List<Vec3d> summon(ServerPlayerEntity p,CharacterCatalog.Ability a,int count,int duration,int bonus){
         long current=ACTIVE.values().stream().filter(v->v.owner().equals(p.getUuid())).count();
         // Already two at your side: the call renews them (whole again, the time starts over) instead of going unanswered.
         if(current>=2){long until=p.getServerWorld().getTime()+duration;
             for(var e:List.copyOf(ACTIVE.entrySet()))if(e.getValue().owner().equals(p.getUuid())){var v=e.getValue();ACTIVE.put(e.getKey(),new Active(v.owner(),v.world(),v.entity(),Math.max(v.expires(),until)));
                 if(p.getServerWorld().getEntity(v.entity()) instanceof LivingEntity living){living.setHealth(living.getMaxHealth());AbilityFx.burst(p.getServerWorld(),living.getBoundingBox().getCenter(),.9,a.owner().equals("necromancer")?0xB98AFF:0x9BE07A);}}
-            return;}
+            return null;}
+        // F2: a blocked spot no longer spends a place: the next free one round the caster is tried instead.
+        var stood=new ArrayList<Vec3d>();var spots=spots(p);int next=0;
         for(int i=0;i<count&&current<2;i++,current++){
             var type=a.owner().equals("necromancer")?ECHO:GROVE;var e=type.create(p.getWorld());if(e==null)continue;
-            var spawn=p.getPos().add((i==0?1:-1)*1.3,0,1.3);e.refreshPositionAndAngles(spawn.x,spawn.y,spawn.z,p.getYaw(),0);if(!p.getServerWorld().isSpaceEmpty(e))continue;
+            Vec3d spawn=null;
+            while(next<spots.size()){var at=spots.get(next++);e.refreshPositionAndAngles(at.x,at.y,at.z,p.getYaw(),0);if(p.getServerWorld().isSpaceEmpty(e)){spawn=at;break;}}
+            if(spawn==null)break;
             e.setOwner(p);e.setTamed(true,true);e.setCustomName(Text.translatable(a.owner().equals("necromancer")?"entity.aetheria.companion.echo_of":"entity.aetheria.companion.of",p.getName()));e.setPersistent();e.setInvulnerable(false);
             e.getAttributeInstance(EntityAttributes.GENERIC_MAX_HEALTH).setBaseValue(18);e.setHealth(18);e.getAttributeInstance(EntityAttributes.GENERIC_ATTACK_DAMAGE).setBaseValue(Math.min(5,a.power())+bonus);
             ACTIVE.put(e.getUuid(),new Active(p.getUuid(),p.getWorld().getRegistryKey(),e.getUuid(),p.getServerWorld().getTime()+duration));
-            if(!p.getWorld().spawnEntity(e))ACTIVE.remove(e.getUuid());
+            if(!p.getWorld().spawnEntity(e))ACTIVE.remove(e.getUuid());else stood.add(spawn);
         }
+        return stood;
     }
     public static void tick(net.minecraft.server.MinecraftServer server){
         for(var it=ACTIVE.values().iterator();it.hasNext();){var a=it.next();var w=server.getWorld(a.world());var p=server.getPlayerManager().getPlayer(a.owner());var entity=w==null?null:w.getEntity(a.entity());
@@ -114,6 +126,8 @@ public final class ClassCompanions {
         }
         if(ACTIVE.isEmpty()&&!FOCUS.isEmpty())FOCUS.clear();
     }
+    /** QA: where this player's companions stand now. */
+    static List<Vec3d> standing(ServerPlayerEntity p){var out=new ArrayList<Vec3d>();for(var a:ACTIVE.values())if(a.owner().equals(p.getUuid())&&p.getServerWorld().getEntity(a.entity()) instanceof LivingEntity e)out.add(e.getPos());return out;}
     public static void dismiss(ServerPlayerEntity p){FOCUS.remove(p.getUuid());for(var it=ACTIVE.values().iterator();it.hasNext();){var a=it.next();if(a.owner().equals(p.getUuid())){var w=p.getServer().getWorld(a.world());var e=w==null?null:w.getEntity(a.entity());if(e!=null)e.discard();STUCK.remove(a.entity());it.remove();}}}
     public static void init(){for(var t:List.of(ECHO,GROVE))FabricDefaultAttributeRegistry.register(t,WolfEntity.createWolfAttributes());
         ServerEntityEvents.ENTITY_LOAD.register((e,w)->{if(e instanceof Companion&&!ACTIVE.containsKey(e.getUuid()))e.discard();});ServerLifecycleEvents.SERVER_STOPPED.register(s->{ACTIVE.clear();FOCUS.clear();STUCK.clear();});

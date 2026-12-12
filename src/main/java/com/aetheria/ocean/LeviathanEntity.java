@@ -17,7 +17,7 @@ import net.minecraft.world.*;
 
 /** Encontro aquático com mira fixada, preparações legíveis e magia cortada pelas paredes. Ele circula a presa e escolhe o jato,
  *  a investida ou o redemoinho pela distância, por a presa estar ou não na água e por ela ficar parada ou não (Tactics.leviathanAttack). */
-public final class LeviathanEntity extends HostileEntity {
+public final class LeviathanEntity extends HostileEntity implements com.aetheria.util.GalleryPose {
     /** A boss never leaves its fight through a portal (as the Ender Dragon and the Wither): Herobrine fell into the
      *  End's exit portal mid-fight on 03/12 and was carried out of the End. */
     @Override public boolean canUsePortals(boolean allowVehicles){return false;}
@@ -35,6 +35,8 @@ public final class LeviathanEntity extends HostileEntity {
     public void bind(BlockPos c,BlockPos h){core=c.toImmutable();home=h.toImmutable();}
     public int attack(){return dataTracker.get(ATTACK);}public int phase(){return phase;}public int casts(){return casts;}
     public float animationSeconds(float delta){return (getWorld().getTime()-dataTracker.get(START)+delta)/20F;}
+    private boolean galleryPose;
+    @Override public void qaPose(int move,int tick){galleryPose=true;dataTracker.set(ATTACK,move);dataTracker.set(START,getWorld().getTime()-tick);}
     @Override protected void initDataTracker(DataTracker.Builder b){super.initDataTracker(b);b.add(ATTACK,0);b.add(START,0L);}
     @Override protected void initGoals(){targetSelector.add(1,new ActiveTargetGoal<>(this,PlayerEntity.class,true));}
     @Override protected int getNextAirUnderwater(int air){return getMaxAir();}
@@ -45,6 +47,7 @@ public final class LeviathanEntity extends HostileEntity {
     private boolean eligible(PlayerEntity p){return p.isAlive()&&!p.isCreative()&&!p.isSpectator()&&squaredDistanceTo(p)<44*44;}
     @Override public void tick(){
         super.tick();setNoGravity(true);if(!(getWorld() instanceof ServerWorld w))return;
+        if(galleryPose)return;
         if(!isAlive()){bar.clearPlayers();return;}if(home==null)home=getBlockPos();
         if(w.getTime()%20==0)music.sync(w,this,getTarget() instanceof PlayerEntity t&&eligible(t),this::eligible);
         if(age%20==0)bar.setName(getDisplayName());bar.setPercent(Math.clamp(getHealth()/getMaxHealth(),0,1));

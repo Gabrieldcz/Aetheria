@@ -20,7 +20,7 @@ import net.minecraft.world.*;
 import java.util.Comparator;
 
 /** Treant ancestral preso à arena: escudo enraizado, magias miradas e três fases de combate. */
-public final class RootWardenEntity extends HostileEntity {
+public final class RootWardenEntity extends HostileEntity implements com.aetheria.util.GalleryPose {
     private final com.aetheria.util.PathThrottle chase=new com.aetheria.util.PathThrottle();
     private static final TrackedData<Integer> PHASE = DataTracker.registerData(RootWardenEntity.class, TrackedDataHandlerRegistry.INTEGER);
     private static final TrackedData<Boolean> CASTING = DataTracker.registerData(RootWardenEntity.class, TrackedDataHandlerRegistry.BOOLEAN);
@@ -32,6 +32,8 @@ public final class RootWardenEntity extends HostileEntity {
     private static final TrackedData<Long> VISUAL_START=DataTracker.registerData(RootWardenEntity.class,TrackedDataHandlerRegistry.LONG);
     public int visualAttack(){return dataTracker.get(VISUAL_ATTACK);}
     public float animationSeconds(float delta){return (getWorld().getTime()-dataTracker.get(VISUAL_START)+delta)/20F;}
+    private boolean galleryPose;
+    @Override public void qaPose(int move,int tick){galleryPose=true;dataTracker.set(VISUAL_ATTACK,move);dataTracker.set(VISUAL_START,getWorld().getTime()-tick);}
     private int cooldown = 80, windup, spell, transition, attackCount, repeats;
     private final com.aetheria.util.Tactics.Stillness still = new com.aetheria.util.Tactics.Stillness();
     private final com.aetheria.util.Tactics.Stuck stuck = new com.aetheria.util.Tactics.Stuck();
@@ -78,6 +80,7 @@ public final class RootWardenEntity extends HostileEntity {
     @Override public void tick() {
         super.tick();
         if (!(getWorld() instanceof ServerWorld level)) return;
+        if(galleryPose)return;
         if(!isAlive()){bar.clearPlayers();return;}
         if(!casting()&&animationSeconds(0)>2.4F)dataTracker.set(VISUAL_ATTACK,0);
         if (controller == null || arena == null) { if (age > 5 && !getCommandTags().contains("bossgallery")) discard(); return; }

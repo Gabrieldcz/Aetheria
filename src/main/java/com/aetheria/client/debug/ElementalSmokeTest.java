@@ -235,8 +235,10 @@ public final class ElementalSmokeTest {
             var moves=new java.util.LinkedHashMap<String,Integer>();
             for(String r:new String[]{"zeus:8","hades:8","cronos:8","medusa:5","cerberus:4","charon:5","brood_mother:4","headless_knight:4","scorpion_king:4","wendigo:4","swamp_hag:5"})moves.put(r.split(":")[0],Integer.parseInt(r.split(":")[1]));
             String which=System.getenv("AETHERIA_QA_RIGS")==null?"all":System.getenv("AETHERIA_QA_RIGS");
-            // Bosses outside the Underworld (realm bosses, the Leviathan, the Root Warden, champions) are shown from the four
-            // sides only: their blows are not posed by the gallery yet.
+            // Bosses outside the Underworld, by name only: the realm bosses, Herobrine, the Leviathan, the Root Warden and the
+            // lair beasts pose their moves too (util/GalleryPose); champions and elites are shown from the four sides.
+            for(String r:new String[]{"astral_sentinel:6","cinder_archon:6","tide_warden:6","root_herald:6","void_echo:6","herobrine:8","abyssal_leviathan:3","root_warden:4","beast_minotaur:3","beast_naja:3","beast_bellringer:4","beast_abyss:4"})
+                if(!which.equals("all"))moves.putIfAbsent(r.split(":")[0],Integer.parseInt(r.split(":")[1]));
             if(!which.equals("all"))for(String r:which.split("\\+"))moves.putIfAbsent(r,0);
             at(40,()->{cmd("gamemode creative");cmd("gamerule doDaylightCycle false");cmd("gamerule doMobSpawning false");cmd("gamerule sendCommandFeedback false");cmd("time set 6000");cmd("weather clear");cmd("forceload add -32 -32 32 48");c.options.setPerspective(net.minecraft.client.option.Perspective.FIRST_PERSON);c.options.hudHidden=true;});
             at(100,()->cmd("elementalqa arena"));
@@ -247,7 +249,7 @@ public final class ElementalSmokeTest {
                     int wait=view.equals("front")?58:34;
                     at(t,()->cmd("behaviourqa bossgallery "+id+" "+view+" 0 0"));at(t+wait,()->shot("gallery-"+id+"-"+view+".png"));t+=wait+6;
                 }
-                for(int m=1;m<=rig.getValue();m++)for(int frame:new int[]{11,15}){
+                for(int m=1;m<=rig.getValue();m++)for(int frame:galleryFrames(id,m)){
                     int move=m;
                     at(t,()->cmd("behaviourqa bossgallery "+id+" three "+move+" "+frame));at(t+34,()->shot("gallery-"+id+"-m"+move+"-t"+frame+".png"));t+=40;
                 }
@@ -980,5 +982,24 @@ public final class ElementalSmokeTest {
             next++;
         }
         if(tick>=end)c.scheduleStop();
+    }
+
+    /**
+     * The two ticks of move {@code m} the gallery photographs: a little before the blow lands and just after. The Underworld
+     * bosses keep the frames 11 and 15 of their review; the others go by their own beat (full health, first phase).
+     */
+    private static int[] galleryFrames(String id,int m){
+        int hit=switch(id){
+            case "astral_sentinel","cinder_archon","tide_warden","root_herald","void_echo"->com.aetheria.util.BossEncounterRules.windup(m,1);
+            case "herobrine"->com.aetheria.util.FinalEncounterRules.warning(1);
+            case "abyssal_leviathan"->m==2?35:40;
+            case "root_warden"->m==3?30:22;
+            case "beast_minotaur"->new int[]{0,22,14,16}[m];
+            case "beast_naja"->new int[]{0,12,12,16}[m];
+            case "beast_bellringer"->new int[]{0,18,14,18,12}[m];
+            case "beast_abyss"->new int[]{0,24,14,18,12}[m];
+            default->-1;
+        };
+        return hit<0?new int[]{11,15}:new int[]{Math.max(1,hit-5),hit+1};
     }
 }

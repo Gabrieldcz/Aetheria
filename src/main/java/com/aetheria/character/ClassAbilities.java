@@ -24,7 +24,13 @@ import java.util.function.Consumer;
 final class ClassAbilities {
     private record Task(UUID player,long due,RegistryKey<World> world,Consumer<ServerPlayerEntity> run){}
     private record Field(UUID player,CharacterCatalog.Ability skill,Vec3d center,boolean follow,long start,int duration,int interval,double radius,RegistryKey<World> world){}
-    private record Leap(UUID player,CharacterCatalog.Ability skill,long start,double peak,double radius,RegistryKey<World> world){}
+    /** A leap in the air; {@code prior} is a leap still in the air when this one was cast, which lands with it (F2). */
+    private record Leap(UUID player,CharacterCatalog.Ability skill,long start,double peak,double radius,RegistryKey<World> world,Leap prior){
+        Leap rise(double y){return new Leap(player,skill,start,y,radius,world,prior==null?null:prior.rise(Math.max(y,prior.peak)));}
+    }
+    /** A new leap keeps the one already in the air: each paid leap lands its own blow (the second used to take the first's). */
+    private static void leap(ServerPlayerEntity p,CharacterCatalog.Ability a,long now,double radius){
+        LEAPS.put(p.getUuid(),new Leap(p.getUuid(),a,now,p.getY(),radius,p.getServerWorld().getRegistryKey(),LEAPS.get(p.getUuid())));}
     private record Snapshot(Vec3d pos,float health,RegistryKey<World> world){}
     private record Delayed(UUID owner,CharacterCatalog.Ability skill,long due,float taken,RegistryKey<World> world){}
     private record Catalyst(int charges,long until){}
@@ -116,7 +122,7 @@ final class ClassAbilities {
                 AbilityFx.aura(w,p,p.getPos(),1.1,c,1,30);AbilityFx.burst(w,p.getEyePos(),1,c);}
             case "catalyst"->{int t=ClassCombat.buffTicks(p,a,200);CATALYST.put(p.getUuid(),new Catalyst(2,now+t));p.addStatusEffect(new StatusEffectInstance(StatusEffects.STRENGTH,t,0));if(ClassCombat.augmented(p,a,AbilityMath.Augment.BUFF))ClassCombat.absorb(p,4);AbilityFx.aura(w,p,p.getPos(),1,c,4,t);AbilityFx.burst(w,p.getEyePos(),.9,c);}
             case "impale"->{Vec3d from=p.getEyePos().add(0,-.3,0),to=from.add(dir.multiply(r));for(var e:ClassCombat.targets(p,from.add(dir.multiply(r/2)),r/2+1.5))if(toSegment(e.getBoundingBox().getCenter(),from,to)<1.1)ClassCombat.hit(p,e,a,1);AbilityFx.slash(w,p,dir,r,c,AbilityFx.THRUST,8);}
-            case "jumpslam"->{var h=flat(dir);p.setVelocity(h.multiply(.75).add(0,.95,0));p.velocityModified=true;LEAPS.put(p.getUuid(),new Leap(p.getUuid(),a,now,p.getY(),ClassCombat.zoneRadius(p,a,3.5),w.getRegistryKey()));AbilityFx.streak(w,p.getPos(),p.getPos().add(0,1.5,0),.5,c,false,8);}
+            case "jumpslam"->{var h=flat(dir);p.setVelocity(h.multiply(.75).add(0,.95,0));p.velocityModified=true;leap(p,a,now,ClassCombat.zoneRadius(p,a,3.5));AbilityFx.streak(w,p.getPos(),p.getPos().add(0,1.5,0),.5,c,false,8);}
             case "skydive"->{var target=AimService.single(p,cast,o,dir,r,.93);double radius=ClassCombat.zoneRadius(p,a,2.8);
                 if(target==null||!ClassCombat.enemy(p,target)){var h=flat(dir);p.setVelocity(h.multiply(.9).add(0,1,0));p.velocityModified=true;}
                 else{p.setVelocity(0,1.15,0);p.velocityModified=true;var mark=target.getPos();AbilityFx.telegraph(w,mark,radius,c,10,4);
@@ -130,7 +136,7 @@ final class ClassAbilities {
                     for(int k=0;k<8;k++){int step=k;later(p,9+k,q->{if(!LEAPS.containsKey(q.getUuid()))return;Vec3d goal=target.isAlive()?target.getPos():mark;
                         if(plan[0]==null)plan[0]=q.getPos();Vec3d v=goal.subtract(plan[0]).multiply(1.0/Math.max(1,6-step));if(step>=5)v=v.add(0,-.5,0);
                         plan[0]=plan[0].add(v);q.setVelocity(v);q.velocityModified=true;});}}
-                LEAPS.put(p.getUuid(),new Leap(p.getUuid(),a,now,p.getY(),radius,w.getRegistryKey()));}
+                leap(p,a,now,radius);}
             case "spearrain"->{var h=flat(dir);double radius=ClassCombat.zoneRadius(p,a,1.8);
                 for(int i=0;i<5;i++){double d=2.5+i*Math.max(1.5,(r-2.5)/4.6);Vec3d at=snap(p,p.getPos().add(h.multiply(d)));int delay=10+i*5;AbilityFx.telegraph(w,at,radius,c,delay,2);
                     later(p,delay,q->{var qw=q.getServerWorld();AbilityFx.pillar(qw,at,.25,c,2,8);AbilityFx.burst(qw,at.add(0,.4,0),radius*.8,c);for(var e:ClassCombat.around(q,at.add(0,.6,0),radius))ClassCombat.hit(q,e,a,1);com.aetheria.registry.ModSounds.play(qw,at,"arrow_hit",SoundCategory.PLAYERS,.8F,.7F);});}}
@@ -196,7 +202,7 @@ final class ClassAbilities {
         AbilityFx.ring(w,p.getPos().add(0,.05,0),l.radius()*1.15,c,14);AbilityFx.burst(w,p.getPos().add(0,.4,0),l.radius()*.8,c);AbilityFx.slash(w,p,p.getRotationVector(),l.radius(),c,AbilityFx.OVERHEAD,8);
         ClassCombat.shake(w,a.effect(),p.getPos(),l.radius());
         w.spawnParticles(new net.minecraft.particle.BlockStateParticleEffect(net.minecraft.particle.ParticleTypes.BLOCK,w.getBlockState(p.getBlockPos().down())),p.getX(),p.getY()+.1,p.getZ(),24,l.radius()*.4,.05,l.radius()*.4,.15);
-        com.aetheria.registry.ModSounds.play(w,p.getPos(),"earth_quake",SoundCategory.PLAYERS,1,1);p.fallDistance=0;arrive(p,a,0);
+        com.aetheria.registry.ModSounds.play(w,p.getPos(),"earth_quake",SoundCategory.PLAYERS,1,1);p.fallDistance=0;arrive(p,a,0);com.aetheria.util.QaCounters.bump("leap_slam");
     }
     static void tick(net.minecraft.server.MinecraftServer server){
         if(!TASKS.isEmpty()){var due=new ArrayList<Task>();for(var it=TASKS.iterator();it.hasNext();){var t=it.next();var p=ClassCombat.player(server,t.player());if(p==null||p.getWorld().getRegistryKey()!=t.world()){it.remove();continue;}if(p.getServerWorld().getTime()>=t.due()){due.add(t);it.remove();}}
@@ -205,8 +211,8 @@ final class ClassAbilities {
             long age=p.getServerWorld().getTime()-f.start();boolean eager=EAGER.contains(f.skill().effect());
             if(age%f.interval()==0&&(age>0||eager)){Impact.pulsing=true;try{pulse(p,f,age);}finally{Impact.pulsing=false;}}if(age>=f.duration()){finish(p,f);it.remove();}}
         for(var it=LEAPS.values().iterator();it.hasNext();){var l=it.next();var p=ClassCombat.player(server,l.player());if(p==null||p.getWorld().getRegistryKey()!=l.world()){it.remove();continue;}long age=p.getServerWorld().getTime()-l.start();p.fallDistance=0;
-            if(p.getY()>l.peak())LEAPS.put(p.getUuid(),l=new Leap(l.player(),l.skill(),l.start(),p.getY(),l.radius(),l.world()));
-            if(age>3&&(p.isOnGround()||p.isTouchingWater())){it.remove();slam(p,l);}else if(age>80)it.remove();}
+            if(p.getY()>l.peak())LEAPS.put(p.getUuid(),l=l.rise(p.getY()));
+            if(age>3&&(p.isOnGround()||p.isTouchingWater())){it.remove();for(var each=l;each!=null;each=each.prior())slam(p,each);}else if(age>80)it.remove();}
         if(server.getTicks()%5==0)for(var p:server.getPlayerManager().getPlayerList()){if(!"chronomancer".equals(CharacterService.get(p).vocation())){HISTORY.remove(p.getUuid());continue;}
             var past=HISTORY.computeIfAbsent(p.getUuid(),k->new ArrayDeque<>());past.addLast(new Snapshot(p.getPos(),p.getHealth(),p.getWorld().getRegistryKey()));while(past.size()>13)past.removeFirst();}
         if(!DELAYED.isEmpty())for(var it=DELAYED.entrySet().iterator();it.hasNext();){var e=it.next();var d=e.getValue();var p=ClassCombat.player(server,d.owner());if(p==null||p.getWorld().getRegistryKey()!=d.world()){it.remove();continue;}

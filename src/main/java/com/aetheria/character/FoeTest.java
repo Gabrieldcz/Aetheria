@@ -416,7 +416,7 @@ final class FoeTest {
     }
     /** F2: a companion stands up ahead of where the caster looks; walled in on every side, the call says so and gives half its cost back. */
     private static void room(MinecraftServer server,ServerPlayerEntity p,Run r,long now,int i){
-        if(i>=2){summary(server,r);return;}
+        if(i>=2){broken(server,p,r,now,i-2);return;}
         boolean walled=i==1;var w=p.getServerWorld();var a=CharacterCatalog.ability("ranger_2_0");
         if(r.t==0){
             ClassTestCommands.become(p,CharacterCatalog.vocation("ranger"));ClassCombat.cancelActions(p);ClassCompanions.dismiss(p);
@@ -438,6 +438,28 @@ final class FoeTest {
         Aetheria.LOGGER.info("[ClassQA] FOE room-{} standing={} refunds={} verdict={}",walled?"walled":"open",stood,refunds,ok?"PASS":"FAIL");
         ClassCompanions.dismiss(p);
         if(walled)for(int x=-4;x<=4;x++)for(int z=-4;z<=4;z++)for(int y=FLOOR+1;y<=FLOOR+3;y++)w.setBlockState(new net.minecraft.util.math.BlockPos(x,y,z),net.minecraft.block.Blocks.AIR.getDefaultState());
+        r.t=0;++r.index;
+    }
+    /** F2: a meditation broken off by a step takes its aura back at once. */
+    private static void broken(MinecraftServer server,ServerPlayerEntity p,Run r,long now,int i){
+        if(i>0){summary(server,r);return;}
+        var a=CharacterCatalog.ability("monk_2_0");
+        if(r.t==0){
+            ClassTestCommands.become(p,CharacterCatalog.vocation("monk"));ClassCombat.cancelActions(p);
+            if(r.cow!=null)r.cow.discard();if(r.zombie!=null)r.zombie.discard();r.cow=r.zombie=null;
+            p.networkHandler.requestTeleport(.5,FLOOR+1,.5,0,0);p.setVelocity(Vec3d.ZERO);
+        }
+        if(r.t==6){
+            ResourceService.refill(p);ClassCombat.clearRecoveryForTest(p);SkillDataAttachment.set(p,SkillDataAttachment.get(p).withCooldown(a.id(),0));
+            r.refunds0=com.aetheria.util.QaCounters.get("meditate_broken");
+            Aetheria.LOGGER.info("[ClassQA] FOECAST broken-meditate result={}",ClassCombat.cast(p,a,now,-1,true));
+        }
+        if(r.t==30)p.networkHandler.requestTeleport(2.5,FLOOR+1,.5,0,0);
+        if(++r.t<50)return;
+        int broken=com.aetheria.util.QaCounters.get("meditate_broken")-r.refunds0;
+        boolean ok=broken==1;
+        if(ok)r.pass++;else r.fail++;
+        Aetheria.LOGGER.info("[ClassQA] FOE broken-meditate auraTakenBack={} verdict={}",broken,ok?"PASS":"FAIL");
         r.t=0;++r.index;
     }
     private static void summary(MinecraftServer server,Run r){

@@ -53,6 +53,8 @@ final class ClassAbilities {
     static void remember(ServerPlayerEntity p,CharacterCatalog.Ability a,long now){if(!a.effect().equals("recast"))LAST.put(p.getUuid(),new Last(a,now));}
     private static void later(ServerPlayerEntity p,int ticks,Consumer<ServerPlayerEntity> run){TASKS.add(new Task(p.getUuid(),p.getServerWorld().getTime()+ticks,p.getWorld().getRegistryKey(),run));}
     /** "Rastro de Choque": habilidades de movimento terminam com uma onda de choque onde o jogador pousa. */
+    /** F2: a step through space is heard where it ends, not only where it began (the storm dash, the rewind, the paradox's return). */
+    static void landed(net.minecraft.server.world.ServerWorld w,Vec3d at,String sound,float pitch){com.aetheria.registry.ModSounds.play(w,at.add(0,1,0),sound,SoundCategory.PLAYERS,.8F,pitch);}
     static void arrive(ServerPlayerEntity p,CharacterCatalog.Ability a,int after){
         if(!ClassCombat.augmented(p,a,AbilityMath.Augment.MOBILITY))return;
         later(p,after,q->{var w=q.getServerWorld();for(var e:ClassCombat.around(q,q.getPos().add(0,.5,0),2.5))ClassCombat.hit(q,e,a,AbilityMath.MOBILITY_SHOCK_POWER);q.addStatusEffect(new StatusEffectInstance(StatusEffects.SPEED,60,0));AbilityFx.ring(w,q.getPos().add(0,.05,0),2.5,ClassCombat.color(a),12);});
@@ -88,7 +90,7 @@ final class ClassAbilities {
             case "tempest"->{Vec3d center=AimService.ground(p,cast,o,dir,r);double radius=ClassCombat.zoneRadius(p,a,5);field(p,a,center,false,120,20,radius);int life=ClassCombat.augmented(p,a,AbilityMath.Augment.ZONE)?140:120;AbilityFx.vortex(w,center.add(0,6,0),radius,c,2,life);AbilityFx.sigil(w,null,center,radius,c,3,life);}
             case "stormdash"->{Vec3d from=p.getPos(),goal=ClassCombat.path(p,dir,r);if(!ClassCombat.teleport(p,goal))break;Vec3d a1=from.add(0,1,0),b1=goal.add(0,1,0);
                 for(var e:w.getEntitiesByClass(LivingEntity.class,new Box(a1,b1).expand(1.4),v->ClassCombat.enemy(p,v)))if(toSegment(e.getBoundingBox().getCenter(),a1,b1)<1.4)ClassCombat.hit(p,e,a,1);
-                AbilityFx.streak(w,a1,b1,.7,c,true,12);AbilityFx.beam(w,a1,b1,.2,0xFFFFFF,true,6);AbilityFx.burst(w,b1,1.1,c);arrive(p,a,1);}
+                AbilityFx.streak(w,a1,b1,.7,c,true,12);AbilityFx.beam(w,a1,b1,.2,0xFFFFFF,true,6);AbilityFx.burst(w,b1,1.1,c);landed(w,goal,"spark_zap",1.2F);arrive(p,a,1);}
             case "cyclone"->{double radius=ClassCombat.zoneRadius(p,a,6);field(p,a,p.getPos(),false,30,10,radius);AbilityFx.vortex(w,p.getPos().add(0,.2,0),radius,c,0,32);}
             case "staticfield"->{int t=ClassCombat.buffTicks(p,a,120);field(p,a,p.getPos(),true,t,15,ClassCombat.zoneRadius(p,a,4));p.addStatusEffect(new StatusEffectInstance(StatusEffects.SPEED,t,0));AbilityFx.aura(w,p,p.getPos(),1.3,c,3,t);}
             case "anthem"->{int t=ClassCombat.buffTicks(p,a,160);field(p,a,p.getPos(),true,t,40,7);if(ClassCombat.augmented(p,a,AbilityMath.Augment.BUFF))ClassCombat.absorb(p,4);AbilityFx.aura(w,p,p.getPos(),1.2,c,2,t);}
@@ -100,11 +102,11 @@ final class ClassAbilities {
                 if(!cast.echo()){var t=AbilityMath.followUpTicks(effect);ClassCombat.CASTS.add(new ClassCombat.Cast(p.getUuid(),ClassCombat.derived(a,effect,5,.8F),o,dir,now,t.get(0),w.getRegistryKey(),true,cast.lock(),cast.assist()));ClassCombat.CASTS.add(new ClassCombat.Cast(p.getUuid(),ClassCombat.derived(a,effect,7,1.2F),o,dir,now,t.get(1),w.getRegistryKey(),true,cast.lock(),cast.assist()));}}
             case "rewind"->{var past=HISTORY.get(p.getUuid());Snapshot back=past==null?null:past.stream().filter(s->s.world()==p.getWorld().getRegistryKey()).findFirst().orElse(null);Vec3d from=p.getPos();
                 if(back!=null&&back.pos().squaredDistanceTo(from)<64*64&&ClassCombat.teleport(p,back.pos())){AbilityFx.streak(w,from.add(0,1,0),back.pos().add(0,1,0),.5,c,false,14);AbilityFx.pillar(w,back.pos(),.8,c,0,14);AbilityFx.burst(w,from.add(0,1,0),1,c);
-                    p.setHealth(Math.max(p.getHealth(),Math.min(back.health(),p.getHealth()+8)));arrive(p,a,1);}
+                    p.setHealth(Math.max(p.getHealth(),Math.min(back.health(),p.getHealth()+8)));landed(w,back.pos(),"blink",.75F);arrive(p,a,1);}
                 ClassCombat.cleanse(p);}
             case "paradox"->{Vec3d anchor=p.getPos();double radius=ClassCombat.zoneRadius(p,a,3.5);AbilityFx.telegraph(w,anchor,radius,c,60,3);AbilityFx.pillar(w,anchor,.45,c,0,60);warn(p,anchor,radius,60);
-                later(p,60,q->{var qw=q.getServerWorld();for(var e:ClassCombat.around(q,anchor.add(0,.6,0),radius))ClassCombat.hit(q,e,a,1);AbilityFx.burst(qw,anchor.add(0,1,0),radius,c);AbilityFx.ring(qw,anchor.add(0,.05,0),radius*1.3,c,14);com.aetheria.registry.ModSounds.play(qw,anchor,"fire_burst",SoundCategory.PLAYERS,.8F,.8F);
-                    if(q.getPos().squaredDistanceTo(anchor)<48*48){Vec3d from=q.getPos();if(ClassCombat.teleport(q,anchor)){AbilityFx.streak(qw,from.add(0,1,0),anchor.add(0,1,0),.45,c,false,12);arrive(q,a,1);}}});}
+                later(p,60,q->{var qw=q.getServerWorld();for(var e:ClassCombat.around(q,anchor.add(0,.6,0),radius))ClassCombat.hit(q,e,a,1);AbilityFx.burst(qw,anchor.add(0,1,0),radius,c);AbilityFx.ring(qw,anchor.add(0,.05,0),radius*1.3,c,14);com.aetheria.registry.ModSounds.play(qw,anchor,"vacuum_pop",SoundCategory.PLAYERS,.9F,.8F);
+                    if(q.getPos().squaredDistanceTo(anchor)<48*48){Vec3d from=q.getPos();if(ClassCombat.teleport(q,anchor)){AbilityFx.streak(qw,from.add(0,1,0),anchor.add(0,1,0),.45,c,false,12);landed(qw,anchor,"blink",.7F);arrive(q,a,1);}}});}
             case "stasis"->{Vec3d center=AimService.ground(p,cast,o,dir,r);double radius=ClassCombat.zoneRadius(p,a,4);field(p,a,center,false,80,10,radius);int life=ClassCombat.augmented(p,a,AbilityMath.Augment.ZONE)?90:80;AbilityFx.dome(w,null,center,radius,c,2,life);AbilityFx.sigil(w,null,center,radius,c,1,life);}
             case "delayedblast"->{var target=AimService.single(p,cast,o,dir,r,.93);if(target==null||!ClassCombat.enemy(p,target)){ElementalAbilities.refundHalf(p,a,"message.aetheria.elemental.no_target");break;}DELAYED.put(target.getUuid(),new Delayed(p.getUuid(),a,now+60,0,w.getRegistryKey()));
                 AbilityFx.beam(w,o,target.getEyePos(),.12,c,false,8);AbilityFx.sigil(w,target,target.getPos(),Math.max(.8,target.getWidth()),c,1,60);

@@ -114,7 +114,10 @@ final class ClassAbilities {
             case "ballad"->{field(p,a,p.getPos(),true,120,20,6);AbilityFx.aura(w,p,p.getPos(),1.2,c,2,120);}
             case "dissonance"->{for(var e:ClassCombat.targets(p,p.getEyePos(),r)){Vec3d to=e.getBoundingBox().getCenter().subtract(p.getEyePos());if(to.lengthSquared()<.01||dir.dotProduct(to.normalize())>.45){ClassCombat.hit(p,e,a,1);push(e,p.getPos(),1.3,.35);}}AbilityFx.slash(w,p,dir,r,c,AbilityFx.SOUND_CONE,12);}
             case "lullaby"->{double radius=ClassCombat.zoneRadius(p,a,6);field(p,a,p.getPos(),false,100,10,radius);int life=ClassCombat.augmented(p,a,AbilityMath.Augment.ZONE)?110:100;AbilityFx.aura(w,null,p.getPos(),radius,c,2,life);AbilityFx.sigil(w,null,p.getPos(),radius,c,2,life);}
-            case "crescendo"->{double radius=cast.echo()?a.range():3;for(var e:ClassCombat.around(p,p.getPos().add(0,.6,0),ClassCombat.zoneRadius(p,a,radius)))ClassCombat.hit(p,e,a,cast.echo()?1:.6F);
+            case "crescendo"->{double radius=cast.echo()?a.range():3;
+                // F2: the song grows: each wave (reach 3, 5, 7) is heard louder and higher than the one before.
+                int wave=!cast.echo()?0:a.range()>6?2:1;Impact.tone(1+.15F*wave,.7F+.15F*wave);
+                try{for(var e:ClassCombat.around(p,p.getPos().add(0,.6,0),ClassCombat.zoneRadius(p,a,radius)))ClassCombat.hit(p,e,a,cast.echo()?1:.6F);}finally{Impact.plain();}
                 AbilityFx.ring(w,p.getPos().add(0,.05,0),ClassCombat.zoneRadius(p,a,radius),c,14);AbilityFx.burst(w,p.getEyePos(),radius*.35,c);
                 if(!cast.echo()){var t=AbilityMath.followUpTicks(effect);ClassCombat.CASTS.add(new ClassCombat.Cast(p.getUuid(),ClassCombat.derived(a,effect,5,.8F),o,dir,now,t.get(0),w.getRegistryKey(),true,cast.lock(),cast.assist()));ClassCombat.CASTS.add(new ClassCombat.Cast(p.getUuid(),ClassCombat.derived(a,effect,7,1.2F),o,dir,now,t.get(1),w.getRegistryKey(),true,cast.lock(),cast.assist()));}}
             case "rewind"->{var past=HISTORY.get(p.getUuid());Snapshot back=past==null?null:past.stream().filter(s->s.world()==p.getWorld().getRegistryKey()).findFirst().orElse(null);Vec3d from=p.getPos();

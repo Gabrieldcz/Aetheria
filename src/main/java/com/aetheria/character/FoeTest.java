@@ -250,14 +250,16 @@ final class FoeTest {
         r.t=0;++r.index;
     }
     /** F2: a blast left on the ground whose caster dies (the caster's actions cancelled) fizzles out where it lay instead of vanishing. */
-    private static final List<String[]> DROP=List.of(new String[]{"bigbomb","alchemist","alchemist_0_1","stun_crash"},new String[]{"paradox","chronomancer","chronomancer_0_1","vacuum_pop"});
+    private static final List<String[]> DROP=List.of(new String[]{"bigbomb","alchemist","alchemist_0_1","stun_crash"},new String[]{"paradox","chronomancer","chronomancer_0_1","vacuum_pop"},
+        new String[]{"delayedblast","chronomancer","chronomancer_1_1","fire_burst","zombie"});
     private static void drop(MinecraftServer server,ServerPlayerEntity p,Run r,long now,int i){
         if(i>=DROP.size()){fade(server,p,r,now,i-DROP.size());return;}
         var c=DROP.get(i);
         if(r.t==0){
             ClassTestCommands.become(p,CharacterCatalog.vocation(c[1]));ClassCombat.cancelActions(p);
             if(r.cow!=null)r.cow.discard();if(r.zombie!=null)r.zombie.discard();r.cow=r.zombie=null;
-            p.networkHandler.requestTeleport(.5,FLOOR+1,.5,0,30);p.setVelocity(Vec3d.ZERO);r.before=-1;
+            boolean marked=c.length>4;if(marked)r.zombie=spawn(p,EntityType.ZOMBIE,.5);
+            p.networkHandler.requestTeleport(.5,FLOOR+1,.5,0,marked?8:30);p.setVelocity(Vec3d.ZERO);r.before=-1;
         }
         if(r.t==6){
             ResourceService.refill(p);ClassCombat.clearRecoveryForTest(p);SkillDataAttachment.set(p,SkillDataAttachment.get(p).withCooldown(c[2],0));

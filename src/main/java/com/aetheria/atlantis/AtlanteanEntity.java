@@ -56,7 +56,8 @@ public final class AtlanteanEntity extends PathAwareEntity {
    // The trident is swung now and lands as the arm comes through (GuardTactics.BLOW_DELAY), not on the tick it starts to move.
    @Override protected void attack(net.minecraft.entity.LivingEntity target){
     if(!canAttack(target))return;
-    resetCooldown();swingHand(Hand.MAIN_HAND);blow=com.aetheria.util.GuardTactics.BLOW_DELAY;struck=target;
+    // One more than the delay: the count runs down later in this same tick (tickMovement), and landed on the second tick (DelayedBlowTest).
+    resetCooldown();swingHand(Hand.MAIN_HAND);blow=com.aetheria.util.GuardTactics.BLOW_DELAY+1;struck=target;com.aetheria.util.QaCounters.bump("guard_swing");
     if(getWorld() instanceof ServerWorld w)com.aetheria.registry.ModSounds.play(w,getPos().add(0,1.2,0),"cast_slash",net.minecraft.sound.SoundCategory.NEUTRAL,.5F,.95F);
    }
   });
@@ -72,6 +73,8 @@ public final class AtlanteanEntity extends PathAwareEntity {
  public AtlanteanLooks.Variant looks(){var v=AtlanteanLooks.get(dataTracker.get(VARIANT));return v!=null?v:AtlanteanLooks.pick(role().name().toLowerCase(java.util.Locale.ROOT),getUuid().getLeastSignificantBits());}
  public boolean female(){return looks().female();}
 
+ /** Isolated QA only (character/DelayedBlowTest): a guard standing where it was made. */
+ public void qaGuard(){setup(Role.GUARD,"qa",getBlockPos(),getBlockPos(),null);}
  void setup(Role role,String slot,BlockPos origin,BlockPos spot,String shop){
   dataTracker.set(ROLE,role.ordinal());this.slot=slot;this.origin=origin;this.spot=spot;this.shop=shop;
   addCommandTag("aetheria_atlantis");addCommandTag("atlantis_slot_"+slot);dress();
@@ -120,7 +123,7 @@ public final class AtlanteanEntity extends PathAwareEntity {
   if(!(getWorld() instanceof ServerWorld w))return;
   if(blow>0&&--blow==0){
    var foe=struck;struck=null;double reach=com.aetheria.util.GuardTactics.BLOW_REACH;
-   if(foe!=null&&foe.isAlive()&&isAlive()&&getBoundingBox().expand(reach,.6,reach).intersects(foe.getBoundingBox())&&tryAttack(foe))
+   if(foe!=null&&foe.isAlive()&&isAlive()&&com.aetheria.util.GuardTactics.reaches(getBoundingBox(),foe.getBoundingBox(),reach,.6)&&tryAttack(foe))
     com.aetheria.registry.ModSounds.play(w,foe.getPos().add(0,foe.getHeight()*.6,0),"hit_blade",net.minecraft.sound.SoundCategory.NEUTRAL,.7F,.9F+getRandom().nextFloat()*.15F);
   }
   if(age%20==1&&AtlanteanLooks.get(dataTracker.get(VARIANT))==null)dress();

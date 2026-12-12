@@ -45,6 +45,10 @@ final class FoeTest {
     private static final List<Arrive> ARRIVE=List.of(new Arrive("stormdash","stormcaller","stormcaller_1_0",-1,6,30,List.of("spark_zap")),
         new Arrive("rewind","chronomancer","chronomancer_0_0",20,30,30,List.of("blink")),
         new Arrive("paradox","chronomancer","chronomancer_0_1",-1,6,90,List.of("vacuum_pop","blink")));
+    /** F2: a gesture with no real wind-up that sounds at the caster is heard once: no family wind-up sound ("cast_*") before its own. */
+    private static final List<String[]> ONCE=List.of(new String[]{"fury","berserker","berserker_0_0"},new String[]{"aspect","druid","druid_1_0"},
+        new String[]{"dash","monk","monk_1_0"},new String[]{"lunge","assassin","assassin_2_0"},new String[]{"basaltskin","geomancer","geomancer_1_1"},
+        new String[]{"firedash","pyromancer","pyromancer_1_0"},new String[]{"tidesurf","hydromancer","hydromancer_1_0"});
     private static Run run;
     private static final class Run {
         final UUID player;final boolean stop;int index,t,pass,fail,refunds0;double before;LivingEntity cow,zombie;boolean withZombie;final List<String> heard=new java.util.ArrayList<>();
@@ -137,7 +141,7 @@ final class FoeTest {
         r.t=0;++r.index;
     }
     private static void arrive(MinecraftServer server,ServerPlayerEntity p,Run r,long now,int i){
-        if(i>=ARRIVE.size()){summary(server,r);return;}
+        if(i>=ARRIVE.size()){once(server,p,r,now,i-ARRIVE.size());return;}
         var c=ARRIVE.get(i);
         if(r.t==0){
             ClassTestCommands.become(p,CharacterCatalog.vocation(c.vocation()));ClassCombat.cancelActions(p);
@@ -158,6 +162,25 @@ final class FoeTest {
         boolean ok=near.containsAll(c.expect());
         if(ok)r.pass++;else r.fail++;
         Aetheria.LOGGER.info("[ClassQA] FOE arrive-{} end={} heardNearEnd={} expected={} verdict={}",c.name(),String.format(java.util.Locale.ROOT,"%.1f,%.1f,%.1f",end.x,end.y,end.z),near,c.expect(),ok?"PASS":"FAIL");
+        r.t=0;++r.index;
+    }
+    private static void once(MinecraftServer server,ServerPlayerEntity p,Run r,long now,int i){
+        if(i>=ONCE.size()){summary(server,r);return;}
+        var c=ONCE.get(i);
+        if(r.t==0){
+            ClassTestCommands.become(p,CharacterCatalog.vocation(c[1]));ClassCombat.cancelActions(p);
+            p.networkHandler.requestTeleport(.5,FLOOR+1,.5,180,0);p.setVelocity(Vec3d.ZERO);
+        }
+        if(r.t==6){
+            ResourceService.refill(p);ClassCombat.clearRecoveryForTest(p);SkillDataAttachment.set(p,SkillDataAttachment.get(p).withCooldown(c[2],0));
+            r.heard.clear();com.aetheria.registry.ModSounds.qaListener=(name,at)->r.heard.add(name);
+            Aetheria.LOGGER.info("[ClassQA] FOECAST once-{} result={}",c[0],ClassCombat.cast(p,CharacterCatalog.ability(c[2]),now,-1,true));
+        }
+        if(++r.t<30)return;
+        com.aetheria.registry.ModSounds.qaListener=null;
+        long windups=r.heard.stream().filter(n->n.startsWith("cast_")).count();boolean ok=windups==0&&!r.heard.isEmpty();
+        if(ok)r.pass++;else r.fail++;
+        Aetheria.LOGGER.info("[ClassQA] FOE once-{} heard={} verdict={}",c[0],r.heard,ok?"PASS":"FAIL");
         r.t=0;++r.index;
     }
     private static void summary(MinecraftServer server,Run r){

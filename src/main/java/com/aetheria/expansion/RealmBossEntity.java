@@ -166,9 +166,11 @@ public final class RealmBossEntity extends HostileEntity {
         targetSelector.add(1,new RevengeGoal(this){@Override public boolean canStart(){return getAttacker() instanceof PlayerEntity&&super.canStart();}});
         targetSelector.add(2,new ActiveTargetGoal<>(this,PlayerEntity.class,false));
     }
-    @Override protected SoundEvent getAmbientSound(){return com.aetheria.registry.ModSounds.creature(finalBoss()?"herobrine":"guardian","ambient");}
-    @Override protected SoundEvent getHurtSound(DamageSource source){return com.aetheria.registry.ModSounds.creature(finalBoss()?"herobrine":"guardian","hurt");}
-    @Override protected SoundEvent getDeathSound(){return com.aetheria.registry.ModSounds.creature(finalBoss()?"herobrine":"guardian","death");}
+    @Override protected SoundEvent getAmbientSound(){return com.aetheria.registry.ModSounds.creature(voice(),"ambient");}
+    @Override protected SoundEvent getHurtSound(DamageSource source){return com.aetheria.registry.ModSounds.creature(voice(),"hurt");}
+    @Override protected SoundEvent getDeathSound(){return com.aetheria.registry.ModSounds.creature(voice(),"death");}
+    /** F5: Maré, Raiz and Vazio speak with voices of their own; the Sentinela and the Arconte share the stone colossus. */
+    private String voice(){return finalBoss()?"herobrine":switch(element()){case 2->"tide_warden";case 3->"root_herald";case 4->"void_echo";default->"guardian";};}
     @Override public float getSoundPitch(){return super.getSoundPitch()*(finalBoss()?1:new float[]{1.05F,.9F,.95F,.85F,.8F}[element()]);}
     @Override public int getMinAmbientSoundDelay(){return 240;}
     @Override public boolean isFireImmune(){return fire()||super.isFireImmune();}

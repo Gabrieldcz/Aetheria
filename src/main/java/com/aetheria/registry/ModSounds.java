@@ -46,7 +46,7 @@ public final class ModSounds {
     public static final List<String> LOOPS=List.of("wind","marsh","embers","forest");
     private static final Map<String,SoundEvent> EVENTS=new HashMap<>();
     /** Mobs fora do catálogo de ecologia com vozes sintetizadas próprias (tools/generate_creature_voices.py). */
-    public static final List<String> CREATURES=List.of("crystal_deer","root_stalker","root_warden","songbird","echo_guide","leviathan","guardian","herobrine","traveler","minotaur","naja","bellringer",
+    public static final List<String> CREATURES=List.of("crystal_deer","root_stalker","root_warden","songbird","echo_guide","leviathan","guardian","tide_warden","root_herald","void_echo","herobrine","traveler","minotaur","naja","bellringer",
         "dragon_frost","dragon_fire","dragon_bone","dragon_bog","dragon_storm","dragon_tide","dragon_crystal","dragon_shadow","dragon_verdant","dragon_sand",
         "citizen_man","citizen_woman","guard","story_npc","echo_familiar","grove_companion","abyss");
 

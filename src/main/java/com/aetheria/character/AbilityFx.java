@@ -78,7 +78,7 @@ public final class AbilityFx {
     public static void rift(ServerWorld w,Vec3d from,Vec3d to,double width,int color,int duration){send(w,RIFT,0,-1,from,to,width,color,0,0,duration);}
     /** Tremor de câmera para todos perto de um impacto pesado, diminuindo com a distância; a configuração do próprio cliente pode desligá-lo. */
     public static void shake(ServerWorld w,Vec3d at,double reach,int ticks,float strength){
-        for(var p:w.getPlayers(p->p.squaredDistanceTo(at)<reach*reach)){float k=(float)Math.max(.25,1-Math.sqrt(p.squaredDistanceTo(at))/reach);com.aetheria.network.CameraShakePayload.send(p,ticks,strength*k);}
+        for(var p:w.getPlayers(p->p.squaredDistanceTo(at)<reach*reach)){float k=(float)Math.max(.25,1-Math.sqrt(p.squaredDistanceTo(at))/reach);com.aetheria.network.CameraShakePayload.send(p,ticks,strength*k);com.aetheria.util.QaCounters.bump("shake_sent");}
     }
     /**
      * A shake felt by the caster and by players who are not the caster's allies: a friend's spell does not rattle a

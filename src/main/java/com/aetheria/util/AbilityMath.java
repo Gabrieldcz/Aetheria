@@ -186,6 +186,9 @@ public final class AbilityMath {
             default -> isProjectile(effect)?6:3;
         };
     }
+    /** F2: abilities whose power number is never read (a shout that only weakens, pushes and shields): the screens show no power for them. */
+    private static final Set<String> NO_POWER=Set.of("rally");
+    public static boolean usesPower(String effect) { return !NO_POWER.contains(effect); }
     public static int recoveryTicks() { return 12; }
     /** F2: from the press, how long until another ability may start: a combo holds it until its last blow has landed. */
     public static int recoveryTicks(String effect) {

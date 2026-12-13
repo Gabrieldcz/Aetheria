@@ -21,6 +21,11 @@ final class AbilityMathTest {
         assertTrue(AbilityMath.isProjectile("volley"));
         assertFalse(AbilityMath.isProjectile("wave"));
     }
+    @Test void aShoutThatNeverReadsItsPowerShowsNone(){
+        assertFalse(AbilityMath.usesPower("rally"));
+        assertTrue(AbilityMath.usesPower("strike"));
+        assertTrue(AbilityMath.usesPower("fury"));
+    }
     @Test void aComboHoldsTheRecoveryUntilItsLastBlow(){
         assertEquals(12,AbilityMath.recoveryTicks("strike"));
         assertEquals(12,AbilityMath.recoveryTicks("firebolt"));

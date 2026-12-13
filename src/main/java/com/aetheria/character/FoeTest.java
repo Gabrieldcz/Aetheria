@@ -1303,7 +1303,7 @@ final class FoeTest {
     }
     /** F2: the open rift bites a second time what still stands in it, even once a wall has come between the foe and its caster. */
     private static void riftBite(MinecraftServer server,ServerPlayerEntity p,Run r,long now,int i){
-        if(i>0){summary(server,r);return;}
+        if(i>0){hiddenFlames(server,p,r,now,i-1);return;}
         var w=p.getServerWorld();
         if(r.t==0){
             ClassTestCommands.become(p,CharacterCatalog.vocation("voidblade"));ClassCombat.cancelActions(p);p.clearStatusEffects();r.heard.clear();r.before=0;
@@ -1325,6 +1325,31 @@ final class FoeTest {
         Aetheria.LOGGER.info("[ClassQA] FOE riftbite firstCut={} afterBite={} verdict={}",r.before,r.zombie==null?-1:r.zombie.getHealth(),bitten?"PASS":"FAIL");
         for(int x=-1;x<=1;x++)for(int y=FLOOR+1;y<=FLOOR+3;y++)w.setBlockState(new net.minecraft.util.math.BlockPos(x,y,1),net.minecraft.block.Blocks.AIR.getDefaultState());
         if(r.zombie!=null)r.zombie.discard();r.zombie=null;r.before=0;ClassCombat.cancelActions(p);r.t=0;++r.index;
+    }
+    /** F2: Chain Combustion sets off a burning foe behind a wall too: the flames answer, not the sight. */
+    private static void hiddenFlames(MinecraftServer server,ServerPlayerEntity p,Run r,long now,int i){
+        if(i>0){summary(server,r);return;}
+        var w=p.getServerWorld();
+        if(r.t==0){
+            ClassTestCommands.become(p,CharacterCatalog.vocation("pyromancer"));ClassCombat.cancelActions(p);p.clearStatusEffects();r.heard.clear();
+            if(r.cow!=null)r.cow.discard();if(r.zombie!=null)r.zombie.discard();r.cow=null;
+            for(int x=-2;x<=2;x++)for(int y=FLOOR+1;y<=FLOOR+3;y++)w.setBlockState(new net.minecraft.util.math.BlockPos(x,y,2),net.minecraft.block.Blocks.STONE.getDefaultState());
+            r.zombie=spawn(p,EntityType.ZOMBIE,.5);if(r.zombie!=null)r.zombie.refreshPositionAndAngles(.5,FLOOR+1,4.5,180,0);
+            p.networkHandler.requestTeleport(.5,FLOOR+1,.5,0,0);p.setVelocity(Vec3d.ZERO);
+        }
+        if(r.t==4&&r.zombie!=null)r.zombie.setFireTicks(200);
+        if(r.t==6){
+            r.before=r.zombie==null?0:r.zombie.getHealth();
+            ResourceService.refill(p);ClassCombat.clearRecoveryForTest(p);SkillDataAttachment.set(p,SkillDataAttachment.get(p).withCooldown("pyromancer_2_0",0));
+            Aetheria.LOGGER.info("[ClassQA] FOECAST hiddenflames seen={} result={}",r.zombie!=null&&p.canSee(r.zombie),ClassCombat.cast(p,CharacterCatalog.ability("pyromancer_2_0"),now,-1,true));
+        }
+        if(++r.t<40)return;
+        // The fire itself takes a little each second; the detonation takes far more than that in these 34 ticks.
+        float lost=r.zombie==null?0:(float)r.before-r.zombie.getHealth();boolean ok=lost>3;
+        if(ok)r.pass++;else r.fail++;
+        Aetheria.LOGGER.info("[ClassQA] FOE hiddenflames lost={} verdict={}",lost,ok?"PASS":"FAIL");
+        for(int x=-2;x<=2;x++)for(int y=FLOOR+1;y<=FLOOR+3;y++)w.setBlockState(new net.minecraft.util.math.BlockPos(x,y,2),net.minecraft.block.Blocks.AIR.getDefaultState());
+        if(r.zombie!=null){r.zombie.extinguish();r.zombie.discard();}r.zombie=null;r.before=0;ClassCombat.cancelActions(p);r.t=0;++r.index;
     }
     private static void summary(MinecraftServer server,Run r){
         Aetheria.LOGGER.info("[ClassQA] FOESUMMARY pass={} fail={} verdict={}",r.pass,r.fail,r.fail==0?"PASS":"FAIL");

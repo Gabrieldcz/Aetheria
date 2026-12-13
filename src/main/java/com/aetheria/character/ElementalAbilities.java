@@ -662,10 +662,12 @@ final class ElementalAbilities {
                 },(q,fl)->{
                     var qw=q.getServerWorld();
                     for(var e:ClassCombat.around(q,fl.center.add(0,.6,0),3.6))ClassCombat.hit(q,e,a,1);
-                    AbilityFx.reaction(qw,fl.center.add(0,.8,0),3.6,c,FX_WATER);AbilityFx.ring(qw,fl.center.add(0,.05,0),4,c,12);AbilityFx.shake(qw,fl.center,12,7,.6F);sound(qw,fl.center,1.2F,.8F,"geyser_burst","stun_crash");
+                    AbilityFx.reaction(qw,fl.center.add(0,.8,0),3.6,c,FX_WATER);AbilityFx.ring(qw,fl.center.add(0,.05,0),3.6,c,12);AbilityFx.shake(qw,fl.center,12,7,.6F);sound(qw,fl.center,1.2F,.8F,"geyser_burst","stun_crash");
                 });
                 // The water gathers with a splash; the roar of the maelstrom is kept for the pulses that hurt.
                 AbilityFx.tornado(w,null,at,Vec3d.ZERO,radius,c,2,64);sound(w,at,1.1F,1,"water_splash","wave_crash");
+                // F2: the vortex pulls from far, the implosion strikes 3.6 m: that circle fills over the three seconds, so the edge knows to get in or out.
+                AbilityFx.telegraph(w,at.add(0,.05,0),3.6,c,60,4);
             }
             // ============================================================ AEROMANTE
             case "gustdeflect"->{

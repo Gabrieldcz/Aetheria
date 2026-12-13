@@ -1032,8 +1032,13 @@ final class ElementalAbilities {
         if(!FALLS.isEmpty())for(var it=FALLS.iterator();it.hasNext();){
             var fall=it.next();var p=ClassCombat.player(server,fall.owner());var e=fall.target();
             if(p==null||p.getWorld().getRegistryKey()!=fall.world()||!e.isAlive()||e.getWorld()!=p.getWorld()){it.remove();continue;}
-            long now=p.getServerWorld().getTime();if(now>fall.until()){it.remove();continue;}
-            if(now<fall.from()||!e.isOnGround())continue;
+            long now=p.getServerWorld().getTime();
+            // F2: the water comes down on it wherever it is: on landing, on falling into water, a second into the climb for a
+            // flyer that will never land, and at the latest when the 5 s run out.
+            boolean flyer=e.hasNoGravity()||e instanceof net.minecraft.entity.mob.FlyingEntity||e instanceof net.minecraft.entity.passive.BatEntity;
+            boolean down=now>=fall.until()||now>=fall.from()&&(e.isOnGround()||e.isTouchingWater()||flyer&&now>=fall.from()+10);
+            if(!down)continue;
+            com.aetheria.util.QaCounters.bump(e.isOnGround()?"geyser_ground":e.isTouchingWater()?"geyser_water":now>=fall.until()?"geyser_late":"geyser_flyer");
             it.remove();ClassCombat.hit(p,e,fall.skill(),.5F);
             var w=p.getServerWorld();AbilityFx.ring(w,e.getPos().add(0,.05,0),1.6,col(fall.skill()),10);w.spawnParticles(ParticleTypes.SPLASH,e.getX(),e.getY()+.2,e.getZ(),14,.5,.1,.5,.1);sound(w,e.getPos(),.8F,.9F,"water_splash");
         }

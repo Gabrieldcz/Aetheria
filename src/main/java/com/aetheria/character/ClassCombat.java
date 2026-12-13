@@ -324,7 +324,10 @@ public final class ClassCombat {
         },impact.ticks(),impact.amplifier());
         var own=ComboRules.applies(kind);if(own!=null&&reaction==null)state(e,own,now);
         if(Set.of("sparkbolt","mark","curse").contains(kind))mark(p,e);
-        if(Set.of("drainbolt","drain","harvest").contains(kind)||mastery&&a.owner().equals("necromancer"))sustain(p,Math.min(2,damage*.16F),0);
+        // F2: a drain that heals is seen: a pale green thread runs from the foe back to the caster, with a soft chime.
+        if((Set.of("drainbolt","drain","harvest").contains(kind)||mastery&&a.owner().equals("necromancer"))&&sustain(p,Math.min(2,damage*.16F),0)){
+            AbilityFx.streak(w,e.getBoundingBox().getCenter(),p.getPos().add(0,1.1,0),.18,0x9BE0A8,false,10);w.spawnParticles(ParticleTypes.HAPPY_VILLAGER,p.getX(),p.getY()+1.2,p.getZ(),3,.25,.3,.25,0);
+            com.aetheria.registry.ModSounds.play(w,p.getPos().add(0,1,0),"shadow_drain",SoundCategory.PLAYERS,.35F,1.3F);com.aetheria.util.QaCounters.bump("drain_shown");}
         if(mastery){
             if(a.owner().equals("paladin"))sustain(p,1,0);
             if(a.owner().equals("druid"))p.addStatusEffect(new StatusEffectInstance(StatusEffects.REGENERATION,40,0));

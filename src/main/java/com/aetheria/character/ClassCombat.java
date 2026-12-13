@@ -206,14 +206,17 @@ public final class ClassCombat {
     /** Dano bruto de habilidade com a fonte de dano da classe; retorna se acertou. */
     /** The last tick each reaction went off on each target, for {@link ComboRules#rests}. */
     private static final Map<UUID,EnumMap<ComboRules.Kind,Long>> REACTED=new HashMap<>();
-    /** F2: one reaction per ability, per target, per tick. Three lances landing together used to take turns: one consumed
-     *  the chill, the next laid it again, the third consumed it, so the total hung on their order. Now the first of them
-     *  reacts and the rest of that tick land plain. */
+    /** F2: one reaction per ability, per target, per tick (per volley, for several shots). Three lances landing together used
+     *  to take turns: one consumed the chill, the next laid it again, the third consumed it, so the total hung on their
+     *  order. Now the first of them reacts and the rest land plain. */
     private static final Map<String,Long> REACTED_TICK=new HashMap<>();
     private static boolean firstReaction(LivingEntity e,CharacterCatalog.Ability a,ComboRules.Reaction r,long now){
         if(r==null)return true;String key=e.getUuid()+"|"+a.id();
         if(REACTED_TICK.size()>1024)REACTED_TICK.values().removeIf(t->t<now);
-        Long last=REACTED_TICK.get(key);if(last!=null&&last==now){com.aetheria.util.QaCounters.bump("reaction_held");return false;}
+        // The shots of one volley can land a tick or two apart: for those, a few ticks count as the same instant (no
+        // cooldown is shorter than 20 ticks, so it never reaches the next cast).
+        int window=AbilityMath.isProjectile(a.effect())&&AbilityMath.shotCount(a.effect())>1?4:1;
+        Long last=REACTED_TICK.get(key);if(last!=null&&now-last<window){com.aetheria.util.QaCounters.bump("reaction_held");return false;}
         REACTED_TICK.put(key,now);return true;
     }
     private static boolean resting(LivingEntity e,ComboRules.Reaction r,long now){

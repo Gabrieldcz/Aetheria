@@ -1869,7 +1869,7 @@ final class FoeTest {
     /** F2: Red Momentum's killing blow (below 35% health) is told apart: its cue plays on a weak foe and not on a whole one. */
     private static final float[] CUE={.3F,1F};
     private static void executeCue(MinecraftServer server,ServerPlayerEntity p,Run r,long now,int i){
-        if(i>=CUE.length){summary(server,r);return;}
+        if(i>=CUE.length){failedCooldown(server,p,r,now,i-CUE.length);return;}
         if(r.t==0){ClassTestCommands.become(p,CharacterCatalog.vocation("berserker"));ClassCombat.cancelActions(p);r.heard.clear();
             if(r.cow!=null)r.cow.discard();if(r.zombie!=null)r.zombie.discard();r.cow=null;
             r.zombie=spawn(p,EntityType.ZOMBIE,.5);if(r.zombie!=null){r.zombie.refreshPositionAndAngles(.5,FLOOR+1,2.2,180,0);r.zombie.setHealth(r.zombie.getMaxHealth()*CUE[i]);}
@@ -1881,6 +1881,21 @@ final class FoeTest {
         if(ok)r.pass++;else r.fail++;
         Aetheria.LOGGER.info("[ClassQA] FOE cue health={} cues={} verdict={}",CUE[i],cues,ok?"PASS":"FAIL");
         if(r.zombie!=null)r.zombie.discard();r.zombie=null;r.before=0;ClassCombat.cancelActions(p);p.networkHandler.requestTeleport(.5,FLOOR+1,.5,0,0);r.t=0;++r.index;
+    }
+    /** F2: a cast that finds nothing to strike returns half its cost and leaves a 2 s cooldown, not the whole one. */
+    private static final String[][] FAILCD={{"necromancer","necromancer_2_0"},{"pyromancer","pyromancer_2_0"}};
+    private static void failedCooldown(MinecraftServer server,ServerPlayerEntity p,Run r,long now,int i){
+        if(i>=FAILCD.length){summary(server,r);return;}
+        var c=FAILCD[i];
+        if(r.t==0){ClassTestCommands.become(p,CharacterCatalog.vocation(c[0]));ClassCombat.cancelActions(p);r.heard.clear();
+            if(r.cow!=null)r.cow.discard();if(r.zombie!=null)r.zombie.discard();r.cow=r.zombie=null;p.networkHandler.requestTeleport(.5,FLOOR+1,.5,0,0);}
+        if(r.t==4){ResourceService.refill(p);ClassCombat.clearRecoveryForTest(p);SkillDataAttachment.set(p,SkillDataAttachment.get(p).withCooldown(c[1],0));
+            Aetheria.LOGGER.info("[ClassQA] FOECAST failcd-{} result={}",c[0],ClassCombat.cast(p,CharacterCatalog.ability(c[1]),now,-1,false));}
+        if(++r.t<20)return;
+        long left=SkillDataAttachment.get(p).remainingCooldown(c[1],p.getServerWorld().getTime());boolean ok=left>0&&left<=com.aetheria.util.AbilityMath.FAILED_COOLDOWN;
+        if(ok)r.pass++;else r.fail++;
+        Aetheria.LOGGER.info("[ClassQA] FOE failcd-{} left={} verdict={}",c[0],left,ok?"PASS":"FAIL");
+        ClassCombat.cancelActions(p);r.t=0;++r.index;
     }
     private static void summary(MinecraftServer server,Run r){
         Aetheria.LOGGER.info("[ClassQA] FOENOTE summary index={} t={}",r.index,r.t);

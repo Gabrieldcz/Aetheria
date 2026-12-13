@@ -1721,7 +1721,7 @@ final class FoeTest {
     }
     /** F2: the Blade Dance's three cuts weigh the same with a high attribute (the 2nd and 3rd used to keep the whole bonus). */
     private static void evenCuts(MinecraftServer server,ServerPlayerEntity p,Run r,long now,int i){
-        if(i>0){summary(server,r);return;}
+        if(i>0){needleSpeed(server,p,r,now,i-1);return;}
         if(r.t==0){
             ClassTestCommands.become(p,CharacterCatalog.vocation("assassin"));ClassCombat.cancelActions(p);p.clearStatusEffects();r.heard.clear();
             var st=com.aetheria.stats.StatsAttachment.get(p);r.heard.add("stats:"+st.dexterity());
@@ -1744,6 +1744,27 @@ final class FoeTest {
         var st=com.aetheria.stats.StatsAttachment.get(p);int dex=Integer.parseInt(r.heard.getFirst().substring(6));
         com.aetheria.stats.StatsAttachment.set(p,new com.aetheria.stats.PlayerStats(st.strength(),st.vitality(),dex,st.arcane(),st.luck(),st.level(),st.xp(),st.statPoints(),st.skillPoints()));
         if(r.zombie!=null)r.zombie.discard();r.zombie=null;r.before=0;r.heard.clear();ClassCombat.cancelActions(p);p.networkHandler.requestTeleport(.5,FLOOR+1,.5,0,0);r.t=0;++r.index;
+    }
+    /** F2: the needles (the chronomancer's and the assassin's poison needle) fly as fast as arrows, 1.5 blocks a tick. */
+    private static final String[][] NEEDLE={{"chronomancer","chronomancer_initiate"},{"assassin","assassin_1_0"},{"ranger","ranger_initiate"}};
+    private static void needleSpeed(MinecraftServer server,ServerPlayerEntity p,Run r,long now,int i){
+        if(i>=NEEDLE.length){summary(server,r);return;}
+        var c=NEEDLE[i];
+        if(r.t==0){
+            ClassTestCommands.become(p,CharacterCatalog.vocation(c[0]));ClassCombat.cancelActions(p);p.clearStatusEffects();r.heard.clear();
+            if(r.cow!=null)r.cow.discard();if(r.zombie!=null)r.zombie.discard();r.cow=r.zombie=null;
+            p.networkHandler.requestTeleport(.5,FLOOR+1,.5,0,0);p.setVelocity(Vec3d.ZERO);
+        }
+        if(r.t==6){
+            ResourceService.refill(p);ClassCombat.clearRecoveryForTest(p);SkillDataAttachment.set(p,SkillDataAttachment.get(p).withCooldown(c[1],0));
+            Aetheria.LOGGER.info("[ClassQA] FOECAST needle-{} result={}",c[0],ClassCombat.cast(p,CharacterCatalog.ability(c[1]),now,-1,false));
+        }
+        if(r.t>6&&r.heard.isEmpty())for(var shot:ClassCombat.SHOTS)if(shot.player().equals(p.getUuid())&&shot.skill().id().equals(c[1])){r.heard.add(String.format(java.util.Locale.ROOT,"%.2f",shot.velocity().length()));break;}
+        if(++r.t<30)return;
+        boolean ok=!r.heard.isEmpty()&&Math.abs(Double.parseDouble(r.heard.getFirst())-1.5)<.01;
+        if(ok)r.pass++;else r.fail++;
+        Aetheria.LOGGER.info("[ClassQA] FOE needle-{} speed={} verdict={}",c[0],r.heard,ok?"PASS":"FAIL");
+        r.heard.clear();ClassCombat.cancelActions(p);r.t=0;++r.index;
     }
     private static void summary(MinecraftServer server,Run r){
         Aetheria.LOGGER.info("[ClassQA] FOENOTE summary index={} t={}",r.index,r.t);

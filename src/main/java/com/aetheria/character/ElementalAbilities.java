@@ -402,7 +402,9 @@ final class ElementalAbilities {
                     }else refundHalf(p,a,"message.aetheria.elemental.no_wall");
                     break;
                 }
-                Vec3d f=flat(dir),side=new Vec3d(-f.z,0,f.x),centre=p.getPos().add(f.multiply(2.6));
+                // F2: the wall rises where the look meets the ground, within the shown reach (never nearer than 2.6 m, so it does not rise under you).
+                Vec3d aimed=AimService.ground(p,cast,o,dir,r);double reach=Math.clamp(Math.hypot(aimed.x-p.getX(),aimed.z-p.getZ()),2.6,Math.max(2.6,r));
+                Vec3d f=flat(dir),side=new Vec3d(-f.z,0,f.x),centre=p.getPos().add(f.multiply(reach));
                 boolean wide=ClassCombat.augmented(p,a,AbilityMath.Augment.ZONE);int half=wide?3:2,life=wide?200:160,group=ElementalTerrainService.group(),placed=0;
                 Integer old=WALLS.put(id,group);if(old!=null)ElementalTerrainService.collapse(w,old);
                 for(int i=-half;i<=half;i++){

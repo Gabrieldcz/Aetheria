@@ -444,7 +444,14 @@ public final class ClassCombat {
     static void cone(ServerPlayerEntity p,CharacterCatalog.Ability a,Vec3d dir,double r,float scale){
         // The swing whistles through the air; what it strikes sounds where it is struck (Impact.landed).
         com.aetheria.registry.ModSounds.play(p.getServerWorld(),p.getPos().add(dir.multiply(Math.min(2,r))).add(0,1,0),"strike_swing",SoundCategory.PLAYERS,.6F,1.1F);
-        for(var e:targets(p,p.getEyePos(),r)){Vec3d to=e.getBoundingBox().getCenter().subtract(p.getEyePos());if(to.lengthSquared()<.01||dir.dotProduct(to.normalize())>.35)hit(p,e,a,scale);}
+        // F2: the reach is measured to the nearest point of the foe's body, as a sword meets a body: a broad creature is not
+        // 'farther' for being wide. The angle is still taken to its middle.
+        Vec3d eye=p.getEyePos();
+        for(var e:p.getServerWorld().getEntitiesByClass(LivingEntity.class,new Box(eye,eye).expand(r+3),v->enemy(p,v)&&p.canSee(v)&&reachTo(eye,v)<r)){Vec3d to=e.getBoundingBox().getCenter().subtract(eye);if(to.lengthSquared()<.01||dir.dotProduct(to.normalize())>.35)hit(p,e,a,scale);}
+    }
+    /** Distance from a point to the nearest point of a creature's body (0 inside it). */
+    static double reachTo(Vec3d from,LivingEntity e){var b=e.getBoundingBox();
+        return Math.sqrt(Math.pow(Math.max(0,Math.max(b.minX-from.x,from.x-b.maxX)),2)+Math.pow(Math.max(0,Math.max(b.minY-from.y,from.y-b.maxY)),2)+Math.pow(Math.max(0,Math.max(b.minZ-from.z,from.z-b.maxZ)),2));
     }
     static void healAllies(ServerPlayerEntity p,Vec3d center,double r,float health,boolean purify){for(var friend:p.getServerWorld().getPlayers(v->ally(p,v)&&v.getPos().squaredDistanceTo(center)<=r*r&&p.canSee(v))){friend.heal(health);if(purify)cleanse(friend);}}
     /** O ponto livre mais distante em que dá para ficar de pé ao longo do olhar, parando em paredes e na borda do mundo. */

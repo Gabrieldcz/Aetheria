@@ -91,6 +91,7 @@ public final class ElementalSmokeTest {
         // F2: a shout that never reads its power shows none.
         list.add(new S("04-habilidade-sem-poder",12,()->{var tree=new ClassTreeScreen();tree.selectNode("geomancer_b2_4");c.setScreen(new com.aetheria.client.AbilityDetailsScreen(tree,CharacterCatalog.ability("warrior_2_1")));}));
         list.add(new S("04-habilidade-sem-poder-2",12,()->{var tree=new ClassTreeScreen();tree.selectNode("geomancer_b2_4");c.setScreen(new com.aetheria.client.AbilityDetailsScreen(tree,CharacterCatalog.ability("berserker_2_1")));}));
+        list.add(new S("04-habilidade-impulso",12,()->{var tree=new ClassTreeScreen();tree.selectNode("geomancer_b2_4");c.setScreen(new com.aetheria.client.AbilityDetailsScreen(tree,CharacterCatalog.ability("monk_1_0")));}));
         list.add(new S("05-atributos",12,()->c.setScreen(new com.aetheria.client.StatsScreen())));
         list.add(new S("06-missoes",12,()->c.setScreen(new com.aetheria.client.QuestScreen())));
         list.add(new S("07-contratos",20,()->c.setScreen(new com.aetheria.client.GuildContractScreen("village"))));

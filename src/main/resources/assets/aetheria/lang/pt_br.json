@@ -6382,7 +6382,7 @@
   "talent.aetheria.hydromancer_b0_c.name": "Ápice de Maré Viva",
   "talent.aetheria.hydromancer_b0_c.description": "Habilidades deste caminho têm +10% de poder e reduzem em 2 s a recarga da outra habilidade do caminho.",
   "talent.aetheria.hydromancer_b1_1.name": "Surfe das Marés",
-  "talent.aetheria.hydromancer_b1_1.description": "Desliza veloz sobre uma crista d'água, empurrando para os lados quem estiver no caminho. Dentro d'água ou sob chuva: mais rápido e mais longe.",
+  "talent.aetheria.hydromancer_b1_1.description": "Desliza veloz sobre uma crista d'água, empurrando para os lados quem estiver no caminho. Dentro d'água ou sob chuva: mais rápido e mais longe. A crista segue a sua mira, e agachar para de empurrar.",
   "talent.aetheria.hydromancer_b1_2.name": "Reservas de Pressão Abissal",
   "talent.aetheria.hydromancer_b1_2.description": "Amplia mana em 8 pontos.",
   "talent.aetheria.hydromancer_b1_p.name": "Potência de Pressão Abissal",

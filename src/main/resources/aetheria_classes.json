@@ -13850,7 +13850,7 @@
           "range": 9,
           "branch": 1,
           "icon": "minecraft:nautilus_shell",
-          "description": "Desliza veloz sobre uma crista d'água, empurrando para os lados quem estiver no caminho. Dentro d'água ou sob chuva: mais rápido e mais longe.",
+          "description": "Desliza veloz sobre uma crista d'água, empurrando para os lados quem estiver no caminho. Dentro d'água ou sob chuva: mais rápido e mais longe. A crista segue a sua mira, e agachar para de empurrar.",
           "mana": true
         },
         {
@@ -14150,7 +14150,7 @@
           "kind": "skill",
           "skill": "hydromancer_1_0",
           "name": "Surfe das Marés",
-          "description": "Desliza veloz sobre uma crista d'água, empurrando para os lados quem estiver no caminho. Dentro d'água ou sob chuva: mais rápido e mais longe.",
+          "description": "Desliza veloz sobre uma crista d'água, empurrando para os lados quem estiver no caminho. Dentro d'água ou sob chuva: mais rápido e mais longe. A crista segue a sua mira, e agachar para de empurrar.",
           "value": 0.1,
           "excludes": []
         },

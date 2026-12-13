@@ -6382,7 +6382,7 @@
   "talent.aetheria.hydromancer_b0_c.name": "Living Tide Apex",
   "talent.aetheria.hydromancer_b0_c.description": "This path's abilities gain +10% power and reduce the cooldown of the path's other ability by 2 s.",
   "talent.aetheria.hydromancer_b1_1.name": "Tide Surf",
-  "talent.aetheria.hydromancer_b1_1.description": "Glide swiftly on a crest of water, shoving aside anyone in the way. In water or rain: faster and farther.",
+  "talent.aetheria.hydromancer_b1_1.description": "Glide swiftly on a crest of water, shoving aside anyone in the way. In water or rain: faster and farther. The crest follows your aim, and crouching stops the push.",
   "talent.aetheria.hydromancer_b1_2.name": "Abyssal Pressure Reserves",
   "talent.aetheria.hydromancer_b1_2.description": "Increases mana by 8.",
   "talent.aetheria.hydromancer_b1_p.name": "Abyssal Pressure Potency",

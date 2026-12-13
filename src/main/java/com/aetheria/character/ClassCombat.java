@@ -144,7 +144,18 @@ public final class ClassCombat {
     static boolean augmented(ServerPlayerEntity p,CharacterCatalog.Ability a,AbilityMath.Augment kind){return AbilityMath.augment(a.effect())==kind&&CharacterService.summary(p).augmented(a.id());}
     static double zoneRadius(ServerPlayerEntity p,CharacterCatalog.Ability a,double base){return augmented(p,a,AbilityMath.Augment.ZONE)?base*AbilityMath.ZONE_RADIUS:base;}
     static int buffTicks(ServerPlayerEntity p,CharacterCatalog.Ability a,int ticks){return augmented(p,a,AbilityMath.Augment.BUFF)?Math.round(ticks*AbilityMath.BUFF_DURATION):ticks;}
-    static float power(ServerPlayerEntity p,CharacterCatalog.Ability a){var s=StatsAttachment.get(p);var c=CharacterService.vocation(p);int stat=c==null?5:switch(c.affinity()){case "strength"->s.strength();case "dexterity"->s.dexterity();case "vitality"->s.vitality();default->s.arcane();};return AbilityMath.power(a.power(),stat)*(float)CharacterService.summary(p).powerFactor(a.branch());}
+    static float power(ServerPlayerEntity p,CharacterCatalog.Ability a){return AbilityMath.power(a.power(),affinity(p))*(float)CharacterService.summary(p).powerFactor(a.branch());}
+    /** The attribute the class draws its power from. */
+    static int affinity(ServerPlayerEntity p){var s=StatsAttachment.get(p);var c=CharacterService.vocation(p);return c==null?5:switch(c.affinity()){case "strength"->s.strength();case "dexterity"->s.dexterity();case "vitality"->s.vitality();default->s.arcane();};}
+    /**
+     * F2: a share of a whole blow (a combo's follow-up, an echo, a replay). The attribute bonus is added to the base power,
+     * so scaling only the base (what {@link #derived} does) left the follow-ups with the whole bonus: the 2nd and 3rd cuts of
+     * a 65% combo came out stronger than the 1st. This scales the whole, bonus included.
+     */
+    static CharacterCatalog.Ability share(ServerPlayerEntity p,CharacterCatalog.Ability a,String effect,double range,float factor){
+        int stat=affinity(p);float bonus=AbilityMath.power(a.power(),stat)-a.power();float base=Math.max(0,AbilityMath.power(a.power(),stat)*factor-bonus);
+        return new CharacterCatalog.Ability(a.id(),a.owner(),a.name(),effect,base,a.weight(),a.cost(),a.cooldown(),range,a.branch(),a.icon(),a.description(),a.mana());
+    }
     static void mark(ServerPlayerEntity p,LivingEntity e){MARKS.put(e.getUuid(),new Mark(p.getUuid(),p.getServerWorld().getTime()+120));}
     private static boolean marked(ServerPlayerEntity p,LivingEntity e){var m=MARKS.get(e.getUuid());return m!=null&&m.owner().equals(p.getUuid())&&m.expires()>p.getServerWorld().getTime();}
     static void status(ServerPlayerEntity p,CharacterCatalog.Ability a,LivingEntity e,net.minecraft.registry.entry.RegistryEntry<StatusEffect> type,int ticks,int amplifier){boolean technique=a.branch()>=0&&CharacterService.summary(p).count("technique",a.branch())>0;boolean boss=boss(e);ticks=AbilityMath.statusTicks(ticks,technique,boss);amplifier=AbilityMath.statusAmplifier(amplifier,boss);e.addStatusEffect(new StatusEffectInstance(type,ticks,amplifier,false,true));}
@@ -392,7 +403,7 @@ public final class ClassCombat {
         }var w=p.getServerWorld();var o=p.getEyePos().add(0,-.18,0);double r=range(p,a);String effect=a.effect();int col=color(a);if(qaRangeListener!=null)qaRangeListener.accept(effect,r);
         // Aimed where the player looks now, at the end of the windup, and at the locked foe when there is one; an echo repeats its original.
         var dir=cast.echo()?cast.direction():AimService.direction(p,cast,o);
-        if(!cast.echo()&&AbilityMath.echoable(effect)&&CharacterService.summary(p).keystone(a.branch()).equals("echo"))CASTS.add(new Cast(p.getUuid(),derived(a,effect,a.range(),AbilityMath.ECHO_POWER),o,dir,w.getTime(),AbilityMath.ECHO_DELAY,w.getRegistryKey(),true,cast.lock(),cast.assist()));
+        if(!cast.echo()&&AbilityMath.echoable(effect)&&CharacterService.summary(p).keystone(a.branch()).equals("echo"))CASTS.add(new Cast(p.getUuid(),share(p,a,effect,a.range(),AbilityMath.ECHO_POWER),o,dir,w.getTime(),AbilityMath.ECHO_DELAY,w.getRegistryKey(),true,cast.lock(),cast.assist()));
         var family=CastMotion.style(effect);
         // At the caster only what happens at the caster (a ward rising, a heal, a summon, a step): the sound of a blow is
         // played where and when it lands (Impact.landed, the zones' pulses, the engines' own strikes), never before.
@@ -417,7 +428,7 @@ public final class ClassCombat {
         }
         switch(effect){
             case "dash","lunge","leap"->{Vec3d from=p.getPos();SkillEffects.dash(p,dir,effect.equals("lunge")?1:1.15,effect.equals("leap")?.55:.1);Vec3d across=new Vec3d(dir.x,0,dir.z);if(across.lengthSquared()<1e-2)across=Vec3d.fromPolar(0,p.getYaw());AbilityFx.streak(w,from.add(0,1,0),from.add(across.normalize().multiply(4)).add(0,1,0),.5,col,false,10);
-                for(int after:AbilityMath.followUpTicks(effect))CASTS.add(new Cast(p.getUuid(),derived(a,"strike",Math.min(4,r),.65F),o,dir,w.getTime(),after,w.getRegistryKey(),true,cast.lock(),cast.assist()));
+                for(int after:AbilityMath.followUpTicks(effect))CASTS.add(new Cast(p.getUuid(),share(p,a,"strike",Math.min(4,r),.65F),o,dir,w.getTime(),after,w.getRegistryKey(),true,cast.lock(),cast.assist()));
                 if(effect.equals("leap"))ClassAbilities.arriveOnLanding(p,a,4);else ClassAbilities.arrive(p,a,10);}
             case "blink"->{Vec3d from=p.getPos(),goal=path(p,dir,r);
                 if(teleport(p,goal)){AbilityFx.burst(w,from.add(0,1,0),1,col);AbilityFx.streak(w,from.add(0,1,0),goal.add(0,1,0),.35,col,false,8);AbilityFx.burst(w,goal.add(0,1,0),1,col);p.addStatusEffect(new StatusEffectInstance(StatusEffects.INVISIBILITY,20,0,false,false));AMBUSH.put(p.getUuid(),w.getTime()+60);ClassAbilities.arrive(p,a,1);}}
@@ -442,7 +453,7 @@ public final class ClassCombat {
             case "chain"->{var first=AimService.single(p,cast,o,dir,r,.93);if(first==null||!enemy(p,first)){ElementalAbilities.refundHalf(p,a,"message.aetheria.elemental.no_target");com.aetheria.util.QaCounters.bump("no_target_refund");break;}var seen=new HashSet<UUID>();LivingEntity current=first;Vec3d from=o;int jumps=4+(augmented(p,a,AbilityMath.Augment.TARGETED)?2:0);
                 for(int i=0;i<jumps&&current!=null;i++){hit(p,current,a,Math.max(.4F,1-i*.15F));seen.add(current.getUuid());Vec3d to=current.getBoundingBox().getCenter();AbilityFx.beam(w,from,to,.16,col,true,8);from=to;Vec3d near=to;current=around(p,from,5).stream().filter(e->!seen.contains(e.getUuid())&&foe(p,e)).min(java.util.Comparator.comparingDouble(e->e.getBoundingBox().getCenter().squaredDistanceTo(near))).orElse(null);}}
             case "flurry"->{cone(p,a,dir,r,.65F);AbilityFx.slash(w,p,dir,Math.max(2,r),col,AbilityFx.SWEEP_RIGHT,6);// F2: the follow-ups carry the skill's own reach, which their execution grows by the technique once (passing r grew it twice, 3.5 to 4.6).
-                for(int after:AbilityMath.followUpTicks(effect))CASTS.add(new Cast(p.getUuid(),derived(a,"palm",a.range(),.65F),o,dir,w.getTime(),after,w.getRegistryKey(),true,cast.lock(),cast.assist()));}
+                for(int after:AbilityMath.followUpTicks(effect))CASTS.add(new Cast(p.getUuid(),share(p,a,"palm",a.range(),.65F),o,dir,w.getTime(),after,w.getRegistryKey(),true,cast.lock(),cast.assist()));}
             case "familiar","companion","procession"->{boolean deep=augmented(p,a,AbilityMath.Augment.SUMMON);var stood=ClassCompanions.summon(p,a,effect.equals("procession")?2:1,deep?600:400,deep?AbilityMath.SUMMON_BONUS_DAMAGE:0);
                 // F2: the light rises where each one stood up; with no room anywhere round the caster, said, and half the cost back.
                 if(stood!=null&&stood.isEmpty())ClassAbilities.denied(p,a,"message.aetheria.ability.no_room");else if(stood!=null)for(var at:stood)AbilityFx.pillar(w,at,1,col,1,24);}

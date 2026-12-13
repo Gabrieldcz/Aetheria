@@ -48,7 +48,8 @@ final class FoeTest {
     /** F2: a gesture with no real wind-up that sounds at the caster is heard once: no family wind-up sound ("cast_*") before its own. */
     private static final List<String[]> ONCE=List.of(new String[]{"fury","berserker","berserker_0_0"},new String[]{"aspect","druid","druid_1_0"},
         new String[]{"dash","monk","monk_1_0"},new String[]{"lunge","assassin","assassin_2_0"},new String[]{"basaltskin","geomancer","geomancer_1_1"},
-        new String[]{"firedash","pyromancer","pyromancer_1_0"},new String[]{"tidesurf","hydromancer","hydromancer_1_0"},new String[]{"ashmantle","pyromancer","pyromancer_1_1"},new String[]{"voidstep","voidblade","voidblade_0_0"});
+        new String[]{"firedash","pyromancer","pyromancer_1_0"},new String[]{"tidesurf","hydromancer","hydromancer_1_0"},new String[]{"ashmantle","pyromancer","pyromancer_1_1"},new String[]{"voidstep","voidblade","voidblade_0_0"},
+        new String[]{"restoringtide","hydromancer","hydromancer_2_0"});
     /** F2: an elemental blow is heard where it lands, not on the caster; a line that cannot be born (a wall against the caster) is silent. */
     private record Land(String name,String vocation,String ability,boolean blocked){}
     private static final List<Land> LAND=List.of(new Land("fissure","geomancer","geomancer_1_0",false),new Land("fissure-blocked","geomancer","geomancer_1_0",true),
@@ -187,6 +188,8 @@ final class FoeTest {
         }
         if(++r.t<30)return;
         com.aetheria.registry.ModSounds.qaListener=null;
+        // The Restoring Tide's mist pulses with its own veil every second (measured in the pulse stage); only the cast is judged here.
+        if(c[0].equals("restoringtide"))r.heard.removeIf(n->n.equals("mist_veil"));
         // Heard once: no sound twice, and a family sound ("cast_*") only when it is the gesture's own (a dash's whoosh, beside the swing of its blow).
         long family=r.heard.stream().filter(n->n.startsWith("cast_")).count();
         boolean ok=!r.heard.isEmpty()&&new java.util.HashSet<>(r.heard).size()==r.heard.size()&&(family==0||family==1&&r.heard.stream().allMatch(n->n.startsWith("cast_")||n.equals("strike_swing")));

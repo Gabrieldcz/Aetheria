@@ -1958,7 +1958,7 @@ final class FoeTest {
     /** F2: crouching when the Earth Wall is cast is enough to recall it (standing up during the windup changes nothing), and half the cost comes back. */
     private static double manaBefore;
     private static void wallRecall(MinecraftServer server,ServerPlayerEntity p,Run r,long now,int i){
-        if(i>0){summary(server,r);return;}
+        if(i>0){crystalLook(server,p,r,now,i-1);return;}
         if(r.t==0){ClassTestCommands.become(p,CharacterCatalog.vocation("geomancer"));ClassCombat.cancelActions(p);p.clearStatusEffects();r.heard.clear();
             if(r.cow!=null)r.cow.discard();if(r.zombie!=null)r.zombie.discard();r.cow=r.zombie=null;p.networkHandler.requestTeleport(.5,FLOOR+1,.5,0,0);p.setVelocity(Vec3d.ZERO);}
         var wall=CharacterCatalog.ability("geomancer_0_0");
@@ -1974,6 +1974,22 @@ final class FoeTest {
         if(ok)r.pass++;else r.fail++;
         Aetheria.LOGGER.info("[ClassQA] FOE wallrecall recalled={} mana {}->{} cost={} verdict={}",recalled,manaBefore,mana,wall.cost(),ok?"PASS":"FAIL");
         ClassCombat.cancelActions(p);r.before=0;r.t=0;++r.index;
+    }
+    /** F2: the mage's Crystal Prison bursts in ice (its frost sound and snow), the druid's Ancient Roots, the same effect, does not. */
+    private static final String[][] CRYSTAL={{"mage","mage_1_1","1"},{"druid","druid_0_0","0"}};
+    private static void crystalLook(MinecraftServer server,ServerPlayerEntity p,Run r,long now,int i){
+        if(i>=CRYSTAL.length){summary(server,r);return;}
+        var c=CRYSTAL[i];
+        if(r.t==0){ClassTestCommands.become(p,CharacterCatalog.vocation(c[0]));ClassCombat.cancelActions(p);r.heard.clear();
+            if(r.cow!=null)r.cow.discard();if(r.zombie!=null)r.zombie.discard();r.cow=null;r.zombie=spawn(p,EntityType.ZOMBIE,.5);if(r.zombie!=null)r.zombie.refreshPositionAndAngles(.5,FLOOR+1,2.5,180,0);
+            p.networkHandler.requestTeleport(.5,FLOOR+1,.5,0,0);}
+        if(r.t==4){r.before=com.aetheria.util.QaCounters.get("crystal_burst");ResourceService.refill(p);ClassCombat.clearRecoveryForTest(p);SkillDataAttachment.set(p,SkillDataAttachment.get(p).withCooldown(c[1],0));
+            Aetheria.LOGGER.info("[ClassQA] FOECAST crystal-{} result={}",c[0],ClassCombat.cast(p,CharacterCatalog.ability(c[1]),now,-1,false));}
+        if(++r.t<50)return;
+        double bursts=com.aetheria.util.QaCounters.get("crystal_burst")-r.before;boolean ok=bursts==Integer.parseInt(c[2]);
+        if(ok)r.pass++;else r.fail++;
+        Aetheria.LOGGER.info("[ClassQA] FOE crystal-{} bursts={} expected={} verdict={}",c[0],bursts,c[2],ok?"PASS":"FAIL");
+        if(r.zombie!=null)r.zombie.discard();r.zombie=null;r.before=0;ClassCombat.cancelActions(p);r.t=0;++r.index;
     }
     private static void summary(MinecraftServer server,Run r){
         Aetheria.LOGGER.info("[ClassQA] FOENOTE summary index={} t={}",r.index,r.t);

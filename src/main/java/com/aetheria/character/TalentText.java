@@ -26,7 +26,7 @@ public final class TalentText {
             case "power"->out.add(l("power"));
             case "capstone"->{out.add(l("capstone.1"));out.add(l("capstone.2"));}
             case "keystone"->{out.add(keystone(t.skill()));out.add(l("exclusive"));}
-            case "augment"->{var a=CharacterCatalog.ability(t.skill());if(a!=null){out.add(l("augments",abilityName(a)));out.add("ui.aetheria.augment."+AbilityMath.augment(a.effect()).name().toLowerCase(Locale.ROOT));}}
+            case "augment"->{var a=CharacterCatalog.ability(t.skill());if(a!=null){out.add(l("augments",abilityName(a)));out.add(AbilityMath.augmentKey(a.effect()));}}
             default->out.add(talentDescription(t));
         }
         return out;

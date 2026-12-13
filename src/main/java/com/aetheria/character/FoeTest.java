@@ -1658,7 +1658,7 @@ final class FoeTest {
     /** F2: the area heals reach the caster's own pet: a wounded tamed wolf beside the druid, then the hydromancer, gets health back. */
     private static final String[][] PETHEAL={{"druid","druid_2_0"},{"hydromancer","hydromancer_2_0"},{"paladin","paladin_2_0"}};
     private static void petHeal(MinecraftServer server,ServerPlayerEntity p,Run r,long now,int i){
-        if(i>=PETHEAL.length){summary(server,r);return;}
+        if(i>=PETHEAL.length){fissureSide(server,p,r,now,i-PETHEAL.length);return;}
         var c=PETHEAL[i];var w=p.getServerWorld();
         if(r.t==0){
             ClassTestCommands.become(p,CharacterCatalog.vocation(c[0]));ClassCombat.cancelActions(p);p.clearStatusEffects();r.heard.clear();
@@ -1678,6 +1678,25 @@ final class FoeTest {
         if(ok)r.pass++;else r.fail++;
         Aetheria.LOGGER.info("[ClassQA] FOE petheal-{} wolf={}->{} verdict={}",c[0],r.before,after,ok?"PASS":"FAIL");
         if(r.cow!=null)r.cow.discard();r.cow=null;r.before=0;ClassCombat.cancelActions(p);p.clearStatusEffects();r.t=0;++r.index;
+    }
+    /** F2: the Seismic Fissure's band meets a body: a zombie whose middle stands 1.5 m beside the line (its body 1.2 m) is struck. */
+    private static void fissureSide(MinecraftServer server,ServerPlayerEntity p,Run r,long now,int i){
+        if(i>0){summary(server,r);return;}
+        if(r.t==0){
+            ClassTestCommands.become(p,CharacterCatalog.vocation("geomancer"));ClassCombat.cancelActions(p);p.clearStatusEffects();r.heard.clear();
+            if(r.cow!=null)r.cow.discard();if(r.zombie!=null)r.zombie.discard();r.cow=null;
+            r.zombie=spawn(p,EntityType.ZOMBIE,.5);if(r.zombie!=null)r.zombie.refreshPositionAndAngles(2.0,FLOOR+1,4.5,180,0);
+            p.networkHandler.requestTeleport(.5,FLOOR+1,.5,0,10);p.setVelocity(Vec3d.ZERO);
+        }
+        if(r.t==6){
+            ResourceService.refill(p);ClassCombat.clearRecoveryForTest(p);SkillDataAttachment.set(p,SkillDataAttachment.get(p).withCooldown("geomancer_1_0",0));
+            Aetheria.LOGGER.info("[ClassQA] FOECAST fissureside result={}",ClassCombat.cast(p,CharacterCatalog.ability("geomancer_1_0"),now,-1,false));
+        }
+        if(++r.t<40)return;
+        boolean hurt=r.zombie!=null&&r.zombie.getHealth()<HEALTH;
+        if(hurt)r.pass++;else r.fail++;
+        Aetheria.LOGGER.info("[ClassQA] FOE fissureside struck={} verdict={}",hurt,hurt?"PASS":"FAIL");
+        if(r.zombie!=null)r.zombie.discard();r.zombie=null;ClassCombat.cancelActions(p);p.networkHandler.requestTeleport(.5,FLOOR+1,.5,0,0);r.t=0;++r.index;
     }
     private static void summary(MinecraftServer server,Run r){
         Aetheria.LOGGER.info("[ClassQA] FOENOTE summary index={} t={}",r.index,r.t);

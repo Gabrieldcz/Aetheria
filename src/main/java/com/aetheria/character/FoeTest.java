@@ -1004,7 +1004,7 @@ final class FoeTest {
     }
     /** F2: the Summoned Tempest's bolts fall on a foe that keeps walking, not on the spot it left 0.4 s before. */
     private static void boltFollow(MinecraftServer server,ServerPlayerEntity p,Run r,long now,int i){
-        if(i>0){summary(server,r);return;}
+        if(i>0){eruptFollow(server,p,r,now,i-1);return;}
         if(r.t==0){
             ClassTestCommands.become(p,CharacterCatalog.vocation("stormcaller"));ClassCombat.cancelActions(p);p.clearStatusEffects();
             if(r.cow!=null)r.cow.discard();if(r.zombie!=null)r.zombie.discard();r.cow=null;BAND.forEach(LivingEntity::discard);BAND.clear();
@@ -1023,6 +1023,29 @@ final class FoeTest {
         boolean ok=struck>=3;
         if(ok)r.pass++;else r.fail++;
         Aetheria.LOGGER.info("[ClassQA] FOE boltfollow blowsLanded={} health={} verdict={}",struck,r.heard,ok?"PASS":"FAIL");
+        if(r.zombie!=null)r.zombie.discard();r.zombie=null;ClassCombat.cancelActions(p);r.t=0;++r.index;
+    }
+    /** F2: an eruption called on a foe bursts under it where it has walked to, not on the mark it left. */
+    private static final List<String[]> ERUPT=List.of(new String[]{"magmaeruption","pyromancer","pyromancer_0_1"},new String[]{"geyser","hydromancer","hydromancer_0_1"});
+    private static void eruptFollow(MinecraftServer server,ServerPlayerEntity p,Run r,long now,int i){
+        if(i>=ERUPT.size()){summary(server,r);return;}
+        var c=ERUPT.get(i);
+        if(r.t==0){
+            ClassTestCommands.become(p,CharacterCatalog.vocation(c[1]));ClassCombat.cancelActions(p);p.clearStatusEffects();
+            if(r.cow!=null)r.cow.discard();if(r.zombie!=null)r.zombie.discard();r.cow=null;
+            r.zombie=spawn(p,EntityType.ZOMBIE,.5);if(r.zombie!=null)r.zombie.refreshPositionAndAngles(.5,FLOOR+1,6.5,180,0);
+            p.networkHandler.requestTeleport(.5,FLOOR+1,.5,0,10);p.setVelocity(Vec3d.ZERO);
+        }
+        // From the cast on it walks sideways, carried (no AI), 0.17 block a tick: past the geyser's 2.2 m before it bursts.
+        if(r.zombie!=null&&r.t>6&&r.t<40){r.zombie.refreshPositionAndAngles(r.zombie.getX()+.17,FLOOR+1,6.5,180,0);r.zombie.setVelocity(.17,0,0);}
+        if(r.t==6){
+            ResourceService.refill(p);ClassCombat.clearRecoveryForTest(p);SkillDataAttachment.set(p,SkillDataAttachment.get(p).withCooldown(c[2],0));
+            Aetheria.LOGGER.info("[ClassQA] FOECAST erupt-{} result={}",c[0],ClassCombat.cast(p,CharacterCatalog.ability(c[2]),now,-1,true));
+        }
+        if(++r.t<50)return;
+        boolean hurt=r.zombie!=null&&r.zombie.getHealth()<HEALTH;
+        if(hurt)r.pass++;else r.fail++;
+        Aetheria.LOGGER.info("[ClassQA] FOE erupt-{} walkedTo={} hurt={} verdict={}",c[0],r.zombie==null?null:r.zombie.getPos(),hurt,hurt?"PASS":"FAIL");
         if(r.zombie!=null)r.zombie.discard();r.zombie=null;ClassCombat.cancelActions(p);r.t=0;++r.index;
     }
     private static void summary(MinecraftServer server,Run r){

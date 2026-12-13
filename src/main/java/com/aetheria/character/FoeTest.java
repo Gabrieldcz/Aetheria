@@ -524,7 +524,7 @@ final class FoeTest {
     /** F2: a guard's dome lasts as long as the guard holds (three seconds), and a skin with its own dome shows one, not two over each other. */
     private static final List<String[]> DOMES=List.of(new String[]{"guard","warrior","warrior_2_0"},new String[]{"counter","warrior","warrior_1_1"},new String[]{"crystalarmor","cryomancer","cryomancer_1_1"});
     private static void dome(MinecraftServer server,ServerPlayerEntity p,Run r,long now,int i){
-        if(i>=DOMES.size()){summary(server,r);return;}
+        if(i>=DOMES.size()){reflect(server,p,r,now,i-DOMES.size());return;}
         var c=DOMES.get(i);
         if(r.t==0){
             ClassTestCommands.become(p,CharacterCatalog.vocation(c[1]));ClassCombat.cancelActions(p);p.clearStatusEffects();
@@ -543,6 +543,34 @@ final class FoeTest {
         if(ok)r.pass++;else r.fail++;
         Aetheria.LOGGER.info("[ClassQA] FOE dome-{} domes={} verdict={}",c[0],r.heard,ok?"PASS":"FAIL");
         p.clearStatusEffects();r.t=0;++r.index;
+    }
+    /** F2: what a skin gives back is heard on the attacker it strikes, not on its wearer. */
+    private static final List<String[]> REFLECT=List.of(new String[]{"basaltskin","geomancer","geomancer_1_1","rock_impact"},
+        new String[]{"ashmantle","pyromancer","pyromancer_1_1","fire_burst"},new String[]{"crystalarmor","cryomancer","cryomancer_1_1","frost_shatter"});
+    private static void reflect(MinecraftServer server,ServerPlayerEntity p,Run r,long now,int i){
+        if(i>=REFLECT.size()){summary(server,r);return;}
+        var c=REFLECT.get(i);var w=p.getServerWorld();
+        if(r.t==0){
+            ClassTestCommands.become(p,CharacterCatalog.vocation(c[1]));ClassCombat.cancelActions(p);p.clearStatusEffects();p.setHealth(p.getMaxHealth());
+            if(r.cow!=null)r.cow.discard();if(r.zombie!=null)r.zombie.discard();r.cow=null;
+            r.zombie=spawn(p,EntityType.ZOMBIE,.5);if(r.zombie!=null)r.zombie.refreshPositionAndAngles(.5,FLOOR+1,2,180,0);
+            p.networkHandler.requestTeleport(.5,FLOOR+1,.5,0,0);p.setVelocity(Vec3d.ZERO);
+        }
+        if(r.t==6){
+            ResourceService.refill(p);ClassCombat.clearRecoveryForTest(p);SkillDataAttachment.set(p,SkillDataAttachment.get(p).withCooldown(c[2],0));
+            Aetheria.LOGGER.info("[ClassQA] FOECAST reflect-{} result={}",c[0],ClassCombat.cast(p,CharacterCatalog.ability(c[2]),now,-1,true));
+        }
+        if(r.t==20&&r.zombie!=null){
+            r.heard.clear();com.aetheria.registry.ModSounds.qaListener=(name,at)->{if(!name.equals(c[3]))return;
+                r.heard.add(at.distanceTo(r.zombie.getBoundingBox().getCenter())<1.6?"attacker":at.distanceTo(p.getPos())<1.2?"wearer":"away");};
+            p.damage(w.getDamageSources().mobAttack(r.zombie),1);
+        }
+        if(++r.t<35)return;
+        com.aetheria.registry.ModSounds.qaListener=null;
+        boolean ok=r.heard.contains("attacker")&&!r.heard.contains("wearer");
+        if(ok)r.pass++;else r.fail++;
+        Aetheria.LOGGER.info("[ClassQA] FOE reflect-{} heard={} verdict={}",c[0],r.heard,ok?"PASS":"FAIL");
+        p.clearStatusEffects();p.setHealth(p.getMaxHealth());r.t=0;++r.index;
     }
     private static void summary(MinecraftServer server,Run r){
         Aetheria.LOGGER.info("[ClassQA] FOESUMMARY pass={} fail={} verdict={}",r.pass,r.fail,r.fail==0?"PASS":"FAIL");

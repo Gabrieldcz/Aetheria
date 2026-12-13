@@ -179,7 +179,7 @@ final class ClassAbilities {
             case "impale"->{Vec3d from=p.getEyePos().add(0,-.3,0),to=from.add(dir.multiply(r));for(var e:ClassCombat.targets(p,from.add(dir.multiply(r/2)),r/2+1.5))if(toSegment(e.getBoundingBox().getCenter(),from,to)<1.1)ClassCombat.hit(p,e,a,1);AbilityFx.slash(w,p,dir,r,c,AbilityFx.THRUST,8);}
             // F2: the leap covers the shown reach, or less to come down on the foe in the look (measured: each 0.1 of speed carries about 0.63 block, f2-jump-20261213-a1).
             case "jumpslam"->{var target=AimService.single(p,cast,o,dir,r,.93);double far=target!=null&&ClassCombat.enemy(p,target)?Math.clamp(Math.sqrt(Math.pow(target.getX()-p.getX(),2)+Math.pow(target.getZ()-p.getZ(),2)),2,r):r;
-                var h=target!=null&&ClassCombat.enemy(p,target)?flat(target.getPos().subtract(p.getPos())):flat(dir);p.setVelocity(h.multiply(far/6.3).add(0,.95,0));p.velocityModified=true;leap(p,a,now,ClassCombat.zoneRadius(p,a,3.5));AbilityFx.streak(w,p.getPos(),p.getPos().add(0,1.5,0),.5,c,false,8);}
+                var h=target!=null&&ClassCombat.enemy(p,target)?flat(target.getPos().subtract(p.getPos())):flat(dir);p.setVelocity(h.multiply(far/6.3).add(0,.95,0));p.velocityModified=true;leap(p,a,now,3.5);AbilityFx.streak(w,p.getPos(),p.getPos().add(0,1.5,0),.5,c,false,8);}
             case "skydive"->{var target=AimService.single(p,cast,o,dir,r,.93);double radius=ClassCombat.zoneRadius(p,a,2.8);
                 // F2: with no foe in the look the dive is a leap ahead, and it says so instead of leaving it to be guessed.
                 if(target==null||!ClassCombat.enemy(p,target)){var h=flat(dir);p.setVelocity(h.multiply(.9).add(0,1,0));p.velocityModified=true;
@@ -205,7 +205,8 @@ final class ClassAbilities {
                         ClassCombat.shake(qw,"spearrain",at,radius);});}}
             case "whirl"->{double radius=Math.max(2.5,r);for(var e:ClassCombat.targets(p,p.getPos().add(0,1,0),radius))ClassCombat.hit(p,e,a,1);AbilityFx.slash(w,p,dir,radius,c,AbilityFx.SPIN,7);
                 if(!cast.echo())for(int after:AbilityMath.followUpTicks(effect))ClassCombat.CASTS.add(new ClassCombat.Cast(p.getUuid(),ClassCombat.derived(a,effect,a.range(),1),o,dir,now,after,w.getRegistryKey(),true,cast.lock(),cast.assist()));}
-            case "updraft"->{double radius=ClassCombat.zoneRadius(p,a,4);for(var e:ClassCombat.targets(p,p.getPos().add(0,.6,0),radius)){ClassCombat.hit(p,e,a,1);if(!ClassCombat.boss(e)){e.setVelocity(e.getVelocity().x*.3,.95,e.getVelocity().z*.3);e.velocityModified=true;}}
+            // F2: the updraft's augment is Persistence (longer effects, absorption), not a wider zone: its 4 m stay as they are.
+            case "updraft"->{double radius=4;for(var e:ClassCombat.targets(p,p.getPos().add(0,.6,0),radius)){ClassCombat.hit(p,e,a,1);if(!ClassCombat.boss(e)){e.setVelocity(e.getVelocity().x*.3,.95,e.getVelocity().z*.3);e.velocityModified=true;}}
                 int t=ClassCombat.buffTicks(p,a,60);p.addStatusEffect(new StatusEffectInstance(StatusEffects.JUMP_BOOST,t,1));p.addStatusEffect(new StatusEffectInstance(StatusEffects.SLOW_FALLING,t,0));if(ClassCombat.augmented(p,a,AbilityMath.Augment.BUFF))ClassCombat.absorb(p,4);
                 AbilityFx.vortex(w,p.getPos(),radius,c,1,18);AbilityFx.ring(w,p.getPos().add(0,.05,0),radius,c,12);}
             default->{return false;}

@@ -569,7 +569,7 @@ final class FoeTest {
     private static final List<String[]> REFLECT=List.of(new String[]{"basaltskin","geomancer","geomancer_1_1","rock_impact"},
         new String[]{"ashmantle","pyromancer","pyromancer_1_1","fire_burst"},new String[]{"crystalarmor","cryomancer","cryomancer_1_1","frost_shatter"});
     private static void reflect(MinecraftServer server,ServerPlayerEntity p,Run r,long now,int i){
-        if(i>=REFLECT.size()){summary(server,r);return;}
+        if(i>=REFLECT.size()){echo(server,p,r,now,i-REFLECT.size());return;}
         var c=REFLECT.get(i);var w=p.getServerWorld();
         if(r.t==0){
             ClassTestCommands.become(p,CharacterCatalog.vocation(c[1]));ClassCombat.cancelActions(p);p.clearStatusEffects();p.setHealth(p.getMaxHealth());
@@ -592,6 +592,28 @@ final class FoeTest {
         if(ok)r.pass++;else r.fail++;
         Aetheria.LOGGER.info("[ClassQA] FOE reflect-{} heard={} verdict={}",c[0],r.heard,ok?"PASS":"FAIL");
         p.clearStatusEffects();p.setHealth(p.getMaxHealth());r.t=0;++r.index;
+    }
+    /** F2: the Temporal Echo repeats the last cast that worked, not one that failed and was refunded. */
+    private static void echo(MinecraftServer server,ServerPlayerEntity p,Run r,long now,int i){
+        if(i>0){summary(server,r);return;}
+        if(r.t==0){
+            ClassTestCommands.become(p,CharacterCatalog.vocation("chronomancer"));ClassCombat.cancelActions(p);p.clearStatusEffects();
+            if(r.cow!=null)r.cow.discard();if(r.zombie!=null)r.zombie.discard();r.cow=r.zombie=null;
+            p.networkHandler.requestTeleport(.5,FLOOR+1,.5,0,0);p.setVelocity(Vec3d.ZERO);
+        }
+        String[] order={"chronomancer_initiate","chronomancer_0_0","chronomancer_2_1"};
+        for(int k=0;k<3;k++)if(r.t==6+k*25){
+            if(k==1)ClassAbilities.forgetPast(p.getUuid());
+            if(k==2)r.refunds0=com.aetheria.util.QaCounters.get("echo_chronobolt");
+            ResourceService.refill(p);ClassCombat.clearRecoveryForTest(p);SkillDataAttachment.set(p,SkillDataAttachment.get(p).withCooldown(order[k],0));
+            Aetheria.LOGGER.info("[ClassQA] FOECAST echo-{} result={}",order[k],ClassCombat.cast(p,CharacterCatalog.ability(order[k]),now,-1,true));
+        }
+        if(++r.t<90)return;
+        int echoed=com.aetheria.util.QaCounters.get("echo_chronobolt")-r.refunds0;
+        boolean ok=echoed==1;
+        if(ok)r.pass++;else r.fail++;
+        Aetheria.LOGGER.info("[ClassQA] FOE echo-after-failure repeatedNeedle={} verdict={}",echoed,ok?"PASS":"FAIL");
+        r.t=0;++r.index;
     }
     private static void summary(MinecraftServer server,Run r){
         Aetheria.LOGGER.info("[ClassQA] FOESUMMARY pass={} fail={} verdict={}",r.pass,r.fail,r.fail==0?"PASS":"FAIL");

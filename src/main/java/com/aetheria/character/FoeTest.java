@@ -2012,7 +2012,7 @@ final class FoeTest {
     }
     /** F2: during the second before the roots close, their edge is drawn three times. */
     private static void rootsWarning(MinecraftServer server,ServerPlayerEntity p,Run r,long now,int i){
-        if(i>0){summary(server,r);return;}
+        if(i>0){workshopMarker(server,p,r,now,i-1);return;}
         if(r.t==0){ClassTestCommands.become(p,CharacterCatalog.vocation("mage"));ClassCombat.cancelActions(p);r.heard.clear();p.networkHandler.requestTeleport(.5,FLOOR+1,.5,0,0);}
         if(r.t==4){r.before=com.aetheria.util.QaCounters.get("roots_warning");ResourceService.refill(p);ClassCombat.clearRecoveryForTest(p);SkillDataAttachment.set(p,SkillDataAttachment.get(p).withCooldown("mage_1_1",0));
             Aetheria.LOGGER.info("[ClassQA] FOECAST roots-warning result={}",ClassCombat.cast(p,CharacterCatalog.ability("mage_1_1"),now,-1,false));}
@@ -2020,6 +2020,19 @@ final class FoeTest {
         double shown=com.aetheria.util.QaCounters.get("roots_warning")-r.before;boolean ok=shown==3;
         if(ok)r.pass++;else r.fail++;
         Aetheria.LOGGER.info("[ClassQA] FOE rootswarning shown={} verdict={}",shown,ok?"PASS":"FAIL");
+        ClassCombat.cancelActions(p);r.before=0;r.t=0;++r.index;
+    }
+    /** F2: the Field Workshop's centre is marked every half second while it stands. */
+    private static void workshopMarker(MinecraftServer server,ServerPlayerEntity p,Run r,long now,int i){
+        if(i>0){summary(server,r);return;}
+        if(r.t==0){ClassTestCommands.become(p,CharacterCatalog.vocation("artificer"));ClassCombat.cancelActions(p);r.heard.clear();p.networkHandler.requestTeleport(.5,FLOOR+1,.5,0,0);}
+        if(r.t==4){r.before=com.aetheria.util.QaCounters.get("workshop_marker");ResourceService.refill(p);ClassCombat.clearRecoveryForTest(p);SkillDataAttachment.set(p,SkillDataAttachment.get(p).withCooldown("artificer_2_1",0));
+            Aetheria.LOGGER.info("[ClassQA] FOECAST workshop result={}",ClassCombat.cast(p,CharacterCatalog.ability("artificer_2_1"),now,-1,false));}
+        if(r.t==60)p.networkHandler.requestTeleport(10.5,FLOOR+1,.5,0,0); // walking away does not take the marker with you
+        if(++r.t<100)return;
+        double shown=com.aetheria.util.QaCounters.get("workshop_marker")-r.before;boolean ok=shown>=8;
+        if(ok)r.pass++;else r.fail++;
+        Aetheria.LOGGER.info("[ClassQA] FOE workshopmarker shown={} verdict={}",shown,ok?"PASS":"FAIL");
         ClassCombat.cancelActions(p);r.before=0;r.t=0;++r.index;
     }
     private static void summary(MinecraftServer server,Run r){

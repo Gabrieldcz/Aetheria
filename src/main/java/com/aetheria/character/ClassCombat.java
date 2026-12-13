@@ -65,7 +65,9 @@ public final class ClassCombat {
     private static final Map<UUID,Mark> MARKS=new HashMap<>();
     private static final Map<UUID,EnumMap<ComboRules.State,Long>> STATES=new HashMap<>();
     private static final Map<UUID,Bleed> BLEEDS=new HashMap<>();
-    private static final Map<UUID,Integer> RUNES=new HashMap<>();
+    /** The Artificer's runes: charges left, until when they last (the enchantment's own time), and the tick of the last blow that spent one. */
+    private record Runes(int charges,long until,long spentAt){}
+    private static final Map<UUID,Runes> RUNES=new HashMap<>();
     private static final Map<UUID,Float> COUNTER_POWER=new HashMap<>();
     static final Set<UUID> RECURSION=new HashSet<>();
     public static boolean inCombat(ServerPlayerEntity p){return p.getServerWorld().getTime()-COMBAT.getOrDefault(p.getUuid(),-10000L)<200;}
@@ -285,7 +287,12 @@ public final class ClassCombat {
         }
         if(sum.keystone(a.branch()).equals("vamp"))p.heal(Math.min(3,damage*.12F));
         if(FURY.getOrDefault(p.getUuid(),0L)>now)p.heal(.5F);
-        int runes=RUNES.getOrDefault(p.getUuid(),0);if(runes>0){mark(p,e);if(runes==1)RUNES.remove(p.getUuid());else RUNES.put(p.getUuid(),runes-1);}
+        // F2: a rune is spent per blow, not per one struck (a pulse through three marks all three for one rune), and they fade with the enchantment.
+        var runes=RUNES.get(p.getUuid());
+        if(runes!=null&&now>=runes.until())RUNES.remove(p.getUuid());
+        else if(runes!=null){mark(p,e);if(runes.spentAt()!=now){int left=runes.charges()-1;
+            if(left<=0)RUNES.remove(p.getUuid());else RUNES.put(p.getUuid(),new Runes(left,runes.until(),now));
+            p.sendMessage(Text.translatable("message.aetheria.ability.runes_left",left),true);com.aetheria.util.QaCounters.bump("rune_spent");}}
         if(augmented(p,a,AbilityMath.Augment.MELEE))BLEEDS.put(e.getUuid(),new Bleed(p.getUuid(),now+AbilityMath.BLEED_TICKS,now+20));
         particles(w,e.getBoundingBox().getCenter(),a,4,.22);Impact.landed(p,e,a,damage);return damage;
     }
@@ -388,7 +395,7 @@ public final class ClassCombat {
                 for(var friend:allies(p,p.getPos(),r)){friend.addStatusEffect(new StatusEffectInstance(StatusEffects.RESISTANCE,buffTicks(p,a,100),0));cleanse(friend);}AbilityFx.ring(w,p.getPos().add(0,.05,0),r,col,16);AbilityFx.burst(w,p.getEyePos(),1.4,col);}
             case "aspect"->{int t=buffTicks(p,a,140);p.addStatusEffect(new StatusEffectInstance(StatusEffects.SPEED,t,0));p.addStatusEffect(new StatusEffectInstance(StatusEffects.JUMP_BOOST,t,0));var resource=ResourcesAttachment.get(p);ResourcesAttachment.set(p,resource.withVigor(resource.vigor()+15,ResourceService.maxVigor(p)));if(augmented(p,a,AbilityMath.Augment.BUFF))absorb(p,4);AbilityFx.aura(w,p,p.getPos(),1,col,0,t);}
             case "fury"->{int t=buffTicks(p,a,140);FURY.put(p.getUuid(),w.getTime()+t);p.addStatusEffect(new StatusEffectInstance(StatusEffects.STRENGTH,t,0));p.addStatusEffect(new StatusEffectInstance(StatusEffects.SPEED,t,0));if(augmented(p,a,AbilityMath.Augment.BUFF))absorb(p,4);AbilityFx.aura(w,p,p.getPos(),1,col,4,t);AbilityFx.burst(w,p.getEyePos(),1.5,col);}
-            case "enchant"->{int t=buffTicks(p,a,120);p.addStatusEffect(new StatusEffectInstance(StatusEffects.STRENGTH,t,0));p.addStatusEffect(new StatusEffectInstance(StatusEffects.RESISTANCE,t,0));RUNES.put(p.getUuid(),3);if(augmented(p,a,AbilityMath.Augment.BUFF))absorb(p,4);AbilityFx.aura(w,p,p.getPos(),1,col,0,t);}
+            case "enchant"->{int t=buffTicks(p,a,120);p.addStatusEffect(new StatusEffectInstance(StatusEffects.STRENGTH,t,0));p.addStatusEffect(new StatusEffectInstance(StatusEffects.RESISTANCE,t,0));RUNES.put(p.getUuid(),new Runes(3,w.getTime()+t,-1));if(augmented(p,a,AbilityMath.Augment.BUFF))absorb(p,4);AbilityFx.aura(w,p,p.getPos(),1,col,0,t);}
             // No foe under the aim: half the cost back and a word on the action bar, as the delayed sentence does (F2: the
             // cost and the cooldown used to go without a sign).
             case "mark","curse","drain"->{var target=AimService.single(p,cast,o,dir,r,.94);if(target==null||!enemy(p,target)){ElementalAbilities.refundHalf(p,a,"message.aetheria.elemental.no_target");com.aetheria.util.QaCounters.bump("no_target_refund");}else{hit(p,target,a,1);mark(p,target);AbilityFx.beam(w,o,target.getEyePos(),.18,col,false,10);AbilityFx.burst(w,target.getEyePos(),.8,col);

@@ -6156,7 +6156,7 @@
   "ability.aetheria.geomancer_0_0.name": "Muro de Terra",
   "ability.aetheria.geomancer_0_0.description": "Ergue na hora uma parede sólida de 5 × 3 blocos à sua frente, feita do próprio solo, por 8 s. Bloqueia projéteis e criaturas; quem está na linha é arremessado. Agachado ao conjurar: recolhe o muro e devolve metade da recarga e do custo.",
   "ability.aetheria.geomancer_0_1.name": "Pilar Tectônico",
-  "ability.aetheria.geomancer_0_1.description": "Uma coluna de pedra irrompe sob o inimigo na mira: dano, Atordoado e ele é lançado ao ar. Agachado ou olhando para baixo: o pilar nasce sob você e o ergue 4 blocos.",
+  "ability.aetheria.geomancer_0_1.description": "Uma coluna de pedra irrompe sob o inimigo na mira: dano, Atordoado e ele é lançado ao ar. Olhando para baixo, ou agachado sem inimigo na mira: o pilar nasce sob você e o ergue 4 blocos.",
   "ability.aetheria.geomancer_1_0.name": "Fissura Sísmica",
   "ability.aetheria.geomancer_1_0.description": "Uma linha de rachaduras e estalagmites rasga o chão por até 12 m, sobe degraus de até 2 blocos e desce desníveis de até 3, arremessa os atingidos para cima e os deixa Trincados e lentos. Uma parede a interrompe.",
   "ability.aetheria.geomancer_1_1.name": "Pele de Basalto",

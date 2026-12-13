@@ -6156,7 +6156,7 @@
   "ability.aetheria.geomancer_0_0.name": "Earth Wall",
   "ability.aetheria.geomancer_0_0.description": "Instantly raises a solid 5 × 3 block wall in front of you, made from the ground itself, for 8 s. Blocks projectiles and creatures; anyone in its line is knocked away. Sneaking when cast: lowers the wall and refunds half the cooldown and the cost.",
   "ability.aetheria.geomancer_0_1.name": "Tectonic Pillar",
-  "ability.aetheria.geomancer_0_1.description": "A stone column bursts up beneath the targeted enemy: damage, Staggered, and it is launched into the air. Sneaking or looking down: the pillar rises beneath you and lifts you 4 blocks.",
+  "ability.aetheria.geomancer_0_1.description": "A stone column bursts up beneath the targeted enemy: damage, Staggered, and it is launched into the air. Looking down, or sneaking with no enemy in your aim: the pillar rises beneath you and lifts you 4 blocks.",
   "ability.aetheria.geomancer_1_0.name": "Seismic Fissure",
   "ability.aetheria.geomancer_1_0.description": "A line of cracks and stalagmites tears through the ground for up to 12 m, climbing steps of up to 2 blocks and descending drops of up to 3, launching those hit upward and leaving them Fractured and slowed. A wall stops it.",
   "ability.aetheria.geomancer_1_1.name": "Basalt Skin",

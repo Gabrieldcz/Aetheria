@@ -12215,7 +12215,7 @@
           "range": 14,
           "branch": 0,
           "icon": "minecraft:basalt",
-          "description": "Uma coluna de pedra irrompe sob o inimigo na mira: dano, Atordoado e ele é lançado ao ar. Agachado ou olhando para baixo: o pilar nasce sob você e o ergue 4 blocos.",
+          "description": "Uma coluna de pedra irrompe sob o inimigo na mira: dano, Atordoado e ele é lançado ao ar. Olhando para baixo, ou agachado sem inimigo na mira: o pilar nasce sob você e o ergue 4 blocos.",
           "mana": true
         },
         {
@@ -12400,7 +12400,7 @@
           "kind": "skill",
           "skill": "geomancer_0_1",
           "name": "Pilar Tectônico",
-          "description": "Uma coluna de pedra irrompe sob o inimigo na mira: dano, Atordoado e ele é lançado ao ar. Agachado ou olhando para baixo: o pilar nasce sob você e o ergue 4 blocos.",
+          "description": "Uma coluna de pedra irrompe sob o inimigo na mira: dano, Atordoado e ele é lançado ao ar. Olhando para baixo, ou agachado sem inimigo na mira: o pilar nasce sob você e o ergue 4 blocos.",
           "value": 0.1,
           "excludes": []
         },

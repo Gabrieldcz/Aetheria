@@ -6348,7 +6348,7 @@
   "ability.aetheria.hydromancer_0_1.name": "Gêiser",
   "ability.aetheria.hydromancer_0_1.description": "Aviso de 0,7 s sob o alvo; então um jato de alta pressão arremessa os inimigos bem alto, encharcados. Ao cair, sofrem um segundo impacto.",
   "ability.aetheria.hydromancer_1_0.name": "Surfe das Marés",
-  "ability.aetheria.hydromancer_1_0.description": "Desliza veloz sobre uma crista d'água, empurrando para os lados quem estiver no caminho. Dentro d'água ou sob chuva: mais rápido e mais longe.",
+  "ability.aetheria.hydromancer_1_0.description": "Desliza veloz sobre uma crista d'água, empurrando para os lados quem estiver no caminho. Dentro d'água ou sob chuva: mais rápido e mais longe. A crista segue a sua mira, e agachar para de empurrar.",
   "ability.aetheria.hydromancer_1_1.name": "Prisão Glacial",
   "ability.aetheria.hydromancer_1_1.description": "Mirando um inimigo Encharcado (ou na água ou na chuva): prende-o em gelo translúcido por 5 s, com dano; se ele estava Encharcado, também Congelamento Profundo. Sem alvo molhado: ergue um arco defensivo de gelo por 6 s.",
   "ability.aetheria.hydromancer_2_0.name": "Maré Restauradora",

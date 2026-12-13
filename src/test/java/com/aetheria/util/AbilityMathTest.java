@@ -65,4 +65,12 @@ final class AbilityMathTest {
         assertEquals(30,AbilityMath.power(8,1000));
         assertEquals(20,AbilityMath.cooldown(1,true));
     }
+    @Test void cappedAreasShowTheirRealReach(){
+        // Earthquake: 9 m range is already the cap, so the Technique adds nothing; a bolt keeps its bonus.
+        assertEquals(9,AbilityMath.reach("earthquake",9,false),1e-9);
+        assertEquals(9,AbilityMath.reach("earthquake",9,true),1e-9);
+        assertEquals(7,AbilityMath.reach("wave",8,false),1e-9);
+        assertEquals(AbilityMath.range(10,true),AbilityMath.reach("firebolt",10,true),1e-9);
+        assertEquals(0,AbilityMath.areaCap("firebolt"),1e-9);
+    }
 }

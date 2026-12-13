@@ -531,7 +531,7 @@ public final class ClassCombat {
                     if(e.equals("echonote"))Impact.tone(1+.1F*Math.min(6,shot.hit().size()),1);
                     try{hit(p,t,a,AbilityMath.shotScale(e)*shot.scale());}finally{Impact.plain();}shot.hit().add(t.getUuid());
                     if(e.equals("firebolt")||a.branch()>=0&&CharacterService.summary(p).count("mastery",a.branch())>0&&a.owner().equals("mage"))for(var other:targets(p,t.getPos(),1.8))if(other!=t)hit(p,other,a,.35F*shot.scale());
-                    if(e.equals("harpoon")&&!boss(t)){t.setVelocity(p.getPos().subtract(t.getPos()).normalize().multiply(Math.min(1.6,.25+t.distanceTo(p)*.11)).add(0,.3,0));t.velocityModified=true;AbilityFx.beam(w,p.getEyePos().add(0,-.3,0),t.getBoundingBox().getCenter(),.06,0xC9C2B0,false,10);}
+                    if(e.equals("harpoon")&&!boss(t)){t.setVelocity(p.getPos().subtract(t.getPos()).normalize().multiply(Math.min(1.6,.25+t.distanceTo(p)*.11)).add(0,.3,0));t.velocityModified=true;AbilityFx.beam(w,p.getEyePos().add(0,-.3,0),t.getBoundingBox().getCenter(),.06,0xC9C2B0,false,10);ClassAbilities.reel(p,t,30);}
                     if(e.equals("echonote")){int max=5+(augmented(p,a,AbilityMath.Augment.TARGETED)?2:0);var hitSoFar=shot.hit();var next=around(p,t.getBoundingBox().getCenter(),7).stream().filter(v->!hitSoFar.contains(v.getUuid())).min(Comparator.comparingDouble(v->v.squaredDistanceTo(t))).orElse(null);
                         if(next!=null&&hitSoFar.size()<max){Vec3d from=t.getBoundingBox().getCenter();Vec3d goal=next.getBoundingBox().getCenter();
                             // F2: the note leaps to where the next foe will be when it arrives (it flies a block a tick), not where it stood.

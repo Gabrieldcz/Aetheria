@@ -94,6 +94,16 @@ final class ClassAbilities {
         if(!ClassCombat.augmented(p,a,AbilityMath.Augment.MOBILITY))return;
         later(p,after,q->awaitLanding(q,a,120));
     }
+    /** F2: the harpoon's line reels its catch in over the next ticks, so ground friction cannot leave it short; it stops 2.2 blocks away or after `left` ticks. */
+    static void reel(ServerPlayerEntity p,LivingEntity t,int left){
+        if(left<=0||!t.isAlive()||t.getWorld()!=p.getWorld())return;
+        Vec3d to=p.getPos().subtract(t.getPos());double d=to.horizontalLength();
+        if(d<2.2){t.setVelocity(t.getVelocity().multiply(.3,1,.3));t.velocityModified=true;com.aetheria.util.QaCounters.bump("reel_done");return;}
+        Vec3d pull=new Vec3d(to.x,0,to.z).normalize().multiply(Math.min(.9,.2+d*.08));
+        t.setVelocity(pull.x,Math.max(t.getVelocity().y,t.isOnGround()?.12:t.getVelocity().y),pull.z);t.velocityModified=true;
+        if(t.isOnGround()||t.horizontalCollision)t.setVelocity(t.getVelocity().add(0,t.horizontalCollision?.42:0,0));
+        later(p,1,q->reel(q,t,left-1));
+    }
     private static void awaitLanding(ServerPlayerEntity q,CharacterCatalog.Ability a,int left){
         if(left<=0||q.isOnGround()||q.isTouchingWater()){com.aetheria.util.QaCounters.bump(q.isOnGround()?"shock_landed":"shock_airborne");shock(q,a);}else later(q,1,qq->awaitLanding(qq,a,left-1));
     }

@@ -7213,5 +7213,6 @@
   "diary.aetheria.heard.sign.city": "It was written on a road sign near %s.",
   "message.aetheria.ability.teleport_denied": "This place does not let you teleport: half the cost refunded.",
   "message.aetheria.ability.no_past": "There is no moment to go back to yet: half the cost refunded.",
-  "message.aetheria.ability.no_room": "There is no room for anyone to appear here: half the cost refunded."
+  "message.aetheria.ability.no_room": "There is no room for anyone to appear here: half the cost refunded.",
+  "message.aetheria.ability.runes_left": "Runes left: %s"
 }

@@ -124,6 +124,10 @@ public final class ClassCombat {
     static List<LivingEntity> targets(ServerPlayerEntity p,Vec3d center,double range){return p.getServerWorld().getEntitiesByClass(LivingEntity.class,new Box(center,center).expand(range),e->enemy(p,e)&&e.getBoundingBox().getCenter().squaredDistanceTo(center)<range*range&&p.canSee(e));}
     /** Acertos em área medidos de um ponto que não precisa estar à vista de quem conjura (campos, bombas), só à vista do ponto. */
     static List<LivingEntity> around(ServerPlayerEntity p,Vec3d center,double range){var w=p.getServerWorld();return w.getEntitiesByClass(LivingEntity.class,new Box(center,center).expand(range),e->enemy(p,e)&&e.getBoundingBox().getCenter().squaredDistanceTo(center)<range*range&&w.raycast(new RaycastContext(center.add(0,.4,0),e.getEyePos(),RaycastContext.ShapeType.COLLIDER,RaycastContext.FluidHandling.NONE,p)).getType()==net.minecraft.util.hit.HitResult.Type.MISS);}
+    /** F2: allies within {@code r} of {@code c} that {@code from} has a clear line to (the caster always counts), the rule every other heal follows. */
+    static List<ServerPlayerEntity> alliesInView(ServerPlayerEntity p,Vec3d from,Vec3d c,double r){
+        return allies(p,c,r).stream().filter(v->v==p||clearLine(p,from,v)).toList();}
+    static boolean clearLine(ServerPlayerEntity p,Vec3d from,LivingEntity v){return p.getServerWorld().raycast(new RaycastContext(from,v.getEyePos(),RaycastContext.ShapeType.COLLIDER,RaycastContext.FluidHandling.NONE,p)).getType()==net.minecraft.util.hit.HitResult.Type.MISS;}
     static boolean ally(ServerPlayerEntity p,ServerPlayerEntity other){return other==p||com.aetheria.social.Clans.allied(p,other);}
     /** F2: the creatures a heal reaches beside players: pets, tamed mounts, dragons and class companions of the caster or of a clan ally. */
     static List<LivingEntity> allyCreatures(ServerPlayerEntity p,Vec3d c,double r){

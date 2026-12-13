@@ -858,7 +858,7 @@ final class FoeTest {
     }
     /** F2: the Wind Step taken looking straight up still carries you across, along the way you face. */
     private static void upDash(MinecraftServer server,ServerPlayerEntity p,Run r,long now,int i){
-        if(i>0){summary(server,r);return;}
+        if(i>0){upBlink(server,p,r,now,i-1);return;}
         if(r.t==0){
             ClassTestCommands.become(p,CharacterCatalog.vocation("monk"));ClassCombat.cancelActions(p);p.clearStatusEffects();
             p.networkHandler.requestTeleport(.5,FLOOR+1,.5,0,-90);p.setVelocity(Vec3d.ZERO);
@@ -873,6 +873,25 @@ final class FoeTest {
         if(ok)r.pass++;else r.fail++;
         Aetheria.LOGGER.info("[ClassQA] FOE updash movedAcross={} verdict={}",String.format(java.util.Locale.ROOT,"%.2f",moved),ok?"PASS":"FAIL");
         ClassCombat.cancelActions(p);p.networkHandler.requestTeleport(.5,FLOOR+1,.5,0,0);p.setVelocity(Vec3d.ZERO);r.t=0;++r.index;
+    }
+    /** F2: the Veiled Step taken looking almost straight up lands on the floor, not up in the air. */
+    private static void upBlink(MinecraftServer server,ServerPlayerEntity p,Run r,long now,int i){
+        if(i>0){summary(server,r);return;}
+        if(r.t==0){
+            ClassTestCommands.become(p,CharacterCatalog.vocation("assassin"));ClassCombat.cancelActions(p);p.clearStatusEffects();
+            p.networkHandler.requestTeleport(.5,FLOOR+1,.5,0,-75);p.setVelocity(Vec3d.ZERO);
+        }
+        if(r.t==6){
+            ResourceService.refill(p);ClassCombat.clearRecoveryForTest(p);SkillDataAttachment.set(p,SkillDataAttachment.get(p).withCooldown("assassin_0_0",0));
+            r.heard.clear();Aetheria.LOGGER.info("[ClassQA] FOECAST upblink result={}",ClassCombat.cast(p,CharacterCatalog.ability("assassin_0_0"),now,-1,true));
+        }
+        // Read on every tick after the cast, before gravity has time to bring a hanging player down.
+        if(r.t>6&&r.t<30&&r.heard.isEmpty()&&Math.hypot(p.getX()-.5,p.getZ()-.5)>.6)r.heard.add(String.format(java.util.Locale.ROOT,"%.2f",p.getY()-(FLOOR+1)));
+        if(++r.t<40)return;
+        boolean ok=!r.heard.isEmpty()&&Double.parseDouble(r.heard.getFirst())<.6;
+        if(ok)r.pass++;else r.fail++;
+        Aetheria.LOGGER.info("[ClassQA] FOE upblink heightOnArrival={} at={} verdict={}",r.heard,p.getPos(),ok?"PASS":"FAIL");
+        ClassCombat.cancelActions(p);p.clearStatusEffects();p.networkHandler.requestTeleport(.5,FLOOR+1,.5,0,0);p.setVelocity(Vec3d.ZERO);r.t=0;++r.index;
     }
     private static void summary(MinecraftServer server,Run r){
         Aetheria.LOGGER.info("[ClassQA] FOESUMMARY pass={} fail={} verdict={}",r.pass,r.fail,r.fail==0?"PASS":"FAIL");

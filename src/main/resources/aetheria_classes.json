@@ -12200,7 +12200,7 @@
           "range": 5,
           "branch": 0,
           "icon": "minecraft:stone_bricks",
-          "description": "Ergue na hora uma parede sólida de 5 × 3 blocos à sua frente, feita do próprio solo, por 8 s. Bloqueia projéteis e criaturas; quem está na linha é arremessado. Agachado: recolhe o muro e devolve metade da recarga.",
+          "description": "Ergue na hora uma parede sólida de 5 × 3 blocos à sua frente, feita do próprio solo, por 8 s. Bloqueia projéteis e criaturas; quem está na linha é arremessado. Agachado ao conjurar: recolhe o muro e devolve metade da recarga e do custo.",
           "mana": true
         },
         {
@@ -12310,7 +12310,7 @@
           "kind": "skill",
           "skill": "geomancer_0_0",
           "name": "Muro de Terra",
-          "description": "Ergue na hora uma parede sólida de 5 × 3 blocos à sua frente, feita do próprio solo, por 8 s. Bloqueia projéteis e criaturas; quem está na linha é arremessado. Agachado: recolhe o muro e devolve metade da recarga.",
+          "description": "Ergue na hora uma parede sólida de 5 × 3 blocos à sua frente, feita do próprio solo, por 8 s. Bloqueia projéteis e criaturas; quem está na linha é arremessado. Agachado ao conjurar: recolhe o muro e devolve metade da recarga e do custo.",
           "value": 0.1,
           "excludes": []
         },

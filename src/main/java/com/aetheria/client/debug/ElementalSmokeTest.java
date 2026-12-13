@@ -545,6 +545,9 @@ public final class ElementalSmokeTest {
                     at(s+cast+windup+impactDelay(a.effect()),()->shot(landed));
                     // F2: a thrown ability is also shot in flight, two ticks after it leaves the hand, to judge how it looks on the way.
                     String flight=String.format("sheet-%s-%d-%s-flight.png",id,j,a.effect());
+                    // F2: what a blow leaves just after it lands (the drain's streak home, the ember trail of a dash) is shot 6 ticks later.
+                    String late=String.format("sheet-%s-%d-%s-late.png",id,j,a.effect());
+                    if(com.aetheria.util.AbilityMath.isProjectile(a.effect())||a.effect().equals("firedash"))at(s+cast+windup+impactDelay(a.effect())+6,()->shot(late));
                     if(com.aetheria.util.AbilityMath.isProjectile(a.effect()))at(s+cast+windup+2,()->shot(flight));
                 }
                 t=base+20+7*90+40;

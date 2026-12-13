@@ -282,7 +282,10 @@ final class ClassAbilities {
             case "stasis"->{for(var e:ClassCombat.around(p,center.add(0,.6,0),radius)){ClassCombat.status(p,a,e,StatusEffects.SLOWNESS,15,3);ClassCombat.state(e,ComboRules.State.CHILL,now);}}
             case "firepool"->{for(var e:ClassCombat.around(p,center.add(0,.5,0),radius)){ClassCombat.hit(p,e,a,1);e.setOnFireFor(2);}w.spawnParticles(net.minecraft.particle.ParticleTypes.FLAME,center.x,center.y+.2,center.z,10,radius*.4,.05,radius*.4,.01);}
             case "acidflask"->{for(var e:ClassCombat.around(p,center.add(0,.5,0),radius)){ClassCombat.hit(p,e,a,.5F);ClassCombat.status(p,a,e,StatusEffects.WEAKNESS,40,0);}}
-            case "frostflask"->{for(var e:ClassCombat.around(p,center.add(0,.5,0),radius))ClassCombat.hit(p,e,a,1);}
+            case "frostflask"->{for(var e:ClassCombat.around(p,center.add(0,.5,0),radius))ClassCombat.hit(p,e,a,1);
+                // F2: the Paralysing Mist is a mist: a low cold fog fills the dome on every pulse, not just the ice shell.
+                w.spawnParticles(net.minecraft.particle.ParticleTypes.CLOUD,center.x,center.y+.35,center.z,(int)(radius*8),radius*.45,.15,radius*.45,.005);
+                w.spawnParticles(net.minecraft.particle.ParticleTypes.SNOWFLAKE,center.x,center.y+.8,center.z,(int)(radius*5),radius*.45,.4,radius*.45,.01);com.aetheria.util.QaCounters.bump("frost_mist");}
             default->{}
         }
     }

@@ -81,9 +81,11 @@ public final class AbilityDetailsScreen extends AetheriaScreen {
         metric(c,32,y,"ui.aetheria.ability_cost",number(AbilityMath.cost(ability.cost(),flow))+" "+resource);
         metric(c,310,y,"ui.aetheria.ability_cooldown",seconds(AbilityMath.cooldown(ability.cooldown(),flow))+" s");
         metric(c,32,y+18,"ui.aetheria.ability_range",number(AbilityMath.range(ability.range(),technique))+" m");
-        metric(c,310,y+18,"ui.aetheria.ability_power",number(AbilityMath.power(ability.power(),stat)));
+        // F2: an ability that never reads its power (the shouts) shows none, instead of a number with no use.
+        boolean powered=AbilityMath.usesPower(ability.effect());
+        metric(c,310,y+18,"ui.aetheria.ability_power",powered?number(AbilityMath.power(ability.power(),stat)):Text.translatable("ui.aetheria.ability_no_power").getString());
         metric(c,32,y+36,"ui.aetheria.ability_attribute",attribute+" "+stat);
-        metric(c,310,y+36,"ui.aetheria.ability_scaling",number(AbilityMath.power(ability.power(),stat))+" → "+number(AbilityMath.power(ability.power(),stat+1))+" (+1)");
+        metric(c,310,y+36,"ui.aetheria.ability_scaling",powered?number(AbilityMath.power(ability.power(),stat))+" → "+number(AbilityMath.power(ability.power(),stat+1))+" (+1)":"—");
         y+=56;
         UiKit.divider(c,32,y,532);
         y=small(c,Text.translatable("ui.aetheria.ability_damage_note"),y+7,UiKit.TEXT_MUTED)+4;

@@ -1748,7 +1748,7 @@ final class FoeTest {
     /** F2: the needles (the chronomancer's and the assassin's poison needle) fly as fast as arrows, 1.5 blocks a tick. */
     private static final String[][] NEEDLE={{"chronomancer","chronomancer_initiate"},{"assassin","assassin_1_0"},{"ranger","ranger_initiate"}};
     private static void needleSpeed(MinecraftServer server,ServerPlayerEntity p,Run r,long now,int i){
-        if(i>=NEEDLE.length){summary(server,r);return;}
+        if(i>=NEEDLE.length){lullabySleep(server,p,r,now,i-NEEDLE.length);return;}
         var c=NEEDLE[i];
         if(r.t==0){
             ClassTestCommands.become(p,CharacterCatalog.vocation(c[0]));ClassCombat.cancelActions(p);p.clearStatusEffects();r.heard.clear();
@@ -1765,6 +1765,32 @@ final class FoeTest {
         if(ok)r.pass++;else r.fail++;
         Aetheria.LOGGER.info("[ClassQA] FOE needle-{} speed={} verdict={}",c[0],r.heard,ok?"PASS":"FAIL");
         r.heard.clear();ClassCombat.cancelActions(p);r.t=0;++r.index;
+    }
+    /** F2: the Lullaby's sleep holds: past 2.5 s a zombie turned on the bard loses it again every time; a blow wakes it, and then it keeps its target. */
+    private static void lullabySleep(MinecraftServer server,ServerPlayerEntity p,Run r,long now,int i){
+        if(i>0){summary(server,r);return;}
+        if(r.t==0){
+            ClassTestCommands.become(p,CharacterCatalog.vocation("bard"));ClassCombat.cancelActions(p);p.clearStatusEffects();r.heard.clear();
+            if(r.cow!=null)r.cow.discard();if(r.zombie!=null)r.zombie.discard();r.cow=null;
+            r.zombie=spawn(p,EntityType.ZOMBIE,.5);if(r.zombie instanceof net.minecraft.entity.mob.MobEntity mob){mob.refreshPositionAndAngles(.5,FLOOR+1,3.5,180,0);mob.setAiDisabled(false);}
+            p.networkHandler.requestTeleport(.5,FLOOR+1,.5,0,0);p.setVelocity(Vec3d.ZERO);
+        }
+        if(r.t==6){
+            ResourceService.refill(p);ClassCombat.clearRecoveryForTest(p);SkillDataAttachment.set(p,SkillDataAttachment.get(p).withCooldown("bard_1_1",0));
+            Aetheria.LOGGER.info("[ClassQA] FOECAST lullaby result={}",ClassCombat.cast(p,CharacterCatalog.ability("bard_1_1"),now,-1,false));
+        }
+        if(r.zombie instanceof net.minecraft.entity.mob.MobEntity mob){
+            // Asleep (from 2.5 s in): every 3 ticks it is turned on the bard and must have dropped it 3 ticks later.
+            if(r.t>=66&&r.t<=90&&(r.t-66)%3==0){if(r.t>66)r.heard.add(mob.getTarget()==p?"stale":"slept");mob.setTarget(p);}
+            if(r.t==92){mob.setTarget(null);r.zombie.damage(p.getDamageSources().playerAttack(p),1);mob.setTarget(p);}
+            if(r.t==97)r.heard.add(mob.getTarget()==p?"awake":"still-asleep");
+        }
+        if(++r.t<100)return;
+        long slept=r.heard.stream().filter("slept"::equals).count(),stale=r.heard.stream().filter("stale"::equals).count();
+        boolean ok=slept>=6&&stale==0&&r.heard.contains("awake");
+        if(ok)r.pass++;else r.fail++;
+        Aetheria.LOGGER.info("[ClassQA] FOE lullaby slept={} stale={} woke={} verdict={}",slept,stale,r.heard.contains("awake"),ok?"PASS":"FAIL");
+        if(r.zombie!=null)r.zombie.discard();r.zombie=null;r.heard.clear();ClassCombat.cancelActions(p);p.clearStatusEffects();r.t=0;++r.index;
     }
     private static void summary(MinecraftServer server,Run r){
         Aetheria.LOGGER.info("[ClassQA] FOENOTE summary index={} t={}",r.index,r.t);

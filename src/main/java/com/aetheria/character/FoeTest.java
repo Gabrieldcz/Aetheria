@@ -813,7 +813,7 @@ final class FoeTest {
     }
     /** F2: a Rewind whose old spot has been walled up since is refused (half back), and you stay where you are. */
     private static void pastBlocked(MinecraftServer server,ServerPlayerEntity p,Run r,long now,int i){
-        if(i>0){summary(server,r);return;}
+        if(i>0){leapNotice(server,p,r,now,i-1);return;}
         var w=p.getServerWorld();var spot=new net.minecraft.util.math.BlockPos(0,FLOOR+1,0);
         if(r.t==0){
             ClassTestCommands.become(p,CharacterCatalog.vocation("chronomancer"));ClassCombat.cancelActions(p);p.clearStatusEffects();
@@ -835,6 +835,26 @@ final class FoeTest {
         Aetheria.LOGGER.info("[ClassQA] FOE pastblocked refunds={} stayed={} at={} verdict={}",refunds,stayed,p.getPos(),ok?"PASS":"FAIL");
         w.setBlockState(spot,net.minecraft.block.Blocks.AIR.getDefaultState());w.setBlockState(spot.up(),net.minecraft.block.Blocks.AIR.getDefaultState());
         p.networkHandler.requestTeleport(.5,FLOOR+1,.5,0,0);r.t=0;++r.index;
+    }
+    /** F2: the Sky Dive with no foe in the look says it is leaping ahead instead. */
+    private static void leapNotice(MinecraftServer server,ServerPlayerEntity p,Run r,long now,int i){
+        if(i>0){summary(server,r);return;}
+        if(r.t==0){
+            ClassTestCommands.become(p,CharacterCatalog.vocation("lancer"));ClassCombat.cancelActions(p);p.clearStatusEffects();
+            if(r.cow!=null)r.cow.discard();if(r.zombie!=null)r.zombie.discard();r.cow=r.zombie=null;BAND.forEach(LivingEntity::discard);BAND.clear();
+            p.networkHandler.requestTeleport(.5,FLOOR+1,.5,0,0);p.setVelocity(Vec3d.ZERO);
+        }
+        if(r.t==6){
+            ResourceService.refill(p);ClassCombat.clearRecoveryForTest(p);SkillDataAttachment.set(p,SkillDataAttachment.get(p).withCooldown("lancer_0_1",0));
+            r.refunds0=com.aetheria.util.QaCounters.get("skydive_leap");
+            Aetheria.LOGGER.info("[ClassQA] FOECAST leapnotice result={}",ClassCombat.cast(p,CharacterCatalog.ability("lancer_0_1"),now,-1,true));
+        }
+        if(++r.t<50)return;
+        int told=com.aetheria.util.QaCounters.get("skydive_leap")-r.refunds0;
+        boolean ok=told==1;
+        if(ok)r.pass++;else r.fail++;
+        Aetheria.LOGGER.info("[ClassQA] FOE leapnotice told={} verdict={}",told,ok?"PASS":"FAIL");
+        ClassCombat.cancelActions(p);p.networkHandler.requestTeleport(.5,FLOOR+1,.5,0,0);p.setVelocity(Vec3d.ZERO);r.t=0;++r.index;
     }
     private static void summary(MinecraftServer server,Run r){
         Aetheria.LOGGER.info("[ClassQA] FOESUMMARY pass={} fail={} verdict={}",r.pass,r.fail,r.fail==0?"PASS":"FAIL");

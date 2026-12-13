@@ -595,7 +595,7 @@ final class FoeTest {
     }
     /** F2: the Temporal Echo repeats the last cast that worked, not one that failed and was refunded. */
     private static void echo(MinecraftServer server,ServerPlayerEntity p,Run r,long now,int i){
-        if(i>0){summary(server,r);return;}
+        if(i>0){reach(server,p,r,now,i-1);return;}
         if(r.t==0){
             ClassTestCommands.become(p,CharacterCatalog.vocation("chronomancer"));ClassCombat.cancelActions(p);p.clearStatusEffects();
             if(r.cow!=null)r.cow.discard();if(r.zombie!=null)r.zombie.discard();r.cow=r.zombie=null;
@@ -615,6 +615,26 @@ final class FoeTest {
         Aetheria.LOGGER.info("[ClassQA] FOE echo-after-failure repeatedNeedle={} verdict={}",echoed,ok?"PASS":"FAIL");
         r.t=0;++r.index;
     }
+    /** F2: the Rhythm Fists' follow-up palms reach as far as the first blow, the technique's bonus counted once. */
+    private static void reach(MinecraftServer server,ServerPlayerEntity p,Run r,long now,int i){
+        if(i>0){summary(server,r);return;}
+        if(r.t==0){
+            ClassTestCommands.become(p,CharacterCatalog.vocation("monk"));ClassCombat.cancelActions(p);
+            p.networkHandler.requestTeleport(.5,FLOOR+1,.5,0,0);p.setVelocity(Vec3d.ZERO);
+        }
+        if(r.t==6){
+            ResourceService.refill(p);ClassCombat.clearRecoveryForTest(p);SkillDataAttachment.set(p,SkillDataAttachment.get(p).withCooldown("monk_0_0",0));
+            r.heard.clear();ClassCombat.qaRangeListener=(effect,range)->r.heard.add(effect+"="+String.format(java.util.Locale.ROOT,"%.2f",range));
+            Aetheria.LOGGER.info("[ClassQA] FOECAST reach-flurry result={}",ClassCombat.cast(p,CharacterCatalog.ability("monk_0_0"),now,-1,true));
+        }
+        if(++r.t<60)return;
+        ClassCombat.qaRangeListener=null;
+        var reaches=r.heard.stream().map(h->h.substring(h.indexOf('=')+1)).distinct().toList();
+        boolean ok=r.heard.size()>=2&&r.heard.stream().anyMatch(h->h.startsWith("palm="))&&reaches.size()==1;
+        if(ok)r.pass++;else r.fail++;
+        Aetheria.LOGGER.info("[ClassQA] FOE reach-flurry reaches={} verdict={}",r.heard,ok?"PASS":"FAIL");
+        r.t=0;++r.index;
+    }
     private static void summary(MinecraftServer server,Run r){
         Aetheria.LOGGER.info("[ClassQA] FOESUMMARY pass={} fail={} verdict={}",r.pass,r.fail,r.fail==0?"PASS":"FAIL");
         finish(server,r);
@@ -628,7 +648,7 @@ final class FoeTest {
         };
     }
     private static void finish(MinecraftServer server,Run r){
-        com.aetheria.registry.ModSounds.qaListener=null;com.aetheria.registry.ModSounds.qaPitchListener=null;AbilityFx.qaListener=null;BAND.forEach(LivingEntity::discard);BAND.clear();if(r.cow!=null)r.cow.discard();if(r.zombie!=null)r.zombie.discard();run=null;Aetheria.LOGGER.info("[ClassQA] FOEDONE");
+        com.aetheria.registry.ModSounds.qaListener=null;com.aetheria.registry.ModSounds.qaPitchListener=null;AbilityFx.qaListener=null;ClassCombat.qaRangeListener=null;BAND.forEach(LivingEntity::discard);BAND.clear();if(r.cow!=null)r.cow.discard();if(r.zombie!=null)r.zombie.discard();run=null;Aetheria.LOGGER.info("[ClassQA] FOEDONE");
         if(r.stop)server.stop(false);
     }
     private FoeTest(){}

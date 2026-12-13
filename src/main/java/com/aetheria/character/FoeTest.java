@@ -980,7 +980,7 @@ final class FoeTest {
     }
     /** F2: the Echoing Note's leap leads a foe on the move, so a runner across its path is still struck. */
     private static void noteLead(MinecraftServer server,ServerPlayerEntity p,Run r,long now,int i){
-        if(i>0){summary(server,r);return;}
+        if(i>0){boltFollow(server,p,r,now,i-1);return;}
         if(r.t==0){
             ClassTestCommands.become(p,CharacterCatalog.vocation("bard"));ClassCombat.cancelActions(p);p.clearStatusEffects();
             if(r.cow!=null)r.cow.discard();if(r.zombie!=null)r.zombie.discard();r.cow=r.zombie=null;BAND.forEach(LivingEntity::discard);BAND.clear();
@@ -1001,6 +1001,29 @@ final class FoeTest {
         if(ok)r.pass++;else r.fail++;
         Aetheria.LOGGER.info("[ClassQA] FOE notelead firstHurt={} runnerHurt={} runnerAt={} verdict={}",firstHurt,runnerHurt,BAND.size()==2?BAND.get(1).getPos():null,ok?"PASS":"FAIL");
         BAND.forEach(LivingEntity::discard);BAND.clear();ClassCombat.cancelActions(p);r.t=0;++r.index;
+    }
+    /** F2: the Summoned Tempest's bolts fall on a foe that keeps walking, not on the spot it left 0.4 s before. */
+    private static void boltFollow(MinecraftServer server,ServerPlayerEntity p,Run r,long now,int i){
+        if(i>0){summary(server,r);return;}
+        if(r.t==0){
+            ClassTestCommands.become(p,CharacterCatalog.vocation("stormcaller"));ClassCombat.cancelActions(p);p.clearStatusEffects();
+            if(r.cow!=null)r.cow.discard();if(r.zombie!=null)r.zombie.discard();r.cow=null;BAND.forEach(LivingEntity::discard);BAND.clear();
+            r.zombie=spawn(p,EntityType.ZOMBIE,.5);if(r.zombie!=null)r.zombie.refreshPositionAndAngles(.5,FLOOR+1,6.5,180,0);
+            p.networkHandler.requestTeleport(.5,FLOOR+1,.5,0,20);p.setVelocity(Vec3d.ZERO);
+        }
+        // Walking back and forth across the storm at a sprinter's pace (up to 0.4 block a tick), carried as it has no AI.
+        if(r.zombie!=null&&r.t>=6){double x=.5+3.2*Math.sin((r.t-6)/8.0);r.zombie.refreshPositionAndAngles(x,FLOOR+1,6.5,180,0);r.zombie.setVelocity(3.2/8*Math.cos((r.t-6)/8.0),0,0);}
+        if(r.t==6){
+            ResourceService.refill(p);ClassCombat.clearRecoveryForTest(p);SkillDataAttachment.set(p,SkillDataAttachment.get(p).withCooldown("stormcaller_0_1",0));
+            r.heard.clear();Aetheria.LOGGER.info("[ClassQA] FOECAST boltfollow result={}",ClassCombat.cast(p,CharacterCatalog.ability("stormcaller_0_1"),now,-1,true));
+        }
+        if(r.zombie!=null&&r.t>6){float h=r.zombie.getHealth();if(r.heard.isEmpty()||Float.parseFloat(r.heard.getLast())>h+.01)r.heard.add(String.valueOf(h));}
+        if(++r.t<140)return;
+        int struck=Math.max(0,r.heard.size()-1);
+        boolean ok=struck>=3;
+        if(ok)r.pass++;else r.fail++;
+        Aetheria.LOGGER.info("[ClassQA] FOE boltfollow blowsLanded={} health={} verdict={}",struck,r.heard,ok?"PASS":"FAIL");
+        if(r.zombie!=null)r.zombie.discard();r.zombie=null;ClassCombat.cancelActions(p);r.t=0;++r.index;
     }
     private static void summary(MinecraftServer server,Run r){
         Aetheria.LOGGER.info("[ClassQA] FOESUMMARY pass={} fail={} verdict={}",r.pass,r.fail,r.fail==0?"PASS":"FAIL");

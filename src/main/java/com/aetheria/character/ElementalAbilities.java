@@ -117,6 +117,8 @@ final class ElementalAbilities {
      */
     /** How far the surfer coasts on after the crest has gone (measured dry, f2-surfreach-20261213-a1: 12.38 for 14 ticks at 0.74). */
     static final double SURF_COAST=2;
+    /** The glide's cruising speed (blocks a tick) and how much of the way toward the look it turns every other tick. */
+    static final double GLIDE_SPEED=.3,GLIDE_TURN=.3;
     /** Whether a creature's middle stands within `half` blocks of a point sideways and between it and `tall` blocks above it. */
     static boolean column(LivingEntity e,Vec3d at,double half,double tall){Vec3d c=e.getBoundingBox().getCenter();double dx=c.x-at.x,dz=c.z-at.z;return dx*dx+dz*dz<half*half&&c.y>=at.y-.2&&e.getY()<=at.y+tall;}
     /** Every tick until `until`: while the caster stands inside the veil, no ordinary creature within it keeps them as its target. */
@@ -1063,11 +1065,14 @@ final class ElementalAbilities {
                 CRYSTAL.remove(id);var w=p.getServerWorld();
                 w.spawnParticles(ParticleTypes.SNOWFLAKE,p.getX(),p.getY()+1,p.getZ(),16,.4,.6,.4,.04);sound(w,p.getPos(),.5F,1.4F,"frost_shatter");
             }
-            // O planar do Aeromante: um pequeno empurrão na direção do olhar enquanto está no ar, para que o salto possa ser guiado.
-            if(active(GLIDE,id,now)&&!p.isOnGround()&&now%4==0){
-                Vec3d f=flat(p.getRotationVector()),v=p.getVelocity();double along=v.x*f.x+v.z*f.z;
-                if(along<.62){p.setVelocity(v.x+f.x*.09,v.y,v.z+f.z*.09);p.velocityModified=true;}
-                p.fallDistance=0;
+            // The Aeromancer's glide, steered by the look: the flight turns toward where you look (all the way round, too), at
+            // about the speed the old forward push settled on; crouching brakes it to a hover (F2).
+            if(active(GLIDE,id,now)&&!p.isOnGround()&&now%2==0){
+                Vec3d f=flat(p.getRotationVector()),v=p.getVelocity();
+                if(p.isSneaking()){p.setVelocity(v.x*.45,v.y,v.z*.45);com.aetheria.util.QaCounters.bump("glide_brake");}
+                else{double speed=Math.max(GLIDE_SPEED,Math.min(.62,Math.hypot(v.x,v.z)));
+                    p.setVelocity(v.x+(f.x*speed-v.x)*GLIDE_TURN,v.y,v.z+(f.z*speed-v.z)*GLIDE_TURN);}
+                p.velocityModified=true;p.fallDistance=0;
             }
             // O olho da tempestade desvia tiros leves na sua borda.
             if(active(STORM,id,now)){

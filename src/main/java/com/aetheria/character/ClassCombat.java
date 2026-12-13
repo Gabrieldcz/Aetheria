@@ -478,7 +478,7 @@ public final class ClassCombat {
                 // F2: creatures that heed danger are told of the burst for the second before it goes off (marked where it is raised).
                 ClassAbilities.warn(p,p.getPos(),radius,22);
                 if(AbilityMath.isRingWave(effect))AbilityFx.ring(w,p.getPos().add(0,.05,0),radius,col,AbilityMath.RING_TICKS);
-                else if(effect.equals("roots"))AbilityFx.sigil(w,p,p.getPos(),radius,col,5,28);
+                else if(effect.equals("roots"))AbilityFx.sigil(w,p,p.getPos(),radius,col,crystal(a)?0:5,28);// The mage's prison draws arcane runes, not leaves.
                 else{AbilityFx.vortex(w,p.getPos(),radius,col,0,20);// The nova gathers before it bursts: each foe is drawn in by the distance it stands from the centre.
                 if(effect.equals("nova"))for(var e:targets(p,p.getPos(),radius))if(!boss(e)){Vec3d to=p.getPos().subtract(e.getPos());double d=to.length();if(d>1.2){e.setVelocity(to.normalize().multiply(Math.min(1.1,d*.2)).add(0,.3,0));e.velocityModified=true;}}}}
             case "meteor","trap","runetrap","thorns","poisoncloud","turret"->{Vec3d center=AimService.ground(p,cast,o,dir,r);boolean trap=effect.equals("trap")||effect.equals("runetrap");
@@ -497,6 +497,9 @@ public final class ClassCombat {
     /** O tranco de um golpe pesado caindo num ponto, sentido por todos perto dele na proporção do peso da habilidade. */
     static void shake(ServerWorld w,String effect,Vec3d at,double radius){float k=AbilityMath.shake(effect);if(k>0)AbilityFx.shake(w,at,radius+12,8,k);}
     static String impactSound(String effect){return com.aetheria.registry.ModSounds.blow(effect);}
+    /** F2: the same effect can be two things: the mage's Crystal Prison shares the druid's roots, but it is ice and sounds like ice. */
+    static String impactSound(CharacterCatalog.Ability a){return crystal(a)?"frost_shatter":impactSound(a.effect());}
+    static boolean crystal(CharacterCatalog.Ability a){return a.effect().equals("roots")&&a.owner().equals("mage");}
     /** Isolated QA only: told the reach each execution measured with. */
     public static java.util.function.BiConsumer<String,Double> qaRangeListener;
     static CharacterCatalog.Ability derived(CharacterCatalog.Ability a,String effect,double range,float factor){return new CharacterCatalog.Ability(a.id(),a.owner(),a.name(),effect,a.power()*factor,a.weight(),a.cost(),a.cooldown(),range,a.branch(),a.icon(),a.description(),a.mana());}
@@ -674,7 +677,7 @@ public final class ClassCombat {
                 else{for(var e:around(p,z.center(),radius)){hit(p,e,a,Set.of("thorns","poisoncloud").contains(kind)?.45F:1);if(kind.equals("holywave"))e.takeKnockback(.5,z.center().x-e.getX(),z.center().z-e.getZ());}
                     if(Set.of("nova","harvest","curseburst").contains(kind)){AbilityFx.burst(w,z.center().add(0,1,0),radius*.6,col);AbilityFx.ring(w,z.center().add(0,.05,0),radius,col,14);}
                     else if(kind.equals("thorns")||kind.equals("poisoncloud"))AbilityFx.ring(w,z.center().add(0,.05,0),radius,col,10);}
-                com.aetheria.registry.ModSounds.play(w,z.center(),impactSound(kind),SoundCategory.PLAYERS,.6F,1);if(!kind.equals("meteor")||pulses==0)shake(w,kind,z.center(),radius);
+                com.aetheria.registry.ModSounds.play(w,z.center(),impactSound(a),SoundCategory.PLAYERS,.6F,1);if(crystal(a)){w.spawnParticles(ParticleTypes.SNOWFLAKE,z.center().x,z.center().y+.6,z.center().z,40,radius*.4,.4,radius*.4,.02);w.spawnParticles(ParticleTypes.ITEM_SNOWBALL,z.center().x,z.center().y+.3,z.center().z,24,radius*.35,.2,radius*.35,.05);com.aetheria.util.QaCounters.bump("crystal_burst");}if(!kind.equals("meteor")||pulses==0)shake(w,kind,z.center(),radius);
                 pulses++;done=pulses>=z.maxPulses();
             }
             if(!done&&age<240)nextZones.add(new Zone(z.player(),z.skill(),z.center(),z.start(),pulses,z.world(),z.radius(),z.maxPulses(),z.fx()));

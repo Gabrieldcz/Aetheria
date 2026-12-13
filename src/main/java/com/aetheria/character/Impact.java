@@ -40,7 +40,7 @@ final class Impact {
         if(SOUNDED.getOrDefault(p.getUuid(),-1L)==now)return;
         SOUNDED.put(p.getUuid(),now);
         var at=e.getBoundingBox().getCenter();
-        if(!own)com.aetheria.registry.ModSounds.play(w,at,ClassCombat.impactSound(effect),SoundCategory.PLAYERS,.85F*volume,pitch);
+        if(!own)com.aetheria.registry.ModSounds.play(w,at,ClassCombat.impactSound(a),SoundCategory.PLAYERS,.85F*volume,pitch);
         if(weight>=AbilityMath.HEAVY){
             com.aetheria.registry.ModSounds.play(w,at,"strike_thud",SoundCategory.PLAYERS,.55F,.8F);
             if(!own&&AbilityMath.shake(effect)==0)AbilityFx.shake(w,at,10,5,.22F);

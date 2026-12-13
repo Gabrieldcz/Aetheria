@@ -368,7 +368,8 @@ final class FoeTest {
     private record Family(String name,String vocation,String ability,float pitch,double zombie,String expect,String never){}
     private static final List<Family> FAMILY=List.of(new Family("trap","ranger","ranger_1_0",35,2.8,"strike_bite","arcane_ping"),
         new Family("aspect","druid","druid_1_0",0,0,"strike_snarl_medium","power_up"),new Family("enchant","artificer","artificer_2_0",0,0,"arcane_ping","heal_sparkle"),
-        new Family("catalyst","alchemist","alchemist_2_1",0,0,"react_steam","heal_sparkle"),new Family("wave","berserker","berserker_1_1",0,0,"cast_heavy","cast_ritual"));
+        new Family("catalyst","alchemist","alchemist_2_1",0,0,"react_steam","heal_sparkle"),new Family("wave","berserker","berserker_1_1",0,0,"cast_heavy","cast_ritual"),
+        new Family("haste","chronomancer","chronomancer_2_0",0,0,"arcane_ping","cast_restore"));
     private static void family(MinecraftServer server,ServerPlayerEntity p,Run r,long now,int i){
         if(i>=FAMILY.size()){replica(server,p,r,now,i-FAMILY.size());return;}
         var c=FAMILY.get(i);

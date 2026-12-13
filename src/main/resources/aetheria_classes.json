@@ -9844,7 +9844,7 @@
           "range": 0,
           "branch": 2,
           "icon": "minecraft:nether_star",
-          "description": "Repete a última habilidade usada nos últimos 10 s, sem custo, com 70% do poder. Sem nada a repetir, devolve metade da mana, e a recarga corre.",
+          "description": "Repete a última habilidade usada nos últimos 10 s, sem custo, com 70% do poder. Sem nada a repetir, devolve metade da mana, e a recarga cai para 2 s.",
           "mana": true
         }
       ],
@@ -10410,7 +10410,7 @@
           "kind": "skill",
           "skill": "chronomancer_2_1",
           "name": "Eco do Instante",
-          "description": "Repete a última habilidade usada nos últimos 10 s, sem custo, com 70% do poder. Sem nada a repetir, devolve metade da mana, e a recarga corre.",
+          "description": "Repete a última habilidade usada nos últimos 10 s, sem custo, com 70% do poder. Sem nada a repetir, devolve metade da mana, e a recarga cai para 2 s.",
           "value": 0.1,
           "excludes": []
         },
@@ -13070,7 +13070,7 @@
           "range": 9,
           "branch": 2,
           "icon": "minecraft:tnt",
-          "description": "Detona todos os inimigos Em Chamas em 9 m. Cada explosão incendeia os vizinhos, que detonam em seguida com metade da força (até duas cascatas). Sem alvos em chamas, devolve metade da mana.",
+          "description": "Detona todos os inimigos Em Chamas em 9 m. Cada explosão incendeia os vizinhos, que detonam em seguida com metade da força (até duas cascatas). Sem alvos em chamas, devolve metade da mana e a recarga cai para 2 s.",
           "mana": true
         },
         {
@@ -13560,7 +13560,7 @@
           "kind": "skill",
           "skill": "pyromancer_2_0",
           "name": "Combustão em Cadeia",
-          "description": "Detona todos os inimigos Em Chamas em 9 m. Cada explosão incendeia os vizinhos, que detonam em seguida com metade da força (até duas cascatas). Sem alvos em chamas, devolve metade da mana.",
+          "description": "Detona todos os inimigos Em Chamas em 9 m. Cada explosão incendeia os vizinhos, que detonam em seguida com metade da força (até duas cascatas). Sem alvos em chamas, devolve metade da mana e a recarga cai para 2 s.",
           "value": 0.1,
           "excludes": []
         },
@@ -15515,7 +15515,7 @@
           "range": 10,
           "branch": 2,
           "icon": "minecraft:end_crystal",
-          "description": "Salta de fenda em fenda por até 5 inimigos, cortando cada um pelas costas; termina com uma ruptura de 3 m no último. Sem alvos, devolve metade do vigor.",
+          "description": "Salta de fenda em fenda por até 5 inimigos, cortando cada um pelas costas; termina com uma ruptura de 3 m no último. Sem alvos, devolve metade do vigor e a recarga cai para 2 s.",
           "mana": false
         }
       ],
@@ -16080,7 +16080,7 @@
           "kind": "skill",
           "skill": "voidblade_2_1",
           "name": "Dilaceração do Vazio",
-          "description": "Salta de fenda em fenda por até 5 inimigos, cortando cada um pelas costas; termina com uma ruptura de 3 m no último. Sem alvos, devolve metade do vigor.",
+          "description": "Salta de fenda em fenda por até 5 inimigos, cortando cada um pelas costas; termina com uma ruptura de 3 m no último. Sem alvos, devolve metade do vigor e a recarga cai para 2 s.",
           "value": 0.1,
           "excludes": []
         },

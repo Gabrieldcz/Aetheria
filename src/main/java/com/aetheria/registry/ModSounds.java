@@ -84,6 +84,8 @@ public final class ModSounds {
     public static String cast(String effect){
         // A shock wave of brute force (the Titan's Tremor, the palm's wave) winds up heavy, not as a rite (F2).
         if(effect.equals("wave"))return "cast_heavy";
+        // Haste starts on the arcane tick its end answers lower, not on the heals' restoring chime (F2).
+        if(effect.equals("haste"))return "arcane_ping";
         return switch(CastMotion.style(effect)){
             case SLASH->"cast_slash";case HEAVY->"cast_heavy";case BOW->"cast_bow";case BOLT->"cast_bolt";case RITUAL->"cast_ritual";
             case GUARD->"cast_guard";case RESTORE->"cast_restore";case SUMMON->"cast_summon";case MOBILITY->"cast_mobility";case MARTIAL->"cast_martial";

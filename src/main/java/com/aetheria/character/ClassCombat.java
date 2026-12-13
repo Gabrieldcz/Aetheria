@@ -661,6 +661,10 @@ public final class ClassCombat {
                 for(var e:around(p,z.center(),Math.min(radius,front+.6)))if(struck.add(e.getUuid())){hit(p,e,a,1);com.aetheria.util.QaCounters.bump("wave_struck");if(kind.equals("holywave"))e.takeKnockback(.5,z.center().x-e.getX(),z.center().z-e.getZ());
                     if(DEBUG_WAVE)com.aetheria.Aetheria.LOGGER.info("[ClassQA] WAVEHIT {} age={} dist={}",kind,age,String.format(java.util.Locale.ROOT,"%.2f",e.getPos().distanceTo(z.center())));}
                 if(age>=AbilityMath.RING_TICKS){done=true;WAVE_STRUCK.remove(key);}}
+            // F2: the roots and the Crystal Prison close a second after they are cast; their edge now shows during that second,
+            // three times, so whoever is caught sees how far to run before it shuts.
+            else if(kind.equals("roots")&&pulses==0&&age<interval&&age%5==0){AbilityFx.ring(w,z.center().add(0,.05,0),radius,color(z.skill()),12);
+                if(crystal(z.skill()))w.spawnParticles(ParticleTypes.SNOWFLAKE,z.center().x,z.center().y+.3,z.center().z,6,radius*.7,.1,radius*.7,0);com.aetheria.util.QaCounters.bump("roots_warning");}
             else if(age>=interval&&age%interval==0){
                 var a=z.skill();int col=color(a);
                 // F2: the sentry shoots the foe nearest to it, where it will be when the bolt arrives, and only a shot fired is spent (and heard).

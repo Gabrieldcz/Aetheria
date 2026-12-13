@@ -598,12 +598,13 @@ final class FoeTest {
         p.clearStatusEffects();p.setHealth(p.getMaxHealth());r.t=0;++r.index;
     }
     /** F2: the Temporal Echo repeats the last cast that worked, not one that failed and was refunded. */
+    private static int echoWindow0;
     private static void echo(MinecraftServer server,ServerPlayerEntity p,Run r,long now,int i){
         if(i>0){reach(server,p,r,now,i-1);return;}
         if(r.t==0){
             ClassTestCommands.become(p,CharacterCatalog.vocation("chronomancer"));ClassCombat.cancelActions(p);p.clearStatusEffects();
             if(r.cow!=null)r.cow.discard();if(r.zombie!=null)r.zombie.discard();r.cow=r.zombie=null;
-            p.networkHandler.requestTeleport(.5,FLOOR+1,.5,0,0);p.setVelocity(Vec3d.ZERO);
+            p.networkHandler.requestTeleport(.5,FLOOR+1,.5,0,0);p.setVelocity(Vec3d.ZERO);echoWindow0=com.aetheria.util.QaCounters.get("echo_window");
         }
         String[] order={"chronomancer_initiate","chronomancer_0_0","chronomancer_2_1"};
         for(int k=0;k<3;k++)if(r.t==6+k*25){
@@ -614,9 +615,10 @@ final class FoeTest {
         }
         if(++r.t<90)return;
         int echoed=com.aetheria.util.QaCounters.get("echo_chronobolt")-r.refunds0;
-        boolean ok=echoed==1;
+        int windows=com.aetheria.util.QaCounters.get("echo_window")-echoWindow0;
+        boolean ok=echoed==1&&windows>=1;
         if(ok)r.pass++;else r.fail++;
-        Aetheria.LOGGER.info("[ClassQA] FOE echo-after-failure repeatedNeedle={} verdict={}",echoed,ok?"PASS":"FAIL");
+        Aetheria.LOGGER.info("[ClassQA] FOE echo-after-failure repeatedNeedle={} windowShown={} verdict={}",echoed,windows,ok?"PASS":"FAIL");
         r.t=0;++r.index;
     }
     /** F2: the Rhythm Fists' follow-up palms reach as far as the first blow, the technique's bonus counted once. */

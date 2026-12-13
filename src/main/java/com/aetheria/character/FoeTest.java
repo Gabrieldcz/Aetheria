@@ -895,7 +895,7 @@ final class FoeTest {
     }
     /** F2: the Ember Rain aimed up into the sky still draws its circle on the floor below, not in the air. */
     private static void skyAim(MinecraftServer server,ServerPlayerEntity p,Run r,long now,int i){
-        if(i>0){summary(server,r);return;}
+        if(i>0){hiddenAsh(server,p,r,now,i-1);return;}
         if(r.t==0){
             ClassTestCommands.become(p,CharacterCatalog.vocation("mage"));ClassCombat.cancelActions(p);p.clearStatusEffects();
             p.networkHandler.requestTeleport(.5,FLOOR+1,.5,0,-60);p.setVelocity(Vec3d.ZERO);
@@ -911,6 +911,30 @@ final class FoeTest {
         if(ok)r.pass++;else r.fail++;
         Aetheria.LOGGER.info("[ClassQA] FOE skyaim heightsOverFloor={} verdict={}",r.heard,ok?"PASS":"FAIL");
         ClassCombat.cancelActions(p);p.networkHandler.requestTeleport(.5,FLOOR+1,.5,0,0);r.t=0;++r.index;
+    }
+    /** F2: the Ash Mantle does not set alight an attacker hidden behind a wall, whom its blow cannot reach. */
+    private static void hiddenAsh(MinecraftServer server,ServerPlayerEntity p,Run r,long now,int i){
+        if(i>0){summary(server,r);return;}
+        var w=p.getServerWorld();
+        if(r.t==0){
+            ClassTestCommands.become(p,CharacterCatalog.vocation("pyromancer"));ClassCombat.cancelActions(p);p.clearStatusEffects();p.setHealth(p.getMaxHealth());
+            if(r.cow!=null)r.cow.discard();if(r.zombie!=null)r.zombie.discard();r.cow=null;
+            for(int x=-2;x<=2;x++)for(int y=FLOOR+1;y<=FLOOR+3;y++)w.setBlockState(new net.minecraft.util.math.BlockPos(x,y,2),net.minecraft.block.Blocks.STONE.getDefaultState());
+            r.zombie=spawn(p,EntityType.ZOMBIE,.5);if(r.zombie!=null){r.zombie.refreshPositionAndAngles(.5,FLOOR+1,3.5,180,0);r.zombie.extinguish();}
+            p.networkHandler.requestTeleport(.5,FLOOR+1,.5,0,0);p.setVelocity(Vec3d.ZERO);
+        }
+        if(r.t==6){
+            ResourceService.refill(p);ClassCombat.clearRecoveryForTest(p);SkillDataAttachment.set(p,SkillDataAttachment.get(p).withCooldown("pyromancer_1_1",0));
+            Aetheria.LOGGER.info("[ClassQA] FOECAST hiddenash result={}",ClassCombat.cast(p,CharacterCatalog.ability("pyromancer_1_1"),now,-1,true));
+        }
+        if(r.t==20&&r.zombie!=null){p.timeUntilRegen=0;p.damage(w.getDamageSources().mobAttack(r.zombie),1);}
+        if(++r.t<26)return;
+        boolean burning=r.zombie!=null&&r.zombie.isOnFire(),hurt=r.zombie!=null&&r.zombie.getHealth()<HEALTH;
+        boolean ok=r.zombie!=null&&!burning&&!hurt;
+        if(ok)r.pass++;else r.fail++;
+        Aetheria.LOGGER.info("[ClassQA] FOE hiddenash burning={} hurt={} verdict={}",burning,hurt,ok?"PASS":"FAIL");
+        for(int x=-2;x<=2;x++)for(int y=FLOOR+1;y<=FLOOR+3;y++)w.setBlockState(new net.minecraft.util.math.BlockPos(x,y,2),net.minecraft.block.Blocks.AIR.getDefaultState());
+        ClassCombat.cancelActions(p);p.clearStatusEffects();p.setHealth(p.getMaxHealth());r.t=0;++r.index;
     }
     private static void summary(MinecraftServer server,Run r){
         Aetheria.LOGGER.info("[ClassQA] FOESUMMARY pass={} fail={} verdict={}",r.pass,r.fail,r.fail==0?"PASS":"FAIL");

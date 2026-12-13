@@ -553,6 +553,7 @@ public final class ClassCombat {
         w.playSound(null,at.x,at.y,at.z,sound,SoundCategory.PLAYERS,onWall?arrow?.7F:.9F:.25F,onWall?arrow?1.2F:.8F:1.4F+w.random.nextFloat()*.2F);
     }
     /** The bursts raised around their caster, which keep to the caster until they go off. */
+    static final int TRAP_ARM=10;
     static final Set<String> CASTER_CENTRED=Set.of("wave","holywave","nova","harvest","roots","curseburst","runeburst");
     private static void tickZones(net.minecraft.server.MinecraftServer server){
         var nextZones=new ArrayList<Zone>();for(var z0:ZONES){var p=player(server,z0.player());if(p==null||p.getWorld().getRegistryKey()!=z0.world())continue;var w=p.getServerWorld();
@@ -562,7 +563,8 @@ public final class ClassCombat {
             // A sprung trap and the meteor's landing are blows; every other pulse is a tick of something already there.
             Impact.pulsing=!trap&&!(kind.equals("meteor")&&pulses==0);
             // A sprung trap is heard once, as its blow lands on whoever it caught (Impact.landed): no second snap at its centre (F2).
-            if(trap){var found=around(p,z.center(),radius);if(found.stream().anyMatch(e->foe(p,e))){found.stream().filter(e->foe(p,e)).forEach(e->hit(p,e,z.skill(),1));AbilityFx.end(w,z.fx(),z.center(),radius,color(z.skill()));AbilityFx.burst(w,z.center().add(0,.4,0),radius*.7,color(z.skill()));done=true;}if(age>200){AbilityFx.end(w,z.fx(),z.center(),.5,color(z.skill()));done=true;}}
+            // F2: a trap arms half a second after it is laid, so it is not spent the very instant it lands on someone already there.
+            if(trap){var found=age<TRAP_ARM?List.<LivingEntity>of():around(p,z.center(),radius);if(found.stream().anyMatch(e->foe(p,e))){found.stream().filter(e->foe(p,e)).forEach(e->hit(p,e,z.skill(),1));AbilityFx.end(w,z.fx(),z.center(),radius,color(z.skill()));AbilityFx.burst(w,z.center().add(0,.4,0),radius*.7,color(z.skill()));done=true;}if(age>200){AbilityFx.end(w,z.fx(),z.center(),.5,color(z.skill()));done=true;}}
             // F2: broken off (a step, a blow), the meditation's aura goes with it instead of glowing on for the full three seconds.
             else if(kind.equals("meditate")){if(age>60)done=true;else if(p.getPos().squaredDistanceTo(z.center())>.7||freshlyHurt(p,age)){done=true;AbilityFx.end(w,z.fx(),p.getPos().add(0,1,0),.6,color(z.skill()));com.aetheria.util.QaCounters.bump("meditate_broken");}else if(age%15==0){var resource=ResourcesAttachment.get(p);ResourcesAttachment.set(p,new PlayerResources(Math.min(ResourceService.maxVigor(p),resource.vigor()+6),Math.min(ResourceService.maxMana(p),resource.mana()+5),resource.lastUseTick()));p.heal(.5F);
                 // F2: each breath that restores is heard and seen, softly.

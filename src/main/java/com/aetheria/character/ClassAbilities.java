@@ -134,6 +134,8 @@ final class ClassAbilities {
             case "rewind"->{var past=HISTORY.get(p.getUuid());Snapshot back=past==null?null:past.stream().filter(s->s.world()==p.getWorld().getRegistryKey()).findFirst().orElse(null);Vec3d from=p.getPos();
                 // Under a second of past (just arrived, just became a Chronomancer) is nowhere to go back to.
                 if(back==null||past.size()<4||back.pos().squaredDistanceTo(from)>=64*64)denied(p,a,"message.aetheria.ability.no_past");
+                // F2: where you stood may have been walled up since (a block placed, a door shut): going back into stone is refused, not suffered.
+                else if(!w.isSpaceEmpty(p,p.getBoundingBox().offset(back.pos().subtract(from)).contract(.05)))denied(p,a,"message.aetheria.ability.past_blocked");
                 else if(!ClassCombat.teleport(p,back.pos()))denied(p,a,"message.aetheria.ability.teleport_denied");
                 else{departed(w,from,effect);AbilityFx.streak(w,from.add(0,1,0),back.pos().add(0,1,0),.5,c,false,14);AbilityFx.pillar(w,back.pos(),.8,c,0,14);AbilityFx.burst(w,from.add(0,1,0),1,c);
                     p.setHealth(Math.max(p.getHealth(),Math.min(back.health(),p.getHealth()+8)));landed(w,back.pos(),"blink",.75F);arrive(p,a,1);}

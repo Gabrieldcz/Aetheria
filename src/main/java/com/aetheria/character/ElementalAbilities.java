@@ -111,7 +111,7 @@ final class ElementalAbilities {
     static boolean draining(ServerPlayerEntity p,long now){return active(DRAIN,p.getUuid(),now);}
     private static CharacterCatalog.Ability owned(ServerPlayerEntity p,String effect){var v=CharacterService.vocation(p);if(v==null)return null;for(var s:v.skills())if(s.effect().equals(effect))return s;return null;}
     static void refundHalf(ServerPlayerEntity p,CharacterCatalog.Ability a,String message){
-        var res=ResourcesAttachment.get(p);
+        ClassAbilities.forgetFailed(p,a);var res=ResourcesAttachment.get(p);
         ResourcesAttachment.set(p,a.mana()?res.withMana(res.mana()+a.cost()*.5,ResourceService.maxMana(p)):res.withVigor(res.vigor()+a.cost()*.5,ResourceService.maxVigor(p)));
         p.sendMessage(Text.translatable(message),true);
     }

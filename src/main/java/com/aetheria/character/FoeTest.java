@@ -1232,7 +1232,7 @@ final class FoeTest {
     }
     /** F2: the Earth Wall rises where the look meets the ground, up to its shown reach, instead of always 2.6 m off. */
     private static void wallReach(MinecraftServer server,ServerPlayerEntity p,Run r,long now,int i){
-        if(i>1){summary(server,r);return;}
+        if(i>1){surfReach(server,p,r,now,i-2);return;}
         var w=p.getServerWorld();float pitch=i==0?20:0;
         if(r.t==0){
             ClassTestCommands.become(p,CharacterCatalog.vocation("geomancer"));ClassCombat.cancelActions(p);p.clearStatusEffects();r.heard.clear();
@@ -1250,6 +1250,31 @@ final class FoeTest {
         boolean ok=at>=0&&Math.abs(at-expect)<=1.2;
         if(ok)r.pass++;else r.fail++;
         Aetheria.LOGGER.info("[ClassQA] FOE wall-{} wallAtZ={} expected={} reach={} verdict={}",(int)pitch,at,String.format(java.util.Locale.ROOT,"%.2f",expect),reach,ok?"PASS":"FAIL");
+        ClassCombat.cancelActions(p);p.networkHandler.requestTeleport(.5,FLOOR+1,.5,0,0);r.t=0;++r.index;
+    }
+    /** F2: dry, the Tide Surf covers its shown reach; turning the look mid-ride turns the crest with it. */
+    private static void surfReach(MinecraftServer server,ServerPlayerEntity p,Run r,long now,int i){
+        if(i>1){summary(server,r);return;}
+        boolean turn=i==1;var w=p.getServerWorld();
+        if(r.t==0){
+            ClassTestCommands.become(p,CharacterCatalog.vocation("hydromancer"));ClassCombat.cancelActions(p);p.clearStatusEffects();r.heard.clear();
+            if(r.cow!=null)r.cow.discard();if(r.zombie!=null)r.zombie.discard();r.cow=r.zombie=null;
+            for(int x=-1;x<=1;x++)for(int z=4;z<=6;z++)w.setBlockState(new net.minecraft.util.math.BlockPos(x,FLOOR+2,z),net.minecraft.block.Blocks.AIR.getDefaultState());
+            p.networkHandler.requestTeleport(.5,FLOOR+1,.5,0,0);p.setVelocity(Vec3d.ZERO);
+        }
+        if(r.t==6){
+            r.before=p.getZ();
+            ResourceService.refill(p);ClassCombat.clearRecoveryForTest(p);SkillDataAttachment.set(p,SkillDataAttachment.get(p).withCooldown("hydromancer_1_0",0));
+            Aetheria.LOGGER.info("[ClassQA] FOECAST surf-{} wet={} result={}",turn?"turn":"straight",p.isTouchingWaterOrRain(),ClassCombat.cast(p,CharacterCatalog.ability("hydromancer_1_0"),now,-1,true));
+        }
+        // Partway through, the rider turns to face east (+x, where it had not moved before): the crest must bend that way.
+        // (Turned the way the client would turn it: a look sent back to the player, so its next packets agree.)
+        if(turn&&r.t==10)p.networkHandler.requestTeleport(p.getX(),p.getY(),p.getZ(),-90,0);
+        if(++r.t<50)return;
+        double along=p.getZ()-r.before,across=p.getX()-.5,reach=ClassCombat.range(p,CharacterCatalog.ability("hydromancer_1_0"));
+        boolean ok=turn?across>1.5:Math.abs(along-reach)<=1.6;
+        if(ok)r.pass++;else r.fail++;
+        Aetheria.LOGGER.info("[ClassQA] FOE surf-{} along={} across={} reach={} verdict={}",turn?"turn":"straight",String.format(java.util.Locale.ROOT,"%.2f",along),String.format(java.util.Locale.ROOT,"%.2f",across),reach,ok?"PASS":"FAIL");
         ClassCombat.cancelActions(p);p.networkHandler.requestTeleport(.5,FLOOR+1,.5,0,0);r.t=0;++r.index;
     }
     private static void summary(MinecraftServer server,Run r){

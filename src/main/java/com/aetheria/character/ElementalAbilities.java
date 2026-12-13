@@ -117,6 +117,8 @@ final class ElementalAbilities {
      */
     /** How far the surfer coasts on after the crest has gone (measured dry, f2-surfreach-20261213-a1: 12.38 for 14 ticks at 0.74). */
     static final double SURF_COAST=2;
+    /** How far a segment passes from a creature's body: from the point of the segment nearest its middle to the nearest point of its box. */
+    static double toBody(LivingEntity e,Vec3d a,Vec3d b){Vec3d c=e.getBoundingBox().getCenter(),ab=b.subtract(a);double t=ab.lengthSquared()<1e-6?0:Math.clamp(c.subtract(a).dotProduct(ab)/ab.lengthSquared(),0,1);return ClassCombat.reachTo(a.add(ab.multiply(t)),e);}
     /** The Rock Prison's ring: drawn as its warning and the reach within which the cage follows its foe. */
     static final double PRISON_RING=2.6;
     static Vec3d follow(ServerPlayerEntity q,LivingEntity target,Vec3d mark){
@@ -782,11 +784,12 @@ final class ElementalAbilities {
             // ============================================================ CAVALEIRO DO VAZIO
             case "riftslash"->{
                 Vec3d from=p.getEyePos().add(0,-.3,0),to=from.add(dir.multiply(r));
-                for(var e:ClassCombat.targets(p,from.add(dir.multiply(r/2)),r/2+1.5))if(toSegment(e.getBoundingBox().getCenter(),from,to)<1.2)ClassCombat.hit(p,e,a,1);
+                // F2: the band is measured to the foe's body, not its middle: one standing a little above or below the line is still cut.
+                for(var e:ClassCombat.targets(p,from.add(dir.multiply(r/2)),r/2+2.5))if(toBody(e,from,to)<1.2)ClassCombat.hit(p,e,a,1);
                 AbilityFx.arc(w,p,dir,r,c,AbilityFx.ARC_VOID,0,8);AbilityFx.rift(w,from.add(dir.multiply(1)),to,.9,c,14);sound(w,p.getPos(),.9F,1,"void_rift","shadow_step");
                 // O corte fica aberto por meio segundo e morde de novo o que ainda estiver dentro dele.
                 if(!cast.echo())later(p,10,q->{
-                    for(var e:ClassCombat.around(q,from.add(dir.multiply(r/2)),r/2+1.5))if(toSegment(e.getBoundingBox().getCenter(),from,to)<1.3)ClassCombat.hit(q,e,a,.5F);
+                    for(var e:ClassCombat.around(q,from.add(dir.multiply(r/2)),r/2+2.5))if(toBody(e,from,to)<1.3)ClassCombat.hit(q,e,a,.5F);
                     AbilityFx.burst(q.getServerWorld(),from.add(dir.multiply(r*.6)),.9,c);
                 });
             }

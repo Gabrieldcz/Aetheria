@@ -177,7 +177,9 @@ final class ClassAbilities {
                 AbilityFx.aura(w,p,p.getPos(),1.1,c,1,30);AbilityFx.burst(w,p.getEyePos(),1,c);}
             case "catalyst"->{int t=ClassCombat.buffTicks(p,a,200);CATALYST.put(p.getUuid(),new Catalyst(2,now+t));p.addStatusEffect(new StatusEffectInstance(StatusEffects.STRENGTH,t,0));if(ClassCombat.augmented(p,a,AbilityMath.Augment.BUFF))ClassCombat.absorb(p,4);AbilityFx.aura(w,p,p.getPos(),1,c,4,t);AbilityFx.burst(w,p.getEyePos(),.9,c);}
             case "impale"->{Vec3d from=p.getEyePos().add(0,-.3,0),to=from.add(dir.multiply(r));for(var e:ClassCombat.targets(p,from.add(dir.multiply(r/2)),r/2+1.5))if(toSegment(e.getBoundingBox().getCenter(),from,to)<1.1)ClassCombat.hit(p,e,a,1);AbilityFx.slash(w,p,dir,r,c,AbilityFx.THRUST,8);}
-            case "jumpslam"->{var h=flat(dir);p.setVelocity(h.multiply(.75).add(0,.95,0));p.velocityModified=true;leap(p,a,now,ClassCombat.zoneRadius(p,a,3.5));AbilityFx.streak(w,p.getPos(),p.getPos().add(0,1.5,0),.5,c,false,8);}
+            // F2: the leap covers the shown reach, or less to come down on the foe in the look (each 0.1 of speed is about a block).
+            case "jumpslam"->{var target=AimService.single(p,cast,o,dir,r,.93);double far=target!=null&&ClassCombat.enemy(p,target)?Math.clamp(Math.sqrt(Math.pow(target.getX()-p.getX(),2)+Math.pow(target.getZ()-p.getZ(),2)),2,r):r;
+                var h=target!=null&&ClassCombat.enemy(p,target)?flat(target.getPos().subtract(p.getPos())):flat(dir);p.setVelocity(h.multiply(far/10).add(0,.95,0));p.velocityModified=true;leap(p,a,now,ClassCombat.zoneRadius(p,a,3.5));AbilityFx.streak(w,p.getPos(),p.getPos().add(0,1.5,0),.5,c,false,8);}
             case "skydive"->{var target=AimService.single(p,cast,o,dir,r,.93);double radius=ClassCombat.zoneRadius(p,a,2.8);
                 // F2: with no foe in the look the dive is a leap ahead, and it says so instead of leaving it to be guessed.
                 if(target==null||!ClassCombat.enemy(p,target)){var h=flat(dir);p.setVelocity(h.multiply(.9).add(0,1,0));p.velocityModified=true;

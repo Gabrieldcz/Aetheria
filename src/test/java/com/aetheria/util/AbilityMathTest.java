@@ -73,4 +73,9 @@ final class AbilityMathTest {
         assertEquals(AbilityMath.range(10,true),AbilityMath.reach("firebolt",10,true),1e-9);
         assertEquals(0,AbilityMath.areaCap("firebolt"),1e-9);
     }
+    @Test void windStepRangeDrivesNothing(){
+        assertFalse(AbilityMath.usesRange("dash"));
+        assertTrue(AbilityMath.usesRange("lunge"));
+        assertTrue(AbilityMath.usesRange("firebolt"));
+    }
 }

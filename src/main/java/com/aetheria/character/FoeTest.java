@@ -1794,7 +1794,7 @@ final class FoeTest {
     }
     /** F2: the necromancer's curse mark shows on its target: sparks over the head, shown several times while it lasts. */
     private static void markShown(MinecraftServer server,ServerPlayerEntity p,Run r,long now,int i){
-        if(i>0){summary(server,r);return;}
+        if(i>0){catalystBack(server,p,r,now,i-1);return;}
         if(r.t==0){
             ClassTestCommands.become(p,CharacterCatalog.vocation("necromancer"));ClassCombat.cancelActions(p);p.clearStatusEffects();r.heard.clear();
             if(r.cow!=null)r.cow.discard();if(r.zombie!=null)r.zombie.discard();r.cow=null;
@@ -1811,6 +1811,29 @@ final class FoeTest {
         if(ok)r.pass++;else r.fail++;
         Aetheria.LOGGER.info("[ClassQA] FOE markshown shown={} verdict={}",shown,ok?"PASS":"FAIL");
         if(r.zombie!=null)r.zombie.discard();r.zombie=null;r.before=0;ClassCombat.cancelActions(p);p.networkHandler.requestTeleport(.5,FLOOR+1,.5,0,0);r.t=0;++r.index;
+    }
+    /** F2: a Catalyst charge comes back when the cast that took it comes to nothing (here: the alchemist leaves the world mid-windup). */
+    private static net.minecraft.server.world.ServerWorld HOME;
+    private static void catalystBack(MinecraftServer server,ServerPlayerEntity p,Run r,long now,int i){
+        if(i>0){summary(server,r);return;}
+        if(r.t==0){
+            ClassTestCommands.become(p,CharacterCatalog.vocation("alchemist"));ClassCombat.cancelActions(p);p.clearStatusEffects();r.heard.clear();
+            if(r.cow!=null)r.cow.discard();if(r.zombie!=null)r.zombie.discard();r.cow=r.zombie=null;
+            p.networkHandler.requestTeleport(.5,FLOOR+1,.5,0,0);p.setVelocity(Vec3d.ZERO);
+        }
+        if(r.t==4){ResourceService.refill(p);ClassCombat.clearRecoveryForTest(p);SkillDataAttachment.set(p,SkillDataAttachment.get(p).withCooldown("alchemist_2_1",0));
+            Aetheria.LOGGER.info("[ClassQA] FOECAST catalyst result={}",ClassCombat.cast(p,CharacterCatalog.ability("alchemist_2_1"),now,-1,false));}
+        if(r.t==12){r.heard.add("ready="+ClassAbilities.catalystCharges(p));
+            ResourceService.refill(p);ClassCombat.clearRecoveryForTest(p);SkillDataAttachment.set(p,SkillDataAttachment.get(p).withCooldown("alchemist_0_0",0));
+            Aetheria.LOGGER.info("[ClassQA] FOECAST catalyst-pool result={}",ClassCombat.cast(p,CharacterCatalog.ability("alchemist_0_0"),now,-1,false));
+            r.heard.add("spent="+ClassAbilities.catalystCharges(p));
+            HOME=p.getServerWorld();var nether=server.getWorld(net.minecraft.world.World.NETHER);if(nether!=null)p.teleport(nether,.5,100,.5,java.util.Set.of(),0,0);}
+        if(r.t==20){r.heard.add("back="+ClassAbilities.catalystCharges(p));p.teleport(HOME==null?server.getOverworld():HOME,.5,FLOOR+1,.5,java.util.Set.of(),0,0);HOME=null;}
+        if(++r.t<30)return;
+        boolean ok=r.heard.contains("ready=2")&&r.heard.contains("spent=1")&&r.heard.contains("back=2");
+        if(ok)r.pass++;else r.fail++;
+        Aetheria.LOGGER.info("[ClassQA] FOE catalyst charges={} verdict={}",r.heard,ok?"PASS":"FAIL");
+        r.heard.clear();ClassCombat.cancelActions(p);p.clearStatusEffects();p.networkHandler.requestTeleport(.5,FLOOR+1,.5,0,0);r.t=0;++r.index;
     }
     private static void summary(MinecraftServer server,Run r){
         Aetheria.LOGGER.info("[ClassQA] FOENOTE summary index={} t={}",r.index,r.t);

@@ -686,7 +686,7 @@ final class FoeTest {
     }
     /** F2: the Static Field's aura is drawn as wide as the field strikes (4 m, or more with the zone talent). */
     private static void fieldAura(MinecraftServer server,ServerPlayerEntity p,Run r,long now,int i){
-        if(i>0){summary(server,r);return;}
+        if(i>0){novaWarning(server,p,r,now,i-1);return;}
         if(r.t==0){
             ClassTestCommands.become(p,CharacterCatalog.vocation("stormcaller"));ClassCombat.cancelActions(p);p.clearStatusEffects();
             p.networkHandler.requestTeleport(.5,FLOOR+1,.5,0,0);p.setVelocity(Vec3d.ZERO);
@@ -702,6 +702,27 @@ final class FoeTest {
         if(ok)r.pass++;else r.fail++;
         Aetheria.LOGGER.info("[ClassQA] FOE fieldaura auras={} verdict={}",r.heard,ok?"PASS":"FAIL");
         ClassCombat.cancelActions(p);p.clearStatusEffects();r.t=0;++r.index;
+    }
+    /** F2: the Supernova warns as far as its pillars strike, not only the blast's own circle. */
+    private static void novaWarning(MinecraftServer server,ServerPlayerEntity p,Run r,long now,int i){
+        if(i>0){summary(server,r);return;}
+        if(r.t==0){
+            ClassTestCommands.become(p,CharacterCatalog.vocation("pyromancer"));ClassCombat.cancelActions(p);p.clearStatusEffects();
+            p.networkHandler.requestTeleport(.5,FLOOR+1,.5,0,35);p.setVelocity(Vec3d.ZERO);
+        }
+        if(r.t==6){
+            ResourceService.refill(p);ClassCombat.clearRecoveryForTest(p);SkillDataAttachment.set(p,SkillDataAttachment.get(p).withCooldown("pyromancer_2_1",0));
+            r.heard.clear();AbilityFx.qaRadiusListener=(kind,radius)->{if(kind==AbilityFx.TELEGRAPH)r.heard.add(String.format(java.util.Locale.ROOT,"%.2f",radius));};
+            Aetheria.LOGGER.info("[ClassQA] FOECAST novawarning result={}",ClassCombat.cast(p,CharacterCatalog.ability("pyromancer_2_1"),now,-1,true));
+        }
+        if(++r.t<80)return;
+        AbilityFx.qaRadiusListener=null;
+        var radii=r.heard.stream().map(Double::parseDouble).sorted().toList();
+        // The pillars stand at the blast's radius plus 0.6 and strike 1.7 around: the widest warning must reach that far.
+        boolean ok=radii.size()>=2&&radii.getLast()>=radii.getFirst()+2.3-1e-6;
+        if(ok)r.pass++;else r.fail++;
+        Aetheria.LOGGER.info("[ClassQA] FOE novawarning telegraphs={} verdict={}",r.heard,ok?"PASS":"FAIL");
+        ClassCombat.cancelActions(p);r.t=0;++r.index;
     }
     private static void summary(MinecraftServer server,Run r){
         Aetheria.LOGGER.info("[ClassQA] FOESUMMARY pass={} fail={} verdict={}",r.pass,r.fail,r.fail==0?"PASS":"FAIL");

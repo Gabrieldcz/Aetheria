@@ -786,24 +786,27 @@ final class FoeTest {
         ClassCombat.cancelActions(p);r.t=0;++r.index;
     }
     /** F2: the ember trail is heard on the one it burns. */
+    private static final List<String[]> TRAILS=List.of(new String[]{"pyromancer","pyromancer_1_0","amb_ember"},new String[]{"hydromancer","hydromancer_1_0","water_splash"});
     private static void embers(MinecraftServer server,ServerPlayerEntity p,Run r,long now,int i){
-        if(i>0){summary(server,r);return;}
+        if(i>=TRAILS.size()){summary(server,r);return;}
+        var c=TRAILS.get(i);
         if(r.t==0){
-            ClassTestCommands.become(p,CharacterCatalog.vocation("pyromancer"));ClassCombat.cancelActions(p);p.clearStatusEffects();
+            ClassTestCommands.become(p,CharacterCatalog.vocation(c[0]));ClassCombat.cancelActions(p);p.clearStatusEffects();
             if(r.cow!=null)r.cow.discard();if(r.zombie!=null)r.zombie.discard();r.cow=null;
             r.zombie=spawn(p,EntityType.ZOMBIE,.5);if(r.zombie!=null)r.zombie.refreshPositionAndAngles(.5,FLOOR+1,2.5,180,0);
             p.networkHandler.requestTeleport(.5,FLOOR+1,.5,0,0);p.setVelocity(Vec3d.ZERO);
         }
         if(r.t==6){
-            ResourceService.refill(p);ClassCombat.clearRecoveryForTest(p);SkillDataAttachment.set(p,SkillDataAttachment.get(p).withCooldown("pyromancer_1_0",0));
+            ResourceService.refill(p);ClassCombat.clearRecoveryForTest(p);SkillDataAttachment.set(p,SkillDataAttachment.get(p).withCooldown(c[1],0));
+            // The listener follows the zombie as the wave throws it aside.
             r.heard.clear();com.aetheria.registry.ModSounds.qaListener=(name,at)->{if(r.zombie!=null&&at.distanceTo(r.zombie.getBoundingBox().getCenter())<1.6)r.heard.add(name);};
-            Aetheria.LOGGER.info("[ClassQA] FOECAST embers result={}",ClassCombat.cast(p,CharacterCatalog.ability("pyromancer_1_0"),now,-1,true));
+            Aetheria.LOGGER.info("[ClassQA] FOECAST trail-{} result={}",c[1],ClassCombat.cast(p,CharacterCatalog.ability(c[1]),now,-1,true));
         }
         if(++r.t<70)return;
         com.aetheria.registry.ModSounds.qaListener=null;
-        boolean ok=r.heard.contains("amb_ember")||r.heard.contains("fire_burst");
+        boolean ok=r.heard.contains(c[2]);
         if(ok)r.pass++;else r.fail++;
-        Aetheria.LOGGER.info("[ClassQA] FOE embers heardOnTarget={} health={} verdict={}",r.heard,r.zombie==null?-1:r.zombie.getHealth(),ok?"PASS":"FAIL");
+        Aetheria.LOGGER.info("[ClassQA] FOE trail-{} heardOnTarget={} health={} verdict={}",c[1],r.heard,r.zombie==null?-1:r.zombie.getHealth(),ok?"PASS":"FAIL");
         ClassCombat.cancelActions(p);p.networkHandler.requestTeleport(.5,FLOOR+1,.5,0,0);p.setVelocity(Vec3d.ZERO);r.t=0;++r.index;
     }
     private static void summary(MinecraftServer server,Run r){

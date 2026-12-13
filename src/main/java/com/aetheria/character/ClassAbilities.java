@@ -118,7 +118,8 @@ final class ClassAbilities {
             case "stormdash"->{Vec3d from=p.getPos(),goal=ClassCombat.path(p,dir,r);if(!ClassCombat.teleport(p,goal)){denied(p,a,"message.aetheria.ability.teleport_denied");break;}departed(w,from,effect);Vec3d a1=from.add(0,1,0),b1=goal.add(0,1,0);
                 for(var e:w.getEntitiesByClass(LivingEntity.class,new Box(a1,b1).expand(1.4),v->ClassCombat.enemy(p,v)))if(toSegment(e.getBoundingBox().getCenter(),a1,b1)<1.4)ClassCombat.hit(p,e,a,1);
                 AbilityFx.streak(w,a1,b1,.7,c,true,12);AbilityFx.beam(w,a1,b1,.2,0xFFFFFF,true,6);AbilityFx.burst(w,b1,1.1,c);landed(w,goal,"spark_zap",1.2F);arrive(p,a,1);}
-            case "cyclone"->{double radius=ClassCombat.zoneRadius(p,a,6);field(p,a,p.getPos(),false,30,10,radius);AbilityFx.vortex(w,p.getPos().add(0,.2,0),radius,c,0,32);}
+            // F2: the eye of the storm is the stormcaller: the field and its vortex go wherever they go, pulling foes to them and not to an empty spot.
+            case "cyclone"->{double radius=ClassCombat.zoneRadius(p,a,6);field(p,a,p.getPos(),true,30,10,radius);AbilityFx.vortex(w,p,radius,c,0,32);}
             // F2: the aura walking with you is drawn as wide as the field strikes, so the 4 m limit is seen.
             case "staticfield"->{int t=ClassCombat.buffTicks(p,a,120);double radius=ClassCombat.zoneRadius(p,a,4);field(p,a,p.getPos(),true,t,15,radius);p.addStatusEffect(new StatusEffectInstance(StatusEffects.SPEED,t,0));AbilityFx.aura(w,p,p.getPos(),radius,c,3,t);}
             case "anthem"->{int t=ClassCombat.buffTicks(p,a,160);field(p,a,p.getPos(),true,t,40,7);if(ClassCombat.augmented(p,a,AbilityMath.Augment.BUFF))ClassCombat.absorb(p,4);AbilityFx.aura(w,p,p.getPos(),1.2,c,2,t);}

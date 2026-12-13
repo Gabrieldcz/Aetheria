@@ -102,8 +102,9 @@ public final class SkillEffects {
     public static void dash(ServerPlayerEntity player, Vec3d direction, double power, double upward) {
         Vec3d look = direction;
         Vec3d horizontal = new Vec3d(look.x, 0.0, look.z);
-        if (horizontal.lengthSquared() < 1.0E-6) {
-            return;
+        // F2: looking straight up or down the look has no way across; the body's facing gives it, so the dash still goes (and its cost buys something).
+        if (horizontal.lengthSquared() < 1.0E-2) {
+            horizontal = Vec3d.fromPolar(0.0F, player.getYaw());
         }
         horizontal = horizontal.normalize();
         player.setVelocity(horizontal.multiply(power).add(0.0, upward, 0.0));

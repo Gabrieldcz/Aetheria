@@ -87,7 +87,7 @@ public final class ClassCombat {
         var sum=CharacterService.summary(p);boolean flow=a.branch()>=0&&sum.count("flow",a.branch())>0;boolean catalyst=ClassAbilities.catalystReady(p,a,now);
         double cost=AbilityMath.cost(a.cost(),flow)*sum.costFactor(a.branch())*(catalyst?.5:1);var type=a.mana()?CostType.MANA:CostType.VIGOR;
         if(!ResourceService.spend(p,type,cost,now))return SkillService.CastResult.NOT_ENOUGH_RESOURCE;
-        if(catalyst)ClassAbilities.consumeCatalyst(p);
+        if(catalyst)ClassAbilities.consumeCatalyst(p,a,now);
         int cooldown=Math.max(20,(int)(AbilityMath.cooldown(a.cooldown(),flow)*sum.cooldownFactor(a.branch())*(catalyst?.6:1)));d=d.withCooldown(a.id(),now+cooldown);
         // Ápice: lançar uma habilidade do ramo apressa a sua irmã.
         if(sum.capstone(a.branch()))for(var other:CharacterService.vocation(p).skills())if(other.branch()==a.branch()&&!other.id().equals(a.id())&&d.cooldownEnd(other.id())>now)d=d.withCooldown(other.id(),Math.max(now,d.cooldownEnd(other.id())-40));
@@ -538,7 +538,7 @@ public final class ClassCombat {
     }
     private static void tick(net.minecraft.server.MinecraftServer server){
         // Copia/esvazia os lançamentos devidos antes de executar: as ações podem enfileirar acertos de combo posteriores.
-        var due=new ArrayList<Cast>();for(var it=CASTS.iterator();it.hasNext();){var c=it.next();var p=player(server,c.player());if(p==null||p.getWorld().getRegistryKey()!=c.world()){it.remove();continue;}long age=p.getServerWorld().getTime()-c.start();if(age>=c.delay()){due.add(c);it.remove();}else if(!c.echo())AimService.watch(p,c);}
+        var due=new ArrayList<Cast>();for(var it=CASTS.iterator();it.hasNext();){var c=it.next();var p=player(server,c.player());if(p==null||p.getWorld().getRegistryKey()!=c.world()){it.remove();if(p!=null&&!c.echo())ClassAbilities.returnCatalyst(p,c.skill());continue;}long age=p.getServerWorld().getTime()-c.start();if(age>=c.delay()){due.add(c);it.remove();}else if(!c.echo())AimService.watch(p,c);}
         due.forEach(c->{var p=player(server,c.player());if(p!=null&&p.getWorld().getRegistryKey().equals(c.world())&&CharacterService.get(p).vocation().equals(c.skill().owner()))execute(p,c);});
         tickShots(server);tickZones(server);ClassAbilities.tick(server);ElementalAbilities.tick(server);Lineages.tick(server);
         long ticks=server.getTicks();

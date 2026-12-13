@@ -54,11 +54,23 @@ final class ClassAbilities {
     static boolean unseenAllowed(CharacterCatalog.Ability a){return AbilityMath.augment(a.effect())==AbilityMath.Augment.ZONE||Set.of("paradox","delayedblast","jumpslam","skydive","whirl","cyclone","stormdash","echonote","chain").contains(a.effect())||ElementalAbilities.UNSEEN.contains(a.effect())
         // A shot or a flask that flew there itself stops on walls on the way: what it reaches, it hits.
         ||AbilityMath.isProjectile(a.effect())||AbilityMath.isFlask(a.effect());}
+    static int catalystCharges(ServerPlayerEntity p){var c=CATALYST.get(p.getUuid());return c==null?0:c.charges();}
     static boolean catalystReady(ServerPlayerEntity p,CharacterCatalog.Ability a,long now){var c=CATALYST.get(p.getUuid());return c!=null&&c.until()>now&&c.charges()>0&&!a.effect().equals("catalyst");}
-    static void consumeCatalyst(ServerPlayerEntity p){var c=CATALYST.get(p.getUuid());if(c==null)return;if(c.charges()<=1)CATALYST.remove(p.getUuid());else CATALYST.put(p.getUuid(),new Catalyst(c.charges()-1,c.until()));}
+    static void consumeCatalyst(ServerPlayerEntity p){consumeCatalyst(p,null,0);}
+    /** F2: the charge a cast took, kept so that a cast that fails or has no effect gives it back. */
+    private record SpentCharge(String skill,long at,long until){}
+    private static final Map<UUID,SpentCharge> SPENT=new HashMap<>();
+    static void consumeCatalyst(ServerPlayerEntity p,CharacterCatalog.Ability a,long now){var c=CATALYST.get(p.getUuid());if(c==null)return;if(c.charges()<=1)CATALYST.remove(p.getUuid());else CATALYST.put(p.getUuid(),new Catalyst(c.charges()-1,c.until()));
+        if(a!=null)SPENT.put(p.getUuid(),new SpentCharge(a.id(),now,c.until()));}
+    /** A cast that came to nothing returns the Catalyst charge it took (if the catalyst has not run out meanwhile). */
+    static void returnCatalyst(ServerPlayerEntity p,CharacterCatalog.Ability a){
+        var s=SPENT.get(p.getUuid());long now=p.getServerWorld().getTime();if(s==null||!s.skill().equals(a.id())||now-s.at()>60)return;SPENT.remove(p.getUuid());
+        if(now>=s.until())return;var c=CATALYST.get(p.getUuid());CATALYST.put(p.getUuid(),new Catalyst(c==null?1:c.charges()+1,s.until()));com.aetheria.util.QaCounters.bump("catalyst_returned");
+    }
     static void remember(ServerPlayerEntity p,CharacterCatalog.Ability a,long now){if(a.effect().equals("recast"))return;var old=LAST.put(p.getUuid(),new Last(a,now));if(old!=null)BEFORE_LAST.put(p.getUuid(),old);}
     /** F2: a cast that failed (refunded, no target, refused) is not the one the Temporal Echo repeats. */
     static void forgetFailed(ServerPlayerEntity p,CharacterCatalog.Ability a){
+        returnCatalyst(p,a);
         var last=LAST.get(p.getUuid());if(last==null||!last.skill().id().equals(a.id()))return;
         var before=BEFORE_LAST.remove(p.getUuid());if(before!=null)LAST.put(p.getUuid(),before);else LAST.remove(p.getUuid());
     }
@@ -321,7 +333,7 @@ final class ClassAbilities {
     }
     /** Whether the player is in the air in a leap that ends in a landing blow (the bench lets it land before putting them back). */
     static boolean leaping(UUID id){return LEAPS.containsKey(id);}
-    static void cancel(UUID id){TASKS.removeIf(t->{if(!t.player().equals(id))return false;drop(t);return true;});FIELDS.removeIf(f->f.player().equals(id));LEAPS.remove(id);HISTORY.remove(id);CATALYST.remove(id);LAST.remove(id);BEFORE_LAST.remove(id);for(var it=DELAYED.entrySet().iterator();it.hasNext();){var e=it.next();if(e.getValue().owner().equals(id)){ORPHANED.put(e.getKey(),e.getValue());it.remove();}}}
+    static void cancel(UUID id){TASKS.removeIf(t->{if(!t.player().equals(id))return false;drop(t);return true;});FIELDS.removeIf(f->f.player().equals(id));LEAPS.remove(id);HISTORY.remove(id);CATALYST.remove(id);SPENT.remove(id);LAST.remove(id);BEFORE_LAST.remove(id);for(var it=DELAYED.entrySet().iterator();it.hasNext();){var e=it.next();if(e.getValue().owner().equals(id)){ORPHANED.put(e.getKey(),e.getValue());it.remove();}}}
     /** A dropped mark: its sigil taken back and a puff of smoke with a hiss on the one who bore it, never a silent vanishing. */
     private static void fizzleMark(net.minecraft.server.MinecraftServer server,UUID bearer,Delayed d){
         var w=server.getWorld(d.world());if(w==null||!(w.getEntity(bearer) instanceof LivingEntity e))return;Vec3d at=e.getBoundingBox().getCenter();
@@ -329,6 +341,6 @@ final class ClassAbilities {
         if(com.aetheria.registry.ModSounds.qaListener!=null)com.aetheria.registry.ModSounds.qaListener.accept("delayed_fizzle",at);
         w.playSound(null,at.x,at.y,at.z,net.minecraft.sound.SoundEvents.BLOCK_FIRE_EXTINGUISH,SoundCategory.PLAYERS,.6F,1);
     }
-    static void clear(){ASLEEP.clear();WOKEN.clear();TASKS.clear();FIELDS.clear();LEAPS.clear();HISTORY.clear();DELAYED.clear();ORPHANED.clear();CATALYST.clear();LAST.clear();BEFORE_LAST.clear();com.aetheria.util.HazardZones.clear();}
+    static void clear(){ASLEEP.clear();WOKEN.clear();TASKS.clear();FIELDS.clear();LEAPS.clear();HISTORY.clear();DELAYED.clear();ORPHANED.clear();CATALYST.clear();SPENT.clear();LAST.clear();BEFORE_LAST.clear();com.aetheria.util.HazardZones.clear();}
     private ClassAbilities(){}
 }

@@ -689,8 +689,13 @@ final class ElementalAbilities {
                 for(var friend:ClassCombat.allies(p,p.getPos(),radius)){
                     friend.heal(amount);friend.extinguish();friend.removeStatusEffect(StatusEffects.POISON);friend.removeStatusEffect(StatusEffects.WITHER);if(bless)ClassCombat.cleanse(friend);
                 }
+                // F2: the clan's pets, mounts, dragons and companions are washed too.
+                for(var beast:ClassCombat.allyCreatures(p,p.getPos(),radius)){
+                    beast.heal(amount);beast.extinguish();beast.removeStatusEffect(StatusEffects.POISON);beast.removeStatusEffect(StatusEffects.WITHER);if(bless)ClassCombat.cleanse(beast);com.aetheria.util.QaCounters.bump("heal_creature");
+                }
                 field(p,a,p.getPos(),false,100,20,radius*.85,(q,fl,age)->{
                     for(var friend:ClassCombat.allies(q,fl.center,fl.radius))friend.addStatusEffect(new StatusEffectInstance(StatusEffects.REGENERATION,45,0,false,true));
+                    for(var beast:ClassCombat.allyCreatures(q,fl.center,fl.radius))beast.addStatusEffect(new StatusEffectInstance(StatusEffects.REGENERATION,45,0,false,true));
                     AbilityFx.ring(q.getServerWorld(),fl.center.add(0,.05,0),fl.radius,c,14);
                     // F2: the healing mist breathes with its own soft veil each time it restores, not the heal's chime again.
                     sound(q.getServerWorld(),fl.center.add(0,1,0),.35F,1.1F,"mist_veil","water_splash");

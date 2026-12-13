@@ -125,6 +125,20 @@ public final class ClassCombat {
     /** Acertos em área medidos de um ponto que não precisa estar à vista de quem conjura (campos, bombas), só à vista do ponto. */
     static List<LivingEntity> around(ServerPlayerEntity p,Vec3d center,double range){var w=p.getServerWorld();return w.getEntitiesByClass(LivingEntity.class,new Box(center,center).expand(range),e->enemy(p,e)&&e.getBoundingBox().getCenter().squaredDistanceTo(center)<range*range&&w.raycast(new RaycastContext(center.add(0,.4,0),e.getEyePos(),RaycastContext.ShapeType.COLLIDER,RaycastContext.FluidHandling.NONE,p)).getType()==net.minecraft.util.hit.HitResult.Type.MISS);}
     static boolean ally(ServerPlayerEntity p,ServerPlayerEntity other){return other==p||com.aetheria.social.Clans.allied(p,other);}
+    /** F2: the creatures a heal reaches beside players: pets, tamed mounts, dragons and class companions of the caster or of a clan ally. */
+    static List<LivingEntity> allyCreatures(ServerPlayerEntity p,Vec3d c,double r){
+        return p.getServerWorld().getEntitiesByClass(LivingEntity.class,new Box(c,c).expand(r),e->!(e instanceof ServerPlayerEntity)&&e.isAlive()&&e.getPos().squaredDistanceTo(c)<=r*r&&alliedOwner(p,ownerOf(e)));
+    }
+    private static UUID ownerOf(LivingEntity e){
+        if(e instanceof net.minecraft.entity.passive.TameableEntity pet)return pet.getOwnerUuid();
+        if(e instanceof net.minecraft.entity.passive.AbstractHorseEntity horse&&horse.isTame())return horse.getOwnerUuid();
+        if(e instanceof com.aetheria.dragon.ElementalDragonEntity dragon)return dragon.owner();
+        return null;
+    }
+    private static boolean alliedOwner(ServerPlayerEntity p,UUID owner){
+        if(owner==null)return false;if(owner.equals(p.getUuid()))return true;
+        var other=p.getServer().getPlayerManager().getPlayer(owner);return other!=null&&com.aetheria.social.Clans.allied(p,other);
+    }
     static List<ServerPlayerEntity> allies(ServerPlayerEntity p,Vec3d c,double r){return p.getServerWorld().getPlayers(v->ally(p,v)&&v.isAlive()&&v.getPos().squaredDistanceTo(c)<=r*r);}
     static double range(ServerPlayerEntity p,CharacterCatalog.Ability a){return Lineages.range(CharacterService.get(p).lineage(),a.effect(),AbilityMath.range(a.range(),a.branch()>=0&&CharacterService.summary(p).count("technique",a.branch())>0));}
     static boolean augmented(ServerPlayerEntity p,CharacterCatalog.Ability a,AbilityMath.Augment kind){return AbilityMath.augment(a.effect())==kind&&CharacterService.summary(p).augmented(a.id());}
@@ -470,7 +484,8 @@ public final class ClassCombat {
     static double reachTo(Vec3d from,LivingEntity e){var b=e.getBoundingBox();
         return Math.sqrt(Math.pow(Math.max(0,Math.max(b.minX-from.x,from.x-b.maxX)),2)+Math.pow(Math.max(0,Math.max(b.minY-from.y,from.y-b.maxY)),2)+Math.pow(Math.max(0,Math.max(b.minZ-from.z,from.z-b.maxZ)),2));
     }
-    static void healAllies(ServerPlayerEntity p,Vec3d center,double r,float health,boolean purify){for(var friend:p.getServerWorld().getPlayers(v->ally(p,v)&&v.getPos().squaredDistanceTo(center)<=r*r&&p.canSee(v))){friend.heal(health);if(purify)cleanse(friend);}}
+    static void healAllies(ServerPlayerEntity p,Vec3d center,double r,float health,boolean purify){for(var friend:p.getServerWorld().getPlayers(v->ally(p,v)&&v.getPos().squaredDistanceTo(center)<=r*r&&p.canSee(v))){friend.heal(health);if(purify)cleanse(friend);}
+        for(var beast:allyCreatures(p,center,r))if(p.canSee(beast)){beast.heal(health);if(purify)cleanse(beast);com.aetheria.util.QaCounters.bump("heal_creature");}}
     /** O ponto livre mais distante em que dá para ficar de pé ao longo do olhar, parando em paredes e na borda do mundo. */
     /**
      * Where a step through space ends: along the ground for a look within thirty degrees of level (a look a little down,

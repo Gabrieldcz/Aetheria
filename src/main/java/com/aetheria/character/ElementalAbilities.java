@@ -817,7 +817,9 @@ final class ElementalAbilities {
             }
             case "voidrend"->{
                 var chain=new ArrayList<LivingEntity>();var seen=new HashSet<UUID>();
-                LivingEntity current=ClassCombat.targets(p,p.getEyePos(),r).stream().min(Comparator.comparingDouble(e->e.squaredDistanceTo(p))).orElse(null);
+                // F2: the rend opens on the foe you aim at or have locked; only with none in the look does it fall on the nearest.
+                LivingEntity aimed=AimService.single(p,cast,o,dir,r,.9);
+                LivingEntity current=aimed!=null&&ClassCombat.enemy(p,aimed)?aimed:ClassCombat.targets(p,p.getEyePos(),r).stream().min(Comparator.comparingDouble(e->e.squaredDistanceTo(p))).orElse(null);
                 while(current!=null&&chain.size()<5){
                     chain.add(current);seen.add(current.getUuid());LivingEntity from=current;
                     current=ClassCombat.around(p,from.getBoundingBox().getCenter(),6).stream().filter(e->!seen.contains(e.getUuid())).min(Comparator.comparingDouble(e->e.squaredDistanceTo(from))).orElse(null);

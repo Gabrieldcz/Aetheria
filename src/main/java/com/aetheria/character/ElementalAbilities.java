@@ -112,6 +112,8 @@ final class ElementalAbilities {
      */
     /** How far the surfer coasts on after the crest has gone (measured dry, f2-surfreach-20261213-a1: 12.38 for 14 ticks at 0.74). */
     static final double SURF_COAST=2;
+    /** The Rock Prison's ring: drawn as its warning and the reach within which the cage follows its foe. */
+    static final double PRISON_RING=2.6;
     static Vec3d follow(ServerPlayerEntity q,LivingEntity target,Vec3d mark){
         return target!=null&&target.isAlive()&&target.getWorld()==q.getWorld()&&ClassCombat.enemy(q,target)&&target.squaredDistanceTo(mark)<9?snap(q,target.getPos()):mark;
     }
@@ -454,13 +456,14 @@ final class ElementalAbilities {
                 // Primeiro os quatro pilares externos fecham o terreno, depois a própria jaula sobe e esmaga.
                 int outer=cage(p,centre,ClassCombat.augmented(p,a,AbilityMath.Augment.ZONE)?3:2,3,body,16,20,Kind.PRISON);
                 for(var e:ClassCombat.around(p,at.add(0,.5,0),2.8)){ClassCombat.hit(p,e,a,.4F);ClassCombat.status(p,a,e,StatusEffects.SLOWNESS,40,3);}
-                AbilityFx.telegraph(w,at,2.2,c,12,3);dust(w,at,20,1.4,.15);sound(w,at,1,1.1F,"earth_wall","earth_quake");
+                // F2: the warning ring is the ring the cage follows its foe within (2.6 m), so what is shown is what holds.
+                AbilityFx.telegraph(w,at,PRISON_RING,c,12,3);com.aetheria.util.QaCounters.bump("prison_ring");dust(w,at,20,1.4,.15);sound(w,at,1,1.1F,"earth_wall","earth_quake");
                 boolean wide=aimed&&target.getWidth()>1.3;
                 later(p,12,q->{
                     var qw=q.getServerWorld();ElementalTerrainService.collapse(qw,outer);
                     // The cage comes up round the foe where it has got to, as long as that is still inside the ring that
                     // warned of it; a foe that got clear of the ring has escaped, and the cage closes on the marked ground.
-                    boolean held=aimed&&target.isAlive()&&target.getWorld()==qw&&target.squaredDistanceTo(at)<=2.6*2.6;
+                    boolean held=aimed&&target.isAlive()&&target.getWorld()==qw&&target.squaredDistanceTo(at)<=PRISON_RING*PRISON_RING;
                     Vec3d shut=held?target.getPos():at;BlockPos middle=held?BlockPos.ofFloored(shut.x,shut.y+.2,shut.z):centre;
                     for(var e:ClassCombat.around(q,shut.add(0,.5,0),wide?2.8:1.9))ClassCombat.hit(q,e,a,1);
                     cage(q,middle,wide?2:1,3,body,100,20,Kind.PRISON);

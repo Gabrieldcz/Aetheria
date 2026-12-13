@@ -1141,7 +1141,7 @@ final class FoeTest {
     }
     /** F2: the Eye of the Storm goes with the stormcaller: after a long step, its closing blast strikes a foe by the new spot. */
     private static void eyeFollow(MinecraftServer server,ServerPlayerEntity p,Run r,long now,int i){
-        if(i>0){summary(server,r);return;}
+        if(i>0){shockLand(server,p,r,now,i-1);return;}
         if(r.t==0){
             ClassTestCommands.become(p,CharacterCatalog.vocation("stormcaller"));ClassCombat.cancelActions(p);p.clearStatusEffects();r.heard.clear();
             if(r.cow!=null)r.cow.discard();if(r.zombie!=null)r.zombie.discard();r.cow=null;
@@ -1159,6 +1159,32 @@ final class FoeTest {
         if(hurt)r.pass++;else r.fail++;
         Aetheria.LOGGER.info("[ClassQA] FOE eyefollow hurtAfterStep={} verdict={}",hurt,hurt?"PASS":"FAIL");
         if(r.zombie!=null)r.zombie.discard();r.zombie=null;ClassCombat.cancelActions(p);p.networkHandler.requestTeleport(.5,FLOOR+1,.5,0,0);r.t=0;++r.index;
+    }
+    /** F2: with the "Shock Trail" augment, a leap's shockwave goes off on the landing, not in mid-flight. */
+    private static final List<String[]> SHOCK=List.of(new String[]{"leap","monk","monk_1_1","monk_b1_b"},new String[]{"zephyrstep","aeromancer","aeromancer_0_1","aeromancer_b0_b"});
+    private static void shockLand(MinecraftServer server,ServerPlayerEntity p,Run r,long now,int i){
+        if(i>=SHOCK.size()){summary(server,r);return;}
+        var c=SHOCK.get(i);
+        if(r.t==0){
+            ClassTestCommands.become(p,CharacterCatalog.vocation(c[1]));ClassCombat.cancelActions(p);p.clearStatusEffects();r.heard.clear();
+            if(r.cow!=null)r.cow.discard();if(r.zombie!=null)r.zombie.discard();r.cow=r.zombie=null;
+            p.networkHandler.requestTeleport(.5,FLOOR+1,.5,0,-10);p.setVelocity(Vec3d.ZERO);
+        }
+        if(r.t==2){var d=SkillDataAttachment.get(p);var nodes=new java.util.ArrayList<>(d.nodes());nodes.add(c[3]);
+            SkillDataAttachment.set(p,new com.aetheria.skills.PlayerSkillData(d.skillPoints(),d.learned(),d.toggles(),d.cooldowns(),nodes));}
+        if(r.t==6){
+            r.refunds0=com.aetheria.util.QaCounters.get("shock_landed");r.before=com.aetheria.util.QaCounters.get("shock_airborne");
+            ResourceService.refill(p);ClassCombat.clearRecoveryForTest(p);SkillDataAttachment.set(p,SkillDataAttachment.get(p).withCooldown(c[2],0));
+            Aetheria.LOGGER.info("[ClassQA] FOECAST shock-{} augmented={} result={}",c[0],CharacterService.summary(p).augmented(c[2]),ClassCombat.cast(p,CharacterCatalog.ability(c[2]),now,-1,true));
+        }
+        if(++r.t<200)return;
+        int landed=com.aetheria.util.QaCounters.get("shock_landed")-r.refunds0,airborne=com.aetheria.util.QaCounters.get("shock_airborne")-(int)r.before;
+        boolean ok=landed==1&&airborne==0;
+        if(ok)r.pass++;else r.fail++;
+        Aetheria.LOGGER.info("[ClassQA] FOE shock-{} landed={} airborne={} verdict={}",c[0],landed,airborne,ok?"PASS":"FAIL");
+        var d=SkillDataAttachment.get(p);var nodes=new java.util.ArrayList<>(d.nodes());nodes.remove(c[3]);
+        SkillDataAttachment.set(p,new com.aetheria.skills.PlayerSkillData(d.skillPoints(),d.learned(),d.toggles(),d.cooldowns(),nodes));
+        ClassCombat.cancelActions(p);p.clearStatusEffects();p.networkHandler.requestTeleport(.5,FLOOR+1,.5,0,0);r.t=0;++r.index;
     }
     private static void summary(MinecraftServer server,Run r){
         Aetheria.LOGGER.info("[ClassQA] FOESUMMARY pass={} fail={} verdict={}",r.pass,r.fail,r.fail==0?"PASS":"FAIL");

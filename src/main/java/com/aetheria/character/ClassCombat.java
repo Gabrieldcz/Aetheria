@@ -526,8 +526,8 @@ public final class ClassCombat {
             boolean alive=!stop&&wall.getType()==net.minecraft.util.hit.HitResult.Type.MISS&&(flask?shot.age()<shot.life():shot.age()*shot.velocity().length()<range(p,a));
             if(alive)nextShots.add(new Shot(shot.player(),a,to,flask?shot.velocity().add(0,-AbilityMath.FLASK_GRAVITY,0):shot.velocity(),shot.age()+1,shot.hit(),shot.world(),shot.fx(),shot.scale(),shot.life()));
             else{Vec3d at=stop?stopAt:end;AbilityFx.end(w,shot.fx(),at,flask?.5:ball?1:.6,color(a));
-                // F2: the storm sphere's end is felt, as its shake was always meant to be.
-                if(ball)shake(w,e,at,zoneRadius(p,a,3));
+                // F2: the storm sphere's end is felt, as its shake was always meant to be, out to the caster who sent it its whole range away.
+                if(ball)shake(w,e,at,Math.max(zoneRadius(p,a,3),range(p,a)));
                 if(flask)ClassAbilities.shatter(p,a,at.add(shot.velocity().normalize().multiply(-.2)),shot.scale());
                 else if(!e.equals("echonote")||shot.hit().isEmpty())particles(w,at,a,5,.1);
                 if(!flask&&!ball&&shot.hit().isEmpty())endSound(w,at,e,wall);}

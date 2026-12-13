@@ -1539,7 +1539,7 @@ final class FoeTest {
     /** F2: the Zephyr Step's glide turns all the way round toward the look, and crouching brakes it. */
     private static final String[] GLIDE={"turn","brake"};
     private static void glideSteer(MinecraftServer server,ServerPlayerEntity p,Run r,long now,int i){
-        if(i>=GLIDE.length){summary(server,r);return;}
+        if(i>=GLIDE.length){comboHold(server,p,r,now,i-GLIDE.length);return;}
         String kind=GLIDE[i];
         if(r.t==0){
             ClassTestCommands.become(p,CharacterCatalog.vocation("aeromancer"));ClassCombat.cancelActions(p);p.clearStatusEffects();p.setSneaking(false);r.heard.clear();
@@ -1560,6 +1560,29 @@ final class FoeTest {
         if(ok)r.pass++;else r.fail++;
         Aetheria.LOGGER.info("[ClassQA] FOE glide-{} {} verdict={}",kind,r.heard,ok?"PASS":"FAIL");
         p.setSneaking(false);r.before=0;r.heard.clear();ClassCombat.cancelActions(p);p.clearStatusEffects();p.networkHandler.requestTeleport(.5,FLOOR+1,.5,0,0);r.t=0;++r.index;
+    }
+    /** F2: during the Cadence Fists' combo no other ability can start; one tick after its last blow, one can. */
+    private static void comboHold(MinecraftServer server,ServerPlayerEntity p,Run r,long now,int i){
+        if(i>0){summary(server,r);return;}
+        int last=ClassCombat.recoveryFor("flurry");
+        if(r.t==0){
+            ClassTestCommands.become(p,CharacterCatalog.vocation("monk"));ClassCombat.cancelActions(p);p.clearStatusEffects();r.heard.clear();
+            if(r.cow!=null)r.cow.discard();if(r.zombie!=null)r.zombie.discard();r.cow=r.zombie=null;
+            p.networkHandler.requestTeleport(.5,FLOOR+1,.5,0,0);p.setVelocity(Vec3d.ZERO);
+        }
+        if(r.t==6){
+            ResourceService.refill(p);ClassCombat.clearRecoveryForTest(p);
+            SkillDataAttachment.set(p,SkillDataAttachment.get(p).withCooldown("monk_0_0",0).withCooldown("monk_initiate",0));
+            Aetheria.LOGGER.info("[ClassQA] FOECAST combohold holdTicks={} result={}",last,ClassCombat.cast(p,CharacterCatalog.ability("monk_0_0"),now,-1,true));
+        }
+        // Just before the last blow: refused. Just after: allowed.
+        if(r.t==6+last-2){ResourceService.refill(p);r.heard.add("mid="+ClassCombat.cast(p,CharacterCatalog.ability("monk_initiate"),now,-1,true));}
+        if(r.t==6+last+1){ResourceService.refill(p);r.heard.add("after="+ClassCombat.cast(p,CharacterCatalog.ability("monk_initiate"),now,-1,true));}
+        if(++r.t<6+last+10)return;
+        boolean ok=last>com.aetheria.util.AbilityMath.recoveryTicks()&&r.heard.contains("mid=ON_COOLDOWN")&&r.heard.contains("after=OK");
+        if(ok)r.pass++;else r.fail++;
+        Aetheria.LOGGER.info("[ClassQA] FOE combohold {} verdict={}",r.heard,ok?"PASS":"FAIL");
+        r.heard.clear();ClassCombat.cancelActions(p);r.t=0;++r.index;
     }
     private static void summary(MinecraftServer server,Run r){
         Aetheria.LOGGER.info("[ClassQA] FOESUMMARY pass={} fail={} verdict={}",r.pass,r.fail,r.fail==0?"PASS":"FAIL");

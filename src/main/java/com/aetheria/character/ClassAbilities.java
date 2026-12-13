@@ -225,7 +225,9 @@ final class ClassAbilities {
         if(age>0&&(a.effect().equals("anthem")||a.effect().equals("ballad")))
         {com.aetheria.registry.ModSounds.play(w,center,"holy_chime",SoundCategory.PLAYERS,.3F,a.effect().equals("anthem")?1.35F:1.15F);com.aetheria.util.QaCounters.bump("field_pulse_sound");}
         switch(a.effect()){
-            case "tempest"->{var found=ClassCombat.around(p,center.add(0,.6,0),radius);if(found.isEmpty())break;var e=found.get(w.random.nextInt(found.size()));Vec3d at=e.getPos();AbilityFx.telegraph(w,at,1.3,c,8,2);later(p,8,q->strike(q,a,at,1.4,1));}
+            case "tempest"->{var found=ClassCombat.around(p,center.add(0,.6,0),radius);if(found.isEmpty())break;var e=found.get(w.random.nextInt(found.size()));Vec3d at=e.getPos();AbilityFx.telegraph(w,at,1.3,c,8,2);
+                // F2: the bolt is called on the foe, not on the ground it left: one that walked a few steps from the mark is still struck where it stands.
+                later(p,8,q->{Vec3d fall=e.isAlive()&&e.getWorld()==q.getWorld()&&e.squaredDistanceTo(at)<9?e.getPos():at;strike(q,a,fall,1.4,1);});}
             case "cyclone"->{if(age<30){for(var e:ClassCombat.around(p,center.add(0,.6,0),radius))if(!ClassCombat.boss(e)){Vec3d d=center.subtract(e.getPos());e.setVelocity(d.normalize().multiply(.35).add(0,.08,0));e.velocityModified=true;}}
                 else{for(var e:ClassCombat.around(p,center.add(0,.6,0),radius)){ClassCombat.hit(p,e,a,1);push(e,center,1.1,.4);}AbilityFx.ring(w,center.add(0,.05,0),radius,c,14);AbilityFx.burst(w,center.add(0,1,0),2,c);com.aetheria.registry.ModSounds.play(w,center,"wind_gust",SoundCategory.PLAYERS,1,1);}}
             case "staticfield"->{var e=ClassCombat.around(p,center.add(0,1,0),radius).stream().min(Comparator.comparingDouble(v->v.squaredDistanceTo(p))).orElse(null);if(e!=null&&ClassCombat.hit(p,e,a,1)>0){AbilityFx.beam(w,p.getPos().add(0,1.2,0),e.getBoundingBox().getCenter(),.14,c,true,5);com.aetheria.registry.ModSounds.play(w,e.getPos(),"spark_zap",SoundCategory.PLAYERS,.5F,1.3F);}}

@@ -457,7 +457,7 @@ final class ElementalAbilities {
                 int outer=cage(p,centre,ClassCombat.augmented(p,a,AbilityMath.Augment.ZONE)?3:2,3,body,16,20,Kind.PRISON);
                 for(var e:ClassCombat.around(p,at.add(0,.5,0),2.8)){ClassCombat.hit(p,e,a,.4F);ClassCombat.status(p,a,e,StatusEffects.SLOWNESS,40,3);}
                 // F2: the warning ring is the ring the cage follows its foe within (2.6 m), so what is shown is what holds.
-                AbilityFx.telegraph(w,at,PRISON_RING,c,12,3);com.aetheria.util.QaCounters.bump("prison_ring");dust(w,at,20,1.4,.15);sound(w,at,1,1.1F,"earth_wall","earth_quake");
+                AbilityFx.telegraph(w,at,PRISON_RING,c,12,3);dust(w,at,20,1.4,.15);sound(w,at,1,1.1F,"earth_wall","earth_quake");
                 boolean wide=aimed&&target.getWidth()>1.3;
                 later(p,12,q->{
                     var qw=q.getServerWorld();ElementalTerrainService.collapse(qw,outer);

@@ -106,6 +106,13 @@ final class ElementalAbilities {
     /** Toca o primeiro destes efeitos que existir: sons novos recorrem a um mais antigo da mesma família. */
     private static void sound(ServerWorld w,Vec3d at,float volume,float pitch,String... names){ModSounds.play(w,at,ModSounds.first(names),SoundCategory.PLAYERS,volume,pitch);}
     /** The sound of a blow landing, played where it lands: on the one struck, not on the caster (F2). */
+    /**
+     * F2: an eruption called on a foe bursts under that foe where it stands when it comes, if it has not gone more than 3 blocks
+     * from the mark (and is still an enemy in this world); one called on the ground, or on a foe gone far, bursts on the mark.
+     */
+    static Vec3d follow(ServerPlayerEntity q,LivingEntity target,Vec3d mark){
+        return target!=null&&target.isAlive()&&target.getWorld()==q.getWorld()&&ClassCombat.enemy(q,target)&&target.squaredDistanceTo(mark)<9?snap(q,target.getPos()):mark;
+    }
     private static void struck(ServerWorld w,LivingEntity e,float volume,float pitch,String... names){sound(w,e.getBoundingBox().getCenter(),volume,pitch,names);}
     private static boolean active(Map<UUID,Long> timer,UUID id,long now){return timer.getOrDefault(id,0L)>now;}
     static boolean draining(ServerPlayerEntity p,long now){return active(DRAIN,p.getUuid(),now);}
@@ -490,10 +497,10 @@ final class ElementalAbilities {
             }
             case "magmaeruption"->{
                 LivingEntity target=AimService.single(p,cast,o,dir,r,.93);
-                Vec3d at=target!=null&&ClassCombat.enemy(p,target)?snap(p,target.getPos()):AimService.ground(p,cast,o,dir,r);double radius=ClassCombat.zoneRadius(p,a,2.8);
-                AbilityFx.telegraph(w,at,radius,c,16,4);AbilityFx.sigil(w,null,at,radius,c,4,16);ClassAbilities.warn(p,at,radius,16);
+                Vec3d mark=target!=null&&ClassCombat.enemy(p,target)?snap(p,target.getPos()):AimService.ground(p,cast,o,dir,r);double radius=ClassCombat.zoneRadius(p,a,2.8);
+                AbilityFx.telegraph(w,mark,radius,c,16,4);AbilityFx.sigil(w,null,mark,radius,c,4,16);ClassAbilities.warn(p,mark,radius,16);
                 later(p,16,q->{
-                    var qw=q.getServerWorld();
+                    var qw=q.getServerWorld();Vec3d at=follow(q,target,mark);
                     for(var e:ClassCombat.around(q,at.add(0,.5,0),radius)){ClassCombat.hit(q,e,a,1);lift(e,.8);}
                     AbilityFx.pillar(qw,at,radius*.5,c,3,18);AbilityFx.reaction(qw,at.add(0,.4,0),radius,c,ComboRules.Kind.MAGMA.ordinal());
                     qw.spawnParticles(ParticleTypes.LAVA,at.x,at.y+.3,at.z,14,radius*.3,.2,radius*.3,0);
@@ -588,10 +595,10 @@ final class ElementalAbilities {
             }
             case "geyser"->{
                 LivingEntity target=AimService.single(p,cast,o,dir,r,.93);
-                Vec3d at=target!=null&&ClassCombat.enemy(p,target)?snap(p,target.getPos()):AimService.ground(p,cast,o,dir,r);double radius=ClassCombat.zoneRadius(p,a,2.2);
-                AbilityFx.telegraph(w,at,radius,c,14,3);ClassAbilities.warn(p,at,radius,14);
+                Vec3d mark=target!=null&&ClassCombat.enemy(p,target)?snap(p,target.getPos()):AimService.ground(p,cast,o,dir,r);double radius=ClassCombat.zoneRadius(p,a,2.2);
+                AbilityFx.telegraph(w,mark,radius,c,14,3);ClassAbilities.warn(p,mark,radius,14);
                 later(p,14,q->{
-                    var qw=q.getServerWorld();long t=qw.getTime();
+                    var qw=q.getServerWorld();long t=qw.getTime();Vec3d at=follow(q,target,mark);
                     for(var e:ClassCombat.around(q,at.add(0,.5,0),radius)){
                         e.extinguish();if(ClassCombat.hit(q,e,a,1)<=0||ClassCombat.boss(e))continue;
                         e.setVelocity(e.getVelocity().x*.2,1.15,e.getVelocity().z*.2);e.velocityModified=true;

@@ -1584,7 +1584,8 @@ final class FoeTest {
         Aetheria.LOGGER.info("[ClassQA] FOE combohold {} verdict={}",r.heard,ok?"PASS":"FAIL");
         r.heard.clear();ClassCombat.cancelActions(p);r.t=0;++r.index;
     }
-    /** F2: the three Crystal Lances landing together on a chilled foe shatter it once, not by turns (three times). */
+    /** F2: the three Crystal Lances landing together on a chilled foe shatter it once, not by turns (three times). Counted
+     *  before the Echo keystone's repeat (12 ticks after the cast), which is a volley of its own. */
     private static void lanceShatter(MinecraftServer server,ServerPlayerEntity p,Run r,long now,int i){
         if(i>0){summary(server,r);return;}
         if(r.t==0){
@@ -1599,12 +1600,13 @@ final class FoeTest {
             ResourceService.refill(p);ClassCombat.clearRecoveryForTest(p);SkillDataAttachment.set(p,SkillDataAttachment.get(p).withCooldown("cryomancer_1_0",0));
             Aetheria.LOGGER.info("[ClassQA] FOECAST lanceshatter result={}",ClassCombat.cast(p,CharacterCatalog.ability("cryomancer_1_0"),now,-1,true));
         }
+        if(r.t==6+com.aetheria.util.AbilityMath.ECHO_DELAY-1)r.heard.add(String.valueOf(ClassCombat.debugReactions().getOrDefault("Estilhaço",0)-(int)r.before));
         if(++r.t<40)return;
-        int shatters=ClassCombat.debugReactions().getOrDefault("Estilhaço",0)-(int)r.before;boolean hurt=r.zombie!=null&&r.zombie.getHealth()<HEALTH;
+        int shatters=r.heard.isEmpty()?-1:Integer.parseInt(r.heard.getFirst());boolean hurt=r.zombie!=null&&r.zombie.getHealth()<HEALTH;
         boolean ok=hurt&&shatters==1;
         if(ok)r.pass++;else r.fail++;
         Aetheria.LOGGER.info("[ClassQA] FOE lanceshatter shatters={} held={} hp={} verdict={}",shatters,com.aetheria.util.QaCounters.get("reaction_held"),r.zombie==null?-1:r.zombie.getHealth(),ok?"PASS":"FAIL");
-        if(r.zombie!=null)r.zombie.discard();r.zombie=null;r.before=0;ClassCombat.cancelActions(p);p.networkHandler.requestTeleport(.5,FLOOR+1,.5,0,0);r.t=0;++r.index;
+        if(r.zombie!=null)r.zombie.discard();r.zombie=null;r.before=0;r.heard.clear();ClassCombat.cancelActions(p);p.networkHandler.requestTeleport(.5,FLOOR+1,.5,0,0);r.t=0;++r.index;
     }
     private static void summary(MinecraftServer server,Run r){
         Aetheria.LOGGER.info("[ClassQA] FOESUMMARY pass={} fail={} verdict={}",r.pass,r.fail,r.fail==0?"PASS":"FAIL");

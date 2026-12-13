@@ -237,6 +237,24 @@ public final class AbilityMath {
     public static double cost(double base, boolean flow) { return base * (flow ? .9 : 1); }
     public static int cooldown(int ticks, boolean flow) { return Math.max(20, (int)(ticks * (flow ? .92 : 1))); }
     public static double range(double base, boolean technique) { return base * (technique ? 1.15 : 1); }
+    /**
+     * F2: the bursts raised around their caster stop at a fixed radius, whatever the range says (a bigger one would
+     * reach past the screen's edge). The server reads this cap; the screens show the range already held to it, so
+     * the Technique's range bonus no longer looks like it widens an area it cannot. 0 means no cap.
+     */
+    public static double areaCap(String effect) {
+        return switch (effect) {
+            case "wave", "holywave", "nova", "harvest", "roots", "curseburst", "runeburst", "ward", "aura" -> 7;
+            case "earthquake", "chaincombust" -> 9;
+            case "absolutezero" -> 8;
+            default -> 0;
+        };
+    }
+    /** The reach an ability really has: its range, held to its area's cap. */
+    public static double reach(String effect, double base, boolean technique) {
+        double r = range(base, technique), cap = areaCap(effect);
+        return cap > 0 ? Math.min(cap, r) : r;
+    }
     public static float power(float base, int affinity) { return Math.min(30, base + Math.max(0, affinity - 5) * .32F); }
 
     /** O que um talento "Aprimorar" faz a uma habilidade é decidido pelo tipo de habilidade que ela é. */

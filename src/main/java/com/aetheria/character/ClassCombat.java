@@ -474,7 +474,7 @@ public final class ClassCombat {
             case "familiar","companion","procession"->{boolean deep=augmented(p,a,AbilityMath.Augment.SUMMON);var stood=ClassCompanions.summon(p,a,effect.equals("procession")?2:1,deep?600:400,deep?AbilityMath.SUMMON_BONUS_DAMAGE:0);
                 // F2: the light rises where each one stood up; with no room anywhere round the caster, said, and half the cost back.
                 if(stood!=null&&stood.isEmpty())ClassAbilities.denied(p,a,"message.aetheria.ability.no_room");else if(stood!=null)for(var at:stood)AbilityFx.pillar(w,at,1,col,1,24);}
-            case "wave","holywave","nova","harvest","roots","curseburst","runeburst"->{double radius=zoneRadius(p,a,Math.min(7,r));ZONES.add(new Zone(p.getUuid(),a,p.getPos(),w.getTime(),0,w.getRegistryKey(),radius,1,0));
+            case "wave","holywave","nova","harvest","roots","curseburst","runeburst"->{double radius=zoneRadius(p,a,Math.min(AbilityMath.areaCap(effect),r));ZONES.add(new Zone(p.getUuid(),a,p.getPos(),w.getTime(),0,w.getRegistryKey(),radius,1,0));
                 // F2: creatures that heed danger are told of the burst for the second before it goes off (marked where it is raised).
                 ClassAbilities.warn(p,p.getPos(),radius,22);
                 if(AbilityMath.isRingWave(effect))AbilityFx.ring(w,p.getPos().add(0,.05,0),radius,col,AbilityMath.RING_TICKS);
@@ -490,7 +490,7 @@ public final class ClassCombat {
                 else if(effect.equals("turret"))fx=AbilityFx.pillarId(w,center,.6,col,1,240);
                 else{AbilityFx.sigil(w,null,center,radius,col,motif(a),pulses*20+10);AbilityFx.aura(w,null,center,radius,col,effect.equals("thorns")?5:effect.equals("poisoncloud")?6:2,pulses*20+10);com.aetheria.util.HazardZones.add(w,center,radius,pulses*20+10,p.getUuid(),false);}
                 ZONES.add(new Zone(p.getUuid(),a,center,w.getTime(),0,w.getRegistryKey(),radius,pulses,fx));}
-            case "ward","aura"->{double radius=zoneRadius(p,a,Math.min(7,r));int pulses=4+(augmented(p,a,AbilityMath.Augment.HEAL)?1:0);ZONES.add(new Zone(p.getUuid(),a,p.getPos(),w.getTime(),0,w.getRegistryKey(),radius,pulses,0));AbilityFx.dome(w,effect.equals("aura")?p:null,p.getPos(),radius,col,1,pulses*30+10);}
+            case "ward","aura"->{double radius=zoneRadius(p,a,Math.min(AbilityMath.areaCap(effect),r));int pulses=4+(augmented(p,a,AbilityMath.Augment.HEAL)?1:0);ZONES.add(new Zone(p.getUuid(),a,p.getPos(),w.getTime(),0,w.getRegistryKey(),radius,pulses,0));AbilityFx.dome(w,effect.equals("aura")?p:null,p.getPos(),radius,col,1,pulses*30+10);}
             default->throw new IllegalStateException("Unimplemented class ability "+effect);
         }
     }

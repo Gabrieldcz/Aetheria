@@ -514,7 +514,7 @@ final class ElementalAbilities {
                 });
             }
             case "earthquake"->{
-                Vec3d centre=p.getPos();double radius=ClassCombat.zoneRadius(p,a,Math.min(9,r));
+                Vec3d centre=p.getPos();double radius=ClassCombat.zoneRadius(p,a,Math.min(com.aetheria.util.AbilityMath.areaCap("earthquake"),r));
                 float[] scale={.55F,.7F,1F};double[] reach={radius*.45,radius*.72,radius};
                 AbilityFx.slash(w,p,dir,3,c,AbilityFx.OVERHEAD,8);
                 for(int i=0;i<3;i++){
@@ -589,7 +589,7 @@ final class ElementalAbilities {
                 AbilityFx.aura(w,p,p.getPos(),1.1,c,4,t);AbilityFx.burst(w,p.getEyePos(),1.2,c);sound(w,p.getPos(),1,1,"flame_torrent","power_up");
             }
             case "chaincombust"->{
-                double radius=ClassCombat.zoneRadius(p,a,Math.min(9,r));var burning=new ArrayList<LivingEntity>();
+                double radius=ClassCombat.zoneRadius(p,a,Math.min(com.aetheria.util.AbilityMath.areaCap("chaincombust"),r));var burning=new ArrayList<LivingEntity>();
                 // F2: the flames are what is called on, so a burning foe answers through a wall as well: no sight needed, only the radius.
                 for(var e:w.getEntitiesByClass(LivingEntity.class,new Box(p.getEyePos(),p.getEyePos()).expand(radius),v->ClassCombat.enemy(p,v)&&v.getBoundingBox().getCenter().squaredDistanceTo(p.getEyePos())<radius*radius))if(e.isOnFire()||ClassCombat.has(e,State.BURN,now))burning.add(e);
                 if(burning.isEmpty()){refundHalf(p,a,"message.aetheria.elemental.no_burning");AbilityFx.burst(w,p.getEyePos(),.8,c);break;}
@@ -957,7 +957,7 @@ final class ElementalAbilities {
                 }
             }
             case "absolutezero"->{
-                Vec3d centre=p.getPos();double radius=ClassCombat.zoneRadius(p,a,Math.min(8,r));
+                Vec3d centre=p.getPos();double radius=ClassCombat.zoneRadius(p,a,Math.min(com.aetheria.util.AbilityMath.areaCap("absolutezero"),r));
                 int heard=0;for(var e:ClassCombat.around(p,centre.add(0,.8,0),radius)){ClassCombat.hit(p,e,a,ClassCombat.has(e,State.CHILL,now)?1F:.6F);if(heard++<6)struck(w,e,.7F,1.1F,"frost_shatter");}
                 AbilityFx.ring(w,centre.add(0,.05,0),radius,c,22);AbilityFx.reaction(w,centre.add(0,1,0),radius,c,FX_ICE);AbilityFx.burst(w,p.getEyePos(),radius*.4,c);
                 w.spawnParticles(ParticleTypes.SNOWFLAKE,centre.x,centre.y+1,centre.z,80,radius*.5,.8,radius*.5,.12);

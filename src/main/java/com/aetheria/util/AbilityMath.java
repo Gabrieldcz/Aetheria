@@ -211,6 +211,13 @@ public final class AbilityMath {
         var kind=augment(effect);
         return "ui.aetheria.augment."+(kind==Augment.ZONE&&SINGLE_PULSE.contains(effect)?"zone_single":kind.name().toLowerCase(java.util.Locale.ROOT));
     }
+    /** F2: the waves that roll out from the caster as a ring: they strike each foe as the ring reaches it. */
+    private static final Set<String> RING_WAVES=Set.of("wave","holywave","runeburst");
+    public static boolean isRingWave(String effect) { return RING_WAVES.contains(effect); }
+    /** How long the ring takes to reach its edge, the same as it is drawn. */
+    public static final int RING_TICKS = 22;
+    /** The share of its radius the ring has reached after {@code age} ticks: it starts fast and slows to the edge (as drawn: 1-(1-k)²). */
+    public static double ringReach(long age) { double k=Math.min(1,Math.max(0,age/(double)RING_TICKS)); return 1-(1-k)*(1-k); }
     /** F2: the cooldown left after a cast that found nothing to strike (half its cost comes back too). */
     public static final int FAILED_COOLDOWN = 40;
     public static int recoveryTicks() { return 12; }

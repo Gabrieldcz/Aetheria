@@ -21,6 +21,13 @@ final class AbilityMathTest {
         assertTrue(AbilityMath.isProjectile("volley"));
         assertFalse(AbilityMath.isProjectile("wave"));
     }
+    @Test void aWaveReachesItsEdgeAsItsRingIsDrawn(){
+        assertEquals(0,AbilityMath.ringReach(0),1e-9);
+        assertEquals(.75,AbilityMath.ringReach(AbilityMath.RING_TICKS/2),1e-9);
+        assertEquals(1,AbilityMath.ringReach(AbilityMath.RING_TICKS),1e-9);
+        assertTrue(AbilityMath.isRingWave("wave"));
+        assertFalse(AbilityMath.isRingWave("nova"));
+    }
     @Test void namedProjectilesLookLikeTheirNames(){
         assertEquals("spear",AbilityMath.orbLook("holybolt"));
         assertEquals("shard",AbilityMath.orbLook("frostbolt"));

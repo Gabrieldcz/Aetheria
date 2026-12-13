@@ -129,6 +129,8 @@ public final class ClassCombat {
     static List<ServerPlayerEntity> alliesInView(ServerPlayerEntity p,Vec3d from,Vec3d c,double r){
         return allies(p,c,r).stream().filter(v->v==p||clearLine(p,from,v)).toList();}
     static boolean clearLine(ServerPlayerEntity p,Vec3d from,LivingEntity v){return p.getServerWorld().raycast(new RaycastContext(from,v.getEyePos(),RaycastContext.ShapeType.COLLIDER,RaycastContext.FluidHandling.NONE,p)).getType()==net.minecraft.util.hit.HitResult.Type.MISS;}
+    private static final Map<String,Set<UUID>> WAVE_STRUCK=new HashMap<>();
+    static boolean DEBUG_WAVE=false;
     static final Set<String> WEAPON_BLOWS=Set.of("strike","sweep","palm","execute","smash");
     static boolean ally(ServerPlayerEntity p,ServerPlayerEntity other){return other==p||com.aetheria.social.Clans.allied(p,other);}
     /** F2: the creatures a heal reaches beside players: pets, tamed mounts, dragons and class companions of the caster or of a clan ally. */
@@ -470,7 +472,7 @@ public final class ClassCombat {
             case "wave","holywave","nova","harvest","roots","curseburst","runeburst"->{double radius=zoneRadius(p,a,Math.min(7,r));ZONES.add(new Zone(p.getUuid(),a,p.getPos(),w.getTime(),0,w.getRegistryKey(),radius,1,0));
                 // F2: creatures that heed danger are told of the burst for the second before it goes off (marked where it is raised).
                 ClassAbilities.warn(p,p.getPos(),radius,22);
-                if(Set.of("wave","holywave","runeburst").contains(effect))AbilityFx.ring(w,p.getPos().add(0,.05,0),radius,col,22);
+                if(AbilityMath.isRingWave(effect))AbilityFx.ring(w,p.getPos().add(0,.05,0),radius,col,AbilityMath.RING_TICKS);
                 else if(effect.equals("roots"))AbilityFx.sigil(w,p,p.getPos(),radius,col,5,28);
                 else{AbilityFx.vortex(w,p.getPos(),radius,col,0,20);// The nova gathers before it bursts: each foe is drawn in by the distance it stands from the centre.
                 if(effect.equals("nova"))for(var e:targets(p,p.getPos(),radius))if(!boss(e)){Vec3d to=p.getPos().subtract(e.getPos());double d=to.length();if(d>1.2){e.setVelocity(to.normalize().multiply(Math.min(1.1,d*.2)).add(0,.3,0));e.velocityModified=true;}}}}
@@ -628,7 +630,7 @@ public final class ClassCombat {
     private static void tickZones(net.minecraft.server.MinecraftServer server){
         var nextZones=new ArrayList<Zone>();for(var z0:ZONES){var p=player(server,z0.player());if(p==null||p.getWorld().getRegistryKey()!=z0.world())continue;var w=p.getServerWorld();
             // F2: a burst raised around its caster goes off around the caster, wherever the second's wait has carried them (within 8 blocks), not on the spot left behind.
-            var z=CASTER_CENTRED.contains(z0.skill().effect())&&p.getPos().squaredDistanceTo(z0.center())<64?new Zone(z0.player(),z0.skill(),p.getPos(),z0.start(),z0.pulses(),z0.world(),z0.radius(),z0.maxPulses(),z0.fx()):z0;long age=w.getTime()-z.start();String kind=z.skill().effect();boolean trap=kind.equals("trap")||kind.equals("runetrap");double radius=z.radius();
+            var z=CASTER_CENTRED.contains(z0.skill().effect())&&!AbilityMath.isRingWave(z0.skill().effect())&&p.getPos().squaredDistanceTo(z0.center())<64?new Zone(z0.player(),z0.skill(),p.getPos(),z0.start(),z0.pulses(),z0.world(),z0.radius(),z0.maxPulses(),z0.fx()):z0;long age=w.getTime()-z.start();String kind=z.skill().effect();boolean trap=kind.equals("trap")||kind.equals("runetrap");double radius=z.radius();
             int interval=kind.equals("turret")?22:kind.equals("ward")||kind.equals("aura")?30:20;int pulses=z.pulses();boolean done=false;
             // A sprung trap and the meteor's landing are blows; every other pulse is a tick of something already there.
             Impact.pulsing=!trap&&!(kind.equals("meteor")&&pulses==0);
@@ -639,6 +641,13 @@ public final class ClassCombat {
             else if(kind.equals("meditate")){if(age>60)done=true;else if(p.getPos().squaredDistanceTo(z.center())>.7||freshlyHurt(p,age)){done=true;AbilityFx.end(w,z.fx(),p.getPos().add(0,1,0),.6,color(z.skill()));com.aetheria.util.QaCounters.bump("meditate_broken");}else if(age%15==0){var resource=ResourcesAttachment.get(p);ResourcesAttachment.set(p,new PlayerResources(Math.min(ResourceService.maxVigor(p),resource.vigor()+6),Math.min(ResourceService.maxMana(p),resource.mana()+5),resource.lastUseTick()));p.heal(.5F);
                 // F2: each breath that restores is heard and seen, softly.
                 w.spawnParticles(net.minecraft.particle.ParticleTypes.HAPPY_VILLAGER,p.getX(),p.getY()+1.2,p.getZ(),5,.35,.4,.35,0);com.aetheria.registry.ModSounds.play(w,p.getPos().add(0,1,0),"heal_sparkle",SoundCategory.PLAYERS,.3F,1.25F);}}
+            // F2: a wave strikes each foe as its ring reaches them, from the centre outward, instead of everyone at once a second later.
+            else if(AbilityMath.isRingWave(kind)){var a=z.skill();var key=z.player()+"@"+z.start();var struck=WAVE_STRUCK.computeIfAbsent(key,k->new HashSet<>());
+                if(age==1){com.aetheria.registry.ModSounds.play(w,z.center(),impactSound(kind),SoundCategory.PLAYERS,.6F,1);shake(w,kind,z.center(),radius);}
+                double front=radius*AbilityMath.ringReach(age);
+                for(var e:around(p,z.center(),Math.min(radius,front+.6)))if(struck.add(e.getUuid())){hit(p,e,a,1);com.aetheria.util.QaCounters.bump("wave_struck");if(kind.equals("holywave"))e.takeKnockback(.5,z.center().x-e.getX(),z.center().z-e.getZ());
+                    if(DEBUG_WAVE)com.aetheria.Aetheria.LOGGER.info("[ClassQA] WAVEHIT {} age={} dist={}",kind,age,String.format(java.util.Locale.ROOT,"%.2f",e.getPos().distanceTo(z.center())));}
+                if(age>=AbilityMath.RING_TICKS){done=true;WAVE_STRUCK.remove(key);}}
             else if(age>=interval&&age%interval==0){
                 var a=z.skill();int col=color(a);
                 // F2: the sentry shoots the foe nearest to it, where it will be when the bolt arrives, and only a shot fired is spent (and heard).

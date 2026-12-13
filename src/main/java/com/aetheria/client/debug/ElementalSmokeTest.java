@@ -537,7 +537,8 @@ public final class ElementalSmokeTest {
                             String.format(java.util.Locale.ROOT,"%.2f",sampled.main().pitch()),c.player.isUsingItem(),c.player.handSwinging);shot(pose);});
                     at(s+cast+windup+impactDelay(a.effect()),()->shot(landed));
                     // F2: a thrown ability is also shot in flight, two ticks after it leaves the hand, to judge how it looks on the way.
-                    if(com.aetheria.util.AbilityMath.isProjectile(a.effect()))at(s+cast+windup+2,()->shot(String.format("sheet-%s-%d-%s-flight.png",id,j,a.effect())));
+                    String flight=String.format("sheet-%s-%d-%s-flight.png",id,j,a.effect());
+                    if(com.aetheria.util.AbilityMath.isProjectile(a.effect()))at(s+cast+windup+2,()->shot(flight));
                 }
                 t=base+20+7*90+40;
             }

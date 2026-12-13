@@ -57,6 +57,8 @@ public final class AbilityFx {
     public static void burst(ServerWorld w,Vec3d at,double r,int color){send(w,BURST,0,-1,at,at,r,color,0,0,10);}
     public static void end(ServerWorld w,int id,Vec3d at,double r,int color){if(id!=0)send(w,END,id,-1,at,at,r,color,0,0,10);}
     public static void vortex(ServerWorld w,Vec3d c,double r,int color,int style,int duration){send(w,VORTEX,0,-1,c,c,r,color,style,0,duration);}
+    /** A vortex that turns around an entity wherever it goes (drawn 0.2 above its feet). */
+    public static void vortex(ServerWorld w,Entity follow,double r,int color,int style,int duration){Vec3d c=follow.getPos().add(0,.2,0);send(w,VORTEX,0,follow.getId(),c,c,r,color,style,0,duration);}
     /** estilo 0 terra rachada, 1 estacas de gelo; a frente da rachadura leva {@code run} ticks para chegar a {@code to} e depois permanece. */
     public static void fissure(ServerWorld w,Vec3d from,Vec3d to,double width,int color,int style,int run,int linger){send(w,FISSURE,0,-1,from,to,width,color,style,Math.max(1,run),run+linger);}
     /** estilo 0 uma parede rolando ao longo de {@code velocity} (blocos por tick), 1 uma crista levada sob os pés de {@code follow}. */

@@ -123,7 +123,7 @@ public final class AbilityEffects {
                 case AbilityFx.SIGIL->{float a=Math.min(1,(float)age/4F)*Math.min(1,(float)(f.end-now)/6F);double scale=.6+.4*Math.min(1,age/4);sigil(g,anchor(p,delta).add(0,.04,0),p.radius()*scale,rgb,a,p.style(),now);}
                 case AbilityFx.AURA->{float a=Math.min(1,(float)age/4F)*Math.min(1,(float)(f.end-now)/6F);if(p.style()>=6)ElementFx.orbiters(anchor(p,delta),p.radius(),rgb,p.style(),a,now);else aura(g,anchor(p,delta),p.radius(),rgb,a,p.style(),now);}
                 case AbilityFx.BURST->{float e=1-(1-k)*(1-k)*(1-k);float a=(1-k)*(1-k);g.flare(p.from(),(float)(p.radius()*(.35+.8*e)),rgb,0xFFFFFF,a);g.ring(p.from().add(0,-.3,0),p.radius()*1.2*e,.15,rgb,a*.7F,32);ElementFx.burstExtra(p.from(),p.radius()*(.5+.6*e),rgb,a,now);}
-                case AbilityFx.VORTEX->vortex(g,p,age,k,now);
+                case AbilityFx.VORTEX->vortex(g,p,p.entity()>=0?anchor(p,delta).add(0,.2,0):p.from(),age,k,now);
                 case AbilityFx.FISSURE->ElementFx.fissure(p.from(),p.to(),p.radius(),rgb,p.style(),Math.max(1,p.delay()),age,k,now);
                 case AbilityFx.WAVE->{Vec3d at=p.entity()>=0?anchor(p,delta):f.stopAt!=null?f.stopAt:p.from().add(p.to().multiply(age));ElementFx.wave(at,p.to(),p.radius(),rgb,p.style(),age,k,now,life);}
                 case AbilityFx.ARC->{Vec3d o=p.entity()>=0?anchor(p,delta).add(0,1.05,0):p.from();ElementFx.arc(o,p.to().subtract(p.from()),p.radius(),rgb,p.style(),p.delay(),k,age,now);}
@@ -213,8 +213,8 @@ public final class AbilityEffects {
             if(style==3&&((long)(now/2)+i)%3==0){Vec3d next=c.add(Math.cos(ang+.7)*rr,h+.3,Math.sin(ang+.7)*rr);g.lightning(at,next,.03,rgb,.9F*a,(long)(now/2)*5+i);}}
         if(style!=1)g.ring(c.add(0,.05,0),Math.max(.6,r*(style==0||style==3?1:.8)),.05,rgb,.35F*a,32);
     }
-    private static void vortex(G g,AbilityFxPayload p,double age,float k,double now){
-        int rgb=p.color();double r=p.radius();Vec3d c=p.from();float a=Math.min(1,(float)age/3F)*(1-k*k*k);
+    private static void vortex(G g,AbilityFxPayload p,Vec3d c,double age,float k,double now){
+        int rgb=p.color();double r=p.radius();float a=Math.min(1,(float)age/3F)*(1-k*k*k);
         switch(p.style()){
             case 1->{for(int i=0;i<4;i++){double t=((age*.08)+i/4.0)%1;g.ring(c.add(0,t*3.2,0),r*(1-t*.6),.06,rgb,(float)(1-t)*.8F*a,32);}}
             case 2->{for(int arm=0;arm<4;arm++){Vec3d prev=null;for(int i=0;i<=20;i++){double t=i/20.0;double ang=now*.03+arm*Math.PI/2+t*3.4;Vec3d pt=c.add(Math.cos(ang)*r*t,-t*.4,Math.sin(ang)*r*t);if(prev!=null)g.ribbon(prev,pt,(float)(.35*(1-t)+.1),rgb,.22F*a);prev=pt;}}if((long)now%9<1)g.flare(c,(float)r*.8F,rgb,0xFFFFFF,.3F*a);}

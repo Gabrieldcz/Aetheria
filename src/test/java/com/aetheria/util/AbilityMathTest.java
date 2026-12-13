@@ -21,6 +21,15 @@ final class AbilityMathTest {
         assertTrue(AbilityMath.isProjectile("volley"));
         assertFalse(AbilityMath.isProjectile("wave"));
     }
+    @Test void aComboHoldsTheRecoveryUntilItsLastBlow(){
+        assertEquals(12,AbilityMath.recoveryTicks("strike"));
+        assertEquals(12,AbilityMath.recoveryTicks("firebolt"));
+        int flurry=AbilityMath.recoveryTicks("flurry");
+        assertEquals(AbilityMath.windupTicks("flurry")+11+1,flurry);
+        assertTrue(flurry>AbilityMath.recoveryTicks());
+        for(String combo:new String[]{"flurry","lunge","leap","whirl","crescendo","galebarrage"})
+            assertTrue(AbilityMath.recoveryTicks(combo)>AbilityMath.windupTicks(combo)+AbilityMath.followUpTicks(combo).getLast(),combo);
+    }
     @Test void branchBonusesAffectTheRealResourceBudget(){
         assertEquals(18,AbilityMath.cost(20,true));
         assertEquals(184,AbilityMath.cooldown(200,true));

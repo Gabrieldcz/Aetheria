@@ -117,6 +117,8 @@ final class ElementalAbilities {
      */
     /** How far the surfer coasts on after the crest has gone (measured dry, f2-surfreach-20261213-a1: 12.38 for 14 ticks at 0.74). */
     static final double SURF_COAST=2;
+    /** Whether a creature's middle stands within `half` blocks of a point sideways and between it and `tall` blocks above it. */
+    static boolean column(LivingEntity e,Vec3d at,double half,double tall){Vec3d c=e.getBoundingBox().getCenter();double dx=c.x-at.x,dz=c.z-at.z;return dx*dx+dz*dz<half*half&&c.y>=at.y-.2&&e.getY()<=at.y+tall;}
     /** Every tick until `until`: while the caster stands inside the veil, no ordinary creature within it keeps them as its target. */
     private static void hush(ServerPlayerEntity p,Vec3d at,double radius,long until){
         later(p,1,q->{if(q.getServerWorld().getTime()>=until)return;
@@ -333,7 +335,9 @@ final class ElementalAbilities {
             Vec3d at=points.get(i);int step=i;
             later(p,i+1,q->{
                 var qw=q.getServerWorld();
-                for(var e:ClassCombat.around(q,at.add(0,.5,0),1.3))if(struck.add(e.getUuid())){each.accept(q,e);struck(qw,e,.7F,1.1F,style==0?"rock_impact":"frost_shatter");}
+                // F2: a column as tall as the spikes rise, not a ball at the ground: one jumping over the line is still caught,
+                // up to 2.6 m off the ground (1.3 m to either side, as before).
+                for(var e:ClassCombat.around(q,at.add(0,1.3,0),2.6))if(column(e,at,1.3,2.6)&&struck.add(e.getUuid())){each.accept(q,e);struck(qw,e,.7F,1.1F,style==0?"rock_impact":"frost_shatter");}
                 if(style==0)dust(qw,at,8,.3,.18);else qw.spawnParticles(ParticleTypes.SNOWFLAKE,at.x,at.y+.4,at.z,6,.3,.4,.3,.03);
                 // Estalagmites que ficam de pé por menos de um segundo: blocos reais, colocados só no ar e retirados depois.
                 if(spikes&&step%2==1){var ground=floor(qw,at,0,1);if(ground!=null)ElementalTerrainService.raise(q,ground.up(),Blocks.POINTED_DRIPSTONE.getDefaultState(),0,14,3,0,Kind.PILLAR);}

@@ -1837,7 +1837,7 @@ final class FoeTest {
     }
     /** F2: the Ballad's and the Elixir's heal stops at walls: an ally counts only with a clear line from the song (or the drinker); the caster always counts. */
     private static void healWall(MinecraftServer server,ServerPlayerEntity p,Run r,long now,int i){
-        if(i>0){summary(server,r);return;}
+        if(i>0){noSigil(server,p,r,now,i-1);return;}
         if(r.t==0){ClassTestCommands.become(p,CharacterCatalog.vocation("bard"));ClassCombat.cancelActions(p);r.heard.clear();p.networkHandler.requestTeleport(.5,FLOOR+1,.5,0,0);
             if(r.cow!=null)r.cow.discard();if(r.zombie!=null)r.zombie.discard();r.cow=null;r.zombie=spawn(p,EntityType.ZOMBIE,.5);if(r.zombie!=null)r.zombie.refreshPositionAndAngles(.5,FLOOR+1,4.5,180,0);}
         if(++r.t<6)return;
@@ -1851,6 +1851,20 @@ final class FoeTest {
         if(ok)r.pass++;else r.fail++;
         Aetheria.LOGGER.info("[ClassQA] FOE healwall open={} walled={} casterStill={} verdict={}",open,walled,self,ok?"PASS":"FAIL");
         if(r.zombie!=null)r.zombie.discard();r.zombie=null;r.t=0;++r.index;
+    }
+    /** F2: Bonebreaker (a heavy weapon blow) and the basic strike draw no rune circle; Bastion Shout (a war cry of the same heavy family) still does. */
+    private static final String[][] SIGIL={{"berserker_1_0","0"},{"berserker_initiate","0"},{"warrior_2_1","1"}};
+    private static void noSigil(MinecraftServer server,ServerPlayerEntity p,Run r,long now,int i){
+        if(i>=SIGIL.length){summary(server,r);return;}
+        var c=SIGIL[i];
+        if(r.t==0){ClassTestCommands.become(p,CharacterCatalog.vocation(c[0].substring(0,c[0].indexOf('_'))));ClassCombat.cancelActions(p);r.heard.clear();p.networkHandler.requestTeleport(.5,FLOOR+1,.5,0,0);}
+        if(r.t==4){r.before=com.aetheria.util.QaCounters.get("cast_sigil");ResourceService.refill(p);ClassCombat.clearRecoveryForTest(p);SkillDataAttachment.set(p,SkillDataAttachment.get(p).withCooldown(c[0],0));
+            Aetheria.LOGGER.info("[ClassQA] FOECAST sigil-{} result={}",c[0],ClassCombat.cast(p,CharacterCatalog.ability(c[0]),now,-1,false));}
+        if(++r.t<8)return;
+        double drawn=com.aetheria.util.QaCounters.get("cast_sigil")-r.before;boolean ok=drawn==Integer.parseInt(c[1]);
+        if(ok)r.pass++;else r.fail++;
+        Aetheria.LOGGER.info("[ClassQA] FOE sigil-{} drawn={} expected={} verdict={}",c[0],drawn,c[1],ok?"PASS":"FAIL");
+        ClassCombat.cancelActions(p);p.clearStatusEffects();r.before=0;r.t=0;++r.index;
     }
     private static void summary(MinecraftServer server,Run r){
         Aetheria.LOGGER.info("[ClassQA] FOENOTE summary index={} t={}",r.index,r.t);

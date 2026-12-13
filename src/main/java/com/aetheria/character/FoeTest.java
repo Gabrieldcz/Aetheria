@@ -1885,7 +1885,7 @@ final class FoeTest {
     /** F2: a cast that finds nothing to strike returns half its cost and leaves a 2 s cooldown, not the whole one. */
     private static final String[][] FAILCD={{"necromancer","necromancer_2_0"},{"pyromancer","pyromancer_2_0"}};
     private static void failedCooldown(MinecraftServer server,ServerPlayerEntity p,Run r,long now,int i){
-        if(i>=FAILCD.length){summary(server,r);return;}
+        if(i>=FAILCD.length){waveFront(server,p,r,now,i-FAILCD.length);return;}
         var c=FAILCD[i];
         if(r.t==0){ClassTestCommands.become(p,CharacterCatalog.vocation(c[0]));ClassCombat.cancelActions(p);r.heard.clear();
             if(r.cow!=null)r.cow.discard();if(r.zombie!=null)r.zombie.discard();r.cow=r.zombie=null;p.networkHandler.requestTeleport(.5,FLOOR+1,.5,0,0);}
@@ -1896,6 +1896,24 @@ final class FoeTest {
         if(ok)r.pass++;else r.fail++;
         Aetheria.LOGGER.info("[ClassQA] FOE failcd-{} left={} verdict={}",c[0],left,ok?"PASS":"FAIL");
         ClassCombat.cancelActions(p);r.t=0;++r.index;
+    }
+    /** F2: Iron Quake rolls out: a foe 2 blocks away is struck before one 5 blocks away, and both are struck. */
+    private static LivingEntity farFoe;private static long nearAt,farAt;private static float nearHp,farHp;
+    private static void waveFront(MinecraftServer server,ServerPlayerEntity p,Run r,long now,int i){
+        if(i>0){summary(server,r);return;}
+        if(r.t==0){ClassTestCommands.become(p,CharacterCatalog.vocation("warrior"));ClassCombat.cancelActions(p);r.heard.clear();
+            if(r.cow!=null)r.cow.discard();if(r.zombie!=null)r.zombie.discard();if(farFoe!=null)farFoe.discard();r.cow=null;
+            r.zombie=spawn(p,EntityType.ZOMBIE,.5);farFoe=spawn(p,EntityType.ZOMBIE,.5);
+            if(r.zombie!=null)r.zombie.refreshPositionAndAngles(.5,FLOOR+1,2.5,180,0);if(farFoe!=null)farFoe.refreshPositionAndAngles(.5,FLOOR+1,-4.5,0,0);
+            nearAt=farAt=-1;p.networkHandler.requestTeleport(.5,FLOOR+1,.5,0,0);p.setVelocity(Vec3d.ZERO);}
+        if(r.t==6){nearHp=r.zombie==null?0:r.zombie.getHealth();farHp=farFoe==null?0:farFoe.getHealth();ResourceService.refill(p);ClassCombat.clearRecoveryForTest(p);SkillDataAttachment.set(p,SkillDataAttachment.get(p).withCooldown("warrior_0_1",0));
+            Aetheria.LOGGER.info("[ClassQA] FOECAST wavefront result={}",ClassCombat.cast(p,CharacterCatalog.ability("warrior_0_1"),now,-1,false));}
+        if(r.t>6){if(nearAt<0&&r.zombie!=null&&r.zombie.getHealth()<nearHp-.01)nearAt=r.t;if(farAt<0&&farFoe!=null&&farFoe.getHealth()<farHp-.01)farAt=r.t;}
+        if(++r.t<60)return;
+        boolean ok=nearAt>0&&farAt>0&&nearAt<farAt;
+        if(ok)r.pass++;else r.fail++;
+        Aetheria.LOGGER.info("[ClassQA] FOE wavefront near={} far={} verdict={}",nearAt,farAt,ok?"PASS":"FAIL");
+        if(r.zombie!=null)r.zombie.discard();if(farFoe!=null)farFoe.discard();r.zombie=null;farFoe=null;ClassCombat.cancelActions(p);r.t=0;++r.index;
     }
     private static void summary(MinecraftServer server,Run r){
         Aetheria.LOGGER.info("[ClassQA] FOENOTE summary index={} t={}",r.index,r.t);

@@ -617,7 +617,7 @@ final class FoeTest {
     }
     /** F2: the Rhythm Fists' follow-up palms reach as far as the first blow, the technique's bonus counted once. */
     private static void reach(MinecraftServer server,ServerPlayerEntity p,Run r,long now,int i){
-        if(i>0){summary(server,r);return;}
+        if(i>0){riposte(server,p,r,now,i-1);return;}
         if(r.t==0){
             ClassTestCommands.become(p,CharacterCatalog.vocation("monk"));ClassCombat.cancelActions(p);
             p.networkHandler.requestTeleport(.5,FLOOR+1,.5,0,0);p.setVelocity(Vec3d.ZERO);
@@ -634,6 +634,33 @@ final class FoeTest {
         if(ok)r.pass++;else r.fail++;
         Aetheria.LOGGER.info("[ClassQA] FOE reach-flurry reaches={} verdict={}",r.heard,ok?"PASS":"FAIL");
         r.t=0;++r.index;
+    }
+    /** F2: the riposte answers a blow in reach, not an arrow; the arrow is told of once and the guard holds for the blow. */
+    private static void riposte(MinecraftServer server,ServerPlayerEntity p,Run r,long now,int i){
+        if(i>0){summary(server,r);return;}
+        var w=p.getServerWorld();
+        if(r.t==0){
+            ClassTestCommands.become(p,CharacterCatalog.vocation("warrior"));ClassCombat.cancelActions(p);p.clearStatusEffects();p.setHealth(p.getMaxHealth());
+            if(r.cow!=null)r.cow.discard();if(r.zombie!=null)r.zombie.discard();r.cow=null;
+            r.zombie=spawn(p,EntityType.ZOMBIE,.5);if(r.zombie!=null)r.zombie.refreshPositionAndAngles(.5,FLOOR+1,2.5,180,0);
+            p.networkHandler.requestTeleport(.5,FLOOR+1,.5,0,0);p.setVelocity(Vec3d.ZERO);
+        }
+        if(r.t==6){
+            ResourceService.refill(p);ClassCombat.clearRecoveryForTest(p);SkillDataAttachment.set(p,SkillDataAttachment.get(p).withCooldown("warrior_1_1",0));
+            r.refunds0=com.aetheria.util.QaCounters.get("counter_shot_told");
+            Aetheria.LOGGER.info("[ClassQA] FOECAST riposte result={}",ClassCombat.cast(p,CharacterCatalog.ability("warrior_1_1"),now,-1,true));
+        }
+        if(r.zombie==null){if(++r.t>=60){r.fail++;r.t=0;++r.index;}return;}
+        if(r.t==20){var arrow=new net.minecraft.entity.projectile.ArrowEntity(w,r.zombie,new net.minecraft.item.ItemStack(net.minecraft.item.Items.ARROW),null);
+            p.timeUntilRegen=0;p.damage(w.getDamageSources().arrow(arrow,r.zombie),1);r.before=r.zombie.getHealth();}
+        if(r.t==30){p.timeUntilRegen=0;p.damage(w.getDamageSources().mobAttack(r.zombie),1);}
+        if(++r.t<40)return;
+        int told=com.aetheria.util.QaCounters.get("counter_shot_told")-r.refunds0;
+        boolean arrowUnanswered=r.before>=HEALTH,blowAnswered=r.zombie.getHealth()<r.before;
+        boolean ok=told==1&&arrowUnanswered&&blowAnswered;
+        if(ok)r.pass++;else r.fail++;
+        Aetheria.LOGGER.info("[ClassQA] FOE riposte told={} arrowUnanswered={} blowAnswered={} health={} verdict={}",told,arrowUnanswered,blowAnswered,r.zombie.getHealth(),ok?"PASS":"FAIL");
+        p.setHealth(p.getMaxHealth());p.clearStatusEffects();r.t=0;++r.index;
     }
     private static void summary(MinecraftServer server,Run r){
         Aetheria.LOGGER.info("[ClassQA] FOESUMMARY pass={} fail={} verdict={}",r.pass,r.fail,r.fail==0?"PASS":"FAIL");

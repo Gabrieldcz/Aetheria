@@ -520,7 +520,7 @@ public final class ElementalSmokeTest {
                     // f2-poses-20261212-a3 the pose stood at full weight and none of it showed. From the front (a4) the camera
                     // stands between the caster and the targets, and a target fills the picture.
                     var behind=net.minecraft.client.option.Perspective.THIRD_PERSON_BACK;
-                    at(s,()->{c.options.setPerspective(behind);cmd("kill @e[tag=classqa]");cmd("classqa targets");cmd(stand);// after the targets, which put the player back at 0.5cmd("classqa ready");});
+                    at(s,()->{c.options.setPerspective(behind);cmd("kill @e[tag=classqa]");cmd("classqa targets");cmd(stand);/* after the targets, which put the player back at 0.5 */cmd("classqa ready");});
                     int cast=primer!=null?30:8,windup=com.aetheria.util.AbilityMath.windupTicks(a.effect());
                     if(primer!=null){var opener=vocation.skills().stream().filter(k->k.effect().equals(primer)).findFirst().orElse(null);if(opener!=null)at(s+6,()->cast(opener.id()));}
                     at(s+cast,()->cast(a.id()));

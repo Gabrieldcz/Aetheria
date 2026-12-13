@@ -267,7 +267,11 @@ public final class ClassCombat {
     static float hit(ServerPlayerEntity p,LivingEntity e,CharacterCatalog.Ability a,float multiplier){
         if(!enemy(p,e)||!p.canSee(e)&&!ClassAbilities.unseenAllowed(a))return 0;var w=p.getServerWorld();long now=w.getTime();
         float damage=power(p,a)*multiplier;String kind=a.effect();var sum=CharacterService.summary(p);
-        if(kind.equals("execute")&&e.getHealth()/e.getMaxHealth()<.35)damage*=1.5F;
+        if(kind.equals("execute")&&e.getHealth()/e.getMaxHealth()<.35){damage*=1.5F;
+            // F2: the killing blow is told apart from a plain one: a low crash and a spray of crit sparks on the foe.
+            com.aetheria.registry.ModSounds.play(w,e.getPos().add(0,1,0),"stun_crash",SoundCategory.PLAYERS,.8F,.6F);
+            w.spawnParticles(ParticleTypes.CRIT,e.getX(),e.getBodyY(.6),e.getZ(),16,.35,.4,.35,.25);w.spawnParticles(ParticleTypes.DAMAGE_INDICATOR,e.getX(),e.getBodyY(.6),e.getZ(),4,.25,.2,.25,.1);
+            com.aetheria.util.QaCounters.bump("execute_cue");}
         if(marked(p,e)&&(a.owner().equals("artificer")||Set.of("curseburst","harvest","drain").contains(kind)))damage*=1.25F;
         boolean mastery=a.branch()>=0&&sum.count("mastery",a.branch())>0;
         if(mastery){

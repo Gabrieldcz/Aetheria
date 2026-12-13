@@ -7216,5 +7216,6 @@
   "message.aetheria.ability.no_room": "Não há espaço para ninguém surgir aqui: metade do custo devolvida.",
   "message.aetheria.ability.runes_left": "Runas restantes: %s",
   "message.aetheria.ability.counter_melee_only": "A riposta só responde a golpes corpo a corpo; a guarda continua.",
-  "message.aetheria.ability.past_blocked": "O lugar onde você estava foi fechado; não dá para voltar."
+  "message.aetheria.ability.past_blocked": "O lugar onde você estava foi fechado; não dá para voltar.",
+  "message.aetheria.ability.skydive_leap": "Sem alvo na mira: o mergulho vira um salto para a frente."
 }

@@ -7216,5 +7216,6 @@
   "message.aetheria.ability.no_room": "There is no room for anyone to appear here: half the cost refunded.",
   "message.aetheria.ability.runes_left": "Runes left: %s",
   "message.aetheria.ability.counter_melee_only": "The riposte only answers blows in reach; the guard holds.",
-  "message.aetheria.ability.past_blocked": "Where you stood has been closed off; there is no going back."
+  "message.aetheria.ability.past_blocked": "Where you stood has been closed off; there is no going back.",
+  "message.aetheria.ability.skydive_leap": "No target in sight: the dive becomes a leap ahead."
 }

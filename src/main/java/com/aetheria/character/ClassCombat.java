@@ -356,7 +356,7 @@ public final class ClassCombat {
     private static void execute(ServerPlayerEntity p,Cast cast){
         var a=cast.skill();if(net.fabricmc.loader.api.FabricLoader.getInstance().isDevelopmentEnvironment()){
             EXECUTED.add(a.id());DEBUG_EXECUTIONS.add(new DebugExecution(p.getUuid(),a.id(),a.effect(),p.getServerWorld().getTime()));if(DEBUG_EXECUTIONS.size()>256)DEBUG_EXECUTIONS.removeFirst();
-        }var w=p.getServerWorld();var o=p.getEyePos().add(0,-.18,0);double r=range(p,a);String effect=a.effect();int col=color(a);
+        }var w=p.getServerWorld();var o=p.getEyePos().add(0,-.18,0);double r=range(p,a);String effect=a.effect();int col=color(a);if(qaRangeListener!=null)qaRangeListener.accept(effect,r);
         // Aimed where the player looks now, at the end of the windup, and at the locked foe when there is one; an echo repeats its original.
         var dir=cast.echo()?cast.direction():AimService.direction(p,cast,o);
         if(!cast.echo()&&AbilityMath.echoable(effect)&&CharacterService.summary(p).keystone(a.branch()).equals("echo"))CASTS.add(new Cast(p.getUuid(),derived(a,effect,a.range(),AbilityMath.ECHO_POWER),o,dir,w.getTime(),AbilityMath.ECHO_DELAY,w.getRegistryKey(),true,cast.lock(),cast.assist()));
@@ -405,7 +405,8 @@ public final class ClassCombat {
                 if(augmented(p,a,AbilityMath.Augment.TARGETED)){var extra=around(p,target.getPos(),6).stream().filter(e->e!=target).findFirst().orElse(null);if(extra!=null){hit(p,extra,a,AbilityMath.TARGET_EXTRA_POWER);mark(p,extra);AbilityFx.beam(w,target.getEyePos(),extra.getEyePos(),.14,col,false,10);}}}}
             case "chain"->{var first=AimService.single(p,cast,o,dir,r,.93);if(first==null||!enemy(p,first)){ElementalAbilities.refundHalf(p,a,"message.aetheria.elemental.no_target");com.aetheria.util.QaCounters.bump("no_target_refund");break;}var seen=new HashSet<UUID>();LivingEntity current=first;Vec3d from=o;int jumps=4+(augmented(p,a,AbilityMath.Augment.TARGETED)?2:0);
                 for(int i=0;i<jumps&&current!=null;i++){hit(p,current,a,Math.max(.4F,1-i*.15F));seen.add(current.getUuid());Vec3d to=current.getBoundingBox().getCenter();AbilityFx.beam(w,from,to,.16,col,true,8);from=to;Vec3d near=to;current=around(p,from,5).stream().filter(e->!seen.contains(e.getUuid())&&foe(p,e)).min(java.util.Comparator.comparingDouble(e->e.getBoundingBox().getCenter().squaredDistanceTo(near))).orElse(null);}}
-            case "flurry"->{cone(p,a,dir,r,.65F);AbilityFx.slash(w,p,dir,Math.max(2,r),col,AbilityFx.SWEEP_RIGHT,6);for(int after:AbilityMath.followUpTicks(effect))CASTS.add(new Cast(p.getUuid(),derived(a,"palm",r,.65F),o,dir,w.getTime(),after,w.getRegistryKey(),true,cast.lock(),cast.assist()));}
+            case "flurry"->{cone(p,a,dir,r,.65F);AbilityFx.slash(w,p,dir,Math.max(2,r),col,AbilityFx.SWEEP_RIGHT,6);// F2: the follow-ups carry the skill's own reach, which their execution grows by the technique once (passing r grew it twice, 3.5 to 4.6).
+                for(int after:AbilityMath.followUpTicks(effect))CASTS.add(new Cast(p.getUuid(),derived(a,"palm",a.range(),.65F),o,dir,w.getTime(),after,w.getRegistryKey(),true,cast.lock(),cast.assist()));}
             case "familiar","companion","procession"->{boolean deep=augmented(p,a,AbilityMath.Augment.SUMMON);var stood=ClassCompanions.summon(p,a,effect.equals("procession")?2:1,deep?600:400,deep?AbilityMath.SUMMON_BONUS_DAMAGE:0);
                 // F2: the light rises where each one stood up; with no room anywhere round the caster, said, and half the cost back.
                 if(stood!=null&&stood.isEmpty())ClassAbilities.denied(p,a,"message.aetheria.ability.no_room");else if(stood!=null)for(var at:stood)AbilityFx.pillar(w,at,1,col,1,24);}
@@ -430,6 +431,8 @@ public final class ClassCombat {
     /** O tranco de um golpe pesado caindo num ponto, sentido por todos perto dele na proporção do peso da habilidade. */
     static void shake(ServerWorld w,String effect,Vec3d at,double radius){float k=AbilityMath.shake(effect);if(k>0)AbilityFx.shake(w,at,radius+12,8,k);}
     static String impactSound(String effect){return com.aetheria.registry.ModSounds.blow(effect);}
+    /** Isolated QA only: told the reach each execution measured with. */
+    public static java.util.function.BiConsumer<String,Double> qaRangeListener;
     static CharacterCatalog.Ability derived(CharacterCatalog.Ability a,String effect,double range,float factor){return new CharacterCatalog.Ability(a.id(),a.owner(),a.name(),effect,a.power()*factor,a.weight(),a.cost(),a.cooldown(),range,a.branch(),a.icon(),a.description(),a.mana());}
     static void cone(ServerPlayerEntity p,CharacterCatalog.Ability a,Vec3d dir,double r,float scale){
         // The swing whistles through the air; what it strikes sounds where it is struck (Impact.landed).

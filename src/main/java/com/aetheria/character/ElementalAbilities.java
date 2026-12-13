@@ -559,7 +559,8 @@ final class ElementalAbilities {
                 for(var e:ClassCombat.targets(p,eye,r)){
                     Vec3d to=e.getBoundingBox().getCenter().subtract(eye);if(to.lengthSquared()>=.01&&dir.dotProduct(to.normalize())<=.6)continue;
                     boolean wet=ClassCombat.has(e,State.SOAKED,now);
-                    if(ClassCombat.hit(p,e,a,1)>0){e.extinguish();if(wet)pull(e,p.getPos(),.7,.15);else push(e,p.getPos(),.4,.1);struck(w,e,.8F,1,"wave_crash","water_splash");}
+                    // F2: the lash wets the foe but leaves its burning alone, so it does not undo an allied pyromancer's fire.
+                    if(ClassCombat.hit(p,e,a,1)>0){if(wet)pull(e,p.getPos(),.7,.15);else push(e,p.getPos(),.4,.1);struck(w,e,.8F,1,"wave_crash","water_splash");}
                 }
                 douse(p,p.getPos().add(0,.5,0),dir,Math.min(r,8),2);
                 AbilityFx.arc(w,p,dir,r,c,AbilityFx.ARC_WATER,0,9);w.spawnParticles(ParticleTypes.SPLASH,eye.x+dir.x*2,eye.y-.4,eye.z+dir.z*2,14,.8,.2,.8,.1);sound(w,eye.add(dir.multiply(Math.min(r,4))),.7F,1,"water_whip","water_splash");

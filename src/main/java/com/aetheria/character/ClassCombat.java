@@ -62,6 +62,8 @@ public final class ClassCombat {
     public static void clearRecoveryForTest(ServerPlayerEntity p){if(net.fabricmc.loader.api.FabricLoader.getInstance().isDevelopmentEnvironment())RECOVERY.remove(p.getUuid());}
     static final List<Cast> CASTS=new ArrayList<>();
     static final List<Shot> SHOTS=new ArrayList<>();
+    /** Half the drawn width of the wind crescent (about 2.4 m across). */
+    static final double WINDBLADE_HALF=1.15;
     static final List<Zone> ZONES=new ArrayList<>();
     private static final Map<UUID,Long> COMBAT=new HashMap<>(),RECOVERY=new HashMap<>(),COUNTER=new HashMap<>(),FURY=new HashMap<>(),SUSTAIN=new HashMap<>(),AMBUSH=new HashMap<>(),BASTION=new HashMap<>(),PREY=new HashMap<>();
     private static final Map<UUID,Mark> MARKS=new HashMap<>();
@@ -538,8 +540,10 @@ public final class ClassCombat {
             boolean flask=AbilityMath.isFlask(e),ball=e.equals("balllightning");Vec3d to=shot.pos().add(shot.velocity());
             var wall=w.raycast(new RaycastContext(shot.pos(),to,RaycastContext.ShapeType.COLLIDER,RaycastContext.FluidHandling.NONE,p));Vec3d end=wall.getPos();boolean stop=false;Vec3d stopAt=end;
             if(ball){if(shot.age()%5==0)for(var t:around(p,shot.pos(),zoneRadius(p,a,3)))if(hit(p,t,a,shot.scale())>0)AbilityFx.beam(w,shot.pos(),t.getBoundingBox().getCenter(),.12,color(a),true,5);}
-            else{var candidates=w.getEntitiesByClass(LivingEntity.class,new Box(shot.pos(),end).expand(.7),v->enemy(p,v)&&!shot.hit().contains(v.getUuid()));candidates.sort(Comparator.comparingDouble(v->v.squaredDistanceTo(shot.pos())));
-                for(var t:candidates){var box=t.getBoundingBox().expand(.25);var at=box.raycast(shot.pos(),end);if(at.isEmpty()&&!box.contains(shot.pos()))continue;
+            // F2: the wind crescent is drawn about 2.4 m wide and lying flat, and cuts all of that width: its tips strike too.
+            else{double side=e.equals("windblade")?WINDBLADE_HALF:.25,up=e.equals("windblade")?.45:.25;
+                var candidates=w.getEntitiesByClass(LivingEntity.class,new Box(shot.pos(),end).expand(Math.max(.7,side+.5)),v->enemy(p,v)&&!shot.hit().contains(v.getUuid()));candidates.sort(Comparator.comparingDouble(v->v.squaredDistanceTo(shot.pos())));
+                for(var t:candidates){var box=t.getBoundingBox().expand(side,up,side);var at=box.raycast(shot.pos(),end);if(at.isEmpty()&&!box.contains(shot.pos()))continue;
                     if(flask){stop=true;stopAt=at.orElse(shot.pos());break;}
                     boolean through=ElementalAbilities.pierces(e,t,w.getTime());
                     // F2: each bounce of the echoing note rings a step higher than the last.

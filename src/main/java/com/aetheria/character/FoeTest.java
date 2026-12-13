@@ -1117,7 +1117,7 @@ final class FoeTest {
     }
     /** F2: the Fire Orb bursts on the wall it strikes, splashing a foe that stands beside the spot without being struck itself. */
     private static void wallBurst(MinecraftServer server,ServerPlayerEntity p,Run r,long now,int i){
-        if(i>0){summary(server,r);return;}
+        if(i>0){eyeFollow(server,p,r,now,i-1);return;}
         var w=p.getServerWorld();
         if(r.t==0){
             ClassTestCommands.become(p,CharacterCatalog.vocation("mage"));ClassCombat.cancelActions(p);p.clearStatusEffects();r.heard.clear();
@@ -1136,6 +1136,27 @@ final class FoeTest {
         Aetheria.LOGGER.info("[ClassQA] FOE wallburst splashed={} health={} verdict={}",hurt,r.zombie==null?-1:r.zombie.getHealth(),hurt?"PASS":"FAIL");
         for(int x=-2;x<=3;x++)for(int y=FLOOR+1;y<=FLOOR+3;y++)w.setBlockState(new net.minecraft.util.math.BlockPos(x,y,6),net.minecraft.block.Blocks.AIR.getDefaultState());
         if(r.zombie!=null)r.zombie.discard();r.zombie=null;ClassCombat.cancelActions(p);r.t=0;++r.index;
+    }
+    /** F2: the Eye of the Storm goes with the stormcaller: after a long step, its closing blast strikes a foe by the new spot. */
+    private static void eyeFollow(MinecraftServer server,ServerPlayerEntity p,Run r,long now,int i){
+        if(i>0){summary(server,r);return;}
+        if(r.t==0){
+            ClassTestCommands.become(p,CharacterCatalog.vocation("stormcaller"));ClassCombat.cancelActions(p);p.clearStatusEffects();r.heard.clear();
+            if(r.cow!=null)r.cow.discard();if(r.zombie!=null)r.zombie.discard();r.cow=null;
+            r.zombie=spawn(p,EntityType.ZOMBIE,.5);if(r.zombie!=null)r.zombie.refreshPositionAndAngles(10.5,FLOOR+1,.5,90,0);
+            p.networkHandler.requestTeleport(-.5,FLOOR+1,.5,-90,0);p.setVelocity(Vec3d.ZERO);
+        }
+        if(r.t==6){
+            ResourceService.refill(p);ClassCombat.clearRecoveryForTest(p);SkillDataAttachment.set(p,SkillDataAttachment.get(p).withCooldown("stormcaller_1_1",0));
+            Aetheria.LOGGER.info("[ClassQA] FOECAST eyefollow result={}",ClassCombat.cast(p,CharacterCatalog.ability("stormcaller_1_1"),now,-1,true));
+        }
+        // A step of eight blocks towards the foe right after the cast: it then stands 3 blocks off, 11 from where the storm was raised.
+        if(r.t==10){p.networkHandler.requestTeleport(7.5,FLOOR+1,.5,-90,0);p.setVelocity(Vec3d.ZERO);}
+        if(++r.t<70)return;
+        boolean hurt=r.zombie!=null&&r.zombie.getHealth()<HEALTH;
+        if(hurt)r.pass++;else r.fail++;
+        Aetheria.LOGGER.info("[ClassQA] FOE eyefollow hurtAfterStep={} verdict={}",hurt,hurt?"PASS":"FAIL");
+        if(r.zombie!=null)r.zombie.discard();r.zombie=null;ClassCombat.cancelActions(p);p.networkHandler.requestTeleport(.5,FLOOR+1,.5,0,0);r.t=0;++r.index;
     }
     private static void summary(MinecraftServer server,Run r){
         Aetheria.LOGGER.info("[ClassQA] FOESUMMARY pass={} fail={} verdict={}",r.pass,r.fail,r.fail==0?"PASS":"FAIL");

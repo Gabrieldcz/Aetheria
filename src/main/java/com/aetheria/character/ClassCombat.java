@@ -414,6 +414,8 @@ public final class ClassCombat {
                 // F2: the light rises where each one stood up; with no room anywhere round the caster, said, and half the cost back.
                 if(stood!=null&&stood.isEmpty())ClassAbilities.denied(p,a,"message.aetheria.ability.no_room");else if(stood!=null)for(var at:stood)AbilityFx.pillar(w,at,1,col,1,24);}
             case "wave","holywave","nova","harvest","roots","curseburst","runeburst"->{double radius=zoneRadius(p,a,Math.min(7,r));ZONES.add(new Zone(p.getUuid(),a,p.getPos(),w.getTime(),0,w.getRegistryKey(),radius,1,0));
+                // F2: creatures that heed danger are told of the burst for the second before it goes off (marked where it is raised).
+                ClassAbilities.warn(p,p.getPos(),radius,22);
                 if(Set.of("wave","holywave","runeburst").contains(effect))AbilityFx.ring(w,p.getPos().add(0,.05,0),radius,col,22);
                 else if(effect.equals("roots"))AbilityFx.sigil(w,p,p.getPos(),radius,col,5,28);
                 else{AbilityFx.vortex(w,p.getPos(),radius,col,0,20);// The nova gathers before it bursts: each foe is drawn in by the distance it stands from the centre.

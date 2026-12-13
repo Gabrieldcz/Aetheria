@@ -637,7 +637,7 @@ final class FoeTest {
     }
     /** F2: the riposte answers a blow in reach, not an arrow; the arrow is told of once and the guard holds for the blow. */
     private static void riposte(MinecraftServer server,ServerPlayerEntity p,Run r,long now,int i){
-        if(i>0){summary(server,r);return;}
+        if(i>0){healRing(server,p,r,now,i-1);return;}
         var w=p.getServerWorld();
         if(r.t==0){
             ClassTestCommands.become(p,CharacterCatalog.vocation("warrior"));ClassCombat.cancelActions(p);p.clearStatusEffects();p.setHealth(p.getMaxHealth());
@@ -662,6 +662,28 @@ final class FoeTest {
         Aetheria.LOGGER.info("[ClassQA] FOE riposte told={} arrowUnanswered={} blowAnswered={} health={} verdict={}",told,arrowUnanswered,blowAnswered,r.zombie.getHealth(),ok?"PASS":"FAIL");
         p.setHealth(p.getMaxHealth());p.clearStatusEffects();r.t=0;++r.index;
     }
+    /** F2: the druid's heal draws its ring as wide as it reaches. */
+    private static void healRing(MinecraftServer server,ServerPlayerEntity p,Run r,long now,int i){
+        if(i>0){summary(server,r);return;}
+        if(r.t==0){
+            ClassTestCommands.become(p,CharacterCatalog.vocation("druid"));ClassCombat.cancelActions(p);
+            if(r.cow!=null)r.cow.discard();if(r.zombie!=null)r.zombie.discard();r.cow=r.zombie=null;
+            p.networkHandler.requestTeleport(.5,FLOOR+1,.5,0,0);p.setVelocity(Vec3d.ZERO);
+        }
+        if(r.t==6){
+            ResourceService.refill(p);ClassCombat.clearRecoveryForTest(p);SkillDataAttachment.set(p,SkillDataAttachment.get(p).withCooldown("druid_2_0",0));
+            r.heard.clear();ClassCombat.qaRangeListener=(effect,range)->{if(effect.equals("heal"))r.heard.add("reach="+String.format(java.util.Locale.ROOT,"%.2f",range));};
+            AbilityFx.qaRadiusListener=(kind,radius)->{if(kind==AbilityFx.RING)r.heard.add("ring="+String.format(java.util.Locale.ROOT,"%.2f",radius));};
+            Aetheria.LOGGER.info("[ClassQA] FOECAST healring result={}",ClassCombat.cast(p,CharacterCatalog.ability("druid_2_0"),now,-1,true));
+        }
+        if(++r.t<40)return;
+        ClassCombat.qaRangeListener=null;AbilityFx.qaRadiusListener=null;
+        var reach=r.heard.stream().filter(h->h.startsWith("reach=")).map(h->h.substring(6)).findFirst().orElse("?");
+        boolean ok=r.heard.contains("ring="+reach);
+        if(ok)r.pass++;else r.fail++;
+        Aetheria.LOGGER.info("[ClassQA] FOE healring seen={} verdict={}",r.heard,ok?"PASS":"FAIL");
+        r.t=0;++r.index;
+    }
     private static void summary(MinecraftServer server,Run r){
         Aetheria.LOGGER.info("[ClassQA] FOESUMMARY pass={} fail={} verdict={}",r.pass,r.fail,r.fail==0?"PASS":"FAIL");
         finish(server,r);
@@ -675,7 +697,7 @@ final class FoeTest {
         };
     }
     private static void finish(MinecraftServer server,Run r){
-        com.aetheria.registry.ModSounds.qaListener=null;com.aetheria.registry.ModSounds.qaPitchListener=null;AbilityFx.qaListener=null;ClassCombat.qaRangeListener=null;BAND.forEach(LivingEntity::discard);BAND.clear();if(r.cow!=null)r.cow.discard();if(r.zombie!=null)r.zombie.discard();run=null;Aetheria.LOGGER.info("[ClassQA] FOEDONE");
+        com.aetheria.registry.ModSounds.qaListener=null;com.aetheria.registry.ModSounds.qaPitchListener=null;AbilityFx.qaListener=null;ClassCombat.qaRangeListener=null;AbilityFx.qaRadiusListener=null;BAND.forEach(LivingEntity::discard);BAND.clear();if(r.cow!=null)r.cow.discard();if(r.zombie!=null)r.zombie.discard();run=null;Aetheria.LOGGER.info("[ClassQA] FOEDONE");
         if(r.stop)server.stop(false);
     }
     private FoeTest(){}

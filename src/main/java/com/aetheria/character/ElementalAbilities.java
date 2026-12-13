@@ -700,7 +700,7 @@ final class ElementalAbilities {
                 int t=ClassCombat.buffTicks(p,a,80);GLIDE.put(id,now+t);ALOFT.remove(id);SOFT_LANDING.put(id,now+t+40);
                 p.addStatusEffect(new StatusEffectInstance(StatusEffects.SLOW_FALLING,t,0,false,false));if(ClassCombat.augmented(p,a,AbilityMath.Augment.BUFF))ClassCombat.absorb(p,4);
                 AbilityFx.vortex(w,p.getPos(),2.2,c,1,16);AbilityFx.ring(w,p.getPos().add(0,.05,0),2.2,c,10);sound(w,p.getPos(),1,1.1F,"wind_gust");
-                ClassAbilities.arrive(p,a,16);
+                ClassAbilities.arriveOnLanding(p,a,4);
             }
             case "tornado"->{
                 Vec3d f=flat(dir),start=snap(p,p.getPos().add(f.multiply(2)));double radius=ClassCombat.zoneRadius(p,a,2.6),speed=.28;

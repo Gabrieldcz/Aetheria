@@ -84,7 +84,21 @@ final class ClassAbilities {
     static void landed(net.minecraft.server.world.ServerWorld w,Vec3d at,String sound,float pitch){com.aetheria.registry.ModSounds.play(w,at.add(0,1,0),sound,SoundCategory.PLAYERS,.8F,pitch);}
     static void arrive(ServerPlayerEntity p,CharacterCatalog.Ability a,int after){
         if(!ClassCombat.augmented(p,a,AbilityMath.Augment.MOBILITY))return;
-        later(p,after,q->{var w=q.getServerWorld();for(var e:ClassCombat.around(q,q.getPos().add(0,.5,0),2.5))ClassCombat.hit(q,e,a,AbilityMath.MOBILITY_SHOCK_POWER);q.addStatusEffect(new StatusEffectInstance(StatusEffects.SPEED,60,0));AbilityFx.ring(w,q.getPos().add(0,.05,0),2.5,ClassCombat.color(a),12);});
+        later(p,after,q->shock(q,a));
+    }
+    /**
+     * F2: for a leap, the shock waits for the landing itself: from `after` ticks on it goes off on the first tick the player
+     * stands on the ground (or in water), and at the latest `after+120` ticks (a slow glide), wherever they are.
+     */
+    static void arriveOnLanding(ServerPlayerEntity p,CharacterCatalog.Ability a,int after){
+        if(!ClassCombat.augmented(p,a,AbilityMath.Augment.MOBILITY))return;
+        later(p,after,q->awaitLanding(q,a,120));
+    }
+    private static void awaitLanding(ServerPlayerEntity q,CharacterCatalog.Ability a,int left){
+        if(left<=0||q.isOnGround()||q.isTouchingWater()){com.aetheria.util.QaCounters.bump(q.isOnGround()?"shock_landed":"shock_airborne");shock(q,a);}else later(q,1,qq->awaitLanding(qq,a,left-1));
+    }
+    private static void shock(ServerPlayerEntity q,CharacterCatalog.Ability a){
+        {var w=q.getServerWorld();for(var e:ClassCombat.around(q,q.getPos().add(0,.5,0),2.5))ClassCombat.hit(q,e,a,AbilityMath.MOBILITY_SHOCK_POWER);q.addStatusEffect(new StatusEffectInstance(StatusEffects.SPEED,60,0));AbilityFx.ring(w,q.getPos().add(0,.05,0),2.5,ClassCombat.color(a),12);}
     }
     private static int col(CharacterCatalog.Ability a){return ClassCombat.color(a);}
     private static Vec3d flat(Vec3d dir){var h=new Vec3d(dir.x,0,dir.z);return h.lengthSquared()<1e-6?new Vec3d(0,0,1):h.normalize();}

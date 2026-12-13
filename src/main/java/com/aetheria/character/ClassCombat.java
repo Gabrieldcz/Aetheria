@@ -387,7 +387,7 @@ public final class ClassCombat {
         switch(effect){
             case "dash","lunge","leap"->{Vec3d from=p.getPos();SkillEffects.dash(p,dir,effect.equals("lunge")?1:1.15,effect.equals("leap")?.55:.1);Vec3d across=new Vec3d(dir.x,0,dir.z);if(across.lengthSquared()<1e-2)across=Vec3d.fromPolar(0,p.getYaw());AbilityFx.streak(w,from.add(0,1,0),from.add(across.normalize().multiply(4)).add(0,1,0),.5,col,false,10);
                 for(int after:AbilityMath.followUpTicks(effect))CASTS.add(new Cast(p.getUuid(),derived(a,"strike",Math.min(4,r),.65F),o,dir,w.getTime(),after,w.getRegistryKey(),true,cast.lock(),cast.assist()));
-                ClassAbilities.arrive(p,a,10);}
+                if(effect.equals("leap"))ClassAbilities.arriveOnLanding(p,a,4);else ClassAbilities.arrive(p,a,10);}
             case "blink"->{Vec3d from=p.getPos(),goal=path(p,dir,r);
                 if(teleport(p,goal)){AbilityFx.burst(w,from.add(0,1,0),1,col);AbilityFx.streak(w,from.add(0,1,0),goal.add(0,1,0),.35,col,false,8);AbilityFx.burst(w,goal.add(0,1,0),1,col);p.addStatusEffect(new StatusEffectInstance(StatusEffects.INVISIBILITY,20,0,false,false));AMBUSH.put(p.getUuid(),w.getTime()+60);ClassAbilities.arrive(p,a,1);}}
             case "guard"->{int t=buffTicks(p,a,60);p.addStatusEffect(new StatusEffectInstance(StatusEffects.RESISTANCE,t,1));AbilityFx.dome(w,p,p.getPos(),1.25,col,0,t);absorb(p,4+(augmented(p,a,AbilityMath.Augment.BUFF)?4:0));

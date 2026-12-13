@@ -745,7 +745,7 @@ final class FoeTest {
     }
     /** F2: the Maelstrom shows its implosion's 3.6 m from the start, inside the wider pull. */
     private static void maelstromWarning(MinecraftServer server,ServerPlayerEntity p,Run r,long now,int i){
-        if(i>0){summary(server,r);return;}
+        if(i>0){quake(server,p,r,now,i-1);return;}
         if(r.t==0){
             ClassTestCommands.become(p,CharacterCatalog.vocation("hydromancer"));ClassCombat.cancelActions(p);p.clearStatusEffects();
             p.networkHandler.requestTeleport(.5,FLOOR+1,.5,0,35);p.setVelocity(Vec3d.ZERO);
@@ -760,6 +760,27 @@ final class FoeTest {
         boolean ok=r.heard.contains("warn=3.60")&&r.heard.contains("ring=3.60");
         if(ok)r.pass++;else r.fail++;
         Aetheria.LOGGER.info("[ClassQA] FOE maelstromwarning seen={} verdict={}",r.heard,ok?"PASS":"FAIL");
+        ClassCombat.cancelActions(p);r.t=0;++r.index;
+    }
+    /** F2: the storm sphere and the rain of spears shake the camera, as their shake values always said. */
+    private static final List<String[]> QUAKE=List.of(new String[]{"balllightning","stormcaller","stormcaller_2_0"},new String[]{"spearrain","lancer","lancer_1_1"});
+    private static void quake(MinecraftServer server,ServerPlayerEntity p,Run r,long now,int i){
+        if(i>=QUAKE.size()){summary(server,r);return;}
+        var c=QUAKE.get(i);
+        if(r.t==0){
+            ClassTestCommands.become(p,CharacterCatalog.vocation(c[1]));ClassCombat.cancelActions(p);p.clearStatusEffects();
+            p.networkHandler.requestTeleport(.5,FLOOR+1,.5,0,c[0].equals("spearrain")?20:0);p.setVelocity(Vec3d.ZERO);
+        }
+        if(r.t==6){
+            ResourceService.refill(p);ClassCombat.clearRecoveryForTest(p);SkillDataAttachment.set(p,SkillDataAttachment.get(p).withCooldown(c[2],0));
+            r.refunds0=com.aetheria.util.QaCounters.get("shake_sent");
+            Aetheria.LOGGER.info("[ClassQA] FOECAST quake-{} result={}",c[0],ClassCombat.cast(p,CharacterCatalog.ability(c[2]),now,-1,true));
+        }
+        if(++r.t<90)return;
+        int shakes=com.aetheria.util.QaCounters.get("shake_sent")-r.refunds0;
+        boolean ok=shakes>=1;
+        if(ok)r.pass++;else r.fail++;
+        Aetheria.LOGGER.info("[ClassQA] FOE quake-{} shakes={} verdict={}",c[0],shakes,ok?"PASS":"FAIL");
         ClassCombat.cancelActions(p);r.t=0;++r.index;
     }
     private static void summary(MinecraftServer server,Run r){

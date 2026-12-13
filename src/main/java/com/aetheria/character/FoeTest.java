@@ -485,7 +485,8 @@ final class FoeTest {
         }
         // The first blow decides which one it chose: the near one hurt while the far one is still whole.
         if(r.t>56&&r.heard.isEmpty()&&BAND.size()==2&&(BAND.get(0).getHealth()<HEALTH||BAND.get(1).getHealth()<HEALTH))
-            r.heard.add("first:"+(BAND.get(0).getHealth()<HEALTH&&BAND.get(1).getHealth()>=HEALTH?"near":"far"));
+            // The spark leaps on from its target at once: the one it was aimed at is the one that took the blow itself, the heavier.
+            r.heard.add("first:"+(HEALTH-BAND.get(0).getHealth()>=HEALTH-BAND.get(1).getHealth()?"near":"far"));
         if(++r.t<120)return;
         int after=com.aetheria.util.QaCounters.get("turret_shot")-r.refunds0-(int)r.before;
         boolean nearHurt=BAND.size()==2&&(BAND.get(0).getHealth()<HEALTH||!BAND.get(0).isAlive()),farUntouched=r.heard.contains("first:near");

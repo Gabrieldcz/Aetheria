@@ -569,7 +569,7 @@ final class ElementalAbilities {
             }
             case "ashmantle"->{
                 int t=ClassCombat.buffTicks(p,a,200);ASH.put(id,now+t);
-                p.addStatusEffect(new StatusEffectInstance(StatusEffects.FIRE_RESISTANCE,t,0));ClassCombat.absorb(p,5+(ClassCombat.augmented(p,a,AbilityMath.Augment.BUFF)?4:0));p.extinguish();
+                p.addStatusEffect(new StatusEffectInstance(StatusEffects.FIRE_RESISTANCE,t,0));ClassCombat.absorb(p,5+(ClassCombat.augmented(p,a,AbilityMath.Augment.BUFF)?4:0),t);p.extinguish();// F2: the hearts last as long as the mantle (they used to outlast it by 2 s).
                 AbilityFx.aura(w,p,p.getPos(),1.1,c,4,t);AbilityFx.burst(w,p.getEyePos(),1.2,c);sound(w,p.getPos(),1,1,"flame_torrent","power_up");
             }
             case "chaincombust"->{
@@ -921,7 +921,7 @@ final class ElementalAbilities {
             }
             case "crystalarmor"->{
                 int t=ClassCombat.buffTicks(p,a,200);CRYSTAL.put(id,now+t);
-                p.addStatusEffect(new StatusEffectInstance(StatusEffects.RESISTANCE,t,0));ClassCombat.absorb(p,6+(ClassCombat.augmented(p,a,AbilityMath.Augment.BUFF)?4:0));
+                p.addStatusEffect(new StatusEffectInstance(StatusEffects.RESISTANCE,t,0));ClassCombat.absorb(p,6+(ClassCombat.augmented(p,a,AbilityMath.Augment.BUFF)?4:0),t);// F2: as long as the armour, which is heard ending.
                 AbilityFx.aura(w,p,p.getPos(),1.1,c,7,t);AbilityFx.dome(w,p,p.getPos(),1.25,c,2,40);sound(w,p.getPos(),1,1.1F,"ice_tomb","stone_skin");
             }
             case "frozentomb"->{

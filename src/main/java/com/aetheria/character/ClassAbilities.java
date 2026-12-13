@@ -263,7 +263,7 @@ final class ClassAbilities {
             case "staticfield"->{var e=ClassCombat.around(p,center.add(0,1,0),radius).stream().min(Comparator.comparingDouble(v->v.squaredDistanceTo(p))).orElse(null);if(e!=null&&ClassCombat.hit(p,e,a,1)>0){AbilityFx.beam(w,p.getPos().add(0,1.2,0),e.getBoundingBox().getCenter(),.14,c,true,5);com.aetheria.registry.ModSounds.play(w,e.getPos(),"spark_zap",SoundCategory.PLAYERS,.5F,1.3F);}}
             case "anthem"->{for(var friend:ClassCombat.allies(p,center,radius)){friend.addStatusEffect(new StatusEffectInstance(StatusEffects.STRENGTH,50,0,false,true));friend.addStatusEffect(new StatusEffectInstance(StatusEffects.SPEED,50,0,false,true));}AbilityFx.ring(w,center.add(0,.05,0),radius,c,16);}
             case "ballad"->{boolean bless=ClassCombat.augmented(p,a,AbilityMath.Augment.HEAL);float heal=Math.min(3,ClassCombat.power(p,a)*.4F)*(bless?AbilityMath.HEAL_BONUS:1);for(var friend:ClassCombat.allies(p,center,radius)){friend.heal(heal);friend.addStatusEffect(new StatusEffectInstance(StatusEffects.REGENERATION,30,0,false,true));if(bless)ClassCombat.cleanse(friend);}AbilityFx.ring(w,center.add(0,.05,0),radius,c,12);}
-            case "lullaby"->{for(var e:ClassCombat.around(p,center.add(0,.6,0),radius)){ClassCombat.status(p,a,e,StatusEffects.SLOWNESS,age>=50?40:15,age>=50?4:1);ClassCombat.state(e,ComboRules.State.CHILL,now);}if(age==50){AbilityFx.burst(w,center.add(0,1,0),radius*.5,c);com.aetheria.registry.ModSounds.play(w,center,"holy_chime",SoundCategory.PLAYERS,.7F,.6F);}}
+            case "lullaby"->{for(var e:ClassCombat.around(p,center.add(0,.6,0),radius)){ClassCombat.status(p,a,e,StatusEffects.SLOWNESS,age>=50?40:15,age>=50?4:1);ClassCombat.state(e,ComboRules.State.CHILL,now);if(age>=50)sleep(e,now);}if(age==50){AbilityFx.burst(w,center.add(0,1,0),radius*.5,c);com.aetheria.registry.ModSounds.play(w,center,"holy_chime",SoundCategory.PLAYERS,.7F,.6F);}}
             case "stasis"->{for(var e:ClassCombat.around(p,center.add(0,.6,0),radius)){ClassCombat.status(p,a,e,StatusEffects.SLOWNESS,15,3);ClassCombat.state(e,ComboRules.State.CHILL,now);}}
             case "firepool"->{for(var e:ClassCombat.around(p,center.add(0,.5,0),radius)){ClassCombat.hit(p,e,a,1);e.setOnFireFor(2);}w.spawnParticles(net.minecraft.particle.ParticleTypes.FLAME,center.x,center.y+.2,center.z,10,radius*.4,.05,radius*.4,.01);}
             case "acidflask"->{for(var e:ClassCombat.around(p,center.add(0,.5,0),radius)){ClassCombat.hit(p,e,a,.5F);ClassCombat.status(p,a,e,StatusEffects.WEAKNESS,40,0);}}
@@ -283,7 +283,24 @@ final class ClassAbilities {
         w.spawnParticles(new net.minecraft.particle.BlockStateParticleEffect(net.minecraft.particle.ParticleTypes.BLOCK,w.getBlockState(p.getBlockPos().down())),p.getX(),p.getY()+.1,p.getZ(),24,l.radius()*.4,.05,l.radius()*.4,.15);
         com.aetheria.registry.ModSounds.play(w,p.getPos(),"earth_quake",SoundCategory.PLAYERS,1,1);p.fallDistance=0;arrive(p,a,0);com.aetheria.util.QaCounters.bump("leap_slam");
     }
+    /** F2: those the Lullaby puts to sleep: until when, the health they fell asleep with, and when a blow last woke them. */
+    private record Asleep(net.minecraft.entity.mob.MobEntity mob,long until,float health){}
+    private static final Map<UUID,Asleep> ASLEEP=new HashMap<>();
+    private static final Map<UUID,Long> WOKEN=new HashMap<>();
+    /** An ordinary creature falls asleep for 2 s (renewed by every pulse); a boss only keeps the slowness; one woken by a blow stays awake 3 s. */
+    private static void sleep(LivingEntity e,long now){
+        if(!(e instanceof net.minecraft.entity.mob.MobEntity mob)||ClassCombat.boss(e)||WOKEN.getOrDefault(e.getUuid(),Long.MIN_VALUE)>now)return;
+        var before=ASLEEP.get(e.getUuid());ASLEEP.put(e.getUuid(),new Asleep(mob,now+40,before==null?e.getHealth():Math.min(before.health(),e.getHealth())));
+    }
+    static boolean asleep(LivingEntity e){return ASLEEP.containsKey(e.getUuid());}
     static void tick(net.minecraft.server.MinecraftServer server){
+        // The sleepers: no target, no path, nothing drawn; a blow wakes them.
+        if(!ASLEEP.isEmpty())for(var it=ASLEEP.values().iterator();it.hasNext();){var s=it.next();var mob=s.mob();long now=mob.getWorld().getTime();
+            if(!mob.isAlive()||mob.isRemoved()||now>=s.until()){it.remove();continue;}
+            if(mob.getHealth()<s.health()-.01F){it.remove();WOKEN.put(mob.getUuid(),now+60);com.aetheria.util.QaCounters.bump("lullaby_woken");continue;}
+            mob.setTarget(null);mob.getNavigation().stop();if(mob.isUsingItem())mob.stopUsingItem();mob.setAttacking(false);
+        }
+        if(WOKEN.size()>256)WOKEN.clear();
         if(!TASKS.isEmpty()){var due=new ArrayList<Task>();for(var it=TASKS.iterator();it.hasNext();){var t=it.next();var p=ClassCombat.player(server,t.player());if(p==null||p.getWorld().getRegistryKey()!=t.world()){it.remove();drop(t);continue;}if(p.getServerWorld().getTime()>=t.due()){due.add(t);it.remove();}}
             for(var t:due){var p=ClassCombat.player(server,t.player());if(p!=null)t.run().accept(p);}}
         for(var it=FIELDS.iterator();it.hasNext();){var f=it.next();var p=ClassCombat.player(server,f.player());if(p==null||p.getWorld().getRegistryKey()!=f.world()||!CharacterService.get(p).vocation().equals(f.skill().owner())){it.remove();continue;}
@@ -312,6 +329,6 @@ final class ClassAbilities {
         if(com.aetheria.registry.ModSounds.qaListener!=null)com.aetheria.registry.ModSounds.qaListener.accept("delayed_fizzle",at);
         w.playSound(null,at.x,at.y,at.z,net.minecraft.sound.SoundEvents.BLOCK_FIRE_EXTINGUISH,SoundCategory.PLAYERS,.6F,1);
     }
-    static void clear(){TASKS.clear();FIELDS.clear();LEAPS.clear();HISTORY.clear();DELAYED.clear();ORPHANED.clear();CATALYST.clear();LAST.clear();BEFORE_LAST.clear();com.aetheria.util.HazardZones.clear();}
+    static void clear(){ASLEEP.clear();WOKEN.clear();TASKS.clear();FIELDS.clear();LEAPS.clear();HISTORY.clear();DELAYED.clear();ORPHANED.clear();CATALYST.clear();LAST.clear();BEFORE_LAST.clear();com.aetheria.util.HazardZones.clear();}
     private ClassAbilities(){}
 }

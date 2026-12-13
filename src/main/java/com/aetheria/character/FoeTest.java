@@ -1209,7 +1209,7 @@ final class FoeTest {
     }
     /** F2: the Dragon Leap covers its shown reach with nobody in the look, and comes down on a nearer foe that is aimed at. */
     private static void jumpReach(MinecraftServer server,ServerPlayerEntity p,Run r,long now,int i){
-        if(i>1){summary(server,r);return;}
+        if(i>1){wallReach(server,p,r,now,i-2);return;}
         boolean aimed=i==1;
         if(r.t==0){
             ClassTestCommands.become(p,CharacterCatalog.vocation("lancer"));ClassCombat.cancelActions(p);p.clearStatusEffects();r.heard.clear();
@@ -1229,6 +1229,28 @@ final class FoeTest {
         if(ok)r.pass++;else r.fail++;
         Aetheria.LOGGER.info("[ClassQA] FOE jump-{} travelled={} reach={} verdict={}",aimed?"aimed":"open",d,reach,ok?"PASS":"FAIL");
         if(r.zombie!=null)r.zombie.discard();r.zombie=null;r.heard.clear();ClassCombat.cancelActions(p);p.networkHandler.requestTeleport(.5,FLOOR+1,.5,0,0);r.t=0;++r.index;
+    }
+    /** F2: the Earth Wall rises where the look meets the ground, up to its shown reach, instead of always 2.6 m off. */
+    private static void wallReach(MinecraftServer server,ServerPlayerEntity p,Run r,long now,int i){
+        if(i>1){summary(server,r);return;}
+        var w=p.getServerWorld();float pitch=i==0?20:0;
+        if(r.t==0){
+            ClassTestCommands.become(p,CharacterCatalog.vocation("geomancer"));ClassCombat.cancelActions(p);p.clearStatusEffects();r.heard.clear();
+            if(r.cow!=null)r.cow.discard();if(r.zombie!=null)r.zombie.discard();r.cow=r.zombie=null;
+            p.networkHandler.requestTeleport(.5,FLOOR+1,.5,0,pitch);p.setVelocity(Vec3d.ZERO);
+        }
+        if(r.t==6){
+            ResourceService.refill(p);ClassCombat.clearRecoveryForTest(p);SkillDataAttachment.set(p,SkillDataAttachment.get(p).withCooldown("geomancer_0_0",0));
+            Aetheria.LOGGER.info("[ClassQA] FOECAST wall-{} result={}",(int)pitch,ClassCombat.cast(p,CharacterCatalog.ability("geomancer_0_0"),now,-1,true));
+        }
+        if(++r.t<50)return;
+        // The wall's middle column stands on x=0; its first block along the look (z) is where it rose.
+        int at=-1;for(int z=1;z<=10&&at<0;z++)if(!w.getBlockState(new net.minecraft.util.math.BlockPos(0,FLOOR+2,z)).isAir())at=z;
+        double reach=ClassCombat.range(p,CharacterCatalog.ability("geomancer_0_0")),expect=Math.min(reach,pitch>0?1.62/Math.tan(Math.toRadians(pitch)):reach);
+        boolean ok=at>=0&&Math.abs(at-expect)<=1.2;
+        if(ok)r.pass++;else r.fail++;
+        Aetheria.LOGGER.info("[ClassQA] FOE wall-{} wallAtZ={} expected={} reach={} verdict={}",(int)pitch,at,String.format(java.util.Locale.ROOT,"%.2f",expect),reach,ok?"PASS":"FAIL");
+        ClassCombat.cancelActions(p);p.networkHandler.requestTeleport(.5,FLOOR+1,.5,0,0);r.t=0;++r.index;
     }
     private static void summary(MinecraftServer server,Run r){
         Aetheria.LOGGER.info("[ClassQA] FOESUMMARY pass={} fail={} verdict={}",r.pass,r.fail,r.fail==0?"PASS":"FAIL");

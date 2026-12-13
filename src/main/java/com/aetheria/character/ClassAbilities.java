@@ -177,7 +177,9 @@ final class ClassAbilities {
                 leap(p,a,now,radius);}
             case "spearrain"->{var h=flat(dir);double radius=ClassCombat.zoneRadius(p,a,1.8);
                 for(int i=0;i<5;i++){double d=2.5+i*Math.max(1.5,(r-2.5)/4.6);Vec3d at=snap(p,p.getPos().add(h.multiply(d)));int delay=10+i*5;AbilityFx.telegraph(w,at,radius,c,delay,2);
-                    later(p,delay,q->{var qw=q.getServerWorld();AbilityFx.pillar(qw,at,.25,c,2,8);AbilityFx.burst(qw,at.add(0,.4,0),radius*.8,c);for(var e:ClassCombat.around(q,at.add(0,.6,0),radius))ClassCombat.hit(q,e,a,1);com.aetheria.registry.ModSounds.play(qw,at,"arrow_hit",SoundCategory.PLAYERS,.8F,.7F);});}}
+                    later(p,delay,q->{var qw=q.getServerWorld();AbilityFx.pillar(qw,at,.25,c,2,8);AbilityFx.burst(qw,at.add(0,.4,0),radius*.8,c);for(var e:ClassCombat.around(q,at.add(0,.6,0),radius))ClassCombat.hit(q,e,a,1);com.aetheria.registry.ModSounds.play(qw,at,"arrow_hit",SoundCategory.PLAYERS,.8F,.7F);
+                        // F2: each spear that lands shakes the ground a little, the rumble its table always promised.
+                        ClassCombat.shake(qw,"spearrain",at,radius);});}}
             case "whirl"->{double radius=Math.max(2.5,r);for(var e:ClassCombat.targets(p,p.getPos().add(0,1,0),radius))ClassCombat.hit(p,e,a,1);AbilityFx.slash(w,p,dir,radius,c,AbilityFx.SPIN,7);
                 if(!cast.echo())for(int after:AbilityMath.followUpTicks(effect))ClassCombat.CASTS.add(new ClassCombat.Cast(p.getUuid(),ClassCombat.derived(a,effect,a.range(),1),o,dir,now,after,w.getRegistryKey(),true,cast.lock(),cast.assist()));}
             case "updraft"->{double radius=ClassCombat.zoneRadius(p,a,4);for(var e:ClassCombat.targets(p,p.getPos().add(0,.6,0),radius)){ClassCombat.hit(p,e,a,1);if(!ClassCombat.boss(e)){e.setVelocity(e.getVelocity().x*.3,.95,e.getVelocity().z*.3);e.velocityModified=true;}}

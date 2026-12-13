@@ -726,7 +726,7 @@ final class FoeTest {
     }
     /** F2: the Vacuum shows where its blow will land (2.4 m), smaller than where it pulls. */
     private static void vacuumWarning(MinecraftServer server,ServerPlayerEntity p,Run r,long now,int i){
-        if(i>0){summary(server,r);return;}
+        if(i>0){maelstromWarning(server,p,r,now,i-1);return;}
         if(r.t==0){
             ClassTestCommands.become(p,CharacterCatalog.vocation("aeromancer"));ClassCombat.cancelActions(p);p.clearStatusEffects();
             p.networkHandler.requestTeleport(.5,FLOOR+1,.5,0,35);p.setVelocity(Vec3d.ZERO);
@@ -741,6 +741,25 @@ final class FoeTest {
         boolean ok=r.heard.contains("2.40");
         if(ok)r.pass++;else r.fail++;
         Aetheria.LOGGER.info("[ClassQA] FOE vacuumwarning telegraphs={} verdict={}",r.heard,ok?"PASS":"FAIL");
+        ClassCombat.cancelActions(p);r.t=0;++r.index;
+    }
+    /** F2: the Maelstrom shows its implosion's 3.6 m from the start, inside the wider pull. */
+    private static void maelstromWarning(MinecraftServer server,ServerPlayerEntity p,Run r,long now,int i){
+        if(i>0){summary(server,r);return;}
+        if(r.t==0){
+            ClassTestCommands.become(p,CharacterCatalog.vocation("hydromancer"));ClassCombat.cancelActions(p);p.clearStatusEffects();
+            p.networkHandler.requestTeleport(.5,FLOOR+1,.5,0,35);p.setVelocity(Vec3d.ZERO);
+        }
+        if(r.t==6){
+            ResourceService.refill(p);ClassCombat.clearRecoveryForTest(p);SkillDataAttachment.set(p,SkillDataAttachment.get(p).withCooldown("hydromancer_2_1",0));
+            r.heard.clear();AbilityFx.qaRadiusListener=(kind,radius)->{if(kind==AbilityFx.TELEGRAPH||kind==AbilityFx.RING)r.heard.add((kind==AbilityFx.RING?"ring=":"warn=")+String.format(java.util.Locale.ROOT,"%.2f",radius));};
+            Aetheria.LOGGER.info("[ClassQA] FOECAST maelstromwarning result={}",ClassCombat.cast(p,CharacterCatalog.ability("hydromancer_2_1"),now,-1,true));
+        }
+        if(++r.t<100)return;
+        AbilityFx.qaRadiusListener=null;
+        boolean ok=r.heard.contains("warn=3.60")&&r.heard.contains("ring=3.60");
+        if(ok)r.pass++;else r.fail++;
+        Aetheria.LOGGER.info("[ClassQA] FOE maelstromwarning seen={} verdict={}",r.heard,ok?"PASS":"FAIL");
         ClassCombat.cancelActions(p);r.t=0;++r.index;
     }
     private static void summary(MinecraftServer server,Run r){

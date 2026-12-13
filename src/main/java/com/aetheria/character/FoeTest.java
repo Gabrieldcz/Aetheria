@@ -1353,7 +1353,7 @@ final class FoeTest {
     }
     /** F2: the Fire Dash's soft landing lasts until the ground is reached: off a 60-block drop, the fall still does not hurt. */
     private static void longFall(MinecraftServer server,ServerPlayerEntity p,Run r,long now,int i){
-        if(i>0){summary(server,r);return;}
+        if(i>0){rallyAbsorb(server,p,r,now,i-1);return;}
         var w=p.getServerWorld();var ledge=new net.minecraft.util.math.BlockPos(0,FLOOR+59,0);
         if(r.t==0){
             ClassTestCommands.become(p,CharacterCatalog.vocation("pyromancer"));ClassCombat.cancelActions(p);p.clearStatusEffects();r.heard.clear();
@@ -1373,6 +1373,28 @@ final class FoeTest {
         Aetheria.LOGGER.info("[ClassQA] FOE longfall landedAfterTicks={} healthLost={} verdict={}",r.heard,lost,ok?"PASS":"FAIL");
         w.setBlockState(ledge,net.minecraft.block.Blocks.AIR.getDefaultState());
         p.setHealth(p.getMaxHealth());r.heard.clear();ClassCombat.cancelActions(p);p.networkHandler.requestTeleport(.5,FLOOR+1,.5,0,0);r.t=0;++r.index;
+    }
+    /** F2: with Persistence, the Last Breath shout grants the 4 absorption the augment promises. */
+    private static void rallyAbsorb(MinecraftServer server,ServerPlayerEntity p,Run r,long now,int i){
+        if(i>0){summary(server,r);return;}
+        if(r.t==0){
+            ClassTestCommands.become(p,CharacterCatalog.vocation("berserker"));ClassCombat.cancelActions(p);p.clearStatusEffects();p.setAbsorptionAmount(0);r.heard.clear();
+            if(r.cow!=null)r.cow.discard();if(r.zombie!=null)r.zombie.discard();r.cow=r.zombie=null;
+            p.networkHandler.requestTeleport(.5,FLOOR+1,.5,0,0);p.setVelocity(Vec3d.ZERO);
+        }
+        if(r.t==2){var d=SkillDataAttachment.get(p);var nodes=new java.util.ArrayList<>(d.nodes());nodes.add("berserker_b2_b");
+            SkillDataAttachment.set(p,new com.aetheria.skills.PlayerSkillData(d.skillPoints(),d.learned(),d.toggles(),d.cooldowns(),nodes));}
+        if(r.t==6){
+            ResourceService.refill(p);ClassCombat.clearRecoveryForTest(p);SkillDataAttachment.set(p,SkillDataAttachment.get(p).withCooldown("berserker_2_1",0));
+            Aetheria.LOGGER.info("[ClassQA] FOECAST rallyabsorb augmented={} result={}",CharacterService.summary(p).augmented("berserker_2_1"),ClassCombat.cast(p,CharacterCatalog.ability("berserker_2_1"),now,-1,true));
+        }
+        if(++r.t<30)return;
+        float absorbed=p.getAbsorptionAmount();boolean ok=absorbed>=3.9F;
+        if(ok)r.pass++;else r.fail++;
+        Aetheria.LOGGER.info("[ClassQA] FOE rallyabsorb absorption={} verdict={}",absorbed,ok?"PASS":"FAIL");
+        var d=SkillDataAttachment.get(p);var nodes=new java.util.ArrayList<>(d.nodes());nodes.remove("berserker_b2_b");
+        SkillDataAttachment.set(p,new com.aetheria.skills.PlayerSkillData(d.skillPoints(),d.learned(),d.toggles(),d.cooldowns(),nodes));
+        p.setAbsorptionAmount(0);p.clearStatusEffects();ClassCombat.cancelActions(p);r.t=0;++r.index;
     }
     private static void summary(MinecraftServer server,Run r){
         Aetheria.LOGGER.info("[ClassQA] FOESUMMARY pass={} fail={} verdict={}",r.pass,r.fail,r.fail==0?"PASS":"FAIL");

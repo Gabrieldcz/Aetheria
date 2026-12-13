@@ -415,7 +415,7 @@ public final class ClassCombat {
                 if(stood!=null&&stood.isEmpty())ClassAbilities.denied(p,a,"message.aetheria.ability.no_room");else if(stood!=null)for(var at:stood)AbilityFx.pillar(w,at,1,col,1,24);}
             case "wave","holywave","nova","harvest","roots","curseburst","runeburst"->{double radius=zoneRadius(p,a,Math.min(7,r));ZONES.add(new Zone(p.getUuid(),a,p.getPos(),w.getTime(),0,w.getRegistryKey(),radius,1,0));
                 if(Set.of("wave","holywave","runeburst").contains(effect))AbilityFx.ring(w,p.getPos().add(0,.05,0),radius,col,22);
-                else if(effect.equals("roots"))AbilityFx.sigil(w,null,p.getPos(),radius,col,5,28);
+                else if(effect.equals("roots"))AbilityFx.sigil(w,p,p.getPos(),radius,col,5,28);
                 else{AbilityFx.vortex(w,p.getPos(),radius,col,0,20);// The nova gathers before it bursts: each foe is drawn in by the distance it stands from the centre.
                 if(effect.equals("nova"))for(var e:targets(p,p.getPos(),radius))if(!boss(e)){Vec3d to=p.getPos().subtract(e.getPos());double d=to.length();if(d>1.2){e.setVelocity(to.normalize().multiply(Math.min(1.1,d*.2)).add(0,.3,0));e.velocityModified=true;}}}}
             case "meteor","trap","runetrap","thorns","poisoncloud","turret"->{Vec3d center=AimService.ground(p,cast,o,dir,r);boolean trap=effect.equals("trap")||effect.equals("runetrap");
@@ -550,8 +550,12 @@ public final class ClassCombat {
         var sound=onWall?arrow?net.minecraft.sound.SoundEvents.ENTITY_ARROW_HIT:w.getBlockState(wall.getBlockPos()).getSoundGroup().getHitSound():net.minecraft.sound.SoundEvents.BLOCK_FIRE_EXTINGUISH;
         w.playSound(null,at.x,at.y,at.z,sound,SoundCategory.PLAYERS,onWall?arrow?.7F:.9F:.25F,onWall?arrow?1.2F:.8F:1.4F+w.random.nextFloat()*.2F);
     }
+    /** The bursts raised around their caster, which keep to the caster until they go off. */
+    static final Set<String> CASTER_CENTRED=Set.of("wave","holywave","nova","harvest","roots","curseburst","runeburst");
     private static void tickZones(net.minecraft.server.MinecraftServer server){
-        var nextZones=new ArrayList<Zone>();for(var z:ZONES){var p=player(server,z.player());if(p==null||p.getWorld().getRegistryKey()!=z.world())continue;var w=p.getServerWorld();long age=w.getTime()-z.start();String kind=z.skill().effect();boolean trap=kind.equals("trap")||kind.equals("runetrap");double radius=z.radius();
+        var nextZones=new ArrayList<Zone>();for(var z0:ZONES){var p=player(server,z0.player());if(p==null||p.getWorld().getRegistryKey()!=z0.world())continue;var w=p.getServerWorld();
+            // F2: a burst raised around its caster goes off around the caster, wherever the second's wait has carried them (within 8 blocks), not on the spot left behind.
+            var z=CASTER_CENTRED.contains(z0.skill().effect())&&p.getPos().squaredDistanceTo(z0.center())<64?new Zone(z0.player(),z0.skill(),p.getPos(),z0.start(),z0.pulses(),z0.world(),z0.radius(),z0.maxPulses(),z0.fx()):z0;long age=w.getTime()-z.start();String kind=z.skill().effect();boolean trap=kind.equals("trap")||kind.equals("runetrap");double radius=z.radius();
             int interval=kind.equals("turret")?22:kind.equals("ward")||kind.equals("aura")?30:20;int pulses=z.pulses();boolean done=false;
             // A sprung trap and the meteor's landing are blows; every other pulse is a tick of something already there.
             Impact.pulsing=!trap&&!(kind.equals("meteor")&&pulses==0);

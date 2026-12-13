@@ -105,7 +105,9 @@ public final class ClassCombat {
         p.swingHand(Hand.MAIN_HAND,true);var packet=new com.aetheria.network.SkillCastVisualPayload(p.getUuid(),a.id(),now,AbilityMath.visualTicks(a.effect()),cooldown);ServerPlayNetworking.send(p,packet);for(var observer:PlayerLookup.tracking(p))ServerPlayNetworking.send(observer,packet);
         // A gesture with no real wind-up whose own sound plays at the caster when it happens (a dash, a fury, a skin of
         // basalt) is heard once, in that sound: the family's wind-up sound a fifth of a second before made two (F2).
-        if(!(AbilityMath.soundsAtCaster(a.effect())&&delay<=4))com.aetheria.registry.ModSounds.play(w,p.getPos(),com.aetheria.registry.ModSounds.cast(a.effect()),SoundCategory.PLAYERS,.8F,1);
+        // F2: a heal with its own chime at the caster (the Restoring Tide) does not wind up on the common restoring chime too: that was the heal heard twice.
+        boolean ownHeal=AbilityMath.ownSoundAtCaster(a.effect())&&com.aetheria.registry.ModSounds.cast(a.effect()).equals("cast_restore");
+        if(!(AbilityMath.soundsAtCaster(a.effect())&&delay<=4)&&!ownHeal)com.aetheria.registry.ModSounds.play(w,p.getPos(),com.aetheria.registry.ModSounds.cast(a.effect()),SoundCategory.PLAYERS,.8F,1);
         CombatFeed.cast(p,a);
         return SkillService.CastResult.OK;
     }

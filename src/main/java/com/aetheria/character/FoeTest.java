@@ -1269,13 +1269,13 @@ final class FoeTest {
         }
         // Partway through, the rider turns to face east (+x, where it had not moved before): the crest must bend that way.
         // (Turned the way the client would turn it: a look sent back to the player, so its next packets agree.)
-        if(turn&&r.t==10)p.networkHandler.requestTeleport(p.getX(),p.getY(),p.getZ(),-90,0);
+        if(turn&&r.t>6&&r.heard.isEmpty()&&p.getZ()-r.before>2){r.heard.add("turned");p.networkHandler.requestTeleport(p.getX(),p.getY(),p.getZ(),-90,0);}
         if(++r.t<50)return;
         double along=p.getZ()-r.before,across=p.getX()-.5,reach=ClassCombat.range(p,CharacterCatalog.ability("hydromancer_1_0"));
-        boolean ok=turn?across>1.5:Math.abs(along-reach)<=1.6;
+        boolean ok=turn?!r.heard.isEmpty()&&across>1.5:Math.abs(along-reach)<=1.2;
         if(ok)r.pass++;else r.fail++;
         Aetheria.LOGGER.info("[ClassQA] FOE surf-{} along={} across={} reach={} verdict={}",turn?"turn":"straight",String.format(java.util.Locale.ROOT,"%.2f",along),String.format(java.util.Locale.ROOT,"%.2f",across),reach,ok?"PASS":"FAIL");
-        ClassCombat.cancelActions(p);p.networkHandler.requestTeleport(.5,FLOOR+1,.5,0,0);r.t=0;++r.index;
+        r.heard.clear();ClassCombat.cancelActions(p);p.networkHandler.requestTeleport(.5,FLOOR+1,.5,0,0);r.t=0;++r.index;
     }
     private static void summary(MinecraftServer server,Run r){
         Aetheria.LOGGER.info("[ClassQA] FOESUMMARY pass={} fail={} verdict={}",r.pass,r.fail,r.fail==0?"PASS":"FAIL");

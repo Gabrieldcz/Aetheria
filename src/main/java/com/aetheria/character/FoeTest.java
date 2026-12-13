@@ -789,7 +789,7 @@ final class FoeTest {
     /** F2: the ember trail is heard on the one it burns. */
     private static final List<String[]> TRAILS=List.of(new String[]{"pyromancer","pyromancer_1_0","amb_ember"},new String[]{"hydromancer","hydromancer_1_0","water_splash"});
     private static void embers(MinecraftServer server,ServerPlayerEntity p,Run r,long now,int i){
-        if(i>=TRAILS.size()){summary(server,r);return;}
+        if(i>=TRAILS.size()){pastBlocked(server,p,r,now,i-TRAILS.size());return;}
         var c=TRAILS.get(i);
         if(r.t==0){
             ClassTestCommands.become(p,CharacterCatalog.vocation(c[0]));ClassCombat.cancelActions(p);p.clearStatusEffects();
@@ -809,6 +809,31 @@ final class FoeTest {
         if(ok)r.pass++;else r.fail++;
         Aetheria.LOGGER.info("[ClassQA] FOE trail-{} heardOnTarget={} health={} verdict={}",c[1],r.heard,r.zombie==null?-1:r.zombie.getHealth(),ok?"PASS":"FAIL");
         ClassCombat.cancelActions(p);p.networkHandler.requestTeleport(.5,FLOOR+1,.5,0,0);p.setVelocity(Vec3d.ZERO);r.t=0;++r.index;
+    }
+    /** F2: a Rewind whose old spot has been walled up since is refused (half back), and you stay where you are. */
+    private static void pastBlocked(MinecraftServer server,ServerPlayerEntity p,Run r,long now,int i){
+        if(i>0){summary(server,r);return;}
+        var w=p.getServerWorld();var spot=new net.minecraft.util.math.BlockPos(0,FLOOR+1,0);
+        if(r.t==0){
+            ClassTestCommands.become(p,CharacterCatalog.vocation("chronomancer"));ClassCombat.cancelActions(p);p.clearStatusEffects();
+            if(r.cow!=null)r.cow.discard();if(r.zombie!=null)r.zombie.discard();r.cow=r.zombie=null;
+            p.networkHandler.requestTeleport(.5,FLOOR+1,.5,0,0);p.setVelocity(Vec3d.ZERO);ClassAbilities.forgetPast(p.getUuid());
+        }
+        // A while standing on the old spot, then a step aside, then the old spot is filled with stone.
+        if(r.t==70){p.networkHandler.requestTeleport(3.5,FLOOR+1,.5,0,0);p.setVelocity(Vec3d.ZERO);}
+        if(r.t==76){w.setBlockState(spot,net.minecraft.block.Blocks.STONE.getDefaultState());w.setBlockState(spot.up(),net.minecraft.block.Blocks.STONE.getDefaultState());}
+        if(r.t==78){
+            ResourceService.refill(p);ClassCombat.clearRecoveryForTest(p);SkillDataAttachment.set(p,SkillDataAttachment.get(p).withCooldown("chronomancer_0_0",0));
+            r.refunds0=com.aetheria.util.QaCounters.get("denied_refund");
+            Aetheria.LOGGER.info("[ClassQA] FOECAST pastblocked result={}",ClassCombat.cast(p,CharacterCatalog.ability("chronomancer_0_0"),now,-1,true));
+        }
+        if(++r.t<110)return;
+        int refunds=com.aetheria.util.QaCounters.get("denied_refund")-r.refunds0;boolean stayed=p.getX()>2.5;
+        boolean ok=refunds==1&&stayed;
+        if(ok)r.pass++;else r.fail++;
+        Aetheria.LOGGER.info("[ClassQA] FOE pastblocked refunds={} stayed={} at={} verdict={}",refunds,stayed,p.getPos(),ok?"PASS":"FAIL");
+        w.setBlockState(spot,net.minecraft.block.Blocks.AIR.getDefaultState());w.setBlockState(spot.up(),net.minecraft.block.Blocks.AIR.getDefaultState());
+        p.networkHandler.requestTeleport(.5,FLOOR+1,.5,0,0);r.t=0;++r.index;
     }
     private static void summary(MinecraftServer server,Run r){
         Aetheria.LOGGER.info("[ClassQA] FOESUMMARY pass={} fail={} verdict={}",r.pass,r.fail,r.fail==0?"PASS":"FAIL");

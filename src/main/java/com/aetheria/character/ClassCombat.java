@@ -68,6 +68,8 @@ public final class ClassCombat {
     /** The Artificer's runes: charges left, until when they last (the enchantment's own time), and the tick of the last blow that spent one. */
     private record Runes(int charges,long until,long spentAt){}
     private static final Map<UUID,Runes> RUNES=new HashMap<>();
+    /** F2: hurt since the meditation began, not still shaking from a blow taken before it (that blow's hurt time is shorter than the meditation's age allows). */
+    static boolean freshlyHurt(ServerPlayerEntity p,long age){return p.hurtTime>0&&p.hurtTime>=p.maxHurtTime-age;}
     private static final Map<UUID,Float> COUNTER_POWER=new HashMap<>();
     static final Set<UUID> RECURSION=new HashSet<>();
     public static boolean inCombat(ServerPlayerEntity p){return p.getServerWorld().getTime()-COMBAT.getOrDefault(p.getUuid(),-10000L)<200;}
@@ -543,7 +545,7 @@ public final class ClassCombat {
             // A sprung trap is heard once, as its blow lands on whoever it caught (Impact.landed): no second snap at its centre (F2).
             if(trap){var found=around(p,z.center(),radius);if(found.stream().anyMatch(e->foe(p,e))){found.stream().filter(e->foe(p,e)).forEach(e->hit(p,e,z.skill(),1));AbilityFx.end(w,z.fx(),z.center(),radius,color(z.skill()));AbilityFx.burst(w,z.center().add(0,.4,0),radius*.7,color(z.skill()));done=true;}if(age>200){AbilityFx.end(w,z.fx(),z.center(),.5,color(z.skill()));done=true;}}
             // F2: broken off (a step, a blow), the meditation's aura goes with it instead of glowing on for the full three seconds.
-            else if(kind.equals("meditate")){if(age>60)done=true;else if(p.getPos().squaredDistanceTo(z.center())>.7||p.hurtTime>0){done=true;AbilityFx.end(w,z.fx(),p.getPos().add(0,1,0),.6,color(z.skill()));com.aetheria.util.QaCounters.bump("meditate_broken");}else if(age%15==0){var resource=ResourcesAttachment.get(p);ResourcesAttachment.set(p,new PlayerResources(Math.min(ResourceService.maxVigor(p),resource.vigor()+6),Math.min(ResourceService.maxMana(p),resource.mana()+5),resource.lastUseTick()));p.heal(.5F);
+            else if(kind.equals("meditate")){if(age>60)done=true;else if(p.getPos().squaredDistanceTo(z.center())>.7||freshlyHurt(p,age)){done=true;AbilityFx.end(w,z.fx(),p.getPos().add(0,1,0),.6,color(z.skill()));com.aetheria.util.QaCounters.bump("meditate_broken");}else if(age%15==0){var resource=ResourcesAttachment.get(p);ResourcesAttachment.set(p,new PlayerResources(Math.min(ResourceService.maxVigor(p),resource.vigor()+6),Math.min(ResourceService.maxMana(p),resource.mana()+5),resource.lastUseTick()));p.heal(.5F);
                 // F2: each breath that restores is heard and seen, softly.
                 w.spawnParticles(net.minecraft.particle.ParticleTypes.HAPPY_VILLAGER,p.getX(),p.getY()+1.2,p.getZ(),5,.35,.4,.35,0);com.aetheria.registry.ModSounds.play(w,p.getPos().add(0,1,0),"heal_sparkle",SoundCategory.PLAYERS,.3F,1.25F);}}
             else if(age>=interval&&age%interval==0){

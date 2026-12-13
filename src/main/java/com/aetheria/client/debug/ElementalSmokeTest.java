@@ -510,6 +510,8 @@ public final class ElementalSmokeTest {
             for(var v:CharacterCatalog.classes())if(which.equals("all")||java.util.Arrays.asList(which.split("\\+")).contains(v.id()))ids.add(v.id());
             at(40,()->{cmd("gamemode creative");cmd("gamerule doDaylightCycle false");cmd("gamerule doMobSpawning false");cmd("gamerule sendCommandFeedback false");cmd("time set noon");cmd("weather clear");cmd("forceload add -32 -32 32 48");c.options.setPerspective(net.minecraft.client.option.Perspective.FIRST_PERSON);});
             at(100,()->cmd("elementalqa arena"));
+            // Stepped far back, the caster would stand past the arena's edge and fall (f2-far16-20261213-a1): the ground is laid there too.
+            if(back>8)at(110,()->cmd(String.format(java.util.Locale.ROOT,"fill -12 107 %d 12 109 -1 grass_block",-(int)Math.ceil(back)-6)));
             int t=140;
             for(String id:ids){
                 var vocation=CharacterCatalog.vocation(id);int base=t;

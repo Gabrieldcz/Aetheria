@@ -1587,7 +1587,7 @@ final class FoeTest {
     /** F2: the three Crystal Lances landing together on a chilled foe shatter it once, not by turns (three times). Counted
      *  before the Echo keystone's repeat (12 ticks after the cast), which is a volley of its own. */
     private static void lanceShatter(MinecraftServer server,ServerPlayerEntity p,Run r,long now,int i){
-        if(i>0){summary(server,r);return;}
+        if(i>0){crescentTip(server,p,r,now,i-1);return;}
         if(r.t==0){
             ClassTestCommands.become(p,CharacterCatalog.vocation("cryomancer"));ClassCombat.cancelActions(p);p.clearStatusEffects();r.heard.clear();
             if(r.cow!=null)r.cow.discard();if(r.zombie!=null)r.zombie.discard();r.cow=null;
@@ -1607,6 +1607,26 @@ final class FoeTest {
         if(ok)r.pass++;else r.fail++;
         Aetheria.LOGGER.info("[ClassQA] FOE lanceshatter shatters={} held={} hp={} verdict={}",shatters,com.aetheria.util.QaCounters.get("reaction_held"),r.zombie==null?-1:r.zombie.getHealth(),ok?"PASS":"FAIL");
         if(r.zombie!=null)r.zombie.discard();r.zombie=null;r.before=0;r.heard.clear();ClassCombat.cancelActions(p);p.networkHandler.requestTeleport(.5,FLOOR+1,.5,0,0);r.t=0;++r.index;
+    }
+    /** F2: the wind crescent's tip cuts: a zombie whose body stands 0.8 m to the side of the line (its middle 1.1 m off) is struck. */
+    private static void crescentTip(MinecraftServer server,ServerPlayerEntity p,Run r,long now,int i){
+        if(i>0){summary(server,r);return;}
+        if(r.t==0){
+            ClassTestCommands.become(p,CharacterCatalog.vocation("aeromancer"));ClassCombat.cancelActions(p);p.clearStatusEffects();r.heard.clear();
+            if(r.cow!=null)r.cow.discard();if(r.zombie!=null)r.zombie.discard();r.cow=null;
+            r.zombie=spawn(p,EntityType.ZOMBIE,.5);if(r.zombie!=null)r.zombie.refreshPositionAndAngles(1.6,FLOOR+1,8.5,180,0);
+            p.networkHandler.requestTeleport(.5,FLOOR+1,.5,0,4);p.setVelocity(Vec3d.ZERO);
+        }
+        if(r.t==6){
+            ResourceService.refill(p);ClassCombat.clearRecoveryForTest(p);SkillDataAttachment.set(p,SkillDataAttachment.get(p).withCooldown("aeromancer_initiate",0));
+            // Aimed straight down the line (no lock on the zombie), so only the crescent's width can reach it.
+            Aetheria.LOGGER.info("[ClassQA] FOECAST crescenttip result={}",ClassCombat.cast(p,CharacterCatalog.ability("aeromancer_initiate"),now,-1,false));
+        }
+        if(++r.t<40)return;
+        boolean hurt=r.zombie!=null&&r.zombie.getHealth()<HEALTH;
+        if(hurt)r.pass++;else r.fail++;
+        Aetheria.LOGGER.info("[ClassQA] FOE crescenttip struck={} verdict={}",hurt,hurt?"PASS":"FAIL");
+        if(r.zombie!=null)r.zombie.discard();r.zombie=null;ClassCombat.cancelActions(p);p.networkHandler.requestTeleport(.5,FLOOR+1,.5,0,0);r.t=0;++r.index;
     }
     private static void summary(MinecraftServer server,Run r){
         Aetheria.LOGGER.info("[ClassQA] FOESUMMARY pass={} fail={} verdict={}",r.pass,r.fail,r.fail==0?"PASS":"FAIL");

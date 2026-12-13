@@ -6178,7 +6178,7 @@
   "talent.aetheria.geomancer_b0_a.name": "Enhance: Earth Wall",
   "talent.aetheria.geomancer_b0_a.description": "Modifies Earth Wall.",
   "talent.aetheria.geomancer_b0_4.name": "Tectonic Pillar",
-  "talent.aetheria.geomancer_b0_4.description": "A stone column bursts up beneath the targeted enemy: damage, Staggered, and it is launched into the air. Sneaking or looking down: the pillar rises beneath you and lifts you 4 blocks.",
+  "talent.aetheria.geomancer_b0_4.description": "A stone column bursts up beneath the targeted enemy: damage, Staggered, and it is launched into the air. Looking down, or sneaking with no enemy in your aim: the pillar rises beneath you and lifts you 4 blocks.",
   "talent.aetheria.geomancer_b0_5.name": "Lithomancy Rhythm",
   "talent.aetheria.geomancer_b0_5.description": "Reduces this path's ability cost by 10% and cooldown by 8%.",
   "talent.aetheria.geomancer_b0_b.name": "Enhance: Tectonic Pillar",

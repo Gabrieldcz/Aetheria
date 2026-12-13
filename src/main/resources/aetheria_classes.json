@@ -9004,7 +9004,7 @@
           "range": 6,
           "branch": 1,
           "icon": "minecraft:white_wool",
-          "description": "Campo de 6 m que fica onde você cantou, por 5 s: hostis dentro ficam lentos e Congelados; após 2,5 s adormecem (Lentidão V).",
+          "description": "Campo de 6 m que fica onde você cantou, por 5 s: hostis dentro ficam lentos e Congelados; após 2,5 s adormecem: param de atacar e de andar até levarem um golpe (chefes só ficam com Lentidão V).",
           "mana": true
         },
         {
@@ -9380,7 +9380,7 @@
           "kind": "skill",
           "skill": "bard_1_1",
           "name": "Canção de Ninar",
-          "description": "Campo de 6 m que fica onde você cantou, por 5 s: hostis dentro ficam lentos e Congelados; após 2,5 s adormecem (Lentidão V).",
+          "description": "Campo de 6 m que fica onde você cantou, por 5 s: hostis dentro ficam lentos e Congelados; após 2,5 s adormecem: param de atacar e de andar até levarem um golpe (chefes só ficam com Lentidão V).",
           "value": 0.1,
           "excludes": []
         },

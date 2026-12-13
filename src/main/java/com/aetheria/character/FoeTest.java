@@ -1096,7 +1096,7 @@ final class FoeTest {
     }
     /** F2: a glyph laid on a foe already standing there waits half a second before it springs (not spent the instant it lands). */
     private static void trapArm(MinecraftServer server,ServerPlayerEntity p,Run r,long now,int i){
-        if(i>0){summary(server,r);return;}
+        if(i>0){wallBurst(server,p,r,now,i-1);return;}
         if(r.t==0){
             ClassTestCommands.become(p,CharacterCatalog.vocation("artificer"));ClassCombat.cancelActions(p);p.clearStatusEffects();r.heard.clear();
             if(r.cow!=null)r.cow.discard();if(r.zombie!=null)r.zombie.discard();r.cow=null;
@@ -1114,6 +1114,28 @@ final class FoeTest {
         if(ok)r.pass++;else r.fail++;
         Aetheria.LOGGER.info("[ClassQA] FOE traparm sprungTicksAfterCast={} verdict={}",after,ok?"PASS":"FAIL");
         if(r.zombie!=null)r.zombie.discard();r.zombie=null;r.heard.clear();ClassCombat.cancelActions(p);r.t=0;++r.index;
+    }
+    /** F2: the Fire Orb bursts on the wall it strikes, splashing a foe that stands beside the spot without being struck itself. */
+    private static void wallBurst(MinecraftServer server,ServerPlayerEntity p,Run r,long now,int i){
+        if(i>0){summary(server,r);return;}
+        var w=p.getServerWorld();
+        if(r.t==0){
+            ClassTestCommands.become(p,CharacterCatalog.vocation("mage"));ClassCombat.cancelActions(p);p.clearStatusEffects();r.heard.clear();
+            if(r.cow!=null)r.cow.discard();if(r.zombie!=null)r.zombie.discard();r.cow=null;
+            for(int x=-2;x<=3;x++)for(int y=FLOOR+1;y<=FLOOR+3;y++)w.setBlockState(new net.minecraft.util.math.BlockPos(x,y,6),net.minecraft.block.Blocks.STONE.getDefaultState());
+            r.zombie=spawn(p,EntityType.ZOMBIE,.5);if(r.zombie!=null)r.zombie.refreshPositionAndAngles(1.5,FLOOR+1,5.5,180,0);
+            p.networkHandler.requestTeleport(.5,FLOOR+1,.5,0,8);p.setVelocity(Vec3d.ZERO);
+        }
+        if(r.t==6){
+            ResourceService.refill(p);ClassCombat.clearRecoveryForTest(p);SkillDataAttachment.set(p,SkillDataAttachment.get(p).withCooldown("mage_0_0",0));
+            Aetheria.LOGGER.info("[ClassQA] FOECAST wallburst result={}",ClassCombat.cast(p,CharacterCatalog.ability("mage_0_0"),now,-1,true));
+        }
+        if(++r.t<40)return;
+        boolean hurt=r.zombie!=null&&r.zombie.getHealth()<HEALTH;
+        if(hurt)r.pass++;else r.fail++;
+        Aetheria.LOGGER.info("[ClassQA] FOE wallburst splashed={} health={} verdict={}",hurt,r.zombie==null?-1:r.zombie.getHealth(),hurt?"PASS":"FAIL");
+        for(int x=-2;x<=3;x++)for(int y=FLOOR+1;y<=FLOOR+3;y++)w.setBlockState(new net.minecraft.util.math.BlockPos(x,y,6),net.minecraft.block.Blocks.AIR.getDefaultState());
+        if(r.zombie!=null)r.zombie.discard();r.zombie=null;ClassCombat.cancelActions(p);r.t=0;++r.index;
     }
     private static void summary(MinecraftServer server,Run r){
         Aetheria.LOGGER.info("[ClassQA] FOESUMMARY pass={} fail={} verdict={}",r.pass,r.fail,r.fail==0?"PASS":"FAIL");

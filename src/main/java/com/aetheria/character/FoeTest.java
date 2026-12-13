@@ -1940,7 +1940,7 @@ final class FoeTest {
     }
     /** F2: the necromancer's basic drain is seen when it heals: one thread back to the caster for the one heal. */
     private static void drainShown(MinecraftServer server,ServerPlayerEntity p,Run r,long now,int i){
-        if(i>0){summary(server,r);return;}
+        if(i>0){wallRecall(server,p,r,now,i-1);return;}
         if(r.t==0){ClassTestCommands.become(p,CharacterCatalog.vocation("necromancer"));ClassCombat.cancelActions(p);p.clearStatusEffects();r.heard.clear();
             if(r.cow!=null)r.cow.discard();if(r.zombie!=null)r.zombie.discard();r.cow=null;
             r.zombie=spawn(p,EntityType.ZOMBIE,.5);if(r.zombie!=null)r.zombie.refreshPositionAndAngles(.5,FLOOR+1,5.5,180,0);
@@ -1954,6 +1954,26 @@ final class FoeTest {
         if(ok)r.pass++;else r.fail++;
         Aetheria.LOGGER.info("[ClassQA] FOE drain shown={} health {}->{} verdict={}",shown,r.heard.getFirst(),hp,ok?"PASS":"FAIL");
         p.setHealth(p.getMaxHealth());if(r.zombie!=null)r.zombie.discard();r.zombie=null;r.before=0;r.heard.clear();ClassCombat.cancelActions(p);p.networkHandler.requestTeleport(.5,FLOOR+1,.5,0,0);r.t=0;++r.index;
+    }
+    /** F2: crouching when the Earth Wall is cast is enough to recall it (standing up during the windup changes nothing), and half the cost comes back. */
+    private static double manaBefore;
+    private static void wallRecall(MinecraftServer server,ServerPlayerEntity p,Run r,long now,int i){
+        if(i>0){summary(server,r);return;}
+        if(r.t==0){ClassTestCommands.become(p,CharacterCatalog.vocation("geomancer"));ClassCombat.cancelActions(p);p.clearStatusEffects();r.heard.clear();
+            if(r.cow!=null)r.cow.discard();if(r.zombie!=null)r.zombie.discard();r.cow=r.zombie=null;p.networkHandler.requestTeleport(.5,FLOOR+1,.5,0,0);p.setVelocity(Vec3d.ZERO);}
+        var wall=CharacterCatalog.ability("geomancer_0_0");
+        if(r.t==4){ResourceService.refill(p);ClassCombat.clearRecoveryForTest(p);SkillDataAttachment.set(p,SkillDataAttachment.get(p).withCooldown("geomancer_0_0",0));
+            Aetheria.LOGGER.info("[ClassQA] FOECAST wall-raise result={}",ClassCombat.cast(p,wall,now,-1,false));}
+        if(r.t==30){r.before=com.aetheria.util.QaCounters.get("wall_recalled");ResourceService.refill(p);ClassCombat.clearRecoveryForTest(p);SkillDataAttachment.set(p,SkillDataAttachment.get(p).withCooldown("geomancer_0_0",0));
+            manaBefore=com.aetheria.resources.ResourcesAttachment.get(p).mana();p.setSneaking(true);
+            Aetheria.LOGGER.info("[ClassQA] FOECAST wall-recall result={}",ClassCombat.cast(p,wall,now,-1,false));p.setSneaking(false);}
+        if(r.t>30&&r.t<45)p.setSneaking(false);
+        if(++r.t<50)return;
+        double recalled=com.aetheria.util.QaCounters.get("wall_recalled")-r.before,mana=com.aetheria.resources.ResourcesAttachment.get(p).mana();
+        boolean ok=recalled==1&&mana>=manaBefore-wall.cost()*.5-.1;
+        if(ok)r.pass++;else r.fail++;
+        Aetheria.LOGGER.info("[ClassQA] FOE wallrecall recalled={} mana {}->{} cost={} verdict={}",recalled,manaBefore,mana,wall.cost(),ok?"PASS":"FAIL");
+        ClassCombat.cancelActions(p);r.before=0;r.t=0;++r.index;
     }
     private static void summary(MinecraftServer server,Run r){
         Aetheria.LOGGER.info("[ClassQA] FOENOTE summary index={} t={}",r.index,r.t);

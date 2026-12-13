@@ -645,6 +645,8 @@ final class ElementalAbilities {
                 field(p,a,p.getPos(),false,100,20,radius*.85,(q,fl,age)->{
                     for(var friend:ClassCombat.allies(q,fl.center,fl.radius))friend.addStatusEffect(new StatusEffectInstance(StatusEffects.REGENERATION,45,0,false,true));
                     AbilityFx.ring(q.getServerWorld(),fl.center.add(0,.05,0),fl.radius,c,14);
+                    // F2: the healing mist breathes with its own soft veil each time it restores, not the heal's chime again.
+                    sound(q.getServerWorld(),fl.center.add(0,1,0),.35F,1.1F,"mist_veil","water_splash");
                 },null);
                 AbilityFx.ring(w,p.getPos().add(0,.05,0),radius,c,18);AbilityFx.aura(w,p,p.getPos(),1.1,c,1,30);AbilityFx.reaction(w,p.getPos().add(0,1,0),radius*.6,c,FX_WATER);
                 w.spawnParticles(ParticleTypes.SPLASH,p.getX(),p.getY()+.4,p.getZ(),30,radius*.4,.3,radius*.4,.1);sound(w,p.getPos(),1,1,"tide_heal","heal_sparkle");

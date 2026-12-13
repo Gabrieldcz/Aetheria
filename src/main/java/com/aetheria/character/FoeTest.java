@@ -1918,7 +1918,7 @@ final class FoeTest {
     /** F2: Sanctuary of Light heals an ally beside it whom the paladin, behind a wall, cannot see: the line runs from the sanctuary. */
     private static boolean sawWolf;
     private static void wardLine(MinecraftServer server,ServerPlayerEntity p,Run r,long now,int i){
-        if(i>0){summary(server,r);return;}
+        if(i>0){drainShown(server,p,r,now,i-1);return;}
         var w=p.getServerWorld();
         if(r.t==0){ClassTestCommands.become(p,CharacterCatalog.vocation("paladin"));ClassCombat.cancelActions(p);p.clearStatusEffects();r.heard.clear();
             if(r.cow!=null)r.cow.discard();if(r.zombie!=null)r.zombie.discard();r.zombie=null;
@@ -1937,6 +1937,23 @@ final class FoeTest {
         if(ok)r.pass++;else r.fail++;
         Aetheria.LOGGER.info("[ClassQA] FOE wardline paladinSaw={} wolf {}->{} verdict={}",sawWolf,r.before,after,ok?"PASS":"FAIL");
         if(r.cow!=null)r.cow.discard();r.cow=null;r.before=0;ClassCombat.cancelActions(p);p.networkHandler.requestTeleport(.5,FLOOR+1,.5,0,0);r.t=0;++r.index;
+    }
+    /** F2: the necromancer's basic drain is seen when it heals: one thread back to the caster for the one heal. */
+    private static void drainShown(MinecraftServer server,ServerPlayerEntity p,Run r,long now,int i){
+        if(i>0){summary(server,r);return;}
+        if(r.t==0){ClassTestCommands.become(p,CharacterCatalog.vocation("necromancer"));ClassCombat.cancelActions(p);p.clearStatusEffects();r.heard.clear();
+            if(r.cow!=null)r.cow.discard();if(r.zombie!=null)r.zombie.discard();r.cow=null;
+            r.zombie=spawn(p,EntityType.ZOMBIE,.5);if(r.zombie!=null)r.zombie.refreshPositionAndAngles(.5,FLOOR+1,5.5,180,0);
+            p.networkHandler.requestTeleport(.5,FLOOR+1,.5,0,10);p.setVelocity(Vec3d.ZERO);}
+        if(r.t==4)p.setHealth(10);
+        if(r.t==6){r.before=com.aetheria.util.QaCounters.get("drain_shown");ResourceService.refill(p);ClassCombat.clearRecoveryForTest(p);SkillDataAttachment.set(p,SkillDataAttachment.get(p).withCooldown("necromancer_initiate",0));
+            r.heard.add(String.format(java.util.Locale.ROOT,"%.2f",p.getHealth()));
+            Aetheria.LOGGER.info("[ClassQA] FOECAST drain result={}",ClassCombat.cast(p,CharacterCatalog.ability("necromancer_initiate"),now,-1,true));}
+        if(++r.t<40)return;
+        double shown=com.aetheria.util.QaCounters.get("drain_shown")-r.before;float hp=p.getHealth();boolean ok=shown==1&&hp>Float.parseFloat(r.heard.getFirst());
+        if(ok)r.pass++;else r.fail++;
+        Aetheria.LOGGER.info("[ClassQA] FOE drain shown={} health {}->{} verdict={}",shown,r.heard.getFirst(),hp,ok?"PASS":"FAIL");
+        p.setHealth(p.getMaxHealth());if(r.zombie!=null)r.zombie.discard();r.zombie=null;r.before=0;r.heard.clear();ClassCombat.cancelActions(p);p.networkHandler.requestTeleport(.5,FLOOR+1,.5,0,0);r.t=0;++r.index;
     }
     private static void summary(MinecraftServer server,Run r){
         Aetheria.LOGGER.info("[ClassQA] FOENOTE summary index={} t={}",r.index,r.t);

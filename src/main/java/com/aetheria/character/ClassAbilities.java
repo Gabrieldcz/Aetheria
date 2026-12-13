@@ -164,7 +164,9 @@ final class ClassAbilities {
             case "impale"->{Vec3d from=p.getEyePos().add(0,-.3,0),to=from.add(dir.multiply(r));for(var e:ClassCombat.targets(p,from.add(dir.multiply(r/2)),r/2+1.5))if(toSegment(e.getBoundingBox().getCenter(),from,to)<1.1)ClassCombat.hit(p,e,a,1);AbilityFx.slash(w,p,dir,r,c,AbilityFx.THRUST,8);}
             case "jumpslam"->{var h=flat(dir);p.setVelocity(h.multiply(.75).add(0,.95,0));p.velocityModified=true;leap(p,a,now,ClassCombat.zoneRadius(p,a,3.5));AbilityFx.streak(w,p.getPos(),p.getPos().add(0,1.5,0),.5,c,false,8);}
             case "skydive"->{var target=AimService.single(p,cast,o,dir,r,.93);double radius=ClassCombat.zoneRadius(p,a,2.8);
-                if(target==null||!ClassCombat.enemy(p,target)){var h=flat(dir);p.setVelocity(h.multiply(.9).add(0,1,0));p.velocityModified=true;}
+                // F2: with no foe in the look the dive is a leap ahead, and it says so instead of leaving it to be guessed.
+                if(target==null||!ClassCombat.enemy(p,target)){var h=flat(dir);p.setVelocity(h.multiply(.9).add(0,1,0));p.velocityModified=true;
+                    p.sendMessage(net.minecraft.text.Text.translatable("message.aetheria.ability.skydive_leap"),true);com.aetheria.util.QaCounters.bump("skydive_leap");}
                 else{p.setVelocity(0,1.15,0);p.velocityModified=true;var mark=target.getPos();AbilityFx.telegraph(w,mark,radius,c,10,4);
                     later(p,9,q->{if(!LEAPS.containsKey(q.getUuid()))return;AbilityFx.streak(q.getServerWorld(),q.getPos().add(0,1,0),(target.isAlive()?target.getPos():mark).add(0,1,0),.5,c,false,10);});
                     // Steered every tick of the fall: each tick covers its share of what is left, across and down alike, so the

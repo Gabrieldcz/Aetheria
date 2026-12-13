@@ -1051,7 +1051,7 @@ final class FoeTest {
     /** F2: a burst raised around its caster goes off around them after they step away, not on the spot they left. */
     private static final List<String[]> BURSTS=List.of(new String[]{"nova","mage","mage_2_1"},new String[]{"curseburst","necromancer","necromancer_1_1"},new String[]{"roots","druid","druid_0_0"});
     private static void burstFollow(MinecraftServer server,ServerPlayerEntity p,Run r,long now,int i){
-        if(i>=BURSTS.size()){summary(server,r);return;}
+        if(i>=BURSTS.size()){burstWarn(server,p,r,now,i-BURSTS.size());return;}
         var c=BURSTS.get(i);
         if(r.t==0){
             ClassTestCommands.become(p,CharacterCatalog.vocation(c[1]));ClassCombat.cancelActions(p);p.clearStatusEffects();
@@ -1071,6 +1071,28 @@ final class FoeTest {
         if(hurt)r.pass++;else r.fail++;
         Aetheria.LOGGER.info("[ClassQA] FOE burst-{} hurtAfterStep={} verdict={}",c[0],hurt,hurt?"PASS":"FAIL");
         if(r.zombie!=null)r.zombie.discard();r.zombie=null;ClassCombat.cancelActions(p);p.networkHandler.requestTeleport(.5,FLOOR+1,.5,0,0);r.t=0;++r.index;
+    }
+    /** F2: the bursts raised around their caster mark a danger zone that wary creatures read, for the second before they go off. */
+    private static final List<String[]> WARNED=List.of(new String[]{"wave","warrior","warrior_0_1"},new String[]{"nova","mage","mage_2_1"},new String[]{"harvest","necromancer","necromancer_2_1"});
+    private static void burstWarn(MinecraftServer server,ServerPlayerEntity p,Run r,long now,int i){
+        if(i>=WARNED.size()){summary(server,r);return;}
+        var c=WARNED.get(i);var w=p.getServerWorld();
+        if(r.t==0){
+            ClassTestCommands.become(p,CharacterCatalog.vocation(c[1]));ClassCombat.cancelActions(p);p.clearStatusEffects();com.aetheria.util.HazardZones.clear();
+            if(r.cow!=null)r.cow.discard();if(r.zombie!=null)r.zombie.discard();r.cow=r.zombie=null;
+            p.networkHandler.requestTeleport(.5,FLOOR+1,.5,0,0);p.setVelocity(Vec3d.ZERO);
+        }
+        if(r.t==6){
+            ResourceService.refill(p);ClassCombat.clearRecoveryForTest(p);SkillDataAttachment.set(p,SkillDataAttachment.get(p).withCooldown(c[2],0));
+            Aetheria.LOGGER.info("[ClassQA] FOECAST warn-{} result={}",c[0],ClassCombat.cast(p,CharacterCatalog.ability(c[2]),now,-1,true));
+        }
+        // Three blocks off the caster, inside the burst: is the spot marked as dangerous before it goes off?
+        if(r.t>6&&r.heard.isEmpty()&&com.aetheria.util.HazardZones.at(w,p.getX()+3,p.getY(),p.getZ(),0)!=null)r.heard.add("t"+r.t);
+        if(++r.t<50)return;
+        boolean ok=!r.heard.isEmpty();
+        if(ok)r.pass++;else r.fail++;
+        Aetheria.LOGGER.info("[ClassQA] FOE warn-{} markedAt={} verdict={}",c[0],r.heard,ok?"PASS":"FAIL");
+        r.heard.clear();ClassCombat.cancelActions(p);r.t=0;++r.index;
     }
     private static void summary(MinecraftServer server,Run r){
         Aetheria.LOGGER.info("[ClassQA] FOESUMMARY pass={} fail={} verdict={}",r.pass,r.fail,r.fail==0?"PASS":"FAIL");

@@ -943,12 +943,13 @@ final class ElementalAbilities {
         UUID id=p.getUuid();long now=p.getServerWorld().getTime();
         if(active(REFLECT,id,now)||ClassCombat.RECURSION.contains(attacker.getUuid())||!ClassCombat.enemy(p,attacker))return;
         boolean melee=source.getSource()==attacker&&p.squaredDistanceTo(attacker)<25;var w=p.getServerWorld();CharacterCatalog.Ability a;
+        // F2: what a skin gives back is heard on the one it strikes, not on its wearer.
         if(melee&&active(BASALT,id,now)&&(a=owned(p,"basaltskin"))!=null){
-            REFLECT.put(id,now+10);ClassCombat.hit(p,attacker,a,1);AbilityFx.reaction(w,attacker.getBoundingBox().getCenter(),1.2,col(a),FX_ROCK);sound(w,p.getPos(),.8F,1.1F,"rock_impact","stun_crash");
+            REFLECT.put(id,now+10);ClassCombat.hit(p,attacker,a,1);AbilityFx.reaction(w,attacker.getBoundingBox().getCenter(),1.2,col(a),FX_ROCK);struck(w,attacker,.8F,1.1F,"rock_impact","stun_crash");
         }else if(active(ASH,id,now)&&p.squaredDistanceTo(attacker)<36&&(a=owned(p,"ashmantle"))!=null){
-            REFLECT.put(id,now+10);ClassCombat.hit(p,attacker,a,1);attacker.setOnFireFor(3);AbilityFx.burst(w,attacker.getBoundingBox().getCenter(),1,col(a));sound(w,p.getPos(),.7F,1.2F,"fire_burst");
+            REFLECT.put(id,now+10);ClassCombat.hit(p,attacker,a,1);attacker.setOnFireFor(3);AbilityFx.burst(w,attacker.getBoundingBox().getCenter(),1,col(a));struck(w,attacker,.7F,1.2F,"fire_burst");
         }else if(melee&&active(CRYSTAL,id,now)&&(a=owned(p,"crystalarmor"))!=null){
-            REFLECT.put(id,now+10);ClassCombat.hit(p,attacker,a,1);ClassCombat.status(p,a,attacker,StatusEffects.SLOWNESS,40,2);AbilityFx.reaction(w,attacker.getBoundingBox().getCenter(),1.2,col(a),FX_ICE);sound(w,p.getPos(),.8F,1.2F,"frost_shatter");
+            REFLECT.put(id,now+10);ClassCombat.hit(p,attacker,a,1);ClassCombat.status(p,a,attacker,StatusEffects.SLOWNESS,40,2);AbilityFx.reaction(w,attacker.getBoundingBox().getCenter(),1.2,col(a),FX_ICE);struck(w,attacker,.8F,1.2F,"frost_shatter");
         }
     }
     /** Um salto, uma investida ou um pilar sob os pés não termina em dano de queda. */

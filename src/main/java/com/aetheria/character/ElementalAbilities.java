@@ -566,6 +566,8 @@ final class ElementalAbilities {
                 field(p,a,p.getPos(),false,80,2,1.3,(q,fl,age)->{
                     var qw=q.getServerWorld();
                     if(age<=14){Vec3d at=snap(q,q.getPos());if(trail.isEmpty()||trail.getLast().squaredDistanceTo(at)>1){trail.add(at);HazardZones.add(qw,at,1.3,(int)(80-age),q.getUuid(),false);}}
+                    // F2: the embers glow the whole time they burn, not only in a puff every half second: low flames every other tick, a spark now and then.
+                    if(age%2==0)for(Vec3d at:trail){qw.spawnParticles(ParticleTypes.SMALL_FLAME,at.x,at.y+.08,at.z,2,.4,.02,.4,.004);if(age%8==0)qw.spawnParticles(ParticleTypes.LAVA,at.x,at.y+.1,at.z,1,.3,0,.3,0);}
                     if(age%10!=0)return;
                     var seen=new HashSet<UUID>();
                     // F2: what the embers burn is heard where it burns, softly (a crackle, not the dash's own roar).

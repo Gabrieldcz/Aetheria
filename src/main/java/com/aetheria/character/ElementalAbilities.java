@@ -85,7 +85,8 @@ final class ElementalAbilities {
     private static final Set<UUID> ALOFT=new HashSet<>();
     private static final Map<UUID,Integer> HELD=new HashMap<>(),WALLS=new HashMap<>(),BARRAGE=new HashMap<>();
     /** Efeitos cujo golpe vem de um ponto ou objeto, não dos olhos de quem conjura: não precisam de linha de visão até quem conjura. */
-    static final Set<String> UNSEEN=Set.of("rockthrow","pillar","firedash","voidstep","shadowecho","frozentomb","voidrend","chaincombust","glacialprison","tidesurf");
+    // (The rift slash's opening cut still needs sight, through ClassCombat.targets; only the open rift's second bite, judged from the rift itself, does not.)
+    static final Set<String> UNSEEN=Set.of("riftslash","rockthrow","pillar","firedash","voidstep","shadowecho","frozentomb","voidrend","chaincombust","glacialprison","tidesurf");
     private static final String BLOWN="aetheria_blown";
     /** Estilos de clarão de reação além dos tipos de combo (o ElementFx do cliente lê os mesmos números). */
     static final int FX_ROCK=20,FX_ICE=21,FX_VOID=22,FX_WATER=23,FX_FIRE=24;

@@ -83,7 +83,8 @@ final class ElementalAbilities {
     /** When a soft landing was granted: it lasts at least its ticks, and past them until the first touch of ground after it (F2). */
     private static final Map<UUID,Long> SOFT_SINCE=new HashMap<>();
     private static final int SOFT_CAP=200;
-    private static final List<Map<UUID,Long>> TIMERS=List.of(BASALT,ASH,STORM,DRAIN,CRYSTAL,GLIDE,SOFT_LANDING,REFLECT,SOFT_SINCE);
+    private static final Map<UUID,Long> RECALL_ASKED=new HashMap<>();
+    private static final List<Map<UUID,Long>> TIMERS=List.of(BASALT,ASH,STORM,DRAIN,CRYSTAL,GLIDE,SOFT_LANDING,REFLECT,SOFT_SINCE,RECALL_ASKED);
     private static void softLand(UUID id,long now,int ticks){SOFT_LANDING.put(id,now+ticks);SOFT_SINCE.put(id,now);}
     /** Gliders seen off the ground since the leap: their touching down is the end of the glide. */
     private static final Set<UUID> ALOFT=new HashSet<>();
@@ -192,6 +193,8 @@ final class ElementalAbilities {
     // ---------------------------------------------------------------- a rocha do Geomante
     /** Chamado quando um lançamento começa (antes da preparação): a rocha do Geomante é arrancada agora e sobe até a mão. */
     static void begin(ServerPlayerEntity p,CharacterCatalog.Ability a,int delay){
+        // F2: the Earth Wall's recall is chosen when the key is pressed: crouching then is enough, not only at the end of the windup.
+        if(a.effect().equals("earthwall")){if(p.isSneaking())RECALL_ASKED.put(p.getUuid(),p.getServerWorld().getTime()+delay+2);else RECALL_ASKED.remove(p.getUuid());}
         if(!a.effect().equals("rockthrow"))return;
         dropHeld(p);
         var rock=tear(p,a,1F,1F,delay+3);
@@ -427,11 +430,14 @@ final class ElementalAbilities {
                 sound(w,p.getPos(),.8F,.9F,"wind_gust");
             }
             case "earthwall"->{
-                if(p.isSneaking()){
+                if(p.isSneaking()||RECALL_ASKED.getOrDefault(id,Long.MIN_VALUE)>=now){RECALL_ASKED.remove(id);
                     // Recolher: a parede de pé afunda de volta e metade do cooldown volta junto.
                     Integer old=WALLS.remove(id);
                     if(old!=null&&!ElementalTerrainService.collapse(w,old).isEmpty()){
-                        var d=SkillDataAttachment.get(p);long end=d.cooldownEnd(a.id());if(end>now)SkillDataAttachment.set(p,d.withCooldown(a.id(),now+(end-now)/2));CharacterService.sync(p);
+                        var d=SkillDataAttachment.get(p);long end=d.cooldownEnd(a.id());if(end>now)SkillDataAttachment.set(p,d.withCooldown(a.id(),now+(end-now)/2));
+                        // F2: sinking the wall is half the work of raising it: half the cost comes back.
+                        var res=ResourcesAttachment.get(p);ResourcesAttachment.set(p,a.mana()?res.withMana(res.mana()+a.cost()*.5,ResourceService.maxMana(p)):res.withVigor(res.vigor()+a.cost()*.5,ResourceService.maxVigor(p)));
+                        CharacterService.sync(p);com.aetheria.util.QaCounters.bump("wall_recalled");
                         sound(w,p.getPos(),.8F,1.2F,"react_collapse","earth_quake");
                     }else refundHalf(p,a,"message.aetheria.elemental.no_wall");
                     break;

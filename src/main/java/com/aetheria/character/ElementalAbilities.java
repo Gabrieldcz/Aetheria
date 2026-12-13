@@ -80,7 +80,11 @@ final class ElementalAbilities {
     private static final List<Fall> FALLS=new ArrayList<>();
     private static final List<Mod> MODS=new ArrayList<>();
     private static final Map<UUID,Long> BASALT=new HashMap<>(),ASH=new HashMap<>(),STORM=new HashMap<>(),DRAIN=new HashMap<>(),CRYSTAL=new HashMap<>(),GLIDE=new HashMap<>(),SOFT_LANDING=new HashMap<>(),REFLECT=new HashMap<>();
-    private static final List<Map<UUID,Long>> TIMERS=List.of(BASALT,ASH,STORM,DRAIN,CRYSTAL,GLIDE,SOFT_LANDING,REFLECT);
+    /** When a soft landing was granted: it lasts at least its ticks, and past them until the first touch of ground after it (F2). */
+    private static final Map<UUID,Long> SOFT_SINCE=new HashMap<>();
+    private static final int SOFT_CAP=200;
+    private static final List<Map<UUID,Long>> TIMERS=List.of(BASALT,ASH,STORM,DRAIN,CRYSTAL,GLIDE,SOFT_LANDING,REFLECT,SOFT_SINCE);
+    private static void softLand(UUID id,long now,int ticks){SOFT_LANDING.put(id,now+ticks);SOFT_SINCE.put(id,now);}
     /** Gliders seen off the ground since the leap: their touching down is the end of the glide. */
     private static final Set<UUID> ALOFT=new HashSet<>();
     private static final Map<UUID,Integer> HELD=new HashMap<>(),WALLS=new HashMap<>(),BARRAGE=new HashMap<>();
@@ -430,7 +434,7 @@ final class ElementalAbilities {
                     BlockPos ground=floor(w,p.getBlockX(),p.getBlockY(),p.getBlockZ(),1,3);
                     if(ground==null||p.getY()-ground.getY()>2.6){refundHalf(p,a,"message.aetheria.elemental.no_ground");break;}
                     var body=ElementalTerrainService.material(w,ground);int group=ElementalTerrainService.group();
-                    p.setVelocity(p.getVelocity().x*.3,1.12,p.getVelocity().z*.3);p.velocityModified=true;p.fallDistance=0;SOFT_LANDING.put(id,now+60);
+                    p.setVelocity(p.getVelocity().x*.3,1.12,p.getVelocity().z*.3);p.velocityModified=true;p.fallDistance=0;softLand(id,now,60);
                     for(int h=1;h<=4;h++)ElementalTerrainService.raise(p,ground.up(h),body,2+h*2,200,30,group,Kind.PILLAR);
                     Vec3d at=Vec3d.ofBottomCenter(ground.up());AbilityFx.pillar(w,at,.6,c,0,16);dust(w,at,20,.4,.2);sound(w,at,1,1.1F,"earth_wall","earth_quake");
                     break;
@@ -526,7 +530,7 @@ final class ElementalAbilities {
             }
             case "firedash"->{
                 Vec3d f=flat(dir);double up=Math.clamp(.42+dir.y*.7,.36,.9);
-                p.setVelocity(f.multiply(1.25).add(0,up,0));p.velocityModified=true;p.fallDistance=0;SOFT_LANDING.put(id,now+50);
+                p.setVelocity(f.multiply(1.25).add(0,up,0));p.velocityModified=true;p.fallDistance=0;softLand(id,now,50);
                 var trail=new ArrayList<Vec3d>();
                 field(p,a,p.getPos(),false,80,2,1.3,(q,fl,age)->{
                     var qw=q.getServerWorld();
@@ -624,7 +628,7 @@ final class ElementalAbilities {
             case "tidesurf"->{
                 // F2: dry, the surf covers the shown reach; in water or rain, half as far again (and faster), as the description says.
                 boolean wet=p.isTouchingWaterOrRain();double speed=wet?1.0:.74;int ticks=Math.max(4,(int)Math.round(((wet?r*1.55:r)-SURF_COAST)/speed));var struck=new HashSet<UUID>();
-                SOFT_LANDING.put(id,now+ticks+20);
+                softLand(id,now,ticks+20);
                 field(p,a,p.getPos(),true,ticks,1,1.7,(q,fl,age)->{
                     // F2: the crest follows the look (you can turn while riding it), and crouching lets it carry you no further.
                     var qw=q.getServerWorld();Vec3d f=flat(q.getRotationVector());Vec3d side=new Vec3d(-f.z,0,f.x);
@@ -712,7 +716,7 @@ final class ElementalAbilities {
             case "zephyrstep"->{
                 Vec3d f=flat(dir);double up=Math.clamp(.85+dir.y*.5,.7,1.05);
                 p.setVelocity(f.multiply(.8).add(0,up,0));p.velocityModified=true;p.fallDistance=0;
-                int t=ClassCombat.buffTicks(p,a,80);GLIDE.put(id,now+t);ALOFT.remove(id);SOFT_LANDING.put(id,now+t+40);
+                int t=ClassCombat.buffTicks(p,a,80);GLIDE.put(id,now+t);ALOFT.remove(id);softLand(id,now,t+40);
                 p.addStatusEffect(new StatusEffectInstance(StatusEffects.SLOW_FALLING,t,0,false,false));if(ClassCombat.augmented(p,a,AbilityMath.Augment.BUFF))ClassCombat.absorb(p,4);
                 AbilityFx.vortex(w,p.getPos(),2.2,c,1,16);AbilityFx.ring(w,p.getPos().add(0,.05,0),2.2,c,10);sound(w,p.getPos(),1,1.1F,"wind_gust");
                 ClassAbilities.arriveOnLanding(p,a,4);
@@ -989,9 +993,13 @@ final class ElementalAbilities {
         }
     }
     /** Um salto, uma investida ou um pilar sob os pés não termina em dano de queda. */
-    static boolean softLanding(ServerPlayerEntity p){return active(SOFT_LANDING,p.getUuid(),p.getServerWorld().getTime());}
+    static boolean softLanding(ServerPlayerEntity p){long now=p.getServerWorld().getTime();Long since=SOFT_SINCE.get(p.getUuid());return active(SOFT_LANDING,p.getUuid(),now)||since!=null&&now<since+SOFT_CAP;}
 
     static void tick(MinecraftServer server){
+        // F2: a long fall after a leap stays soft until the ground is reached (at most 10 s), and two ticks past it.
+        for(var it=SOFT_SINCE.entrySet().iterator();it.hasNext();){var en=it.next();var sp=ClassCombat.player(server,en.getKey());
+            if(sp==null){it.remove();continue;}long now=sp.getServerWorld().getTime();
+            if(now>=en.getValue()+SOFT_CAP||now>en.getValue()+5&&(sp.isOnGround()||sp.isTouchingWater())){it.remove();SOFT_LANDING.merge(en.getKey(),now+2,Math::max);}}
         if(!TASKS.isEmpty()){
             var due=new ArrayList<Task>();
             for(var it=TASKS.iterator();it.hasNext();){var t=it.next();var p=ClassCombat.player(server,t.player());if(p==null||p.getWorld().getRegistryKey()!=t.world()){it.remove();continue;}if(p.getServerWorld().getTime()>=t.due()){due.add(t);it.remove();}}

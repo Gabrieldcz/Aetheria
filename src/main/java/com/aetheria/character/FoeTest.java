@@ -1163,7 +1163,7 @@ final class FoeTest {
     /** F2: with the "Shock Trail" augment, a leap's shockwave goes off on the landing, not in mid-flight. */
     private static final List<String[]> SHOCK=List.of(new String[]{"leap","monk","monk_1_1","monk_b1_b"},new String[]{"zephyrstep","aeromancer","aeromancer_0_1","aeromancer_b0_b"});
     private static void shockLand(MinecraftServer server,ServerPlayerEntity p,Run r,long now,int i){
-        if(i>=SHOCK.size()){summary(server,r);return;}
+        if(i>=SHOCK.size()){rockReach(server,p,r,now,i-SHOCK.size());return;}
         var c=SHOCK.get(i);
         if(r.t==0){
             ClassTestCommands.become(p,CharacterCatalog.vocation(c[1]));ClassCombat.cancelActions(p);p.clearStatusEffects();r.heard.clear();
@@ -1185,6 +1185,27 @@ final class FoeTest {
         var d=SkillDataAttachment.get(p);var nodes=new java.util.ArrayList<>(d.nodes());nodes.remove(c[3]);
         SkillDataAttachment.set(p,new com.aetheria.skills.PlayerSkillData(d.skillPoints(),d.learned(),d.toggles(),d.cooldowns(),nodes));
         ClassCombat.cancelActions(p);p.clearStatusEffects();p.networkHandler.requestTeleport(.5,FLOOR+1,.5,0,0);r.t=0;++r.index;
+    }
+    /** F2: a rock thrown at a locked foe beyond its 22 blocks falls short at the reach instead of flying on to 48. */
+    private static void rockReach(MinecraftServer server,ServerPlayerEntity p,Run r,long now,int i){
+        if(i>0){summary(server,r);return;}
+        if(r.t==0){
+            ClassTestCommands.become(p,CharacterCatalog.vocation("geomancer"));ClassCombat.cancelActions(p);p.clearStatusEffects();r.heard.clear();
+            if(r.cow!=null)r.cow.discard();if(r.zombie!=null)r.zombie.discard();r.cow=null;
+            r.zombie=spawn(p,EntityType.ZOMBIE,.5);if(r.zombie!=null)r.zombie.refreshPositionAndAngles(.5,FLOOR+1,36.5,180,0);
+            p.networkHandler.requestTeleport(.5,FLOOR+1,.5,0,0);p.setVelocity(Vec3d.ZERO);
+        }
+        if(r.t==6&&r.zombie!=null){
+            r.refunds0=com.aetheria.util.QaCounters.get("rock_cut");
+            ResourceService.refill(p);ClassCombat.clearRecoveryForTest(p);SkillDataAttachment.set(p,SkillDataAttachment.get(p).withCooldown("geomancer_initiate",0));
+            Aetheria.LOGGER.info("[ClassQA] FOECAST rockreach result={}",ClassCombat.cast(p,CharacterCatalog.ability("geomancer_initiate"),now,r.zombie.getId(),true));
+        }
+        if(++r.t<90)return;
+        int cut=com.aetheria.util.QaCounters.get("rock_cut")-r.refunds0;boolean hurt=r.zombie!=null&&r.zombie.getHealth()<HEALTH;
+        boolean ok=cut==1&&!hurt;
+        if(ok)r.pass++;else r.fail++;
+        Aetheria.LOGGER.info("[ClassQA] FOE rockreach cut={} farFoeHurt={} verdict={}",cut,hurt,ok?"PASS":"FAIL");
+        if(r.zombie!=null)r.zombie.discard();r.zombie=null;ClassCombat.cancelActions(p);r.t=0;++r.index;
     }
     private static void summary(MinecraftServer server,Run r){
         Aetheria.LOGGER.info("[ClassQA] FOESUMMARY pass={} fail={} verdict={}",r.pass,r.fail,r.fail==0?"PASS":"FAIL");

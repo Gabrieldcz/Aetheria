@@ -1254,7 +1254,7 @@ final class FoeTest {
     }
     /** F2: dry, the Tide Surf covers its shown reach; turning the look mid-ride turns the crest with it. */
     private static void surfReach(MinecraftServer server,ServerPlayerEntity p,Run r,long now,int i){
-        if(i>1){summary(server,r);return;}
+        if(i>1){prisonRing(server,p,r,now,i-2);return;}
         boolean turn=i==1;var w=p.getServerWorld();
         if(r.t==0){
             ClassTestCommands.become(p,CharacterCatalog.vocation("hydromancer"));ClassCombat.cancelActions(p);p.clearStatusEffects();r.heard.clear();
@@ -1276,6 +1276,30 @@ final class FoeTest {
         if(ok)r.pass++;else r.fail++;
         Aetheria.LOGGER.info("[ClassQA] FOE surf-{} along={} across={} reach={} verdict={}",turn?"turn":"straight",String.format(java.util.Locale.ROOT,"%.2f",along),String.format(java.util.Locale.ROOT,"%.2f",across),reach,ok?"PASS":"FAIL");
         r.heard.clear();ClassCombat.cancelActions(p);p.networkHandler.requestTeleport(.5,FLOOR+1,.5,0,0);r.t=0;++r.index;
+    }
+    /** F2: the Rock Prison's warning ring is drawn at the 2.6 m within which the cage follows its foe; a foe that walks 2 m inside it is still caged. */
+    private static void prisonRing(MinecraftServer server,ServerPlayerEntity p,Run r,long now,int i){
+        if(i>0){summary(server,r);return;}
+        if(r.t==0){
+            ClassTestCommands.become(p,CharacterCatalog.vocation("geomancer"));ClassCombat.cancelActions(p);p.clearStatusEffects();r.heard.clear();
+            if(r.cow!=null)r.cow.discard();if(r.zombie!=null)r.zombie.discard();r.cow=null;
+            r.zombie=spawn(p,EntityType.ZOMBIE,.5);if(r.zombie!=null)r.zombie.refreshPositionAndAngles(.5,FLOOR+1,5.5,180,0);
+            p.networkHandler.requestTeleport(.5,FLOOR+1,.5,0,10);p.setVelocity(Vec3d.ZERO);
+        }
+        if(r.t==6){
+            AbilityFx.qaRadiusListener=(kind,radius)->{if(kind==AbilityFx.TELEGRAPH)r.heard.add(String.format(java.util.Locale.ROOT,"%.2f",radius));};
+            ResourceService.refill(p);ClassCombat.clearRecoveryForTest(p);SkillDataAttachment.set(p,SkillDataAttachment.get(p).withCooldown("geomancer_2_0",0));
+            Aetheria.LOGGER.info("[ClassQA] FOECAST prisonring result={}",ClassCombat.cast(p,CharacterCatalog.ability("geomancer_2_0"),now,-1,true));
+        }
+        // Once warned, the foe steps 2 m aside, still inside the ring: the cage must follow and crush it there.
+        if(r.t==14&&r.zombie!=null){r.before=r.zombie.getHealth();r.zombie.refreshPositionAndAngles(2.5,FLOOR+1,5.5,180,0);}
+        if(++r.t<50)return;
+        AbilityFx.qaRadiusListener=null;
+        boolean ring=r.heard.contains(String.format(java.util.Locale.ROOT,"%.2f",ElementalAbilities.PRISON_RING)),crushed=r.zombie!=null&&r.zombie.getHealth()<r.before;
+        boolean ok=ring&&crushed;
+        if(ok)r.pass++;else r.fail++;
+        Aetheria.LOGGER.info("[ClassQA] FOE prisonring telegraphs={} crushedAfterStep={} verdict={}",r.heard,crushed,ok?"PASS":"FAIL");
+        if(r.zombie!=null)r.zombie.discard();r.zombie=null;r.heard.clear();ClassCombat.cancelActions(p);r.t=0;++r.index;
     }
     private static void summary(MinecraftServer server,Run r){
         Aetheria.LOGGER.info("[ClassQA] FOESUMMARY pass={} fail={} verdict={}",r.pass,r.fail,r.fail==0?"PASS":"FAIL");

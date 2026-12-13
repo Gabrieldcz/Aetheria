@@ -6441,7 +6441,7 @@
   "ability.aetheria.aeromancer_0_0.name": "Rajada Defletora",
   "ability.aetheria.aeromancer_0_0.description": "Empurrão de ar em cone largo: arremessa os inimigos e rebate de volta ao atirador as flechas, bolas de fogo e projéteis mágicos no cone. O dano deles passa a ser seu.",
   "ability.aetheria.aeromancer_0_1.name": "Passo do Zéfiro",
-  "ability.aetheria.aeromancer_0_1.description": "Uma corrente ascendente o lança ao ar na direção do olhar; por 4 s você plana, cai devagar e pode guiar o voo. Sem dano de queda.",
+  "ability.aetheria.aeromancer_0_1.description": "Uma corrente ascendente o lança ao ar na direção do olhar; por 4 s você plana, cai devagar e o voo vira para onde você olha; agachar freia. Sem dano de queda.",
   "ability.aetheria.aeromancer_1_0.name": "Tornado Vivo",
   "ability.aetheria.aeromancer_1_0.description": "Um funil de vento avança pelo campo por até 3 s, puxando e erguendo os inimigos. Ao engolir um alvo com Fogo, Gelo, Raio ou Água, toma a cor dele e o espalha (Dispersão).",
   "ability.aetheria.aeromancer_1_1.name": "Implosão de Vácuo",

@@ -6441,7 +6441,7 @@
   "ability.aetheria.aeromancer_0_0.name": "Deflecting Gust",
   "ability.aetheria.aeromancer_0_0.description": "A wide cone of air: hurls enemies back and reflects arrows, fireballs and magic projectiles in the cone back at their shooter. Their damage becomes yours.",
   "ability.aetheria.aeromancer_0_1.name": "Zephyr Step",
-  "ability.aetheria.aeromancer_0_1.description": "An updraft launches you into the air where you look; for 4 s you glide, fall slowly and can steer your flight. No fall damage.",
+  "ability.aetheria.aeromancer_0_1.description": "An updraft launches you into the air where you look; for 4 s you glide, fall slowly and your flight turns toward where you look; crouching brakes. No fall damage.",
   "ability.aetheria.aeromancer_1_0.name": "Living Tornado",
   "ability.aetheria.aeromancer_1_0.description": "A funnel of wind sweeps across the field for up to 3 s, pulling in and lifting enemies. When it swallows a target with Fire, Ice, Lightning or Water, it takes on that color and spreads it (Dispersal).",
   "ability.aetheria.aeromancer_1_1.name": "Vacuum Implosion",

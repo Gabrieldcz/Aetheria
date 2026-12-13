@@ -14645,7 +14645,7 @@
           "range": 0,
           "branch": 0,
           "icon": "minecraft:elytra",
-          "description": "Uma corrente ascendente o lança ao ar na direção do olhar; por 4 s você plana, cai devagar e pode guiar o voo. Sem dano de queda.",
+          "description": "Uma corrente ascendente o lança ao ar na direção do olhar; por 4 s você plana, cai devagar e o voo vira para onde você olha; agachar freia. Sem dano de queda.",
           "mana": false
         },
         {
@@ -14830,7 +14830,7 @@
           "kind": "skill",
           "skill": "aeromancer_0_1",
           "name": "Passo do Zéfiro",
-          "description": "Uma corrente ascendente o lança ao ar na direção do olhar; por 4 s você plana, cai devagar e pode guiar o voo. Sem dano de queda.",
+          "description": "Uma corrente ascendente o lança ao ar na direção do olhar; por 4 s você plana, cai devagar e o voo vira para onde você olha; agachar freia. Sem dano de queda.",
           "value": 0.1,
           "excludes": []
         },

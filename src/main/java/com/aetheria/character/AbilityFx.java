@@ -31,8 +31,10 @@ public final class AbilityFx {
     public static java.util.function.BiConsumer<Integer,Integer> qaListener;
     /** Isolated QA only: told the kind and the radius of every effect sent (a heal's ring against its reach). */
     public static java.util.function.BiConsumer<Integer,Double> qaRadiusListener;
+    /** Isolated QA only: told the kind and the place of every effect sent (a circle on the ground, not in the air). */
+    public static java.util.function.BiConsumer<Integer,Vec3d> qaPlaceListener;
     public static void send(ServerWorld w,int kind,int id,int entity,Vec3d from,Vec3d to,double radius,int color,int style,int delay,int duration){
-        if(qaListener!=null)qaListener.accept(kind,duration);if(qaRadiusListener!=null)qaRadiusListener.accept(kind,radius);
+        if(qaListener!=null)qaListener.accept(kind,duration);if(qaRadiusListener!=null)qaRadiusListener.accept(kind,radius);if(qaPlaceListener!=null)qaPlaceListener.accept(kind,from);
         var payload=new AbilityFxPayload(kind,id,entity,from,to,(float)radius,color&0xFFFFFF,style,Math.clamp(delay,0,400),Math.clamp(duration,0,1200));
         for(var p:PlayerLookup.around(w,from,80))ServerPlayNetworking.send(p,payload);
     }

@@ -90,7 +90,8 @@ public final class ClassCombat {
         // O aviso do próprio lançamento: um círculo de runas sob quem conjura durante toda a preparação, maior para magias mais pesadas.
         var w=p.getServerWorld();var style=CastMotion.style(a.effect());
         if(style!=CastMotion.Style.SLASH&&style!=CastMotion.Style.MARTIAL&&style!=CastMotion.Style.BOW)AbilityFx.sigil(w,p,p.getPos(),delay>=10?1.6:delay>=6?1.2:.9,color(a),motif(a),delay+8);
-        if(style==CastMotion.Style.GUARD)AbilityFx.dome(w,p,p.getPos(),1.25,color(a),0,delay+50);
+        // F2: during the wind-up only; the guard's own dome rises when it takes hold and lasts as long as it does (the elemental skins draw their own).
+        if(a.effect().equals("guard")||a.effect().equals("counter"))AbilityFx.dome(w,p,p.getPos(),1.25,color(a),0,delay+2);
         if(catalyst)AbilityFx.burst(w,p.getPos().add(0,1,0),.8,0x7BD389);
         p.swingHand(Hand.MAIN_HAND,true);var packet=new com.aetheria.network.SkillCastVisualPayload(p.getUuid(),a.id(),now,AbilityMath.visualTicks(a.effect()),cooldown);ServerPlayNetworking.send(p,packet);for(var observer:PlayerLookup.tracking(p))ServerPlayNetworking.send(observer,packet);
         // A gesture with no real wind-up whose own sound plays at the caster when it happens (a dash, a fury, a skin of
@@ -384,9 +385,9 @@ public final class ClassCombat {
                 ClassAbilities.arrive(p,a,10);}
             case "blink"->{Vec3d from=p.getPos(),goal=path(p,dir,r);
                 if(teleport(p,goal)){AbilityFx.burst(w,from.add(0,1,0),1,col);AbilityFx.streak(w,from.add(0,1,0),goal.add(0,1,0),.35,col,false,8);AbilityFx.burst(w,goal.add(0,1,0),1,col);p.addStatusEffect(new StatusEffectInstance(StatusEffects.INVISIBILITY,20,0,false,false));AMBUSH.put(p.getUuid(),w.getTime()+60);ClassAbilities.arrive(p,a,1);}}
-            case "guard"->{int t=buffTicks(p,a,60);p.addStatusEffect(new StatusEffectInstance(StatusEffects.RESISTANCE,t,1));absorb(p,4+(augmented(p,a,AbilityMath.Augment.BUFF)?4:0));
+            case "guard"->{int t=buffTicks(p,a,60);p.addStatusEffect(new StatusEffectInstance(StatusEffects.RESISTANCE,t,1));AbilityFx.dome(w,p,p.getPos(),1.25,col,0,t);absorb(p,4+(augmented(p,a,AbilityMath.Augment.BUFF)?4:0));
                 for(var e:targets(p,p.getPos(),8))if(e instanceof MobEntity mob&&foe(p,e))mob.setTarget(p);AbilityFx.ring(w,p.getPos().add(0,.05,0),8,col,14);}
-            case "counter"->{int t=buffTicks(p,a,60);COUNTER.put(p.getUuid(),w.getTime()+t);COUNTER_POWER.put(p.getUuid(),Math.max(6,power(p,a)));p.addStatusEffect(new StatusEffectInstance(StatusEffects.RESISTANCE,t,0));if(augmented(p,a,AbilityMath.Augment.BUFF))absorb(p,4);}
+            case "counter"->{int t=buffTicks(p,a,60);COUNTER.put(p.getUuid(),w.getTime()+t);AbilityFx.dome(w,p,p.getPos(),1.25,col,0,t);COUNTER_POWER.put(p.getUuid(),Math.max(6,power(p,a)));p.addStatusEffect(new StatusEffectInstance(StatusEffects.RESISTANCE,t,0));if(augmented(p,a,AbilityMath.Augment.BUFF))absorb(p,4);}
             case "heal","secondwind"->{float amount=Math.min(7,power(p,a))*(augmented(p,a,AbilityMath.Augment.HEAL)?AbilityMath.HEAL_BONUS:1);healAllies(p,p.getPos(),Math.max(1,r),amount,augmented(p,a,AbilityMath.Augment.HEAL));
                 if(effect.equals("secondwind")){var resource=ResourcesAttachment.get(p);ResourcesAttachment.set(p,resource.withVigor(resource.vigor()+18,ResourceService.maxVigor(p)));p.removeStatusEffect(StatusEffects.SLOWNESS);p.removeStatusEffect(StatusEffects.WEAKNESS);if(augmented(p,a,AbilityMath.Augment.BUFF))absorb(p,4);}
                 AbilityFx.aura(w,p,p.getPos(),1.1,col,1,24);}

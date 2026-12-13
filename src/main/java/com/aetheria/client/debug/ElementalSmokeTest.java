@@ -86,6 +86,8 @@ public final class ElementalSmokeTest {
         list.add(new S("03-arvore",12,()->{var s=new ClassTreeScreen();s.selectNode("geomancer_b2_4");c.setScreen(s);}));
         list.add(new S("03-caminhos-comuns",12,()->{var s=new ClassTreeScreen();s.selectNode("general_vit_3");c.setScreen(s);}));
         list.add(new S("04-habilidade",12,()->{var tree=new ClassTreeScreen();tree.selectNode("geomancer_b2_4");c.setScreen(new com.aetheria.client.AbilityDetailsScreen(tree,CharacterCatalog.ability("geomancer_initiate")));}));
+        // F2: an area held to its radius cap (Earthquake, 9 m) shows the capped range and says so.
+        list.add(new S("04-habilidade-area",12,()->{var tree=new ClassTreeScreen();tree.selectNode("geomancer_b2_4");c.setScreen(new com.aetheria.client.AbilityDetailsScreen(tree,CharacterCatalog.ability("geomancer_2_1")));}));
         list.add(new S("05-atributos",12,()->c.setScreen(new com.aetheria.client.StatsScreen())));
         list.add(new S("06-missoes",12,()->c.setScreen(new com.aetheria.client.QuestScreen())));
         list.add(new S("07-contratos",20,()->c.setScreen(new com.aetheria.client.GuildContractScreen("village"))));

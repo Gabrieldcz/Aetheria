@@ -615,10 +615,13 @@ final class ElementalAbilities {
                 });
             }
             case "tidesurf"->{
-                Vec3d f=flat(dir);boolean wet=p.isTouchingWaterOrRain();int ticks=wet?14:10;double speed=wet?1.0:.74;var struck=new HashSet<UUID>();
+                // F2: dry, the surf covers the shown reach; in water or rain, half as far again (and faster), as the description says.
+                boolean wet=p.isTouchingWaterOrRain();double speed=wet?1.0:.74;int ticks=Math.max(4,(int)Math.round((wet?r*1.55:r)/speed));var struck=new HashSet<UUID>();
                 SOFT_LANDING.put(id,now+ticks+20);
                 field(p,a,p.getPos(),true,ticks,1,1.7,(q,fl,age)->{
-                    var qw=q.getServerWorld();Vec3d side=new Vec3d(-f.z,0,f.x);
+                    // F2: the crest follows the look (you can turn while riding it), and crouching lets it carry you no further.
+                    var qw=q.getServerWorld();Vec3d f=flat(q.getRotationVector());Vec3d side=new Vec3d(-f.z,0,f.x);
+                    if(q.isSneaking()){q.setVelocity(q.getVelocity().multiply(.5,1,.5));q.velocityModified=true;return;}
                     q.setVelocity(f.x*speed,q.isOnGround()||q.horizontalCollision?.18:Math.max(-.05,q.getVelocity().y*.5),f.z*speed);q.velocityModified=true;q.fallDistance=0;
                     for(var e:ClassCombat.around(q,q.getPos().add(0,.6,0),1.7)){
                         if(!struck.add(e.getUuid()))continue;
@@ -628,7 +631,7 @@ final class ElementalAbilities {
                     }
                     qw.spawnParticles(ParticleTypes.SPLASH,q.getX(),q.getY()+.1,q.getZ(),8,.5,.05,.5,.1);
                 },null);
-                AbilityFx.wave(w,p,p.getPos(),f.multiply(speed),1.3,c,1,ticks);sound(w,p.getPos(),1,wet?1.15F:1,"tide_surf","water_splash");
+                AbilityFx.wave(w,p,p.getPos(),flat(dir).multiply(speed),1.3,c,1,ticks);sound(w,p.getPos(),1,wet?1.15F:1,"tide_surf","water_splash");
                 ClassAbilities.arrive(p,a,ticks);
             }
             case "glacialprison"->{

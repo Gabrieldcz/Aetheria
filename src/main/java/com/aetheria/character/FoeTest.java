@@ -1768,7 +1768,7 @@ final class FoeTest {
     }
     /** F2: the Lullaby's sleep holds: past 2.5 s a zombie turned on the bard loses it again every time; a blow wakes it, and then it keeps its target. */
     private static void lullabySleep(MinecraftServer server,ServerPlayerEntity p,Run r,long now,int i){
-        if(i>0){summary(server,r);return;}
+        if(i>0){markShown(server,p,r,now,i-1);return;}
         if(r.t==0){
             ClassTestCommands.become(p,CharacterCatalog.vocation("bard"));ClassCombat.cancelActions(p);p.clearStatusEffects();r.heard.clear();
             if(r.cow!=null)r.cow.discard();if(r.zombie!=null)r.zombie.discard();r.cow=null;
@@ -1791,6 +1791,26 @@ final class FoeTest {
         if(ok)r.pass++;else r.fail++;
         Aetheria.LOGGER.info("[ClassQA] FOE lullaby slept={} stale={} woke={} verdict={}",slept,stale,r.heard.contains("awake"),ok?"PASS":"FAIL");
         if(r.zombie!=null)r.zombie.discard();r.zombie=null;r.heard.clear();ClassCombat.cancelActions(p);p.clearStatusEffects();r.t=0;++r.index;
+    }
+    /** F2: the necromancer's curse mark shows on its target: sparks over the head, shown several times while it lasts. */
+    private static void markShown(MinecraftServer server,ServerPlayerEntity p,Run r,long now,int i){
+        if(i>0){summary(server,r);return;}
+        if(r.t==0){
+            ClassTestCommands.become(p,CharacterCatalog.vocation("necromancer"));ClassCombat.cancelActions(p);p.clearStatusEffects();r.heard.clear();
+            if(r.cow!=null)r.cow.discard();if(r.zombie!=null)r.zombie.discard();r.cow=null;
+            r.zombie=spawn(p,EntityType.ZOMBIE,.5);if(r.zombie!=null)r.zombie.refreshPositionAndAngles(.5,FLOOR+1,4.5,180,0);
+            p.networkHandler.requestTeleport(.5,FLOOR+1,.5,0,10);p.setVelocity(Vec3d.ZERO);
+        }
+        if(r.t==6){
+            r.before=com.aetheria.util.QaCounters.get("mark_shown");
+            ResourceService.refill(p);ClassCombat.clearRecoveryForTest(p);SkillDataAttachment.set(p,SkillDataAttachment.get(p).withCooldown("necromancer_1_0",0));
+            Aetheria.LOGGER.info("[ClassQA] FOECAST markshown result={}",ClassCombat.cast(p,CharacterCatalog.ability("necromancer_1_0"),now,-1,true));
+        }
+        if(++r.t<60)return;
+        double shown=com.aetheria.util.QaCounters.get("mark_shown")-r.before;boolean ok=shown>=3;
+        if(ok)r.pass++;else r.fail++;
+        Aetheria.LOGGER.info("[ClassQA] FOE markshown shown={} verdict={}",shown,ok?"PASS":"FAIL");
+        if(r.zombie!=null)r.zombie.discard();r.zombie=null;r.before=0;ClassCombat.cancelActions(p);p.networkHandler.requestTeleport(.5,FLOOR+1,.5,0,0);r.t=0;++r.index;
     }
     private static void summary(MinecraftServer server,Run r){
         Aetheria.LOGGER.info("[ClassQA] FOENOTE summary index={} t={}",r.index,r.t);

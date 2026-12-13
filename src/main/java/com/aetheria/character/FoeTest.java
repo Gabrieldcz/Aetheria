@@ -1610,7 +1610,7 @@ final class FoeTest {
     }
     /** F2: the wind crescent's tip cuts: a zombie whose body stands 0.8 m to the side of the line (its middle 1.1 m off) is struck. */
     private static void crescentTip(MinecraftServer server,ServerPlayerEntity p,Run r,long now,int i){
-        if(i>0){summary(server,r);return;}
+        if(i>0){vacuumBreak(server,p,r,now,i-1);return;}
         if(r.t==0){
             ClassTestCommands.become(p,CharacterCatalog.vocation("aeromancer"));ClassCombat.cancelActions(p);p.clearStatusEffects();r.heard.clear();
             if(r.cow!=null)r.cow.discard();if(r.zombie!=null)r.zombie.discard();r.cow=null;
@@ -1627,6 +1627,33 @@ final class FoeTest {
         if(hurt)r.pass++;else r.fail++;
         Aetheria.LOGGER.info("[ClassQA] FOE crescenttip struck={} verdict={}",hurt,hurt?"PASS":"FAIL");
         if(r.zombie!=null)r.zombie.discard();r.zombie=null;ClassCombat.cancelActions(p);p.networkHandler.requestTeleport(.5,FLOOR+1,.5,0,0);r.t=0;++r.index;
+    }
+    /** F2: the Vacuum Implosion breaks off what the game's own monsters wind up: a skeleton's drawn bow, a creeper's lit fuse. */
+    private static void vacuumBreak(MinecraftServer server,ServerPlayerEntity p,Run r,long now,int i){
+        if(i>0){summary(server,r);return;}
+        if(r.t==0){
+            ClassTestCommands.become(p,CharacterCatalog.vocation("aeromancer"));ClassCombat.cancelActions(p);p.clearStatusEffects();r.heard.clear();
+            if(r.cow!=null)r.cow.discard();if(r.zombie!=null)r.zombie.discard();
+            r.zombie=spawn(p,EntityType.SKELETON,.5);r.cow=spawn(p,EntityType.CREEPER,.5);
+            if(r.zombie!=null)r.zombie.refreshPositionAndAngles(-.5,FLOOR+1,6.5,180,0);if(r.cow!=null)r.cow.refreshPositionAndAngles(1.5,FLOOR+1,6.5,180,0);
+            p.networkHandler.requestTeleport(.5,FLOOR+1,.5,0,8);p.setVelocity(Vec3d.ZERO);
+        }
+        if(r.t==3){
+            if(r.zombie!=null){r.zombie.equipStack(net.minecraft.entity.EquipmentSlot.MAINHAND,new net.minecraft.item.ItemStack(net.minecraft.item.Items.BOW));r.zombie.setCurrentHand(net.minecraft.util.Hand.MAIN_HAND);}
+            if(r.cow instanceof net.minecraft.entity.mob.CreeperEntity creeper)creeper.setFuseSpeed(1);
+        }
+        if(r.t==6){
+            r.heard.add("before:bow="+(r.zombie!=null&&r.zombie.isUsingItem())+",fuse="+(r.cow instanceof net.minecraft.entity.mob.CreeperEntity c0?c0.getFuseSpeed():0));
+            ResourceService.refill(p);ClassCombat.clearRecoveryForTest(p);SkillDataAttachment.set(p,SkillDataAttachment.get(p).withCooldown("aeromancer_1_1",0));
+            Aetheria.LOGGER.info("[ClassQA] FOECAST vacuumbreak result={}",ClassCombat.cast(p,CharacterCatalog.ability("aeromancer_1_1"),now,-1,false));
+        }
+        if(++r.t<24)return;
+        boolean bowDown=r.zombie!=null&&r.zombie.isAlive()&&!r.zombie.isUsingItem();
+        boolean fuseCool=r.cow instanceof net.minecraft.entity.mob.CreeperEntity creeper&&creeper.isAlive()&&creeper.getFuseSpeed()<0;
+        boolean ok=r.heard.contains("before:bow=true,fuse=1")&&bowDown&&fuseCool;
+        if(ok)r.pass++;else r.fail++;
+        Aetheria.LOGGER.info("[ClassQA] FOE vacuumbreak {} bowDown={} fuseCooling={} verdict={}",r.heard,bowDown,fuseCool,ok?"PASS":"FAIL");
+        if(r.zombie!=null)r.zombie.discard();if(r.cow!=null)r.cow.discard();r.zombie=r.cow=null;r.heard.clear();ClassCombat.cancelActions(p);p.networkHandler.requestTeleport(.5,FLOOR+1,.5,0,0);r.t=0;++r.index;
     }
     private static void summary(MinecraftServer server,Run r){
         Aetheria.LOGGER.info("[ClassQA] FOESUMMARY pass={} fail={} verdict={}",r.pass,r.fail,r.fail==0?"PASS":"FAIL");

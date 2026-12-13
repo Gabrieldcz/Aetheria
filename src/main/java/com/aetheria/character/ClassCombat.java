@@ -542,6 +542,10 @@ public final class ClassCombat {
         due.forEach(c->{var p=player(server,c.player());if(p!=null&&p.getWorld().getRegistryKey().equals(c.world())&&CharacterService.get(p).vocation().equals(c.skill().owner()))execute(p,c);});
         tickShots(server);tickZones(server);ClassAbilities.tick(server);ElementalAbilities.tick(server);Lineages.tick(server);
         long ticks=server.getTicks();
+        // F2: a mark shows on its target: a few violet sparks over the head every half second while it lasts.
+        if(ticks%10==0&&!MARKS.isEmpty())for(var e:MARKS.entrySet()){var owner=server.getPlayerManager().getPlayer(e.getValue().owner());if(owner==null)continue;
+            var mw=owner.getServerWorld();if(mw.getTime()>e.getValue().expires())continue;
+            if(mw.getEntity(e.getKey()) instanceof LivingEntity target&&target.isAlive()){var b=target.getBoundingBox();mw.spawnParticles(ParticleTypes.WITCH,target.getX(),b.maxY+.45,target.getZ(),5,.22,.06,.22,0);com.aetheria.util.QaCounters.bump("mark_shown");}}
         if(ticks%20==0){
             MARKS.entrySet().removeIf(e->{var owner=server.getPlayerManager().getPlayer(e.getValue().owner());return owner==null||owner.getServerWorld().getTime()>e.getValue().expires();});
             STATES.values().removeIf(m->m.isEmpty());if(STATES.size()>2048)STATES.clear();if(REACTED.size()>512)REACTED.clear();

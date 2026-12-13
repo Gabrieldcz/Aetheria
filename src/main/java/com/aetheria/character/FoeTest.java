@@ -876,7 +876,7 @@ final class FoeTest {
     }
     /** F2: the Veiled Step taken looking almost straight up lands on the floor, not up in the air. */
     private static void upBlink(MinecraftServer server,ServerPlayerEntity p,Run r,long now,int i){
-        if(i>0){summary(server,r);return;}
+        if(i>0){skyAim(server,p,r,now,i-1);return;}
         if(r.t==0){
             ClassTestCommands.become(p,CharacterCatalog.vocation("assassin"));ClassCombat.cancelActions(p);p.clearStatusEffects();
             p.networkHandler.requestTeleport(.5,FLOOR+1,.5,0,-75);p.setVelocity(Vec3d.ZERO);
@@ -893,6 +893,25 @@ final class FoeTest {
         Aetheria.LOGGER.info("[ClassQA] FOE upblink heightOnArrival={} at={} verdict={}",r.heard,p.getPos(),ok?"PASS":"FAIL");
         ClassCombat.cancelActions(p);p.clearStatusEffects();p.networkHandler.requestTeleport(.5,FLOOR+1,.5,0,0);p.setVelocity(Vec3d.ZERO);r.t=0;++r.index;
     }
+    /** F2: the Ember Rain aimed up into the sky still draws its circle on the floor below, not in the air. */
+    private static void skyAim(MinecraftServer server,ServerPlayerEntity p,Run r,long now,int i){
+        if(i>0){summary(server,r);return;}
+        if(r.t==0){
+            ClassTestCommands.become(p,CharacterCatalog.vocation("mage"));ClassCombat.cancelActions(p);p.clearStatusEffects();
+            p.networkHandler.requestTeleport(.5,FLOOR+1,.5,0,-60);p.setVelocity(Vec3d.ZERO);
+        }
+        if(r.t==6){
+            ResourceService.refill(p);ClassCombat.clearRecoveryForTest(p);SkillDataAttachment.set(p,SkillDataAttachment.get(p).withCooldown("mage_0_1",0));
+            r.heard.clear();AbilityFx.qaPlaceListener=(kind,at)->{if(kind==AbilityFx.TELEGRAPH)r.heard.add(String.format(java.util.Locale.ROOT,"%.2f",at.y-(FLOOR+1)));};
+            Aetheria.LOGGER.info("[ClassQA] FOECAST skyaim result={}",ClassCombat.cast(p,CharacterCatalog.ability("mage_0_1"),now,-1,true));
+        }
+        if(++r.t<40)return;
+        AbilityFx.qaPlaceListener=null;
+        boolean ok=!r.heard.isEmpty()&&r.heard.stream().allMatch(h->Math.abs(Double.parseDouble(h))<.6);
+        if(ok)r.pass++;else r.fail++;
+        Aetheria.LOGGER.info("[ClassQA] FOE skyaim heightsOverFloor={} verdict={}",r.heard,ok?"PASS":"FAIL");
+        ClassCombat.cancelActions(p);p.networkHandler.requestTeleport(.5,FLOOR+1,.5,0,0);r.t=0;++r.index;
+    }
     private static void summary(MinecraftServer server,Run r){
         Aetheria.LOGGER.info("[ClassQA] FOESUMMARY pass={} fail={} verdict={}",r.pass,r.fail,r.fail==0?"PASS":"FAIL");
         finish(server,r);
@@ -906,7 +925,7 @@ final class FoeTest {
         };
     }
     private static void finish(MinecraftServer server,Run r){
-        com.aetheria.registry.ModSounds.qaListener=null;com.aetheria.registry.ModSounds.qaPitchListener=null;AbilityFx.qaListener=null;ClassCombat.qaRangeListener=null;AbilityFx.qaRadiusListener=null;BAND.forEach(LivingEntity::discard);BAND.clear();if(r.cow!=null)r.cow.discard();if(r.zombie!=null)r.zombie.discard();run=null;Aetheria.LOGGER.info("[ClassQA] FOEDONE");
+        com.aetheria.registry.ModSounds.qaListener=null;com.aetheria.registry.ModSounds.qaPitchListener=null;AbilityFx.qaListener=null;ClassCombat.qaRangeListener=null;AbilityFx.qaRadiusListener=null;AbilityFx.qaPlaceListener=null;BAND.forEach(LivingEntity::discard);BAND.clear();if(r.cow!=null)r.cow.discard();if(r.zombie!=null)r.zombie.discard();run=null;Aetheria.LOGGER.info("[ClassQA] FOEDONE");
         if(r.stop)server.stop(false);
     }
     private FoeTest(){}

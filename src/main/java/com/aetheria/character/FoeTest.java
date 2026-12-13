@@ -1028,7 +1028,7 @@ final class FoeTest {
     /** F2: an eruption called on a foe bursts under it where it has walked to, not on the mark it left. */
     private static final List<String[]> ERUPT=List.of(new String[]{"magmaeruption","pyromancer","pyromancer_0_1"},new String[]{"geyser","hydromancer","hydromancer_0_1"});
     private static void eruptFollow(MinecraftServer server,ServerPlayerEntity p,Run r,long now,int i){
-        if(i>=ERUPT.size()){summary(server,r);return;}
+        if(i>=ERUPT.size()){burstFollow(server,p,r,now,i-ERUPT.size());return;}
         var c=ERUPT.get(i);
         if(r.t==0){
             ClassTestCommands.become(p,CharacterCatalog.vocation(c[1]));ClassCombat.cancelActions(p);p.clearStatusEffects();
@@ -1047,6 +1047,30 @@ final class FoeTest {
         if(hurt)r.pass++;else r.fail++;
         Aetheria.LOGGER.info("[ClassQA] FOE erupt-{} walkedTo={} hurt={} verdict={}",c[0],r.zombie==null?null:r.zombie.getPos(),hurt,hurt?"PASS":"FAIL");
         if(r.zombie!=null)r.zombie.discard();r.zombie=null;ClassCombat.cancelActions(p);r.t=0;++r.index;
+    }
+    /** F2: a burst raised around its caster goes off around them after they step away, not on the spot they left. */
+    private static final List<String[]> BURSTS=List.of(new String[]{"nova","mage","mage_2_1"},new String[]{"curseburst","necromancer","necromancer_1_1"},new String[]{"roots","druid","druid_0_0"});
+    private static void burstFollow(MinecraftServer server,ServerPlayerEntity p,Run r,long now,int i){
+        if(i>=BURSTS.size()){summary(server,r);return;}
+        var c=BURSTS.get(i);
+        if(r.t==0){
+            ClassTestCommands.become(p,CharacterCatalog.vocation(c[1]));ClassCombat.cancelActions(p);p.clearStatusEffects();
+            if(r.cow!=null)r.cow.discard();if(r.zombie!=null)r.zombie.discard();r.cow=null;
+            // The foe stands where the caster will step to, well outside the burst around the spot the cast was made on.
+            r.zombie=spawn(p,EntityType.ZOMBIE,.5);if(r.zombie!=null)r.zombie.refreshPositionAndAngles(7.5,FLOOR+1,.5,90,0);
+            p.networkHandler.requestTeleport(-1.5,FLOOR+1,.5,-90,0);p.setVelocity(Vec3d.ZERO);
+        }
+        if(r.t==6){
+            ResourceService.refill(p);ClassCombat.clearRecoveryForTest(p);SkillDataAttachment.set(p,SkillDataAttachment.get(p).withCooldown(c[2],0));
+            Aetheria.LOGGER.info("[ClassQA] FOECAST burst-{} result={}",c[0],ClassCombat.cast(p,CharacterCatalog.ability(c[2]),now,-1,true));
+        }
+        // Right after the cast, a step of six blocks towards the foe.
+        if(r.t==10){p.networkHandler.requestTeleport(4.5,FLOOR+1,.5,-90,0);p.setVelocity(Vec3d.ZERO);}
+        if(++r.t<60)return;
+        boolean hurt=r.zombie!=null&&r.zombie.getHealth()<HEALTH;
+        if(hurt)r.pass++;else r.fail++;
+        Aetheria.LOGGER.info("[ClassQA] FOE burst-{} hurtAfterStep={} verdict={}",c[0],hurt,hurt?"PASS":"FAIL");
+        if(r.zombie!=null)r.zombie.discard();r.zombie=null;ClassCombat.cancelActions(p);p.networkHandler.requestTeleport(.5,FLOOR+1,.5,0,0);r.t=0;++r.index;
     }
     private static void summary(MinecraftServer server,Run r){
         Aetheria.LOGGER.info("[ClassQA] FOESUMMARY pass={} fail={} verdict={}",r.pass,r.fail,r.fail==0?"PASS":"FAIL");

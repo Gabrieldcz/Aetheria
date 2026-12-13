@@ -144,6 +144,8 @@ final class ElementalAbilities {
     static void refundHalf(ServerPlayerEntity p,CharacterCatalog.Ability a,String message){
         ClassAbilities.forgetFailed(p,a);var res=ResourcesAttachment.get(p);
         ResourcesAttachment.set(p,a.mana()?res.withMana(res.mana()+a.cost()*.5,ResourceService.maxMana(p)):res.withVigor(res.vigor()+a.cost()*.5,ResourceService.maxVigor(p)));
+        // F2: a cast that strikes nothing does not leave the whole cooldown running either: 2 s, the same for every ability.
+        long now=p.getServerWorld().getTime();var d=SkillDataAttachment.get(p);if(d.cooldownEnd(a.id())>now+AbilityMath.FAILED_COOLDOWN)SkillDataAttachment.set(p,d.withCooldown(a.id(),now+AbilityMath.FAILED_COOLDOWN));
         p.sendMessage(Text.translatable(message),true);
     }
     private static void tempMod(LivingEntity e,RegistryEntry<EntityAttribute> attribute,String name,double value,EntityAttributeModifier.Operation op,long until){

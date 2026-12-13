@@ -192,7 +192,7 @@ final class ClassAbilities {
             case "recast"->{var last=LAST.get(p.getUuid());
                 if(last!=null&&now-last.tick()<=200&&last.skill().owner().equals(a.owner())&&!last.skill().effect().equals("recast")){var again=last.skill();
                     ClassCombat.CASTS.add(new ClassCombat.Cast(p.getUuid(),ClassCombat.share(p,again,again.effect(),again.range(),.7F),o,dir,now,0,w.getRegistryKey(),false,cast.lock(),cast.assist()));ClassCombat.replay(p,again,now);com.aetheria.util.QaCounters.bump("echo_"+again.effect());AbilityFx.burst(w,p.getEyePos(),1.2,c);AbilityFx.sigil(w,p,p.getPos(),1.4,c,1,14);}
-                else{var res=ResourcesAttachment.get(p);ResourcesAttachment.set(p,res.withMana(res.mana()+a.cost()*.5,ResourceService.maxMana(p)));p.sendMessage(net.minecraft.text.Text.translatable("message.aetheria.ability.no_echo"),true);}
+                else ElementalAbilities.refundHalf(p,a,"message.aetheria.ability.no_echo");
                 if(ClassCombat.augmented(p,a,AbilityMath.Augment.BUFF))ClassCombat.absorb(p,4);}
             case "elixir"->{boolean bless=ClassCombat.augmented(p,a,AbilityMath.Augment.HEAL);float amount=Math.min(6,ClassCombat.power(p,a))*(bless?AbilityMath.HEAL_BONUS:1);
                 for(var friend:ClassCombat.alliesInView(p,p.getEyePos(),p.getPos(),Math.max(4,r))){friend.heal(amount);friend.addStatusEffect(new StatusEffectInstance(StatusEffects.REGENERATION,100,1));friend.removeStatusEffect(StatusEffects.POISON);friend.removeStatusEffect(StatusEffects.WITHER);if(bless)ClassCombat.cleanse(friend);}

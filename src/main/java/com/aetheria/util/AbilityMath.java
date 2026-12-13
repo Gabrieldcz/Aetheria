@@ -211,6 +211,8 @@ public final class AbilityMath {
         var kind=augment(effect);
         return "ui.aetheria.augment."+(kind==Augment.ZONE&&SINGLE_PULSE.contains(effect)?"zone_single":kind.name().toLowerCase(java.util.Locale.ROOT));
     }
+    /** F2: the cooldown left after a cast that found nothing to strike (half its cost comes back too). */
+    public static final int FAILED_COOLDOWN = 40;
     public static int recoveryTicks() { return 12; }
     /** F2: from the press, how long until another ability may start: a combo holds it until its last blow has landed. */
     public static int recoveryTicks(String effect) {

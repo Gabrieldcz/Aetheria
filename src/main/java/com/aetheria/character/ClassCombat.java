@@ -507,8 +507,13 @@ public final class ClassCombat {
     static double reachTo(Vec3d from,LivingEntity e){var b=e.getBoundingBox();
         return Math.sqrt(Math.pow(Math.max(0,Math.max(b.minX-from.x,from.x-b.maxX)),2)+Math.pow(Math.max(0,Math.max(b.minY-from.y,from.y-b.maxY)),2)+Math.pow(Math.max(0,Math.max(b.minZ-from.z,from.z-b.maxZ)),2));
     }
-    static void healAllies(ServerPlayerEntity p,Vec3d center,double r,float health,boolean purify){for(var friend:p.getServerWorld().getPlayers(v->ally(p,v)&&v.getPos().squaredDistanceTo(center)<=r*r&&p.canSee(v))){friend.heal(health);if(purify)cleanse(friend);}
-        for(var beast:allyCreatures(p,center,r))if(p.canSee(beast)){beast.heal(health);if(purify)cleanse(beast);com.aetheria.util.QaCounters.bump("heal_creature");}}
+    /**
+     * Heals the allies within {@code r} of {@code center}. F2: the line that counts runs from the heal itself, not from the caster:
+     * a sanctuary left behind still heals an ally beside it whom the caster cannot see, and not one behind a wall from it.
+     */
+    static void healAllies(ServerPlayerEntity p,Vec3d center,double r,float health,boolean purify){Vec3d from=center.squaredDistanceTo(p.getPos())<.01?p.getEyePos():center.add(0,1,0);
+        for(var friend:p.getServerWorld().getPlayers(v->ally(p,v)&&v.getPos().squaredDistanceTo(center)<=r*r&&(v==p||clearLine(p,from,v)))){friend.heal(health);if(purify)cleanse(friend);}
+        for(var beast:allyCreatures(p,center,r))if(clearLine(p,from,beast)){beast.heal(health);if(purify)cleanse(beast);com.aetheria.util.QaCounters.bump("heal_creature");}}
     /** O ponto livre mais distante em que dá para ficar de pé ao longo do olhar, parando em paredes e na borda do mundo. */
     /**
      * Where a step through space ends: along the ground for a look within thirty degrees of level (a look a little down,

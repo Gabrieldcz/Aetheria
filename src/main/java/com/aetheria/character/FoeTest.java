@@ -959,7 +959,7 @@ final class FoeTest {
     }
     /** F2: the Void Rend opens on the foe in the look, not on whichever stands nearest. */
     private static void rendAim(MinecraftServer server,ServerPlayerEntity p,Run r,long now,int i){
-        if(i>0){summary(server,r);return;}
+        if(i>0){noteLead(server,p,r,now,i-1);return;}
         if(r.t==0){
             ClassTestCommands.become(p,CharacterCatalog.vocation("voidblade"));ClassCombat.cancelActions(p);p.clearStatusEffects();
             if(r.cow!=null)r.cow.discard();if(r.zombie!=null)r.zombie.discard();r.cow=r.zombie=null;BAND.forEach(LivingEntity::discard);BAND.clear();
@@ -977,6 +977,29 @@ final class FoeTest {
         if(ok)r.pass++;else r.fail++;
         Aetheria.LOGGER.info("[ClassQA] FOE rendaim firstStruck={} verdict={}",r.heard,ok?"PASS":"FAIL");
         BAND.forEach(LivingEntity::discard);BAND.clear();ClassCombat.cancelActions(p);p.clearStatusEffects();p.networkHandler.requestTeleport(.5,FLOOR+1,.5,0,0);r.t=0;++r.index;
+    }
+    /** F2: the Echoing Note's leap leads a foe on the move, so a runner across its path is still struck. */
+    private static void noteLead(MinecraftServer server,ServerPlayerEntity p,Run r,long now,int i){
+        if(i>0){summary(server,r);return;}
+        if(r.t==0){
+            ClassTestCommands.become(p,CharacterCatalog.vocation("bard"));ClassCombat.cancelActions(p);p.clearStatusEffects();
+            if(r.cow!=null)r.cow.discard();if(r.zombie!=null)r.zombie.discard();r.cow=r.zombie=null;BAND.forEach(LivingEntity::discard);BAND.clear();
+            var first=spawn(p,EntityType.ZOMBIE,.5);var runner=spawn(p,EntityType.ZOMBIE,.5);
+            if(first!=null){first.refreshPositionAndAngles(.5,FLOOR+1,4.5,180,0);BAND.add(first);}if(runner!=null){runner.refreshPositionAndAngles(-2.5,FLOOR+1,10.5,180,0);BAND.add(runner);}
+            p.networkHandler.requestTeleport(.5,FLOOR+1,.5,0,10);p.setVelocity(Vec3d.ZERO);
+        }
+        // The runner crosses the field sideways the whole time, as fast as a sprinting foe.
+        if(BAND.size()==2&&r.t<60){var run=BAND.get(1);run.setVelocity(.35,run.getVelocity().y,0);run.velocityModified=true;}
+        if(r.t==6){
+            ResourceService.refill(p);ClassCombat.clearRecoveryForTest(p);SkillDataAttachment.set(p,SkillDataAttachment.get(p).withCooldown("bard_2_0",0));
+            Aetheria.LOGGER.info("[ClassQA] FOECAST notelead result={}",ClassCombat.cast(p,CharacterCatalog.ability("bard_2_0"),now,-1,true));
+        }
+        if(++r.t<60)return;
+        boolean firstHurt=BAND.size()==2&&BAND.get(0).getHealth()<HEALTH,runnerHurt=BAND.size()==2&&BAND.get(1).getHealth()<HEALTH;
+        boolean ok=firstHurt&&runnerHurt;
+        if(ok)r.pass++;else r.fail++;
+        Aetheria.LOGGER.info("[ClassQA] FOE notelead firstHurt={} runnerHurt={} runnerAt={} verdict={}",firstHurt,runnerHurt,BAND.size()==2?BAND.get(1).getPos():null,ok?"PASS":"FAIL");
+        BAND.forEach(LivingEntity::discard);BAND.clear();ClassCombat.cancelActions(p);r.t=0;++r.index;
     }
     private static void summary(MinecraftServer server,Run r){
         Aetheria.LOGGER.info("[ClassQA] FOESUMMARY pass={} fail={} verdict={}",r.pass,r.fail,r.fail==0?"PASS":"FAIL");

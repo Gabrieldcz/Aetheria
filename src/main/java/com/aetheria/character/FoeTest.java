@@ -1376,7 +1376,7 @@ final class FoeTest {
     }
     /** F2: with Persistence, the Last Breath shout grants the 4 absorption the augment promises. */
     private static void rallyAbsorb(MinecraftServer server,ServerPlayerEntity p,Run r,long now,int i){
-        if(i>0){summary(server,r);return;}
+        if(i>0){broadReach(server,p,r,now,i-1);return;}
         if(r.t==0){
             ClassTestCommands.become(p,CharacterCatalog.vocation("berserker"));ClassCombat.cancelActions(p);p.clearStatusEffects();p.setAbsorptionAmount(0);r.heard.clear();
             if(r.cow!=null)r.cow.discard();if(r.zombie!=null)r.zombie.discard();r.cow=r.zombie=null;
@@ -1395,6 +1395,27 @@ final class FoeTest {
         var d=SkillDataAttachment.get(p);var nodes=new java.util.ArrayList<>(d.nodes());nodes.remove("berserker_b2_b");
         SkillDataAttachment.set(p,new com.aetheria.skills.PlayerSkillData(d.skillPoints(),d.learned(),d.toggles(),d.cooldowns(),nodes));
         p.setAbsorptionAmount(0);p.clearStatusEffects();ClassCombat.cancelActions(p);r.t=0;++r.index;
+    }
+    /** F2: a sword's reach meets a broad creature's body: a ravager whose middle is half a block past the reach, its flank well inside, is struck. */
+    private static void broadReach(MinecraftServer server,ServerPlayerEntity p,Run r,long now,int i){
+        if(i>0){summary(server,r);return;}
+        double reach=ClassCombat.range(p,CharacterCatalog.ability("warrior_initiate"));
+        if(r.t==0){
+            ClassTestCommands.become(p,CharacterCatalog.vocation("warrior"));ClassCombat.cancelActions(p);p.clearStatusEffects();r.heard.clear();
+            if(r.cow!=null)r.cow.discard();if(r.zombie!=null)r.zombie.discard();r.cow=null;
+            r.zombie=spawn(p,EntityType.RAVAGER,.5);
+            p.networkHandler.requestTeleport(.5,FLOOR+1,.5,0,0);p.setVelocity(Vec3d.ZERO);
+        }
+        if(r.t==2&&r.zombie!=null)r.zombie.refreshPositionAndAngles(.5,FLOOR+1,.5+ClassCombat.range(p,CharacterCatalog.ability("warrior_initiate"))+.5,180,0);
+        if(r.t==6){
+            ResourceService.refill(p);ClassCombat.clearRecoveryForTest(p);SkillDataAttachment.set(p,SkillDataAttachment.get(p).withCooldown("warrior_initiate",0));
+            Aetheria.LOGGER.info("[ClassQA] FOECAST broadreach reach={} centreAt={} edgeAt={} result={}",reach,r.zombie==null?-1:r.zombie.getZ()-.5,r.zombie==null?-1:ClassCombat.reachTo(p.getEyePos(),r.zombie),ClassCombat.cast(p,CharacterCatalog.ability("warrior_initiate"),now,-1,true));
+        }
+        if(++r.t<30)return;
+        boolean hurt=r.zombie!=null&&r.zombie.getHealth()<HEALTH;
+        if(hurt)r.pass++;else r.fail++;
+        Aetheria.LOGGER.info("[ClassQA] FOE broadreach struck={} verdict={}",hurt,hurt?"PASS":"FAIL");
+        if(r.zombie!=null)r.zombie.discard();r.zombie=null;ClassCombat.cancelActions(p);r.t=0;++r.index;
     }
     private static void summary(MinecraftServer server,Run r){
         Aetheria.LOGGER.info("[ClassQA] FOESUMMARY pass={} fail={} verdict={}",r.pass,r.fail,r.fail==0?"PASS":"FAIL");

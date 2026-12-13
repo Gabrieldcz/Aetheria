@@ -206,6 +206,16 @@ public final class ClassCombat {
     /** Dano bruto de habilidade com a fonte de dano da classe; retorna se acertou. */
     /** The last tick each reaction went off on each target, for {@link ComboRules#rests}. */
     private static final Map<UUID,EnumMap<ComboRules.Kind,Long>> REACTED=new HashMap<>();
+    /** F2: one reaction per ability, per target, per tick. Three lances landing together used to take turns: one consumed
+     *  the chill, the next laid it again, the third consumed it, so the total hung on their order. Now the first of them
+     *  reacts and the rest of that tick land plain. */
+    private static final Map<String,Long> REACTED_TICK=new HashMap<>();
+    private static boolean firstReaction(LivingEntity e,CharacterCatalog.Ability a,ComboRules.Reaction r,long now){
+        if(r==null)return true;String key=e.getUuid()+"|"+a.id();
+        if(REACTED_TICK.size()>1024)REACTED_TICK.values().removeIf(t->t<now);
+        Long last=REACTED_TICK.get(key);if(last!=null&&last==now){com.aetheria.util.QaCounters.bump("reaction_held");return false;}
+        REACTED_TICK.put(key,now);return true;
+    }
     private static boolean resting(LivingEntity e,ComboRules.Reaction r,long now){
         if(r==null||!r.consumed().isEmpty())return false;
         var seen=REACTED.computeIfAbsent(e.getUuid(),u->new EnumMap<>(ComboRules.Kind.class));Long last=seen.get(r.kind());
@@ -241,7 +251,7 @@ public final class ClassCombat {
         damage*=(float)com.aetheria.gear.ElementalGear.abilityPower(p,e.getPos(),kind);
         if(AMBUSH.getOrDefault(p.getUuid(),0L)>now){damage*=1.3F;AMBUSH.remove(p.getUuid());}
         var style=CastMotion.style(kind);boolean melee=style==CastMotion.Style.SLASH||style==CastMotion.Style.HEAVY||style==CastMotion.Style.MARTIAL;
-        var found=ComboRules.react(kind,melee,states(e,now));var reaction=resting(e,found,now)?null:found;
+        var found=ComboRules.react(kind,melee,states(e,now));var reaction=resting(e,found,now)||!firstReaction(e,a,found,now)?null:found;
         if(reaction!=null){if(net.fabricmc.loader.api.FabricLoader.getInstance().isDevelopmentEnvironment())DEBUG_REACTIONS.merge(reaction.name(),1,Integer::sum);damage*=reaction.multiplier();var m=STATES.get(e.getUuid());if(m!=null&&!reaction.consumed().isEmpty()){reaction.consumed().forEach(m::remove);syncStates(e,now);}
             AbilityFx.burst(w,e.getBoundingBox().getCenter(),reaction.splash()?2.2:1.3,reaction.color());
             // Each reaction its own sound (ComboRules.sound); the seven elemental ones play it with their mechanics.
@@ -636,7 +646,7 @@ public final class ClassCombat {
             double feast=CharacterService.summary(p).general("g_kill");if(feast>0&&RECURSION.contains(victim.getUuid()))p.heal((float)feast);
         });
         ServerPlayConnectionEvents.DISCONNECT.register((handler,server)->{UUID id=handler.player.getUuid();AimService.forget(id);Impact.forget(id);CASTS.removeIf(c->c.player().equals(id));SHOTS.removeIf(c->c.player().equals(id));ZONES.removeIf(c->c.player().equals(id));ClassAbilities.cancel(id);ElementalAbilities.cancel(id);Lineages.forget(id);for(var m:List.of(COMBAT,RECOVERY,COUNTER,FURY,SUSTAIN,AMBUSH,BASTION,PREY))m.remove(id);COUNTER_POWER.remove(id);RUNES.remove(id);});
-        ServerLifecycleEvents.SERVER_STOPPED.register(s->{Impact.clear();REACTED.clear();CASTS.clear();SHOTS.clear();ZONES.clear();MARKS.clear();STATES.clear();BLEEDS.clear();RUNES.clear();COUNTER_POWER.clear();COUNTER_TOLD.clear();for(var m:List.of(COMBAT,RECOVERY,COUNTER,FURY,SUSTAIN,AMBUSH,BASTION,PREY))m.clear();DEBUG_EXECUTIONS.clear();DEBUG_STARTS.clear();ClassAbilities.clear();ElementalAbilities.clear();Lineages.clear();});
+        ServerLifecycleEvents.SERVER_STOPPED.register(s->{Impact.clear();REACTED.clear();REACTED_TICK.clear();CASTS.clear();SHOTS.clear();ZONES.clear();MARKS.clear();STATES.clear();BLEEDS.clear();RUNES.clear();COUNTER_POWER.clear();COUNTER_TOLD.clear();for(var m:List.of(COMBAT,RECOVERY,COUNTER,FURY,SUSTAIN,AMBUSH,BASTION,PREY))m.clear();DEBUG_EXECUTIONS.clear();DEBUG_STARTS.clear();ClassAbilities.clear();ElementalAbilities.clear();Lineages.clear();});
     }
     private ClassCombat(){}
 }

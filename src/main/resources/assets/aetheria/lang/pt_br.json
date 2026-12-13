@@ -7219,5 +7219,6 @@
   "message.aetheria.ability.past_blocked": "O lugar onde você estava foi fechado; não dá para voltar.",
   "message.aetheria.ability.skydive_leap": "Sem alvo na mira: o mergulho vira um salto para a frente.",
   "ui.aetheria.ability_no_power": "— (não causa dano)",
-  "ui.aetheria.augment.zone_single": "Alcance Ampliado: raio +20%%. Esta zona atinge uma vez só, então não ganha pulso extra."
+  "ui.aetheria.augment.zone_single": "Alcance Ampliado: raio +20%%. Esta zona atinge uma vez só, então não ganha pulso extra.",
+  "ui.aetheria.ability_range_capped": "limite da área"
 }

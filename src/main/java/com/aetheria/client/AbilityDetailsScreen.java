@@ -80,7 +80,9 @@ public final class AbilityDetailsScreen extends AetheriaScreen {
         String resource=Text.translatable(ability.mana()?"hud.aetheria.mana":"hud.aetheria.vigor").getString();
         metric(c,32,y,"ui.aetheria.ability_cost",number(AbilityMath.cost(ability.cost(),flow))+" "+resource);
         metric(c,310,y,"ui.aetheria.ability_cooldown",seconds(AbilityMath.cooldown(ability.cooldown(),flow))+" s");
-        metric(c,32,y+18,"ui.aetheria.ability_range",number(AbilityMath.range(ability.range(),technique))+" m");
+        // F2: an area held to a fixed radius shows that radius, and says it is the area's limit.
+        boolean capped=AbilityMath.areaCap(ability.effect())>0&&AbilityMath.range(ability.range(),true)>AbilityMath.areaCap(ability.effect());
+        metric(c,32,y+18,"ui.aetheria.ability_range",number(AbilityMath.reach(ability.effect(),ability.range(),technique))+" m"+(capped?" ("+Text.translatable("ui.aetheria.ability_range_capped").getString()+")":""));
         // F2: an ability that never reads its power (the shouts) shows none, instead of a number with no use.
         boolean powered=AbilityMath.usesPower(ability.effect());
         metric(c,310,y+18,"ui.aetheria.ability_power",powered?number(AbilityMath.power(ability.power(),stat)):Text.translatable("ui.aetheria.ability_no_power").getString());
@@ -92,7 +94,7 @@ public final class AbilityDetailsScreen extends AetheriaScreen {
         if(ability.branch()>=0){
             String preview=Text.translatable("ui.aetheria.ability_branch_preview").getString()+" ";
             preview+=Text.translatable("ui.aetheria.ability_cost").getString()+" "+number(AbilityMath.cost(ability.cost(),flow))+" → "+number(AbilityMath.cost(ability.cost(),true));
-            preview+=" · "+Text.translatable("ui.aetheria.ability_range").getString()+" "+number(AbilityMath.range(ability.range(),technique))+" → "+number(AbilityMath.range(ability.range(),true))+" m";
+            preview+=" · "+Text.translatable("ui.aetheria.ability_range").getString()+" "+number(AbilityMath.reach(ability.effect(),ability.range(),technique))+" → "+number(AbilityMath.reach(ability.effect(),ability.range(),true))+" m";
             small(c,Text.literal(preview),y,UiKit.TEXT_GOLD);
         }
         footer(c,mx,my);

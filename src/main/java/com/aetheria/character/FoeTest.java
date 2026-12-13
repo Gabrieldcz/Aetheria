@@ -1630,7 +1630,7 @@ final class FoeTest {
     }
     /** F2: the Vacuum Implosion breaks off what the game's own monsters wind up: a skeleton's drawn bow, a creeper's lit fuse. */
     private static void vacuumBreak(MinecraftServer server,ServerPlayerEntity p,Run r,long now,int i){
-        if(i>0){summary(server,r);return;}
+        if(i>0){petHeal(server,p,r,now,i-1);return;}
         if(r.t==0){
             ClassTestCommands.become(p,CharacterCatalog.vocation("aeromancer"));ClassCombat.cancelActions(p);p.clearStatusEffects();r.heard.clear();
             if(r.cow!=null)r.cow.discard();if(r.zombie!=null)r.zombie.discard();
@@ -1654,6 +1654,30 @@ final class FoeTest {
         if(ok)r.pass++;else r.fail++;
         Aetheria.LOGGER.info("[ClassQA] FOE vacuumbreak {} bowDown={} fuseCooling={} verdict={}",r.heard,bowDown,fuseCool,ok?"PASS":"FAIL");
         if(r.zombie!=null)r.zombie.discard();if(r.cow!=null)r.cow.discard();r.zombie=r.cow=null;r.heard.clear();ClassCombat.cancelActions(p);p.networkHandler.requestTeleport(.5,FLOOR+1,.5,0,0);r.t=0;++r.index;
+    }
+    /** F2: the area heals reach the caster's own pet: a wounded tamed wolf beside the druid, then the hydromancer, gets health back. */
+    private static final String[][] PETHEAL={{"druid","druid_2_0"},{"hydromancer","hydromancer_2_0"},{"paladin","paladin_2_0"}};
+    private static void petHeal(MinecraftServer server,ServerPlayerEntity p,Run r,long now,int i){
+        if(i>=PETHEAL.length){summary(server,r);return;}
+        var c=PETHEAL[i];var w=p.getServerWorld();
+        if(r.t==0){
+            ClassTestCommands.become(p,CharacterCatalog.vocation(c[0]));ClassCombat.cancelActions(p);p.clearStatusEffects();r.heard.clear();
+            if(r.cow!=null)r.cow.discard();if(r.zombie!=null)r.zombie.discard();r.zombie=null;
+            var wolf=EntityType.WOLF.create(w);
+            if(wolf!=null){wolf.setOwner(p);wolf.setAiDisabled(true);wolf.setSilent(true);wolf.addCommandTag("classqa");wolf.refreshPositionAndAngles(1.5,FLOOR+1,1.5,0,0);w.spawnEntity(wolf);}
+            r.cow=wolf;p.networkHandler.requestTeleport(.5,FLOOR+1,.5,0,0);p.setVelocity(Vec3d.ZERO);
+        }
+        if(r.t==4&&r.cow!=null)r.cow.setHealth(4);
+        if(r.t==6){
+            r.before=r.cow==null?0:r.cow.getHealth();
+            ResourceService.refill(p);ClassCombat.clearRecoveryForTest(p);SkillDataAttachment.set(p,SkillDataAttachment.get(p).withCooldown(c[1],0));
+            Aetheria.LOGGER.info("[ClassQA] FOECAST petheal-{} result={}",c[0],ClassCombat.cast(p,CharacterCatalog.ability(c[1]),now,-1,true));
+        }
+        if(++r.t<30)return;
+        float after=r.cow==null?0:r.cow.getHealth();boolean ok=r.cow!=null&&r.before>0&&after>r.before+1;
+        if(ok)r.pass++;else r.fail++;
+        Aetheria.LOGGER.info("[ClassQA] FOE petheal-{} wolf={}->{} verdict={}",c[0],r.before,after,ok?"PASS":"FAIL");
+        if(r.cow!=null)r.cow.discard();r.cow=null;r.before=0;ClassCombat.cancelActions(p);p.clearStatusEffects();r.t=0;++r.index;
     }
     private static void summary(MinecraftServer server,Run r){
         Aetheria.LOGGER.info("[ClassQA] FOENOTE summary index={} t={}",r.index,r.t);

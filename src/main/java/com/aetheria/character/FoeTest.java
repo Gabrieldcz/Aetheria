@@ -1075,7 +1075,7 @@ final class FoeTest {
     /** F2: the bursts raised around their caster mark a danger zone that wary creatures read, for the second before they go off. */
     private static final List<String[]> WARNED=List.of(new String[]{"wave","warrior","warrior_0_1"},new String[]{"nova","mage","mage_2_1"},new String[]{"harvest","necromancer","necromancer_2_1"});
     private static void burstWarn(MinecraftServer server,ServerPlayerEntity p,Run r,long now,int i){
-        if(i>=WARNED.size()){summary(server,r);return;}
+        if(i>=WARNED.size()){trapArm(server,p,r,now,i-WARNED.size());return;}
         var c=WARNED.get(i);var w=p.getServerWorld();
         if(r.t==0){
             ClassTestCommands.become(p,CharacterCatalog.vocation(c[1]));ClassCombat.cancelActions(p);p.clearStatusEffects();com.aetheria.util.HazardZones.clear();r.heard.clear();
@@ -1093,6 +1093,27 @@ final class FoeTest {
         if(ok)r.pass++;else r.fail++;
         Aetheria.LOGGER.info("[ClassQA] FOE warn-{} markedAt={} verdict={}",c[0],r.heard,ok?"PASS":"FAIL");
         r.heard.clear();ClassCombat.cancelActions(p);r.t=0;++r.index;
+    }
+    /** F2: a glyph laid on a foe already standing there waits half a second before it springs (not spent the instant it lands). */
+    private static void trapArm(MinecraftServer server,ServerPlayerEntity p,Run r,long now,int i){
+        if(i>0){summary(server,r);return;}
+        if(r.t==0){
+            ClassTestCommands.become(p,CharacterCatalog.vocation("artificer"));ClassCombat.cancelActions(p);p.clearStatusEffects();r.heard.clear();
+            if(r.cow!=null)r.cow.discard();if(r.zombie!=null)r.zombie.discard();r.cow=null;
+            r.zombie=spawn(p,EntityType.ZOMBIE,.5);if(r.zombie!=null)r.zombie.refreshPositionAndAngles(.5,FLOOR+1,2.8,180,0);
+            p.networkHandler.requestTeleport(.5,FLOOR+1,.5,0,35);p.setVelocity(Vec3d.ZERO);
+        }
+        if(r.t==6){
+            ResourceService.refill(p);ClassCombat.clearRecoveryForTest(p);SkillDataAttachment.set(p,SkillDataAttachment.get(p).withCooldown("artificer_0_0",0));
+            Aetheria.LOGGER.info("[ClassQA] FOECAST traparm result={}",ClassCombat.cast(p,CharacterCatalog.ability("artificer_0_0"),now,-1,true));
+        }
+        if(r.zombie!=null&&r.t>6&&r.heard.isEmpty()&&r.zombie.getHealth()<HEALTH)r.heard.add(String.valueOf(r.t-6));
+        if(++r.t<60)return;
+        int after=r.heard.isEmpty()?-1:Integer.parseInt(r.heard.getFirst());
+        boolean ok=after>=ClassCombat.TRAP_ARM;
+        if(ok)r.pass++;else r.fail++;
+        Aetheria.LOGGER.info("[ClassQA] FOE traparm sprungTicksAfterCast={} verdict={}",after,ok?"PASS":"FAIL");
+        if(r.zombie!=null)r.zombie.discard();r.zombie=null;r.heard.clear();ClassCombat.cancelActions(p);r.t=0;++r.index;
     }
     private static void summary(MinecraftServer server,Run r){
         Aetheria.LOGGER.info("[ClassQA] FOESUMMARY pass={} fail={} verdict={}",r.pass,r.fail,r.fail==0?"PASS":"FAIL");

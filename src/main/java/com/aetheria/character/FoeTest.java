@@ -1815,7 +1815,7 @@ final class FoeTest {
     /** F2: a Catalyst charge comes back when the cast that took it comes to nothing (here: the alchemist leaves the world mid-windup). */
     private static net.minecraft.server.world.ServerWorld HOME;
     private static void catalystBack(MinecraftServer server,ServerPlayerEntity p,Run r,long now,int i){
-        if(i>0){summary(server,r);return;}
+        if(i>0){healWall(server,p,r,now,i-1);return;}
         if(r.t==0){
             ClassTestCommands.become(p,CharacterCatalog.vocation("alchemist"));ClassCombat.cancelActions(p);p.clearStatusEffects();r.heard.clear();
             if(r.cow!=null)r.cow.discard();if(r.zombie!=null)r.zombie.discard();r.cow=r.zombie=null;
@@ -1834,6 +1834,23 @@ final class FoeTest {
         if(ok)r.pass++;else r.fail++;
         Aetheria.LOGGER.info("[ClassQA] FOE catalyst charges={} verdict={}",r.heard,ok?"PASS":"FAIL");
         r.heard.clear();ClassCombat.cancelActions(p);p.clearStatusEffects();p.networkHandler.requestTeleport(.5,FLOOR+1,.5,0,0);r.t=0;++r.index;
+    }
+    /** F2: the Ballad's and the Elixir's heal stops at walls: an ally counts only with a clear line from the song (or the drinker); the caster always counts. */
+    private static void healWall(MinecraftServer server,ServerPlayerEntity p,Run r,long now,int i){
+        if(i>0){summary(server,r);return;}
+        if(r.t==0){ClassTestCommands.become(p,CharacterCatalog.vocation("bard"));ClassCombat.cancelActions(p);r.heard.clear();p.networkHandler.requestTeleport(.5,FLOOR+1,.5,0,0);
+            if(r.cow!=null)r.cow.discard();if(r.zombie!=null)r.zombie.discard();r.cow=null;r.zombie=spawn(p,EntityType.ZOMBIE,.5);if(r.zombie!=null)r.zombie.refreshPositionAndAngles(.5,FLOOR+1,4.5,180,0);}
+        if(++r.t<6)return;
+        var w=p.getServerWorld();var from=p.getEyePos();
+        boolean open=r.zombie!=null&&ClassCombat.clearLine(p,from,r.zombie);
+        for(int x=-2;x<=2;x++)for(int y=1;y<=3;y++)w.setBlockState(new net.minecraft.util.math.BlockPos(x,FLOOR+y,2),net.minecraft.block.Blocks.STONE.getDefaultState());
+        boolean walled=r.zombie!=null&&!ClassCombat.clearLine(p,from,r.zombie);
+        boolean self=ClassCombat.alliesInView(p,new Vec3d(.5,FLOOR+1.6,6.5),p.getPos(),8).contains(p);
+        for(int x=-2;x<=2;x++)for(int y=1;y<=3;y++)w.setBlockState(new net.minecraft.util.math.BlockPos(x,FLOOR+y,2),net.minecraft.block.Blocks.AIR.getDefaultState());
+        boolean ok=open&&walled&&self;
+        if(ok)r.pass++;else r.fail++;
+        Aetheria.LOGGER.info("[ClassQA] FOE healwall open={} walled={} casterStill={} verdict={}",open,walled,self,ok?"PASS":"FAIL");
+        if(r.zombie!=null)r.zombie.discard();r.zombie=null;r.t=0;++r.index;
     }
     private static void summary(MinecraftServer server,Run r){
         Aetheria.LOGGER.info("[ClassQA] FOENOTE summary index={} t={}",r.index,r.t);

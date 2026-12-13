@@ -1315,14 +1315,15 @@ final class FoeTest {
             ResourceService.refill(p);ClassCombat.clearRecoveryForTest(p);SkillDataAttachment.set(p,SkillDataAttachment.get(p).withCooldown("voidblade_initiate",0));
             Aetheria.LOGGER.info("[ClassQA] FOECAST riftbite result={}",ClassCombat.cast(p,CharacterCatalog.ability("voidblade_initiate"),now,-1,true));
         }
-        // As soon as the opening cut lands, a wall rises between the knight and the foe, before the rift's second bite.
+        // As soon as the opening cut lands, a wall rises right in front of the knight (z 1-2), between them and the foe, before the
+        // rift's second bite; the rift's middle, from which the bite is judged, lies beyond it (z about 3).
         if(r.t>6&&r.before==0&&r.zombie!=null&&r.zombie.getHealth()<HEALTH){r.before=r.zombie.getHealth();r.zombie.timeUntilRegen=0;
-            for(int x=-1;x<=1;x++)for(int y=FLOOR+1;y<=FLOOR+3;y++)w.setBlockState(new net.minecraft.util.math.BlockPos(x,y,2),net.minecraft.block.Blocks.STONE.getDefaultState());}
+            for(int x=-1;x<=1;x++)for(int y=FLOOR+1;y<=FLOOR+3;y++)w.setBlockState(new net.minecraft.util.math.BlockPos(x,y,1),net.minecraft.block.Blocks.STONE.getDefaultState());}
         if(++r.t<50)return;
         boolean bitten=r.before>0&&r.zombie!=null&&r.zombie.getHealth()<r.before;
         if(bitten)r.pass++;else r.fail++;
         Aetheria.LOGGER.info("[ClassQA] FOE riftbite firstCut={} afterBite={} verdict={}",r.before,r.zombie==null?-1:r.zombie.getHealth(),bitten?"PASS":"FAIL");
-        for(int x=-1;x<=1;x++)for(int y=FLOOR+1;y<=FLOOR+3;y++)w.setBlockState(new net.minecraft.util.math.BlockPos(x,y,2),net.minecraft.block.Blocks.AIR.getDefaultState());
+        for(int x=-1;x<=1;x++)for(int y=FLOOR+1;y<=FLOOR+3;y++)w.setBlockState(new net.minecraft.util.math.BlockPos(x,y,1),net.minecraft.block.Blocks.AIR.getDefaultState());
         if(r.zombie!=null)r.zombie.discard();r.zombie=null;r.before=0;ClassCombat.cancelActions(p);r.t=0;++r.index;
     }
     private static void summary(MinecraftServer server,Run r){

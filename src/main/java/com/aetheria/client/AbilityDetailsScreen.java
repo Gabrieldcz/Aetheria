@@ -62,7 +62,7 @@ public final class AbilityDetailsScreen extends AetheriaScreen {
         if(conditions){
             var node=vocation.nodes().stream().filter(t->ability.id().equals(t.skill())).findFirst().orElse(null);
             metric(c,32,108,"ui.aetheria.ability_windup",seconds(AbilityMath.windupTicks(ability.effect()))+" s");
-            metric(c,310,108,"ui.aetheria.ability_recovery",seconds(AbilityMath.recoveryTicks())+" s");
+            metric(c,310,108,"ui.aetheria.ability_recovery",seconds(AbilityMath.recoveryTicks(ability.effect()))+" s");
             UiKit.wrapped(c,textRenderer,Text.translatable("ui.aetheria.ability_cast_conditions"),32,139,532,UiKit.TEXT);
             if(node!=null){
                 UiKit.wrapped(c,textRenderer,Text.translatable("ui.aetheria.ability_unlock_conditions",CharLang.name(vocation),node.level(),node.cost()),32,183,532,UiKit.TEXT_GOLD);

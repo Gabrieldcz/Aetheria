@@ -97,7 +97,8 @@ public final class ClassCombat {
         if(net.fabricmc.loader.api.FabricLoader.getInstance().isDevelopmentEnvironment())DEBUG_STARTS.put(p.getUuid(),new DebugStart(a.id(),now));
         // O aviso do próprio lançamento: um círculo de runas sob quem conjura durante toda a preparação, maior para magias mais pesadas.
         var w=p.getServerWorld();var style=CastMotion.style(a.effect());
-        if(style!=CastMotion.Style.SLASH&&style!=CastMotion.Style.MARTIAL&&style!=CastMotion.Style.BOW)AbilityFx.sigil(w,p,p.getPos(),delay>=10?1.6:delay>=6?1.2:.9,color(a),motif(a),delay+8);
+        // F2: a weapon blow (Bonebreaker's smash is a heavy one) draws no rune circle: only spells and cries do.
+        if(style!=CastMotion.Style.SLASH&&style!=CastMotion.Style.MARTIAL&&style!=CastMotion.Style.BOW&&!WEAPON_BLOWS.contains(a.effect())){AbilityFx.sigil(w,p,p.getPos(),delay>=10?1.6:delay>=6?1.2:.9,color(a),motif(a),delay+8);com.aetheria.util.QaCounters.bump("cast_sigil");}
         // F2: during the wind-up only; the guard's own dome rises when it takes hold and lasts as long as it does (the elemental skins draw their own).
         if(a.effect().equals("guard")||a.effect().equals("counter"))AbilityFx.dome(w,p,p.getPos(),1.25,color(a),0,delay+2);
         if(catalyst)AbilityFx.burst(w,p.getPos().add(0,1,0),.8,0x7BD389);
@@ -128,6 +129,7 @@ public final class ClassCombat {
     static List<ServerPlayerEntity> alliesInView(ServerPlayerEntity p,Vec3d from,Vec3d c,double r){
         return allies(p,c,r).stream().filter(v->v==p||clearLine(p,from,v)).toList();}
     static boolean clearLine(ServerPlayerEntity p,Vec3d from,LivingEntity v){return p.getServerWorld().raycast(new RaycastContext(from,v.getEyePos(),RaycastContext.ShapeType.COLLIDER,RaycastContext.FluidHandling.NONE,p)).getType()==net.minecraft.util.hit.HitResult.Type.MISS;}
+    static final Set<String> WEAPON_BLOWS=Set.of("strike","sweep","palm","execute","smash");
     static boolean ally(ServerPlayerEntity p,ServerPlayerEntity other){return other==p||com.aetheria.social.Clans.allied(p,other);}
     /** F2: the creatures a heal reaches beside players: pets, tamed mounts, dragons and class companions of the caster or of a clan ally. */
     static List<LivingEntity> allyCreatures(ServerPlayerEntity p,Vec3d c,double r){

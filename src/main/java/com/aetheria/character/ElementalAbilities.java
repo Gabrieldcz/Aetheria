@@ -110,6 +110,8 @@ final class ElementalAbilities {
      * F2: an eruption called on a foe bursts under that foe where it stands when it comes, if it has not gone more than 3 blocks
      * from the mark (and is still an enemy in this world); one called on the ground, or on a foe gone far, bursts on the mark.
      */
+    /** How far the surfer coasts on after the crest has gone (measured dry, f2-surfreach-20261213-a1: 12.38 for 14 ticks at 0.74). */
+    static final double SURF_COAST=2;
     static Vec3d follow(ServerPlayerEntity q,LivingEntity target,Vec3d mark){
         return target!=null&&target.isAlive()&&target.getWorld()==q.getWorld()&&ClassCombat.enemy(q,target)&&target.squaredDistanceTo(mark)<9?snap(q,target.getPos()):mark;
     }
@@ -616,7 +618,7 @@ final class ElementalAbilities {
             }
             case "tidesurf"->{
                 // F2: dry, the surf covers the shown reach; in water or rain, half as far again (and faster), as the description says.
-                boolean wet=p.isTouchingWaterOrRain();double speed=wet?1.0:.74;int ticks=Math.max(4,(int)Math.round((wet?r*1.55:r)/speed));var struck=new HashSet<UUID>();
+                boolean wet=p.isTouchingWaterOrRain();double speed=wet?1.0:.74;int ticks=Math.max(4,(int)Math.round(((wet?r*1.55:r)-SURF_COAST)/speed));var struck=new HashSet<UUID>();
                 SOFT_LANDING.put(id,now+ticks+20);
                 field(p,a,p.getPos(),true,ticks,1,1.7,(q,fl,age)->{
                     // F2: the crest follows the look (you can turn while riding it), and crouching lets it carry you no further.

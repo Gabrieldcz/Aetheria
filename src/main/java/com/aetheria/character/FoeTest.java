@@ -1681,7 +1681,7 @@ final class FoeTest {
     }
     /** F2: the Seismic Fissure's band meets a body: a zombie whose middle stands 1.5 m beside the line (its body 1.2 m) is struck. */
     private static void fissureSide(MinecraftServer server,ServerPlayerEntity p,Run r,long now,int i){
-        if(i>0){summary(server,r);return;}
+        if(i>0){shellLength(server,p,r,now,i-1);return;}
         if(r.t==0){
             ClassTestCommands.become(p,CharacterCatalog.vocation("geomancer"));ClassCombat.cancelActions(p);p.clearStatusEffects();r.heard.clear();
             if(r.cow!=null)r.cow.discard();if(r.zombie!=null)r.zombie.discard();r.cow=null;
@@ -1697,6 +1697,27 @@ final class FoeTest {
         if(hurt)r.pass++;else r.fail++;
         Aetheria.LOGGER.info("[ClassQA] FOE fissureside struck={} verdict={}",hurt,hurt?"PASS":"FAIL");
         if(r.zombie!=null)r.zombie.discard();r.zombie=null;ClassCombat.cancelActions(p);p.networkHandler.requestTeleport(.5,FLOOR+1,.5,0,0);r.t=0;++r.index;
+    }
+    /** F2: the Ash Mantle's and the Crystal Armour's absorption lasts exactly as long as the mantle (fire resistance) and the armour (resistance). */
+    private static final String[][] SHELL={{"pyromancer","pyromancer_1_1","fire_resistance"},{"cryomancer","cryomancer_1_1","resistance"}};
+    private static void shellLength(MinecraftServer server,ServerPlayerEntity p,Run r,long now,int i){
+        if(i>=SHELL.length){summary(server,r);return;}
+        var c=SHELL[i];
+        if(r.t==0){
+            ClassTestCommands.become(p,CharacterCatalog.vocation(c[0]));ClassCombat.cancelActions(p);p.clearStatusEffects();p.setAbsorptionAmount(0);r.heard.clear();
+            if(r.cow!=null)r.cow.discard();if(r.zombie!=null)r.zombie.discard();r.cow=r.zombie=null;
+            p.networkHandler.requestTeleport(.5,FLOOR+1,.5,0,0);p.setVelocity(Vec3d.ZERO);
+        }
+        if(r.t==6){
+            ResourceService.refill(p);ClassCombat.clearRecoveryForTest(p);SkillDataAttachment.set(p,SkillDataAttachment.get(p).withCooldown(c[1],0));
+            Aetheria.LOGGER.info("[ClassQA] FOECAST shell-{} result={}",c[0],ClassCombat.cast(p,CharacterCatalog.ability(c[1]),now,-1,true));
+        }
+        if(++r.t<14)return;
+        var hearts=p.getStatusEffect(StatusEffects.ABSORPTION);var shell=p.getStatusEffect(c[2].equals("resistance")?StatusEffects.RESISTANCE:StatusEffects.FIRE_RESISTANCE);
+        int h=hearts==null?-1:hearts.getDuration(),m=shell==null?-2:shell.getDuration();boolean ok=h>0&&Math.abs(h-m)<=1&&p.getAbsorptionAmount()>0;
+        if(ok)r.pass++;else r.fail++;
+        Aetheria.LOGGER.info("[ClassQA] FOE shell-{} absorption={} shell={} hearts={} verdict={}",c[0],h,m,p.getAbsorptionAmount(),ok?"PASS":"FAIL");
+        p.clearStatusEffects();p.setAbsorptionAmount(0);ClassCombat.cancelActions(p);r.t=0;++r.index;
     }
     private static void summary(MinecraftServer server,Run r){
         Aetheria.LOGGER.info("[ClassQA] FOENOTE summary index={} t={}",r.index,r.t);

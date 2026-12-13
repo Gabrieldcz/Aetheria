@@ -143,7 +143,7 @@ public final class CityGenerator {
   if(r==null){r=site(w,b);CityLayout.found(w,id,b);}
   // Uma reconstrução recomeça pela primeira muralha; os distritos externos vêm depois, mais uma vez.
   r=new CityRegion(r.id(),r.name(),r.subtitle(),r.x(),r.y(),r.z(),b.radius(),false);state.outskirts.remove(id);
-  state.put(r);w.getPersistentStateManager().save();jobs.put(w,new Job(w,b,r));
+  state.put(r);CityWorldState.saveNow(w);jobs.put(w,new Job(w,b,r));
   Aetheria.LOGGER.info("[City] start id={} center={} {} {} rebuild={}",id,r.x(),r.y(),r.z(),rebuild);return true;
  }
  /** Toda coluna que {@link #site} pode amostrar: os quatro cantos de cada um dos seus quatro candidatos. */
@@ -208,7 +208,7 @@ public final class CityGenerator {
    CityWorldState.get(j.w).put(done);
    long te=System.nanoTime();CityEmbellishment.ensure(j.w,done);long embellish=(System.nanoTime()-te)/1_000_000;
    CityWorldState.get(j.w).cleanup.put(j.r.id(),new long[]{j.w.getTime()+100,j.w.getTime()+600,j.w.getTime()+2400});
-   long ts=System.nanoTime();j.w.getPersistentStateManager().save();long saved=(System.nanoTime()-ts)/1_000_000;jobs.remove(j.w);
+   long ts=System.nanoTime();CityWorldState.saveNow(j.w);long saved=(System.nanoTime()-ts)/1_000_000;jobs.remove(j.w);
    // F12: the parts of the last tick timed apart (this tick reached 358 ms in the F17 runs).
    Aetheria.LOGGER.info("[City] complete id={} center={} {} {} buildings={} looseItems={} residents={} embellishMs={} saveMs={}",j.b.id(),j.r.x(),j.r.y(),j.r.z(),j.b.pieces().size(),remaining,j.b.residents().stream().map(CityBlueprint.Resident::type).toList(),embellish,saved);return;
   }

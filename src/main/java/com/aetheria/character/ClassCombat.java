@@ -661,6 +661,10 @@ public final class ClassCombat {
                 for(var e:around(p,z.center(),Math.min(radius,front+.6)))if(struck.add(e.getUuid())){hit(p,e,a,1);com.aetheria.util.QaCounters.bump("wave_struck");if(kind.equals("holywave"))e.takeKnockback(.5,z.center().x-e.getX(),z.center().z-e.getZ());
                     if(DEBUG_WAVE)com.aetheria.Aetheria.LOGGER.info("[ClassQA] WAVEHIT {} age={} dist={}",kind,age,String.format(java.util.Locale.ROOT,"%.2f",e.getPos().distanceTo(z.center())));}
                 if(age>=AbilityMath.RING_TICKS){done=true;WAVE_STRUCK.remove(key);}}
+            // F2: the Field Workshop stays where it was set down; besides its dome, its centre now shows a short beam and
+            // smithing-table chips every half second, so whoever walked away can find their way back into the healing.
+            else if(kind.equals("ward")&&age%10==5){Vec3d at=z.center();w.spawnParticles(ParticleTypes.END_ROD,at.x,at.y+.6,at.z,6,.05,.7,.05,.005);
+                w.spawnParticles(new net.minecraft.particle.BlockStateParticleEffect(ParticleTypes.BLOCK,net.minecraft.block.Blocks.SMITHING_TABLE.getDefaultState()),at.x,at.y+.3,at.z,5,.2,.1,.2,0);com.aetheria.util.QaCounters.bump("workshop_marker");}
             // F2: the roots and the Crystal Prison close a second after they are cast; their edge now shows during that second,
             // three times, so whoever is caught sees how far to run before it shuts.
             else if(kind.equals("roots")&&pulses==0&&age>0&&age<interval&&age%5==0){AbilityFx.ring(w,z.center().add(0,.05,0),radius,color(z.skill()),12);

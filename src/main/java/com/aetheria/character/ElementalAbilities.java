@@ -957,7 +957,8 @@ final class ElementalAbilities {
         if(melee&&active(BASALT,id,now)&&(a=owned(p,"basaltskin"))!=null){
             REFLECT.put(id,now+10);ClassCombat.hit(p,attacker,a,1);AbilityFx.reaction(w,attacker.getBoundingBox().getCenter(),1.2,col(a),FX_ROCK);struck(w,attacker,.8F,1.1F,"rock_impact","stun_crash");
         }else if(active(ASH,id,now)&&p.squaredDistanceTo(attacker)<36&&(a=owned(p,"ashmantle"))!=null){
-            REFLECT.put(id,now+10);ClassCombat.hit(p,attacker,a,1);attacker.setOnFireFor(3);AbilityFx.burst(w,attacker.getBoundingBox().getCenter(),1,col(a));struck(w,attacker,.7F,1.2F,"fire_burst");
+            // F2: the mantle burns back only what its blow reaches: an attacker it cannot see takes neither the blow nor the fire.
+            REFLECT.put(id,now+10);if(ClassCombat.hit(p,attacker,a,1)>0){attacker.setOnFireFor(3);AbilityFx.burst(w,attacker.getBoundingBox().getCenter(),1,col(a));struck(w,attacker,.7F,1.2F,"fire_burst");}
         }else if(melee&&active(CRYSTAL,id,now)&&(a=owned(p,"crystalarmor"))!=null){
             REFLECT.put(id,now+10);ClassCombat.hit(p,attacker,a,1);ClassCombat.status(p,a,attacker,StatusEffects.SLOWNESS,40,2);AbilityFx.reaction(w,attacker.getBoundingBox().getCenter(),1.2,col(a),FX_ICE);struck(w,attacker,.8F,1.2F,"frost_shatter");
         }

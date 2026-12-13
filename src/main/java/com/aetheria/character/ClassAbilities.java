@@ -48,13 +48,20 @@ final class ClassAbilities {
     private static final Map<UUID,Delayed> DELAYED=new HashMap<>();
     private static final Map<UUID,Catalyst> CATALYST=new HashMap<>();
     private static final Map<UUID,Last> LAST=new HashMap<>();
+    /** The one before the last, so that a cast that came to nothing hands the echo back to the one that worked. */
+    private static final Map<UUID,Last> BEFORE_LAST=new HashMap<>();
     /** Campos e bombas checam a linha de visão a partir do próprio centro, não de quem conjura. */
     static boolean unseenAllowed(CharacterCatalog.Ability a){return AbilityMath.augment(a.effect())==AbilityMath.Augment.ZONE||Set.of("paradox","delayedblast","jumpslam","skydive","whirl","cyclone","stormdash","echonote","chain").contains(a.effect())||ElementalAbilities.UNSEEN.contains(a.effect())
         // A shot or a flask that flew there itself stops on walls on the way: what it reaches, it hits.
         ||AbilityMath.isProjectile(a.effect())||AbilityMath.isFlask(a.effect());}
     static boolean catalystReady(ServerPlayerEntity p,CharacterCatalog.Ability a,long now){var c=CATALYST.get(p.getUuid());return c!=null&&c.until()>now&&c.charges()>0&&!a.effect().equals("catalyst");}
     static void consumeCatalyst(ServerPlayerEntity p){var c=CATALYST.get(p.getUuid());if(c==null)return;if(c.charges()<=1)CATALYST.remove(p.getUuid());else CATALYST.put(p.getUuid(),new Catalyst(c.charges()-1,c.until()));}
-    static void remember(ServerPlayerEntity p,CharacterCatalog.Ability a,long now){if(!a.effect().equals("recast"))LAST.put(p.getUuid(),new Last(a,now));}
+    static void remember(ServerPlayerEntity p,CharacterCatalog.Ability a,long now){if(a.effect().equals("recast"))return;var old=LAST.put(p.getUuid(),new Last(a,now));if(old!=null)BEFORE_LAST.put(p.getUuid(),old);}
+    /** F2: a cast that failed (refunded, no target, refused) is not the one the Temporal Echo repeats. */
+    static void forgetFailed(ServerPlayerEntity p,CharacterCatalog.Ability a){
+        var last=LAST.get(p.getUuid());if(last==null||!last.skill().id().equals(a.id()))return;
+        var before=BEFORE_LAST.remove(p.getUuid());if(before!=null)LAST.put(p.getUuid(),before);else LAST.remove(p.getUuid());
+    }
     private static void later(ServerPlayerEntity p,int ticks,Consumer<ServerPlayerEntity> run){TASKS.add(new Task(p.getUuid(),p.getServerWorld().getTime()+ticks,p.getWorld().getRegistryKey(),run,null));}
     /** A blast announced on the ground that will not go off when its caster dies or leaves: the warning is taken back and the charge fizzles out where it lay, in smoke, never in silence (F2). */
     private static void later(ServerPlayerEntity p,int ticks,Consumer<ServerPlayerEntity> run,int fx,Vec3d at,double radius,int color){
@@ -144,7 +151,7 @@ final class ClassAbilities {
                 AbilityFx.aura(w,p,p.getPos(),1.1,c,1,t);AbilityFx.streak(w,p.getPos(),p.getPos().add(0,2.4,0),.4,c,false,10);}
             case "recast"->{var last=LAST.get(p.getUuid());
                 if(last!=null&&now-last.tick()<=200&&last.skill().owner().equals(a.owner())&&!last.skill().effect().equals("recast")){var again=last.skill();
-                    ClassCombat.CASTS.add(new ClassCombat.Cast(p.getUuid(),ClassCombat.derived(again,again.effect(),again.range(),.7F),o,dir,now,0,w.getRegistryKey(),false,cast.lock(),cast.assist()));ClassCombat.replay(p,again,now);AbilityFx.burst(w,p.getEyePos(),1.2,c);AbilityFx.sigil(w,p,p.getPos(),1.4,c,1,14);}
+                    ClassCombat.CASTS.add(new ClassCombat.Cast(p.getUuid(),ClassCombat.derived(again,again.effect(),again.range(),.7F),o,dir,now,0,w.getRegistryKey(),false,cast.lock(),cast.assist()));ClassCombat.replay(p,again,now);com.aetheria.util.QaCounters.bump("echo_"+again.effect());AbilityFx.burst(w,p.getEyePos(),1.2,c);AbilityFx.sigil(w,p,p.getPos(),1.4,c,1,14);}
                 else{var res=ResourcesAttachment.get(p);ResourcesAttachment.set(p,res.withMana(res.mana()+a.cost()*.5,ResourceService.maxMana(p)));p.sendMessage(net.minecraft.text.Text.translatable("message.aetheria.ability.no_echo"),true);}
                 if(ClassCombat.augmented(p,a,AbilityMath.Augment.BUFF))ClassCombat.absorb(p,4);}
             case "elixir"->{boolean bless=ClassCombat.augmented(p,a,AbilityMath.Augment.HEAL);float amount=Math.min(6,ClassCombat.power(p,a))*(bless?AbilityMath.HEAL_BONUS:1);
@@ -258,7 +265,7 @@ final class ClassAbilities {
     }
     /** Whether the player is in the air in a leap that ends in a landing blow (the bench lets it land before putting them back). */
     static boolean leaping(UUID id){return LEAPS.containsKey(id);}
-    static void cancel(UUID id){TASKS.removeIf(t->{if(!t.player().equals(id))return false;drop(t);return true;});FIELDS.removeIf(f->f.player().equals(id));LEAPS.remove(id);HISTORY.remove(id);CATALYST.remove(id);LAST.remove(id);for(var it=DELAYED.entrySet().iterator();it.hasNext();){var e=it.next();if(e.getValue().owner().equals(id)){ORPHANED.put(e.getKey(),e.getValue());it.remove();}}}
+    static void cancel(UUID id){TASKS.removeIf(t->{if(!t.player().equals(id))return false;drop(t);return true;});FIELDS.removeIf(f->f.player().equals(id));LEAPS.remove(id);HISTORY.remove(id);CATALYST.remove(id);LAST.remove(id);BEFORE_LAST.remove(id);for(var it=DELAYED.entrySet().iterator();it.hasNext();){var e=it.next();if(e.getValue().owner().equals(id)){ORPHANED.put(e.getKey(),e.getValue());it.remove();}}}
     /** A dropped mark: its sigil taken back and a puff of smoke with a hiss on the one who bore it, never a silent vanishing. */
     private static void fizzleMark(net.minecraft.server.MinecraftServer server,UUID bearer,Delayed d){
         var w=server.getWorld(d.world());if(w==null||!(w.getEntity(bearer) instanceof LivingEntity e))return;Vec3d at=e.getBoundingBox().getCenter();
@@ -266,6 +273,6 @@ final class ClassAbilities {
         if(com.aetheria.registry.ModSounds.qaListener!=null)com.aetheria.registry.ModSounds.qaListener.accept("delayed_fizzle",at);
         w.playSound(null,at.x,at.y,at.z,net.minecraft.sound.SoundEvents.BLOCK_FIRE_EXTINGUISH,SoundCategory.PLAYERS,.6F,1);
     }
-    static void clear(){TASKS.clear();FIELDS.clear();LEAPS.clear();HISTORY.clear();DELAYED.clear();ORPHANED.clear();CATALYST.clear();LAST.clear();com.aetheria.util.HazardZones.clear();}
+    static void clear(){TASKS.clear();FIELDS.clear();LEAPS.clear();HISTORY.clear();DELAYED.clear();ORPHANED.clear();CATALYST.clear();LAST.clear();BEFORE_LAST.clear();com.aetheria.util.HazardZones.clear();}
     private ClassAbilities(){}
 }

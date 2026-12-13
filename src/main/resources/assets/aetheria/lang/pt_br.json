@@ -6152,7 +6152,7 @@
   "class.aetheria.geomancer.branch.1": "Bastião Tectônico",
   "class.aetheria.geomancer.branch.2": "Cataclismo",
   "ability.aetheria.geomancer_initiate.name": "Lançar Rocha",
-  "ability.aetheria.geomancer_initiate.description": "Arranca um bloco real do chão perto de você, ergue-o até a mão e o arremessa no ponto exato da mira no instante em que você solta: mover a mira enquanto a rocha sobe muda o tiro. Deixa o alvo Trincado e muito lento por 1,5 s e estilhaça em 1,9 m. Sem chão por perto, a rocha se forma na sua mão. Contra o seu próprio Muro de Terra, despedaça o muro em uma barragem de pedregulhos.",
+  "ability.aetheria.geomancer_initiate.description": "Arranca um bloco real do chão perto de você, ergue-o até a mão e o arremessa no ponto exato da mira no instante em que você solta: mover a mira enquanto a rocha sobe muda o tiro. Deixa o alvo Trincado e muito lento por 1,5 s e estilhaça em 1,9 m. Em chão construído ou protegido nenhum bloco sai: sobe uma cópia dele, e o chão fica intacto. Sem chão por perto, a rocha se forma na sua mão. Contra o seu próprio Muro de Terra, despedaça o muro em uma barragem de pedregulhos.",
   "ability.aetheria.geomancer_0_0.name": "Muro de Terra",
   "ability.aetheria.geomancer_0_0.description": "Ergue na hora uma parede sólida de 5 × 3 blocos à sua frente, feita do próprio solo, por 8 s. Bloqueia projéteis e criaturas; quem está na linha é arremessado. Agachado: recolhe o muro e devolve metade da recarga.",
   "ability.aetheria.geomancer_0_1.name": "Pilar Tectônico",

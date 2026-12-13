@@ -6152,7 +6152,7 @@
   "class.aetheria.geomancer.branch.1": "Tectonic Bastion",
   "class.aetheria.geomancer.branch.2": "Cataclysm",
   "ability.aetheria.geomancer_initiate.name": "Hurl Rock",
-  "ability.aetheria.geomancer_initiate.description": "Tears a real block from the ground near you, raises it to your hand and hurls it at the exact point of your aim the moment you release: moving your aim while the rock rises changes the shot. Leaves the target Fractured and heavily slowed for 1.5 s and shatters in 1.9 m. With no ground nearby, the rock forms in your hand. Against your own Earth Wall, it smashes the wall into a barrage of boulders.",
+  "ability.aetheria.geomancer_initiate.description": "Tears a real block from the ground near you, raises it to your hand and hurls it at the exact point of your aim the moment you release: moving your aim while the rock rises changes the shot. Leaves the target Fractured and heavily slowed for 1.5 s and shatters in 1.9 m. On built or protected ground no block is taken: a copy of it rises, and the floor stays whole. With no ground nearby, the rock forms in your hand. Against your own Earth Wall, it smashes the wall into a barrage of boulders.",
   "ability.aetheria.geomancer_0_0.name": "Earth Wall",
   "ability.aetheria.geomancer_0_0.description": "Instantly raises a solid 5 × 3 block wall in front of you, made from the ground itself, for 8 s. Blocks projectiles and creatures; anyone in its line is knocked away. Sneaking: lowers the wall and refunds half the cooldown.",
   "ability.aetheria.geomancer_0_1.name": "Tectonic Pillar",

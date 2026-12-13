@@ -721,6 +721,8 @@ final class ElementalAbilities {
                     Vec3d v=d.multiply(Math.min(1.5,l*.36)/l);e.setVelocity(v.x,v.y*.6+.12,v.z);e.velocityModified=true;
                 }
                 AbilityFx.vortex(w,at.add(0,-1,0),radius,c,0,10);sound(w,at,1,1,"vacuum_pop","wind_gust");
+                // F2: the pull reaches far, the blow that follows only 2.4 m: that smaller circle is shown filling until it strikes.
+                AbilityFx.telegraph(w,at.add(0,-.95,0),2.4,c,6,3);
                 later(p,6,q->{
                     var qw=q.getServerWorld();for(var e:ClassCombat.around(q,at,2.4))ClassCombat.hit(q,e,a,1);
                     AbilityFx.reaction(qw,at,2.4,c,ComboRules.Kind.SWIRL.ordinal());AbilityFx.burst(qw,at,1.4,c);

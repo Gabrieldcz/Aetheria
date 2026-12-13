@@ -465,7 +465,7 @@ final class FoeTest {
     }
     /** F2: a sentry with no one about keeps its shots, and once foes come it shoots the nearest. */
     private static void sentry(MinecraftServer server,ServerPlayerEntity p,Run r,long now,int i){
-        if(i>0){summary(server,r);return;}
+        if(i>0){runes(server,p,r,now,i-1);return;}
         var a=CharacterCatalog.ability("artificer_1_0");
         if(r.t==0){
             ClassTestCommands.become(p,CharacterCatalog.vocation("artificer"));ClassCombat.cancelActions(p);
@@ -493,6 +493,32 @@ final class FoeTest {
         if(ok)r.pass++;else r.fail++;
         Aetheria.LOGGER.info("[ClassQA] FOE sentry shotsBeforeFoes={} shotsAfter={} nearHurt={} firstBlow={} health={} verdict={}",(int)r.before,after,nearHurt,r.heard,BAND.stream().map(LivingEntity::getHealth).toList(),ok?"PASS":"FAIL");
         BAND.forEach(LivingEntity::discard);BAND.clear();r.t=0;++r.index;
+    }
+    /** F2: a rune is spent per blow (three struck at once: one rune), and none is left once the enchantment has faded. */
+    private static void runes(MinecraftServer server,ServerPlayerEntity p,Run r,long now,int i){
+        if(i>0){summary(server,r);return;}
+        var a=CharacterCatalog.ability("artificer_2_0");var blow=CharacterCatalog.ability("artificer_initiate");
+        if(r.t==0){
+            ClassTestCommands.become(p,CharacterCatalog.vocation("artificer"));ClassCombat.cancelActions(p);p.clearStatusEffects();
+            if(r.cow!=null)r.cow.discard();if(r.zombie!=null)r.zombie.discard();r.cow=r.zombie=null;BAND.forEach(LivingEntity::discard);BAND.clear();
+            for(double x:new double[]{-2,.5,3}){var z=spawn(p,EntityType.ZOMBIE,x);if(z!=null)BAND.add(z);}
+            p.networkHandler.requestTeleport(.5,FLOOR+1,.5,0,0);p.setVelocity(Vec3d.ZERO);
+        }
+        if(r.t==6){
+            ResourceService.refill(p);ClassCombat.clearRecoveryForTest(p);SkillDataAttachment.set(p,SkillDataAttachment.get(p).withCooldown(a.id(),0));
+            r.refunds0=com.aetheria.util.QaCounters.get("rune_spent");r.heard.clear();
+            Aetheria.LOGGER.info("[ClassQA] FOECAST runes result={}",ClassCombat.cast(p,a,now,-1,true));
+        }
+        int spent=com.aetheria.util.QaCounters.get("rune_spent")-r.refunds0;
+        if(r.t==20){for(var z:BAND)ClassCombat.hit(p,z,blow,.1F);r.heard.add("together:"+(com.aetheria.util.QaCounters.get("rune_spent")-r.refunds0));}
+        if(r.t==26){ClassCombat.hit(p,BAND.get(1),blow,.1F);r.heard.add("next:"+(com.aetheria.util.QaCounters.get("rune_spent")-r.refunds0));}
+        // The enchantment lasts six seconds (more with talents): well past it, a blow finds no rune left to spend.
+        if(r.t==260){ClassCombat.hit(p,BAND.get(1),blow,.1F);r.heard.add("faded:"+(com.aetheria.util.QaCounters.get("rune_spent")-r.refunds0));}
+        if(++r.t<265)return;
+        boolean ok=r.heard.equals(List.of("together:1","next:2","faded:2"));
+        if(ok)r.pass++;else r.fail++;
+        Aetheria.LOGGER.info("[ClassQA] FOE runes spent={} verdict={}",r.heard,ok?"PASS":"FAIL");
+        BAND.forEach(LivingEntity::discard);BAND.clear();p.clearStatusEffects();r.t=0;++r.index;
     }
     private static void summary(MinecraftServer server,Run r){
         Aetheria.LOGGER.info("[ClassQA] FOESUMMARY pass={} fail={} verdict={}",r.pass,r.fail,r.fail==0?"PASS":"FAIL");

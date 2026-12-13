@@ -503,6 +503,9 @@ public final class ElementalSmokeTest {
         // through the windup, and the blow landing (from the eyes, or from behind for what happens at the caster).
         if("sheets".equals(System.getenv("AETHERIA_QA_ONLY"))){
             String which=System.getenv("AETHERIA_QA_CLASSES")==null?"all":System.getenv("AETHERIA_QA_CLASSES");
+            // F2: AETHERIA_QA_SHEET_BACK=n steps the caster n blocks back from the husks, so a bolt is seen on its way and a
+            // mark over a head stays in the picture (at the usual 2 blocks the bolt has landed by the next tick).
+            String backEnv=System.getenv("AETHERIA_QA_SHEET_BACK");double back=backEnv==null?0:Double.parseDouble(backEnv);String stand=String.format(java.util.Locale.ROOT,"tp @s 0.5 110 %.1f 0 5",.5-back);
             var ids=new java.util.ArrayList<String>();
             for(var v:CharacterCatalog.classes())if(which.equals("all")||java.util.Arrays.asList(which.split("\\+")).contains(v.id()))ids.add(v.id());
             at(40,()->{cmd("gamemode creative");cmd("gamerule doDaylightCycle false");cmd("gamerule doMobSpawning false");cmd("gamerule sendCommandFeedback false");cmd("time set noon");cmd("weather clear");cmd("forceload add -32 -32 32 48");c.options.setPerspective(net.minecraft.client.option.Perspective.FIRST_PERSON);});
@@ -517,7 +520,7 @@ public final class ElementalSmokeTest {
                     // f2-poses-20261212-a3 the pose stood at full weight and none of it showed. From the front (a4) the camera
                     // stands between the caster and the targets, and a target fills the picture.
                     var behind=net.minecraft.client.option.Perspective.THIRD_PERSON_BACK;
-                    at(s,()->{c.options.setPerspective(behind);cmd("kill @e[tag=classqa]");cmd("tp @s 0.5 110 0.5 0 5");cmd("classqa targets");cmd("classqa ready");});
+                    at(s,()->{c.options.setPerspective(behind);cmd("kill @e[tag=classqa]");cmd("classqa targets");cmd(stand);// after the targets, which put the player back at 0.5cmd("classqa ready");});
                     int cast=primer!=null?30:8,windup=com.aetheria.util.AbilityMath.windupTicks(a.effect());
                     if(primer!=null){var opener=vocation.skills().stream().filter(k->k.effect().equals(primer)).findFirst().orElse(null);if(opener!=null)at(s+6,()->cast(opener.id()));}
                     at(s+cast,()->cast(a.id()));

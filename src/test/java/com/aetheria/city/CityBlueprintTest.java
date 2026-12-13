@@ -39,4 +39,23 @@ class CityBlueprintTest {
    assertTrue(Math.hypot(dx,dz)>=500,c.id()+" / "+d.id());
   }
  }
+ @Test void flexibleValidationAcceptsEveryShippedTownAndNamesEachProblem()throws Exception{
+  for(var id:List.of("limiar","vidral","forjaluto","mare_vela"))assertEquals(List.of(),CityBlueprint.problems(id,read(id)),id);
+  var b=read("limiar");
+  // A smaller town with a wider street and lots pulled in is fine now; the old lock refused it.
+  var smaller=new CityBlueprint(b.id(),b.name(),b.subtitle(),b.offsetX(),b.offsetZ(),b.waterStep(),48,b.plaza(),
+   b.pieces().stream().map(p->new CityBlueprint.Piece(p.id(),p.template(),p.x()*40/56,p.y(),p.z()*40/56,p.role())).toList(),
+   new CityBlueprint.Streets(b.streets().x(),b.streets().z(),5),new CityBlueprint.Wall(48,b.wall().height(),b.wall().gateHalfWidth(),b.wall().approachLength()),b.lamps(),b.gardens(),b.residents(),b.districts());
+  assertEquals(List.of(),CityBlueprint.problems("limiar",smaller));
+  // Past the ground the generator levels, too small, or a lot through the wall: each is named.
+  var huge=new CityBlueprint(b.id(),b.name(),b.subtitle(),b.offsetX(),b.offsetZ(),b.waterStep(),80,b.plaza(),b.pieces(),b.streets(),b.wall(),b.lamps(),b.gardens(),b.residents(),b.districts());
+  assertTrue(CityBlueprint.problems("limiar",huge).stream().anyMatch(s->s.startsWith("raio 80")));
+  var outside=new ArrayList<>(b.pieces());outside.set(0,new CityBlueprint.Piece("fora","aetheria:x",60,-16,0,"house_x"));
+  var through=new CityBlueprint(b.id(),b.name(),b.subtitle(),b.offsetX(),b.offsetZ(),b.waterStep(),b.radius(),b.plaza(),outside,b.streets(),b.wall(),b.lamps(),b.gardens(),b.residents(),b.districts());
+  assertTrue(CityBlueprint.problems("limiar",through).contains("lote fora fora do raio 56"));
+  var twice=new ArrayList<>(b.pieces());twice.add(b.pieces().get(1));
+  var repeated=new CityBlueprint(b.id(),b.name(),b.subtitle(),b.offsetX(),b.offsetZ(),b.waterStep(),b.radius(),b.plaza(),twice,b.streets(),b.wall(),b.lamps(),b.gardens(),b.residents(),b.districts());
+  assertTrue(CityBlueprint.problems("limiar",repeated).contains("lote repetido "+b.pieces().get(1).id()));
+  assertEquals(64,CityBlueprint.MAX_RADIUS,"the generator levels 64 blocks of town");
+ }
 }

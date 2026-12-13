@@ -1023,7 +1023,7 @@ final class FoeTest {
         boolean ok=struck>=3;
         if(ok)r.pass++;else r.fail++;
         Aetheria.LOGGER.info("[ClassQA] FOE boltfollow blowsLanded={} health={} verdict={}",struck,r.heard,ok?"PASS":"FAIL");
-        if(r.zombie!=null)r.zombie.discard();r.zombie=null;ClassCombat.cancelActions(p);r.t=0;++r.index;
+        if(r.zombie!=null)r.zombie.discard();r.zombie=null;ClassCombat.cancelActions(p);r.heard.clear();r.t=0;++r.index;
     }
     /** F2: an eruption called on a foe bursts under it where it has walked to, not on the mark it left. */
     private static final List<String[]> ERUPT=List.of(new String[]{"magmaeruption","pyromancer","pyromancer_0_1"},new String[]{"geyser","hydromancer","hydromancer_0_1"});
@@ -1078,7 +1078,7 @@ final class FoeTest {
         if(i>=WARNED.size()){summary(server,r);return;}
         var c=WARNED.get(i);var w=p.getServerWorld();
         if(r.t==0){
-            ClassTestCommands.become(p,CharacterCatalog.vocation(c[1]));ClassCombat.cancelActions(p);p.clearStatusEffects();com.aetheria.util.HazardZones.clear();
+            ClassTestCommands.become(p,CharacterCatalog.vocation(c[1]));ClassCombat.cancelActions(p);p.clearStatusEffects();com.aetheria.util.HazardZones.clear();r.heard.clear();
             if(r.cow!=null)r.cow.discard();if(r.zombie!=null)r.zombie.discard();r.cow=r.zombie=null;
             p.networkHandler.requestTeleport(.5,FLOOR+1,.5,0,0);p.setVelocity(Vec3d.ZERO);
         }

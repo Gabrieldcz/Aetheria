@@ -119,8 +119,11 @@ final class ElementalAbilities {
     static final double SURF_COAST=2;
     /** The glide's cruising speed (blocks a tick) and how much of the way toward the look it turns every other tick. */
     static final double GLIDE_SPEED=.3,GLIDE_TURN=.3;
-    /** Whether a creature's middle stands within `half` blocks of a point sideways and between it and `tall` blocks above it. */
-    static boolean column(LivingEntity e,Vec3d at,double half,double tall){Vec3d c=e.getBoundingBox().getCenter();double dx=c.x-at.x,dz=c.z-at.z;return dx*dx+dz*dz<half*half&&c.y>=at.y-.2&&e.getY()<=at.y+tall;}
+    /** Whether a creature's body comes within `half` blocks of a point sideways (measured to the body, not its middle, F2) and
+     *  stands between it and `tall` blocks above it. */
+    static boolean column(LivingEntity e,Vec3d at,double half,double tall){var b=e.getBoundingBox();
+        double dx=Math.max(0,Math.max(b.minX-at.x,at.x-b.maxX)),dz=Math.max(0,Math.max(b.minZ-at.z,at.z-b.maxZ));
+        return dx*dx+dz*dz<half*half&&b.getCenter().y>=at.y-.2&&e.getY()<=at.y+tall;}
     /** Every tick until `until`: while the caster stands inside the veil, no ordinary creature within it keeps them as its target. */
     private static void hush(ServerPlayerEntity p,Vec3d at,double radius,long until){
         later(p,1,q->{if(q.getServerWorld().getTime()>=until)return;
@@ -345,7 +348,7 @@ final class ElementalAbilities {
                 var qw=q.getServerWorld();
                 // F2: a column as tall as the spikes rise, not a ball at the ground: one jumping over the line is still caught,
                 // up to 2.6 m off the ground (1.3 m to either side, as before).
-                for(var e:ClassCombat.around(q,at.add(0,1.3,0),2.6))if(column(e,at,1.3,2.6)&&struck.add(e.getUuid())){each.accept(q,e);struck(qw,e,.7F,1.1F,style==0?"rock_impact":"frost_shatter");}
+                for(var e:ClassCombat.around(q,at.add(0,1.3,0),3))if(column(e,at,1.3,2.6)&&struck.add(e.getUuid())){each.accept(q,e);struck(qw,e,.7F,1.1F,style==0?"rock_impact":"frost_shatter");}
                 if(style==0)dust(qw,at,8,.3,.18);else qw.spawnParticles(ParticleTypes.SNOWFLAKE,at.x,at.y+.4,at.z,6,.3,.4,.3,.03);
                 // Estalagmites que ficam de pé por menos de um segundo: blocos reais, colocados só no ar e retirados depois.
                 if(spikes&&step%2==1){var ground=floor(qw,at,0,1);if(ground!=null)ElementalTerrainService.raise(q,ground.up(),Blocks.POINTED_DRIPSTONE.getDefaultState(),0,14,3,0,Kind.PILLAR);}

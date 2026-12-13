@@ -537,7 +537,9 @@ public final class ClassCombat {
                 if(ball)shake(w,e,at,Math.max(zoneRadius(p,a,3),range(p,a)));
                 if(flask)ClassAbilities.shatter(p,a,at.add(shot.velocity().normalize().multiply(-.2)),shot.scale());
                 else if(!e.equals("echonote")||shot.hit().isEmpty())particles(w,at,a,5,.1);
-                if(!flask&&!ball&&shot.hit().isEmpty())endSound(w,at,e,wall);}
+                if(!flask&&!ball&&shot.hit().isEmpty())endSound(w,at,e,wall);
+                // F2: the fire orb bursts where it strikes a wall or the ground too, as it does on a foe: those beside it take the splash.
+                if(e.equals("firebolt")&&!stop&&shot.hit().isEmpty()&&wall.getType()==net.minecraft.util.hit.HitResult.Type.BLOCK){for(var other:targets(p,at,1.8))hit(p,other,a,.35F*shot.scale());AbilityFx.burst(w,at,.9,color(a));}}
         }SHOTS.addAll(nextShots);
     }
     /**

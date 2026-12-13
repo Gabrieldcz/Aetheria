@@ -989,7 +989,8 @@ final class FoeTest {
             p.networkHandler.requestTeleport(.5,FLOOR+1,.5,0,10);p.setVelocity(Vec3d.ZERO);
         }
         // The runner crosses the field sideways the whole time, as fast as a sprinting foe.
-        if(BAND.size()==2&&r.t<60){var run=BAND.get(1);run.setVelocity(.35,run.getVelocity().y,0);run.velocityModified=true;}
+        // A test zombie has no AI and so no motion of its own: it is carried along a step a tick, its velocity telling the same.
+        if(BAND.size()==2&&r.t<60){var run=BAND.get(1);run.refreshPositionAndAngles(run.getX()+.35,run.getY(),run.getZ(),180,0);run.setVelocity(.35,0,0);}
         if(r.t==6){
             ResourceService.refill(p);ClassCombat.clearRecoveryForTest(p);SkillDataAttachment.set(p,SkillDataAttachment.get(p).withCooldown("bard_2_0",0));
             Aetheria.LOGGER.info("[ClassQA] FOECAST notelead result={}",ClassCombat.cast(p,CharacterCatalog.ability("bard_2_0"),now,-1,true));

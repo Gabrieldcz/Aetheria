@@ -71,6 +71,8 @@ public final class ClassCombat {
     /** F2: hurt since the meditation began, not still shaking from a blow taken before it (that blow's hurt time is shorter than the meditation's age allows). */
     static boolean freshlyHurt(ServerPlayerEntity p,long age){return p.hurtTime>0&&p.hurtTime>=p.maxHurtTime-age;}
     private static final Map<UUID,Float> COUNTER_POWER=new HashMap<>();
+    /** Guards already told that a shot is not answered, so the notice comes once per guard. */
+    private static final Set<UUID> COUNTER_TOLD=new HashSet<>();
     static final Set<UUID> RECURSION=new HashSet<>();
     public static boolean inCombat(ServerPlayerEntity p){return p.getServerWorld().getTime()-COMBAT.getOrDefault(p.getUuid(),-10000L)<200;}
     public static SkillService.CastResult cast(ServerPlayerEntity p,CharacterCatalog.Ability a,long now){return cast(p,a,now,-1,true);}
@@ -389,7 +391,7 @@ public final class ClassCombat {
                 if(teleport(p,goal)){AbilityFx.burst(w,from.add(0,1,0),1,col);AbilityFx.streak(w,from.add(0,1,0),goal.add(0,1,0),.35,col,false,8);AbilityFx.burst(w,goal.add(0,1,0),1,col);p.addStatusEffect(new StatusEffectInstance(StatusEffects.INVISIBILITY,20,0,false,false));AMBUSH.put(p.getUuid(),w.getTime()+60);ClassAbilities.arrive(p,a,1);}}
             case "guard"->{int t=buffTicks(p,a,60);p.addStatusEffect(new StatusEffectInstance(StatusEffects.RESISTANCE,t,1));AbilityFx.dome(w,p,p.getPos(),1.25,col,0,t);absorb(p,4+(augmented(p,a,AbilityMath.Augment.BUFF)?4:0));
                 for(var e:targets(p,p.getPos(),8))if(e instanceof MobEntity mob&&foe(p,e))mob.setTarget(p);AbilityFx.ring(w,p.getPos().add(0,.05,0),8,col,14);}
-            case "counter"->{int t=buffTicks(p,a,60);COUNTER.put(p.getUuid(),w.getTime()+t);AbilityFx.dome(w,p,p.getPos(),1.25,col,0,t);COUNTER_POWER.put(p.getUuid(),Math.max(6,power(p,a)));p.addStatusEffect(new StatusEffectInstance(StatusEffects.RESISTANCE,t,0));if(augmented(p,a,AbilityMath.Augment.BUFF))absorb(p,4);}
+            case "counter"->{int t=buffTicks(p,a,60);COUNTER.put(p.getUuid(),w.getTime()+t);COUNTER_TOLD.remove(p.getUuid());AbilityFx.dome(w,p,p.getPos(),1.25,col,0,t);COUNTER_POWER.put(p.getUuid(),Math.max(6,power(p,a)));p.addStatusEffect(new StatusEffectInstance(StatusEffects.RESISTANCE,t,0));if(augmented(p,a,AbilityMath.Augment.BUFF))absorb(p,4);}
             case "heal","secondwind"->{float amount=Math.min(7,power(p,a))*(augmented(p,a,AbilityMath.Augment.HEAL)?AbilityMath.HEAL_BONUS:1);healAllies(p,p.getPos(),Math.max(1,r),amount,augmented(p,a,AbilityMath.Augment.HEAL));
                 if(effect.equals("secondwind")){var resource=ResourcesAttachment.get(p);ResourcesAttachment.set(p,resource.withVigor(resource.vigor()+18,ResourceService.maxVigor(p)));p.removeStatusEffect(StatusEffects.SLOWNESS);p.removeStatusEffect(StatusEffects.WEAKNESS);if(augmented(p,a,AbilityMath.Augment.BUFF))absorb(p,4);}
                 AbilityFx.aura(w,p,p.getPos(),1.1,col,1,24);}
@@ -588,7 +590,10 @@ public final class ClassCombat {
             ElementalAbilities.damaged(victim,source,taken);
             if(source.getAttacker() instanceof ServerPlayerEntity striker&&striker!=victim){CombatFeed.weapon(striker,victim,taken);Lineages.weapon(striker,victim);}
             if(victim instanceof ServerPlayerEntity p){long now=p.getServerWorld().getTime();COMBAT.put(p.getUuid(),now);
-                if(COUNTER.getOrDefault(p.getUuid(),0L)>now&&source.getAttacker() instanceof LivingEntity e&&enemy(p,e)&&p.squaredDistanceTo(e)<25&&p.canSee(e)){COUNTER.remove(p.getUuid());RECURSION.add(e.getUuid());try{e.damage(p.getDamageSources().playerAttack(p),Math.min(20,COUNTER_POWER.getOrDefault(p.getUuid(),6F)));}finally{RECURSION.remove(e.getUuid());}
+                // F2: the riposte answers a blow struck in reach, not an arrow or a bolt; a shot taken while guarding says so once, and the guard holds.
+                if(COUNTER.getOrDefault(p.getUuid(),0L)>now&&source.getAttacker() instanceof LivingEntity e&&enemy(p,e)&&source.getSource()!=e&&COUNTER_TOLD.add(p.getUuid())){
+                    p.sendMessage(Text.translatable("message.aetheria.ability.counter_melee_only"),true);com.aetheria.util.QaCounters.bump("counter_shot_told");}
+                if(COUNTER.getOrDefault(p.getUuid(),0L)>now&&source.getAttacker() instanceof LivingEntity e&&enemy(p,e)&&source.getSource()==e&&p.squaredDistanceTo(e)<25&&p.canSee(e)){COUNTER.remove(p.getUuid());RECURSION.add(e.getUuid());try{e.damage(p.getDamageSources().playerAttack(p),Math.min(20,COUNTER_POWER.getOrDefault(p.getUuid(),6F)));}finally{RECURSION.remove(e.getUuid());}
                     if(!boss(e))e.addStatusEffect(new StatusEffectInstance(StatusEffects.SLOWNESS,20,3));state(e,ComboRules.State.STAGGER,now);var vocation=CharacterService.vocation(p);int col=vocation==null?0xFFFFFF:vocation.color();AbilityFx.slash(p.getServerWorld(),p,e.getPos().subtract(p.getPos()).normalize(),2.6,col,AbilityFx.SWEEP_LEFT,7);AbilityFx.burst(p.getServerWorld(),e.getBoundingBox().getCenter(),1,col);com.aetheria.registry.ModSounds.play(p.getServerWorld(),e.getPos(),"stun_crash",SoundCategory.PLAYERS,.8F,1);}
                 var sum=CharacterService.summary(p);double bastion=sum.general("g_bastion");
                 if(bastion>0&&p.getHealth()<p.getMaxHealth()*.3F&&now>=BASTION.getOrDefault(p.getUuid(),0L)){BASTION.put(p.getUuid(),now+2400);absorb(p,(float)bastion);AbilityFx.dome(p.getServerWorld(),p,p.getPos(),1.3,0xE8C46A,0,40);}
@@ -602,7 +607,7 @@ public final class ClassCombat {
             double feast=CharacterService.summary(p).general("g_kill");if(feast>0&&RECURSION.contains(victim.getUuid()))p.heal((float)feast);
         });
         ServerPlayConnectionEvents.DISCONNECT.register((handler,server)->{UUID id=handler.player.getUuid();AimService.forget(id);Impact.forget(id);CASTS.removeIf(c->c.player().equals(id));SHOTS.removeIf(c->c.player().equals(id));ZONES.removeIf(c->c.player().equals(id));ClassAbilities.cancel(id);ElementalAbilities.cancel(id);Lineages.forget(id);for(var m:List.of(COMBAT,RECOVERY,COUNTER,FURY,SUSTAIN,AMBUSH,BASTION,PREY))m.remove(id);COUNTER_POWER.remove(id);RUNES.remove(id);});
-        ServerLifecycleEvents.SERVER_STOPPED.register(s->{Impact.clear();REACTED.clear();CASTS.clear();SHOTS.clear();ZONES.clear();MARKS.clear();STATES.clear();BLEEDS.clear();RUNES.clear();COUNTER_POWER.clear();for(var m:List.of(COMBAT,RECOVERY,COUNTER,FURY,SUSTAIN,AMBUSH,BASTION,PREY))m.clear();DEBUG_EXECUTIONS.clear();DEBUG_STARTS.clear();ClassAbilities.clear();ElementalAbilities.clear();Lineages.clear();});
+        ServerLifecycleEvents.SERVER_STOPPED.register(s->{Impact.clear();REACTED.clear();CASTS.clear();SHOTS.clear();ZONES.clear();MARKS.clear();STATES.clear();BLEEDS.clear();RUNES.clear();COUNTER_POWER.clear();COUNTER_TOLD.clear();for(var m:List.of(COMBAT,RECOVERY,COUNTER,FURY,SUSTAIN,AMBUSH,BASTION,PREY))m.clear();DEBUG_EXECUTIONS.clear();DEBUG_STARTS.clear();ClassAbilities.clear();ElementalAbilities.clear();Lineages.clear();});
     }
     private ClassCombat(){}
 }

@@ -431,14 +431,16 @@ final class FoeTest {
         if(r.t==6){
             ResourceService.refill(p);ClassCombat.clearRecoveryForTest(p);SkillDataAttachment.set(p,SkillDataAttachment.get(p).withCooldown(a.id(),0));
             r.refunds0=com.aetheria.util.QaCounters.get("denied_refund");
-            Aetheria.LOGGER.info("[ClassQA] FOECAST room-{} result={}",walled?"walled":"open",ClassCombat.cast(p,a,now,-1,true));
+            r.heard.clear();Aetheria.LOGGER.info("[ClassQA] FOECAST room-{} result={}",walled?"walled":"open",ClassCombat.cast(p,a,now,-1,true));
         }
+        // Where it first stands, before the wolf walks off on its own to follow or sniff about.
+        if(r.t>6&&r.heard.isEmpty()&&!ClassCompanions.standing(p).isEmpty())r.heard.add(String.valueOf(ClassCompanions.standing(p).getFirst().z));
         if(++r.t<30)return;
         var stood=ClassCompanions.standing(p);int refunds=com.aetheria.util.QaCounters.get("denied_refund")-r.refunds0;
         // Looking along +z: the first one stands ahead of the caster, not at a fixed corner of the world.
-        boolean ok=walled?stood.isEmpty()&&refunds==1:stood.size()==1&&stood.getFirst().z>p.getZ()+.8&&refunds==0;
+        boolean ok=walled?stood.isEmpty()&&refunds==1:stood.size()==1&&!r.heard.isEmpty()&&Double.parseDouble(r.heard.getFirst())>p.getZ()+.8&&refunds==0;
         if(ok)r.pass++;else r.fail++;
-        Aetheria.LOGGER.info("[ClassQA] FOE room-{} standing={} refunds={} verdict={}",walled?"walled":"open",stood,refunds,ok?"PASS":"FAIL");
+        Aetheria.LOGGER.info("[ClassQA] FOE room-{} standing={} firstZ={} refunds={} verdict={}",walled?"walled":"open",stood,r.heard,refunds,ok?"PASS":"FAIL");
         ClassCompanions.dismiss(p);
         if(walled)for(int x=-4;x<=4;x++)for(int z=-4;z<=4;z++)for(int y=FLOOR+1;y<=FLOOR+3;y++)w.setBlockState(new net.minecraft.util.math.BlockPos(x,y,z),net.minecraft.block.Blocks.AIR.getDefaultState());
         r.t=0;++r.index;

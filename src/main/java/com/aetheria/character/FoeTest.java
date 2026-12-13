@@ -1419,7 +1419,7 @@ final class FoeTest {
     }
     /** F2: the Rift Slash's band meets a body: aimed 20 degrees up, the line passes over a zombie's middle by 1.4 but its head by 0.5, and it is cut. */
     private static void bandBody(MinecraftServer server,ServerPlayerEntity p,Run r,long now,int i){
-        if(i>0){summary(server,r);return;}
+        if(i>0){veilHush(server,p,r,now,i-1);return;}
         if(r.t==0){
             ClassTestCommands.become(p,CharacterCatalog.vocation("voidblade"));ClassCombat.cancelActions(p);p.clearStatusEffects();r.heard.clear();
             if(r.cow!=null)r.cow.discard();if(r.zombie!=null)r.zombie.discard();r.cow=null;
@@ -1435,6 +1435,32 @@ final class FoeTest {
         if(hurt)r.pass++;else r.fail++;
         Aetheria.LOGGER.info("[ClassQA] FOE bandbody struck={} verdict={}",hurt,hurt?"PASS":"FAIL");
         if(r.zombie!=null)r.zombie.discard();r.zombie=null;ClassCombat.cancelActions(p);p.networkHandler.requestTeleport(.5,FLOOR+1,.5,0,0);r.t=0;++r.index;
+    }
+    /** F2: inside the Veil of Silence a creature that turns back to the caster loses them on the next tick, not at the next half-second pulse. */
+    private static void veilHush(MinecraftServer server,ServerPlayerEntity p,Run r,long now,int i){
+        if(i>0){summary(server,r);return;}
+        if(r.t==0){
+            ClassTestCommands.become(p,CharacterCatalog.vocation("voidblade"));ClassCombat.cancelActions(p);p.clearStatusEffects();r.heard.clear();
+            if(r.cow!=null)r.cow.discard();if(r.zombie!=null)r.zombie.discard();r.cow=null;
+            r.zombie=spawn(p,EntityType.ZOMBIE,.5);if(r.zombie!=null)r.zombie.refreshPositionAndAngles(.5,FLOOR+1,3.5,180,0);
+            p.networkHandler.requestTeleport(.5,FLOOR+1,.5,0,0);p.setVelocity(Vec3d.ZERO);
+        }
+        if(r.t==6){
+            ResourceService.refill(p);ClassCombat.clearRecoveryForTest(p);SkillDataAttachment.set(p,SkillDataAttachment.get(p).withCooldown("voidblade_2_0",0));
+            Aetheria.LOGGER.info("[ClassQA] FOECAST veilhush result={}",ClassCombat.cast(p,CharacterCatalog.ability("voidblade_2_0"),now,-1,true));
+        }
+        // Every 3 ticks the zombie turns back to the caster; 3 ticks later it must have lost them again (with pulses only every
+        // 10 ticks, most of these checks would find it still locked on).
+        if(r.zombie instanceof net.minecraft.entity.mob.MobEntity mob&&r.t>=21&&r.t<=60&&(r.t-21)%3==0){
+            if(r.t>21){r.heard.add(mob.getTarget()==p?"stale":"lost");}
+            mob.setTarget(p);
+        }
+        if(++r.t<70)return;
+        long stale=r.heard.stream().filter("stale"::equals).count(),lost=r.heard.stream().filter("lost"::equals).count();
+        boolean ok=stale==0&&lost>=10;
+        if(ok)r.pass++;else r.fail++;
+        Aetheria.LOGGER.info("[ClassQA] FOE veilhush lost={} stale={} verdict={}",lost,stale,ok?"PASS":"FAIL");
+        if(r.zombie!=null)r.zombie.discard();r.zombie=null;r.heard.clear();ClassCombat.cancelActions(p);p.clearStatusEffects();r.t=0;++r.index;
     }
     private static void summary(MinecraftServer server,Run r){
         Aetheria.LOGGER.info("[ClassQA] FOESUMMARY pass={} fail={} verdict={}",r.pass,r.fail,r.fail==0?"PASS":"FAIL");

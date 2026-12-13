@@ -663,7 +663,7 @@ public final class ClassCombat {
                 if(age>=AbilityMath.RING_TICKS){done=true;WAVE_STRUCK.remove(key);}}
             // F2: the roots and the Crystal Prison close a second after they are cast; their edge now shows during that second,
             // three times, so whoever is caught sees how far to run before it shuts.
-            else if(kind.equals("roots")&&pulses==0&&age<interval&&age%5==0){AbilityFx.ring(w,z.center().add(0,.05,0),radius,color(z.skill()),12);
+            else if(kind.equals("roots")&&pulses==0&&age>0&&age<interval&&age%5==0){AbilityFx.ring(w,z.center().add(0,.05,0),radius,color(z.skill()),12);
                 if(crystal(z.skill()))w.spawnParticles(ParticleTypes.SNOWFLAKE,z.center().x,z.center().y+.3,z.center().z,6,radius*.7,.1,radius*.7,0);com.aetheria.util.QaCounters.bump("roots_warning");}
             else if(age>=interval&&age%interval==0){
                 var a=z.skill();int col=color(a);

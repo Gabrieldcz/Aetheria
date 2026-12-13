@@ -306,14 +306,14 @@ final class FoeTest {
     }
     /** F2: pulses that were silent are heard: the monk's breaths, the veil's wound on the one inside, the blade's drain on the one struck. */
     private static final List<String[]> PULSE=List.of(new String[]{"meditate","monk","monk_2_0"},new String[]{"silenceveil","voidblade","voidblade_2_0"},
-        new String[]{"drainblade","voidblade","voidblade_1_1"});
+        new String[]{"drainblade","voidblade","voidblade_1_1"},new String[]{"restoringtide","hydromancer","hydromancer_2_0"});
     private static void pulse(MinecraftServer server,ServerPlayerEntity p,Run r,long now,int i){
         if(i>=PULSE.size()){tone(server,p,r,now,i-PULSE.size());return;}
         var c=PULSE.get(i);
         if(r.t==0){
             ClassTestCommands.become(p,CharacterCatalog.vocation(c[1]));ClassCombat.cancelActions(p);p.clearStatusEffects();
             if(r.cow!=null)r.cow.discard();if(r.zombie!=null)r.zombie.discard();r.cow=null;
-            r.zombie=c[0].equals("meditate")?null:spawn(p,EntityType.ZOMBIE,.5);
+            r.zombie=c[0].equals("meditate")||c[0].equals("restoringtide")?null:spawn(p,EntityType.ZOMBIE,.5);
             p.networkHandler.requestTeleport(.5,FLOOR+1,.5,0,12);p.setVelocity(Vec3d.ZERO);
         }
         if(r.t==6){
@@ -330,6 +330,7 @@ final class FoeTest {
         boolean ok=switch(c[0]){
             case "meditate"->r.heard.stream().filter(n->n.equals("heal_sparkle")).count()>=2;
             case "silenceveil"->r.heard.stream().anyMatch(n->n.startsWith("target:void_echo"));
+            case "restoringtide"->r.heard.stream().filter(n->n.equals("mist_veil")).count()>=2;
             default->r.heard.contains("target:shadow_drain");
         };
         if(ok)r.pass++;else r.fail++;

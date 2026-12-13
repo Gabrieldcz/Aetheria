@@ -187,6 +187,11 @@ public final class AbilityMath {
         };
     }
     public static int recoveryTicks() { return 12; }
+    /** F2: from the press, how long until another ability may start: a combo holds it until its last blow has landed. */
+    public static int recoveryTicks(String effect) {
+        var follow=followUpTicks(effect);
+        return follow.isEmpty()?recoveryTicks():Math.max(recoveryTicks(),windupTicks(effect)+follow.getLast()+1);
+    }
     /** Atrasos depois da execução inicial, compartilhados com o agendamento de combos do servidor. */
     public static List<Integer> followUpTicks(String effect) {
         return switch(effect) {case "flurry" -> List.of(5,11);case "lunge","leap" -> List.of(7);case "whirl" -> List.of(6,12);case "crescendo" -> List.of(10,20);case "galebarrage" -> List.of(6,12);default -> List.of();};

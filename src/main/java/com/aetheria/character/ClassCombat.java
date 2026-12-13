@@ -57,6 +57,8 @@ public final class ClassCombat {
     private static final Map<String,Integer> DEBUG_REACTIONS=new LinkedHashMap<>();
     public static Map<String,Integer> debugReactions(){return Map.copyOf(DEBUG_REACTIONS);}
     static void clearStatesForTest(LivingEntity e){if(net.fabricmc.loader.api.FabricLoader.getInstance().isDevelopmentEnvironment()||Boolean.getBoolean("aetheria.elementalQa")){STATES.remove(e.getUuid());syncStates(e,e.getWorld().getTime());}}
+    /** F2: a combo holds the recovery until its last blow has landed, so no other ability can start in the middle of it. */
+    static int recoveryFor(String effect){return AbilityMath.recoveryTicks(effect);}
     public static void clearRecoveryForTest(ServerPlayerEntity p){if(net.fabricmc.loader.api.FabricLoader.getInstance().isDevelopmentEnvironment())RECOVERY.remove(p.getUuid());}
     static final List<Cast> CASTS=new ArrayList<>();
     static final List<Shot> SHOTS=new ArrayList<>();
@@ -87,7 +89,7 @@ public final class ClassCombat {
         int cooldown=Math.max(20,(int)(AbilityMath.cooldown(a.cooldown(),flow)*sum.cooldownFactor(a.branch())*(catalyst?.6:1)));d=d.withCooldown(a.id(),now+cooldown);
         // Ápice: lançar uma habilidade do ramo apressa a sua irmã.
         if(sum.capstone(a.branch()))for(var other:CharacterService.vocation(p).skills())if(other.branch()==a.branch()&&!other.id().equals(a.id())&&d.cooldownEnd(other.id())>now)d=d.withCooldown(other.id(),Math.max(now,d.cooldownEnd(other.id())-40));
-        SkillDataAttachment.set(p,d);RECOVERY.put(p.getUuid(),now+AbilityMath.recoveryTicks());COMBAT.put(p.getUuid(),now);
+        SkillDataAttachment.set(p,d);RECOVERY.put(p.getUuid(),now+recoveryFor(a.effect()));COMBAT.put(p.getUuid(),now);
         int delay=AbilityMath.windupTicks(a.effect());ClassAbilities.remember(p,a,now);ElementalAbilities.begin(p,a,delay);
         CASTS.add(new Cast(p.getUuid(),a,p.getEyePos().add(0,-.18,0),p.getRotationVector().normalize(),now,delay,p.getWorld().getRegistryKey(),false,lock,assist));
         if(net.fabricmc.loader.api.FabricLoader.getInstance().isDevelopmentEnvironment())DEBUG_STARTS.put(p.getUuid(),new DebugStart(a.id(),now));

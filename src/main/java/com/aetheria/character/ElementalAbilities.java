@@ -515,7 +515,8 @@ final class ElementalAbilities {
                     if(age<=14){Vec3d at=snap(q,q.getPos());if(trail.isEmpty()||trail.getLast().squaredDistanceTo(at)>1){trail.add(at);HazardZones.add(qw,at,1.3,(int)(80-age),q.getUuid(),false);}}
                     if(age%10!=0)return;
                     var seen=new HashSet<UUID>();
-                    for(Vec3d at:trail){for(var e:ClassCombat.around(q,at.add(0,.4,0),1.3))if(seen.add(e.getUuid()))ClassCombat.hit(q,e,a,.4F);qw.spawnParticles(ParticleTypes.FLAME,at.x,at.y+.15,at.z,3,.4,.05,.4,.01);}
+                    // F2: what the embers burn is heard where it burns, softly (a crackle, not the dash's own roar).
+                    for(Vec3d at:trail){for(var e:ClassCombat.around(q,at.add(0,.4,0),1.3))if(seen.add(e.getUuid())&&ClassCombat.hit(q,e,a,.4F)>0)struck(qw,e,.4F,1.3F,"amb_ember","fire_burst");qw.spawnParticles(ParticleTypes.FLAME,at.x,at.y+.15,at.z,3,.4,.05,.4,.01);}
                 },null);
                 AbilityFx.streak(w,p.getPos().add(0,.6,0),p.getPos().add(f.multiply(4)).add(0,1.2,0),.6,c,false,10);AbilityFx.burst(w,p.getPos().add(0,.3,0),1.2,c);
                 w.spawnParticles(ParticleTypes.FLAME,p.getX(),p.getY()+.2,p.getZ(),18,.3,.1,.3,.08);sound(w,p.getPos(),1,1,"ember_dash","fire_burst");

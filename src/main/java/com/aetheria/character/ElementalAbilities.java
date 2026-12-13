@@ -155,7 +155,13 @@ final class ElementalAbilities {
     }
     private static void interrupt(LivingEntity e){
         if(e instanceof com.aetheria.wildlife.AetherCreatureEntity creature)creature.interrupt();
-        else if(e instanceof MobEntity mob&&!ClassCombat.boss(e))mob.getNavigation().stop();
+        else if(e instanceof MobEntity mob&&!ClassCombat.boss(e)){
+            mob.getNavigation().stop();
+            // F2: the game's own monsters lose what they were winding up too: a drawn bow or crossbow, a potion being
+            // drunk (anything held in use), and a creeper's lit fuse, which starts to cool.
+            if(mob.isUsingItem()){mob.stopUsingItem();com.aetheria.util.QaCounters.bump("interrupt_use");}
+            if(mob instanceof net.minecraft.entity.mob.CreeperEntity creeper&&creeper.getFuseSpeed()>0&&!creeper.isIgnited()){creeper.setFuseSpeed(-1);com.aetheria.util.QaCounters.bump("interrupt_fuse");}
+        }
     }
     /** O bloco sólido em que uma coluna se apoia perto da altura y, com espaço acima para um bloco conjurado. */
     private static BlockPos floor(ServerWorld w,int x,int y,int z,int up,int down){

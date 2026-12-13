@@ -522,7 +522,9 @@ public final class ClassCombat {
                     if(e.equals("firebolt")||a.branch()>=0&&CharacterService.summary(p).count("mastery",a.branch())>0&&a.owner().equals("mage"))for(var other:targets(p,t.getPos(),1.8))if(other!=t)hit(p,other,a,.35F*shot.scale());
                     if(e.equals("harpoon")&&!boss(t)){t.setVelocity(p.getPos().subtract(t.getPos()).normalize().multiply(Math.min(1.6,.25+t.distanceTo(p)*.11)).add(0,.3,0));t.velocityModified=true;AbilityFx.beam(w,p.getEyePos().add(0,-.3,0),t.getBoundingBox().getCenter(),.06,0xC9C2B0,false,10);}
                     if(e.equals("echonote")){int max=5+(augmented(p,a,AbilityMath.Augment.TARGETED)?2:0);var hitSoFar=shot.hit();var next=around(p,t.getBoundingBox().getCenter(),7).stream().filter(v->!hitSoFar.contains(v.getUuid())).min(Comparator.comparingDouble(v->v.squaredDistanceTo(t))).orElse(null);
-                        if(next!=null&&hitSoFar.size()<max){Vec3d from=t.getBoundingBox().getCenter();Vec3d v=next.getBoundingBox().getCenter().subtract(from).normalize();int fx=AbilityFx.orb(w,from,v,.24,color(a),AbilityFx.ORB_GLOW,12);nextShots.add(new Shot(shot.player(),a,from,v,0,hitSoFar,shot.world(),fx,shot.scale()*.9F,12));}}
+                        if(next!=null&&hitSoFar.size()<max){Vec3d from=t.getBoundingBox().getCenter();Vec3d goal=next.getBoundingBox().getCenter();
+                            // F2: the note leaps to where the next foe will be when it arrives (it flies a block a tick), not where it stood.
+                            goal=goal.add(next.getVelocity().multiply(1,0,1).multiply(goal.distanceTo(from)));Vec3d v=goal.subtract(from).normalize();int fx=AbilityFx.orb(w,from,v,.24,color(a),AbilityFx.ORB_GLOW,12);nextShots.add(new Shot(shot.player(),a,from,v,0,hitSoFar,shot.world(),fx,shot.scale()*.9F,12));}}
                     if(!through||shot.hit().size()>=AbilityMath.pierceLimit(e)){stop=true;stopAt=t.getBoundingBox().getCenter();break;}}}
             double segment=shot.pos().distanceTo(end);
             if(!flask&&!ball)for(double dd=0;dd<segment;dd+=.9)particles(w,shot.pos().add(shot.velocity().normalize().multiply(dd)),a,1,.015);

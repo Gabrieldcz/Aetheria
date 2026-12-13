@@ -1492,7 +1492,7 @@ final class FoeTest {
     }
     /** F2: Frost Spikes catch a foe in the air over the line: a zombie held 1.6 m up (feet), past the old 1.3 m ball, is struck. */
     private static void spikeJump(MinecraftServer server,ServerPlayerEntity p,Run r,long now,int i){
-        if(i>0){summary(server,r);return;}
+        if(i>0){geyserWater(server,p,r,now,i-1);return;}
         if(r.t==0){
             ClassTestCommands.become(p,CharacterCatalog.vocation("cryomancer"));ClassCombat.cancelActions(p);p.clearStatusEffects();r.heard.clear();
             if(r.cow!=null)r.cow.discard();if(r.zombie!=null)r.zombie.discard();r.cow=null;
@@ -1510,6 +1510,31 @@ final class FoeTest {
         if(hurt)r.pass++;else r.fail++;
         Aetheria.LOGGER.info("[ClassQA] FOE spikejump struck={} verdict={}",hurt,hurt?"PASS":"FAIL");
         if(r.zombie!=null)r.zombie.discard();r.zombie=null;ClassCombat.cancelActions(p);r.t=0;++r.index;
+    }
+    /** F2: the Geyser's second blow still comes for a foe that will not land: one held aloft (no gravity) takes it a second into its climb. */
+    private static void geyserWater(MinecraftServer server,ServerPlayerEntity p,Run r,long now,int i){
+        if(i>0){summary(server,r);return;}
+        if(r.t==0){
+            ClassTestCommands.become(p,CharacterCatalog.vocation("hydromancer"));ClassCombat.cancelActions(p);p.clearStatusEffects();r.heard.clear();
+            if(r.cow!=null)r.cow.discard();if(r.zombie!=null)r.zombie.discard();r.cow=null;
+            r.zombie=spawn(p,EntityType.ZOMBIE,.5);if(r.zombie!=null){r.zombie.refreshPositionAndAngles(.5,FLOOR+1,5.5,180,0);((net.minecraft.entity.mob.MobEntity)r.zombie).setAiDisabled(false);
+                r.zombie.addStatusEffect(new net.minecraft.entity.effect.StatusEffectInstance(StatusEffects.SLOWNESS,300,9,false,false));}
+            p.networkHandler.requestTeleport(.5,FLOOR+1,.5,0,10);p.setVelocity(Vec3d.ZERO);
+            r.before=com.aetheria.util.QaCounters.get("geyser_flyer");
+        }
+        if(r.zombie instanceof net.minecraft.entity.mob.MobEntity mob&&r.t>0)mob.setTarget(null);
+        if(r.t==6){
+            ResourceService.refill(p);ClassCombat.clearRecoveryForTest(p);SkillDataAttachment.set(p,SkillDataAttachment.get(p).withCooldown("hydromancer_0_1",0));
+            Aetheria.LOGGER.info("[ClassQA] FOECAST geyserapex result={}",ClassCombat.cast(p,CharacterCatalog.ability("hydromancer_0_1"),now,-1,true));
+        }
+        // Once thrown up, it stops falling: a flyer that will never come down to the ground.
+        if(r.zombie!=null&&r.t>6&&!r.zombie.hasNoGravity()&&r.zombie.getY()>FLOOR+2){r.zombie.setNoGravity(true);r.heard.add("aloft");}
+        if(++r.t<90)return;
+        double apex=com.aetheria.util.QaCounters.get("geyser_flyer")-r.before;boolean aloft=r.heard.contains("aloft");
+        boolean ok=aloft&&apex>=1&&r.zombie!=null&&!r.zombie.isOnGround();
+        if(ok)r.pass++;else r.fail++;
+        Aetheria.LOGGER.info("[ClassQA] FOE geyserapex aloft={} apexBlows={} y={} verdict={}",aloft,apex,r.zombie==null?-1:r.zombie.getY()-FLOOR,ok?"PASS":"FAIL");
+        if(r.zombie!=null)r.zombie.discard();r.zombie=null;r.before=0;r.heard.clear();ClassCombat.cancelActions(p);p.networkHandler.requestTeleport(.5,FLOOR+1,.5,0,0);r.t=0;++r.index;
     }
     private static void summary(MinecraftServer server,Run r){
         Aetheria.LOGGER.info("[ClassQA] FOESUMMARY pass={} fail={} verdict={}",r.pass,r.fail,r.fail==0?"PASS":"FAIL");

@@ -166,9 +166,12 @@ public final class AimService {
         // the far ground the line of sight would meet behind it.
         return floor(p,under(p,p.getEyePos(),p.getRotationVector().normalize(),range));
     }
+    /** How far below an aimed point the floor is looked for. */
+    static final double FLOOR_DEPTH=32;
     /** The floor under a point (a flier's shadow), a little above it; the point itself over the void. */
     private static Vec3d floor(ServerPlayerEntity p,Vec3d at){
-        var hit=p.getServerWorld().raycast(new RaycastContext(at.add(0,1,0),at.add(0,-8,0),RaycastContext.ShapeType.COLLIDER,RaycastContext.FluidHandling.NONE,p));
+        // F2: deep enough for a look aimed up (a point well over the ground still finds the floor below it); only the void keeps the point in the air.
+        var hit=p.getServerWorld().raycast(new RaycastContext(at.add(0,1,0),at.add(0,-FLOOR_DEPTH,0),RaycastContext.ShapeType.COLLIDER,RaycastContext.FluidHandling.NONE,p));
         return hit.getType()==HitResult.Type.MISS?at:hit.getPos().add(0,.1,0);
     }
     /** The one foe an ability picked by the look strikes: the mark within range, else the nearest foe within the cone of {@code dot}. */

@@ -471,7 +471,7 @@ public final class ClassCombat {
     /** Onde o olhar encontra o chão dentro do alcance, ajustado para baixo até o piso. */
     static Vec3d ground(ServerPlayerEntity p,Vec3d o,Vec3d dir,double r){var w=p.getServerWorld();
         var hit=w.raycast(new RaycastContext(o,o.add(dir.multiply(r)),RaycastContext.ShapeType.COLLIDER,RaycastContext.FluidHandling.NONE,p));Vec3d center=hit.getPos().add(0,.15,0);if(center.distanceTo(o)>r)center=o.add(dir.multiply(r));
-        var floor=w.raycast(new RaycastContext(center.add(0,1,0),center.add(0,-8,0),RaycastContext.ShapeType.COLLIDER,RaycastContext.FluidHandling.NONE,p));if(floor.getType()!=net.minecraft.util.hit.HitResult.Type.MISS)center=floor.getPos().add(0,.1,0);return center;}
+        var floor=w.raycast(new RaycastContext(center.add(0,1,0),center.add(0,-AimService.FLOOR_DEPTH,0),RaycastContext.ShapeType.COLLIDER,RaycastContext.FluidHandling.NONE,p));if(floor.getType()!=net.minecraft.util.hit.HitResult.Type.MISS)center=floor.getPos().add(0,.1,0);return center;}
     /** Inicia um projétil e seu modelo simulado no cliente. */
     static void launch(ServerPlayerEntity p,CharacterCatalog.Ability a,Vec3d from,Vec3d velocity,float scale,int bounces){
         var w=p.getServerWorld();String e=a.effect();boolean flask=AbilityMath.isFlask(e);double speed=Math.max(.05,velocity.length());

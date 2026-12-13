@@ -664,7 +664,7 @@ final class FoeTest {
     }
     /** F2: the druid's heal draws its ring as wide as it reaches. */
     private static void healRing(MinecraftServer server,ServerPlayerEntity p,Run r,long now,int i){
-        if(i>0){summary(server,r);return;}
+        if(i>0){fieldAura(server,p,r,now,i-1);return;}
         if(r.t==0){
             ClassTestCommands.become(p,CharacterCatalog.vocation("druid"));ClassCombat.cancelActions(p);
             if(r.cow!=null)r.cow.discard();if(r.zombie!=null)r.zombie.discard();r.cow=r.zombie=null;
@@ -683,6 +683,25 @@ final class FoeTest {
         if(ok)r.pass++;else r.fail++;
         Aetheria.LOGGER.info("[ClassQA] FOE healring seen={} verdict={}",r.heard,ok?"PASS":"FAIL");
         r.t=0;++r.index;
+    }
+    /** F2: the Static Field's aura is drawn as wide as the field strikes (4 m, or more with the zone talent). */
+    private static void fieldAura(MinecraftServer server,ServerPlayerEntity p,Run r,long now,int i){
+        if(i>0){summary(server,r);return;}
+        if(r.t==0){
+            ClassTestCommands.become(p,CharacterCatalog.vocation("stormcaller"));ClassCombat.cancelActions(p);p.clearStatusEffects();
+            p.networkHandler.requestTeleport(.5,FLOOR+1,.5,0,0);p.setVelocity(Vec3d.ZERO);
+        }
+        if(r.t==6){
+            ResourceService.refill(p);ClassCombat.clearRecoveryForTest(p);SkillDataAttachment.set(p,SkillDataAttachment.get(p).withCooldown("stormcaller_2_1",0));
+            r.heard.clear();AbilityFx.qaRadiusListener=(kind,radius)->{if(kind==AbilityFx.AURA)r.heard.add(String.format(java.util.Locale.ROOT,"%.2f",radius));};
+            Aetheria.LOGGER.info("[ClassQA] FOECAST fieldaura result={}",ClassCombat.cast(p,CharacterCatalog.ability("stormcaller_2_1"),now,-1,true));
+        }
+        if(++r.t<30)return;
+        AbilityFx.qaRadiusListener=null;
+        boolean ok=r.heard.stream().anyMatch(h->Double.parseDouble(h)>=4);
+        if(ok)r.pass++;else r.fail++;
+        Aetheria.LOGGER.info("[ClassQA] FOE fieldaura auras={} verdict={}",r.heard,ok?"PASS":"FAIL");
+        ClassCombat.cancelActions(p);p.clearStatusEffects();r.t=0;++r.index;
     }
     private static void summary(MinecraftServer server,Run r){
         Aetheria.LOGGER.info("[ClassQA] FOESUMMARY pass={} fail={} verdict={}",r.pass,r.fail,r.fail==0?"PASS":"FAIL");

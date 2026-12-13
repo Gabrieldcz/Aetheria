@@ -1900,7 +1900,7 @@ final class FoeTest {
     /** F2: Iron Quake rolls out: a foe 2 blocks away is struck before one 5 blocks away, and both are struck. */
     private static LivingEntity farFoe;private static long nearAt,farAt;private static float nearHp,farHp;
     private static void waveFront(MinecraftServer server,ServerPlayerEntity p,Run r,long now,int i){
-        if(i>0){summary(server,r);return;}
+        if(i>0){wardLine(server,p,r,now,i-1);return;}
         if(r.t==0){ClassTestCommands.become(p,CharacterCatalog.vocation("warrior"));ClassCombat.cancelActions(p);r.heard.clear();
             if(r.cow!=null)r.cow.discard();if(r.zombie!=null)r.zombie.discard();if(farFoe!=null)farFoe.discard();r.cow=null;
             r.zombie=spawn(p,EntityType.ZOMBIE,.5);farFoe=spawn(p,EntityType.ZOMBIE,.5);
@@ -1914,6 +1914,29 @@ final class FoeTest {
         if(ok)r.pass++;else r.fail++;
         Aetheria.LOGGER.info("[ClassQA] FOE wavefront near={} far={} verdict={}",nearAt,farAt,ok?"PASS":"FAIL");
         if(r.zombie!=null)r.zombie.discard();if(farFoe!=null)farFoe.discard();r.zombie=null;farFoe=null;ClassCombat.cancelActions(p);r.t=0;++r.index;
+    }
+    /** F2: Sanctuary of Light heals an ally beside it whom the paladin, behind a wall, cannot see: the line runs from the sanctuary. */
+    private static boolean sawWolf;
+    private static void wardLine(MinecraftServer server,ServerPlayerEntity p,Run r,long now,int i){
+        if(i>0){summary(server,r);return;}
+        var w=p.getServerWorld();
+        if(r.t==0){ClassTestCommands.become(p,CharacterCatalog.vocation("paladin"));ClassCombat.cancelActions(p);p.clearStatusEffects();r.heard.clear();
+            if(r.cow!=null)r.cow.discard();if(r.zombie!=null)r.zombie.discard();r.zombie=null;
+            var wolf=EntityType.WOLF.create(w);
+            if(wolf!=null){wolf.setOwner(p);wolf.setAiDisabled(true);wolf.setSilent(true);wolf.addCommandTag("classqa");wolf.refreshPositionAndAngles(2.5,FLOOR+1,.5,0,0);w.spawnEntity(wolf);}
+            r.cow=wolf;p.networkHandler.requestTeleport(.5,FLOOR+1,.5,0,0);p.setVelocity(Vec3d.ZERO);}
+        if(r.t==4&&r.cow!=null)r.cow.setHealth(4);
+        if(r.t==6){ResourceService.refill(p);ClassCombat.clearRecoveryForTest(p);SkillDataAttachment.set(p,SkillDataAttachment.get(p).withCooldown("paladin_0_1",0));
+            Aetheria.LOGGER.info("[ClassQA] FOECAST wardline result={}",ClassCombat.cast(p,CharacterCatalog.ability("paladin_0_1"),now,-1,false));}
+        if(r.t==20){for(int z=-2;z<=2;z++)for(int y=1;y<=3;y++)w.setBlockState(new net.minecraft.util.math.BlockPos(-2,FLOOR+y,z),net.minecraft.block.Blocks.STONE.getDefaultState());
+            p.networkHandler.requestTeleport(-3.5,FLOOR+1,.5,-90,0);p.setVelocity(Vec3d.ZERO);r.before=r.cow==null?0:r.cow.getHealth();}
+        if(r.t==24)sawWolf=r.cow!=null&&p.canSee(r.cow);
+        if(++r.t<75)return;
+        float after=r.cow==null?0:r.cow.getHealth();boolean ok=!sawWolf&&after>r.before+.5F;
+        for(int z=-2;z<=2;z++)for(int y=1;y<=3;y++)w.setBlockState(new net.minecraft.util.math.BlockPos(-2,FLOOR+y,z),net.minecraft.block.Blocks.AIR.getDefaultState());
+        if(ok)r.pass++;else r.fail++;
+        Aetheria.LOGGER.info("[ClassQA] FOE wardline paladinSaw={} wolf {}->{} verdict={}",sawWolf,r.before,after,ok?"PASS":"FAIL");
+        if(r.cow!=null)r.cow.discard();r.cow=null;r.before=0;ClassCombat.cancelActions(p);p.networkHandler.requestTeleport(.5,FLOOR+1,.5,0,0);r.t=0;++r.index;
     }
     private static void summary(MinecraftServer server,Run r){
         Aetheria.LOGGER.info("[ClassQA] FOENOTE summary index={} t={}",r.index,r.t);

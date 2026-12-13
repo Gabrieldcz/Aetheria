@@ -534,7 +534,9 @@ final class ElementalAbilities {
             }
             case "supernova"->{
                 Vec3d at=AimService.ground(p,cast,o,dir,r);double radius=ClassCombat.zoneRadius(p,a,5);
-                AbilityFx.telegraph(w,at,radius,c,30,6);ClassAbilities.warn(p,at,radius,30);
+                AbilityFx.telegraph(w,at,radius,c,30,6);
+                // F2: the ring of pillars that follows reaches 2.3 m past the blast; its own warning fills until they rise, and creatures are warned out to its edge.
+                AbilityFx.telegraph(w,at,radius+2.3,c,36,4);ClassAbilities.warn(p,at,radius+2.3,36);
                 Vec3d sky=at.add(-2,16,-3);AbilityFx.orb(w,sky,at.subtract(sky).multiply(1/30.0),1.4,c,AbilityFx.ORB_GLOW,30);
                 sound(w,at,1.2F,1,"solar_fall","cue_meteor");
                 later(p,30,q->{

@@ -7221,5 +7221,6 @@
   "ui.aetheria.ability_no_power": "— (deals no damage)",
   "ui.aetheria.augment.zone_single": "Wider Reach: radius +20%%. This zone strikes only once, so it gains no extra pulse.",
   "ui.aetheria.ability_range_capped": "area limit",
-  "ui.aetheria.ability_range_fixed": "— (fixed push)"
+  "ui.aetheria.ability_range_fixed": "— (fixed push)",
+  "message.aetheria.ability.echo_window": "⟲ Echo of the Instant: can repeat %s for %s s"
 }

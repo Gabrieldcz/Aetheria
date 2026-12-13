@@ -67,7 +67,10 @@ final class ClassAbilities {
         var s=SPENT.get(p.getUuid());long now=p.getServerWorld().getTime();if(s==null||!s.skill().equals(a.id())||now-s.at()>60)return;SPENT.remove(p.getUuid());
         if(now>=s.until())return;var c=CATALYST.get(p.getUuid());CATALYST.put(p.getUuid(),new Catalyst(c==null?1:c.charges()+1,s.until()));com.aetheria.util.QaCounters.bump("catalyst_returned");
     }
-    static void remember(ServerPlayerEntity p,CharacterCatalog.Ability a,long now){if(a.effect().equals("recast"))return;var old=LAST.put(p.getUuid(),new Last(a,now));if(old!=null)BEFORE_LAST.put(p.getUuid(),old);}
+    static void remember(ServerPlayerEntity p,CharacterCatalog.Ability a,long now){if(a.effect().equals("recast"))return;var old=LAST.put(p.getUuid(),new Last(a,now));if(old!=null)BEFORE_LAST.put(p.getUuid(),old);
+        // F2: the Instant's Echo shows what it would repeat and for how long (its 10 s window), when the chronomancer has learned it.
+        if(a.owner().equals("chronomancer")&&SkillDataAttachment.get(p).isLearned("chronomancer_2_1")){
+            p.sendMessage(net.minecraft.text.Text.translatable("message.aetheria.ability.echo_window",net.minecraft.text.Text.translatable("ability.aetheria."+a.id()+".name"),10),true);com.aetheria.util.QaCounters.bump("echo_window");}}
     /** F2: a cast that failed (refunded, no target, refused) is not the one the Temporal Echo repeats. */
     static void forgetFailed(ServerPlayerEntity p,CharacterCatalog.Ability a){
         returnCatalyst(p,a);

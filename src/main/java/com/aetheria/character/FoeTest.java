@@ -1188,7 +1188,7 @@ final class FoeTest {
     }
     /** F2: a rock thrown at a locked foe beyond its 22 blocks falls short at the reach instead of flying on to 48. */
     private static void rockReach(MinecraftServer server,ServerPlayerEntity p,Run r,long now,int i){
-        if(i>0){summary(server,r);return;}
+        if(i>0){jumpReach(server,p,r,now,i-1);return;}
         if(r.t==0){
             ClassTestCommands.become(p,CharacterCatalog.vocation("geomancer"));ClassCombat.cancelActions(p);p.clearStatusEffects();r.heard.clear();
             if(r.cow!=null)r.cow.discard();if(r.zombie!=null)r.zombie.discard();r.cow=null;
@@ -1206,6 +1206,29 @@ final class FoeTest {
         if(ok)r.pass++;else r.fail++;
         Aetheria.LOGGER.info("[ClassQA] FOE rockreach cut={} farFoeHurt={} verdict={}",cut,hurt,ok?"PASS":"FAIL");
         if(r.zombie!=null)r.zombie.discard();r.zombie=null;ClassCombat.cancelActions(p);r.t=0;++r.index;
+    }
+    /** F2: the Dragon Leap covers its shown reach with nobody in the look, and comes down on a nearer foe that is aimed at. */
+    private static void jumpReach(MinecraftServer server,ServerPlayerEntity p,Run r,long now,int i){
+        if(i>1){summary(server,r);return;}
+        boolean aimed=i==1;
+        if(r.t==0){
+            ClassTestCommands.become(p,CharacterCatalog.vocation("lancer"));ClassCombat.cancelActions(p);p.clearStatusEffects();r.heard.clear();
+            if(r.cow!=null)r.cow.discard();if(r.zombie!=null)r.zombie.discard();r.cow=r.zombie=null;
+            if(aimed){r.zombie=spawn(p,EntityType.ZOMBIE,.5);if(r.zombie!=null)r.zombie.refreshPositionAndAngles(.5,FLOOR+1,4.5,180,0);}
+            p.networkHandler.requestTeleport(.5,FLOOR+1,.5,0,10);p.setVelocity(Vec3d.ZERO);
+        }
+        if(r.t==6){
+            r.before=p.getZ();
+            ResourceService.refill(p);ClassCombat.clearRecoveryForTest(p);SkillDataAttachment.set(p,SkillDataAttachment.get(p).withCooldown("lancer_0_0",0));
+            Aetheria.LOGGER.info("[ClassQA] FOECAST jump-{} result={}",aimed?"aimed":"open",ClassCombat.cast(p,CharacterCatalog.ability("lancer_0_0"),now,-1,true));
+        }
+        if(r.t>16&&r.heard.isEmpty()&&p.isOnGround())r.heard.add(String.format(java.util.Locale.ROOT,"%.2f",p.getZ()-r.before));
+        if(++r.t<80)return;
+        double d=r.heard.isEmpty()?-1:Double.parseDouble(r.heard.getFirst()),reach=ClassCombat.range(p,CharacterCatalog.ability("lancer_0_0"));
+        boolean ok=aimed?d>=2.5&&d<=5.2:Math.abs(d-reach)<=1.2;
+        if(ok)r.pass++;else r.fail++;
+        Aetheria.LOGGER.info("[ClassQA] FOE jump-{} travelled={} reach={} verdict={}",aimed?"aimed":"open",d,reach,ok?"PASS":"FAIL");
+        if(r.zombie!=null)r.zombie.discard();r.zombie=null;r.heard.clear();ClassCombat.cancelActions(p);p.networkHandler.requestTeleport(.5,FLOOR+1,.5,0,0);r.t=0;++r.index;
     }
     private static void summary(MinecraftServer server,Run r){
         Aetheria.LOGGER.info("[ClassQA] FOESUMMARY pass={} fail={} verdict={}",r.pass,r.fail,r.fail==0?"PASS":"FAIL");

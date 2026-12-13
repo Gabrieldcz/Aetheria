@@ -385,7 +385,7 @@ public final class ClassCombat {
             return;
         }
         switch(effect){
-            case "dash","lunge","leap"->{Vec3d from=p.getPos();SkillEffects.dash(p,dir,effect.equals("lunge")?1:1.15,effect.equals("leap")?.55:.1);AbilityFx.streak(w,from.add(0,1,0),from.add(new Vec3d(dir.x,0,dir.z).normalize().multiply(4)).add(0,1,0),.5,col,false,10);
+            case "dash","lunge","leap"->{Vec3d from=p.getPos();SkillEffects.dash(p,dir,effect.equals("lunge")?1:1.15,effect.equals("leap")?.55:.1);Vec3d across=new Vec3d(dir.x,0,dir.z);if(across.lengthSquared()<1e-2)across=Vec3d.fromPolar(0,p.getYaw());AbilityFx.streak(w,from.add(0,1,0),from.add(across.normalize().multiply(4)).add(0,1,0),.5,col,false,10);
                 for(int after:AbilityMath.followUpTicks(effect))CASTS.add(new Cast(p.getUuid(),derived(a,"strike",Math.min(4,r),.65F),o,dir,w.getTime(),after,w.getRegistryKey(),true,cast.lock(),cast.assist()));
                 ClassAbilities.arrive(p,a,10);}
             case "blink"->{Vec3d from=p.getPos(),goal=path(p,dir,r);

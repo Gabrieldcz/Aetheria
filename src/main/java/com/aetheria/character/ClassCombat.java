@@ -412,7 +412,7 @@ public final class ClassCombat {
         if(family==CastMotion.Style.RESTORE)AbilityFx.ring(w,p.getPos().add(0,.05,0),a.effect().equals("heal")||a.effect().equals("secondwind")?Math.max(1,r):Math.max(1.5,Math.min(3,r)),col,16);
         if(AbilityMath.isProjectile(effect)){
             int count=AbilityMath.shotCount(effect);double spread=effect.equals("volley")?.09:effect.equals("icelance")?.1:.14;boolean split=augmented(p,a,AbilityMath.Augment.PROJECTILE);
-            double speed=Set.of("arrow","pierce","volley","harpoon","icelance").contains(effect)?1.5:effect.equals("windblade")?1.6:Set.of("stormbolt","emberlance","iceshard").contains(effect)?1.35:1;
+            double speed=Set.of("arrow","pierce","volley","harpoon","icelance","chronobolt","poisonbolt").contains(effect)?1.5:effect.equals("windblade")?1.6:Set.of("stormbolt","emberlance","iceshard").contains(effect)?1.35:1;
             // Through the point under the crosshair (or the led mark) from the hand, not along the eyes' line a hand's width above it.
             Vec3d from=o.add(dir.multiply(.45)),aim=AimService.projectile(p,cast,from,r,speed);
             for(int i=0;i<count;i++)launch(p,a,from,aim.rotateY((float)((i-(count-1)/2.0)*spread)).multiply(speed),1,0);
@@ -530,7 +530,7 @@ public final class ClassCombat {
     static void launch(ServerPlayerEntity p,CharacterCatalog.Ability a,Vec3d from,Vec3d velocity,float scale,int bounces){
         var w=p.getServerWorld();String e=a.effect();boolean flask=AbilityMath.isFlask(e);double speed=Math.max(.05,velocity.length());
         int life=flask?60:(int)Math.ceil(range(p,a)/speed)+1;
-        int style=flask?AbilityFx.ORB_FLASK:e.equals("balllightning")?AbilityFx.ORB_STORM:e.equals("harpoon")?AbilityFx.ORB_SPEAR:Set.of("arrow","pierce","volley","chronobolt").contains(e)?AbilityFx.ORB_NEEDLE
+        int style=flask?AbilityFx.ORB_FLASK:e.equals("balllightning")?AbilityFx.ORB_STORM:e.equals("harpoon")?AbilityFx.ORB_SPEAR:Set.of("arrow","pierce","volley","chronobolt","poisonbolt").contains(e)?AbilityFx.ORB_NEEDLE
             :e.equals("windblade")?AbilityFx.ORB_WINDBLADE:e.equals("iceshard")||e.equals("icelance")?AbilityFx.ORB_SHARD:e.equals("emberlance")?AbilityFx.ORB_EMBER:AbilityFx.ORB_GLOW;
         double size=e.equals("balllightning")?.55:e.equals("bigbomb")?.4:flask?.25:style==AbilityFx.ORB_NEEDLE?.18:style==AbilityFx.ORB_WINDBLADE?.7:e.equals("icelance")?.34:.26;
         int fx=AbilityFx.orb(w,from,velocity,size,color(a),style,life);

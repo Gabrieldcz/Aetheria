@@ -547,7 +547,8 @@ final class ElementalAbilities {
             }
             case "chaincombust"->{
                 double radius=ClassCombat.zoneRadius(p,a,Math.min(9,r));var burning=new ArrayList<LivingEntity>();
-                for(var e:ClassCombat.targets(p,p.getEyePos(),radius))if(e.isOnFire()||ClassCombat.has(e,State.BURN,now))burning.add(e);
+                // F2: the flames are what is called on, so a burning foe answers through a wall as well: no sight needed, only the radius.
+                for(var e:w.getEntitiesByClass(LivingEntity.class,new Box(p.getEyePos(),p.getEyePos()).expand(radius),v->ClassCombat.enemy(p,v)&&v.getBoundingBox().getCenter().squaredDistanceTo(p.getEyePos())<radius*radius))if(e.isOnFire()||ClassCombat.has(e,State.BURN,now))burning.add(e);
                 if(burning.isEmpty()){refundHalf(p,a,"message.aetheria.elemental.no_burning");AbilityFx.burst(w,p.getEyePos(),.8,c);break;}
                 AbilityFx.ring(w,p.getPos().add(0,.05,0),radius,c,12);detonate(p,a,burning,1,0);
             }

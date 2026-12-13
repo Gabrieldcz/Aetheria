@@ -1398,7 +1398,7 @@ final class FoeTest {
     }
     /** F2: a sword's reach meets a broad creature's body: a ravager whose middle is half a block past the reach, its flank well inside, is struck. */
     private static void broadReach(MinecraftServer server,ServerPlayerEntity p,Run r,long now,int i){
-        if(i>0){summary(server,r);return;}
+        if(i>0){bandBody(server,p,r,now,i-1);return;}
         double reach=ClassCombat.range(p,CharacterCatalog.ability("warrior_initiate"));
         if(r.t==0){
             ClassTestCommands.become(p,CharacterCatalog.vocation("warrior"));ClassCombat.cancelActions(p);p.clearStatusEffects();r.heard.clear();
@@ -1416,6 +1416,25 @@ final class FoeTest {
         if(hurt)r.pass++;else r.fail++;
         Aetheria.LOGGER.info("[ClassQA] FOE broadreach struck={} verdict={}",hurt,hurt?"PASS":"FAIL");
         if(r.zombie!=null)r.zombie.discard();r.zombie=null;ClassCombat.cancelActions(p);r.t=0;++r.index;
+    }
+    /** F2: the Rift Slash's band meets a body: aimed 20 degrees up, the line passes over a zombie's middle by 1.4 but its head by 0.5, and it is cut. */
+    private static void bandBody(MinecraftServer server,ServerPlayerEntity p,Run r,long now,int i){
+        if(i>0){summary(server,r);return;}
+        if(r.t==0){
+            ClassTestCommands.become(p,CharacterCatalog.vocation("voidblade"));ClassCombat.cancelActions(p);p.clearStatusEffects();r.heard.clear();
+            if(r.cow!=null)r.cow.discard();if(r.zombie!=null)r.zombie.discard();r.cow=null;
+            r.zombie=spawn(p,EntityType.ZOMBIE,.5);if(r.zombie!=null)r.zombie.refreshPositionAndAngles(.5,FLOOR+1,3.5,180,0);
+            p.networkHandler.requestTeleport(.5,FLOOR+1,.5,0,-20);p.setVelocity(Vec3d.ZERO);
+        }
+        if(r.t==6){
+            ResourceService.refill(p);ClassCombat.clearRecoveryForTest(p);SkillDataAttachment.set(p,SkillDataAttachment.get(p).withCooldown("voidblade_initiate",0));
+            Aetheria.LOGGER.info("[ClassQA] FOECAST bandbody result={}",ClassCombat.cast(p,CharacterCatalog.ability("voidblade_initiate"),now,-1,true));
+        }
+        if(++r.t<30)return;
+        boolean hurt=r.zombie!=null&&r.zombie.getHealth()<HEALTH;
+        if(hurt)r.pass++;else r.fail++;
+        Aetheria.LOGGER.info("[ClassQA] FOE bandbody struck={} verdict={}",hurt,hurt?"PASS":"FAIL");
+        if(r.zombie!=null)r.zombie.discard();r.zombie=null;ClassCombat.cancelActions(p);p.networkHandler.requestTeleport(.5,FLOOR+1,.5,0,0);r.t=0;++r.index;
     }
     private static void summary(MinecraftServer server,Run r){
         Aetheria.LOGGER.info("[ClassQA] FOESUMMARY pass={} fail={} verdict={}",r.pass,r.fail,r.fail==0?"PASS":"FAIL");

@@ -159,7 +159,7 @@ public final class CapitalCity {
         // Inícios automáticos esperam os chunks de cada candidato fora da thread: amostrá-los aqui travava o jogo por 16 s.
         if(r==null&&!rebuild&&!com.aetheria.util.ChunkPrefetch.ready(w,siteColumns(w)))return false;
         if(r==null)r=site(w);
-        r=new CityRegion(ID,NAME,SUBTITLE,r.x(),r.y(),r.z(),R,false);state.put(r);w.getPersistentStateManager().save();
+        r=new CityRegion(ID,NAME,SUBTITLE,r.x(),r.y(),r.z(),R,false);state.put(r);CityWorldState.saveNow(w);
         job=new Job(w,r);
         Aetheria.LOGGER.info("[Capital] start center={} {} {} lots={} rebuild={}",r.x(),r.y(),r.z(),plan().lots.size(),rebuild);
         return true;

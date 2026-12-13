@@ -189,6 +189,21 @@ public final class AbilityMath {
     /** F2: abilities whose power number is never read (a shout that only weakens, pushes and shields): the screens show no power for them. */
     private static final Set<String> NO_POWER=Set.of("rally");
     public static boolean usesPower(String effect) { return !NO_POWER.contains(effect); }
+    /**
+     * How a thrown ability looks in flight. F2: the named ones look like what they are named: the Dawn Lance a spear, the
+     * Glacial Lance an ice shard, the Living Thorn a thorn (the needle look), the Leaping Spark a crackle of lightning.
+     */
+    public static String orbLook(String effect) {
+        return switch (effect) {
+            case "balllightning", "stormbolt" -> "storm";
+            case "harpoon", "holybolt" -> "spear";
+            case "arrow", "pierce", "volley", "chronobolt", "poisonbolt", "thornbolt" -> "needle";
+            case "windblade" -> "windblade";
+            case "iceshard", "icelance", "frostbolt" -> "shard";
+            case "emberlance" -> "ember";
+            default -> "glow";
+        };
+    }
     /** F2: the zones that strike once, centred on the caster: Wider Reach can only widen them, it has no pulse to add. */
     private static final Set<String> SINGLE_PULSE=Set.of("wave","holywave","nova","harvest","roots","curseburst","runeburst");
     /** The text key that tells what an "Aprimorar" talent does to this ability. */

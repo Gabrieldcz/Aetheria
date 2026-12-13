@@ -540,8 +540,8 @@ public final class ClassCombat {
     static void launch(ServerPlayerEntity p,CharacterCatalog.Ability a,Vec3d from,Vec3d velocity,float scale,int bounces){
         var w=p.getServerWorld();String e=a.effect();boolean flask=AbilityMath.isFlask(e);double speed=Math.max(.05,velocity.length());
         int life=flask?60:(int)Math.ceil(range(p,a)/speed)+1;
-        int style=flask?AbilityFx.ORB_FLASK:e.equals("balllightning")?AbilityFx.ORB_STORM:e.equals("harpoon")?AbilityFx.ORB_SPEAR:Set.of("arrow","pierce","volley","chronobolt","poisonbolt").contains(e)?AbilityFx.ORB_NEEDLE
-            :e.equals("windblade")?AbilityFx.ORB_WINDBLADE:e.equals("iceshard")||e.equals("icelance")?AbilityFx.ORB_SHARD:e.equals("emberlance")?AbilityFx.ORB_EMBER:AbilityFx.ORB_GLOW;
+        int style=flask?AbilityFx.ORB_FLASK:switch(AbilityMath.orbLook(e)){case "storm"->AbilityFx.ORB_STORM;case "spear"->AbilityFx.ORB_SPEAR;case "needle"->AbilityFx.ORB_NEEDLE;
+            case "windblade"->AbilityFx.ORB_WINDBLADE;case "shard"->AbilityFx.ORB_SHARD;case "ember"->AbilityFx.ORB_EMBER;default->AbilityFx.ORB_GLOW;};
         double size=e.equals("balllightning")?.55:e.equals("bigbomb")?.4:flask?.25:style==AbilityFx.ORB_NEEDLE?.18:style==AbilityFx.ORB_WINDBLADE?.7:e.equals("icelance")?.34:.26;
         int fx=AbilityFx.orb(w,from,velocity,size,color(a),style,life);
         SHOTS.add(new Shot(p.getUuid(),a,from,velocity,bounces,new HashSet<>(),w.getRegistryKey(),fx,scale,life));

@@ -154,7 +154,7 @@ public final class ClassTreeScreen extends AetheriaScreen {
         double c0=AbilityMath.cost(a.cost(),f0)*now.costFactor(a.branch()),c1=AbilityMath.cost(a.cost(),f1)*next.costFactor(a.branch());if(Math.abs(c1-c0)>.01)parts.add(tr("ui.aetheria.tree.cmp.cost",n(c0),n(c1)));
         double k0=Math.max(20,AbilityMath.cooldown(a.cooldown(),f0)*now.cooldownFactor(a.branch()))/20.0,k1=Math.max(20,AbilityMath.cooldown(a.cooldown(),f1)*next.cooldownFactor(a.branch()))/20.0;if(Math.abs(k1-k0)>.01)parts.add(tr("ui.aetheria.tree.cmp.cooldown",n(k0),n(k1)));
         double r0=AbilityMath.reach(a.effect(),a.range(),t0),r1=AbilityMath.reach(a.effect(),a.range(),t1);// F2: a capped area shows no range gain it cannot have.
-        if(a.range()>0&&Math.abs(r1-r0)>.01)parts.add(tr("ui.aetheria.tree.cmp.range",n(r0),n(r1)));
+        if(a.range()>0&&AbilityMath.usesRange(a.effect())&&Math.abs(r1-r0)>.01)parts.add(tr("ui.aetheria.tree.cmp.range",n(r0),n(r1)));
         return CharLang.name(a)+": "+(parts.isEmpty()?tr("ui.aetheria.tree.cmp.none"):String.join(" · ",parts));
     }
     private static String n(double v){return UiKit.decimal(v,1);}

@@ -1438,7 +1438,7 @@ final class FoeTest {
     }
     /** F2: inside the Veil of Silence a creature that turns back to the caster loses them on the next tick, not at the next half-second pulse. */
     private static void veilHush(MinecraftServer server,ServerPlayerEntity p,Run r,long now,int i){
-        if(i>0){summary(server,r);return;}
+        if(i>0){harpoonReel(server,p,r,now,i-1);return;}
         if(r.t==0){
             ClassTestCommands.become(p,CharacterCatalog.vocation("voidblade"));ClassCombat.cancelActions(p);p.clearStatusEffects();r.heard.clear();
             if(r.cow!=null)r.cow.discard();if(r.zombie!=null)r.zombie.discard();r.cow=null;
@@ -1461,6 +1461,34 @@ final class FoeTest {
         if(ok)r.pass++;else r.fail++;
         Aetheria.LOGGER.info("[ClassQA] FOE veilhush lost={} stale={} verdict={}",lost,stale,ok?"PASS":"FAIL");
         if(r.zombie!=null)r.zombie.discard();r.zombie=null;r.heard.clear();ClassCombat.cancelActions(p);p.clearStatusEffects();r.t=0;++r.index;
+    }
+    /** F2: the Harpoon reels a foe struck from far off all the way in, despite ground friction. The zombie keeps its AI (a mob
+     *  without it ignores velocity) but is slowed to a standstill, so only the line can move it. */
+    private static void harpoonReel(MinecraftServer server,ServerPlayerEntity p,Run r,long now,int i){
+        if(i>0){summary(server,r);return;}
+        double range=ClassCombat.range(p,CharacterCatalog.ability("lancer_1_0"));
+        if(r.t==0){
+            ClassTestCommands.become(p,CharacterCatalog.vocation("lancer"));ClassCombat.cancelActions(p);p.clearStatusEffects();r.heard.clear();
+            if(r.cow!=null)r.cow.discard();if(r.zombie!=null)r.zombie.discard();r.cow=null;
+            r.zombie=spawn(p,EntityType.ZOMBIE,.5);
+            p.networkHandler.requestTeleport(.5,FLOOR+1,.5,0,0);p.setVelocity(Vec3d.ZERO);
+        }
+        if(r.t==2&&r.zombie instanceof net.minecraft.entity.mob.MobEntity mob){
+            ClassTestCommands.become(p,CharacterCatalog.vocation("lancer"));
+            mob.refreshPositionAndAngles(.5,FLOOR+1,.5+Math.min(14,ClassCombat.range(p,CharacterCatalog.ability("lancer_1_0"))-1),180,0);
+            mob.setAiDisabled(false);mob.addStatusEffect(new net.minecraft.entity.effect.StatusEffectInstance(StatusEffects.SLOWNESS,200,9,false,false));
+        }
+        if(r.zombie instanceof net.minecraft.entity.mob.MobEntity mob&&r.t>2)mob.setTarget(null);
+        if(r.t==8){
+            r.before=r.zombie==null?0:r.zombie.distanceTo(p);
+            ResourceService.refill(p);ClassCombat.clearRecoveryForTest(p);SkillDataAttachment.set(p,SkillDataAttachment.get(p).withCooldown("lancer_1_0",0));
+            Aetheria.LOGGER.info("[ClassQA] FOECAST harpoonreel range={} from={} result={}",range,r.before,ClassCombat.cast(p,CharacterCatalog.ability("lancer_1_0"),now,-1,true));
+        }
+        if(++r.t<70)return;
+        double end=r.zombie==null?99:r.zombie.distanceTo(p);boolean ok=r.zombie!=null&&r.zombie.getHealth()<HEALTH&&end<4&&r.before>8;
+        if(ok)r.pass++;else r.fail++;
+        Aetheria.LOGGER.info("[ClassQA] FOE harpoonreel from={} to={} verdict={}",r.before,end,ok?"PASS":"FAIL");
+        if(r.zombie!=null)r.zombie.discard();r.zombie=null;r.before=0;ClassCombat.cancelActions(p);r.t=0;++r.index;
     }
     private static void summary(MinecraftServer server,Run r){
         Aetheria.LOGGER.info("[ClassQA] FOESUMMARY pass={} fail={} verdict={}",r.pass,r.fail,r.fail==0?"PASS":"FAIL");

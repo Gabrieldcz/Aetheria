@@ -1328,7 +1328,7 @@ final class FoeTest {
     }
     /** F2: Chain Combustion sets off a burning foe behind a wall too: the flames answer, not the sight. */
     private static void hiddenFlames(MinecraftServer server,ServerPlayerEntity p,Run r,long now,int i){
-        if(i>0){summary(server,r);return;}
+        if(i>0){longFall(server,p,r,now,i-1);return;}
         var w=p.getServerWorld();
         if(r.t==0){
             ClassTestCommands.become(p,CharacterCatalog.vocation("pyromancer"));ClassCombat.cancelActions(p);p.clearStatusEffects();r.heard.clear();
@@ -1350,6 +1350,29 @@ final class FoeTest {
         Aetheria.LOGGER.info("[ClassQA] FOE hiddenflames lost={} verdict={}",lost,ok?"PASS":"FAIL");
         for(int x=-2;x<=2;x++)for(int y=FLOOR+1;y<=FLOOR+3;y++)w.setBlockState(new net.minecraft.util.math.BlockPos(x,y,2),net.minecraft.block.Blocks.AIR.getDefaultState());
         if(r.zombie!=null){r.zombie.extinguish();r.zombie.discard();}r.zombie=null;r.before=0;ClassCombat.cancelActions(p);r.t=0;++r.index;
+    }
+    /** F2: the Fire Dash's soft landing lasts until the ground is reached: off a 60-block drop, the fall still does not hurt. */
+    private static void longFall(MinecraftServer server,ServerPlayerEntity p,Run r,long now,int i){
+        if(i>0){summary(server,r);return;}
+        var w=p.getServerWorld();var ledge=new net.minecraft.util.math.BlockPos(0,FLOOR+59,0);
+        if(r.t==0){
+            ClassTestCommands.become(p,CharacterCatalog.vocation("pyromancer"));ClassCombat.cancelActions(p);p.clearStatusEffects();r.heard.clear();
+            if(r.cow!=null)r.cow.discard();if(r.zombie!=null)r.zombie.discard();r.cow=r.zombie=null;
+            w.setBlockState(ledge,net.minecraft.block.Blocks.STONE.getDefaultState());
+            p.setHealth(p.getMaxHealth());p.networkHandler.requestTeleport(.5,FLOOR+60,.5,0,0);p.setVelocity(Vec3d.ZERO);p.fallDistance=0;
+        }
+        if(r.t==8){
+            r.before=p.getHealth();
+            ResourceService.refill(p);ClassCombat.clearRecoveryForTest(p);SkillDataAttachment.set(p,SkillDataAttachment.get(p).withCooldown("pyromancer_1_0",0));
+            Aetheria.LOGGER.info("[ClassQA] FOECAST longfall result={}",ClassCombat.cast(p,CharacterCatalog.ability("pyromancer_1_0"),now,-1,true));
+        }
+        if(r.t>8&&r.heard.isEmpty()&&p.isOnGround()&&p.getY()<FLOOR+5)r.heard.add(String.valueOf(r.t-8));
+        if(++r.t<240)return;
+        float lost=(float)r.before-p.getHealth();boolean landed=!r.heard.isEmpty();boolean ok=landed&&lost<.01F&&Integer.parseInt(r.heard.getFirst())>50;
+        if(ok)r.pass++;else r.fail++;
+        Aetheria.LOGGER.info("[ClassQA] FOE longfall landedAfterTicks={} healthLost={} verdict={}",r.heard,lost,ok?"PASS":"FAIL");
+        w.setBlockState(ledge,net.minecraft.block.Blocks.AIR.getDefaultState());
+        p.setHealth(p.getMaxHealth());r.heard.clear();ClassCombat.cancelActions(p);p.networkHandler.requestTeleport(.5,FLOOR+1,.5,0,0);r.t=0;++r.index;
     }
     private static void summary(MinecraftServer server,Run r){
         Aetheria.LOGGER.info("[ClassQA] FOESUMMARY pass={} fail={} verdict={}",r.pass,r.fail,r.fail==0?"PASS":"FAIL");

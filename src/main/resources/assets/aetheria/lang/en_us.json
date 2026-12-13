@@ -6463,7 +6463,7 @@
   "talent.aetheria.aeromancer_b0_a.name": "Enhance: Deflecting Gust",
   "talent.aetheria.aeromancer_b0_a.description": "Modifies Deflecting Gust.",
   "talent.aetheria.aeromancer_b0_4.name": "Zephyr Step",
-  "talent.aetheria.aeromancer_b0_4.description": "An updraft launches you into the air where you look; for 4 s you glide, fall slowly and can steer your flight. No fall damage.",
+  "talent.aetheria.aeromancer_b0_4.description": "An updraft launches you into the air where you look; for 4 s you glide, fall slowly and your flight turns toward where you look; crouching brakes. No fall damage.",
   "talent.aetheria.aeromancer_b0_5.name": "Gale Rhythm",
   "talent.aetheria.aeromancer_b0_5.description": "Reduces cost by 10% and cooldown by 8% on this path's abilities.",
   "talent.aetheria.aeromancer_b0_b.name": "Enhance: Zephyr Step",

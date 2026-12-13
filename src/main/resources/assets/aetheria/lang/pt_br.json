@@ -6463,7 +6463,7 @@
   "talent.aetheria.aeromancer_b0_a.name": "Aprimorar: Rajada Defletora",
   "talent.aetheria.aeromancer_b0_a.description": "Modifica Rajada Defletora.",
   "talent.aetheria.aeromancer_b0_4.name": "Passo do Zéfiro",
-  "talent.aetheria.aeromancer_b0_4.description": "Uma corrente ascendente o lança ao ar na direção do olhar; por 4 s você plana, cai devagar e pode guiar o voo. Sem dano de queda.",
+  "talent.aetheria.aeromancer_b0_4.description": "Uma corrente ascendente o lança ao ar na direção do olhar; por 4 s você plana, cai devagar e o voo vira para onde você olha; agachar freia. Sem dano de queda.",
   "talent.aetheria.aeromancer_b0_5.name": "Ritmo de Vendaval",
   "talent.aetheria.aeromancer_b0_5.description": "Reduz o custo em 10% e a recarga em 8% nas habilidades deste caminho.",
   "talent.aetheria.aeromancer_b0_b.name": "Aprimorar: Passo do Zéfiro",

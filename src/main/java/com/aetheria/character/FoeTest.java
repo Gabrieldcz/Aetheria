@@ -914,7 +914,7 @@ final class FoeTest {
     }
     /** F2: the Ash Mantle does not set alight an attacker hidden behind a wall, whom its blow cannot reach. */
     private static void hiddenAsh(MinecraftServer server,ServerPlayerEntity p,Run r,long now,int i){
-        if(i>0){summary(server,r);return;}
+        if(i>0){whipFire(server,p,r,now,i-1);return;}
         var w=p.getServerWorld();
         if(r.t==0){
             ClassTestCommands.become(p,CharacterCatalog.vocation("pyromancer"));ClassCombat.cancelActions(p);p.clearStatusEffects();p.setHealth(p.getMaxHealth());
@@ -935,6 +935,27 @@ final class FoeTest {
         Aetheria.LOGGER.info("[ClassQA] FOE hiddenash burning={} hurt={} verdict={}",burning,hurt,ok?"PASS":"FAIL");
         for(int x=-2;x<=2;x++)for(int y=FLOOR+1;y<=FLOOR+3;y++)w.setBlockState(new net.minecraft.util.math.BlockPos(x,y,2),net.minecraft.block.Blocks.AIR.getDefaultState());
         ClassCombat.cancelActions(p);p.clearStatusEffects();p.setHealth(p.getMaxHealth());r.t=0;++r.index;
+    }
+    /** F2: the Water Whip leaves a burning foe burning (an allied pyromancer's fire is not undone). */
+    private static void whipFire(MinecraftServer server,ServerPlayerEntity p,Run r,long now,int i){
+        if(i>0){summary(server,r);return;}
+        if(r.t==0){
+            ClassTestCommands.become(p,CharacterCatalog.vocation("hydromancer"));ClassCombat.cancelActions(p);p.clearStatusEffects();
+            if(r.cow!=null)r.cow.discard();if(r.zombie!=null)r.zombie.discard();r.cow=null;
+            r.zombie=spawn(p,EntityType.ZOMBIE,.5);if(r.zombie!=null)r.zombie.refreshPositionAndAngles(.5,FLOOR+1,2.5,180,0);
+            p.networkHandler.requestTeleport(.5,FLOOR+1,.5,0,10);p.setVelocity(Vec3d.ZERO);
+        }
+        if(r.t==4&&r.zombie!=null){r.zombie.setFireTicks(200);}
+        if(r.t==6){
+            ResourceService.refill(p);ClassCombat.clearRecoveryForTest(p);SkillDataAttachment.set(p,SkillDataAttachment.get(p).withCooldown("hydromancer_initiate",0));
+            Aetheria.LOGGER.info("[ClassQA] FOECAST whipfire result={}",ClassCombat.cast(p,CharacterCatalog.ability("hydromancer_initiate"),now,-1,true));
+        }
+        if(++r.t<24)return;
+        boolean hurt=r.zombie!=null&&r.zombie.getHealth()<HEALTH,burning=r.zombie!=null&&r.zombie.getFireTicks()>0;
+        boolean ok=hurt&&burning;
+        if(ok)r.pass++;else r.fail++;
+        Aetheria.LOGGER.info("[ClassQA] FOE whipfire hurt={} stillBurning={} fireTicks={} verdict={}",hurt,burning,r.zombie==null?-1:r.zombie.getFireTicks(),ok?"PASS":"FAIL");
+        if(r.zombie!=null)r.zombie.extinguish();ClassCombat.cancelActions(p);r.t=0;++r.index;
     }
     private static void summary(MinecraftServer server,Run r){
         Aetheria.LOGGER.info("[ClassQA] FOESUMMARY pass={} fail={} verdict={}",r.pass,r.fail,r.fail==0?"PASS":"FAIL");

@@ -1513,7 +1513,7 @@ final class FoeTest {
     }
     /** F2: the Geyser's second blow still comes for a foe that will not land: one held aloft (no gravity) takes it a second into its climb. */
     private static void geyserWater(MinecraftServer server,ServerPlayerEntity p,Run r,long now,int i){
-        if(i>0){summary(server,r);return;}
+        if(i>0){glideSteer(server,p,r,now,i-1);return;}
         if(r.t==0){
             ClassTestCommands.become(p,CharacterCatalog.vocation("hydromancer"));ClassCombat.cancelActions(p);p.clearStatusEffects();r.heard.clear();
             if(r.cow!=null)r.cow.discard();if(r.zombie!=null)r.zombie.discard();r.cow=null;
@@ -1535,6 +1535,31 @@ final class FoeTest {
         if(ok)r.pass++;else r.fail++;
         Aetheria.LOGGER.info("[ClassQA] FOE geyserapex aloft={} apexBlows={} y={} verdict={}",aloft,apex,r.zombie==null?-1:r.zombie.getY()-FLOOR,ok?"PASS":"FAIL");
         if(r.zombie!=null)r.zombie.discard();r.zombie=null;r.before=0;r.heard.clear();ClassCombat.cancelActions(p);p.networkHandler.requestTeleport(.5,FLOOR+1,.5,0,0);r.t=0;++r.index;
+    }
+    /** F2: the Zephyr Step's glide turns all the way round toward the look, and crouching brakes it. */
+    private static final String[] GLIDE={"turn","brake"};
+    private static void glideSteer(MinecraftServer server,ServerPlayerEntity p,Run r,long now,int i){
+        if(i>=GLIDE.length){summary(server,r);return;}
+        String kind=GLIDE[i];
+        if(r.t==0){
+            ClassTestCommands.become(p,CharacterCatalog.vocation("aeromancer"));ClassCombat.cancelActions(p);p.clearStatusEffects();p.setSneaking(false);r.heard.clear();
+            if(r.cow!=null)r.cow.discard();if(r.zombie!=null)r.zombie.discard();r.cow=r.zombie=null;
+            p.networkHandler.requestTeleport(.5,FLOOR+1,.5,0,0);p.setVelocity(Vec3d.ZERO);
+        }
+        if(r.t==6){
+            ResourceService.refill(p);ClassCombat.clearRecoveryForTest(p);SkillDataAttachment.set(p,SkillDataAttachment.get(p).withCooldown("aeromancer_0_1",0));
+            Aetheria.LOGGER.info("[ClassQA] FOECAST glide-{} result={}",kind,ClassCombat.cast(p,CharacterCatalog.ability("aeromancer_0_1"),now,-1,true));
+        }
+        // Turn: look back the way you came 6 ticks in. Brake: crouch 6 ticks in.
+        if(r.t==12){if(kind.equals("turn")){p.setYaw(180);p.setHeadYaw(180);}else p.setSneaking(true);}
+        if(r.t==30){Vec3d v=p.getVelocity();r.heard.add(String.format(java.util.Locale.ROOT,"vz=%.3f h=%.3f air=%s",v.z,Math.hypot(v.x,v.z),!p.isOnGround()));
+            r.before=v.z;r.heard.add(Math.hypot(v.x,v.z)<.08?"slow":"fast");r.heard.add(p.isOnGround()?"ground":"air");}
+        if(++r.t<60)return;
+        boolean air=r.heard.contains("air");
+        boolean ok=air&&(kind.equals("turn")?r.before<-.15:r.heard.contains("slow"));
+        if(ok)r.pass++;else r.fail++;
+        Aetheria.LOGGER.info("[ClassQA] FOE glide-{} {} verdict={}",kind,r.heard,ok?"PASS":"FAIL");
+        p.setSneaking(false);r.before=0;r.heard.clear();ClassCombat.cancelActions(p);p.clearStatusEffects();p.networkHandler.requestTeleport(.5,FLOOR+1,.5,0,0);r.t=0;++r.index;
     }
     private static void summary(MinecraftServer server,Run r){
         Aetheria.LOGGER.info("[ClassQA] FOESUMMARY pass={} fail={} verdict={}",r.pass,r.fail,r.fail==0?"PASS":"FAIL");

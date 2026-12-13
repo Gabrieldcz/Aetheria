@@ -21,6 +21,11 @@ final class AbilityMathTest {
         assertTrue(AbilityMath.isProjectile("volley"));
         assertFalse(AbilityMath.isProjectile("wave"));
     }
+    @Test void wideReachOnASinglePulseZonePromisesNoExtraPulse(){
+        assertEquals("ui.aetheria.augment.zone_single",AbilityMath.augmentKey("curseburst"));
+        assertEquals("ui.aetheria.augment.zone",AbilityMath.augmentKey("cyclone"));
+        assertEquals("ui.aetheria.augment.projectile",AbilityMath.augmentKey("firebolt"));
+    }
     @Test void aShoutThatNeverReadsItsPowerShowsNone(){
         assertFalse(AbilityMath.usesPower("rally"));
         assertTrue(AbilityMath.usesPower("strike"));

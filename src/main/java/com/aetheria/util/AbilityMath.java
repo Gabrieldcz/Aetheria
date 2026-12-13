@@ -189,6 +189,13 @@ public final class AbilityMath {
     /** F2: abilities whose power number is never read (a shout that only weakens, pushes and shields): the screens show no power for them. */
     private static final Set<String> NO_POWER=Set.of("rally");
     public static boolean usesPower(String effect) { return !NO_POWER.contains(effect); }
+    /** F2: the zones that strike once, centred on the caster: Wider Reach can only widen them, it has no pulse to add. */
+    private static final Set<String> SINGLE_PULSE=Set.of("wave","holywave","nova","harvest","roots","curseburst","runeburst");
+    /** The text key that tells what an "Aprimorar" talent does to this ability. */
+    public static String augmentKey(String effect) {
+        var kind=augment(effect);
+        return "ui.aetheria.augment."+(kind==Augment.ZONE&&SINGLE_PULSE.contains(effect)?"zone_single":kind.name().toLowerCase(java.util.Locale.ROOT));
+    }
     public static int recoveryTicks() { return 12; }
     /** F2: from the press, how long until another ability may start: a combo holds it until its last blow has landed. */
     public static int recoveryTicks(String effect) {

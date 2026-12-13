@@ -838,7 +838,7 @@ final class FoeTest {
     }
     /** F2: the Sky Dive with no foe in the look says it is leaping ahead instead. */
     private static void leapNotice(MinecraftServer server,ServerPlayerEntity p,Run r,long now,int i){
-        if(i>0){summary(server,r);return;}
+        if(i>0){upDash(server,p,r,now,i-1);return;}
         if(r.t==0){
             ClassTestCommands.become(p,CharacterCatalog.vocation("lancer"));ClassCombat.cancelActions(p);p.clearStatusEffects();
             if(r.cow!=null)r.cow.discard();if(r.zombie!=null)r.zombie.discard();r.cow=r.zombie=null;BAND.forEach(LivingEntity::discard);BAND.clear();
@@ -854,6 +854,24 @@ final class FoeTest {
         boolean ok=told==1;
         if(ok)r.pass++;else r.fail++;
         Aetheria.LOGGER.info("[ClassQA] FOE leapnotice told={} verdict={}",told,ok?"PASS":"FAIL");
+        ClassCombat.cancelActions(p);p.networkHandler.requestTeleport(.5,FLOOR+1,.5,0,0);p.setVelocity(Vec3d.ZERO);r.t=0;++r.index;
+    }
+    /** F2: the Wind Step taken looking straight up still carries you across, along the way you face. */
+    private static void upDash(MinecraftServer server,ServerPlayerEntity p,Run r,long now,int i){
+        if(i>0){summary(server,r);return;}
+        if(r.t==0){
+            ClassTestCommands.become(p,CharacterCatalog.vocation("monk"));ClassCombat.cancelActions(p);p.clearStatusEffects();
+            p.networkHandler.requestTeleport(.5,FLOOR+1,.5,0,-90);p.setVelocity(Vec3d.ZERO);
+        }
+        if(r.t==6){
+            ResourceService.refill(p);ClassCombat.clearRecoveryForTest(p);SkillDataAttachment.set(p,SkillDataAttachment.get(p).withCooldown("monk_1_0",0));
+            r.before=0;Aetheria.LOGGER.info("[ClassQA] FOECAST updash pitch={} result={}",p.getPitch(),ClassCombat.cast(p,CharacterCatalog.ability("monk_1_0"),now,-1,true));
+        }
+        if(++r.t<40)return;
+        double moved=Math.hypot(p.getX()-.5,p.getZ()-.5);
+        boolean ok=moved>=2;
+        if(ok)r.pass++;else r.fail++;
+        Aetheria.LOGGER.info("[ClassQA] FOE updash movedAcross={} verdict={}",String.format(java.util.Locale.ROOT,"%.2f",moved),ok?"PASS":"FAIL");
         ClassCombat.cancelActions(p);p.networkHandler.requestTeleport(.5,FLOOR+1,.5,0,0);p.setVelocity(Vec3d.ZERO);r.t=0;++r.index;
     }
     private static void summary(MinecraftServer server,Run r){

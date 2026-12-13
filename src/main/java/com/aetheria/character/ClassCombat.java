@@ -437,6 +437,8 @@ public final class ClassCombat {
         if(ClassAbilities.execute(p,cast,o,dir,r)||ElementalAbilities.execute(p,cast,o,dir,r))return;
         if(Set.of("strike","sweep","palm","smite","execute","smash").contains(effect)){
             cone(p,a,dir,r,1);
+            // F2: an open palm is no blade: it lands as a burst of force in front of the hand (a flash and a puff of air), with no sword arc.
+            if(effect.equals("palm")){Vec3d at=p.getEyePos().add(0,-.35,0).add(dir.multiply(Math.min(1.8,r*.6)));AbilityFx.burst(w,at,.7,col);w.spawnParticles(ParticleTypes.CLOUD,at.x,at.y,at.z,6,.12,.12,.12,.06);w.spawnParticles(ParticleTypes.FLASH,at.x,at.y,at.z,1,0,0,0,0);com.aetheria.util.QaCounters.bump("palm_burst");return;}
             AbilityFx.slash(w,p,dir,Math.max(2.2,Math.min(4.5,r)),col,effect.equals("smash")||effect.equals("smite")?AbilityFx.OVERHEAD:effect.equals("sweep")?AbilityFx.SWEEP_LEFT:AbilityFx.SWEEP_RIGHT,effect.equals("sweep")?9:7);
             if(effect.equals("smash")){AbilityFx.ring(w,p.getPos().add(dir.multiply(1.6)).add(0,.05,0),2.4,col,12);AbilityFx.burst(w,p.getPos().add(dir.multiply(1.8)).add(0,.3,0),1.2,col);}
             return;

@@ -117,6 +117,12 @@ final class ElementalAbilities {
      */
     /** How far the surfer coasts on after the crest has gone (measured dry, f2-surfreach-20261213-a1: 12.38 for 14 ticks at 0.74). */
     static final double SURF_COAST=2;
+    /** Every tick until `until`: while the caster stands inside the veil, no ordinary creature within it keeps them as its target. */
+    private static void hush(ServerPlayerEntity p,Vec3d at,double radius,long until){
+        later(p,1,q->{if(q.getServerWorld().getTime()>=until)return;
+            if(q.getPos().squaredDistanceTo(at)<radius*radius)for(var mob:q.getServerWorld().getEntitiesByClass(MobEntity.class,new Box(at,at).expand(radius),m->m.getTarget()==q&&!ClassCombat.boss(m)&&m.getPos().squaredDistanceTo(at)<radius*radius)){mob.setTarget(null);com.aetheria.util.QaCounters.bump("veil_hush");}
+            hush(q,at,radius,until);});
+    }
     /** How far a segment passes from a creature's body: from the point of the segment nearest its middle to the nearest point of its box. */
     static double toBody(LivingEntity e,Vec3d a,Vec3d b){Vec3d c=e.getBoundingBox().getCenter(),ab=b.subtract(a);double t=ab.lengthSquared()<1e-6?0:Math.clamp(c.subtract(a).dotProduct(ab)/ab.lengthSquared(),0,1);return ClassCombat.reachTo(a.add(ab.multiply(t)),e);}
     /** The Rock Prison's ring: drawn as its warning and the reach within which the cage follows its foe. */
@@ -843,6 +849,8 @@ final class ElementalAbilities {
                     if(inside)q.addStatusEffect(new StatusEffectInstance(StatusEffects.INVISIBILITY,15,0,false,false));
                 },null);
                 AbilityFx.dome(w,null,at,radius,c,2,life);AbilityFx.sigil(w,null,at,radius,c,0,life);sound(w,at,1,.8F,"void_rift","mist_veil");
+                // F2: between the pulses too, a creature that turns back to the hidden caster loses them again on the very next tick.
+                hush(p,at,radius,w.getTime()+life+(ClassCombat.augmented(p,a,AbilityMath.Augment.ZONE)?10:0));
             }
             case "voidrend"->{
                 var chain=new ArrayList<LivingEntity>();var seen=new HashSet<UUID>();

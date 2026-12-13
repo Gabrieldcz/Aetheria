@@ -70,6 +70,8 @@ final class FoeTest {
         var w=p.getServerWorld();var mob=type.create(w);if(mob==null)return null;
         mob.getAttributeInstance(EntityAttributes.GENERIC_MAX_HEALTH).setBaseValue(HEALTH);mob.setHealth(HEALTH);
         mob.setAiDisabled(true);mob.setPersistent();mob.setSilent(true);mob.addCommandTag("classqa");
+        // Under the sky a zombie burns: a helmet keeps the sun's damage out of what the test reads as the ability's.
+        mob.equipStack(net.minecraft.entity.EquipmentSlot.HEAD,new net.minecraft.item.ItemStack(net.minecraft.item.Items.LEATHER_HELMET));
         mob.refreshPositionAndAngles(x,FLOOR+1,4.5,180,0);w.spawnEntity(mob);return mob;
     }
     static void tick(MinecraftServer server){

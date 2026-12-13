@@ -366,7 +366,8 @@ public final class ClassCombat {
         // At the caster only what happens at the caster (a ward rising, a heal, a summon, a step): the sound of a blow is
         // played where and when it lands (Impact.landed, the zones' pulses, the engines' own strikes), never before.
         if(AbilityMath.soundsAtCaster(effect)&&!AbilityMath.ownSoundAtCaster(effect))com.aetheria.registry.ModSounds.play(w,p.getPos(),impactSound(effect),SoundCategory.PLAYERS,.85F,1);
-        if(family==CastMotion.Style.RESTORE)AbilityFx.ring(w,p.getPos().add(0,.05,0),Math.max(1.5,Math.min(3,r)),col,16);
+        // F2: a heal that reaches everyone in range draws its ring at that range, so no ally is healed outside the circle shown.
+        if(family==CastMotion.Style.RESTORE)AbilityFx.ring(w,p.getPos().add(0,.05,0),a.effect().equals("heal")||a.effect().equals("secondwind")?Math.max(1,r):Math.max(1.5,Math.min(3,r)),col,16);
         if(AbilityMath.isProjectile(effect)){
             int count=AbilityMath.shotCount(effect);double spread=effect.equals("volley")?.09:effect.equals("icelance")?.1:.14;boolean split=augmented(p,a,AbilityMath.Augment.PROJECTILE);
             double speed=Set.of("arrow","pierce","volley","harpoon","icelance").contains(effect)?1.5:effect.equals("windblade")?1.6:Set.of("stormbolt","emberlance","iceshard").contains(effect)?1.35:1;

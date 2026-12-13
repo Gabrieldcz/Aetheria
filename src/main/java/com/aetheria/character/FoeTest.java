@@ -938,7 +938,7 @@ final class FoeTest {
     }
     /** F2: the Water Whip leaves a burning foe burning (an allied pyromancer's fire is not undone). */
     private static void whipFire(MinecraftServer server,ServerPlayerEntity p,Run r,long now,int i){
-        if(i>0){summary(server,r);return;}
+        if(i>0){rendAim(server,p,r,now,i-1);return;}
         if(r.t==0){
             ClassTestCommands.become(p,CharacterCatalog.vocation("hydromancer"));ClassCombat.cancelActions(p);p.clearStatusEffects();
             if(r.cow!=null)r.cow.discard();if(r.zombie!=null)r.zombie.discard();r.cow=null;
@@ -956,6 +956,27 @@ final class FoeTest {
         if(ok)r.pass++;else r.fail++;
         Aetheria.LOGGER.info("[ClassQA] FOE whipfire hurt={} stillBurning={} fireTicks={} verdict={}",hurt,burning,r.zombie==null?-1:r.zombie.getFireTicks(),ok?"PASS":"FAIL");
         if(r.zombie!=null)r.zombie.extinguish();ClassCombat.cancelActions(p);r.t=0;++r.index;
+    }
+    /** F2: the Void Rend opens on the foe in the look, not on whichever stands nearest. */
+    private static void rendAim(MinecraftServer server,ServerPlayerEntity p,Run r,long now,int i){
+        if(i>0){summary(server,r);return;}
+        if(r.t==0){
+            ClassTestCommands.become(p,CharacterCatalog.vocation("voidblade"));ClassCombat.cancelActions(p);p.clearStatusEffects();
+            if(r.cow!=null)r.cow.discard();if(r.zombie!=null)r.zombie.discard();r.cow=r.zombie=null;BAND.forEach(LivingEntity::discard);BAND.clear();
+            var ahead=spawn(p,EntityType.ZOMBIE,.5);var aside=spawn(p,EntityType.ZOMBIE,.5);
+            if(ahead!=null){ahead.refreshPositionAndAngles(.5,FLOOR+1,6.5,180,0);BAND.add(ahead);}if(aside!=null){aside.refreshPositionAndAngles(3.5,FLOOR+1,1.5,180,0);BAND.add(aside);}
+            p.networkHandler.requestTeleport(.5,FLOOR+1,.5,0,8);p.setVelocity(Vec3d.ZERO);
+        }
+        if(r.t==6){
+            ResourceService.refill(p);ClassCombat.clearRecoveryForTest(p);SkillDataAttachment.set(p,SkillDataAttachment.get(p).withCooldown("voidblade_2_1",0));
+            r.heard.clear();Aetheria.LOGGER.info("[ClassQA] FOECAST rendaim result={}",ClassCombat.cast(p,CharacterCatalog.ability("voidblade_2_1"),now,-1,true));
+        }
+        if(r.t>6&&r.heard.isEmpty()&&BAND.size()==2){boolean a0=BAND.get(0).getHealth()<HEALTH,a1=BAND.get(1).getHealth()<HEALTH;if(a0||a1)r.heard.add(a0&&!a1?"ahead":a1&&!a0?"aside":"both");}
+        if(++r.t<50)return;
+        boolean ok=r.heard.contains("ahead");
+        if(ok)r.pass++;else r.fail++;
+        Aetheria.LOGGER.info("[ClassQA] FOE rendaim firstStruck={} verdict={}",r.heard,ok?"PASS":"FAIL");
+        BAND.forEach(LivingEntity::discard);BAND.clear();ClassCombat.cancelActions(p);p.clearStatusEffects();p.networkHandler.requestTeleport(.5,FLOOR+1,.5,0,0);r.t=0;++r.index;
     }
     private static void summary(MinecraftServer server,Run r){
         Aetheria.LOGGER.info("[ClassQA] FOESUMMARY pass={} fail={} verdict={}",r.pass,r.fail,r.fail==0?"PASS":"FAIL");

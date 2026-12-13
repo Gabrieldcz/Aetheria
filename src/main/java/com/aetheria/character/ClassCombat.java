@@ -462,6 +462,9 @@ public final class ClassCombat {
             if(!w.getWorldBorder().contains(BlockPos.ofFloored(next)))break;
             goal=next;
         }
+        // F2: a step taken looking up ends standing on whatever is below the point reached (a ledge, the floor), not hanging in the air.
+        for(int k=0;k<16&&goal.y>w.getBottomY();k++){Vec3d down=goal.add(0,-.5,0);if(!w.isSpaceEmpty(p,p.getBoundingBox().offset(down.subtract(p.getPos()))))break;goal=down;}
+        for(int k=0;k<5;k++){Vec3d down=goal.add(0,-.1,0);if(!w.isSpaceEmpty(p,p.getBoundingBox().offset(down.subtract(p.getPos()))))break;goal=down;}
         return goal;
     }
     static boolean teleport(ServerPlayerEntity p,Vec3d goal){var core=com.aetheria.dungeon.DungeonService.find(p.getServerWorld(),p.getBlockPos()).orElse(null);if(core!=null&&!core.permitsTeleport(p,goal))return false;p.requestTeleport(goal.x,goal.y,goal.z);return true;}

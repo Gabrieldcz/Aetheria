@@ -250,6 +250,8 @@ public final class AbilityMath {
             default -> 0;
         };
     }
+    /** F2: abilities whose range drives nothing (Wind Step pushes with a fixed force, whatever its range says). */
+    public static boolean usesRange(String effect) { return !effect.equals("dash"); }
     /** The reach an ability really has: its range, held to its area's cap. */
     public static double reach(String effect, double base, boolean technique) {
         double r = range(base, technique), cap = areaCap(effect);

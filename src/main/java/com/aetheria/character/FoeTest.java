@@ -443,9 +443,10 @@ final class FoeTest {
         if(walled)for(int x=-4;x<=4;x++)for(int z=-4;z<=4;z++)for(int y=FLOOR+1;y<=FLOOR+3;y++)w.setBlockState(new net.minecraft.util.math.BlockPos(x,y,z),net.minecraft.block.Blocks.AIR.getDefaultState());
         r.t=0;++r.index;
     }
-    /** F2: a meditation broken off by a step takes its aura back at once. */
+    /** F2: a meditation broken off by a step takes its aura back at once; a blow taken just before it began does not break it, a new one does. */
     private static void broken(MinecraftServer server,ServerPlayerEntity p,Run r,long now,int i){
-        if(i>0){sentry(server,p,r,now,i-1);return;}
+        if(i>1){sentry(server,p,r,now,i-2);return;}
+        if(i==1){hurtBefore(p,r,now);return;}
         var a=CharacterCatalog.ability("monk_2_0");
         if(r.t==0){
             ClassTestCommands.become(p,CharacterCatalog.vocation("monk"));ClassCombat.cancelActions(p);
@@ -464,6 +465,24 @@ final class FoeTest {
         if(ok)r.pass++;else r.fail++;
         Aetheria.LOGGER.info("[ClassQA] FOE broken-meditate auraTakenBack={} verdict={}",broken,ok?"PASS":"FAIL");
         r.t=0;++r.index;
+    }
+    private static void hurtBefore(ServerPlayerEntity p,Run r,long now){
+        var a=CharacterCatalog.ability("monk_2_0");var w=p.getServerWorld();
+        if(r.t==0){ClassCombat.cancelActions(p);p.networkHandler.requestTeleport(.5,FLOOR+1,.5,0,0);p.setVelocity(Vec3d.ZERO);p.setHealth(p.getMaxHealth());}
+        if(r.t==5){p.timeUntilRegen=0;p.damage(w.getDamageSources().generic(),1);}
+        if(r.t==6){
+            ResourceService.refill(p);ClassCombat.clearRecoveryForTest(p);SkillDataAttachment.set(p,SkillDataAttachment.get(p).withCooldown(a.id(),0));
+            r.refunds0=com.aetheria.util.QaCounters.get("meditate_broken");
+            Aetheria.LOGGER.info("[ClassQA] FOECAST hurtbefore-meditate result={} hurtTime={}",ClassCombat.cast(p,a,now,-1,true),p.hurtTime);
+        }
+        if(r.t==35)r.before=com.aetheria.util.QaCounters.get("meditate_broken")-r.refunds0;
+        if(r.t==36){p.timeUntilRegen=0;p.damage(w.getDamageSources().generic(),1);}
+        if(++r.t<50)return;
+        int after=com.aetheria.util.QaCounters.get("meditate_broken")-r.refunds0;
+        boolean ok=r.before==0&&after==1;
+        if(ok)r.pass++;else r.fail++;
+        Aetheria.LOGGER.info("[ClassQA] FOE hurtbefore-meditate brokenByOldBlow={} brokenByNewBlow={} verdict={}",(int)r.before,after,ok?"PASS":"FAIL");
+        p.setHealth(p.getMaxHealth());r.t=0;++r.index;
     }
     /** F2: a sentry with no one about keeps its shots, and once foes come it shoots the nearest. */
     private static void sentry(MinecraftServer server,ServerPlayerEntity p,Run r,long now,int i){

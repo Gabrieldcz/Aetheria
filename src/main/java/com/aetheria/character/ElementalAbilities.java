@@ -382,10 +382,13 @@ final class ElementalAbilities {
                 }
                 // Thrown at what the player is looking at now: the arc is worked out to pass through that very point.
                 Vec3d from=rock.centre();var shot=AimService.shot(p,cast,from,r,AimMath.ROCK_SPEED);
-                rock.throwAt(shot.point(),shot.ticks());
+                // F2: a locked foe beyond the ability's reach does not pull the rock past it: the throw falls short at the reach, as an unlocked one does.
+                Vec3d point=shot.point();int ticks=shot.ticks();double far=point.distanceTo(from);
+                if(far>r+1){point=from.add(point.subtract(from).multiply((r+1)/far));ticks=Math.max(1,(int)Math.round(ticks*(r+1)/far));com.aetheria.util.QaCounters.bump("rock_cut");}
+                rock.throwAt(point,ticks);
                 if(!cast.echo()&&ClassCombat.augmented(p,a,AbilityMath.Augment.PROJECTILE))for(int side:new int[]{-1,1}){
                     var extra=rock(p,a,rock.getPos(),rock.blockState(),.6F,ratio*AbilityMath.SPLIT_POWER,true);
-                    if(extra!=null)extra.throwAt(from.add(shot.point().subtract(from).rotateY(side*.22F)),shot.ticks());
+                    if(extra!=null)extra.throwAt(from.add(point.subtract(from).rotateY(side*.22F)),ticks);
                 }
                 sound(w,p.getPos(),.8F,.9F,"wind_gust");
             }

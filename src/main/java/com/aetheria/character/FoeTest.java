@@ -1279,7 +1279,7 @@ final class FoeTest {
     }
     /** F2: the Rock Prison's warning ring is drawn at the 2.6 m within which the cage follows its foe; a foe that walks 2 m inside it is still caged. */
     private static void prisonRing(MinecraftServer server,ServerPlayerEntity p,Run r,long now,int i){
-        if(i>0){summary(server,r);return;}
+        if(i>0){riftBite(server,p,r,now,i-1);return;}
         if(r.t==0){
             ClassTestCommands.become(p,CharacterCatalog.vocation("geomancer"));ClassCombat.cancelActions(p);p.clearStatusEffects();r.heard.clear();
             if(r.cow!=null)r.cow.discard();if(r.zombie!=null)r.zombie.discard();r.cow=null;
@@ -1300,6 +1300,30 @@ final class FoeTest {
         if(ok)r.pass++;else r.fail++;
         Aetheria.LOGGER.info("[ClassQA] FOE prisonring telegraphs={} crushedAfterStep={} verdict={}",r.heard,crushed,ok?"PASS":"FAIL");
         if(r.zombie!=null)r.zombie.discard();r.zombie=null;r.heard.clear();ClassCombat.cancelActions(p);r.t=0;++r.index;
+    }
+    /** F2: the open rift bites a second time what still stands in it, even once a wall has come between the foe and its caster. */
+    private static void riftBite(MinecraftServer server,ServerPlayerEntity p,Run r,long now,int i){
+        if(i>0){summary(server,r);return;}
+        var w=p.getServerWorld();
+        if(r.t==0){
+            ClassTestCommands.become(p,CharacterCatalog.vocation("voidblade"));ClassCombat.cancelActions(p);p.clearStatusEffects();r.heard.clear();r.before=0;
+            if(r.cow!=null)r.cow.discard();if(r.zombie!=null)r.zombie.discard();r.cow=null;
+            r.zombie=spawn(p,EntityType.ZOMBIE,.5);if(r.zombie!=null)r.zombie.refreshPositionAndAngles(.5,FLOOR+1,3.5,180,0);
+            p.networkHandler.requestTeleport(.5,FLOOR+1,.5,0,10);p.setVelocity(Vec3d.ZERO);
+        }
+        if(r.t==6){
+            ResourceService.refill(p);ClassCombat.clearRecoveryForTest(p);SkillDataAttachment.set(p,SkillDataAttachment.get(p).withCooldown("voidblade_initiate",0));
+            Aetheria.LOGGER.info("[ClassQA] FOECAST riftbite result={}",ClassCombat.cast(p,CharacterCatalog.ability("voidblade_initiate"),now,-1,true));
+        }
+        // As soon as the opening cut lands, a wall rises between the knight and the foe, before the rift's second bite.
+        if(r.t>6&&r.before==0&&r.zombie!=null&&r.zombie.getHealth()<HEALTH){r.before=r.zombie.getHealth();r.zombie.timeUntilRegen=0;
+            for(int x=-1;x<=1;x++)for(int y=FLOOR+1;y<=FLOOR+3;y++)w.setBlockState(new net.minecraft.util.math.BlockPos(x,y,2),net.minecraft.block.Blocks.STONE.getDefaultState());}
+        if(++r.t<50)return;
+        boolean bitten=r.before>0&&r.zombie!=null&&r.zombie.getHealth()<r.before;
+        if(bitten)r.pass++;else r.fail++;
+        Aetheria.LOGGER.info("[ClassQA] FOE riftbite firstCut={} afterBite={} verdict={}",r.before,r.zombie==null?-1:r.zombie.getHealth(),bitten?"PASS":"FAIL");
+        for(int x=-1;x<=1;x++)for(int y=FLOOR+1;y<=FLOOR+3;y++)w.setBlockState(new net.minecraft.util.math.BlockPos(x,y,2),net.minecraft.block.Blocks.AIR.getDefaultState());
+        if(r.zombie!=null)r.zombie.discard();r.zombie=null;r.before=0;ClassCombat.cancelActions(p);r.t=0;++r.index;
     }
     private static void summary(MinecraftServer server,Run r){
         Aetheria.LOGGER.info("[ClassQA] FOESUMMARY pass={} fail={} verdict={}",r.pass,r.fail,r.fail==0?"PASS":"FAIL");

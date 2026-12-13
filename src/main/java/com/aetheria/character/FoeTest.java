@@ -497,7 +497,7 @@ final class FoeTest {
     }
     /** F2: a rune is spent per blow (three struck at once: one rune), and none is left once the enchantment has faded. */
     private static void runes(MinecraftServer server,ServerPlayerEntity p,Run r,long now,int i){
-        if(i>0){summary(server,r);return;}
+        if(i>0){dome(server,p,r,now,i-1);return;}
         var a=CharacterCatalog.ability("artificer_2_0");var blow=CharacterCatalog.ability("artificer_initiate");
         if(r.t==0){
             ClassTestCommands.become(p,CharacterCatalog.vocation("artificer"));ClassCombat.cancelActions(p);p.clearStatusEffects();
@@ -521,6 +521,29 @@ final class FoeTest {
         Aetheria.LOGGER.info("[ClassQA] FOE runes spent={} verdict={}",r.heard,ok?"PASS":"FAIL");
         BAND.forEach(LivingEntity::discard);BAND.clear();p.clearStatusEffects();r.t=0;++r.index;
     }
+    /** F2: a guard's dome lasts as long as the guard holds (three seconds), and a skin with its own dome shows one, not two over each other. */
+    private static final List<String[]> DOMES=List.of(new String[]{"guard","warrior","warrior_2_0"},new String[]{"counter","warrior","warrior_1_1"},new String[]{"crystalarmor","cryomancer","cryomancer_1_1"});
+    private static void dome(MinecraftServer server,ServerPlayerEntity p,Run r,long now,int i){
+        if(i>=DOMES.size()){summary(server,r);return;}
+        var c=DOMES.get(i);
+        if(r.t==0){
+            ClassTestCommands.become(p,CharacterCatalog.vocation(c[1]));ClassCombat.cancelActions(p);p.clearStatusEffects();
+            if(r.cow!=null)r.cow.discard();if(r.zombie!=null)r.zombie.discard();r.cow=r.zombie=null;
+            p.networkHandler.requestTeleport(.5,FLOOR+1,.5,0,0);p.setVelocity(Vec3d.ZERO);
+        }
+        if(r.t==6){
+            ResourceService.refill(p);ClassCombat.clearRecoveryForTest(p);SkillDataAttachment.set(p,SkillDataAttachment.get(p).withCooldown(c[2],0));
+            r.heard.clear();AbilityFx.qaListener=(kind,duration)->{if(kind==AbilityFx.DOME)r.heard.add(String.valueOf(duration));};
+            Aetheria.LOGGER.info("[ClassQA] FOECAST dome-{} result={}",c[0],ClassCombat.cast(p,CharacterCatalog.ability(c[2]),now,-1,true));
+        }
+        if(++r.t<30)return;
+        AbilityFx.qaListener=null;
+        int longest=r.heard.stream().mapToInt(Integer::parseInt).max().orElse(0);
+        boolean ok=c[0].equals("crystalarmor")?r.heard.size()==1:longest>=60;
+        if(ok)r.pass++;else r.fail++;
+        Aetheria.LOGGER.info("[ClassQA] FOE dome-{} domes={} verdict={}",c[0],r.heard,ok?"PASS":"FAIL");
+        p.clearStatusEffects();r.t=0;++r.index;
+    }
     private static void summary(MinecraftServer server,Run r){
         Aetheria.LOGGER.info("[ClassQA] FOESUMMARY pass={} fail={} verdict={}",r.pass,r.fail,r.fail==0?"PASS":"FAIL");
         finish(server,r);
@@ -534,7 +557,7 @@ final class FoeTest {
         };
     }
     private static void finish(MinecraftServer server,Run r){
-        com.aetheria.registry.ModSounds.qaListener=null;com.aetheria.registry.ModSounds.qaPitchListener=null;BAND.forEach(LivingEntity::discard);BAND.clear();if(r.cow!=null)r.cow.discard();if(r.zombie!=null)r.zombie.discard();run=null;Aetheria.LOGGER.info("[ClassQA] FOEDONE");
+        com.aetheria.registry.ModSounds.qaListener=null;com.aetheria.registry.ModSounds.qaPitchListener=null;AbilityFx.qaListener=null;BAND.forEach(LivingEntity::discard);BAND.clear();if(r.cow!=null)r.cow.discard();if(r.zombie!=null)r.zombie.discard();run=null;Aetheria.LOGGER.info("[ClassQA] FOEDONE");
         if(r.stop)server.stop(false);
     }
     private FoeTest(){}

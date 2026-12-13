@@ -194,7 +194,7 @@ final class ElementalAbilities {
     /** Chamado quando um lançamento começa (antes da preparação): a rocha do Geomante é arrancada agora e sobe até a mão. */
     static void begin(ServerPlayerEntity p,CharacterCatalog.Ability a,int delay){
         // F2: the Earth Wall's recall is chosen when the key is pressed: crouching then is enough, not only at the end of the windup.
-        if(a.effect().equals("earthwall")){if(p.isSneaking())RECALL_ASKED.put(p.getUuid(),p.getServerWorld().getTime()+delay+2);else RECALL_ASKED.remove(p.getUuid());}
+        if(a.effect().equals("earthwall")||a.effect().equals("pillar")){if(p.isSneaking())RECALL_ASKED.put(p.getUuid(),p.getServerWorld().getTime()+delay+2);else RECALL_ASKED.remove(p.getUuid());}
         if(!a.effect().equals("rockthrow"))return;
         dropHeld(p);
         var rock=tear(p,a,1F,1F,delay+3);
@@ -460,7 +460,12 @@ final class ElementalAbilities {
                 AbilityFx.shake(w,centre,10,8,.4F);sound(w,centre,1.1F,1,"earth_wall","earth_quake");
             }
             case "pillar"->{
-                if(p.isSneaking()||p.getPitch()>55){
+                // F2: crouching for some other reason (at a ledge, sneaking up) no longer drops the pillar under you when
+                // an enemy is in your aim: under the feet means looking down, or crouched at the key press with no one aimed at.
+                boolean crouched=p.isSneaking()||RECALL_ASKED.getOrDefault(id,Long.MIN_VALUE)>=now;RECALL_ASKED.remove(id);
+                LivingEntity aimedAt=AimService.single(p,cast,o,dir,r,.93);
+                if(p.getPitch()>55||crouched&&!(aimedAt!=null&&ClassCombat.enemy(p,aimedAt))){
+                    com.aetheria.util.QaCounters.bump("pillar_self");
                     // Sob os pés de quem conjura: uma plataforma para alcançar um lugar alto, ou para sair de uma situação ruim.
                     BlockPos ground=floor(w,p.getBlockX(),p.getBlockY(),p.getBlockZ(),1,3);
                     if(ground==null||p.getY()-ground.getY()>2.6){refundHalf(p,a,"message.aetheria.elemental.no_ground");break;}
@@ -470,7 +475,8 @@ final class ElementalAbilities {
                     Vec3d at=Vec3d.ofBottomCenter(ground.up());AbilityFx.pillar(w,at,.6,c,0,16);dust(w,at,20,.4,.2);sound(w,at,1,1.1F,"earth_wall","earth_quake");
                     break;
                 }
-                LivingEntity target=AimService.single(p,cast,o,dir,r,.93);boolean aimed=target!=null&&ClassCombat.enemy(p,target);
+                LivingEntity target=aimedAt;boolean aimed=target!=null&&ClassCombat.enemy(p,target);
+                if(aimed)com.aetheria.util.QaCounters.bump("pillar_aimed");
                 Vec3d at=aimed?target.getPos():AimService.ground(p,cast,o,dir,r);
                 pillar(p,a,at,1);
                 if(aimed&&ClassCombat.augmented(p,a,AbilityMath.Augment.TARGETED)){

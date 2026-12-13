@@ -609,7 +609,8 @@ final class ElementalAbilities {
                     q.setVelocity(f.x*speed,q.isOnGround()||q.horizontalCollision?.18:Math.max(-.05,q.getVelocity().y*.5),f.z*speed);q.velocityModified=true;q.fallDistance=0;
                     for(var e:ClassCombat.around(q,q.getPos().add(0,.6,0),1.7)){
                         if(!struck.add(e.getUuid()))continue;
-                        ClassCombat.hit(q,e,a,.8F);
+                        // F2: the one the wave throws aside is heard being thrown, a splash where it is struck.
+                        if(ClassCombat.hit(q,e,a,.8F)>0)struck(qw,e,.6F,1.1F,"water_splash","wave_crash");
                         if(!ClassCombat.boss(e)){double s=e.getPos().subtract(q.getPos()).dotProduct(side)>=0?1:-1;e.addVelocity(side.x*s*.6,.25,side.z*s*.6);e.velocityModified=true;}
                     }
                     qw.spawnParticles(ParticleTypes.SPLASH,q.getX(),q.getY()+.1,q.getZ(),8,.5,.05,.5,.1);

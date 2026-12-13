@@ -1978,7 +1978,7 @@ final class FoeTest {
     /** F2: the mage's Crystal Prison bursts in ice (its frost sound and snow), the druid's Ancient Roots, the same effect, does not. */
     private static final String[][] CRYSTAL={{"mage","mage_1_1","1"},{"druid","druid_0_0","0"}};
     private static void crystalLook(MinecraftServer server,ServerPlayerEntity p,Run r,long now,int i){
-        if(i>=CRYSTAL.length){summary(server,r);return;}
+        if(i>=CRYSTAL.length){pillarCrouch(server,p,r,now,i-CRYSTAL.length);return;}
         var c=CRYSTAL[i];
         if(r.t==0){ClassTestCommands.become(p,CharacterCatalog.vocation(c[0]));ClassCombat.cancelActions(p);r.heard.clear();
             if(r.cow!=null)r.cow.discard();if(r.zombie!=null)r.zombie.discard();r.cow=null;r.zombie=spawn(p,EntityType.ZOMBIE,.5);if(r.zombie!=null)r.zombie.refreshPositionAndAngles(.5,FLOOR+1,2.5,180,0);
@@ -1990,6 +1990,37 @@ final class FoeTest {
         if(ok)r.pass++;else r.fail++;
         Aetheria.LOGGER.info("[ClassQA] FOE crystal-{} bursts={} expected={} verdict={}",c[0],bursts,c[2],ok?"PASS":"FAIL");
         if(r.zombie!=null)r.zombie.discard();r.zombie=null;r.before=0;ClassCombat.cancelActions(p);r.t=0;++r.index;
+    }
+    /** F2: crouched with a foe in the aim, the Tectonic Pillar strikes the foe; crouched with no one aimed at, it rises under the caster. */
+    private static void pillarCrouch(MinecraftServer server,ServerPlayerEntity p,Run r,long now,int i){
+        if(i>1){rootsWarning(server,p,r,now,i-2);return;}
+        boolean foe=i==0;
+        if(r.t==0){ClassTestCommands.become(p,CharacterCatalog.vocation("geomancer"));ClassCombat.cancelActions(p);p.clearStatusEffects();r.heard.clear();
+            if(r.cow!=null)r.cow.discard();if(r.zombie!=null)r.zombie.discard();r.cow=null;r.zombie=null;
+            p.networkHandler.requestTeleport(.5,FLOOR+1,.5,0,0);p.setVelocity(Vec3d.ZERO);
+            if(foe){r.zombie=spawn(p,EntityType.ZOMBIE,.5);if(r.zombie!=null)r.zombie.refreshPositionAndAngles(.5,FLOOR+1,4.5,180,0);}}
+        if(r.t==6){r.before=com.aetheria.util.QaCounters.get("pillar_aimed");manaBefore=com.aetheria.util.QaCounters.get("pillar_self");
+            ResourceService.refill(p);ClassCombat.clearRecoveryForTest(p);SkillDataAttachment.set(p,SkillDataAttachment.get(p).withCooldown("geomancer_0_1",0));
+            p.setPitch(0);p.setSneaking(true);Aetheria.LOGGER.info("[ClassQA] FOECAST pillar-crouch-{} result={}",foe?"foe":"none",ClassCombat.cast(p,CharacterCatalog.ability("geomancer_0_1"),now,-1,false));}
+        if(r.t>6&&r.t<40)p.setSneaking(r.t<8);
+        if(++r.t<50)return;
+        double aimed=com.aetheria.util.QaCounters.get("pillar_aimed")-r.before,self=com.aetheria.util.QaCounters.get("pillar_self")-manaBefore;
+        boolean ok=foe?aimed==1&&self==0:aimed==0&&self==1;
+        if(ok)r.pass++;else r.fail++;
+        Aetheria.LOGGER.info("[ClassQA] FOE pillarcrouch-{} aimed={} self={} verdict={}",foe?"foe":"none",aimed,self,ok?"PASS":"FAIL");
+        p.setSneaking(false);if(r.zombie!=null)r.zombie.discard();r.zombie=null;ClassCombat.cancelActions(p);r.before=0;manaBefore=0;r.t=0;++r.index;
+    }
+    /** F2: during the second before the roots close, their edge is drawn three times. */
+    private static void rootsWarning(MinecraftServer server,ServerPlayerEntity p,Run r,long now,int i){
+        if(i>0){summary(server,r);return;}
+        if(r.t==0){ClassTestCommands.become(p,CharacterCatalog.vocation("mage"));ClassCombat.cancelActions(p);r.heard.clear();p.networkHandler.requestTeleport(.5,FLOOR+1,.5,0,0);}
+        if(r.t==4){r.before=com.aetheria.util.QaCounters.get("roots_warning");ResourceService.refill(p);ClassCombat.clearRecoveryForTest(p);SkillDataAttachment.set(p,SkillDataAttachment.get(p).withCooldown("mage_1_1",0));
+            Aetheria.LOGGER.info("[ClassQA] FOECAST roots-warning result={}",ClassCombat.cast(p,CharacterCatalog.ability("mage_1_1"),now,-1,false));}
+        if(++r.t<50)return;
+        double shown=com.aetheria.util.QaCounters.get("roots_warning")-r.before;boolean ok=shown==3;
+        if(ok)r.pass++;else r.fail++;
+        Aetheria.LOGGER.info("[ClassQA] FOE rootswarning shown={} verdict={}",shown,ok?"PASS":"FAIL");
+        ClassCombat.cancelActions(p);r.before=0;r.t=0;++r.index;
     }
     private static void summary(MinecraftServer server,Run r){
         Aetheria.LOGGER.info("[ClassQA] FOENOTE summary index={} t={}",r.index,r.t);

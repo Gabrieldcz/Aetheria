@@ -1855,7 +1855,7 @@ final class FoeTest {
     /** F2: Bonebreaker (a heavy weapon blow) and the basic strike draw no rune circle; Bastion Shout (a war cry of the same heavy family) still does. */
     private static final String[][] SIGIL={{"berserker_1_0","0"},{"berserker_initiate","0"},{"warrior_2_1","1"}};
     private static void noSigil(MinecraftServer server,ServerPlayerEntity p,Run r,long now,int i){
-        if(i>=SIGIL.length){summary(server,r);return;}
+        if(i>=SIGIL.length){executeCue(server,p,r,now,i-SIGIL.length);return;}
         var c=SIGIL[i];
         if(r.t==0){ClassTestCommands.become(p,CharacterCatalog.vocation(c[0].substring(0,c[0].indexOf('_'))));ClassCombat.cancelActions(p);r.heard.clear();p.networkHandler.requestTeleport(.5,FLOOR+1,.5,0,0);}
         if(r.t==4){r.before=com.aetheria.util.QaCounters.get("cast_sigil");ResourceService.refill(p);ClassCombat.clearRecoveryForTest(p);SkillDataAttachment.set(p,SkillDataAttachment.get(p).withCooldown(c[0],0));
@@ -1865,6 +1865,22 @@ final class FoeTest {
         if(ok)r.pass++;else r.fail++;
         Aetheria.LOGGER.info("[ClassQA] FOE sigil-{} drawn={} expected={} verdict={}",c[0],drawn,c[1],ok?"PASS":"FAIL");
         ClassCombat.cancelActions(p);p.clearStatusEffects();r.before=0;r.t=0;++r.index;
+    }
+    /** F2: Red Momentum's killing blow (below 35% health) is told apart: its cue plays on a weak foe and not on a whole one. */
+    private static final float[] CUE={.3F,1F};
+    private static void executeCue(MinecraftServer server,ServerPlayerEntity p,Run r,long now,int i){
+        if(i>=CUE.length){summary(server,r);return;}
+        if(r.t==0){ClassTestCommands.become(p,CharacterCatalog.vocation("berserker"));ClassCombat.cancelActions(p);r.heard.clear();
+            if(r.cow!=null)r.cow.discard();if(r.zombie!=null)r.zombie.discard();r.cow=null;
+            r.zombie=spawn(p,EntityType.ZOMBIE,.5);if(r.zombie!=null){r.zombie.refreshPositionAndAngles(.5,FLOOR+1,2.2,180,0);r.zombie.setHealth(r.zombie.getMaxHealth()*CUE[i]);}
+            p.networkHandler.requestTeleport(.5,FLOOR+1,.5,0,10);p.setVelocity(Vec3d.ZERO);}
+        if(r.t==6){r.before=com.aetheria.util.QaCounters.get("execute_cue");ResourceService.refill(p);ClassCombat.clearRecoveryForTest(p);SkillDataAttachment.set(p,SkillDataAttachment.get(p).withCooldown("berserker_0_1",0));
+            Aetheria.LOGGER.info("[ClassQA] FOECAST cue result={}",ClassCombat.cast(p,CharacterCatalog.ability("berserker_0_1"),now,-1,false));}
+        if(++r.t<24)return;
+        double cues=com.aetheria.util.QaCounters.get("execute_cue")-r.before;boolean ok=CUE[i]<.35F?cues>=1:cues==0;
+        if(ok)r.pass++;else r.fail++;
+        Aetheria.LOGGER.info("[ClassQA] FOE cue health={} cues={} verdict={}",CUE[i],cues,ok?"PASS":"FAIL");
+        if(r.zombie!=null)r.zombie.discard();r.zombie=null;r.before=0;ClassCombat.cancelActions(p);p.networkHandler.requestTeleport(.5,FLOOR+1,.5,0,0);r.t=0;++r.index;
     }
     private static void summary(MinecraftServer server,Run r){
         Aetheria.LOGGER.info("[ClassQA] FOENOTE summary index={} t={}",r.index,r.t);

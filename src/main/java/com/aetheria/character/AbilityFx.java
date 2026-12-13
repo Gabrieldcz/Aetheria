@@ -27,7 +27,10 @@ public final class AbilityFx {
     public static final int ORB_GLOW=0,ORB_NEEDLE=1,ORB_FLASK=2,ORB_STORM=3,ORB_SPEAR=4,ORB_WINDBLADE=5,ORB_SHARD=6,ORB_EMBER=7;
     private static int next=1;
     public static int id(){next=next==Integer.MAX_VALUE?1:next+1;return next;}
+    /** Isolated QA only: told the kind and the duration of every effect sent (a dome's life against its buff's). */
+    public static java.util.function.BiConsumer<Integer,Integer> qaListener;
     public static void send(ServerWorld w,int kind,int id,int entity,Vec3d from,Vec3d to,double radius,int color,int style,int delay,int duration){
+        if(qaListener!=null)qaListener.accept(kind,duration);
         var payload=new AbilityFxPayload(kind,id,entity,from,to,(float)radius,color&0xFFFFFF,style,Math.clamp(delay,0,400),Math.clamp(duration,0,1200));
         for(var p:PlayerLookup.around(w,from,80))ServerPlayNetworking.send(p,payload);
     }

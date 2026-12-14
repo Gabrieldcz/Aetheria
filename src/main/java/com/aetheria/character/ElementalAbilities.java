@@ -97,6 +97,17 @@ final class ElementalAbilities {
     static final int FX_ROCK=20,FX_ICE=21,FX_VOID=22,FX_WATER=23,FX_FIRE=24;
 
     // ---------------------------------------------------------------- pequenos auxiliares
+    /** Balance 14/12: how long the Deflecting Gust keeps turning shots, in ticks. */
+    static final int GUST_WINDOW=20;
+    /** Turns the hostile shots in a cone in front of the eye back on their shooters; returns how many it turned. */
+    private static int deflectShots(ServerPlayerEntity p,Vec3d eye,Vec3d dir,double reach){
+        int turned=0;
+        for(var s:p.getServerWorld().getEntitiesByClass(ProjectileEntity.class,new Box(eye,eye).expand(reach+1),s->s.isAlive()&&hostileShot(p,s))){
+            Vec3d to=s.getPos().subtract(eye);double l=to.length();if(l>reach+.5||l>.5&&dir.dotProduct(to.multiply(1/l))<.3)continue;
+            reflect(p,s);turned++;
+        }
+        return turned;
+    }
     private static void later(ServerPlayerEntity p,int ticks,Consumer<ServerPlayerEntity> run){TASKS.add(new Task(p.getUuid(),p.getServerWorld().getTime()+ticks,p.getWorld().getRegistryKey(),run));}
     private static Field field(ServerPlayerEntity p,CharacterCatalog.Ability a,Vec3d center,boolean follow,int duration,int interval,double radius,Pulse pulse,BiConsumer<ServerPlayerEntity,Field> finish){
         if(AbilityMath.augment(a.effect())==AbilityMath.Augment.ZONE&&!follow&&interval>=10&&ClassCombat.augmented(p,a,AbilityMath.Augment.ZONE))duration+=interval;
@@ -748,14 +759,12 @@ final class ElementalAbilities {
             case "gustdeflect"->{
                 Vec3d eye=p.getEyePos();double reach=ClassCombat.zoneRadius(p,a,r);
                 for(var e:ClassCombat.targets(p,eye,reach)){Vec3d to=e.getBoundingBox().getCenter().subtract(eye);if(to.lengthSquared()<.01||dir.dotProduct(to.normalize())>.35){ClassCombat.hit(p,e,a,1);push(e,p.getPos(),1.4,.35);}}
-                int turned=0;
-                for(var s:w.getEntitiesByClass(ProjectileEntity.class,new Box(eye,eye).expand(reach+1),s->s.isAlive()&&hostileShot(p,s))){
-                    Vec3d to=s.getPos().subtract(eye);double l=to.length();if(l>reach+.5||l>.5&&dir.dotProduct(to.multiply(1/l))<.3)continue;
-                    reflect(p,s);turned++;
-                }
+                int turned=deflectShots(p,eye,dir,reach);
                 AbilityFx.slash(w,p,dir,reach,c,AbilityFx.SOUND_CONE,12);AbilityFx.arc(w,p,dir,reach,c,AbilityFx.ARC_WIND,2,10);
                 sound(w,p.getPos(),1,1,turned>0?"air_deflect":"wind_gust","wind_gust");
                 if(turned>0)p.sendMessage(Text.translatable("message.aetheria.elemental.deflected",turned),true);
+                // Balance 14/12: the gust keeps turning shots for a second in front of you (it only did in the instant of the cast).
+                for(int t=2;t<=GUST_WINDOW;t+=2)later(p,t,q->{int n=deflectShots(q,q.getEyePos(),q.getRotationVector(),reach);if(n>0){sound(q.getServerWorld(),q.getPos(),.8F,1.1F,"air_deflect","wind_gust");q.sendMessage(Text.translatable("message.aetheria.elemental.deflected",n),true);com.aetheria.util.QaCounters.bump("gust_late_deflect");}});
             }
             case "zephyrstep"->{
                 Vec3d f=flat(dir);double up=Math.clamp(.85+dir.y*.5,.7,1.05);

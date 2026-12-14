@@ -852,11 +852,11 @@ final class FoeTest {
         if(c[1].equals("monk_0_0")&&r.t==30){ResourceService.refill(p);ClassCombat.clearRecoveryForTest(p);SkillDataAttachment.set(p,SkillDataAttachment.get(p).withCooldown("monk_0_0",0));Aetheria.LOGGER.info("[ClassQA] FOECAST tuned-fists result={}",ClassCombat.cast(p,a,now,-1,true));}
         if(++r.t<70)return;
         var z=r.zombie;boolean ok;String seen;
-        if(c[0].equals("monk")){var slow=z==null?null:z.getStatusEffect(net.minecraft.entity.effect.StatusEffects.SLOWNESS);int n=com.aetheria.util.QaCounters.get("monk_wave_slow")-r.refunds0;
+        if(c[1].equals("monk_0_0")){int n=com.aetheria.util.QaCounters.get("monk_cadence_spent")-r.refunds0;ok=n>=1;seen="cadenceSpent="+n;}
+        else if(c[0].equals("monk")){var slow=z==null?null:z.getStatusEffect(net.minecraft.entity.effect.StatusEffects.SLOWNESS);int n=com.aetheria.util.QaCounters.get("monk_wave_slow")-r.refunds0;
             ok=n>=1;seen="slowed="+n+" slownessNow="+(slow==null?"none":slow.getAmplifier());}
         else if(c[0].equals("necromancer")){float loss=z==null?0:z.getMaxHealth()-Math.max(0,z.getHealth());
             ok=loss>=r.before*1.2F;seen=String.format(java.util.Locale.ROOT,"loss=%.2f power=%.2f",loss,r.before);}
-        else if(c[1].equals("monk_0_0")){int n=com.aetheria.util.QaCounters.get("monk_cadence_spent")-r.refunds0;ok=n>=1;seen="cadenceSpent="+n;}
         else if(c[1].equals("aeromancer_1_1")){var edge=r.cow;float lost=edge==null?0:edge.getMaxHealth()-edge.getHealth();ok=lost>0;seen=String.format(java.util.Locale.ROOT,"edgeLost=%.1f",lost);if(edge!=null)edge.discard();r.cow=null;}
         else if(c[0].equals("aeromancer")){int n=com.aetheria.util.QaCounters.get("gust_late_deflect")-r.refunds0;ok=n>=1;seen="lateDeflected="+n;}
         else{ok=tunedFar>=1;seen=String.format(java.util.Locale.ROOT,"thrown=%.2f health=%.1f",tunedFar,z==null?-1:z.getHealth());}

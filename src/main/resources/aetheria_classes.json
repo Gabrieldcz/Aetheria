@@ -14630,7 +14630,7 @@
           "range": 7,
           "branch": 0,
           "icon": "minecraft:wind_charge",
-          "description": "Empurrão de ar em cone largo: arremessa os inimigos e rebate de volta ao atirador as flechas, bolas de fogo e projéteis mágicos no cone. O dano deles passa a ser seu.",
+          "description": "Empurrão de ar em cone largo: arremessa os inimigos e, por 1 s, rebate de volta ao atirador as flechas, bolas de fogo e projéteis mágicos à sua frente. O dano deles passa a ser seu.",
           "mana": false
         },
         {
@@ -14740,7 +14740,7 @@
           "kind": "skill",
           "skill": "aeromancer_0_0",
           "name": "Rajada Defletora",
-          "description": "Empurrão de ar em cone largo: arremessa os inimigos e rebate de volta ao atirador as flechas, bolas de fogo e projéteis mágicos no cone. O dano deles passa a ser seu.",
+          "description": "Empurrão de ar em cone largo: arremessa os inimigos e, por 1 s, rebate de volta ao atirador as flechas, bolas de fogo e projéteis mágicos à sua frente. O dano deles passa a ser seu.",
           "value": 0.1,
           "excludes": []
         },

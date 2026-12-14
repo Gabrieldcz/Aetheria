@@ -99,6 +99,8 @@ final class ElementalAbilities {
     // ---------------------------------------------------------------- pequenos auxiliares
     /** Balance 14/12: how long the Deflecting Gust keeps turning shots, in ticks. */
     static final int GUST_WINDOW=20;
+    /** Balance 14/12: the share of the Vacuum's pull its implosion reaches. */
+    static final double VACUUM_BLAST=.7;
     /** Turns the hostile shots in a cone in front of the eye back on their shooters; returns how many it turned. */
     private static int deflectShots(ServerPlayerEntity p,Vec3d eye,Vec3d dir,double reach){
         int turned=0;
@@ -747,13 +749,14 @@ final class ElementalAbilities {
                     qw.spawnParticles(ParticleTypes.SPLASH,fl.center.x,fl.center.y+.3,fl.center.z,12,fl.radius*.4,.1,fl.radius*.4,.1);
                 },(q,fl)->{
                     var qw=q.getServerWorld();
-                    for(var e:ClassCombat.around(q,fl.center.add(0,.6,0),3.6))ClassCombat.hit(q,e,a,1);
-                    AbilityFx.reaction(qw,fl.center.add(0,.8,0),3.6,c,FX_WATER);AbilityFx.ring(qw,fl.center.add(0,.05,0),3.6,c,12);AbilityFx.shake(qw,fl.center,12,7,.6F);sound(qw,fl.center,1.2F,.8F,"geyser_burst","stun_crash");
+                    // Balance 14/12: the collapse strikes the whole whirl, so whoever it pulled is struck (it reached 3.6 m of a 6 m pull).
+                    for(var e:ClassCombat.around(q,fl.center.add(0,.6,0),fl.radius))ClassCombat.hit(q,e,a,1);
+                    AbilityFx.reaction(qw,fl.center.add(0,.8,0),fl.radius,c,FX_WATER);AbilityFx.ring(qw,fl.center.add(0,.05,0),fl.radius,c,12);AbilityFx.shake(qw,fl.center,12,7,.6F);sound(qw,fl.center,1.2F,.8F,"geyser_burst","stun_crash");
                 });
                 // The water gathers with a splash; the roar of the maelstrom is kept for the pulses that hurt.
                 AbilityFx.tornado(w,null,at,Vec3d.ZERO,radius,c,2,64);sound(w,at,1.1F,1,"water_splash","wave_crash");
-                // F2: the vortex pulls from far, the implosion strikes 3.6 m: that circle fills over the three seconds, so the edge knows to get in or out.
-                AbilityFx.telegraph(w,at.add(0,.05,0),3.6,c,60,4);
+                // F2: the implosion's circle fills over the three seconds, so the edge knows to get out (balance 14/12: it is the whole whirl now).
+                AbilityFx.telegraph(w,at.add(0,.05,0),radius,c,60,4);
             }
             // ============================================================ AEROMANTE
             case "gustdeflect"->{
@@ -807,11 +810,13 @@ final class ElementalAbilities {
                     Vec3d v=d.multiply(Math.min(1.5,l*.36)/l);e.setVelocity(v.x,v.y*.6+.12,v.z);e.velocityModified=true;
                 }
                 AbilityFx.vortex(w,at.add(0,-1,0),radius,c,0,10);sound(w,at,1,1,"vacuum_pop","wind_gust");
-                // F2: the pull reaches far, the blow that follows only 2.4 m: that smaller circle is shown filling until it strikes.
-                AbilityFx.telegraph(w,at.add(0,-.95,0),2.4,c,6,3);
+                // F2: the blow that follows the pull is shown filling until it strikes. Balance 14/12: it reaches 70% of the pull
+                // (3.5 m of 5), where the pull throws the foes it caught, instead of 2.4 m.
+                double blast=radius*VACUUM_BLAST;
+                AbilityFx.telegraph(w,at.add(0,-.95,0),blast,c,6,3);
                 later(p,6,q->{
-                    var qw=q.getServerWorld();for(var e:ClassCombat.around(q,at,2.4))ClassCombat.hit(q,e,a,1);
-                    AbilityFx.reaction(qw,at,2.4,c,ComboRules.Kind.SWIRL.ordinal());AbilityFx.burst(qw,at,1.4,c);
+                    var qw=q.getServerWorld();for(var e:ClassCombat.around(q,at,blast))ClassCombat.hit(q,e,a,1);
+                    AbilityFx.reaction(qw,at,blast,c,ComboRules.Kind.SWIRL.ordinal());AbilityFx.burst(qw,at,1.4,c);
                 });
             }
             case "galebarrage"->{

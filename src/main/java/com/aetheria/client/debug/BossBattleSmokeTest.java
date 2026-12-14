@@ -13,6 +13,7 @@ import java.util.*;
 /** Combate opcional num cliente real de sobrevivência. Sem editar vida nem usar /damage durante a luta. */
 public final class BossBattleSmokeTest {
     private final boolean skillsOnly=Boolean.getBoolean("aetheria.bossQaSkillsOnly");
+    private int lostWait;
     private final boolean controls=Boolean.getBoolean("aetheria.bossQaControls");
     private int tick,stage,fightTick,wait,lastAttack,round=1;
     private float minimumHp; private long fightStart;
@@ -1825,9 +1826,11 @@ public final class BossBattleSmokeTest {
         if(boss==null){boss=c.world.getEntitiesByClass(RealmBossEntity.class,c.player.getBoundingBox().expand(50),e->e.isAlive()&&(finalStory?e.finalBoss():!e.finalBoss()&&(stage==1?!e.fire():e.fire()))).stream().findFirst().orElse(null);if(boss==null){if(fightTick>100)finish(c,"NO_BOSS");return;}}
         minimumHp=Math.min(minimumHp,c.player.getHealth());
         float hp=c.player.getHealth()+c.player.getAbsorptionAmount();if(hp<lastHealth)damage+=lastHealth-hp;lastHealth=hp;
-        if(!c.player.isAlive()){finish(c,"PLAYER_DIED");c.player.requestRespawn();return;}
+        if(!c.player.isAlive()){lostWait=0;finish(c,"PLAYER_DIED");c.player.requestRespawn();return;}
         // Only a boss that died is a victory; one that left sight with life left (a portal, a lost chunk) is not.
-        if(!boss.isAlive()||boss.isRemoved()){finish(c,boss.getHealth()>0?"LOST_SIGHT":"VICTORY");return;}
+        // The server sends a boss home the moment its player dies, so the client may see the boss leave a tick before
+        // its own death: a boss gone with life left waits a second for that death before it counts as lost from sight.
+        if(!boss.isAlive()||boss.isRemoved()){if(boss.getHealth()>0&&lostWait++<20)return;lostWait=0;finish(c,boss.getHealth()>0?"LOST_SIGHT":"VICTORY");return;}
         if(fightTick>(finalStory?9000:7200)){finish(c,"TIMEOUT");if(!storyMode){command(c,"gamemode creative");command(c,"kill @e[type=aetheria:"+(stage==2?"astral_sentinel":"cinder_archon")+"]");}return;}
         if(boss.getHealth()==lastBossHp)stalled++;else stalled=0;lastBossHp=boss.getHealth();
         if(stalled>1200&&!BossMusic.playing()){finish(c,"STALLED");return;}

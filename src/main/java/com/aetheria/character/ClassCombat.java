@@ -662,7 +662,7 @@ AbilityFx.aura(w,p,p.getPos(),1,0xC8CDD4,2,t);w.playSound(null,p.getX(),p.getY()
             else if(AbilityMath.isRingWave(kind)){var a=z.skill();var key=z.player()+"@"+z.start();var struck=WAVE_STRUCK.computeIfAbsent(key,k->new HashSet<>());
                 if(age==1){com.aetheria.registry.ModSounds.play(w,z.center(),impactSound(kind),SoundCategory.PLAYERS,.6F,1);shake(w,kind,z.center(),radius);}
                 double front=radius*AbilityMath.ringReach(age);
-                for(var e:around(p,z.center(),Math.min(radius,front+.6)))if(struck.add(e.getUuid())){hit(p,e,a,1);com.aetheria.util.QaCounters.bump("wave_struck");if(kind.equals("holywave"))e.takeKnockback(AbilityMath.HOLYWAVE_PUSH,z.center().x-e.getX(),z.center().z-e.getZ());
+                for(var e:around(p,z.center(),Math.min(radius,front+.6)))if(struck.add(e.getUuid())){hit(p,e,a,1);com.aetheria.util.QaCounters.bump("wave_struck");/* Balance 14/12: the monk's wave unbalances (Slowness II, 2 s), so it is no copy of the Titan's Tremor. */if(kind.equals("wave")&&a.owner().equals("monk")){status(p,a,e,StatusEffects.SLOWNESS,40,1);com.aetheria.util.QaCounters.bump("monk_wave_slow");}if(kind.equals("holywave"))e.takeKnockback(AbilityMath.HOLYWAVE_PUSH,z.center().x-e.getX(),z.center().z-e.getZ());
                     if(DEBUG_WAVE)com.aetheria.Aetheria.LOGGER.info("[ClassQA] WAVEHIT {} age={} dist={}",kind,age,String.format(java.util.Locale.ROOT,"%.2f",e.getPos().distanceTo(z.center())));}
                 if(age>=AbilityMath.RING_TICKS){done=true;WAVE_STRUCK.remove(key);}}
             // F2: the Field Workshop stays where it was set down; besides its dome, its centre now shows a short beam and

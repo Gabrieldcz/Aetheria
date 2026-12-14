@@ -557,8 +557,8 @@ public final class ElementalSmokeTest {
                     // F2: the drain's thread runs from the foe straight back into the eyes, edge-on from there; seen from behind with the
                     // caster turned 70 degrees aside, it crosses the picture instead.
                     // F2: the Field Workshop's beacon is under the Artificer at the cast; stepped 6 blocks away it is seen from behind.
-                    // F2: the Rock Prison's crush ring is hidden by its own dust at the blow; a second later, from behind, it is in the clear.
-                    if(a.effect().equals("rockprison")){String settled=String.format("sheet-%s-%d-%s-settled.png",id,j,a.effect());int at2=s+cast+windup+impactDelay(a.effect())+18;
+                    // F2: the Rock Prison's warning ring lasts 12 ticks from the cast (gone by a second later, f2-prisonring-a1): shot from behind 6 ticks in.
+                    if(a.effect().equals("rockprison")){String settled=String.format("sheet-%s-%d-%s-settled.png",id,j,a.effect());int at2=s+cast+windup+4;
                         at(at2,()->c.options.setPerspective(net.minecraft.client.option.Perspective.THIRD_PERSON_BACK));at(at2+2,()->shot(settled));}
                     if(a.id().equals("artificer_2_1")){String away=String.format("sheet-%s-%d-%s-away.png",id,j,a.effect());int at1=s+cast+windup+20;
                         at(at1,()->{c.options.setPerspective(net.minecraft.client.option.Perspective.THIRD_PERSON_BACK);cmd("tp @s ~ ~ ~-6 0 25");});

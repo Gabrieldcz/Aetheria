@@ -856,7 +856,7 @@ final class FoeTest {
             arrow.refreshPositionAndAngles(.5,FLOOR+1.7,5.5,180,0);arrow.setNoGravity(true);arrow.setVelocity(0,0,-.5);w.spawnEntity(arrow);}
         // The cadence: the Opening Palm lands first, then the Cadence Fists spend its beat.
         if(c[1].equals("pyromancer_1_1")&&r.t==7)ashTries=com.aetheria.util.QaCounters.get("ash_burnback");
-        if(c[1].equals("pyromancer_1_1")&&r.t>10&&r.t<=50&&r.t%4==0){for(var z2:new LivingEntity[]{r.zombie,r.cow})if(z2 instanceof MobEntity m){p.timeUntilRegen=0;p.damage(p.getDamageSources().mobAttack(m),1);}}
+        if(c[1].equals("pyromancer_1_1")&&r.t>10&&r.t<=50&&r.t%4==0){for(var z2:new LivingEntity[]{r.zombie,r.cow})if(z2 instanceof MobEntity m){p.timeUntilRegen=0;p.damage(p.getDamageSources().mobAttack(m),1);p.setVelocity(Vec3d.ZERO);p.velocityModified=true;p.networkHandler.requestTeleport(.5,FLOOR+1,.5,0,0);}}
         if(c[1].equals("monk_0_0")&&r.t==6){ResourceService.refill(p);ClassCombat.clearRecoveryForTest(p);r.refunds0=com.aetheria.util.QaCounters.get("monk_cadence_spent");var palm=CharacterCatalog.ability("monk_initiate");SkillDataAttachment.set(p,SkillDataAttachment.get(p).withCooldown("monk_initiate",0));Aetheria.LOGGER.info("[ClassQA] FOECAST tuned-palm result={}",ClassCombat.cast(p,palm,now,-1,true));}
         if(c[1].equals("monk_0_0")&&r.t==30){ResourceService.refill(p);ClassCombat.clearRecoveryForTest(p);SkillDataAttachment.set(p,SkillDataAttachment.get(p).withCooldown("monk_0_0",0));Aetheria.LOGGER.info("[ClassQA] FOECAST tuned-fists result={}",ClassCombat.cast(p,a,now,-1,true));}
         if(++r.t<70)return;

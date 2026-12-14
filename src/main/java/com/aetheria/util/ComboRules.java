@@ -68,8 +68,8 @@ public final class ComboRules {
             default -> null;
         };
     }
-    /** Efeitos que finalizam presas atordoadas. */
-    private static final Set<String> FINISHERS=Set.of("execute","impale","skydive","smite","harvest","delayedblast","whirl","voidrend","icelance");
+    /** Effects that finish staggered prey (balance 14/12: the Crescendo finishes what the bard's Echo staggers). */
+    private static final Set<String> FINISHERS=Set.of("execute","impale","skydive","smite","harvest","delayedblast","whirl","voidrend","icelance","crescendo");
     /** Golpes pesados o bastante para derrubar pedra rachada: martelos, impactos, rochas arremessadas, tremores. */
     private static final Set<String> CRUSHERS=Set.of("smash","jumpslam","skydive","wave","rockthrow","earthquake","pillar","rockprison","frozentomb");
     /** Os novos golpes de pedra e gelo que estilhaçam um alvo congelado como uma arma faria (os esmagadores mais antigos mantêm as regras antigas). */

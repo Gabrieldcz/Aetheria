@@ -818,8 +818,8 @@ final class FoeTest {
         ClassCombat.cancelActions(p);p.networkHandler.requestTeleport(.5,FLOOR+1,.5,0,0);p.setVelocity(Vec3d.ZERO);r.t=0;++r.index;
     }
     /** Balance 14/12: the tuned values seen on a zombie: the monk's wave slows, the Vital Bond is paid by its own mark, the Holy Wave pushes. */
-    private static final List<String[]> TUNED=List.of(new String[]{"monk","monk_0_1"},new String[]{"necromancer","necromancer_2_0"},new String[]{"paladin","paladin_1_1"},new String[]{"aeromancer","aeromancer_0_0"},new String[]{"aeromancer","aeromancer_1_1"},new String[]{"monk","monk_0_0"},new String[]{"cryomancer","cryomancer_1_0"},new String[]{"berserker","berserker_0_1"});
-    private static double tunedFar;
+    private static final List<String[]> TUNED=List.of(new String[]{"monk","monk_0_1"},new String[]{"necromancer","necromancer_2_0"},new String[]{"paladin","paladin_1_1"},new String[]{"aeromancer","aeromancer_0_0"},new String[]{"aeromancer","aeromancer_1_1"},new String[]{"monk","monk_0_0"},new String[]{"cryomancer","cryomancer_1_0"},new String[]{"berserker","berserker_0_1"},new String[]{"lancer","lancer_2_0"},new String[]{"pyromancer","pyromancer_1_1"});
+    private static double tunedFar;private static int ashTries;
     private static void tuned(MinecraftServer server,ServerPlayerEntity p,Run r,long now,int i){
         if(i>=TUNED.size()){pastBlocked(server,p,r,now,i-TUNED.size());return;}
         var c=TUNED.get(i);var a=CharacterCatalog.ability(c[1]);
@@ -833,9 +833,13 @@ final class FoeTest {
                 if(c[0].equals("paladin")&&r.zombie instanceof MobEntity m)m.setAiDisabled(false);}
             // The Crystal Lances measured at 10 m; the berserker's execution with both its own health and the foe's low.
             if(c[1].equals("cryomancer_1_0")&&r.zombie!=null)r.zombie.refreshPositionAndAngles(.5,FLOOR+1,10.5,180,0);
+            // The Whirl: a stone wall between you and the zombie, 1 m in front of you.
+            if(c[1].equals("lancer_2_0"))for(int y=1;y<=2;y++)p.getServerWorld().setBlockState(new net.minecraft.util.math.BlockPos(0,FLOOR+y,1),net.minecraft.block.Blocks.STONE.getDefaultState());
+            // The Ash Mantle: a second zombie beside the first; both strike you every few ticks once the mantle is up.
+            if(c[1].equals("pyromancer_1_1")){r.cow=spawn(p,EntityType.ZOMBIE,1.5);if(r.cow!=null)r.cow.refreshPositionAndAngles(1.5,FLOOR+1,1.5,180,0);if(r.zombie!=null)r.zombie.refreshPositionAndAngles(-.5,FLOOR+1,1.5,180,0);}
             if(c[1].equals("berserker_0_1")&&r.zombie!=null){r.zombie.setHealth(50);p.setHealth(p.getMaxHealth()*.3F);}
             // The Vacuum: a second zombie 4 m beside the one aimed at, pulled in and then struck by the implosion.
-            if(r.cow!=null)r.cow.discard();r.cow=null;
+            if(!c[1].equals("pyromancer_1_1")){if(r.cow!=null)r.cow.discard();r.cow=null;}
             if(c[1].equals("aeromancer_1_1")){r.cow=spawn(p,EntityType.ZOMBIE,4.5);if(r.cow!=null){r.cow.refreshPositionAndAngles(4.5,FLOOR+1,2.5,180,0);if(r.cow instanceof MobEntity m)m.setAiDisabled(false);}}
             p.networkHandler.requestTeleport(.5,FLOOR+1,.5,0,0);p.setVelocity(Vec3d.ZERO);
         }
@@ -851,11 +855,15 @@ final class FoeTest {
         if(r.t==16&&c[0].equals("aeromancer")&&r.zombie!=null){var w=p.getServerWorld();var arrow=new net.minecraft.entity.projectile.ArrowEntity(w,r.zombie,new net.minecraft.item.ItemStack(net.minecraft.item.Items.ARROW),null);
             arrow.refreshPositionAndAngles(.5,FLOOR+1.7,5.5,180,0);arrow.setNoGravity(true);arrow.setVelocity(0,0,-.5);w.spawnEntity(arrow);}
         // The cadence: the Opening Palm lands first, then the Cadence Fists spend its beat.
+        if(c[1].equals("pyromancer_1_1")&&r.t==7)ashTries=com.aetheria.util.QaCounters.get("ash_burnback");
+        if(c[1].equals("pyromancer_1_1")&&r.t>10&&r.t<=50&&r.t%4==0){for(var z2:new LivingEntity[]{r.zombie,r.cow})if(z2 instanceof MobEntity m){p.timeUntilRegen=0;p.damage(p.getDamageSources().mobAttack(m),1);}}
         if(c[1].equals("monk_0_0")&&r.t==6){ResourceService.refill(p);ClassCombat.clearRecoveryForTest(p);r.refunds0=com.aetheria.util.QaCounters.get("monk_cadence_spent");var palm=CharacterCatalog.ability("monk_initiate");SkillDataAttachment.set(p,SkillDataAttachment.get(p).withCooldown("monk_initiate",0));Aetheria.LOGGER.info("[ClassQA] FOECAST tuned-palm result={}",ClassCombat.cast(p,palm,now,-1,true));}
         if(c[1].equals("monk_0_0")&&r.t==30){ResourceService.refill(p);ClassCombat.clearRecoveryForTest(p);SkillDataAttachment.set(p,SkillDataAttachment.get(p).withCooldown("monk_0_0",0));Aetheria.LOGGER.info("[ClassQA] FOECAST tuned-fists result={}",ClassCombat.cast(p,a,now,-1,true));}
         if(++r.t<70)return;
         var z=r.zombie;boolean ok;String seen;
-        if(c[1].equals("cryomancer_1_0")){float loss=z==null?0:200-z.getHealth();float one=(float)r.before*com.aetheria.util.AbilityMath.shotScale("icelance");ok=loss>=one*2.5F;seen=String.format(java.util.Locale.ROOT,"loss=%.2f oneLance=%.2f",loss,one);}
+        if(c[1].equals("lancer_2_0")){float loss=z==null?0:200-z.getHealth();ok=loss>0;seen=String.format(java.util.Locale.ROOT,"behindWallLoss=%.2f",loss);for(int y=1;y<=2;y++)p.getServerWorld().setBlockState(new net.minecraft.util.math.BlockPos(0,FLOOR+y,1),net.minecraft.block.Blocks.AIR.getDefaultState());}
+        else if(c[1].equals("pyromancer_1_1")){int n=com.aetheria.util.QaCounters.get("ash_burnback")-ashTries;ok=n>=2&&n<=6;seen="burnedBack="+n+" (2 attackers, 10 blows each in 2 s)";if(r.cow!=null)r.cow.discard();r.cow=null;p.setHealth(p.getMaxHealth());}
+        else if(c[1].equals("cryomancer_1_0")){float loss=z==null?0:200-z.getHealth();float one=(float)r.before*com.aetheria.util.AbilityMath.shotScale("icelance");ok=loss>=one*2.5F;seen=String.format(java.util.Locale.ROOT,"loss=%.2f oneLance=%.2f",loss,one);}
         else if(c[1].equals("berserker_0_1")){float loss=z==null?0:50-Math.max(0,z.getHealth());ok=loss>0&&loss<=r.before*1.5F*1.15F;seen=String.format(java.util.Locale.ROOT,"loss=%.2f power=%.2f",loss,r.before);p.setHealth(p.getMaxHealth());}
         else if(c[1].equals("monk_0_0")){int n=com.aetheria.util.QaCounters.get("monk_cadence_spent")-r.refunds0;ok=n>=1;seen="cadenceSpent="+n;}
         else if(c[0].equals("monk")){var slow=z==null?null:z.getStatusEffect(net.minecraft.entity.effect.StatusEffects.SLOWNESS);int n=com.aetheria.util.QaCounters.get("monk_wave_slow")-r.refunds0;

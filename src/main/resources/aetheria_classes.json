@@ -109,7 +109,7 @@
           "range": 0,
           "branch": 2,
           "icon": "minecraft:shield",
-          "description": "Guarda firme: Resistência II por 3 s, 4 de absorção e provoca hostis em 8 m a atacarem você.",
+          "description": "Guarda firme: Resistência II e 4 de absorção por 3 s, e provoca hostis em 8 m a atacarem você.",
           "mana": false
         },
         {
@@ -599,7 +599,7 @@
           "kind": "skill",
           "skill": "warrior_2_0",
           "name": "Postura de Guarda",
-          "description": "Guarda firme: Resistência II por 3 s, 4 de absorção e provoca hostis em 8 m a atacarem você.",
+          "description": "Guarda firme: Resistência II e 4 de absorção por 3 s, e provoca hostis em 8 m a atacarem você.",
           "value": 0.1,
           "excludes": []
         },
@@ -3289,7 +3289,7 @@
           "range": 0,
           "branch": 0,
           "icon": "minecraft:shield",
-          "description": "Égide sagrada: Resistência II por 3 s, 4 de absorção e provoca hostis em 8 m.",
+          "description": "Égide sagrada: Resistência II e 4 de absorção por 3 s, e provoca hostis em 8 m.",
           "mana": false
         },
         {
@@ -3399,7 +3399,7 @@
           "kind": "skill",
           "skill": "paladin_0_0",
           "name": "Égide",
-          "description": "Égide sagrada: Resistência II por 3 s, 4 de absorção e provoca hostis em 8 m.",
+          "description": "Égide sagrada: Resistência II e 4 de absorção por 3 s, e provoca hostis em 8 m.",
           "value": 0.1,
           "excludes": []
         },

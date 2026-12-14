@@ -842,7 +842,7 @@ final class FoeTest {
         if(r.t==0)tunedFar=0;
         // Half a second after the gust, the zombie looses an arrow at you: the window should still turn it.
         if(r.t==16&&c[0].equals("aeromancer")&&r.zombie!=null){var w=p.getServerWorld();var arrow=new net.minecraft.entity.projectile.ArrowEntity(w,r.zombie,new net.minecraft.item.ItemStack(net.minecraft.item.Items.ARROW),null);
-            arrow.refreshPositionAndAngles(.5,FLOOR+2.4,2.2,180,0);arrow.setVelocity(0,0,-1.2);w.spawnEntity(arrow);}
+            arrow.refreshPositionAndAngles(.5,FLOOR+1.7,5.5,180,0);arrow.setNoGravity(true);arrow.setVelocity(0,0,-.5);w.spawnEntity(arrow);}
         if(++r.t<70)return;
         var z=r.zombie;boolean ok;String seen;
         if(c[0].equals("monk")){var slow=z==null?null:z.getStatusEffect(net.minecraft.entity.effect.StatusEffects.SLOWNESS);int n=com.aetheria.util.QaCounters.get("monk_wave_slow")-r.refunds0;

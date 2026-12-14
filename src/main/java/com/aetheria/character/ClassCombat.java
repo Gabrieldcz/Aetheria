@@ -434,7 +434,8 @@ public final class ClassCombat {
         // F2: a heal that reaches everyone in range draws its ring at that range, so no ally is healed outside the circle shown.
         if(family==CastMotion.Style.RESTORE)AbilityFx.ring(w,p.getPos().add(0,.05,0),a.effect().equals("heal")||a.effect().equals("secondwind")?Math.max(1,r):Math.max(1.5,Math.min(3,r)),col,16);
         if(AbilityMath.isProjectile(effect)){
-            int count=AbilityMath.shotCount(effect);double spread=effect.equals("volley")?.09:effect.equals("icelance")?.1:.14;boolean split=augmented(p,a,AbilityMath.Augment.PROJECTILE);
+            int count=AbilityMath.shotCount(effect);double spread=effect.equals("volley")?.09:effect.equals("icelance")?.05:.14;// Balance 14/12: the crystal lances fly closer together (.05 rad, was .1), so the side ones still meet a foe at 12 m (they missed past 6).
+boolean split=augmented(p,a,AbilityMath.Augment.PROJECTILE);
             double speed=Set.of("arrow","pierce","volley","harpoon","icelance","chronobolt","poisonbolt").contains(effect)?1.5:effect.equals("windblade")?1.6:Set.of("stormbolt","emberlance","iceshard").contains(effect)?1.35:1;
             // Through the point under the crosshair (or the led mark) from the hand, not along the eyes' line a hand's width above it.
             Vec3d from=o.add(dir.multiply(.45)),aim=AimService.projectile(p,cast,from,r,speed);

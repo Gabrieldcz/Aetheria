@@ -863,7 +863,7 @@ final class ElementalAbilities {
             case "gravitywell"->{
                 Vec3d at=AimService.ground(p,cast,o,dir,r).add(0,.2,0);double radius=ClassCombat.zoneRadius(p,a,4.5);
                 field(p,a,at,false,60,5,radius,(q,fl,age)->{
-                    for(var e:ClassCombat.around(q,fl.center.add(0,.8,0),fl.radius)){ClassCombat.status(q,a,e,StatusEffects.SLOWNESS,15,1);pull(e,fl.center,.22,0);}
+                    for(var e:ClassCombat.around(q,fl.center.add(0,.8,0),fl.radius)){/* Balance 14/12: a stronger pull and Slowness III (it was .22 and II: ordinary monsters walked out of it). */ClassCombat.status(q,a,e,StatusEffects.SLOWNESS,15,2);pull(e,fl.center,.35,0);}
                 },(q,fl)->{
                     var qw=q.getServerWorld();for(var e:ClassCombat.around(q,fl.center.add(0,.8,0),fl.radius))ClassCombat.hit(q,e,a,1);
                     AbilityFx.reaction(qw,fl.center.add(0,.8,0),fl.radius,c,FX_VOID);AbilityFx.ring(qw,fl.center.add(0,.05,0),fl.radius,c,12);AbilityFx.shake(qw,fl.center,12,7,.6F);sound(qw,fl.center,1.1F,.9F,"void_echo","stun_crash");

@@ -827,7 +827,9 @@ final class FoeTest {
             if(r.cow!=null)r.cow.discard();if(r.zombie!=null)r.zombie.discard();r.cow=null;
             r.zombie=spawn(p,EntityType.ZOMBIE,.5);if(r.zombie!=null){r.zombie.refreshPositionAndAngles(.5,FLOOR+1,2.5,180,0);
                 // Tough enough that no blow kills it: a dead zombie takes no push.
-                var hp=r.zombie.getAttributeInstance(net.minecraft.entity.attribute.EntityAttributes.GENERIC_MAX_HEALTH);if(hp!=null)hp.setBaseValue(200);r.zombie.setHealth(200);}
+                var hp=r.zombie.getAttributeInstance(net.minecraft.entity.attribute.EntityAttributes.GENERIC_MAX_HEALTH);if(hp!=null)hp.setBaseValue(200);r.zombie.setHealth(200);
+                // A mob without its mind ignores every push, so the push is measured on one that has it.
+                if(c[0].equals("paladin")&&r.zombie instanceof MobEntity m)m.setAiDisabled(false);}
             p.networkHandler.requestTeleport(.5,FLOOR+1,.5,0,0);p.setVelocity(Vec3d.ZERO);
         }
         if(r.t==6){

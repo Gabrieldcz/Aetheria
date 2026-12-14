@@ -13055,7 +13055,7 @@
           "range": 0,
           "branch": 1,
           "icon": "minecraft:gunpowder",
-          "description": "Coroa de chamas por 10 s: Resistência ao Fogo, 5 de absorção, e quem o ferir a até 6 m é queimado de volta.",
+          "description": "Coroa de chamas por 10 s: Resistência ao Fogo, 5 de absorção, e quem o ferir a até 6 m é queimado de volta com metade da força, uma vez por segundo.",
           "mana": true
         },
         {
@@ -13430,7 +13430,7 @@
           "kind": "skill",
           "skill": "pyromancer_1_1",
           "name": "Manto de Cinzas",
-          "description": "Coroa de chamas por 10 s: Resistência ao Fogo, 5 de absorção, e quem o ferir a até 6 m é queimado de volta.",
+          "description": "Coroa de chamas por 10 s: Resistência ao Fogo, 5 de absorção, e quem o ferir a até 6 m é queimado de volta com metade da força, uma vez por segundo.",
           "value": 0.1,
           "excludes": []
         },

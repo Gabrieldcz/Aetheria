@@ -93,6 +93,8 @@ class TalentRulesTest {
         assertEquals("Golpe Certeiro",ComboRules.react("impale",true,EnumSet.of(ComboRules.State.STAGGER)).name());
         // Balance 14/12: the Crescendo finishes what the Echo staggers, so every damage skill of the bard takes part in a combo.
         assertEquals("Golpe Certeiro",ComboRules.react("crescendo",false,EnumSet.of(ComboRules.State.STAGGER)).name());
+        // Balance 14/12: the ice shard shatters what it froze before.
+        assertEquals("Estilhaço",ComboRules.react("iceshard",false,EnumSet.of(ComboRules.State.CHILL)).name());
         assertNull(ComboRules.react("strike",true,EnumSet.noneOf(ComboRules.State.class)));
         assertNull(ComboRules.react("heal",false,EnumSet.allOf(ComboRules.State.class)));
         assertFalse(ComboRules.describe("firebolt",false).isEmpty());

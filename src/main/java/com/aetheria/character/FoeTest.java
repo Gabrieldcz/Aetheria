@@ -825,7 +825,9 @@ final class FoeTest {
         if(r.t==0){
             ClassTestCommands.become(p,CharacterCatalog.vocation(c[0]));ClassCombat.cancelActions(p);p.clearStatusEffects();
             if(r.cow!=null)r.cow.discard();if(r.zombie!=null)r.zombie.discard();r.cow=null;
-            r.zombie=spawn(p,EntityType.ZOMBIE,.5);if(r.zombie!=null)r.zombie.refreshPositionAndAngles(.5,FLOOR+1,2.5,180,0);
+            r.zombie=spawn(p,EntityType.ZOMBIE,.5);if(r.zombie!=null){r.zombie.refreshPositionAndAngles(.5,FLOOR+1,2.5,180,0);
+                // Tough enough that no blow kills it: a dead zombie takes no push.
+                var hp=r.zombie.getAttributeInstance(net.minecraft.entity.attribute.EntityAttributes.GENERIC_MAX_HEALTH);if(hp!=null)hp.setBaseValue(200);r.zombie.setHealth(200);}
             p.networkHandler.requestTeleport(.5,FLOOR+1,.5,0,0);p.setVelocity(Vec3d.ZERO);
         }
         if(r.t==6){
@@ -841,8 +843,8 @@ final class FoeTest {
         if(c[0].equals("monk")){var slow=z==null?null:z.getStatusEffect(net.minecraft.entity.effect.StatusEffects.SLOWNESS);int n=com.aetheria.util.QaCounters.get("monk_wave_slow")-r.refunds0;
             ok=n>=1;seen="slowed="+n+" slownessNow="+(slow==null?"none":slow.getAmplifier());}
         else if(c[0].equals("necromancer")){float loss=z==null?0:z.getMaxHealth()-Math.max(0,z.getHealth());
-            ok=loss>=r.before*1.2F||z!=null&&!z.isAlive();seen=String.format(java.util.Locale.ROOT,"loss=%.2f power=%.2f",loss,r.before);}
-        else{ok=tunedFar>=1;seen=String.format(java.util.Locale.ROOT,"thrown=%.2f",tunedFar);}
+            ok=loss>=r.before*1.2F;seen=String.format(java.util.Locale.ROOT,"loss=%.2f power=%.2f",loss,r.before);}
+        else{ok=tunedFar>=1;seen=String.format(java.util.Locale.ROOT,"thrown=%.2f health=%.1f",tunedFar,z==null?-1:z.getHealth());}
         if(ok)r.pass++;else r.fail++;
         Aetheria.LOGGER.info("[ClassQA] FOE tuned-{} {} verdict={}",c[1],seen,ok?"PASS":"FAIL");
         ClassCombat.cancelActions(p);p.networkHandler.requestTeleport(.5,FLOOR+1,.5,0,0);p.setVelocity(Vec3d.ZERO);r.t=0;++r.index;

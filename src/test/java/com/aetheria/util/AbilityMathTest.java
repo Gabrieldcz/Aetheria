@@ -78,4 +78,10 @@ final class AbilityMathTest {
         assertTrue(AbilityMath.usesRange("lunge"));
         assertTrue(AbilityMath.usesRange("firebolt"));
     }
+    @Test void healsStopAtTheirCap(){
+        assertEquals(7F,AbilityMath.usedPower("restoringtide",6,20),1e-4);
+        assertEquals(AbilityMath.power(6,5),AbilityMath.usedPower("restoringtide",6,5),1e-4);
+        assertEquals(0F,AbilityMath.healCap("firebolt"),1e-4);
+        assertEquals(AbilityMath.power(6,20),AbilityMath.usedPower("firebolt",6,20),1e-4);
+    }
 }

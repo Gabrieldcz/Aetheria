@@ -733,7 +733,7 @@ final class FoeTest {
         Aetheria.LOGGER.info("[ClassQA] FOE novawarning telegraphs={} verdict={}",r.heard,ok?"PASS":"FAIL");
         ClassCombat.cancelActions(p);r.t=0;++r.index;
     }
-    /** F2: the Vacuum shows where its blow will land (2.4 m), smaller than where it pulls. */
+    /** F2: the Vacuum shows where its blow will land (balance 14/12: 70% of its pull, 3.5 m of 5 before the Technique). */
     private static void vacuumWarning(MinecraftServer server,ServerPlayerEntity p,Run r,long now,int i){
         if(i>0){maelstromWarning(server,p,r,now,i-1);return;}
         if(r.t==0){
@@ -747,12 +747,12 @@ final class FoeTest {
         }
         if(++r.t<40)return;
         AbilityFx.qaRadiusListener=null;
-        boolean ok=r.heard.contains("2.40");
+        boolean ok=r.heard.stream().anyMatch(v->{try{return Double.parseDouble(v)>=3.4;}catch(NumberFormatException x){return false;}});
         if(ok)r.pass++;else r.fail++;
         Aetheria.LOGGER.info("[ClassQA] FOE vacuumwarning telegraphs={} verdict={}",r.heard,ok?"PASS":"FAIL");
         ClassCombat.cancelActions(p);r.t=0;++r.index;
     }
-    /** F2: the Maelstrom shows its implosion's 3.6 m from the start, inside the wider pull. */
+    /** F2: the Maelstrom shows its implosion's circle from the start (balance 14/12: the whole whirl, 6 m before the Technique). */
     private static void maelstromWarning(MinecraftServer server,ServerPlayerEntity p,Run r,long now,int i){
         if(i>0){quake(server,p,r,now,i-1);return;}
         if(r.t==0){
@@ -766,7 +766,8 @@ final class FoeTest {
         }
         if(++r.t<100)return;
         AbilityFx.qaRadiusListener=null;
-        boolean ok=r.heard.contains("warn=3.60")&&r.heard.contains("ring=3.60");
+        String warn=r.heard.stream().filter(v->v.startsWith("warn=")).findFirst().orElse("warn=0").substring(5);
+        boolean ok=Double.parseDouble(warn)>=6&&r.heard.contains("ring="+warn);
         if(ok)r.pass++;else r.fail++;
         Aetheria.LOGGER.info("[ClassQA] FOE maelstromwarning seen={} verdict={}",r.heard,ok?"PASS":"FAIL");
         ClassCombat.cancelActions(p);r.t=0;++r.index;

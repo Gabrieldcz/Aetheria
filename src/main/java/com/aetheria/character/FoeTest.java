@@ -818,7 +818,7 @@ final class FoeTest {
         ClassCombat.cancelActions(p);p.networkHandler.requestTeleport(.5,FLOOR+1,.5,0,0);p.setVelocity(Vec3d.ZERO);r.t=0;++r.index;
     }
     /** Balance 14/12: the tuned values seen on a zombie: the monk's wave slows, the Vital Bond is paid by its own mark, the Holy Wave pushes. */
-    private static final List<String[]> TUNED=List.of(new String[]{"monk","monk_0_1"},new String[]{"necromancer","necromancer_2_0"},new String[]{"paladin","paladin_1_1"},new String[]{"aeromancer","aeromancer_0_0"},new String[]{"aeromancer","aeromancer_1_1"},new String[]{"monk","monk_0_0"});
+    private static final List<String[]> TUNED=List.of(new String[]{"monk","monk_0_1"},new String[]{"necromancer","necromancer_2_0"},new String[]{"paladin","paladin_1_1"},new String[]{"aeromancer","aeromancer_0_0"},new String[]{"aeromancer","aeromancer_1_1"},new String[]{"monk","monk_0_0"},new String[]{"cryomancer","cryomancer_1_0"},new String[]{"berserker","berserker_0_1"});
     private static double tunedFar;
     private static void tuned(MinecraftServer server,ServerPlayerEntity p,Run r,long now,int i){
         if(i>=TUNED.size()){pastBlocked(server,p,r,now,i-TUNED.size());return;}
@@ -831,6 +831,9 @@ final class FoeTest {
                 var hp=r.zombie.getAttributeInstance(net.minecraft.entity.attribute.EntityAttributes.GENERIC_MAX_HEALTH);if(hp!=null)hp.setBaseValue(200);r.zombie.setHealth(200);
                 // A mob without its mind ignores every push, so the push is measured on one that has it.
                 if(c[0].equals("paladin")&&r.zombie instanceof MobEntity m)m.setAiDisabled(false);}
+            // The Crystal Lances measured at 10 m; the berserker's execution with both its own health and the foe's low.
+            if(c[1].equals("cryomancer_1_0")&&r.zombie!=null)r.zombie.refreshPositionAndAngles(.5,FLOOR+1,10.5,180,0);
+            if(c[1].equals("berserker_0_1")&&r.zombie!=null){r.zombie.setHealth(50);p.setHealth(p.getMaxHealth()*.3F);}
             // The Vacuum: a second zombie 4 m beside the one aimed at, pulled in and then struck by the implosion.
             if(r.cow!=null)r.cow.discard();r.cow=null;
             if(c[1].equals("aeromancer_1_1")){r.cow=spawn(p,EntityType.ZOMBIE,4.5);if(r.cow!=null){r.cow.refreshPositionAndAngles(4.5,FLOOR+1,2.5,180,0);if(r.cow instanceof MobEntity m)m.setAiDisabled(false);}}
@@ -852,7 +855,9 @@ final class FoeTest {
         if(c[1].equals("monk_0_0")&&r.t==30){ResourceService.refill(p);ClassCombat.clearRecoveryForTest(p);SkillDataAttachment.set(p,SkillDataAttachment.get(p).withCooldown("monk_0_0",0));Aetheria.LOGGER.info("[ClassQA] FOECAST tuned-fists result={}",ClassCombat.cast(p,a,now,-1,true));}
         if(++r.t<70)return;
         var z=r.zombie;boolean ok;String seen;
-        if(c[1].equals("monk_0_0")){int n=com.aetheria.util.QaCounters.get("monk_cadence_spent")-r.refunds0;ok=n>=1;seen="cadenceSpent="+n;}
+        if(c[1].equals("cryomancer_1_0")){float loss=z==null?0:200-z.getHealth();float one=(float)r.before*com.aetheria.util.AbilityMath.shotScale("icelance");ok=loss>=one*2.5F;seen=String.format(java.util.Locale.ROOT,"loss=%.2f oneLance=%.2f",loss,one);}
+        else if(c[1].equals("berserker_0_1")){float loss=z==null?0:50-Math.max(0,z.getHealth());ok=loss>0&&loss<=r.before*1.5F*1.15F;seen=String.format(java.util.Locale.ROOT,"loss=%.2f power=%.2f",loss,r.before);p.setHealth(p.getMaxHealth());}
+        else if(c[1].equals("monk_0_0")){int n=com.aetheria.util.QaCounters.get("monk_cadence_spent")-r.refunds0;ok=n>=1;seen="cadenceSpent="+n;}
         else if(c[0].equals("monk")){var slow=z==null?null:z.getStatusEffect(net.minecraft.entity.effect.StatusEffects.SLOWNESS);int n=com.aetheria.util.QaCounters.get("monk_wave_slow")-r.refunds0;
             ok=n>=1;seen="slowed="+n+" slownessNow="+(slow==null?"none":slow.getAmplifier());}
         else if(c[0].equals("necromancer")){float loss=z==null?0:z.getMaxHealth()-Math.max(0,z.getHealth());

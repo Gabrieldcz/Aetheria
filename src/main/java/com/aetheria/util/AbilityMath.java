@@ -244,22 +244,40 @@ public final class AbilityMath {
      */
     public static double areaCap(String effect) {
         return switch (effect) {
-            case "wave", "holywave", "nova", "harvest", "roots", "curseburst", "runeburst", "ward", "aura" -> 7;
+            case "wave", "holywave", "nova", "harvest", "roots", "curseburst", "runeburst", "ward", "aura", "rally" -> 7;
             case "earthquake", "chaincombust" -> 9;
             case "absolutezero" -> 8;
             default -> 0;
         };
     }
     /** F2: the most one cast heals before its blessing (the heals stop at 7 whatever the attribute adds); 0 where nothing holds it. */
-    public static float healCap(String effect) { return switch (effect) { case "heal", "secondwind", "restoringtide" -> 7; default -> 0; }; }
+    public static float healCap(String effect) { return switch (effect) { case "heal", "secondwind", "restoringtide" -> HEAL_CAP; default -> 0; }; }
+    /** Balance 14/12: the heals' cap went from 7 to 10, so the attribute keeps paying past the first points. */
+    public static final float HEAL_CAP = 10;
+    /** Balance 14/12: the blow after a lunge carries the full power (it was 65%). */
+    public static final float LUNGE_FOLLOW = 1F;
+    /** Balance 14/12: each pulse of the Thorn Garden and the Toxic Mist deals 60% (it was 45%). */
+    public static final float FIELD_PULSE = .6F;
+    /** Balance 14/12: the Holy Wave pushes as a repelling wave should (it was 0.5, a nudge). */
+    public static final double HOLYWAVE_PUSH = 1.0;
+    /** Balance 14/12: the warding domes heal by the caster's power (two thirds of it a pulse), not a fixed 2. */
+    public static float wardHeal(float power) { return Math.max(1, power * .67F); }
+    /**
+     * Balance 14/12: an area's radius, held to its cap, where the Technique's bonus (or a lineage's) still widens the cap
+     * by the same share: before, the cap swallowed it and the talent did nothing on these areas.
+     */
+    public static double cappedArea(String effect, double range, double base) {
+        double cap = areaCap(effect);if (cap <= 0) return range;
+        double grow = base > 0 ? Math.max(1, range / base) : 1;
+        return Math.min(cap * grow, range);
+    }
     /** The power an ability really uses: its power, held to its heal cap. */
     public static float usedPower(String effect, float base, int affinity) { float p = power(base, affinity), cap = healCap(effect); return cap > 0 ? Math.min(cap, p) : p; }
     /** F2: abilities whose range drives nothing (Wind Step pushes with a fixed force, whatever its range says). */
     public static boolean usesRange(String effect) { return !effect.equals("dash"); }
     /** The reach an ability really has: its range, held to its area's cap. */
     public static double reach(String effect, double base, boolean technique) {
-        double r = range(base, technique), cap = areaCap(effect);
-        return cap > 0 ? Math.min(cap, r) : r;
+        return cappedArea(effect, range(base, technique), base);
     }
     public static float power(float base, int affinity) { return Math.min(30, base + Math.max(0, affinity - 5) * .32F); }
 

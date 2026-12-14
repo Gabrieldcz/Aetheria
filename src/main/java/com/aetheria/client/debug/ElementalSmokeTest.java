@@ -556,6 +556,10 @@ public final class ElementalSmokeTest {
                     if(com.aetheria.util.AbilityMath.isProjectile(a.effect())||a.effect().equals("firedash"))at(s+cast+windup+impactDelay(a.effect())+6,()->shot(late));
                     // F2: the drain's thread runs from the foe straight back into the eyes, edge-on from there; seen from behind with the
                     // caster turned 70 degrees aside, it crosses the picture instead.
+                    // F2: the Field Workshop's beacon is under the Artificer at the cast; stepped 6 blocks away it is seen from behind.
+                    if(a.id().equals("artificer_2_1")){String away=String.format("sheet-%s-%d-%s-away.png",id,j,a.effect());int at1=s+cast+windup+20;
+                        at(at1,()->{c.options.setPerspective(net.minecraft.client.option.Perspective.THIRD_PERSON_BACK);cmd("tp @s ~ ~ ~-6 180 25");});
+                        at(at1+16,()->shot(away));}
                     if(a.effect().equals("drainbolt")){String side=String.format("sheet-%s-%d-%s-side.png",id,j,a.effect());int at0=s+cast+windup+impactDelay(a.effect())+2;
                         at(at0,()->{c.options.setPerspective(net.minecraft.client.option.Perspective.THIRD_PERSON_BACK);if(c.player!=null)c.player.setYaw(c.player.getYaw()-70);});
                         at(at0+2,()->shot(side));}

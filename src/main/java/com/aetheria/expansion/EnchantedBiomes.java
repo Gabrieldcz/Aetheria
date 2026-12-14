@@ -26,7 +26,6 @@ public final class EnchantedBiomes implements TerraBlenderApi {
         REPLACEMENTS.put(BiomeKeys.SAVANNA,"cinder_forest");
         // Decision 14/12: the plateau too, or the ash forest only came in patches of 4 chunks or fewer (the savanna alone is thin).
         REPLACEMENTS.put(BiomeKeys.SAVANNA_PLATEAU,"cinder_forest");
-        REPLACEMENTS.put(BiomeKeys.WINDSWEPT_SAVANNA,"cinder_forest");
         // Terras dos dragões elementais e dos bosses da floresta.
         REPLACEMENTS.put(BiomeKeys.FROZEN_PEAKS,"cume_glacial");
         REPLACEMENTS.put(BiomeKeys.DESERT,"dunas_de_ossos");

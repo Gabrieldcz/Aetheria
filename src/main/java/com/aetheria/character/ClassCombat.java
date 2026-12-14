@@ -279,7 +279,8 @@ public final class ClassCombat {
         if(marked(p,e)&&(a.owner().equals("artificer")||Set.of("curseburst","harvest","drain").contains(kind)))damage*=1.25F;
         boolean mastery=a.branch()>=0&&sum.count("mastery",a.branch())>0;
         if(mastery){
-            if(a.owner().equals("berserker")&&p.getHealth()<p.getMaxHealth()*.5F)damage*=1.2F;
+            // Balance 14/12: the low-health fury does not stack on an execution (with both, a blow passed 26).
+            if(a.owner().equals("berserker")&&p.getHealth()<p.getMaxHealth()*.5F&&!(kind.equals("execute")&&e.getHealth()/e.getMaxHealth()<.35))damage*=1.2F;
             if(a.owner().equals("assassin")&&(e.hasStatusEffect(StatusEffects.POISON)||e.getRotationVector().dotProduct(p.getPos().subtract(e.getPos()).normalize())<-.3))damage*=1.25F;
             if(a.owner().equals("warrior"))status(p,a,e,StatusEffects.WEAKNESS,50,0);
             if(a.owner().equals("ranger")||a.owner().equals("artificer"))mark(p,e);
@@ -447,18 +448,18 @@ public final class ClassCombat {
         }
         switch(effect){
             case "dash","lunge","leap"->{Vec3d from=p.getPos();SkillEffects.dash(p,dir,effect.equals("lunge")?1:1.15,effect.equals("leap")?.55:.1);Vec3d across=new Vec3d(dir.x,0,dir.z);if(across.lengthSquared()<1e-2)across=Vec3d.fromPolar(0,p.getYaw());AbilityFx.streak(w,from.add(0,1,0),from.add(across.normalize().multiply(4)).add(0,1,0),.5,col,false,10);
-                for(int after:AbilityMath.followUpTicks(effect))CASTS.add(new Cast(p.getUuid(),share(p,a,"strike",Math.min(4,r),.65F),o,dir,w.getTime(),after,w.getRegistryKey(),true,cast.lock(),cast.assist()));
+                for(int after:AbilityMath.followUpTicks(effect))CASTS.add(new Cast(p.getUuid(),share(p,a,"strike",Math.min(4,r),AbilityMath.LUNGE_FOLLOW),o,dir,w.getTime(),after,w.getRegistryKey(),true,cast.lock(),cast.assist()));
                 if(effect.equals("leap"))ClassAbilities.arriveOnLanding(p,a,4);else ClassAbilities.arrive(p,a,10);}
             case "blink"->{Vec3d from=p.getPos(),goal=path(p,dir,r);
                 if(teleport(p,goal)){AbilityFx.burst(w,from.add(0,1,0),1,col);AbilityFx.streak(w,from.add(0,1,0),goal.add(0,1,0),.35,col,false,8);AbilityFx.burst(w,goal.add(0,1,0),1,col);p.addStatusEffect(new StatusEffectInstance(StatusEffects.INVISIBILITY,20,0,false,false));AMBUSH.put(p.getUuid(),w.getTime()+60);ClassAbilities.arrive(p,a,1);}}
             case "guard"->{int t=buffTicks(p,a,60);p.addStatusEffect(new StatusEffectInstance(StatusEffects.RESISTANCE,t,1));AbilityFx.dome(w,p,p.getPos(),1.25,col,0,t);absorb(p,4+(augmented(p,a,AbilityMath.Augment.BUFF)?4:0));
                 for(var e:targets(p,p.getPos(),8))if(e instanceof MobEntity mob&&foe(p,e))mob.setTarget(p);AbilityFx.ring(w,p.getPos().add(0,.05,0),8,col,14);}
             case "counter"->{int t=buffTicks(p,a,60);COUNTER.put(p.getUuid(),w.getTime()+t);COUNTER_TOLD.remove(p.getUuid());AbilityFx.dome(w,p,p.getPos(),1.25,col,0,t);COUNTER_POWER.put(p.getUuid(),Math.max(6,power(p,a)));p.addStatusEffect(new StatusEffectInstance(StatusEffects.RESISTANCE,t,0));if(augmented(p,a,AbilityMath.Augment.BUFF))absorb(p,4);}
-            case "heal","secondwind"->{float amount=Math.min(7,power(p,a))*(augmented(p,a,AbilityMath.Augment.HEAL)?AbilityMath.HEAL_BONUS:1);healAllies(p,p.getPos(),Math.max(1,r),amount,augmented(p,a,AbilityMath.Augment.HEAL));
+            case "heal","secondwind"->{float amount=Math.min(AbilityMath.HEAL_CAP,power(p,a))*(augmented(p,a,AbilityMath.Augment.HEAL)?AbilityMath.HEAL_BONUS:1);healAllies(p,p.getPos(),Math.max(1,r),amount,augmented(p,a,AbilityMath.Augment.HEAL));
                 if(effect.equals("secondwind")){var resource=ResourcesAttachment.get(p);ResourcesAttachment.set(p,resource.withVigor(resource.vigor()+18,ResourceService.maxVigor(p)));p.removeStatusEffect(StatusEffects.SLOWNESS);p.removeStatusEffect(StatusEffects.WEAKNESS);if(augmented(p,a,AbilityMath.Augment.BUFF))absorb(p,4);}
                 AbilityFx.aura(w,p,p.getPos(),1.1,col,1,24);}
             case "meditate"->{if(augmented(p,a,AbilityMath.Augment.BUFF))absorb(p,4);int aura=AbilityFx.auraId(w,p,p.getPos(),1.2,col,1,60);ZONES.add(new Zone(p.getUuid(),a,p.getPos(),w.getTime(),0,w.getRegistryKey(),1,1,aura));}
-            case "rally"->{for(var e:targets(p,p.getPos(),r)){if(!foe(p,e))continue;e.takeKnockback(.5,p.getX()-e.getX(),p.getZ()-e.getZ());status(p,a,e,StatusEffects.WEAKNESS,50,0);}
+            case "rally"->{/* Balance 14/12: the shout's reach is held like the other areas around the caster (with the Technique it reached 8). */for(var e:targets(p,p.getPos(),AbilityMath.cappedArea(effect,r,a.range()))){if(!foe(p,e))continue;e.takeKnockback(.5,p.getX()-e.getX(),p.getZ()-e.getZ());status(p,a,e,StatusEffects.WEAKNESS,50,0);}
                 for(var friend:allies(p,p.getPos(),r)){friend.addStatusEffect(new StatusEffectInstance(StatusEffects.RESISTANCE,buffTicks(p,a,100),0));cleanse(friend);}AbilityFx.ring(w,p.getPos().add(0,.05,0),r,col,16);AbilityFx.burst(w,p.getEyePos(),1.4,col);
                 // F2: Persistence gives the shout its 4 absorption, as it does every other buff.
                 if(augmented(p,a,AbilityMath.Augment.BUFF))absorb(p,4);}
@@ -468,7 +469,7 @@ AbilityFx.aura(w,p,p.getPos(),1,0xC8CDD4,2,t);w.playSound(null,p.getX(),p.getY()
             case "enchant"->{int t=buffTicks(p,a,120);p.addStatusEffect(new StatusEffectInstance(StatusEffects.STRENGTH,t,0));p.addStatusEffect(new StatusEffectInstance(StatusEffects.RESISTANCE,t,0));RUNES.put(p.getUuid(),new Runes(3,w.getTime()+t,-1));if(augmented(p,a,AbilityMath.Augment.BUFF))absorb(p,4);AbilityFx.aura(w,p,p.getPos(),1,col,0,t);}
             // No foe under the aim: half the cost back and a word on the action bar, as the delayed sentence does (F2: the
             // cost and the cooldown used to go without a sign).
-            case "mark","curse","drain"->{var target=AimService.single(p,cast,o,dir,r,.94);if(target==null||!enemy(p,target)){ElementalAbilities.refundHalf(p,a,"message.aetheria.elemental.no_target");com.aetheria.util.QaCounters.bump("no_target_refund");}else{hit(p,target,a,1);mark(p,target);AbilityFx.beam(w,o,target.getEyePos(),.18,col,false,10);AbilityFx.burst(w,target.getEyePos(),.8,col);
+            case "mark","curse","drain"->{var target=AimService.single(p,cast,o,dir,r,.94);if(target==null||!enemy(p,target)){ElementalAbilities.refundHalf(p,a,"message.aetheria.elemental.no_target");com.aetheria.util.QaCounters.bump("no_target_refund");}else{/* Balance 14/12: the Vital Bond marks before it strikes, so its own mark pays it (it was only paid on foes marked by another skill). */if(effect.equals("drain"))mark(p,target);hit(p,target,a,1);if(!effect.equals("drain"))mark(p,target);AbilityFx.beam(w,o,target.getEyePos(),.18,col,false,10);AbilityFx.burst(w,target.getEyePos(),.8,col);
                 if(augmented(p,a,AbilityMath.Augment.TARGETED)){var extra=around(p,target.getPos(),6).stream().filter(e->e!=target).findFirst().orElse(null);if(extra!=null){hit(p,extra,a,AbilityMath.TARGET_EXTRA_POWER);mark(p,extra);AbilityFx.beam(w,target.getEyePos(),extra.getEyePos(),.14,col,false,10);}}}}
             case "chain"->{var first=AimService.single(p,cast,o,dir,r,.93);if(first==null||!enemy(p,first)){ElementalAbilities.refundHalf(p,a,"message.aetheria.elemental.no_target");com.aetheria.util.QaCounters.bump("no_target_refund");break;}var seen=new HashSet<UUID>();LivingEntity current=first;Vec3d from=o;int jumps=4+(augmented(p,a,AbilityMath.Augment.TARGETED)?2:0);
                 for(int i=0;i<jumps&&current!=null;i++){hit(p,current,a,Math.max(.4F,1-i*.15F));seen.add(current.getUuid());Vec3d to=current.getBoundingBox().getCenter();AbilityFx.beam(w,from,to,.16,col,true,8);from=to;Vec3d near=to;current=around(p,from,5).stream().filter(e->!seen.contains(e.getUuid())&&foe(p,e)).min(java.util.Comparator.comparingDouble(e->e.getBoundingBox().getCenter().squaredDistanceTo(near))).orElse(null);}}
@@ -477,7 +478,7 @@ AbilityFx.aura(w,p,p.getPos(),1,0xC8CDD4,2,t);w.playSound(null,p.getX(),p.getY()
             case "familiar","companion","procession"->{boolean deep=augmented(p,a,AbilityMath.Augment.SUMMON);var stood=ClassCompanions.summon(p,a,effect.equals("procession")?2:1,deep?600:400,deep?AbilityMath.SUMMON_BONUS_DAMAGE:0);
                 // F2: the light rises where each one stood up; with no room anywhere round the caster, said, and half the cost back.
                 if(stood!=null&&stood.isEmpty())ClassAbilities.denied(p,a,"message.aetheria.ability.no_room");else if(stood!=null)for(var at:stood)AbilityFx.pillar(w,at,1,col,1,24);}
-            case "wave","holywave","nova","harvest","roots","curseburst","runeburst"->{double radius=zoneRadius(p,a,Math.min(AbilityMath.areaCap(effect),r));ZONES.add(new Zone(p.getUuid(),a,p.getPos(),w.getTime(),0,w.getRegistryKey(),radius,1,0));
+            case "wave","holywave","nova","harvest","roots","curseburst","runeburst"->{double radius=zoneRadius(p,a,AbilityMath.cappedArea(effect,r,a.range()));ZONES.add(new Zone(p.getUuid(),a,p.getPos(),w.getTime(),0,w.getRegistryKey(),radius,1,0));
                 // F2: creatures that heed danger are told of the burst for the second before it goes off (marked where it is raised).
                 ClassAbilities.warn(p,p.getPos(),radius,22);
                 if(AbilityMath.isRingWave(effect))AbilityFx.ring(w,p.getPos().add(0,.05,0),radius,col,AbilityMath.RING_TICKS);
@@ -493,7 +494,7 @@ AbilityFx.aura(w,p,p.getPos(),1,0xC8CDD4,2,t);w.playSound(null,p.getX(),p.getY()
                 else if(effect.equals("turret"))fx=AbilityFx.pillarId(w,center,.6,col,1,240);
                 else{AbilityFx.sigil(w,null,center,radius,col,motif(a),pulses*20+10);AbilityFx.aura(w,null,center,radius,col,effect.equals("thorns")?5:effect.equals("poisoncloud")?6:2,pulses*20+10);com.aetheria.util.HazardZones.add(w,center,radius,pulses*20+10,p.getUuid(),false);}
                 ZONES.add(new Zone(p.getUuid(),a,center,w.getTime(),0,w.getRegistryKey(),radius,pulses,fx));}
-            case "ward","aura"->{double radius=zoneRadius(p,a,Math.min(AbilityMath.areaCap(effect),r));int pulses=4+(augmented(p,a,AbilityMath.Augment.HEAL)?1:0);ZONES.add(new Zone(p.getUuid(),a,p.getPos(),w.getTime(),0,w.getRegistryKey(),radius,pulses,0));AbilityFx.dome(w,effect.equals("aura")?p:null,p.getPos(),radius,col,1,pulses*30+10);}
+            case "ward","aura"->{double radius=zoneRadius(p,a,AbilityMath.cappedArea(effect,r,a.range()));int pulses=4+(augmented(p,a,AbilityMath.Augment.HEAL)?1:0);ZONES.add(new Zone(p.getUuid(),a,p.getPos(),w.getTime(),0,w.getRegistryKey(),radius,pulses,0));AbilityFx.dome(w,effect.equals("aura")?p:null,p.getPos(),radius,col,1,pulses*30+10);}
             default->throw new IllegalStateException("Unimplemented class ability "+effect);
         }
     }
@@ -661,7 +662,7 @@ AbilityFx.aura(w,p,p.getPos(),1,0xC8CDD4,2,t);w.playSound(null,p.getX(),p.getY()
             else if(AbilityMath.isRingWave(kind)){var a=z.skill();var key=z.player()+"@"+z.start();var struck=WAVE_STRUCK.computeIfAbsent(key,k->new HashSet<>());
                 if(age==1){com.aetheria.registry.ModSounds.play(w,z.center(),impactSound(kind),SoundCategory.PLAYERS,.6F,1);shake(w,kind,z.center(),radius);}
                 double front=radius*AbilityMath.ringReach(age);
-                for(var e:around(p,z.center(),Math.min(radius,front+.6)))if(struck.add(e.getUuid())){hit(p,e,a,1);com.aetheria.util.QaCounters.bump("wave_struck");if(kind.equals("holywave"))e.takeKnockback(.5,z.center().x-e.getX(),z.center().z-e.getZ());
+                for(var e:around(p,z.center(),Math.min(radius,front+.6)))if(struck.add(e.getUuid())){hit(p,e,a,1);com.aetheria.util.QaCounters.bump("wave_struck");if(kind.equals("holywave"))e.takeKnockback(AbilityMath.HOLYWAVE_PUSH,z.center().x-e.getX(),z.center().z-e.getZ());
                     if(DEBUG_WAVE)com.aetheria.Aetheria.LOGGER.info("[ClassQA] WAVEHIT {} age={} dist={}",kind,age,String.format(java.util.Locale.ROOT,"%.2f",e.getPos().distanceTo(z.center())));}
                 if(age>=AbilityMath.RING_TICKS){done=true;WAVE_STRUCK.remove(key);}}
             // F2: the Field Workshop stays where it was set down; besides its dome, its centre now shows a short beam and
@@ -681,11 +682,11 @@ AbilityFx.aura(w,p,p.getPos(),1,0xC8CDD4,2,t);w.playSound(null,p.getX(),p.getY()
                     launch(p,derived(a,"sparkbolt",12,1),from,aim.subtract(from).normalize(),1,0);com.aetheria.util.QaCounters.bump("turret_shot");
                     if(pulses+1>=z.maxPulses())AbilityFx.end(w,z.fx(),from,.6,col);}
                 // A ward stays where it was raised; an aura walks with its caster.
-                else if(kind.equals("ward")||kind.equals("aura")){boolean bless=augmented(p,a,AbilityMath.Augment.HEAL);Vec3d at=kind.equals("aura")?p.getPos():z.center();healAllies(p,at,radius,2*(bless?AbilityMath.HEAL_BONUS:1),bless);for(var friend:allies(p,at,radius))friend.addStatusEffect(new StatusEffectInstance(StatusEffects.RESISTANCE,45,0));AbilityFx.ring(w,at.add(0,.05,0),radius,col,14);}
+                else if(kind.equals("ward")||kind.equals("aura")){boolean bless=augmented(p,a,AbilityMath.Augment.HEAL);Vec3d at=kind.equals("aura")?p.getPos():z.center();healAllies(p,at,radius,AbilityMath.wardHeal(power(p,a))*(bless?AbilityMath.HEAL_BONUS:1),bless);for(var friend:allies(p,at,radius))friend.addStatusEffect(new StatusEffectInstance(StatusEffects.RESISTANCE,45,0));AbilityFx.ring(w,at.add(0,.05,0),radius,col,14);}
                 else if(kind.equals("meteor")){boolean impact=pulses==0;for(var e:around(p,z.center(),radius)){hit(p,e,a,impact?1:.3F);e.setOnFireFor(2);}
                     if(impact){AbilityFx.burst(w,z.center().add(0,.5,0),radius,col);AbilityFx.ring(w,z.center().add(0,.05,0),radius*1.3,col,16);AbilityFx.sigil(w,null,z.center(),radius*.8,col,4,44);}
                     w.spawnParticles(ParticleTypes.FLAME,z.center().x,z.center().y+.2,z.center().z,impact?30:8,radius*.4,.1,radius*.4,.03);}
-                else{for(var e:around(p,z.center(),radius)){hit(p,e,a,Set.of("thorns","poisoncloud").contains(kind)?.45F:1);if(kind.equals("holywave"))e.takeKnockback(.5,z.center().x-e.getX(),z.center().z-e.getZ());}
+                else{for(var e:around(p,z.center(),radius)){hit(p,e,a,Set.of("thorns","poisoncloud").contains(kind)?AbilityMath.FIELD_PULSE:1);if(kind.equals("holywave"))e.takeKnockback(AbilityMath.HOLYWAVE_PUSH,z.center().x-e.getX(),z.center().z-e.getZ());}
                     if(Set.of("nova","harvest","curseburst").contains(kind)){AbilityFx.burst(w,z.center().add(0,1,0),radius*.6,col);AbilityFx.ring(w,z.center().add(0,.05,0),radius,col,14);}
                     else if(kind.equals("thorns")||kind.equals("poisoncloud"))AbilityFx.ring(w,z.center().add(0,.05,0),radius,col,10);}
                 com.aetheria.registry.ModSounds.play(w,z.center(),impactSound(a),SoundCategory.PLAYERS,.6F,1);if(crystal(a)){w.spawnParticles(ParticleTypes.SNOWFLAKE,z.center().x,z.center().y+.6,z.center().z,40,radius*.4,.4,radius*.4,.02);w.spawnParticles(ParticleTypes.ITEM_SNOWBALL,z.center().x,z.center().y+.3,z.center().z,24,radius*.35,.2,radius*.35,.05);com.aetheria.util.QaCounters.bump("crystal_burst");}if(!kind.equals("meteor")||pulses==0)shake(w,kind,z.center(),radius);

@@ -818,7 +818,7 @@ final class FoeTest {
         ClassCombat.cancelActions(p);p.networkHandler.requestTeleport(.5,FLOOR+1,.5,0,0);p.setVelocity(Vec3d.ZERO);r.t=0;++r.index;
     }
     /** Balance 14/12: the tuned values seen on a zombie: the monk's wave slows, the Vital Bond is paid by its own mark, the Holy Wave pushes. */
-    private static final List<String[]> TUNED=List.of(new String[]{"monk","monk_0_1"},new String[]{"necromancer","necromancer_2_0"},new String[]{"paladin","paladin_1_1"},new String[]{"aeromancer","aeromancer_0_0"},new String[]{"aeromancer","aeromancer_1_1"});
+    private static final List<String[]> TUNED=List.of(new String[]{"monk","monk_0_1"},new String[]{"necromancer","necromancer_2_0"},new String[]{"paladin","paladin_1_1"},new String[]{"aeromancer","aeromancer_0_0"},new String[]{"aeromancer","aeromancer_1_1"},new String[]{"monk","monk_0_0"});
     private static double tunedFar;
     private static void tuned(MinecraftServer server,ServerPlayerEntity p,Run r,long now,int i){
         if(i>=TUNED.size()){pastBlocked(server,p,r,now,i-TUNED.size());return;}
@@ -836,7 +836,7 @@ final class FoeTest {
             if(c[1].equals("aeromancer_1_1")){r.cow=spawn(p,EntityType.ZOMBIE,4.5);if(r.cow!=null){r.cow.refreshPositionAndAngles(4.5,FLOOR+1,2.5,180,0);if(r.cow instanceof MobEntity m)m.setAiDisabled(false);}}
             p.networkHandler.requestTeleport(.5,FLOOR+1,.5,0,0);p.setVelocity(Vec3d.ZERO);
         }
-        if(r.t==6){
+        if(r.t==6&&!c[1].equals("monk_0_0")){
             ResourceService.refill(p);ClassCombat.clearRecoveryForTest(p);SkillDataAttachment.set(p,SkillDataAttachment.get(p).withCooldown(c[1],0));
             r.before=ClassCombat.power(p,a);r.refunds0=com.aetheria.util.QaCounters.get(c[0].equals("aeromancer")?"gust_late_deflect":"monk_wave_slow");
             Aetheria.LOGGER.info("[ClassQA] FOECAST tuned-{} result={}",c[1],ClassCombat.cast(p,a,now,-1,true));
@@ -847,12 +847,16 @@ final class FoeTest {
         // Half a second after the gust, the zombie looses an arrow at you: the window should still turn it.
         if(r.t==16&&c[0].equals("aeromancer")&&r.zombie!=null){var w=p.getServerWorld();var arrow=new net.minecraft.entity.projectile.ArrowEntity(w,r.zombie,new net.minecraft.item.ItemStack(net.minecraft.item.Items.ARROW),null);
             arrow.refreshPositionAndAngles(.5,FLOOR+1.7,5.5,180,0);arrow.setNoGravity(true);arrow.setVelocity(0,0,-.5);w.spawnEntity(arrow);}
+        // The cadence: the Opening Palm lands first, then the Cadence Fists spend its beat.
+        if(c[1].equals("monk_0_0")&&r.t==6){ResourceService.refill(p);ClassCombat.clearRecoveryForTest(p);r.refunds0=com.aetheria.util.QaCounters.get("monk_cadence_spent");var palm=CharacterCatalog.ability("monk_initiate");SkillDataAttachment.set(p,SkillDataAttachment.get(p).withCooldown("monk_initiate",0));Aetheria.LOGGER.info("[ClassQA] FOECAST tuned-palm result={}",ClassCombat.cast(p,palm,now,-1,true));}
+        if(c[1].equals("monk_0_0")&&r.t==30){ResourceService.refill(p);ClassCombat.clearRecoveryForTest(p);SkillDataAttachment.set(p,SkillDataAttachment.get(p).withCooldown("monk_0_0",0));Aetheria.LOGGER.info("[ClassQA] FOECAST tuned-fists result={}",ClassCombat.cast(p,a,now,-1,true));}
         if(++r.t<70)return;
         var z=r.zombie;boolean ok;String seen;
         if(c[0].equals("monk")){var slow=z==null?null:z.getStatusEffect(net.minecraft.entity.effect.StatusEffects.SLOWNESS);int n=com.aetheria.util.QaCounters.get("monk_wave_slow")-r.refunds0;
             ok=n>=1;seen="slowed="+n+" slownessNow="+(slow==null?"none":slow.getAmplifier());}
         else if(c[0].equals("necromancer")){float loss=z==null?0:z.getMaxHealth()-Math.max(0,z.getHealth());
             ok=loss>=r.before*1.2F;seen=String.format(java.util.Locale.ROOT,"loss=%.2f power=%.2f",loss,r.before);}
+        else if(c[1].equals("monk_0_0")){int n=com.aetheria.util.QaCounters.get("monk_cadence_spent")-r.refunds0;ok=n>=1;seen="cadenceSpent="+n;}
         else if(c[1].equals("aeromancer_1_1")){var edge=r.cow;float lost=edge==null?0:edge.getMaxHealth()-edge.getHealth();ok=lost>0;seen=String.format(java.util.Locale.ROOT,"edgeLost=%.1f",lost);if(edge!=null)edge.discard();r.cow=null;}
         else if(c[0].equals("aeromancer")){int n=com.aetheria.util.QaCounters.get("gust_late_deflect")-r.refunds0;ok=n>=1;seen="lateDeflected="+n;}
         else{ok=tunedFar>=1;seen=String.format(java.util.Locale.ROOT,"thrown=%.2f health=%.1f",tunedFar,z==null?-1:z.getHealth());}

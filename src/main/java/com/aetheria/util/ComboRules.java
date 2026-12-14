@@ -73,7 +73,7 @@ public final class ComboRules {
     /** Golpes pesados o bastante para derrubar pedra rachada: martelos, impactos, rochas arremessadas, tremores. */
     private static final Set<String> CRUSHERS=Set.of("smash","jumpslam","skydive","wave","rockthrow","earthquake","pillar","rockprison","frozentomb");
     /** Os novos golpes de pedra e gelo que estilhaçam um alvo congelado como uma arma faria (os esmagadores mais antigos mantêm as regras antigas). */
-    private static final Set<String> ROCK=Set.of("rockthrow","earthquake","pillar","rockprison","frozentomb","icelance","absolutezero");
+    private static final Set<String> ROCK=Set.of("rockthrow","earthquake","pillar","rockprison","frozentomb","icelance","absolutezero","iceshard");
     /** Elementos que uma corrente de ar pode tirar de um inimigo e levar aos vizinhos, na ordem de preferência. */
     private static final List<State> CARRIED=List.of(State.BURN,State.SHOCK,State.CHILL,State.SOAKED);
     public static boolean crusher(String effect){return CRUSHERS.contains(effect);}

@@ -817,7 +817,7 @@ final class FoeTest {
         ClassCombat.cancelActions(p);p.networkHandler.requestTeleport(.5,FLOOR+1,.5,0,0);p.setVelocity(Vec3d.ZERO);r.t=0;++r.index;
     }
     /** Balance 14/12: the tuned values seen on a zombie: the monk's wave slows, the Vital Bond is paid by its own mark, the Holy Wave pushes. */
-    private static final List<String[]> TUNED=List.of(new String[]{"monk","monk_0_1"},new String[]{"necromancer","necromancer_2_0"},new String[]{"paladin","paladin_1_1"},new String[]{"aeromancer","aeromancer_0_0"});
+    private static final List<String[]> TUNED=List.of(new String[]{"monk","monk_0_1"},new String[]{"necromancer","necromancer_2_0"},new String[]{"paladin","paladin_1_1"},new String[]{"aeromancer","aeromancer_0_0"},new String[]{"aeromancer","aeromancer_1_1"});
     private static double tunedFar;
     private static void tuned(MinecraftServer server,ServerPlayerEntity p,Run r,long now,int i){
         if(i>=TUNED.size()){pastBlocked(server,p,r,now,i-TUNED.size());return;}
@@ -830,6 +830,9 @@ final class FoeTest {
                 var hp=r.zombie.getAttributeInstance(net.minecraft.entity.attribute.EntityAttributes.GENERIC_MAX_HEALTH);if(hp!=null)hp.setBaseValue(200);r.zombie.setHealth(200);
                 // A mob without its mind ignores every push, so the push is measured on one that has it.
                 if(c[0].equals("paladin")&&r.zombie instanceof MobEntity m)m.setAiDisabled(false);}
+            // The Vacuum: a second zombie 4 m beside the one aimed at, pulled in and then struck by the implosion.
+            if(r.cow!=null)r.cow.discard();r.cow=null;
+            if(c[1].equals("aeromancer_1_1")){r.cow=spawn(p,EntityType.ZOMBIE,4.5);if(r.cow!=null){r.cow.refreshPositionAndAngles(4.5,FLOOR+1,2.5,180,0);if(r.cow instanceof MobEntity m)m.setAiDisabled(false);}}
             p.networkHandler.requestTeleport(.5,FLOOR+1,.5,0,0);p.setVelocity(Vec3d.ZERO);
         }
         if(r.t==6){
@@ -849,6 +852,7 @@ final class FoeTest {
             ok=n>=1;seen="slowed="+n+" slownessNow="+(slow==null?"none":slow.getAmplifier());}
         else if(c[0].equals("necromancer")){float loss=z==null?0:z.getMaxHealth()-Math.max(0,z.getHealth());
             ok=loss>=r.before*1.2F;seen=String.format(java.util.Locale.ROOT,"loss=%.2f power=%.2f",loss,r.before);}
+        else if(c[1].equals("aeromancer_1_1")){var edge=r.cow;float lost=edge==null?0:edge.getMaxHealth()-edge.getHealth();ok=lost>0;seen=String.format(java.util.Locale.ROOT,"edgeLost=%.1f",lost);if(edge!=null)edge.discard();r.cow=null;}
         else if(c[0].equals("aeromancer")){int n=com.aetheria.util.QaCounters.get("gust_late_deflect")-r.refunds0;ok=n>=1;seen="lateDeflected="+n;}
         else{ok=tunedFar>=1;seen=String.format(java.util.Locale.ROOT,"thrown=%.2f health=%.1f",tunedFar,z==null?-1:z.getHealth());}
         if(ok)r.pass++;else r.fail++;

@@ -66,9 +66,11 @@ final class AbilityMathTest {
         assertEquals(20,AbilityMath.cooldown(1,true));
     }
     @Test void cappedAreasShowTheirRealReach(){
-        // Earthquake: 9 m range is already the cap, so the Technique adds nothing; a bolt keeps its bonus.
+        // Earthquake: 9 m range is the cap; balance 14/12: the Technique widens the cap by its 15%; a bolt keeps its bonus.
         assertEquals(9,AbilityMath.reach("earthquake",9,false),1e-9);
-        assertEquals(9,AbilityMath.reach("earthquake",9,true),1e-9);
+        assertEquals(9*1.15,AbilityMath.reach("earthquake",9,true),1e-9);
+        assertEquals(7*1.15,AbilityMath.reach("wave",8,true),1e-9);
+        assertEquals(7,AbilityMath.reach("rally",7,false),1e-9);
         assertEquals(7,AbilityMath.reach("wave",8,false),1e-9);
         assertEquals(AbilityMath.range(10,true),AbilityMath.reach("firebolt",10,true),1e-9);
         assertEquals(0,AbilityMath.areaCap("firebolt"),1e-9);
@@ -79,9 +81,13 @@ final class AbilityMathTest {
         assertTrue(AbilityMath.usesRange("firebolt"));
     }
     @Test void healsStopAtTheirCap(){
-        assertEquals(7F,AbilityMath.usedPower("restoringtide",6,20),1e-4);
+        assertEquals(AbilityMath.HEAL_CAP,AbilityMath.usedPower("restoringtide",6,30),1e-4);
         assertEquals(AbilityMath.power(6,5),AbilityMath.usedPower("restoringtide",6,5),1e-4);
         assertEquals(0F,AbilityMath.healCap("firebolt"),1e-4);
         assertEquals(AbilityMath.power(6,20),AbilityMath.usedPower("firebolt",6,20),1e-4);
+    }
+    @Test void wardsHealByPower(){
+        assertEquals(2.01F,AbilityMath.wardHeal(3),1e-4);
+        assertEquals(1F,AbilityMath.wardHeal(.5F),1e-4);
     }
 }

@@ -10640,7 +10640,7 @@
           "branch": 2,
           "icon": "minecraft:honey_bottle",
           "description": "Cura de 4 a 6 de vida, conforme o atributo, Regeneração II por 5 s e remove Veneno e Murchamento de você e aliados em 4 m.",
-          "mana": true
+          "mana": false
         },
         {
           "id": "alchemist_2_1",

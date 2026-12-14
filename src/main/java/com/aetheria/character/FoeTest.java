@@ -795,7 +795,7 @@ final class FoeTest {
     /** F2: the ember trail is heard on the one it burns. */
     private static final List<String[]> TRAILS=List.of(new String[]{"pyromancer","pyromancer_1_0","amb_ember"},new String[]{"hydromancer","hydromancer_1_0","water_splash"});
     private static void embers(MinecraftServer server,ServerPlayerEntity p,Run r,long now,int i){
-        if(i>=TRAILS.size()){pastBlocked(server,p,r,now,i-TRAILS.size());return;}
+        if(i>=TRAILS.size()){tuned(server,p,r,now,i-TRAILS.size());return;}
         var c=TRAILS.get(i);
         if(r.t==0){
             ClassTestCommands.become(p,CharacterCatalog.vocation(c[0]));ClassCombat.cancelActions(p);p.clearStatusEffects();
@@ -814,6 +814,37 @@ final class FoeTest {
         boolean ok=r.heard.contains(c[2]);
         if(ok)r.pass++;else r.fail++;
         Aetheria.LOGGER.info("[ClassQA] FOE trail-{} heardOnTarget={} health={} verdict={}",c[1],r.heard,r.zombie==null?-1:r.zombie.getHealth(),ok?"PASS":"FAIL");
+        ClassCombat.cancelActions(p);p.networkHandler.requestTeleport(.5,FLOOR+1,.5,0,0);p.setVelocity(Vec3d.ZERO);r.t=0;++r.index;
+    }
+    /** Balance 14/12: the tuned values seen on a zombie: the monk's wave slows, the Vital Bond is paid by its own mark, the Holy Wave pushes. */
+    private static final List<String[]> TUNED=List.of(new String[]{"monk","monk_0_1"},new String[]{"necromancer","necromancer_2_0"},new String[]{"paladin","paladin_1_1"});
+    private static double tunedFar;
+    private static void tuned(MinecraftServer server,ServerPlayerEntity p,Run r,long now,int i){
+        if(i>=TUNED.size()){pastBlocked(server,p,r,now,i-TUNED.size());return;}
+        var c=TUNED.get(i);var a=CharacterCatalog.ability(c[1]);
+        if(r.t==0){
+            ClassTestCommands.become(p,CharacterCatalog.vocation(c[0]));ClassCombat.cancelActions(p);p.clearStatusEffects();
+            if(r.cow!=null)r.cow.discard();if(r.zombie!=null)r.zombie.discard();r.cow=null;
+            r.zombie=spawn(p,EntityType.ZOMBIE,.5);if(r.zombie!=null)r.zombie.refreshPositionAndAngles(.5,FLOOR+1,2.5,180,0);
+            p.networkHandler.requestTeleport(.5,FLOOR+1,.5,0,0);p.setVelocity(Vec3d.ZERO);
+        }
+        if(r.t==6){
+            ResourceService.refill(p);ClassCombat.clearRecoveryForTest(p);SkillDataAttachment.set(p,SkillDataAttachment.get(p).withCooldown(c[1],0));
+            r.before=ClassCombat.power(p,a);r.refunds0=com.aetheria.util.QaCounters.get("monk_wave_slow");
+            Aetheria.LOGGER.info("[ClassQA] FOECAST tuned-{} result={}",c[1],ClassCombat.cast(p,a,now,-1,true));
+        }
+        // The farthest the zombie is thrown from where it stood (it walks back afterwards).
+        if(r.t>6&&r.zombie!=null&&c[0].equals("paladin"))tunedFar=Math.max(tunedFar,Math.hypot(r.zombie.getX()-.5,r.zombie.getZ()-2.5));
+        if(r.t==0)tunedFar=0;
+        if(++r.t<70)return;
+        var z=r.zombie;boolean ok;String seen;
+        if(c[0].equals("monk")){var slow=z==null?null:z.getStatusEffect(net.minecraft.entity.effect.StatusEffects.SLOWNESS);int n=com.aetheria.util.QaCounters.get("monk_wave_slow")-r.refunds0;
+            ok=n>=1;seen="slowed="+n+" slownessNow="+(slow==null?"none":slow.getAmplifier());}
+        else if(c[0].equals("necromancer")){float loss=z==null?0:z.getMaxHealth()-Math.max(0,z.getHealth());
+            ok=loss>=r.before*1.2F||z!=null&&!z.isAlive();seen=String.format(java.util.Locale.ROOT,"loss=%.2f power=%.2f",loss,r.before);}
+        else{ok=tunedFar>=1;seen=String.format(java.util.Locale.ROOT,"thrown=%.2f",tunedFar);}
+        if(ok)r.pass++;else r.fail++;
+        Aetheria.LOGGER.info("[ClassQA] FOE tuned-{} {} verdict={}",c[1],seen,ok?"PASS":"FAIL");
         ClassCombat.cancelActions(p);p.networkHandler.requestTeleport(.5,FLOOR+1,.5,0,0);p.setVelocity(Vec3d.ZERO);r.t=0;++r.index;
     }
     /** F2: a Rewind whose old spot has been walled up since is refused (half back), and you stay where you are. */

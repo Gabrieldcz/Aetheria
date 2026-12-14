@@ -6544,7 +6544,7 @@
           "range": 6,
           "branch": 0,
           "icon": "minecraft:anvil",
-          "description": "Onda anunciada que se expande pelo chão; alcance limitado pela visão.",
+          "description": "Onda anunciada que se expande pelo chão e desequilibra quem atinge (Lentidão II por 2 s); alcance limitado pela visão.",
           "mana": false
         },
         {
@@ -6729,7 +6729,7 @@
           "kind": "skill",
           "skill": "monk_0_1",
           "name": "Palma Ressonante",
-          "description": "Onda anunciada que se expande pelo chão; alcance limitado pela visão.",
+          "description": "Onda anunciada que se expande pelo chão e desequilibra quem atinge (Lentidão II por 2 s); alcance limitado pela visão.",
           "value": 0.1,
           "excludes": []
         },

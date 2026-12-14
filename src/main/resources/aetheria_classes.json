@@ -3289,7 +3289,7 @@
           "range": 0,
           "branch": 0,
           "icon": "minecraft:shield",
-          "description": "Égide sagrada: Resistência II e 4 de absorção por 3 s, e provoca hostis em 8 m.",
+          "description": "Égide sagrada: Resistência II e 4 de absorção por 3 s, e provoca hostis em 8 m. Aliados a até 4 m recebem Resistência I e 2 de absorção.",
           "mana": false
         },
         {
@@ -3399,7 +3399,7 @@
           "kind": "skill",
           "skill": "paladin_0_0",
           "name": "Égide",
-          "description": "Égide sagrada: Resistência II e 4 de absorção por 3 s, e provoca hostis em 8 m.",
+          "description": "Égide sagrada: Resistência II e 4 de absorção por 3 s, e provoca hostis em 8 m. Aliados a até 4 m recebem Resistência I e 2 de absorção.",
           "value": 0.1,
           "excludes": []
         },

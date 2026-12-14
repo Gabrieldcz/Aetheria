@@ -250,6 +250,10 @@ public final class AbilityMath {
             default -> 0;
         };
     }
+    /** F2: the most one cast heals before its blessing (the heals stop at 7 whatever the attribute adds); 0 where nothing holds it. */
+    public static float healCap(String effect) { return switch (effect) { case "heal", "secondwind", "restoringtide" -> 7; default -> 0; }; }
+    /** The power an ability really uses: its power, held to its heal cap. */
+    public static float usedPower(String effect, float base, int affinity) { float p = power(base, affinity), cap = healCap(effect); return cap > 0 ? Math.min(cap, p) : p; }
     /** F2: abilities whose range drives nothing (Wind Step pushes with a fixed force, whatever its range says). */
     public static boolean usesRange(String effect) { return !effect.equals("dash"); }
     /** The reach an ability really has: its range, held to its area's cap. */

@@ -254,6 +254,8 @@ public final class AbilityMath {
     public static float healCap(String effect) { return switch (effect) { case "heal", "secondwind", "restoringtide" -> HEAL_CAP; default -> 0; }; }
     /** Balance 14/12: the heals' cap went from 7 to 10, so the attribute keeps paying past the first points. */
     public static final float HEAL_CAP = 10;
+    /** Balance 14/12: the dot product a sweep's foes must pass (-0.1: about 190 degrees; the other blows keep 0.35, about 140). */
+    public static final double SWEEP_CONE = -.1;
     /** Balance 14/12: the blow after a lunge carries the full power (it was 65%). */
     public static final float LUNGE_FOLLOW = 1F;
     /** Balance 14/12: each pulse of the Thorn Garden and the Toxic Mist deals 60% (it was 45%). */

@@ -6514,7 +6514,7 @@
           "range": 3,
           "branch": -1,
           "icon": "minecraft:bamboo",
-          "description": "Palma frontal que inicia a cadência de golpes do Monge.",
+          "description": "Palma frontal que inicia a cadência do Monge: se acertar, os Punhos em Cadência abrem com +25% nos próximos 3 s.",
           "mana": false
         },
         {
@@ -6529,7 +6529,7 @@
           "range": 3.5,
           "branch": 0,
           "icon": "minecraft:iron_sword",
-          "description": "Sequência de três impactos curtos; mantenha o alvo à frente.",
+          "description": "Sequência de três impactos curtos; mantenha o alvo à frente. Abre com +25% se a Palma Inicial acertou nos últimos 3 s.",
           "mana": false
         },
         {
@@ -6639,7 +6639,7 @@
           "kind": "skill",
           "skill": "monk_0_0",
           "name": "Punhos em Cadência",
-          "description": "Sequência de três impactos curtos; mantenha o alvo à frente.",
+          "description": "Sequência de três impactos curtos; mantenha o alvo à frente. Abre com +25% se a Palma Inicial acertou nos últimos 3 s.",
           "value": 0.1,
           "excludes": []
         },

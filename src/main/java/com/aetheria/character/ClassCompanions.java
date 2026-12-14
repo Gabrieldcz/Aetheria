@@ -112,7 +112,7 @@ public final class ClassCompanions {
             while(next<spots.size()){var at=spots.get(next++);e.refreshPositionAndAngles(at.x,at.y,at.z,p.getYaw(),0);if(p.getServerWorld().isSpaceEmpty(e)){spawn=at;break;}}
             if(spawn==null)break;
             e.setOwner(p);e.setTamed(true,true);e.setCustomName(Text.translatable(a.owner().equals("necromancer")?"entity.aetheria.companion.echo_of":"entity.aetheria.companion.of",p.getName()));e.setPersistent();e.setInvulnerable(false);
-            e.getAttributeInstance(EntityAttributes.GENERIC_MAX_HEALTH).setBaseValue(18);e.setHealth(18);e.getAttributeInstance(EntityAttributes.GENERIC_ATTACK_DAMAGE).setBaseValue(/* Balance 14/12: the bite follows the caster's power with its attribute and talents (it used the bare catalog power), still held to 5. */Math.min(5,ClassCombat.power(p,a))+bonus);
+            e.getAttributeInstance(EntityAttributes.GENERIC_MAX_HEALTH).setBaseValue(18);e.setHealth(18);e.getAttributeInstance(EntityAttributes.GENERIC_ATTACK_DAMAGE).setBaseValue(Math.min(5,a.power())+bonus);
             ACTIVE.put(e.getUuid(),new Active(p.getUuid(),p.getWorld().getRegistryKey(),e.getUuid(),p.getServerWorld().getTime()+duration));
             if(!p.getWorld().spawnEntity(e))ACTIVE.remove(e.getUuid());else stood.add(spawn);
         }

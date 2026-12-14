@@ -554,6 +554,11 @@ public final class ElementalSmokeTest {
                     // F2: what a blow leaves just after it lands (the drain's streak home, the ember trail of a dash) is shot 6 ticks later.
                     String late=String.format("sheet-%s-%d-%s-late.png",id,j,a.effect());
                     if(com.aetheria.util.AbilityMath.isProjectile(a.effect())||a.effect().equals("firedash"))at(s+cast+windup+impactDelay(a.effect())+6,()->shot(late));
+                    // F2: the drain's thread runs from the foe straight back into the eyes, edge-on from there; seen from behind with the
+                    // caster turned 70 degrees aside, it crosses the picture instead.
+                    if(a.effect().equals("drainbolt")){String side=String.format("sheet-%s-%d-%s-side.png",id,j,a.effect());int at0=s+cast+windup+impactDelay(a.effect())+2;
+                        at(at0,()->{c.options.setPerspective(net.minecraft.client.option.Perspective.THIRD_PERSON_BACK);if(c.player!=null)c.player.setYaw(c.player.getYaw()-70);});
+                        at(at0+2,()->shot(side));}
                     if(com.aetheria.util.AbilityMath.isProjectile(a.effect()))at(s+cast+windup+2,()->shot(flight));
                 }
                 t=base+20+7*90+40;

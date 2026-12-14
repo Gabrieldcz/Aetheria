@@ -65,6 +65,8 @@ public final class ClassCombat {
     /** Half the drawn width of the wind crescent (about 2.4 m across). */
     static final double WINDBLADE_HALF=1.15;
     static final List<Zone> ZONES=new ArrayList<>();
+    /** Balance 14/12: until when each monk's Opening Palm beat lasts. */
+    static final Map<UUID,Long> CADENCE=new HashMap<>();
     private static final Map<UUID,Long> COMBAT=new HashMap<>(),RECOVERY=new HashMap<>(),COUNTER=new HashMap<>(),FURY=new HashMap<>(),SUSTAIN=new HashMap<>(),AMBUSH=new HashMap<>(),BASTION=new HashMap<>(),PREY=new HashMap<>();
     private static final Map<UUID,Mark> MARKS=new HashMap<>();
     private static final Map<UUID,EnumMap<ComboRules.State,Long>> STATES=new HashMap<>();
@@ -295,6 +297,8 @@ public final class ClassCombat {
         // Anéis elementais, a máscara, armas e inscrições, multiplicados por uma tempestade elemental soprando onde o golpe cai.
         damage*=(float)com.aetheria.gear.ElementalGear.abilityPower(p,e.getPos(),kind);
         if(AMBUSH.getOrDefault(p.getUuid(),0L)>now){damage*=1.3F;AMBUSH.remove(p.getUuid());}
+        // Balance 14/12: the monk's cadence. An Opening Palm that lands leaves a beat for 3 s; the Cadence Fists' opening blow spends it for +25%.
+        if(kind.equals("flurry")&&CADENCE.getOrDefault(p.getUuid(),0L)>now){damage*=AbilityMath.CADENCE_BONUS;com.aetheria.util.QaCounters.bump("monk_cadence_spent");}
         var style=CastMotion.style(kind);boolean melee=style==CastMotion.Style.SLASH||style==CastMotion.Style.HEAVY||style==CastMotion.Style.MARTIAL;
         var found=ComboRules.react(kind,melee,states(e,now));var reaction=resting(e,found,now)||!firstReaction(e,a,found,now)?null:found;
         if(reaction!=null){if(net.fabricmc.loader.api.FabricLoader.getInstance().isDevelopmentEnvironment())DEBUG_REACTIONS.merge(reaction.name(),1,Integer::sum);damage*=reaction.multiplier();var m=STATES.get(e.getUuid());if(m!=null&&!reaction.consumed().isEmpty()){reaction.consumed().forEach(m::remove);syncStates(e,now);}
@@ -310,6 +314,7 @@ public final class ClassCombat {
         damage=Math.min(e instanceof PlayerEntity?e.getMaxHealth()*.2F:38,damage);
         float before=e.getHealth()+e.getAbsorptionAmount();
         if(!deal(p,e,a,damage))return 0;
+        if(kind.equals("palm")&&a.id().equals("monk_initiate")){CADENCE.put(p.getUuid(),now+60);com.aetheria.util.QaCounters.bump("monk_cadence_set");}
         float shown=Math.max(0,before-(e.getHealth()+e.getAbsorptionAmount()));
         ClassCompanions.focus(p,e);
         if(kind.equals("firebolt")||kind.equals("flask")||AbilityMath.element(kind).equals("fire"))e.setOnFireFor(3);
@@ -473,7 +478,7 @@ AbilityFx.aura(w,p,p.getPos(),1,0xC8CDD4,2,t);w.playSound(null,p.getX(),p.getY()
                 if(augmented(p,a,AbilityMath.Augment.TARGETED)){var extra=around(p,target.getPos(),6).stream().filter(e->e!=target).findFirst().orElse(null);if(extra!=null){hit(p,extra,a,AbilityMath.TARGET_EXTRA_POWER);mark(p,extra);AbilityFx.beam(w,target.getEyePos(),extra.getEyePos(),.14,col,false,10);}}}}
             case "chain"->{var first=AimService.single(p,cast,o,dir,r,.93);if(first==null||!enemy(p,first)){ElementalAbilities.refundHalf(p,a,"message.aetheria.elemental.no_target");com.aetheria.util.QaCounters.bump("no_target_refund");break;}var seen=new HashSet<UUID>();LivingEntity current=first;Vec3d from=o;int jumps=4+(augmented(p,a,AbilityMath.Augment.TARGETED)?2:0);
                 for(int i=0;i<jumps&&current!=null;i++){hit(p,current,a,Math.max(.4F,1-i*.15F));seen.add(current.getUuid());Vec3d to=current.getBoundingBox().getCenter();AbilityFx.beam(w,from,to,.16,col,true,8);from=to;Vec3d near=to;current=around(p,from,5).stream().filter(e->!seen.contains(e.getUuid())&&foe(p,e)).min(java.util.Comparator.comparingDouble(e->e.getBoundingBox().getCenter().squaredDistanceTo(near))).orElse(null);}}
-            case "flurry"->{cone(p,a,dir,r,.65F);AbilityFx.slash(w,p,dir,Math.max(2,r),col,AbilityFx.SWEEP_RIGHT,6);// F2: the follow-ups carry the skill's own reach, which their execution grows by the technique once (passing r grew it twice, 3.5 to 4.6).
+            case "flurry"->{cone(p,a,dir,r,.65F);if(CADENCE.remove(p.getUuid())!=null)AbilityFx.burst(w,p.getEyePos().add(dir.multiply(1.2)),.6,col);AbilityFx.slash(w,p,dir,Math.max(2,r),col,AbilityFx.SWEEP_RIGHT,6);// F2: the follow-ups carry the skill's own reach, which their execution grows by the technique once (passing r grew it twice, 3.5 to 4.6).
                 for(int after:AbilityMath.followUpTicks(effect))CASTS.add(new Cast(p.getUuid(),share(p,a,"palm",a.range(),.65F),o,dir,w.getTime(),after,w.getRegistryKey(),true,cast.lock(),cast.assist()));}
             case "familiar","companion","procession"->{boolean deep=augmented(p,a,AbilityMath.Augment.SUMMON);var stood=ClassCompanions.summon(p,a,effect.equals("procession")?2:1,deep?600:400,deep?AbilityMath.SUMMON_BONUS_DAMAGE:0);
                 // F2: the light rises where each one stood up; with no room anywhere round the caster, said, and half the cost back.

@@ -173,7 +173,7 @@ public final class AbilityMath {
     }
     public static int windupTicks(String effect) {
         return switch(effect){
-            case "meteor","nova","wave","holywave","runeburst","curseburst","tempest" -> 14;
+            case "meteor","nova","wave","holywave","runeburst","curseburst","harvest","tempest" -> 14;
             case "earthquake","supernova","absolutezero" -> 12;
             case "anthem","ballad","lullaby","stasis","bigbomb","spearrain","maelstrom","blizzard" -> 10;
             case "thunder","balllightning","crescendo","elixir",

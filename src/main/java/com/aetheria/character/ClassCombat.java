@@ -513,7 +513,9 @@ AbilityFx.aura(w,p,p.getPos(),1,0xC8CDD4,2,t);w.playSound(null,p.getX(),p.getY()
         // F2: the reach is measured to the nearest point of the foe's body, as a sword meets a body: a broad creature is not
         // 'farther' for being wide. The angle is still taken to its middle.
         Vec3d eye=p.getEyePos();
-        for(var e:p.getServerWorld().getEntitiesByClass(LivingEntity.class,new Box(eye,eye).expand(r+3),v->enemy(p,v)&&p.canSee(v)&&reachTo(eye,v)<r)){Vec3d to=e.getBoundingBox().getCenter().subtract(eye);if(to.lengthSquared()<.01||dir.dotProduct(to.normalize())>.35)hit(p,e,a,scale);}
+        // Balance 14/12: a sweep cuts a half circle and a little more (about 190 degrees); the other blows keep their 140.
+        double open=a.effect().equals("sweep")?AbilityMath.SWEEP_CONE:.35;
+        for(var e:p.getServerWorld().getEntitiesByClass(LivingEntity.class,new Box(eye,eye).expand(r+3),v->enemy(p,v)&&p.canSee(v)&&reachTo(eye,v)<r)){Vec3d to=e.getBoundingBox().getCenter().subtract(eye);if(to.lengthSquared()<.01||dir.dotProduct(to.normalize())>open)hit(p,e,a,scale);}
     }
     /** Distance from a point to the nearest point of a creature's body (0 inside it). */
     static double reachTo(Vec3d from,LivingEntity e){var b=e.getBoundingBox();

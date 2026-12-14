@@ -91,6 +91,8 @@ class TalentRulesTest {
         var overload=ComboRules.react("thunder",false,EnumSet.of(ComboRules.State.BURN));assertEquals("Sobrecarga",overload.name());assertTrue(overload.splash());assertTrue(overload.consumed().contains(ComboRules.State.BURN));
         var shatter=ComboRules.react("strike",true,EnumSet.of(ComboRules.State.CHILL));assertEquals(1.5F,shatter.multiplier());
         assertEquals("Golpe Certeiro",ComboRules.react("impale",true,EnumSet.of(ComboRules.State.STAGGER)).name());
+        // Balance 14/12: the Crescendo finishes what the Echo staggers, so every damage skill of the bard takes part in a combo.
+        assertEquals("Golpe Certeiro",ComboRules.react("crescendo",false,EnumSet.of(ComboRules.State.STAGGER)).name());
         assertNull(ComboRules.react("strike",true,EnumSet.noneOf(ComboRules.State.class)));
         assertNull(ComboRules.react("heal",false,EnumSet.allOf(ComboRules.State.class)));
         assertFalse(ComboRules.describe("firebolt",false).isEmpty());

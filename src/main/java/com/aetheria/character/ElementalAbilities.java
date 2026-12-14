@@ -101,6 +101,9 @@ final class ElementalAbilities {
     static final int GUST_WINDOW=20;
     /** Balance 14/12: the share of the Vacuum's pull its implosion reaches. */
     static final double VACUUM_BLAST=.7;
+    /** Balance 14/12: the share of its force the Ash Mantle burns back with, and the last time each attacker was struck back. */
+    static final float ASH_SHARE=.5F;
+    private static final java.util.Map<java.util.UUID,Long> ASH_STRUCK=new java.util.HashMap<>();
     /** Turns the hostile shots in a cone in front of the eye back on their shooters; returns how many it turned. */
     private static int deflectShots(ServerPlayerEntity p,Vec3d eye,Vec3d dir,double reach){
         int turned=0;
@@ -1048,7 +1051,7 @@ final class ElementalAbilities {
             REFLECT.put(id,now+10);ClassCombat.hit(p,attacker,a,1);AbilityFx.reaction(w,attacker.getBoundingBox().getCenter(),1.2,col(a),FX_ROCK);struck(w,attacker,.8F,1.1F,"rock_impact","stun_crash");
         }else if(active(ASH,id,now)&&p.squaredDistanceTo(attacker)<36&&(a=owned(p,"ashmantle"))!=null){
             // F2: the mantle burns back only what its blow reaches: an attacker it cannot see takes neither the blow nor the fire.
-            REFLECT.put(id,now+10);if(ClassCombat.hit(p,attacker,a,1)>0){attacker.setOnFireFor(3);AbilityFx.burst(w,attacker.getBoundingBox().getCenter(),1,col(a));struck(w,attacker,.7F,1.2F,"fire_burst");}
+            REFLECT.put(id,now+10);/* Balance 14/12: the mantle burns back at half the skill's force, and once a second for each attacker (it was full force, up to 20 times in 10 s). */if(ASH_STRUCK.getOrDefault(attacker.getUuid(),0L)>now)return;if(ASH_STRUCK.size()>256)ASH_STRUCK.values().removeIf(v->v<=now);ASH_STRUCK.put(attacker.getUuid(),now+20);if(ClassCombat.hit(p,attacker,a,ASH_SHARE)>0){attacker.setOnFireFor(3);AbilityFx.burst(w,attacker.getBoundingBox().getCenter(),1,col(a));struck(w,attacker,.7F,1.2F,"fire_burst");}
         }else if(melee&&active(CRYSTAL,id,now)&&(a=owned(p,"crystalarmor"))!=null){
             REFLECT.put(id,now+10);ClassCombat.hit(p,attacker,a,1);ClassCombat.status(p,a,attacker,StatusEffects.SLOWNESS,40,2);AbilityFx.reaction(w,attacker.getBoundingBox().getCenter(),1.2,col(a),FX_ICE);struck(w,attacker,.8F,1.2F,"frost_shatter");
         }

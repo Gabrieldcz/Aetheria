@@ -94,6 +94,8 @@ public final class AbilityDetailsScreen extends AetheriaScreen {
         y+=56;
         UiKit.divider(c,32,y,532);
         y=small(c,Text.translatable("ui.aetheria.ability_damage_note"),y+7,UiKit.TEXT_MUTED)+4;
+        // F2: vigor blows are physical (armour softens them), mana spells magic (armour does not): the screen says which.
+        if(powered)y=small(c,Text.translatable(ability.mana()?"ui.aetheria.ability_damage_magic":"ui.aetheria.ability_damage_physical"),y,UiKit.TEXT_MUTED)+4;
         if(ability.branch()>=0){
             String preview=Text.translatable("ui.aetheria.ability_branch_preview").getString()+" ";
             preview+=Text.translatable("ui.aetheria.ability_cost").getString()+" "+number(AbilityMath.cost(ability.cost(),flow))+" → "+number(AbilityMath.cost(ability.cost(),true));

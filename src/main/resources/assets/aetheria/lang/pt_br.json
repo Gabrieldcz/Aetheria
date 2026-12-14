@@ -7223,5 +7223,7 @@
   "ui.aetheria.ability_range_capped": "limite da área",
   "ui.aetheria.ability_range_fixed": "— (impulso fixo)",
   "message.aetheria.ability.echo_window": "⟲ Eco do Instante: pode repetir %s por %s s",
-  "ui.aetheria.ability_heal_cap": "cura até %s"
+  "ui.aetheria.ability_heal_cap": "cura até %s",
+  "ui.aetheria.ability_damage_physical": "Dano físico (gasta vigor): a armadura do alvo reduz.",
+  "ui.aetheria.ability_damage_magic": "Dano mágico (gasta mana): a armadura do alvo não reduz."
 }

@@ -7223,5 +7223,7 @@
   "ui.aetheria.ability_range_capped": "area limit",
   "ui.aetheria.ability_range_fixed": "— (fixed push)",
   "message.aetheria.ability.echo_window": "⟲ Echo of the Instant: can repeat %s for %s s",
-  "ui.aetheria.ability_heal_cap": "heals up to %s"
+  "ui.aetheria.ability_heal_cap": "heals up to %s",
+  "ui.aetheria.ability_damage_physical": "Physical damage (spends vigor): the target's armour reduces it.",
+  "ui.aetheria.ability_damage_magic": "Magic damage (spends mana): the target's armour does not reduce it."
 }

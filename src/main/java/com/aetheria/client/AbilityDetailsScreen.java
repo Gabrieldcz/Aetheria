@@ -86,9 +86,11 @@ public final class AbilityDetailsScreen extends AetheriaScreen {
         metric(c,32,y+18,"ui.aetheria.ability_range",!ranged?Text.translatable("ui.aetheria.ability_range_fixed").getString():number(AbilityMath.reach(ability.effect(),ability.range(),technique))+" m"+(capped?" ("+Text.translatable("ui.aetheria.ability_range_capped").getString()+")":""));
         // F2: an ability that never reads its power (the shouts) shows none, instead of a number with no use.
         boolean powered=AbilityMath.usesPower(ability.effect());
-        metric(c,310,y+18,"ui.aetheria.ability_power",powered?number(AbilityMath.power(ability.power(),stat)):Text.translatable("ui.aetheria.ability_no_power").getString());
+        // F2: a heal that stops at 7 says so, and its preview stops there too, instead of promising growth that is lost.
+        float healCap=AbilityMath.healCap(ability.effect());String capNote=healCap>0?" ("+Text.translatable("ui.aetheria.ability_heal_cap",number(healCap)).getString()+")":"";
+        metric(c,310,y+18,"ui.aetheria.ability_power",powered?number(AbilityMath.usedPower(ability.effect(),ability.power(),stat))+capNote:Text.translatable("ui.aetheria.ability_no_power").getString());
         metric(c,32,y+36,"ui.aetheria.ability_attribute",attribute+" "+stat);
-        metric(c,310,y+36,"ui.aetheria.ability_scaling",powered?number(AbilityMath.power(ability.power(),stat))+" → "+number(AbilityMath.power(ability.power(),stat+1))+" (+1)":"—");
+        metric(c,310,y+36,"ui.aetheria.ability_scaling",powered?number(AbilityMath.usedPower(ability.effect(),ability.power(),stat))+" → "+number(AbilityMath.usedPower(ability.effect(),ability.power(),stat+1))+" (+1)":"—");
         y+=56;
         UiKit.divider(c,32,y,532);
         y=small(c,Text.translatable("ui.aetheria.ability_damage_note"),y+7,UiKit.TEXT_MUTED)+4;

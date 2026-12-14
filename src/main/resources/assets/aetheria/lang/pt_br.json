@@ -7222,5 +7222,6 @@
   "ui.aetheria.augment.zone_single": "Alcance Ampliado: raio +20%%. Esta zona atinge uma vez só, então não ganha pulso extra.",
   "ui.aetheria.ability_range_capped": "limite da área",
   "ui.aetheria.ability_range_fixed": "— (impulso fixo)",
-  "message.aetheria.ability.echo_window": "⟲ Eco do Instante: pode repetir %s por %s s"
+  "message.aetheria.ability.echo_window": "⟲ Eco do Instante: pode repetir %s por %s s",
+  "ui.aetheria.ability_heal_cap": "cura até %s"
 }

@@ -34,4 +34,9 @@ class LandLifeRulesTest {
         assertEquals(11,LandLifeRules.flockSize(1));
         for(long t=0;t<400;t++)for(int s=0;s<20;s++){float g=LandLifeRules.glow(t,s);assertTrue(g>=0&&g<=1);}
     }
+    @Test void aFireflyNeverFillsTheScreen(){
+        assertEquals(1,LandLifeRules.sparkle(16));assertEquals(1,LandLifeRules.sparkle(24));
+        // The halo is 3.4 blocks wide at its brightest; with a 70 degree view some 1.4 blocks a block away fill the height.
+        for(double d=.5;d<24;d+=.1)assertTrue(3.4*LandLifeRules.sparkle(d)/(1.4*d)<=.25,"at "+d);
+    }
 }

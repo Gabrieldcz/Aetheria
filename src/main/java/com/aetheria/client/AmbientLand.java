@@ -154,8 +154,10 @@ public final class AmbientLand {
                 float glow=LandLifeRules.glow(t,b.seed);if(glow<=0)continue;
                 float x=(float)(MathHelper.lerp(delta,b.px,b.x)-cam.x),y=(float)(MathHelper.lerp(delta,b.py,b.y)-cam.y),z=(float)(MathHelper.lerp(delta,b.pz,b.z)-cam.z);
                 // A faint wide halo, then the bright core: at night in the fog of a swamp the core alone was a dot of a pixel or two.
-                glowQuad(g,m,right,up,x,y,z,(.9F+glow*.8F),(int)(glow*90),0xC8FF4A);
-                glowQuad(g,m,right,up,x,y,z,(.32F+glow*.4F),(int)(glow*255),0xE8FF8A);
+                // Near the eye it is drawn smaller, so it is a spark at arm's length and not a lantern.
+                float size=LandLifeRules.sparkle(Math.sqrt(x*x+y*y+z*z));
+                glowQuad(g,m,right,up,x,y,z,(.9F+glow*.8F)*size,(int)(glow*90),0xC8FF4A);
+                glowQuad(g,m,right,up,x,y,z,(.32F+glow*.4F)*size,(int)(glow*255),0xE8FF8A);
             }
             immediate.draw(glowLayer);
         }

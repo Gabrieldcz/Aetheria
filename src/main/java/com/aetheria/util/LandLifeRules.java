@@ -45,6 +45,8 @@ public final class LandLifeRules {
         int period=70+Math.floorMod(seed,40);int t=(int)Math.floorMod(tick+seed*13L,(long)period);
         return t<40?(float)Math.sin(t/40.0*Math.PI):0F;
     }
+    /** How large a firefly is drawn at a distance: whole from 16 blocks on, a small spark beside the eye (its halo, 3.4 blocks wide, filled the screen with squares). */
+    public static float sparkle(double distance){return (float)Math.max(.05,Math.min(1,distance/16));}
 
     private LandLifeRules(){}
 }

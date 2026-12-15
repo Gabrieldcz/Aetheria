@@ -573,6 +573,40 @@ public final class ElementalSmokeTest {
             int last=t;at(last,()->{Aetheria.LOGGER.info("[ElementalQA] SHEETSDONE classes={}",ids.size());Aetheria.LOGGER.info("[ElementalQA] clientScenarioFinished ticks={}",tick);stopping=true;cmd("stop");});
             end=last+40;steps.sort(java.util.Comparator.comparingInt(Step::tick));return;
         }
+        // Three things only an eye can judge, framed so it can (AETHERIA_QA_ONLY=looks): the wolf of the Wolf Aspect from
+        // behind, from the front, running and in first person; the Rock Prison's ring from straight above; and the
+        // Berserker's execution next to the same blow on a healthy foe.
+        if("looks".equals(System.getenv("AETHERIA_QA_ONLY"))){
+            var back=net.minecraft.client.option.Perspective.THIRD_PERSON_BACK;var front=net.minecraft.client.option.Perspective.THIRD_PERSON_FRONT;var eyes=net.minecraft.client.option.Perspective.FIRST_PERSON;
+            java.util.function.BiFunction<String,String,String> skill=(v,fx)->CharacterCatalog.vocation(v).skills().stream().filter(k->k.effect().equals(fx)).findFirst().orElseThrow().id();
+            at(40,()->{cmd("gamemode creative");cmd("gamerule doDaylightCycle false");cmd("gamerule doMobSpawning false");cmd("gamerule sendCommandFeedback false");cmd("time set noon");cmd("weather clear");cmd("forceload add -32 -32 32 48");});
+            at(100,()->cmd("elementalqa arena"));
+            at(140,()->cmd("classqa druid"));
+            at(170,()->{cmd("kill @e[tag=classqa]");cmd("classqa ready");cmd("tp @s 0.5 110 -4.5 0 12");c.options.setPerspective(back);});
+            at(180,()->cast(skill.apply("druid","aspect")));
+            at(198,()->shot("wolf-1-howl-back.png"));at(202,()->c.options.setPerspective(front));at(205,()->shot("wolf-2-howl-front.png"));
+            at(225,()->c.options.setPerspective(back));at(230,()->c.options.forwardKey.setPressed(true));at(250,()->shot("wolf-3-run-back.png"));at(254,()->c.options.setPerspective(eyes));at(260,()->shot("wolf-4-run-eyes.png"));
+            at(264,()->c.options.forwardKey.setPressed(false));
+            at(270,()->cmd("time set midnight"));at(280,()->c.options.setPerspective(back));at(285,()->shot("wolf-5-night.png"));at(292,()->cmd("time set noon"));
+            at(330,()->cmd("classqa geomancer"));
+            at(360,()->{c.options.setPerspective(eyes);cmd("classqa targets");cmd("tp @s 0.5 110 -1.5 0 8");cmd("classqa ready");});
+            int rock=com.aetheria.util.AbilityMath.windupTicks("rockprison");
+            at(380,()->cast(skill.apply("geomancer","rockprison")));
+            at(381+rock,()->{c.player.getAbilities().flying=true;c.player.sendAbilitiesUpdate();cmd("tp @s 0.5 119 2.4 0 90");});
+            for(int k=3;k<=15;k+=3){int n=k;at(381+rock+k,()->shot("prison-top-"+n+".png"));}
+            at(430,()->{c.player.getAbilities().flying=false;c.player.sendAbilitiesUpdate();});
+            int cut=com.aetheria.util.AbilityMath.windupTicks("execute");
+            for(int round=0;round<2;round++){boolean low=round==1;int s=590+round*100;String name=low?"execute-low-":"execute-full-";
+                // Chosen again each round: that clears the cooldowns, which "ready" does not.
+                at(s-20,()->cmd("classqa berserker"));
+                at(s,()->{c.options.setPerspective(eyes);cmd("kill @e[tag=classqa]");cmd("classqa targets");cmd("tp @s 0.5 110 -0.5 0 5");cmd("classqa ready");});
+                if(low)at(s+10,()->cmd("execute as @e[tag=classqa] run data modify entity @s Health set value 100f"));
+                at(s+25,()->cast(skill.apply("berserker","execute")));
+                for(int k=1;k<=9;k+=2){int n=k;at(s+25+cut+k,()->shot(name+n+".png"));}
+            }
+            at(800,()->{Aetheria.LOGGER.info("[ElementalQA] clientScenarioFinished ticks={}",tick);stopping=true;cmd("stop");});
+            end=840;steps.sort(java.util.Comparator.comparingInt(Step::tick));return;
+        }
         // Every aimed ability of every class on a still husk (AETHERIA_QA_ONLY=aimsweep, classes in AETHERIA_QA_CLASSES, "all"
         // or ids joined with +), and what each class deals to one target (AETHERIA_QA_ONLY=bench, seconds in AETHERIA_QA_SECONDS).
         // A leap cast in the air of another (AETHERIA_QA_ONLY=leapchain): the server counts the landing blows and stops itself.

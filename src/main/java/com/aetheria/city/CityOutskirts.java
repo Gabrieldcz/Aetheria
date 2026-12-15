@@ -44,7 +44,10 @@ public final class CityOutskirts {
     /** The streets and town houses of a town from before them (F11 item 6), a slice a tick. */
     private static Refurbish refurbish;
     private static final Set<String> failed=new HashSet<>();
-    private static final Map<String,Plan> PLANS=new HashMap<>();
+    /** A map for each world opened: a drawing that ends after its world was left goes into the old one. */
+    private static Map<String,Plan> plans=new java.util.concurrent.ConcurrentHashMap<>();
+    /** Whether the plans of the towns already grown were asked for since the server started. */
+    private static boolean warmed;
 
     public static boolean busy(){return job!=null||refurbish!=null;}
     static boolean expanded(CityRegion r){return r.radius()>=E;}
@@ -52,11 +55,13 @@ public final class CityOutskirts {
     // ---------------------------------------------------------------- agendamento
 
     static void init(){
-        net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents.SERVER_STOPPED.register(s->{job=null;refurbish=null;failed.clear();PLANS.clear();});
+        net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents.SERVER_STOPPED.register(s->{job=null;refurbish=null;warmed=false;failed.clear();plans=new java.util.concurrent.ConcurrentHashMap<>();});
         net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents.END_SERVER_TICK.register(CityOutskirts::tick);
     }
     private static void tick(MinecraftServer s){
         var w=s.getOverworld();
+        if(!warmed){warmed=true;var here=plans;for(var r:CityWorldState.get(w).cities.values())if(IDS.contains(r.id())&&expanded(r)){var land=land(w,r);
+            java.util.concurrent.CompletableFuture.runAsync(()->here.computeIfAbsent(land.r().id(),id->layout(land)),net.minecraft.util.Util.getMainWorkerExecutor());}}
         // First of all: a player may be standing in the town that is being refurbished (CityStreetLife asks for it).
         if(refurbish!=null){var q=refurbish;long t0=System.nanoTime();String stage=q.stage();
             try{if(q.step())refurbish=null;q.worst=Math.max(q.worst,System.nanoTime()-t0);CityTerrain.slow("refurbish "+q.r.id()+" "+stage,t0);
@@ -133,7 +138,7 @@ public final class CityOutskirts {
         var state=CityWorldState.get(w);var r=state.cities.get(id);
         if(r==null||!r.built()||!IDS.contains(id))return false;
         if(!force&&state.outskirts.getOrDefault(id,0)>=VERSION)return false;
-        failed.remove(id);PLANS.remove(id);
+        failed.remove(id);plans.remove(id);
         job=new Job(w,r,CityBlueprint.load(w,id));
         return true;
     }
@@ -185,8 +190,21 @@ public final class CityOutskirts {
     }
     /** O octógono do anel viário interno: os lados diagonais cortam mais fundo que os da muralha, para um meio-fio nunca bater na muralha. */
     private static boolean ringB(int x,int z){int ax=Math.abs(x),az=Math.abs(z);return ax<=100&&az<=100&&ax+az<=148;}
-    /** The plan street life reads (stalls, places, crossings): the same the job builds. */
-    static synchronized Plan plan(ServerWorld w,CityRegion r){return PLANS.computeIfAbsent(r.id(),id->layout(w,r));}
+    /**
+     * The plan street life reads (stalls, places, crossings): the same the job builds. Drawing the first one takes up to
+     * 112 ms (QA tick7), so the job draws its own off the server thread and those of grown towns are drawn as the server starts.
+     */
+    static Plan plan(ServerWorld w,CityRegion r){var p=plans.get(r.id());if(p!=null)return p;var land=land(w,r);return plans.computeIfAbsent(r.id(),id->layout(land));}
+    /** All a plan is drawn from, read on the server thread: the drawing itself touches no world. */
+    private record Land(CityRegion r,BlockPos cat,List<CityRegion> others,List<BlockPos> kept,long salt){}
+    private static Land land(ServerWorld w,CityRegion r){
+        var state=CityWorldState.get(w);var others=new ArrayList<CityRegion>();
+        for(var o:state.cities.values())if(!o.id().equals(r.id()))others.add(o);
+        others.addAll(state.seals.values());
+        // What players had built out there when the districts were begun, with ten blocks around it: they grow round it.
+        var keep=new ArrayList<BlockPos>();for(long at:state.outskirtsKept.getOrDefault(r.id(),new long[0]))keep.add(BlockPos.fromLong(at));
+        return new Land(r,CityCatacombs.entrance(w,r.id()),others,keep,CitySiting.salt());
+    }
     /**
      * Whatever someone built around the town: a chest, a bed, a furnace, a sign, any block entity that is somebody's.
      * Looked for once, before the first block is laid, over land that is wholly loaded (the job sees to that).
@@ -216,14 +234,8 @@ public final class CityOutskirts {
         return block instanceof net.minecraft.block.BeehiveBlock||block instanceof net.minecraft.block.SpawnerBlock
             ||chunk.getBlockEntity(at) instanceof net.minecraft.inventory.LootableInventory chest&&chest.getLootTable()!=null;
     }
-    private static Plan layout(ServerWorld w,CityRegion r){
-        var p=new Plan();var state=CityWorldState.get(w);
-        var cat=CityCatacombs.entrance(w,r.id());
-        var others=new ArrayList<CityRegion>();
-        for(var o:state.cities.values())if(!o.id().equals(r.id()))others.add(o);
-        others.addAll(state.seals.values());
-        // What players had built out there when the districts were begun, with ten blocks around it: they grow round it.
-        var keep=new ArrayList<BlockPos>();for(long at:state.outskirtsKept.getOrDefault(r.id(),new long[0]))keep.add(BlockPos.fromLong(at));
+    private static Plan layout(Land land){
+        var p=new Plan();var r=land.r();var cat=land.cat();var others=land.others();var keep=land.kept();
         p.kept.addAll(keep);
         for(int x=-E;x<=E;x++)for(int z=-E;z<=E;z++){
             byte t;
@@ -247,12 +259,12 @@ public final class CityOutskirts {
         // Um marco por distrito (a ordem gira de cidade para cidade), um parque ao lado do mercado.
         int shift=Math.max(0,IDS.indexOf(r.id()));String[] kinds={"temple","market","special","tavern"};
         for(int k=0;k<4;k++){String kind=kinds[(k+shift)%4];
-            for(int s:new int[]{1,-1}){var lot=block(k,s,r.id().hashCode()*31L+k+CitySiting.salt());if(!take(p,lot))continue;
+            for(int s:new int[]{1,-1}){var lot=block(k,s,r.id().hashCode()*31L+k+land.salt());if(!take(p,lot))continue;
                 p.sites.add(new Site(kind,lot));
-                if(kind.equals("market")){var park=block(k,-s,r.id().hashCode()*37L+k+CitySiting.salt());if(take(p,park))p.sites.add(new Site("park",park));}
+                if(kind.equals("market")){var park=block(k,-s,r.id().hashCode()*37L+k+land.salt());if(take(p,park))p.sites.add(new Site("park",park));}
                 break;}
         }
-        houses(p,new Random(r.id().hashCode()*53L+11+CitySiting.salt()));
+        houses(p,new Random(r.id().hashCode()*53L+11+land.salt()));
         // Aonde as pessoas vão: em frente a cada marco, suas barracas; cruzamentos nas ruas novas.
         var origin=new CityRegion(r.id(),"","",0,0,0,64,true);
         for(var s:p.sites){var lot=s.lot();boolean z=lot.front().getAxis()==Direction.Axis.Z;int W=z?lot.w():lot.d(),D=z?lot.d():lot.w();
@@ -319,7 +331,7 @@ public final class CityOutskirts {
     private static final class Job {
         final ServerWorld w;final CityRegion r;final CityBlueprint b;final CityQuarters.Style st;final CityStreets.Palette pal;
         /** Laid once the land is loaded (see advance); null until then. */
-        Plan p;int waited;boolean looked;
+        Plan p;int waited;java.util.concurrent.CompletableFuture<Plan> drawing;
         int stage,step;List<CityQuarters.Lot> infill;CityQuarters.InfillSurvey survey;final List<int[]> lamps=new ArrayList<>();int built,laid;
         CityTerrain.Site site;CityTerrain.Cleanup cleanup;
         Job(ServerWorld w,CityRegion r,CityBlueprint b){this.w=w;this.r=r;this.b=b;st=CityQuarters.style(r.id());pal=CityStreets.palette(r.id());}
@@ -333,9 +345,10 @@ public final class CityOutskirts {
             // Laid at once, with nobody near, it saw no chunk at all and levelled a base, chest included (QA f11-bau-antes).
             // It never goes ahead blind: land that does not come in five minutes leaves the town as it is until a restart.
             if(!CityGenerator.whole(j.w,j.r,SCAN)){if(++j.waited>6000)throw new IllegalStateException("the land around the town did not load");return;}
-            if(!j.looked){j.looked=true;findBuilds(j.w,j.r);return;} // a tick of its own
-            long t0=System.nanoTime();PLANS.remove(j.r.id());j.p=layout(j.w,j.r);
-            Aetheria.LOGGER.info("[City] outskirts start id={} center={} {} {} houses={} sites={} kept={} waited={} planMs={}",j.r.id(),j.r.x(),j.r.y(),j.r.z(),j.p.houses.size(),j.p.sites.size(),j.p.kept.size(),j.waited,(System.nanoTime()-t0)/100_000/10.0);
+            if(j.drawing==null){findBuilds(j.w,j.r);var land=land(j.w,j.r);j.drawing=java.util.concurrent.CompletableFuture.supplyAsync(()->layout(land),net.minecraft.util.Util.getMainWorkerExecutor());return;}
+            if(!j.drawing.isDone())return;
+            j.p=j.drawing.join();plans.put(j.r.id(),j.p);
+            Aetheria.LOGGER.info("[City] outskirts start id={} center={} {} {} houses={} sites={} kept={} waited={}",j.r.id(),j.r.x(),j.r.y(),j.r.z(),j.p.houses.size(),j.p.sites.size(),j.p.kept.size(),j.waited);
             return;
         }
         switch(j.stage){

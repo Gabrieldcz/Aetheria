@@ -39,27 +39,29 @@ public final class CityOutskirts {
     private static final int FLAGS=Block.NOTIFY_LISTENERS|Block.SKIP_DROPS;
     private static final List<String> IDS=List.of("limiar","vidral","forjaluto","mare_vela");
     private static Job job;
-    /** Town houses laid out of sight (F11 item 6), a slice a tick. */
-    private static CityQuarters.Build quarters;
+    /** The streets and town houses of a town from before them (F11 item 6), a slice a tick. */
+    private static Refurbish refurbish;
     private static final Set<String> failed=new HashSet<>();
     private static final Map<String,Plan> PLANS=new HashMap<>();
 
-    public static boolean busy(){return job!=null||quarters!=null;}
+    public static boolean busy(){return job!=null||refurbish!=null;}
     static boolean expanded(CityRegion r){return r.radius()>=E;}
 
     // ---------------------------------------------------------------- agendamento
 
     static void init(){
-        net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents.SERVER_STOPPED.register(s->{job=null;quarters=null;failed.clear();PLANS.clear();});
+        net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents.SERVER_STOPPED.register(s->{job=null;refurbish=null;failed.clear();PLANS.clear();});
         net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents.END_SERVER_TICK.register(CityOutskirts::tick);
     }
     private static void tick(MinecraftServer s){
         var w=s.getOverworld();
-        if(job!=null){var j=job;long t0=System.nanoTime();try{int stage=j.stage;advance(j);CityTerrain.slow("outskirts "+j.r.id()+" stage="+stage+(stage==5?" infill="+(j.infill==null?"none":j.step+"/"+j.infill.size()):"")+(j.cleanup!=null?" cleanupPhase="+j.cleanup.phase():""),t0);}catch(Exception e){job=null;failed.add(j.r.id());Aetheria.LOGGER.error("[City] outskirts failed {}",j.r.id(),e);}return;}
-        if(quarters!=null){var q=quarters;long t0=System.nanoTime();String stage=q.stage();
-            try{if(q.step())quarters=null;CityTerrain.slow("quarters "+q.r.id()+" "+stage,t0);}
-            catch(Exception e){quarters=null;failed.add(q.r.id());Aetheria.LOGGER.error("[City] quarters failed {}",q.r.id(),e);}
+        // First of all: a player may be standing in the town that is being refurbished (CityStreetLife asks for it).
+        if(refurbish!=null){var q=refurbish;long t0=System.nanoTime();String stage=q.stage();
+            try{if(q.step())refurbish=null;q.worst=Math.max(q.worst,System.nanoTime()-t0);CityTerrain.slow("refurbish "+q.r.id()+" "+stage,t0);
+                if(refurbish==null)Aetheria.LOGGER.info("[City] refurbished id={} ticks={} longestSliceMs={}",q.r.id(),q.ticks,q.worst/100_000/10.0);}
+            catch(Exception e){refurbish=null;failed.add(q.r.id());Aetheria.LOGGER.error("[City] refurbish failed {}",q.r.id(),e);}
             return;}
+        if(job!=null){var j=job;long t0=System.nanoTime();try{int stage=j.stage;advance(j);CityTerrain.slow("outskirts "+j.r.id()+" stage="+stage+(stage==5?" infill="+(j.infill==null?"none":j.step+"/"+j.infill.size()):"")+(j.cleanup!=null?" cleanupPhase="+j.cleanup.phase():""),t0);}catch(Exception e){job=null;failed.add(j.r.id());Aetheria.LOGGER.error("[City] outskirts failed {}",j.r.id(),e);}return;}
         if(s.getTicks()%100!=50||CityGenerator.jobRunning(w)||CapitalCity.busy())return;
         var state=CityWorldState.get(w);
         // Depois da primeira geração das cinco cidades (a capital primeiro: o QA e os mundos novos esperam por ela), nunca antes.
@@ -76,12 +78,9 @@ public final class CityOutskirts {
             boolean paved=state.streets.getOrDefault(id,0)>=CityStreets.VERSION,housed=state.quarters.getOrDefault(id,0)>=CityQuarters.VERSION;
             if(!paved||!housed){
                 // The streets and town houses came when a player first walked in (CityStreetLife), so they rose in front
-                // of them; out of sight they are laid now, one step a round, timed.
+                // of them; out of sight they are laid now.
                 if(near<=(double)UNSEEN*UNSEEN)continue;
-                if(paved){quarters=new CityQuarters.Build(w,r,CityBlueprint.load(w,id));Aetheria.LOGGER.info("[City] quarters out of sight id={}",id);return;}
-                long t0=System.nanoTime();CityStreets.pave(w,r,CityBlueprint.load(w,id));
-                Aetheria.LOGGER.info("[City] streets laid out of sight id={} in {} ms",id,(System.nanoTime()-t0)/1_000_000);
-                return;
+                refurbish(w,r);return;
             }
             if(near>(double)UNSEEN*UNSEEN){if(unseen==null)unseen=r;}
             else if(near<bestD){bestD=near;best=r;}
@@ -89,11 +88,46 @@ public final class CityOutskirts {
         if(unseen!=null)start(w,unseen.id(),false);
         else if(best!=null&&bestD<224*224)start(w,best.id(),false);
     }
+    /**
+     * Gives a standing town the streets and town houses it lacks, a slice a tick; false when there is nothing to do (or it
+     * failed before). Paved in one tick, a town nobody was near held the server for 4.4 s while its chunks came off the
+     * disk (QA streets-world-semruas-20261215-a1).
+     */
+    static boolean refurbish(ServerWorld w,CityRegion r){
+        var state=CityWorldState.get(w);
+        boolean paved=state.streets.getOrDefault(r.id(),0)>=CityStreets.VERSION,housed=state.quarters.getOrDefault(r.id(),0)>=CityQuarters.VERSION;
+        if(paved&&housed||failed.contains(r.id()))return false;
+        if(refurbish!=null||job!=null&&job.r.id().equals(r.id()))return true; // its turn comes
+        refurbish=new Refurbish(w,r,CityBlueprint.load(w,r.id()),paved,housed);
+        Aetheria.LOGGER.info("[City] refurbish start id={} paved={} housed={}",r.id(),paved,housed);
+        return true;
+    }
+    /** The paving, then the houses, towers and banners (CityQuarters.Build). */
+    private static final class Refurbish {
+        private static final int ROWS=4;
+        final ServerWorld w;final CityRegion r;final CityBlueprint b;final boolean housed;
+        boolean paved,loaded,cleared;int x=-CityStreets.REACH,laid,waited,ticks;long worst;CityQuarters.Build quarters;
+        Refurbish(ServerWorld w,CityRegion r,CityBlueprint b,boolean paved,boolean housed){this.w=w;this.r=r;this.b=b;this.paved=paved;this.housed=housed;}
+        boolean step(){
+            ticks++;
+            if(!paved){
+                CityGenerator.holdSite(w,r.x(),r.z(),72);
+                if(!loaded){loaded=CityGenerator.whole(w,r,64)||++waited>=400;return false;} // up to 20 s; then on regardless
+                if(!cleared){CityStreets.clearOldLamps(w,r,b);cleared=true;return false;}
+                if(x<=CityStreets.REACH){int to=Math.min(CityStreets.REACH,x+ROWS-1);laid+=CityStreets.paveRows(w,r,b,true,x,to);x=to+1;return false;}
+                CityStreets.finish(w,r,b,laid);paved=true;return housed;
+            }
+            if(housed)return true;
+            if(quarters==null){quarters=new CityQuarters.Build(w,r,b);return false;}
+            return quarters.step();
+        }
+        String stage(){return !paved?(!loaded?"loading":!cleared?"old lamps":x<=CityStreets.REACH?"streets x="+x:"lamps"):quarters==null?"quarters":quarters.stage();}
+    }
     /** `/aetheria city outskirts <id>`: começa na hora (reconstruindo quando `force`). */
     static boolean start(ServerWorld w,String id,boolean force){
         // Not while a town's houses and towers are going up either: the outskirts' last pass clears what those cut
         // (leaves of the trees by the wall), so started first it left them hanging (QA f11-lift6: 69 leaves in Limiar).
-        if(job!=null||quarters!=null||CityGenerator.jobRunning(w)||CapitalCity.busy())return false;
+        if(job!=null||refurbish!=null||CityGenerator.jobRunning(w)||CapitalCity.busy())return false;
         var state=CityWorldState.get(w);var r=state.cities.get(id);
         if(r==null||!r.built()||!IDS.contains(id))return false;
         if(!force&&state.outskirts.getOrDefault(id,0)>=VERSION)return false;

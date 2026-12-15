@@ -193,6 +193,12 @@ public final class CityGenerator {
   if(w.getTime()%100!=0&&w.getTime()>1)return;
   var center=new ChunkPos(x>>4,z>>4);w.getChunkManager().addTicket(BUILD,center,(blocks>>4)+2,center);
  }
+ /** True once every chunk within `blocks` of the town's centre is really loaded, not only wanted by a ticket. */
+ static boolean whole(ServerWorld w,CityRegion r,int blocks){
+  for(int cx=(r.x()-blocks)>>4;cx<=(r.x()+blocks)>>4;cx++)for(int cz=(r.z()-blocks)>>4;cz<=(r.z()+blocks)>>4;cz++)
+   if(w.getChunkManager().getWorldChunk(cx,cz)==null)return false;
+  return true;
+ }
  private static void advance(Job j){
   j.last="";
   int radius=j.b.radius(),edge=HALF,size=edge*2+1;

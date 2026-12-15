@@ -69,24 +69,9 @@ public final class CityQuarters {
         final String sign;Trade(String sign){this.sign=sign;}}
     private static final String[] TAVERNS={"do Javali","da Lua Torta","do Sino","da Âncora","do Corvo","da Brasa"};
 
-    /** Assenta os bairros uma vez; também roda para cidades construídas antes de eles existirem. */
-    public static void build(ServerWorld w,CityRegion r,CityBlueprint b){
-        var st=style(r.id());
-        boolean[][] taken=occupancy(w,r,b);
-        var lots=lots(taken,CityLayout.of(w,r.id(),b),new Random(r.id().hashCode()*31L+7+CitySiting.salt()));
-        int houses=0;
-        for(var lot:lots){if(house(w,r,st,lot))houses++;}
-        int towers=towers(w,r,st,b);
-        // As torres construídas agora já vêm com as plataformas de vigia; as da muralha externa ganham as suas quando CityOutskirts as ergue.
-        if(CityWorldState.get(w).outskirts.getOrDefault(r.id(),0)<CityOutskirts.VERSION)CityDefense.done(w,r.id());
-        int banners=banners(w,r,st);
-        CityWorldState.get(w).quarters.put(r.id(),VERSION);CityWorldState.get(w).markDirty();
-        Aetheria.LOGGER.info("[City] quarters id={} houses={} towers={} banners={} openColumns={} refusedGround={} refusedBuilt={}",r.id(),houses,towers,banners,open,top(GROUND),top(BUILT));
-    }
-
     /**
-     * F11 item 6: {@link #build} spread over ticks - the survey a few rows at a time, then one house a tick, then the
-     * towers and banners. Same draw and order as build, so the same town. Done in one tick it took 273-378 ms.
+     * F11 item 6: lays a town's quarters once, also for towns from before them, spread over ticks: the survey a few rows at
+     * a time, then one house a tick, then the towers and banners. Done in one tick it took 273-378 ms.
      */
     static final class Build {
         final ServerWorld w;final CityRegion r;final CityBlueprint b;final Style st;final boolean[][] t=new boolean[113][113];
@@ -100,8 +85,7 @@ public final class CityQuarters {
             // Waiting for each chunk to be whole, as CityRoads does, keeps that out of the tick.
             CityGenerator.holdSite(w,r.x(),r.z(),72);
             if(!loaded&&++waited<400){ // up to 20 s; then on regardless, as before
-                for(int cx=(r.x()-64)>>4;cx<=(r.x()+64)>>4;cx++)for(int cz=(r.z()-64)>>4;cz<=(r.z()+64)>>4;cz++)
-                    if(w.getChunkManager().getWorldChunk(cx,cz)==null)return false;
+                if(!CityGenerator.whole(w,r,64))return false;
                 loaded=true;return false;
             }
             loaded=true;
@@ -572,11 +556,6 @@ public final class CityQuarters {
     // ---------------------------------------------------------------- a muralha
 
     /** Torres redondas nos quatro cantos da muralha e um par de torres em cada portão. */
-    private static int towers(ServerWorld w,CityRegion r,Style st,CityBlueprint b){
-        int n=0;
-        for(var t:CityDefense.innerTowers(b.wall().radius())){tower(w,r,st,t[0],t[1],t[2],t[3]);n++;}
-        return n;
-    }
     static void tower(ServerWorld w,CityRegion r,Style st,int cx,int cz,int rad,int height){
         var roof=st.roofs()[0];
         var in=CityDefense.inward(cx,cz);var ladder=CityDefense.ladderSide(in);
@@ -609,7 +588,6 @@ public final class CityQuarters {
     // ---------------------------------------------------------------- estandartes
 
     /** As bandeiras antigas (um bloco de lã num poste de cerca) viram estandartes de verdade com o brasão da cidade. */
-    private static int banners(ServerWorld w,CityRegion r,Style st){return banners(w,r,st,-63,63);}
     /** The flags in rows x0..x1 of the town. */
     private static int banners(ServerWorld w,CityRegion r,Style st,int x0,int x1){
         int n=0;Block wool=switch(st.color()){case RED->Blocks.RED_WOOL;case PURPLE->Blocks.PURPLE_WOOL;case ORANGE->Blocks.ORANGE_WOOL;default->Blocks.CYAN_WOOL;};

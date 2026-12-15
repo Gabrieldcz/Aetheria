@@ -74,10 +74,9 @@ public final class CityStreetLife {
         for(var r:CityWorldState.get(w).cities.values()){
             // A capital cuida da própria gente (CapitalCity).
             if(!r.built()||r.id().equals(CapitalCity.ID)||w.getClosestPlayer(r.x(),r.y(),r.z(),r.radius()+64,false)==null)continue;
-            // Cidades calçadas com as primeiras ruas recebem o calçamento novo uma vez, quando alguém passa por lá pela primeira vez.
-            if(CityWorldState.get(w).streets.getOrDefault(r.id(),0)<CityStreets.VERSION)CityStreets.pave(w,r,CityBlueprint.load(w,r.id()));
-            // Depois os sobrados, torres e estandartes, uma vez (CityQuarters).
-            if(CityWorldState.get(w).quarters.getOrDefault(r.id(),0)<CityQuarters.VERSION)CityQuarters.build(w,r,CityBlueprint.load(w,r.id()));
+            // Cities paved with the first streets get the new paving once, when someone first comes by; then the town houses,
+            // towers and banners, once (CityQuarters). A slice a tick: the rest of this pass waits until they stand.
+            if(CityOutskirts.refurbish(w,r))continue;
             // Marcos exclusivos da cidade, quadro de contratos, waystone e campo de treino dos guardas (idempotente, versionado).
             CityEmbellishment.ensure(w,r);
             CityCatacombs.ensureLoreStele(w,r);

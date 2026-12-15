@@ -39,9 +39,13 @@ public final class CityStreets {
     public static void pave(ServerWorld w,CityRegion r,CityBlueprint b){pave(w,r,b,true);}
     /** `verges` é false enquanto a cidade ainda está sendo construída: os arbustos esperam até as casas (e suas portas) estarem de pé. */
     public static void pave(ServerWorld w,CityRegion r,CityBlueprint b,boolean verges){
-        var p=palette(r.id());var xs=b.streets().x();var zs=b.streets().z();var L=CityLayout.of(w,r.id(),b);int laid=0,lamps=0;
-        clearOldLamps(w,r,b);
-        for(int x=-61;x<=61;x++)for(int z=-61;z<=61;z++){
+        clearOldLamps(w,r,b);int laid=paveRows(w,r,b,verges,-REACH,REACH);finish(w,r,b,laid);
+    }
+    static final int REACH=61;
+    /** The paving of the columns from..to (east-west), so that a standing town can be repaved a few of them a tick. */
+    static int paveRows(ServerWorld w,CityRegion r,CityBlueprint b,boolean verges,int from,int to){
+        var p=palette(r.id());var L=CityLayout.of(w,r.id(),b);int laid=0;
+        for(int x=from;x<=to;x++)for(int z=-REACH;z<=REACH;z++){
             if(Math.abs(x)<=18&&Math.abs(z)<=18)continue; // a praça tem o próprio piso
             int dx=L.dx(x,z),dz=L.dz(x,z);
             boolean road=dx<=1||dz<=1,kerb=!road&&(dx==2||dz==2),verge=!road&&!kerb&&(dx==3||dz==3);
@@ -62,6 +66,11 @@ public final class CityStreets {
             // Plantas que ficaram em cima de uma pedra nova do calçamento são removidas.
             if(w.getBlockState(at.up()).getBlock() instanceof PlantBlock)w.setBlockState(at.up(),Blocks.AIR.getDefaultState(),Block.NOTIFY_LISTENERS);
         }
+        return laid;
+    }
+    /** The lamp posts, then the city is marked as paved. */
+    static void finish(ServerWorld w,CityRegion r,CityBlueprint b,int laid){
+        var p=palette(r.id());var xs=b.streets().x();var zs=b.streets().z();var L=CityLayout.of(w,r.id(),b);int lamps=0;
         // Postes nos meios-fios a cada doze blocos, alternando os lados, com o braço avançando sobre a rua.
         // In a bowed street (CityLayout) the post follows the kerb where it stands.
         for(int i=0;i<xs.size();i++)for(int z=-52;z<=52;z+=12){int sx=L.nsAt(i,z);if(Math.abs(xs.get(i))<=18&&Math.abs(z)<=18)continue;int side=(z/12)%2==0?-2:2;
@@ -117,7 +126,7 @@ public final class CityStreets {
         return switch(d){case NORTH->FenceBlock.NORTH;case SOUTH->FenceBlock.SOUTH;case EAST->FenceBlock.EAST;default->FenceBlock.WEST;};
     }
     /** As primeiras ruas tinham lanternas sobre pilhas de muro de pedra, a dois blocos do lado oeste de cada rua norte-sul. */
-    private static void clearOldLamps(ServerWorld w,CityRegion r,CityBlueprint b){
+    static void clearOldLamps(ServerWorld w,CityRegion r,CityBlueprint b){
         for(int x:List.of(-60,-32,-4,24,60))for(int z=-56;z<=56;z+=b.lamps().spacing()){
             var at=new BlockPos(r.x()+x,r.y()+1,r.z()+z);
             if(w.getBlockState(at).isOf(Blocks.STONE_BRICK_WALL)&&w.getBlockState(at.up()).isOf(Blocks.STONE_BRICK_WALL)&&w.getBlockState(at.up(2)).isOf(Blocks.LANTERN))

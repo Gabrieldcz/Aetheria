@@ -18,6 +18,11 @@ public final class CityWorldState extends PersistentState {
     public final Map<String,Integer> quarters=new LinkedHashMap<>();
     /** Id da cidade -> versão dos seus distritos externos e da segunda muralha (CityOutskirts.VERSION). */
     public final Map<String,Integer> outskirts=new LinkedHashMap<>();
+    /**
+     * City id -> what players had built where its outer districts went, found before the first block was laid. Saved, because
+     * a job cut short by a restart starts over, and would take the chests of its own new houses for a player's.
+     */
+    public final Map<String,long[]> outskirtsKept=new LinkedHashMap<>();
     /** "cidade/uuid do jogador" -> o que aquela cidade tem contra o jogador (crimes de CityStreetLife), mantido entre reinícios. */
     public final Map<String,CitizenSchedule.Ledger> ledgers=new HashMap<>();
     /** Id da cidade -> versão das plataformas das suas torres de vigia (CityDefense.VERSION). */
@@ -57,6 +62,7 @@ public final class CityWorldState extends PersistentState {
         var st=new NbtCompound();streets.forEach(st::putInt);n.put("streets",st);
         var q=new NbtCompound();quarters.forEach(q::putInt);n.put("quarters",q);
         var o=new NbtCompound();outskirts.forEach(o::putInt);n.put("outskirts",o);
+        var ok=new NbtCompound();outskirtsKept.forEach(ok::putLongArray);n.put("outskirtsKept",ok);
         var lg=new NbtCompound();ledgers.forEach((key,v)->lg.putLongArray(key,v.save()));n.put("ledgers",lg);
         var df=new NbtCompound();defense.forEach(df::putInt);n.put("defense",df);
         var gr=new NbtCompound();gratitude.forEach(gr::putInt);n.put("gratitude",gr);
@@ -74,6 +80,7 @@ public final class CityWorldState extends PersistentState {
         var st=n.getCompound("streets");for(var id:st.getKeys())s.streets.put(id,st.getInt(id));
         var q=n.getCompound("quarters");for(var id:q.getKeys())s.quarters.put(id,q.getInt(id));
         var o=n.getCompound("outskirts");for(var id:o.getKeys())s.outskirts.put(id,o.getInt(id));
+        var ok=n.getCompound("outskirtsKept");for(var id:ok.getKeys())s.outskirtsKept.put(id,ok.getLongArray(id));
         var lg=n.getCompound("ledgers");for(var id:lg.getKeys())s.ledgers.put(id,CitizenSchedule.Ledger.load(lg.getLongArray(id)));
         var df=n.getCompound("defense");for(var id:df.getKeys())s.defense.put(id,df.getInt(id));
         var gr=n.getCompound("gratitude");for(var id:gr.getKeys())s.gratitude.put(id,gr.getInt(id));

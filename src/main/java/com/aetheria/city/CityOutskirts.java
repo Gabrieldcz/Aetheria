@@ -34,6 +34,8 @@ public final class CityOutskirts {
     public static final int VERSION=1;
     /** A muralha nova: |x|,|z| <= E e |x|+|z| <= E+CUT (um octógono); a antiga fica em 64. */
     static final int E=104,CUT=52,G=2*E+1;
+    /** The slope blended into the land reaches this far past the districts; things someone built are looked for 12 blocks beyond it. */
+    private static final int APRON=52,SCAN=E+APRON+12;
     /** Farther than this from every player, the outskirts may be built: the new wall (104) plus 32 chunks of view. */
     static final int UNSEEN=E+512;
     private static final int FLAGS=Block.NOTIFY_LISTENERS|Block.SKIP_DROPS;
@@ -132,8 +134,7 @@ public final class CityOutskirts {
         if(r==null||!r.built()||!IDS.contains(id))return false;
         if(!force&&state.outskirts.getOrDefault(id,0)>=VERSION)return false;
         failed.remove(id);PLANS.remove(id);
-        job=new Job(w,r,CityBlueprint.load(w,id),layout(w,r,true));
-        Aetheria.LOGGER.info("[City] outskirts start id={} center={} {} {} houses={} sites={}",id,r.x(),r.y(),r.z(),job.p.houses.size(),job.p.sites.size());
+        job=new Job(w,r,CityBlueprint.load(w,id));
         return true;
     }
 
@@ -184,23 +185,45 @@ public final class CityOutskirts {
     }
     /** O octógono do anel viário interno: os lados diagonais cortam mais fundo que os da muralha, para um meio-fio nunca bater na muralha. */
     private static boolean ringB(int x,int z){int ax=Math.abs(x),az=Math.abs(z);return ax<=100&&az<=100&&ax+az<=148;}
-    /** A planta que a vida nas ruas lê (barracas, lugares, cruzamentos); o job monta a sua própria, que também procura coisas construídas lá fora. */
-    static synchronized Plan plan(ServerWorld w,CityRegion r){return PLANS.computeIfAbsent(r.id(),id->layout(w,r,false));}
-    private static Plan layout(ServerWorld w,CityRegion r,boolean scan){
+    /** The plan street life reads (stalls, places, crossings): the same the job builds. */
+    static synchronized Plan plan(ServerWorld w,CityRegion r){return PLANS.computeIfAbsent(r.id(),id->layout(w,r));}
+    /**
+     * Whatever someone built around the town: a chest, a bed, a furnace, a sign, any block entity that is somebody's.
+     * Looked for once, before the first block is laid, over land that is wholly loaded (the job sees to that).
+     */
+    private static void findBuilds(ServerWorld w,CityRegion r){
+        var state=CityWorldState.get(w);if(state.outskirtsKept.containsKey(r.id()))return; // begun before a restart
+        long t0=System.nanoTime();var keep=new ArrayList<Long>();var kinds=new TreeMap<String,Integer>();
+        for(int cx=(r.x()-SCAN)>>4;cx<=(r.x()+SCAN)>>4;cx++)for(int cz=(r.z()-SCAN)>>4;cz<=(r.z()+SCAN)>>4;cz++){
+            var chunk=w.getChunkManager().getWorldChunk(cx,cz);if(chunk==null)continue;
+            for(var at:List.copyOf(chunk.getBlockEntityPositions())){int x=at.getX()-r.x(),z=at.getZ()-r.z();
+                if(old(x,z)||Math.abs(x)>SCAN||Math.abs(z)>SCAN||wild(chunk,at))continue;
+                if(!CityGroundRules.reached(at.getY(),ground(w,at),r.y()))continue;
+                keep.add(at.asLong());kinds.merge(net.minecraft.registry.Registries.BLOCK.getId(chunk.getBlockState(at).getBlock()).getPath()+(Boolean.getBoolean("aetheria.isolatedQa")?"@"+at.toShortString():""),1,Integer::sum);}
+        }
+        state.outskirtsKept.put(r.id(),keep.stream().mapToLong(Long::longValue).toArray());long t1=System.nanoTime();CityWorldState.saveNow(w);
+        Aetheria.LOGGER.info("[City] outskirts id={} keeps {} lookMs={} saveMs={}",r.id(),kinds,(t1-t0)/100_000/10.0,(System.nanoTime()-t1)/100_000/10.0);
+    }
+    /** The natural ground over a place, or the place itself when only a roof (or the sky) is over it. */
+    private static int ground(ServerWorld w,BlockPos at){
+        var m=at.mutableCopy();
+        for(int y=w.getTopY(net.minecraft.world.Heightmap.Type.MOTION_BLOCKING_NO_LEAVES,at.getX(),at.getZ())-1;y>at.getY();y--)if(CityTerrain.natural(w.getBlockState(m.setY(y))))return y;
+        return at.getY();
+    }
+    /** Nobody's: a wild bee nest, a spawner, a chest whose loot was never drawn (no one has opened it). */
+    private static boolean wild(net.minecraft.world.chunk.WorldChunk chunk,BlockPos at){
+        var block=chunk.getBlockState(at).getBlock();
+        return block instanceof net.minecraft.block.BeehiveBlock||block instanceof net.minecraft.block.SpawnerBlock
+            ||chunk.getBlockEntity(at) instanceof net.minecraft.inventory.LootableInventory chest&&chest.getLootTable()!=null;
+    }
+    private static Plan layout(ServerWorld w,CityRegion r){
         var p=new Plan();var state=CityWorldState.get(w);
         var cat=CityCatacombs.entrance(w,r.id());
         var others=new ArrayList<CityRegion>();
         for(var o:state.cities.values())if(!o.id().equals(r.id()))others.add(o);
         others.addAll(state.seals.values());
-        // O que alguém construiu lá fora (um baú, uma cama, uma fornalha, uma placa: qualquer block entity menos uma colmeia selvagem) é mantido,
-        // com dez blocos em volta: os distritos crescem ao redor em vez de arrasar. Lido dos chunks já carregados.
-        var keep=new ArrayList<BlockPos>();
-        if(scan)for(int cx=(r.x()-E-20)>>4;cx<=(r.x()+E+20)>>4;cx++)for(int cz=(r.z()-E-20)>>4;cz<=(r.z()+E+20)>>4;cz++){
-            var chunk=w.getChunkManager().getWorldChunk(cx,cz);if(chunk==null)continue;
-            for(var e:chunk.getBlockEntities().entrySet()){var at=e.getKey();int x=at.getX()-r.x(),z=at.getZ()-r.z();
-                if(e.getValue() instanceof net.minecraft.block.entity.BeehiveBlockEntity||old(x,z)||at.getY()<r.y()-12)continue;
-                if(Math.abs(x)<=E+20&&Math.abs(z)<=E+20)keep.add(at);}
-        }
+        // What players had built out there when the districts were begun, with ten blocks around it: they grow round it.
+        var keep=new ArrayList<BlockPos>();for(long at:state.outskirtsKept.getOrDefault(r.id(),new long[0]))keep.add(BlockPos.fromLong(at));
         p.kept.addAll(keep);
         for(int x=-E;x<=E;x++)for(int z=-E;z<=E;z++){
             byte t;
@@ -209,11 +232,12 @@ public final class CityOutskirts {
             else{
                 boolean kept=cat!=null&&Math.hypot(r.x()+x-cat.getX(),r.z()+z-cat.getZ())<=26;
                 for(var o:others)if(Math.abs(r.x()+x-o.x())<=o.radius()+24&&Math.abs(r.z()+z-o.z())<=o.radius()+24)kept=true;
-                for(var k:keep)if(Math.abs(r.x()+x-k.getX())<=10&&Math.abs(r.z()+z-k.getZ())<=10)kept=true;
                 t=kept?(byte)3:1;
             }
             p.zone[x+E][z+E]=t;p.dist[x+E][z+E]=9;
         }
+        for(var k:keep)for(int x=Math.max(-E,k.getX()-r.x()-10);x<=Math.min(E,k.getX()-r.x()+10);x++)for(int z=Math.max(-E,k.getZ()-r.z()-10);z<=Math.min(E,k.getZ()-r.z()+10);z++)
+            if(p.zone(x,z)==1)p.zone[x+E][z+E]=3;
         // Distância até as ruas: uma varredura em largura a partir dos eixos, oito vizinhos, quatro passos.
         var queue=new ArrayDeque<int[]>();
         for(int x=-E;x<=E;x++)for(int z=-E;z<=E;z++)if(p.zone(x,z)==1&&centre(x,z)){p.dist[x+E][z+E]=0;queue.add(new int[]{x,z});}
@@ -293,15 +317,27 @@ public final class CityOutskirts {
     // ---------------------------------------------------------------- construção, em passos pequenos
 
     private static final class Job {
-        final ServerWorld w;final CityRegion r;final CityBlueprint b;final Plan p;final CityQuarters.Style st;final CityStreets.Palette pal;
+        final ServerWorld w;final CityRegion r;final CityBlueprint b;final CityQuarters.Style st;final CityStreets.Palette pal;
+        /** Laid once the land is loaded (see advance); null until then. */
+        Plan p;int waited;boolean looked;
         int stage,step;List<CityQuarters.Lot> infill;CityQuarters.InfillSurvey survey;final List<int[]> lamps=new ArrayList<>();int built,laid;
         CityTerrain.Site site;CityTerrain.Cleanup cleanup;
-        Job(ServerWorld w,CityRegion r,CityBlueprint b,Plan p){this.w=w;this.r=r;this.b=b;this.p=p;st=CityQuarters.style(r.id());pal=CityStreets.palette(r.id());}
+        Job(ServerWorld w,CityRegion r,CityBlueprint b){this.w=w;this.r=r;this.b=b;st=CityQuarters.style(r.id());pal=CityStreets.palette(r.id());}
     }
     private static void next(Job j){Aetheria.LOGGER.info("[City] outskirts id={} stage {} done",j.r.id(),j.stage);j.stage++;j.step=0;}
     private static void advance(Job j){
-        int edge=E+52,size=2*edge+1; // F11: the apron reaches 52 out (it was 28)
+        int edge=E+APRON,size=2*edge+1; // F11: the apron reaches 52 out (it was 28)
         CityGenerator.holdSite(j.w,j.r.x(),j.r.z(),edge+8);
+        if(j.p==null){
+            // The plan looks for what players built out there, so it is laid only when all of that land is really loaded.
+            // Laid at once, with nobody near, it saw no chunk at all and levelled a base, chest included (QA f11-bau-antes).
+            // It never goes ahead blind: land that does not come in five minutes leaves the town as it is until a restart.
+            if(!CityGenerator.whole(j.w,j.r,SCAN)){if(++j.waited>6000)throw new IllegalStateException("the land around the town did not load");return;}
+            if(!j.looked){j.looked=true;findBuilds(j.w,j.r);return;} // a tick of its own
+            long t0=System.nanoTime();PLANS.remove(j.r.id());j.p=layout(j.w,j.r);
+            Aetheria.LOGGER.info("[City] outskirts start id={} center={} {} {} houses={} sites={} kept={} waited={} planMs={}",j.r.id(),j.r.x(),j.r.y(),j.r.z(),j.p.houses.size(),j.p.sites.size(),j.p.kept.size(),j.waited,(System.nanoTime()-t0)/100_000/10.0);
+            return;
+        }
         switch(j.stage){
             case 0->{ // terreno: 64 colunas por tick (colunas puladas são baratas e contadas à parte)
                 if(j.site==null)j.site=new CityTerrain.Site(j.r.id()+"_outskirts",j.r.x(),j.r.y(),j.r.z(),edge,8,52,CityOutskirts::outside);

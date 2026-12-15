@@ -277,6 +277,8 @@ public final class ClassCombat {
             // F2: the killing blow is told apart from a plain one: a low crash and a spray of crit sparks on the foe.
             com.aetheria.registry.ModSounds.play(w,e.getPos().add(0,1,0),"stun_crash",SoundCategory.PLAYERS,.8F,.6F);
             w.spawnParticles(ParticleTypes.CRIT,e.getX(),e.getBodyY(.6),e.getZ(),16,.35,.4,.35,.25);w.spawnParticles(ParticleTypes.DAMAGE_INDICATOR,e.getX(),e.getBodyY(.6),e.getZ(),4,.25,.2,.25,.1);
+            // Seen side by side (f2-looks-20261215-a2), the grey sparks alone were too quiet: a red flash bursts from the wound.
+            AbilityFx.burst(w,new Vec3d(e.getX(),e.getBodyY(.6),e.getZ()),1.3,0xFF2A1E);AbilityFx.ring(w,e.getPos().add(0,.05,0),1.6,0xFF2A1E,10);
             com.aetheria.util.QaCounters.bump("execute_cue");}
         if(marked(p,e)&&(a.owner().equals("artificer")||Set.of("curseburst","harvest","drain").contains(kind)))damage*=1.25F;
         boolean mastery=a.branch()>=0&&sum.count("mastery",a.branch())>0;

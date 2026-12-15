@@ -590,6 +590,28 @@ public final class ElementalSmokeTest {
             int last=200+n*40;at(last,()->{c.options.hudHidden=false;Aetheria.LOGGER.info("[ElementalQA] clientScenarioFinished ticks={}",tick);stopping=true;cmd("stop");});
             end=last+40;steps.sort(java.util.Comparator.comparingInt(Step::tick));return;
         }
+        // The aetherite and embersteel sets in the game (AETHERIA_QA_ONLY=metals, F19): worn, held and in the inventory, where
+        // the icons stand next to the base game's iron and the mod's ruby.
+        if("metals".equals(System.getenv("AETHERIA_QA_ONLY"))){
+            var front=net.minecraft.client.option.Perspective.THIRD_PERSON_FRONT;var back=net.minecraft.client.option.Perspective.THIRD_PERSON_BACK;var eyes=net.minecraft.client.option.Perspective.FIRST_PERSON;
+            at(40,()->{cmd("gamemode creative");cmd("gamerule doDaylightCycle false");cmd("gamerule doMobSpawning false");cmd("gamerule sendCommandFeedback false");cmd("time set noon");cmd("weather clear");cmd("forceload add -32 -32 32 32");cmd("tp @s 0.5 120 0.5 0 0");});
+            at(100,()->cmd("elementalqa arena"));
+            at(140,()->{cmd("gamemode survival");cmd("clear @s");cmd("tp @s 0.5 110 0.5 0 4");});
+            String[] metals={"aetherite","embersteel"},pieces={"helmet","chestplate","leggings","boots"},slots={"head","chest","legs","feet"},held={"sword","pickaxe","ingot"};
+            for(int m=0;m<metals.length;m++){String metal=metals[m];int s=180+m*200;
+                at(s,()->{cmd("clear @s");
+                    for(int i=0;i<4;i++){cmd("item replace entity @s armor."+slots[i]+" with aetheria:"+metal+"_"+pieces[i]);cmd("item replace entity @s inventory."+i+" with aetheria:"+metal+"_"+pieces[i]);
+                        cmd("item replace entity @s inventory."+(9+i)+" with aetheria:ruby_"+pieces[i]);cmd("item replace entity @s inventory."+(18+i)+" with minecraft:iron_"+pieces[i]);}
+                    for(int i=0;i<3;i++)cmd("item replace entity @s hotbar."+i+" with aetheria:"+metal+"_"+held[i]);cmd("item replace entity @s hotbar.3 with aetheria:raw_"+metal);
+                    cmd("item replace entity @s hotbar.4 with minecraft:iron_sword");cmd("item replace entity @s hotbar.5 with minecraft:iron_pickaxe");c.player.getInventory().selectedSlot=0;});
+                at(s+20,()->{c.options.hudHidden=true;c.options.setPerspective(front);});at(s+40,()->shot("metal-"+metal+"-front.png"));
+                at(s+44,()->c.options.setPerspective(back));at(s+60,()->shot("metal-"+metal+"-back.png"));
+                at(s+64,()->{c.options.hudHidden=false;c.options.setPerspective(eyes);});at(s+90,()->shot("metal-"+metal+"-sword.png"));
+                at(s+94,()->c.player.getInventory().selectedSlot=1);at(s+120,()->shot("metal-"+metal+"-pickaxe.png"));
+                at(s+124,()->open(new net.minecraft.client.gui.screen.ingame.InventoryScreen(c.player),28));at(s+145,()->{seen("metals-inventory-"+metal,c.currentScreen instanceof net.minecraft.client.gui.screen.ingame.InventoryScreen);shot("metal-"+metal+"-inventory.png");});at(s+154,()->c.setScreen(null));}
+            at(600,()->{Aetheria.LOGGER.info("[ElementalQA] clientScenarioFinished ticks={}",tick);stopping=true;cmd("stop");});
+            end=640;steps.sort(java.util.Comparator.comparingInt(Step::tick));return;
+        }
         // Three things only an eye can judge, framed so it can (AETHERIA_QA_ONLY=looks): the wolf of the Wolf Aspect from
         // behind, from the front, running and in first person; the Rock Prison's ring from straight above; and the
         // Berserker's execution next to the same blow on a healthy foe.

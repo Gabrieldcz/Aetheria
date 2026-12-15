@@ -256,8 +256,8 @@ public final class FantasyRenderers {
                 if(boss.finalBoss()){HerobrineAnimations.pose(root,byName,boss,limb,amount,age,yaw,pitch,age-e.age);return;}
                 if(boss.getType()==com.aetheria.expansion.RealmBosses.VOID){VoidEchoAnimations.pose(byName,boss,age,age-e.age);return;}
                 if(boss.getType()==com.aetheria.expansion.RealmBosses.TIDE||boss.getType()==com.aetheria.expansion.RealmBosses.ROOT){GuardianAnimations.pose(byName,boss,limb,amount,age,yaw,pitch,age-e.age);return;}
-                String clip;float time;
-                if(boss.attack()>=1&&boss.attack()<=6){
+                String clip;float time;boolean own=!boss.magusRig()&&SentinelAnimations.handles(boss.attack());
+                if(boss.attack()>=1&&boss.attack()<=6&&!own){
                     // The contact keyframe of each clip falls on the tick the server deals the blow (util/RealmBossClips).
                     int ph=Math.min(3,com.aetheria.util.BossEncounterRules.phase(boss.getHealth(),boss.getMaxHealth()));
                     var frame=com.aetheria.util.RealmBossClips.frame(boss.attack(),boss.magusRig(),boss.animationSeconds(age-e.age)*20,ph);
@@ -266,7 +266,8 @@ public final class FantasyRenderers {
                 // The Sentinela floats and has no walk of her own: the Arconte's walk on her rig popped between poses.
                 else if(boss.magusRig()){clip=amount>.05F?"animation.magus.walk_1":"animation.magus.idle";time=amount>.05F?limb*.09F:age/20F;}
                 else {clip="animation.awakener.idle";time=age/20F;}
-                for(var named:parts)BossAnimations.apply(named.base(),named.part(),clip,time,boss.attack()==0);
+                for(var named:parts)BossAnimations.apply(named.base(),named.part(),clip,time,boss.attack()==0||own);
+                if(own)SentinelAnimations.pose(byName,boss,age-e.age);
                 return;
             }
             if(e instanceof RootWardenEntity w){

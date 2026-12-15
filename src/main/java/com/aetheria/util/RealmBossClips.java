@@ -11,7 +11,7 @@ package com.aetheria.util;
  * one gap apart). Between anchors the clip runs forwards or, to pull back for the next blow, backwards.</p>
  *
  * <p>The contact keyframes, from {@code animations/arcane_bosses.json}: awakener meteor_charge slam 4.83 s (rising
- * from 3.0 s), beam_large left-arm thrusts 1.08 / 1.50 / 1.92 s, beam_1 lunge 1.0 s (wound back at 0.42 s); magus
+ * from 3.0 s), beam_large left-arm thrusts 1.08 / 1.50 / 1.92 s; magus
  * casting throw 1.25 s (arm overhead at 0.75 s) and forward cast 1.75 s, intro lean 1.0 s, glovepull release 2.62 s,
  * cast.quick peak 0.25 s.</p>
  */
@@ -19,7 +19,7 @@ public final class RealmBossClips {
     /** A clip and the time to show in it. */
     public record Frame(String clip, float seconds) {}
 
-    public static final float AWAKENER_SLAM = 4.83F, AWAKENER_LUNGE = 1.0F, MAGUS_THROW = 1.25F, MAGUS_CAST = 1.75F, MAGUS_LEAN = 1.0F, MAGUS_PULL = 2.62F, MAGUS_QUICK = .25F;
+    public static final float AWAKENER_SLAM = 4.83F, MAGUS_THROW = 1.25F, MAGUS_CAST = 1.75F, MAGUS_LEAN = 1.0F, MAGUS_PULL = 2.62F, MAGUS_QUICK = .25F;
     public static final float[] AWAKENER_THRUSTS = {1.08F, 1.50F, 1.92F};
 
     /** Ticks after the release at which the pattern deals its blows (the release itself is tick 0). */
@@ -55,8 +55,7 @@ public final class RealmBossClips {
             // Rises out of the charge loop through the warning and slams on the release.
             case BossEncounterRules.METEOR -> new Frame("animation.awakener.meteor_charge", map(t, 0, 3.0F, w - 7, 4.5F, w, AWAKENER_SLAM, end, 6F));
             case BossEncounterRules.BEAM -> new Frame("animation.awakener.beam_large", map(t, 0, 0F, w, AWAKENER_THRUSTS[0], w + 14, AWAKENER_THRUSTS[1], w + 28, AWAKENER_THRUSTS[2], end, 3F));
-            case BossEncounterRules.WAVE, BossEncounterRules.SEEKER -> new Frame("animation.awakener.beam_1", map(t, 0, 0F, w - 8, .42F, w, AWAKENER_LUNGE, end, 1.5F));
-            case BossEncounterRules.COMBO -> new Frame("animation.awakener.beam_1", combo(t, w, end, phase, .42F, AWAKENER_LUNGE, 1.5F));
+            // Wave, seekers and combo have gestures of their own (client/model/SentinelAnimations).
             default -> new Frame("animation.awakener.meteor_channel", Math.max(0, t) / Math.max(1, end) * 6F);
         };
     }
@@ -79,16 +78,6 @@ public final class RealmBossClips {
             }
             default -> new Frame("animation.magus.glovepull3", map(t, 0, 0F, w, MAGUS_PULL, end, 3F));
         };
-    }
-
-    /** Wound back before each arc, the lunge on the blow, back to the wind-up for the next one, follow-through after the last. */
-    private static float combo(float t, int w, int end, int phase, float back, float lunge, float rest) {
-        int[] blows = blows(BossEncounterRules.COMBO, phase);
-        float[] anchors = new float[4 + blows.length * 4];int n = 0;
-        anchors[n++] = 0;anchors[n++] = 0;
-        for (int b : blows) {anchors[n++] = w + b - 8;anchors[n++] = back;anchors[n++] = w + b;anchors[n++] = lunge;}
-        anchors[n++] = end;anchors[n++] = rest;
-        return map(t, java.util.Arrays.copyOf(anchors, n));
     }
 
     /** Piecewise-linear map through (tick, seconds) pairs; before the first and after the last it holds. */

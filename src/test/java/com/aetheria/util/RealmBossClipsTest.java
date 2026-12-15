@@ -23,16 +23,13 @@ class RealmBossClipsTest {
             assertEquals(RealmBossClips.MAGUS_CAST, at(2, true, w + 14, phase), 1e-4);
             assertEquals(RealmBossClips.MAGUS_CAST, at(2, true, w + 28, phase), 1e-4);
             w = BossEncounterRules.windup(BossEncounterRules.WAVE, phase);
-            assertEquals(RealmBossClips.AWAKENER_LUNGE, at(3, false, w, phase), 1e-4);
             assertEquals(RealmBossClips.MAGUS_LEAN, at(3, true, w, phase), 1e-4);
             w = BossEncounterRules.windup(BossEncounterRules.SEEKER, phase);
-            assertEquals(RealmBossClips.AWAKENER_LUNGE, at(4, false, w, phase), 1e-4);
             assertEquals(RealmBossClips.MAGUS_PULL, at(4, true, w, phase), 1e-4);
             w = BossEncounterRules.windup(BossEncounterRules.COMBO, phase);
             int[] arcs = RealmBossClips.blows(BossEncounterRules.COMBO, phase);
             assertEquals(phase + 1, arcs.length);
             for (int arc : arcs) {
-                assertEquals(RealmBossClips.AWAKENER_LUNGE, at(5, false, w + arc, phase), 1e-4, "Sentinela's lunge on arc " + arc);
                 var frame = RealmBossClips.frame(5, true, w + arc, phase);
                 assertTrue(frame.clip().startsWith("animation.magus.cast.quick"));
                 assertEquals(RealmBossClips.MAGUS_QUICK, frame.seconds(), 1e-4, "Arconte's quick cast peaks on arc " + arc);
@@ -43,7 +40,7 @@ class RealmBossClipsTest {
     @Test void theClipsStayInsideTheirLengthAndMoveSmoothly() {
         java.util.Map<String, Float> lengths = java.util.Map.ofEntries(
                 java.util.Map.entry("animation.awakener.meteor_charge", 6F), java.util.Map.entry("animation.awakener.beam_large", 3F),
-                java.util.Map.entry("animation.awakener.beam_1", 1.5F), java.util.Map.entry("animation.awakener.meteor_channel", 6F),
+                java.util.Map.entry("animation.awakener.meteor_channel", 6F),
                 java.util.Map.entry("animation.magus.casting", 2F), java.util.Map.entry("animation.magus.casting2", 2F),
                 java.util.Map.entry("animation.magus.intro", 1.5F), java.util.Map.entry("animation.magus.glovepull", 3F),
                 java.util.Map.entry("animation.magus.glovepull3", 3F), java.util.Map.entry("animation.magus.dashforward", 1F),

@@ -113,13 +113,24 @@ final class UnderworldAnimations {
         add(p,"jaw_left",0,0,MathHelper.sin(age*.3F)*.08F);add(p,"jaw_right",0,0,-MathHelper.sin(age*.3F)*.08F);
         float k=move==0?0:ramp(t,0,5)*(1-ramp(t,length("brood_mother",move)-6,length("brood_mother",move)));
         switch(move){
-            case B_WEB->{float up=ramp(t,0,11)*(1-blow(t,14,3));add(p,"abdomen",-k*.6F*up,0,0);add(p,"head",k*.25F*up,0,0);}
+            // The web: the abdomen cocks up over the back like a catapult and whips forward as the thread flies.
+            case B_WEB->{float up=ramp(t,0,10)*(1-.45F*blow(t,14,3)),whip=blow(t,14,3)*(1-ramp(t,18,26));up*=1-ramp(t,18,28);
+                add(p,"abdomen",k*(1.15F*up),0,0);add(p,"body",k*(.12F*up+.12F*whip),0,0);lift(p,"body",k*-2*up);fore(p,-k*.35F*whip);}
             case B_POUNCE->{float crouch=ramp(t,0,12)*(1-snap(t,14,2)),air=hump(t,14,14);lift(p,"body",k*(2*crouch-2*air));
                 for(int i=1;i<=2;i++){add(p,"leg_left"+i,0,0,-k*.7F*air);add(p,"leg_right"+i,0,0,k*.7F*air);}add(p,"jaw_left",0,0,-k*.5F*air);add(p,"jaw_right",0,0,k*.5F*air);}
-            case B_BROOD->{float pulse=hump(t,4,12)+hump(t,14,12);add(p,"abdomen",-k*.3F*pulse,0,0);}
-            case B_VENOM->{float open=ramp(t,0,10)*(1-ramp(t,26,34)),spit=hump(t,19,6);add(p,"jaw_left",0,0,-k*.6F*open);add(p,"jaw_right",0,0,k*.6F*open);add(p,"head",k*(.3F*open+.3F*spit),0,0);}
+            // The brood: she squats with her legs spread, and the abdomen swells twice before the young come out (tick 16).
+            case B_BROOD->{float squat=ramp(t,0,6)*(1-ramp(t,20,28)),pulse=hump(t,3,7)+hump(t,10,8);lift(p,"body",k*4*squat);add(p,"body",-k*.2F*squat,0,0);
+                for(int i=1;i<=4;i++){add(p,"leg_left"+i,0,0,-k*.35F*squat);add(p,"leg_right"+i,0,0,k*.35F*squat);}
+                var sac=p.get("abdomen");if(sac!=null){sac.pitch+=k*.2F*squat;sac.xScale=sac.yScale=1+.22F*k*pulse;}}
+            // The venom: the threat of a real spider, front legs high and fangs open, and she drops forward on the splash (tick 22).
+            case B_VENOM->{float open=ramp(t,0,9)*(1-ramp(t,28,38)),spit=blow(t,22,4),rear=open*(1-spit);add(p,"jaw_left",0,0,-k*.6F*open);add(p,"jaw_right",0,0,k*.6F*open);
+                add(p,"body",k*(-.5F*rear+.15F*spit*open),0,0);lift(p,"body",-k*2*rear);add(p,"abdomen",k*.4F*rear,0,0);add(p,"head",k*(.25F*rear+.3F*spit*open),0,0);fore(p,-k*1.1F*rear);}
             default->{}
         }
+    }
+    /** Lifts the spider's two front pairs of legs by {@code up} radians (negative), the first pair more. */
+    private static void fore(Map<String,ModelPart> p,float up){
+        add(p,"leg_left1",0,0,up);add(p,"leg_right1",0,0,-up);add(p,"leg_left2",0,0,up*.6F);add(p,"leg_right2",0,0,-up*.6F);
     }
     private static void knight(Map<String,ModelPart> p,int move,float t,float limb,float walk,float age){
         boolean running=move==N_CHARGE&&t>=16&&t<32;

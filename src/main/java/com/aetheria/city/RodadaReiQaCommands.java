@@ -510,6 +510,31 @@ public final class RodadaReiQaCommands {
                 return 1;
             }));
 
+            // The absolute zero's tremor with two real players side by side (AETHERIA_QA_REI=shake).
+            root.then(CommandManager.literal("shake_prep").executes(c -> {
+                var p = c.getSource().getPlayerOrThrow();
+                var ally = allyPlayer(p);
+                if (ally == null) { ok(false, "shakePrep", "allyOffline"); return 0; }
+                var w = p.getServer().getOverworld();
+                setClass(p, "cryomancer");
+                for (var at : BlockPos.iterate(194, 114, 194, 206, 114, 206)) w.setBlockState(at, Blocks.STONE.getDefaultState(), 2);
+                ally.changeGameMode(GameMode.CREATIVE);
+                p.teleport(w, 200.5, 115.0, 200.5, Set.of(), 0, 0);
+                ally.teleport(w, 200.5, 115.0, 203.5, Set.of(), 180, 0);
+                return 1;
+            }));
+            root.then(CommandManager.literal("shake_cast").then(CommandManager.argument("who", StringArgumentType.word()).executes(c -> {
+                var p = c.getSource().getPlayerOrThrow();
+                var ally = allyPlayer(p);
+                if (ally == null) { ok(false, "shakeCast", "allyOffline"); return 0; }
+                String who = StringArgumentType.getString(c, "who");
+                var spell = CharacterCatalog.vocation("cryomancer").skills().stream().filter(a -> a.effect().equals("absolutezero")).findFirst().orElseThrow();
+                var result = ClassCombat.cast(p, spell, p.getServerWorld().getTime());
+                ok(result == com.aetheria.skills.SkillService.CastResult.OK, "shakeCast", "who=" + who, "allied=" + Clans.allied(p, ally),
+                        "distance=" + String.format(Locale.ROOT, "%.1f", p.distanceTo(ally)), "result=" + result);
+                return 1;
+            })));
+
             root.then(CommandManager.literal("clan_verify").executes(c -> {
                 var p = c.getSource().getPlayerOrThrow();
                 var ally = allyPlayer(p);

@@ -68,7 +68,7 @@ public final class AetheriaClient implements ClientModInitializer {
         ClientPlayNetworking.registerGlobalReceiver(com.aetheria.network.BossMusicPayload.ID,(p,ctx)->ctx.client().execute(()->BossMusic.receive(p)));
         ClientTickEvents.END_CLIENT_TICK.register(BossMusic::tick);
         ClientPlayNetworking.registerGlobalReceiver(com.aetheria.network.CombatEffectPayload.ID,(p,ctx)->ctx.client().execute(()->CombatEffects.receive(p)));
-        ClientPlayNetworking.registerGlobalReceiver(com.aetheria.network.CameraShakePayload.ID,(p,ctx)->ctx.client().execute(()->CombatEffects.quake(p.ticks(),p.strength())));
+        ClientPlayNetworking.registerGlobalReceiver(com.aetheria.network.CameraShakePayload.ID,(p,ctx)->ctx.client().execute(()->{if(Boolean.getBoolean("aetheria.isolatedQa"))com.aetheria.Aetheria.LOGGER.info("[ShakeQA] received ticks={} strength={}",p.ticks(),p.strength());CombatEffects.quake(p.ticks(),p.strength());}));
         ClientPlayNetworking.registerGlobalReceiver(com.aetheria.network.HitStopPayload.ID,(p,ctx)->ctx.client().execute(()->HitStop.trigger(p.ticks())));
         ClientTickEvents.END_CLIENT_TICK.register(CombatEffects::tick);
         ClientTickEvents.END_CLIENT_TICK.register(LaserBeams::tick);

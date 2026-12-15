@@ -43,7 +43,23 @@ public final class RodadaReiSmokeTest {
                 m -> Aetheria.LOGGER.info("[RodadaReiQA] shot {}", m.getString()));
     }
 
+    /**
+     * AETHERIA_QA_REI=shake: only the absolute zero's tremor between two real clients. Cast twice beside the other player,
+     * first as strangers, then as clanmates; each client logs the tremors that reach it ([ShakeQA]).
+     */
+    private void buildShake() {
+        at(40, () -> { cmd("rodadareiqa reset"); cmd("gamemode creative"); cmd("gamerule doMobSpawning false"); cmd("gamerule sendCommandFeedback false"); });
+        at(80, () -> cmd("rodadareiqa shake_prep"));
+        at(140, () -> cmd("rodadareiqa shake_cast strangers"));
+        at(220, () -> cmd("rodadareiqa clan_setup"));
+        at(260, () -> cmd("rodadareiqa shake_prep"));
+        at(320, () -> cmd("rodadareiqa shake_cast clanmates"));
+        at(400, () -> { Aetheria.LOGGER.info("[RodadaReiQA] shake scenario finished"); stopping = true; cmd("stop"); });
+        end = 460;
+    }
+
     private void build() {
+        if ("shake".equals(System.getenv("AETHERIA_QA_REI"))) { buildShake(); return; }
         int t = 40;
         at(t, () -> {
             cmd("rodadareiqa reset");

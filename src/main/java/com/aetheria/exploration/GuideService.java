@@ -40,7 +40,8 @@ public final class GuideService {
                 while(iterator.hasNext() && budget-->0) {
                     var pending=iterator.next();
                     if(state.guides.containsKey(pending.getKey())) {iterator.remove();continue;}
-                    if(!world.isChunkLoaded(pending.getValue()))continue;
+                    // Really loaded: isChunkLoaded is already true while the chunk is still coming, and the next line would wait for it.
+                    if(world.getChunkManager().getWorldChunk(pending.getValue().getX()>>4,pending.getValue().getZ()>>4)==null)continue;
                     BlockPos top=world.getTopPosition(net.minecraft.world.Heightmap.Type.MOTION_BLOCKING_NO_LEAVES,pending.getValue());
                     if(world.getBlockState(top.down()).isLiquid())continue;
                     if(spawnGuide(world,top,pending.getKey()))iterator.remove();

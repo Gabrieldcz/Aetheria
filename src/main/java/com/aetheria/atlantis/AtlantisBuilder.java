@@ -39,7 +39,7 @@ final class AtlantisBuilder {
    if(cursor>=size*size){Aetheria.LOGGER.info("[Atlantis] pass {} done changed={} leaks={} ticks={}",pass,changed,leaks,w.getTime()-startedTick);pass++;cursor=0;continue;}
    int x=cursor%size-PLATFORM,z=cursor/size-PLATFORM;
    if(x*x+z*z>PLATFORM*PLATFORM){cursor++;continue;}
-   if(!w.isChunkLoaded((ox+x)>>4,(oz+z)>>4)){waits++;return false;} // o ticket o carrega; volte no próximo tick
+   if(!com.aetheria.util.LoadedAround.all(w,ox+x,oz+z)){waits++;return false;} // the ticket brings it (and the one beside it) in; come back next tick
    switch(pass){case 1->outer(x,z);case 2->inner(x,z,false);default->inner(x,z,true);}
    cursor++;
   }

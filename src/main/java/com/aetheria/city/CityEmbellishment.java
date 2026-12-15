@@ -75,7 +75,7 @@ public final class CityEmbellishment {
         int span = r.id().equals(CapitalCity.ID) ? 32 : 24;
         for (int cx = (r.x() - span) >> 4; cx <= (r.x() + span) >> 4; cx++) {
             for (int cz = (r.z() - span) >> 4; cz <= (r.z() + span) >> 4; cz++) {
-                if (!w.isChunkLoaded(cx, cz)) return false;
+                if (w.getChunkManager().getWorldChunk(cx, cz) == null) return false; // isChunkLoaded is true while it is still coming
             }
         }
         return true;

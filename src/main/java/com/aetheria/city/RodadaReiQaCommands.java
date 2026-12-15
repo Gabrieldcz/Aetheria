@@ -535,6 +535,39 @@ public final class RodadaReiQaCommands {
                 return 1;
             })));
 
+            root.then(CommandManager.literal("aegis_prep").executes(c -> {
+                var p = c.getSource().getPlayerOrThrow();
+                var ally = allyPlayer(p);
+                if (ally == null) { ok(false, "aegisPrep", "allyOffline"); return 0; }
+                var w = p.getServer().getOverworld();
+                setClass(p, "paladin");
+                ally.clearStatusEffects();
+                ally.setAbsorptionAmount(0);
+                p.teleport(w, 200.5, 115.0, 200.5, Set.of(), 0, 0);
+                ally.teleport(w, 200.5, 115.0, 203.5, Set.of(), 180, 0);
+                return 1;
+            }));
+            root.then(CommandManager.literal("aegis_cast").executes(c -> {
+                var p = c.getSource().getPlayerOrThrow();
+                var spell = CharacterCatalog.vocation("paladin").skills().stream().filter(a -> a.effect().equals("guard")).findFirst().orElseThrow();
+                var result = ClassCombat.cast(p, spell, p.getServerWorld().getTime());
+                ok(result == com.aetheria.skills.SkillService.CastResult.OK, "aegisCast", "result=" + result);
+                return 1;
+            }));
+            root.then(CommandManager.literal("aegis_state").then(CommandManager.argument("who", StringArgumentType.word()).executes(c -> {
+                var p = c.getSource().getPlayerOrThrow();
+                var ally = allyPlayer(p);
+                if (ally == null) { ok(false, "aegisState", "allyOffline"); return 0; }
+                String who = StringArgumentType.getString(c, "who");
+                boolean allied = who.equals("clanmates");
+                var shield = ally.getStatusEffect(StatusEffects.RESISTANCE);
+                boolean got = shield != null && ally.getAbsorptionAmount() > 0;
+                ok(p.hasStatusEffect(StatusEffects.RESISTANCE) && Clans.allied(p, ally) == allied && got == allied, "aegisShieldsOnlyAllies", "who=" + who,
+                        "resistance=" + (shield == null ? "none" : shield.getAmplifier() + 1), "absorption=" + ally.getAbsorptionAmount(),
+                        "distance=" + String.format(Locale.ROOT, "%.1f", p.distanceTo(ally)));
+                return 1;
+            })));
+
             root.then(CommandManager.literal("clan_verify").executes(c -> {
                 var p = c.getSource().getPlayerOrThrow();
                 var ally = allyPlayer(p);

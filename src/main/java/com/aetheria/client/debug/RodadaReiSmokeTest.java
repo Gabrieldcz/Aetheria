@@ -44,18 +44,24 @@ public final class RodadaReiSmokeTest {
     }
 
     /**
-     * AETHERIA_QA_REI=shake: only the absolute zero's tremor between two real clients. Cast twice beside the other player,
-     * first as strangers, then as clanmates; each client logs the tremors that reach it ([ShakeQA]).
+     * AETHERIA_QA_REI=shake: what two spells do to the other of two real players, first as strangers, then as clanmates.
+     * The absolute zero's tremor: each client logs those that reach it ([ShakeQA]). The paladin's Aegis: who it shields.
      */
     private void buildShake() {
         at(40, () -> { cmd("rodadareiqa reset"); cmd("gamemode creative"); cmd("gamerule doMobSpawning false"); cmd("gamerule sendCommandFeedback false"); });
         at(80, () -> cmd("rodadareiqa shake_prep"));
         at(140, () -> cmd("rodadareiqa shake_cast strangers"));
-        at(220, () -> cmd("rodadareiqa clan_setup"));
-        at(260, () -> cmd("rodadareiqa shake_prep"));
-        at(320, () -> cmd("rodadareiqa shake_cast clanmates"));
-        at(400, () -> { Aetheria.LOGGER.info("[RodadaReiQA] shake scenario finished"); stopping = true; cmd("stop"); });
-        end = 460;
+        at(200, () -> cmd("rodadareiqa aegis_prep"));
+        at(230, () -> cmd("rodadareiqa aegis_cast"));
+        at(245, () -> cmd("rodadareiqa aegis_state strangers"));
+        at(340, () -> cmd("rodadareiqa clan_setup"));
+        at(370, () -> cmd("rodadareiqa shake_prep"));
+        at(430, () -> cmd("rodadareiqa shake_cast clanmates"));
+        at(490, () -> cmd("rodadareiqa aegis_prep"));
+        at(520, () -> cmd("rodadareiqa aegis_cast"));
+        at(535, () -> cmd("rodadareiqa aegis_state clanmates"));
+        at(620, () -> { Aetheria.LOGGER.info("[RodadaReiQA] shake scenario finished"); stopping = true; cmd("stop"); });
+        end = 680;
     }
 
     private void build() {

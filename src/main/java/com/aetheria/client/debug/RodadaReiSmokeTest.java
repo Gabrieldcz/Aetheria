@@ -64,8 +64,33 @@ public final class RodadaReiSmokeTest {
         end = 680;
     }
 
+    /**
+     * AETHERIA_QA_REI=temple: two real players solve the buried temple together with flint and steel. First out of turn
+     * (one lights the dawn, the other the dusk: all go out), then the sun's way, taking turns.
+     */
+    private void buildTemple() {
+        at(40, () -> { cmd("rodadareiqa reset"); cmd("gamemode creative"); cmd("gamerule doMobSpawning false"); cmd("gamerule sendCommandFeedback false"); cmd("tp @s 310 125 308"); });
+        at(100, () -> cmd("place template aetheria:lairs/templo_do_sol 300 100 300"));
+        String me = "AetheriaQA", friend = "AetheriaAlly";
+        String[][] turns = {{me, "dawn"}, {friend, "dusk"}, {me, "dawn"}, {friend, "noon"}, {me, "dusk"}};
+        at(130, () -> { cmd("tp @s 310 112 308"); cmd("gamemode creative AetheriaAlly"); cmd("tp AetheriaAlly 311 112 308"); });
+        for (int i = 0; i < turns.length; i++) {
+            int s = 500 + i * 80; String who = turns[i][0], part = turns[i][1]; int n = i + 1;
+            at(s, () -> cmd("suntemple stand " + who + " " + part));
+            at(s + 30, () -> shot("temple-" + n + "-before.png"));
+            at(s + 35, () -> cmd("tellraw " + who + " \"[QA] use\""));
+            at(s + 60, () -> { shot("temple-" + n + "-after.png"); cmd("suntemple state"); });
+        }
+        int done = 500 + turns.length * 80;
+        at(done, () -> cmd("suntemple look"));
+        at(done + 30, () -> shot("temple-open.png"));
+        at(done + 60, () -> { Aetheria.LOGGER.info("[RodadaReiQA] temple scenario finished"); stopping = true; cmd("stop"); });
+        end = done + 120;
+    }
+
     private void build() {
         if ("shake".equals(System.getenv("AETHERIA_QA_REI"))) { buildShake(); return; }
+        if ("temple".equals(System.getenv("AETHERIA_QA_REI"))) { buildTemple(); return; }
         int t = 40;
         at(t, () -> {
             cmd("rodadareiqa reset");

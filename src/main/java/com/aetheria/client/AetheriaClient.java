@@ -71,6 +71,11 @@ public final class AetheriaClient implements ClientModInitializer {
         ClientPlayNetworking.registerGlobalReceiver(com.aetheria.network.CameraShakePayload.ID,(p,ctx)->ctx.client().execute(()->{if(Boolean.getBoolean("aetheria.isolatedQa"))com.aetheria.Aetheria.LOGGER.info("[ShakeQA] received ticks={} strength={}",p.ticks(),p.strength());CombatEffects.quake(p.ticks(),p.strength());}));
         ClientPlayNetworking.registerGlobalReceiver(com.aetheria.network.HitStopPayload.ID,(p,ctx)->ctx.client().execute(()->HitStop.trigger(p.ticks())));
         ClientTickEvents.END_CLIENT_TICK.register(CombatEffects::tick);
+        // QA profiles only: the server asks this client to use what it holds on the block it looks at, as a right click would.
+        if(Boolean.getBoolean("aetheria.isolatedQa"))net.fabricmc.fabric.api.client.message.v1.ClientReceiveMessageEvents.GAME.register((text,overlay)->{
+            var mc=net.minecraft.client.MinecraftClient.getInstance();
+            if(!text.getString().equals("[QA] use")||mc.player==null||!(mc.crosshairTarget instanceof net.minecraft.util.hit.BlockHitResult hit))return;
+            com.aetheria.Aetheria.LOGGER.info("[UseQA] {} on {} -> {}",mc.player.getMainHandStack(),mc.world.getBlockState(hit.getBlockPos()).getBlock(),mc.interactionManager.interactBlock(mc.player,net.minecraft.util.Hand.MAIN_HAND,hit));});
         ClientTickEvents.END_CLIENT_TICK.register(LaserBeams::tick);
         AbilityEffects.init();
         ComboStateMarkers.init();

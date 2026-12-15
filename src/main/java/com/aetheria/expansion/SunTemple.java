@@ -60,6 +60,12 @@ public final class SunTemple {
                 if(c==null){Aetheria.LOGGER.info("[SunTemple] no temple near {}",p.getBlockPos());return 0;}
                 p.teleport(p.getServerWorld(),c.getPos().getX()+.5,c.getPos().getY()+2,c.getPos().getZ()+5.5,java.util.Set.of(),180,10);
                 Aetheria.LOGGER.info("[SunTemple] core at {}",c.getPos());return 1;}))
+            // QA with real players: stands one where a person could light that brazier, flint in hand, then has their client use it.
+            .then(literal("stand").then(net.minecraft.server.command.CommandManager.argument("who",net.minecraft.command.argument.EntityArgumentType.player())
+                .then(net.minecraft.server.command.CommandManager.argument("part",com.mojang.brigadier.arguments.StringArgumentType.word()).executes(ctx->stand(ctx.getSource().getPlayerOrThrow(),
+                    net.minecraft.command.argument.EntityArgumentType.getPlayer(ctx,"who"),SunPath.Part.valueOf(com.mojang.brigadier.arguments.StringArgumentType.getString(ctx,"part").toUpperCase(java.util.Locale.ROOT)))))))
+            .then(literal("state").executes(ctx->{var c=near(ctx.getSource().getWorld(),BlockPos.ofFloored(ctx.getSource().getPosition()));
+                Aetheria.LOGGER.info("[SunTemple] state done={} wrong={} solved={}",c==null?-1:c.done(),c==null?-1:c.wrong(),c!=null&&c.solved());return 1;}))
             .then(literal("look").executes(ctx->view(ctx.getSource().getPlayerOrThrow(),false)))
             .then(literal("arch").executes(ctx->view(ctx.getSource().getPlayerOrThrow(),true)))));
     }
@@ -90,6 +96,30 @@ public final class SunTemple {
             Aetheria.LOGGER.info("[SunTemple] looking at the treasure {} from the core {}",chest,core);
         }
         return 1;
+    }
+
+    /** QA: the first spot on a floor, with room to stand, from which the eyes reach that brazier with nothing in between. */
+    private static int stand(net.minecraft.server.network.ServerPlayerEntity by,net.minecraft.server.network.ServerPlayerEntity who,SunPath.Part part){
+        var w=by.getServerWorld();var c=near(w,by.getBlockPos());if(c==null){Aetheria.LOGGER.info("[SunTemple] stand=FAIL no temple");return 0;}
+        for(var b:c.braziers(w)){
+            if(SunPath.part(b.getX()-c.getPos().getX(),b.getY()-c.getPos().getY(),b.getZ()-c.getPos().getZ())!=part)continue;
+            for(BlockPos q:BlockPos.iterateOutwards(b.down(),4,4,4)){
+                if(!w.getBlockState(q.down()).isSolidBlock(w,q.down())||!w.getBlockState(q).getCollisionShape(w,q).isEmpty()||!w.getBlockState(q.up()).getCollisionShape(w,q.up()).isEmpty())continue;
+                var eye=new net.minecraft.util.math.Vec3d(q.getX()+.5,q.getY()+1.62,q.getZ()+.5);
+                // A person aims at whatever part of it shows: the middle, or the side turned to them.
+                for(double[] o:new double[][]{{.5,.2,.5},{.95,.2,.5},{.05,.2,.5},{.5,.2,.95},{.5,.2,.05}}){
+                var aim=new net.minecraft.util.math.Vec3d(b.getX()+o[0],b.getY()+o[1],b.getZ()+o[2]);
+                if(eye.distanceTo(aim)>4.3)continue;
+                var hit=w.raycast(new net.minecraft.world.RaycastContext(eye,aim.add(aim.subtract(eye).normalize().multiply(.3)),net.minecraft.world.RaycastContext.ShapeType.OUTLINE,net.minecraft.world.RaycastContext.FluidHandling.NONE,who));
+                if(hit.getType()!=net.minecraft.util.hit.HitResult.Type.BLOCK||!hit.getBlockPos().equals(b))continue;
+                double dx=aim.x-eye.x,dy=aim.y-eye.y,dz=aim.z-eye.z;
+                who.changeGameMode(net.minecraft.world.GameMode.SURVIVAL);who.setStackInHand(net.minecraft.util.Hand.MAIN_HAND,new net.minecraft.item.ItemStack(net.minecraft.item.Items.FLINT_AND_STEEL));
+                who.teleport(w,eye.x,q.getY(),eye.z,java.util.Set.of(),(float)Math.toDegrees(Math.atan2(-dx,dz)),(float)-Math.toDegrees(Math.atan2(dy,Math.hypot(dx,dz))));
+                Aetheria.LOGGER.info("[SunTemple] {} stands at {} for {} at {} ({} blocks)",who.getName().getString(),q.toShortString(),part,b.toShortString(),String.format(java.util.Locale.ROOT,"%.1f",eye.distanceTo(aim)));
+                return 1;}
+            }
+        }
+        Aetheria.LOGGER.info("[SunTemple] stand=FAIL nowhere to light {} from",part);return 0;
     }
 
     public static final class CoreBlock extends BlockWithEntity {

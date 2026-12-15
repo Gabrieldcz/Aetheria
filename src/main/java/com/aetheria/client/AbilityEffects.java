@@ -68,7 +68,7 @@ public final class AbilityEffects {
                 ParticleEffect trail=switch(p.style()){case AbilityFx.ORB_STORM->ParticleTypes.ELECTRIC_SPARK;case AbilityFx.ORB_FLASK->ParticleTypes.EFFECT;case AbilityFx.ORB_NEEDLE,AbilityFx.ORB_SPEAR->ParticleTypes.CRIT;default->ParticleTypes.END_ROD;};
                 if(r.nextFloat()<.7F)c.world.addParticle(trail,at.x,at.y,at.z,(r.nextDouble()-.5)*.03,(r.nextDouble()-.5)*.03,(r.nextDouble()-.5)*.03);}
             if(p.kind()==AbilityFx.AURA&&r.nextFloat()<.45F){Vec3d at=anchor(p,1);double a=r.nextDouble()*Math.PI*2,rad=p.radius()*(.4+r.nextDouble()*.7);
-                ParticleEffect mote=switch(p.style()){case 1->ParticleTypes.HAPPY_VILLAGER;case 2->ParticleTypes.NOTE;case 3->ParticleTypes.ELECTRIC_SPARK;case 4->ParticleTypes.FLAME;case 5->ParticleTypes.SPORE_BLOSSOM_AIR;case 6->ParticleTypes.SNEEZE;default->ParticleTypes.ENCHANT;};
+                ParticleEffect mote=switch(p.style()){case 1->ParticleTypes.HAPPY_VILLAGER;case 2->ParticleTypes.NOTE;case 3->ParticleTypes.ELECTRIC_SPARK;case 4->ParticleTypes.FLAME;case 5->ParticleTypes.SPORE_BLOSSOM_AIR;case 6->ParticleTypes.SNEEZE;case AbilityFx.AURA_WOLF->ParticleTypes.WHITE_ASH;default->ParticleTypes.ENCHANT;};
                 c.world.addParticle(mote,at.x+Math.cos(a)*rad,at.y+.2+r.nextDouble()*1.6,at.z+Math.sin(a)*rad,0,p.style()==4?.03:.02,0);}
             if(p.kind()==AbilityFx.PILLAR&&p.style()==1&&age>=0&&age<2)sparks(p.from(),p.color(),8,.5);
             if(p.kind()==AbilityFx.WAVE&&age>=0){
@@ -103,7 +103,7 @@ public final class AbilityEffects {
         var immediate=c.getBufferBuilders().getEntityVertexConsumers();VertexConsumer v=immediate.getBuffer(RenderLayer.getLightning());
         // Os vértices são relativos à câmera; a rotação da visão já está na pilha model-view enquanto o mundo é desenhado.
         Matrix4f m=new Matrix4f();var g=new G(v,m,cam);boolean calm=ClientPreferences.get().reducedMotion;
-        ElementFx.begin(ctx);
+        ElementFx.begin(ctx);var wolves=new ArrayList<Runnable>(0);
         for(var f:ACTIVE){double age=now-f.start;if(age<0||now>f.end)continue;var p=f.p;float life=Math.max(1,p.duration());float k=(float)Math.clamp(age/life,0,1);int rgb=f.color();
             // Nada é desenhado para um efeito a cem blocos de distância.
             if(p.from().squaredDistanceTo(cam)>RANGE*RANGE&&p.entity()<0)continue;
@@ -121,7 +121,8 @@ public final class AbilityEffects {
                 case AbilityFx.DOME->{float a=Math.min(1,(float)age/3F)*Math.min(1,(float)(f.end-now)/5F);dome(g,anchor(p,delta),p.radius(),rgb,a,p.style(),now);}
                 case AbilityFx.STREAK->{float a=(1-k)*(1-k);if(p.style()==1)g.lightning(p.from(),p.to(),p.radius()*.5,rgb,a,(long)(Math.floor(now/2)*17+p.to().hashCode()));g.ribbon(p.from(),p.to(),p.radius()*(1-k*.6),rgb,.45F*a);g.ribbon(p.from(),p.to(),p.radius()*.3,0xFFFFFF,.7F*a);}
                 case AbilityFx.SIGIL->{float a=Math.min(1,(float)age/4F)*Math.min(1,(float)(f.end-now)/6F);double scale=.6+.4*Math.min(1,age/4);sigil(g,anchor(p,delta).add(0,.04,0),p.radius()*scale,rgb,a,p.style(),now);}
-                case AbilityFx.AURA->{float a=Math.min(1,(float)age/4F)*Math.min(1,(float)(f.end-now)/6F);if(p.style()>=6)ElementFx.orbiters(anchor(p,delta),p.radius(),rgb,p.style(),a,now);else aura(g,anchor(p,delta),p.radius(),rgb,a,p.style(),now);}
+                case AbilityFx.AURA->{float a=Math.min(1,(float)age/4F)*Math.min(1,(float)(f.end-now)/6F);if(p.style()==AbilityFx.AURA_WOLF){Entity e=p.entity()<0?null:world.getEntityById(p.entity());aura(g,anchor(p,delta),p.radius(),rgb,a*.6F,0,now);if(e!=null)wolves.add(()->SpectralWolf.draw(e,e.getLerpedPos(delta),cam,rgb,.62F*a,age,delta,immediate));}
+                    else if(p.style()>=6)ElementFx.orbiters(anchor(p,delta),p.radius(),rgb,p.style(),a,now);else aura(g,anchor(p,delta),p.radius(),rgb,a,p.style(),now);}
                 case AbilityFx.BURST->{float e=1-(1-k)*(1-k)*(1-k);float a=(1-k)*(1-k);g.flare(p.from(),(float)(p.radius()*(.35+.8*e)),rgb,0xFFFFFF,a);g.ring(p.from().add(0,-.3,0),p.radius()*1.2*e,.15,rgb,a*.7F,32);ElementFx.burstExtra(p.from(),p.radius()*(.5+.6*e),rgb,a,now);}
                 case AbilityFx.VORTEX->vortex(g,p,p.entity()>=0?anchor(p,delta).add(0,.2,0):p.from(),age,k,now);
                 case AbilityFx.FISSURE->ElementFx.fissure(p.from(),p.to(),p.radius(),rgb,p.style(),Math.max(1,p.delay()),age,k,now);
@@ -141,6 +142,8 @@ public final class AbilityEffects {
             }
         }
         immediate.draw(RenderLayer.getLightning());
+        // Drawn after the light shapes: asking the shared buffers for another layer would end theirs halfway.
+        if(!wolves.isEmpty()){wolves.forEach(Runnable::run);immediate.draw();}
         ElementFx.end();
     }
     private static final double RANGE=96;

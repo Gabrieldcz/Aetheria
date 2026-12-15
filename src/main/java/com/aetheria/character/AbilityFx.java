@@ -25,6 +25,8 @@ public final class AbilityFx {
     public static final int SWEEP_RIGHT=0,SWEEP_LEFT=1,OVERHEAD=2,SPIN=3,SOUND_CONE=4,THRUST=5;
     /** Estilos de ORB: 0 orbe brilhante, 1 flecha/agulha, 2 frasco arremessado (gravidade), 3 esfera crepitante, 4 lança. BEAM/PILLAR estilo 1 = raio irregular. */
     public static final int ORB_GLOW=0,ORB_NEEDLE=1,ORB_FLASK=2,ORB_STORM=3,ORB_SPEAR=4,ORB_WINDBLADE=5,ORB_SHARD=6,ORB_EMBER=7;
+    /** AURA style of the Wolf Aspect: a pale wolf runs beside the wearer (client.SpectralWolf). */
+    public static final int AURA_WOLF=9;
     private static int next=1;
     public static int id(){next=next==Integer.MAX_VALUE?1:next+1;return next;}
     /** Isolated QA only: told the kind and the duration of every effect sent (a dome's life against its buff's). */

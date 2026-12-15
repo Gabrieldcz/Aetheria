@@ -163,7 +163,8 @@ final class CityTerrain {
          * generating chunks inside the tick: 1 s ticks in F11 QA) it goes ahead anyway.
          */
         boolean ready(ServerWorld w,int x,int z){
-            if(w.getChunkManager().getWorldChunk((cx+x)>>4,(cz+z)>>4)!=null)return true;
+            // The neighbours count too: shaping a column on a chunk's edge reads the blocks beside it.
+            if(com.aetheria.util.LoadedAround.all(w,cx+x,cz+z))return true;
             if(waitingSince<0)waitingSince=w.getTime();
             return w.getTime()-waitingSince>1200;
         }

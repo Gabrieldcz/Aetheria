@@ -93,7 +93,7 @@ public final class StructureRepairs {
         for(var at:clearCells){
             var state=world.getBlockState(at);
             if(naturalEntranceObstruction(state)||(swampEntrance&&state.isIn(BlockTags.PLANKS))){
-                world.setBlockState(at,Blocks.AIR.getDefaultState(),3);changed++;
+                world.setBlockState(at,Blocks.AIR.getDefaultState(),com.aetheria.util.LoadedAround.flags(world,at));changed++;
             }
         }
         if(geometry!=null) {
@@ -102,7 +102,7 @@ public final class StructureRepairs {
                 var at=geometry.connector().offset(inward,step).up(dy);
                 if(world.getChunkManager().getWorldChunk(at.getX()>>4,at.getZ()>>4)==null)continue;
                 if(naturalVegetation(world.getBlockState(at))) {
-                    world.setBlockState(at,Blocks.AIR.getDefaultState(),3);changed++;
+                    world.setBlockState(at,Blocks.AIR.getDefaultState(),com.aetheria.util.LoadedAround.flags(world,at));changed++;
                 }
             }
         }
@@ -113,7 +113,7 @@ public final class StructureRepairs {
             var material=id.getPath().startsWith("forest_")?Blocks.MOSSY_STONE_BRICKS
                     :id.getPath().startsWith("frozen_")?Blocks.SNOW_BLOCK
                     :swampEntrance?Blocks.MUD:Blocks.MOSSY_COBBLESTONE;
-            world.setBlockState(footing,material.getDefaultState(),3);changed++;
+            world.setBlockState(footing,material.getDefaultState(),com.aetheria.util.LoadedAround.flags(world,footing));changed++;
         }
         return changed;
     }
@@ -207,7 +207,7 @@ public final class StructureRepairs {
                                 continue;
                             }
                             int changed=com.aetheria.worldcontent.RegionalTerrainStructure.clearNetherLookoutStairClearance(
-                                    world,tower,tower.getBoundingBox(),3);
+                                    world,tower,tower.getBoundingBox(),clearance.stream().allMatch(at->com.aetheria.util.LoadedAround.all(world,at.getX(),at.getZ()))?3:2|16);
                             boolean clear=clearance.stream().allMatch(world::isAir);
                             if(!clear)complete=false;
                             if(changed>0||!clear)Aetheria.LOGGER.info("[NetherLookoutRepair] {} at {} cleared={} passable={}",id,tower.getPos(),changed,clear);

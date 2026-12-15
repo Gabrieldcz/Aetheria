@@ -573,6 +573,23 @@ public final class ElementalSmokeTest {
             int last=t;at(last,()->{Aetheria.LOGGER.info("[ElementalQA] SHEETSDONE classes={}",ids.size());Aetheria.LOGGER.info("[ElementalQA] clientScenarioFinished ticks={}",tick);stopping=true;cmd("stop");});
             end=last+40;steps.sort(java.util.Comparator.comparingInt(Step::tick));return;
         }
+        // The body language of the casts seen from the front (AETHERIA_QA_ONLY=poses): one ability of every gesture, and of every
+        // style without one, played on the caster alone with no target in the way. The body is turned aside so the arms
+        // that reach forward show. Two pictures each: gathered (six tenths of the windup) and just released.
+        if("poses".equals(System.getenv("AETHERIA_QA_ONLY"))){
+            at(40,()->{cmd("gamemode creative");cmd("gamerule doDaylightCycle false");cmd("gamerule doMobSpawning false");cmd("gamerule sendCommandFeedback false");cmd("time set noon");cmd("weather clear");cmd("forceload add -32 -32 32 48");});
+            at(100,()->cmd("elementalqa arena"));
+            at(140,()->{cmd("classqa warrior");cmd("clear @s");cmd("tp @s 0.5 110 0.5 0 4");c.options.hudHidden=true;c.options.setPerspective(net.minecraft.client.option.Perspective.THIRD_PERSON_FRONT);});
+            var chosen=new java.util.LinkedHashMap<String,CharacterCatalog.Ability>();
+            for(var v:CharacterCatalog.classes())for(var a:v.skills()){var g=com.aetheria.util.CastMotion.gesture(a.effect());
+                chosen.putIfAbsent(g==com.aetheria.util.CastMotion.Gesture.NONE?"style-"+com.aetheria.util.CastMotion.style(a.effect()):"gesture-"+g,a);}
+            int n=0;for(var pick:chosen.entrySet()){var a=pick.getValue();int s=200+n++*40,windup=com.aetheria.util.AbilityMath.windupTicks(a.effect());String name="pose-"+pick.getKey().toLowerCase(java.util.Locale.ROOT)+"-"+a.effect();
+                at(s,()->com.aetheria.client.CharacterAnimations.cast(new com.aetheria.network.SkillCastVisualPayload(c.player.getUuid(),a.id(),c.world.getTime(),com.aetheria.util.AbilityMath.visualTicks(a.effect()),0)));
+                for(int k=0;k<=windup+6;k++)at(s+k,()->{if(c.player!=null){c.player.bodyYaw=c.player.prevBodyYaw=c.player.getYaw()+38;}});
+                at(s+Math.max(2,Math.round(windup*.6F))+1,()->shot(name+"-1.png"));at(s+windup+2,()->shot(name+"-2.png"));}
+            int last=200+n*40;at(last,()->{c.options.hudHidden=false;Aetheria.LOGGER.info("[ElementalQA] clientScenarioFinished ticks={}",tick);stopping=true;cmd("stop");});
+            end=last+40;steps.sort(java.util.Comparator.comparingInt(Step::tick));return;
+        }
         // Three things only an eye can judge, framed so it can (AETHERIA_QA_ONLY=looks): the wolf of the Wolf Aspect from
         // behind, from the front, running and in first person; the Rock Prison's ring from straight above; and the
         // Berserker's execution next to the same blow on a healthy foe.
